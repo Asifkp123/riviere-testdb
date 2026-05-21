@@ -221,6 +221,9 @@ class ChangeScreen extends StatelessWidget {
                                     provider.selectedRegionForCustomerReport,
                                 serviceDayQuery:
                                     provider.selectedServiceDayFrom,
+                                routeNumber: provider.selectedRouteNoForReport,
+                                building: provider.selectedBuildingFrom,
+                                location: provider.selectedLocationFrom,
                                 customerPrice:provider.bulkFromPriceCtlr.text.trim(),
                                 customerStatus: provider.selectedCustomerStatusFrom,
                                 customerCategory: provider.selectedCustomerCategoryFrom,
@@ -533,11 +536,18 @@ class ChangeScreen extends StatelessWidget {
               ),
 
               // 🔹 Centered Pagination
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Center(
-                  child: PaginationCustomerWidget(),
-                ),
+              Consumer<AdminProvider>(
+                builder: (context,adminPro,child) {
+                  if(adminPro.isSelectAllBulkCustomer){
+                    return const SizedBox.shrink();
+                  }
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Center(
+                      child: PaginationCustomerWidget(),
+                    ),
+                  );
+                }
               ),
             ],
           ),
@@ -634,185 +644,182 @@ class ChangeScreen extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      children: [
-        const SizedBox(height: 8,),
-        Consumer<AdminProvider>(
-            builder: (context,adminPro,child) {
-              var width=MediaQuery.of(context).size.width;
-              var isAllSelected=adminPro.selectedBulkCustomerListIndex.length==adminPro.customersDocCount;
-                return Row(
-                  children: [
-                    adminPro.isEnableBulkCustomerSelection?InkWell(
-                        onTap:isAllSelected?null: () {
-                         adminPro.selectAllBulkCustomerIndex();
-                        },
-                        child: Container(
-                          height: 30,
-                          alignment: Alignment.center,
-                          // width: width / 9.14,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width / 106.6,
-                          ),
-                          decoration: BoxDecoration(
-                            color:isAllSelected?blue3F9D: whiteF3F3,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: "Select all",
-                            fontSize: width / 100,
-                            fontweight: wt500,
-                            color:isAllSelected?Colors.white: black5454,
-                          ),
-                        )):InkWell(
-                        onTap: () {
-                         adminPro.enableSelectionBulkCustomer();
-                        },
-                        child: Container(
-                          height: 30,
-                          alignment: Alignment.center,
-                          // width: width / 9.14,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width / 106.6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: whiteF3F3,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: "Select",
-                            fontSize: width / 100,
-                            fontweight: wt500,
-                            color: black5454,
-                          ),
-                        )),
-                    const SizedBox(width: 8,),
-                    adminPro.selectedDsrListIndex.isNotEmpty? InkWell(
-                        onTap:() {
-                          adminPro.removeBulkCustomerAllIndex();
-                        },
-                        child: Container(
-                          height: 30,
-                          alignment: Alignment.center,
-                          // width: width / 9.14,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width / 106.6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: whiteF3F3,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: "Unselect all",
-                            fontSize: width / 100,
-                            fontweight: wt500,
-                            color: black5454,
-                          ),
-                        )):const SizedBox.shrink(),
-                  ],
-                );
-
-            }
-        ),
-        const SizedBox(height: 8,),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Table(
-            border: TableBorder.symmetric(
-              inside: BorderSide(color: Colors.grey.shade300),
-            ),
-            columnWidths: const {
-              0: FixedColumnWidth(60), // checkbox column
-            },
-            children: [
-
-              // HEADER
-              TableRow(
-                decoration: const BoxDecoration(
-                  color: Color(0xffEAF2FF),
+    return Consumer<AdminProvider>(
+      builder: (context,adminPro,child) {
+        var width=MediaQuery.of(context).size.width;
+        var isAllSelected=adminPro.selectedBulkCustomerListIndex.length==adminPro.customersDocCount;
+        if(adminPro.isLoadingCustomers){
+          return const Center(child: SizedBox.shrink());
+        }
+        return Column(
+          children: [
+            const SizedBox(height: 8,),
+             Row(
+                      children: [
+                        adminPro.isEnableBulkCustomerSelection?InkWell(
+                            onTap:isAllSelected?null: () {
+                             adminPro.selectAllBulkCustomerIndex();
+                            },
+                            child: Container(
+                              height: 30,
+                              alignment: Alignment.center,
+                              // width: width / 9.14,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: width / 106.6,
+                              ),
+                              decoration: BoxDecoration(
+                                color:isAllSelected?blue3F9D: whiteF3F3,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: "Select all",
+                                fontSize: width / 100,
+                                fontweight: wt500,
+                                color:isAllSelected?Colors.white: black5454,
+                              ),
+                            )):InkWell(
+                            onTap: () {
+                             adminPro.enableSelectionBulkCustomer();
+                            },
+                            child: Container(
+                              height: 30,
+                              alignment: Alignment.center,
+                              // width: width / 9.14,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: width / 106.6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: whiteF3F3,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: "Select",
+                                fontSize: width / 100,
+                                fontweight: wt500,
+                                color: black5454,
+                              ),
+                            )),
+                        const SizedBox(width: 8,),
+                        adminPro.selectedBulkCustomerListIndex.isNotEmpty? InkWell(
+                            onTap:() {
+                              adminPro.removeBulkCustomerAllIndex();
+                            },
+                            child: Container(
+                              height: 30,
+                              alignment: Alignment.center,
+                              // width: width / 9.14,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: width / 106.6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: whiteF3F3,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: "Unselect all",
+                                fontSize: width / 100,
+                                fontweight: wt500,
+                                color: black5454,
+                              ),
+                            )):const SizedBox.shrink(),
+                      ],
+                    ),
+            const SizedBox(height: 8,),
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Table(
+                border: TableBorder.symmetric(
+                  inside: BorderSide(color: Colors.grey.shade300),
                 ),
+                columnWidths: const {
+                  0: FixedColumnWidth(60), // checkbox column
+                },
                 children: [
 
-                  // FIRST COLUMN HEADER
-                  const Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: SizedBox.shrink(),
-                  ),
+                  // HEADER
+                  TableRow(
+                    decoration: const BoxDecoration(
+                      color: Color(0xffEAF2FF),
+                    ),
+                    children: [
 
-                  // OTHER HEADERS
-                  ...headers.map(
-                        (h) => Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        h,
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                      // FIRST COLUMN HEADER
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: SizedBox.shrink(),
+                      ),
+
+                      // OTHER HEADERS
+                      ...headers.map(
+                            (h) => Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            h,
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
+
+                  // ROWS
+                  ...rows.asMap().entries.map((entry) {
+
+                    int index = entry.key;
+                    List<String> r = entry.value;
+
+                    final custId = r[5];
+                    var isSelected=adminPro.selectedBulkCustomerListIndex.contains(custId);
+
+                    return TableRow(
+                      children: [
+
+                        // CHECKBOX COLUMN
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Center(
+                            child:adminPro.isEnableBulkCustomerSelection
+                                    ? Checkbox(
+                                  value: isSelected,
+                                  onChanged: (value) {
+                                    adminPro.addBulkCustomerSelectedIndex(
+                                      custId,
+                                    );
+                                  },
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius:
+                                    BorderRadius.circular(2),
+                                  ),
+                                )
+                                    : const SizedBox.shrink()
+                          ),
+                        ),
+
+                        // OTHER CELLS
+                        ...r.map(
+                              (cell) => Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              cell,
+                              style: GoogleFonts.poppins(fontSize: 13),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
                 ],
               ),
-
-              // ROWS
-              ...rows.asMap().entries.map((entry) {
-
-                int index = entry.key;
-                List<String> r = entry.value;
-
-                final custId = r[5];
-
-
-                return TableRow(
-                  children: [
-
-                    // CHECKBOX COLUMN
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Center(
-                        child: Consumer<AdminProvider>(
-                          builder: (context, adpro, child) {
-                            var isSelected=adpro.selectedBulkCustomerListIndex.contains(custId);
-                            return adpro.isEnableBulkCustomerSelection
-                                ? Checkbox(
-                              value: isSelected,
-                              onChanged: (value) {
-                                adpro.addBulkCustomerSelectedIndex(
-                                  custId,
-                                );
-                              },
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                BorderRadius.circular(2),
-                              ),
-                            )
-                                : const SizedBox.shrink();
-                          },
-                        ),
-                      ),
-                    ),
-
-                    // OTHER CELLS
-                    ...r.map(
-                          (cell) => Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          cell,
-                          style: GoogleFonts.poppins(fontSize: 13),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      }
     );
   }
 }
@@ -840,6 +847,10 @@ class PaginationCustomerWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               building: provider.selectedBuildingFrom,
               location: provider.selectedLocationFrom,
+              customerPrice:provider.bulkFromPriceCtlr.text.trim(),
+              customerStatus: provider.selectedCustomerStatusFrom,
+              customerCategory: provider.selectedCustomerCategoryFrom,
+              customerVatCategory: provider.selectedVatCategoryFrom,
             );
           },
           onPreviousPage: () {
@@ -852,6 +863,10 @@ class PaginationCustomerWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               building: provider.selectedBuildingFrom,
               location: provider.selectedLocationFrom,
+              customerPrice:provider.bulkFromPriceCtlr.text.trim(),
+              customerStatus: provider.selectedCustomerStatusFrom,
+              customerCategory: provider.selectedCustomerCategoryFrom,
+              customerVatCategory: provider.selectedVatCategoryFrom,
             );
           },
           onNextPage: (callType) {
@@ -864,6 +879,10 @@ class PaginationCustomerWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               building: provider.selectedBuildingFrom,
               location: provider.selectedLocationFrom,
+              customerPrice:provider.bulkFromPriceCtlr.text.trim(),
+              customerStatus: provider.selectedCustomerStatusFrom,
+              customerCategory: provider.selectedCustomerCategoryFrom,
+              customerVatCategory: provider.selectedVatCategoryFrom,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

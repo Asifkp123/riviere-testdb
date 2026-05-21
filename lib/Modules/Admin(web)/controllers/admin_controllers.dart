@@ -19806,6 +19806,8 @@ class AdminProvider with ChangeNotifier {
 
       notifyListeners();
       await fetchInitialCustomersReport();
+      isEnableBulkCustomerSelection=false;
+      selectedBulkCustomerListIndex.clear();
       clearAllChangeScreenFilters();
       back(context);
     } catch (e, st) {
@@ -19935,6 +19937,10 @@ class AdminProvider with ChangeNotifier {
     String? routeNumber,
     String? building,
     String? location,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerCategory,
+    String? customerVatCategory,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -19952,6 +19958,10 @@ class AdminProvider with ChangeNotifier {
         location: location,
         salesManQuery: salesManQuery,
         page: pageIndex,
+        customerPrice:customerPrice,
+        customerStatus: customerStatus,
+        customerCategory: customerCategory,
+        customerVatCategory: customerVatCategory,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -29934,16 +29944,18 @@ class AdminProvider with ChangeNotifier {
     isLoadingDsrClearance = false;
     notifyListeners();
   }
+  bool isSelectAllBulkCustomer=false;
   Future<void> selectAllBulkCustomerIndex() async {
     selectedBulkCustomerListIndex.clear();
 
     final int totalPages = (customersDocCount / customersPageSize).ceil();
-
+    isSelectAllBulkCustomer=true;
     isLoadingCustomers = true;
     notifyListeners();
 
     await _fetchAllBulkCustomerPages(totalPages: totalPages);
     totalPossibleDocCount=selectedBulkCustomerListIndex.length;
+    isSelectAllBulkCustomer=false;
     isLoadingCustomers = false;
     notifyListeners();
   }
@@ -30002,6 +30014,10 @@ class AdminProvider with ChangeNotifier {
         routeNumber: selectedRouteNoForReport,
         building: selectedBuildingFrom,
         location: selectedLocationFrom,
+        customerPrice:bulkFromPriceCtlr.text.trim(),
+        customerStatus:selectedCustomerStatusFrom,
+        customerCategory:selectedCustomerCategoryFrom,
+        customerVatCategory: selectedVatCategoryFrom,
       );
 
       _addItemsToBulkCustomerSelection(
@@ -30017,6 +30033,10 @@ class AdminProvider with ChangeNotifier {
       routeNumber: selectedRouteNoForReport,
       building: selectedBuildingFrom,
       location: selectedLocationFrom,
+      customerPrice:bulkFromPriceCtlr.text.trim(),
+      customerStatus:selectedCustomerStatusFrom,
+      customerCategory:selectedCustomerCategoryFrom,
+      customerVatCategory: selectedVatCategoryFrom,
     );
   }
 var totalPossibleDocCount=0;
@@ -30052,6 +30072,7 @@ var totalPossibleDocCount=0;
     notifyListeners();
   }
   void removeBulkCustomerAllIndex() {
+    isEnableBulkCustomerSelection=false;
     selectedBulkCustomerListIndex.clear();
     notifyListeners();
   }
