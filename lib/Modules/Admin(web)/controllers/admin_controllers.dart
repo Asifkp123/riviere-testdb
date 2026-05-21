@@ -18,6 +18,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xls;
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/ServiceRequestModel.dart';
@@ -21114,6 +21115,203 @@ class AdminProvider with ChangeNotifier {
   DateTime? fromCustomerReportDate;
   DateTime? toCustomerReportDate;
 
+  void selectCustomerReportDateFilter(BuildContext context) async {
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            bool isManual = false;
+
+            final fromController = TextEditingController(
+              text: fromCustomerReportDate != null
+                  ? "${fromCustomerReportDate!.day.toString().padLeft(2, '0')}/${fromCustomerReportDate!.month.toString().padLeft(2, '0')}/${fromCustomerReportDate!.year}"
+                  : "",
+            );
+            final toController = TextEditingController(
+              text: toCustomerReportDate != null
+                  ? "${toCustomerReportDate!.day.toString().padLeft(2, '0')}/${toCustomerReportDate!.month.toString().padLeft(2, '0')}/${toCustomerReportDate!.year}"
+                  : "",
+            );
+
+            DateTime? pickedFrom;
+            DateTime? pickedTo;
+
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    "Select Date Range",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      isManual ? Icons.calendar_today : Icons.edit,
+                      color: Colors.blue,
+                    ),
+                    onPressed: () => setState(() => isManual = !isManual),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                height: 350,
+                width: 350,
+                child: isManual
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: fromController,
+                            keyboardType: TextInputType.datetime,
+                            decoration: InputDecoration(
+                              labelText: "From Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 15),
+                          TextField(
+                            controller: toController,
+                            keyboardType: TextInputType.datetime,
+                            decoration: InputDecoration(
+                              labelText: "To Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : SfDateRangePicker(
+                        selectionMode: DateRangePickerSelectionMode.range,
+                        onSelectionChanged:
+                            (DateRangePickerSelectionChangedArgs args) {
+                          if (args.value is PickerDateRange) {
+                            pickedFrom =
+                                (args.value as PickerDateRange).startDate;
+                            pickedTo = (args.value as PickerDateRange).endDate;
+                          }
+                        },
+                        initialSelectedRange: PickerDateRange(
+                          fromCustomerReportDate,
+                          toCustomerReportDate,
+                        ),
+                        maxDate: DateTime.now(),
+                        headerStyle: const DateRangePickerHeaderStyle(
+                          textStyle: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        monthViewSettings:
+                            const DateRangePickerMonthViewSettings(
+                          firstDayOfWeek: 1,
+                        ),
+                      ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    fromCustomerReportDate = null;
+                    toCustomerReportDate = null;
+                    notifyListeners();
+
+                    Navigator.pop(context);
+                  },
+                  child: const Text(
+                    "Clear",
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    DateTime? start;
+                    DateTime? end;
+
+                    if (isManual) {
+                      try {
+                        List<String> d1 = fromController.text.split('/');
+                        List<String> d2 = toController.text.split('/');
+
+                        if (d1.length == 3 && d2.length == 3) {
+                          start = DateTime(
+                            int.parse(d1[2]),
+                            int.parse(d1[1]),
+                            int.parse(d1[0]),
+                          );
+                          end = DateTime(
+                            int.parse(d2[2]),
+                            int.parse(d2[1]),
+                            int.parse(d2[0]),
+                            23,
+                            59,
+                            59,
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content:
+                                  Text("Invalid date format! Use DD/MM/YYYY"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
+                        }
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content:
+                                Text("Invalid date format! Use DD/MM/YYYY"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+                    } else {
+                      start = pickedFrom;
+                      end = pickedTo ?? pickedFrom;
+                      if (start != null) {
+                        start = DateTime(start.year, start.month, start.day);
+                      }
+                      if (end != null) {
+                        end =
+                            DateTime(end.year, end.month, end.day, 23, 59, 59);
+                      }
+                    }
+
+                    if (start != null && end != null) {
+                      fromCustomerReportDate = start;
+                      toCustomerReportDate = end;
+                      notifyListeners();
+                    }
+
+                    Navigator.pop(context);
+                  },
+                  child: const Text(
+                    "OK",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   void selectFromDateCustomerReport(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
@@ -26427,14 +26625,49 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
     try {
-      // Create workbook
       final xls.Workbook workbook = xls.Workbook();
       final xls.Worksheet sheet = workbook.worksheets[0];
-
-      // Sheet name
       sheet.name = 'Customer Consumption Report';
 
-      // Headers
+      /// ---------------- FIND ALL UNIQUE PRODUCT NAMES ----------------
+      Set<String> allProductNames = {};
+
+      for (var settlement in filterCustomerConsumptionReportList) {
+        final int fiveGallonCount =
+            settlement.fiveGallonBottle?.totalCount ?? 0;
+
+        final int totalConsumption =
+            settlement.totalConsumption ?? 0;
+
+        final int displayValue =
+        fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+
+        if (displayValue > 0) {
+          allProductNames.add(
+            "Five Gallon(${settlement.agreementType ?? ''})",
+          );
+        }
+
+        if (settlement.focBottles > 0) {
+          allProductNames.add("FOC");
+        }
+
+        if (settlement.mFocBottles > 0) {
+          allProductNames.add("M FOC");
+        }
+
+        for (var p in settlement.products) {
+          allProductNames.add(p.name.trim());
+        }
+
+        for (var c in settlement.coupons) {
+          allProductNames.add(c.name.trim());
+        }
+      }
+
+      List<String> productColumns = allProductNames.toList();
+
+      /// ---------------- FIXED HEADERS ----------------
       final headers = [
         'Sl',
         'Region',
@@ -26451,71 +26684,50 @@ class AdminProvider with ChangeNotifier {
         'Floor',
         'Room Number',
         'Active Date',
-        'Products',
-        'Quantity'
       ];
 
-      /// ---------------- Title ----------------
-      sheet.getRangeByName('A1').setText('Customer Consumption Report');
-      sheet.getRangeByName('A1:Q1').merge();
+      /// ---------------- TITLE ----------------
+      sheet.getRangeByName('A1').setText(
+        'Customer Consumption Report',
+      );
+
+      sheet.getRangeByName(
+        'A1:${_getExcelColumnName(headers.length + productColumns.length)}1',
+      ).merge();
+
       sheet.getRangeByName('A1').cellStyle.bold = true;
       sheet.getRangeByName('A1').cellStyle.fontSize = 14;
 
-      /// ---------------- Header Row ----------------
+      /// ---------------- FIXED HEADER ROW ----------------
       for (int i = 0; i < headers.length; i++) {
-        final cell = sheet.getRangeByIndex(3, i + 1);
+        final cell = sheet.getRangeByIndex(
+          3,
+          i + 1,
+        );
+
         cell.setText(headers[i]);
         cell.cellStyle.bold = true;
         cell.cellStyle.backColor = '#D9EAD3';
       }
 
+      /// ---------------- PRODUCT HEADER ROW ----------------
+      int dynamicStartCol = headers.length + 1;
+
+      for (int i = 0; i < productColumns.length; i++) {
+        final cell = sheet.getRangeByIndex(
+          3,
+          dynamicStartCol + i,
+        );
+
+        cell.setText(productColumns[i]);
+        cell.cellStyle.bold = true;
+        cell.cellStyle.backColor = '#D9EAD3';
+      }
+
+      /// ---------------- DATA ROWS ----------------
       int rowIndex = 4;
 
-      /// ---------------- Data Rows ----------------
       for (var settlement in filterCustomerConsumptionReportList) {
-        List<String> productNames = [];
-        List<String> quantities = [];
-
-        /// Five Gallon
-        final int fiveGallonCount =
-            settlement.fiveGallonBottle?.totalCount ?? 0;
-
-        final int totalConsumption =
-            settlement.totalConsumption ?? 0;
-
-        final int displayValue =
-        fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
-
-        if (displayValue > 0) {
-          productNames.add(
-              "Five Gallon(${settlement.agreementType ?? ''})");
-          quantities.add(displayValue.toString());
-        }
-
-        /// FOC
-        if (settlement.focBottles > 0) {
-          productNames.add("FOC");
-          quantities.add(settlement.focBottles.toString());
-        }
-
-        /// M FOC
-        if (settlement.mFocBottles > 0) {
-          productNames.add("M FOC");
-          quantities.add(settlement.mFocBottles.toString());
-        }
-
-        /// Products
-        for (var p in settlement.products) {
-          productNames.add(p.name.trim());
-          quantities.add(p.quantity.toString());
-        }
-
-        /// Coupons
-        for (var c in settlement.coupons) {
-          productNames.add(c.name.trim());
-          quantities.add(c.quantity.toString());
-        }
-
         final rowData = [
           settlement.serialNumber.toString(),
           settlement.region ?? '',
@@ -26532,47 +26744,95 @@ class AdminProvider with ChangeNotifier {
           settlement.floor ?? '',
           settlement.roomNumber ?? '',
           settlement.activeDate != null
-              ? DateFormat('dd/MM/yyyy')
-              .format(settlement.activeDate!)
+              ? DateFormat(
+            'dd/MM/yyyy',
+          ).format(
+            settlement.activeDate!,
+          )
               : '',
-          productNames.join('\n'),
-          quantities.join('\n'),
         ];
 
+        /// Fixed columns
         for (int col = 0; col < rowData.length; col++) {
-          final cell =
-          sheet.getRangeByIndex(rowIndex, col + 1);
+          sheet
+              .getRangeByIndex(
+            rowIndex,
+            col + 1,
+          )
+              .setText(
+            rowData[col],
+          );
+        }
 
-          cell.setText(rowData[col]);
+        /// ---------------- PRODUCT QTY MAP ----------------
+        Map<String, String> productQtyMap = {};
 
-          // Enable wrap text for products/qty
-          cell.cellStyle.wrapText = true;
+        final int fiveGallonCount =
+            settlement.fiveGallonBottle?.totalCount ?? 0;
+
+        final int totalConsumption =
+            settlement.totalConsumption ?? 0;
+
+        final int displayValue =
+        fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+
+        if (displayValue > 0) {
+          productQtyMap[
+          "Five Gallon(${settlement.agreementType ?? ''})"] =
+              displayValue.toString();
+        }
+
+        if (settlement.focBottles > 0) {
+          productQtyMap['FOC'] =
+              settlement.focBottles.toString();
+        }
+
+        if (settlement.mFocBottles > 0) {
+          productQtyMap['M FOC'] =
+              settlement.mFocBottles.toString();
+        }
+
+        for (var p in settlement.products) {
+          productQtyMap[p.name.trim()] =
+              p.quantity.toString();
+        }
+
+        for (var c in settlement.coupons) {
+          productQtyMap[c.name.trim()] =
+              c.quantity.toString();
+        }
+
+        /// Dynamic product columns
+        for (int i = 0; i < productColumns.length; i++) {
+          final productName =
+          productColumns[i];
+
+          sheet
+              .getRangeByIndex(
+            rowIndex,
+            dynamicStartCol + i,
+          )
+              .setText(
+            productQtyMap[
+            productName] ??
+                '',
+          );
         }
 
         rowIndex++;
       }
 
-      /// ---------------- Auto fit ----------------
-      sheet.autoFitColumn(1);
-      sheet.autoFitColumn(2);
-      sheet.autoFitColumn(3);
-      sheet.autoFitColumn(4);
-      sheet.autoFitColumn(5);
-      sheet.autoFitColumn(6);
-      sheet.autoFitColumn(7);
-      sheet.autoFitColumn(8);
-      sheet.autoFitColumn(9);
-      sheet.autoFitColumn(10);
-      sheet.autoFitColumn(11);
-      sheet.autoFitColumn(12);
-      sheet.autoFitColumn(13);
-      sheet.autoFitColumn(14);
-      sheet.autoFitColumn(15);
-      sheet.autoFitColumn(16);
-      sheet.autoFitColumn(17);
+      /// ---------------- AUTO FIT ----------------
+      for (int i = 1;
+      i <= headers.length + productColumns.length;
+      i++) {
+        sheet.autoFitColumn(i);
+      }
 
-      /// Save workbook
-      final List<int> bytes = workbook.saveAsStream();
+      /// ---------------- SAVE FILE ----------------
+      final List<int> bytes =
+      workbook.saveAsStream();
+
       workbook.dispose();
 
       if (kIsWeb) {
@@ -26582,21 +26842,49 @@ class AdminProvider with ChangeNotifier {
         );
 
         final url =
-        html.Url.createObjectUrlFromBlob(blob);
+        html.Url.createObjectUrlFromBlob(
+            blob);
 
-        html.AnchorElement(href: url)
+        html.AnchorElement(
+          href: url,
+        )
           ..setAttribute(
-              'download',
-              'customer_consumption_report.xlsx')
+            'download',
+            'customer_consumption_report.xlsx',
+          )
           ..click();
 
         html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      print("Excel export error: $e");
+      print(
+        'Excel export error: $e',
+      );
     }
   }
 
+  /// Convert column number to Excel letters
+  String _getExcelColumnName(
+      int columnNumber,
+      ) {
+    String columnName = '';
+
+    while (columnNumber > 0) {
+      int remainder =
+          (columnNumber - 1) % 26;
+
+      columnName =
+          String.fromCharCode(
+            65 + remainder,
+          ) +
+              columnName;
+
+      columnNumber =
+          (columnNumber - 1) ~/ 26;
+    }
+
+    return columnName;
+  }
   int depositReportPageSize = 100;
   int depositReportCurrentPageIndex = 0;
   int depositReportTotalPages = 0;
@@ -26606,9 +26894,14 @@ class AdminProvider with ChangeNotifier {
   bool isUsingAlgoliaForDepositReport = false;
 
   TextEditingController depositReportSearchQuery = TextEditingController();
+  TextEditingController buildingNameForDepositReportController = TextEditingController();
+  TextEditingController buildingNumberForDepositReportController = TextEditingController();
 
   List<DepositReportModel> depositReportList = [];
   List<DepositReportModel> filterDepositReportList = [];
+
+  List<String> depositReportBuildingNameList = [];
+  List<String> depositReportBuildingNumberList = [];
 
   void assignSerialNumbersDepositReport(List<DepositReportModel> list,
       {int start = 1}) {
@@ -26620,6 +26913,29 @@ class AdminProvider with ChangeNotifier {
   void _processFetchedDataForDepositReport(List<DepositReportModel> results) {
     depositReportList = results;
     filterDepositReportList = List<DepositReportModel>.from(results);
+
+    if (buildingNameForDepositReportController.text.isEmpty) {
+      if (depositReportBuildingNameList.isEmpty) {
+        depositReportBuildingNameList = results
+            .map((e) => e.buildingName ?? '')
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList();
+        depositReportBuildingNameList.sort();
+      }
+    }
+
+    if (buildingNumberForDepositReportController.text.isEmpty) {
+      if (depositReportBuildingNumberList.isEmpty) {
+        depositReportBuildingNumberList = results
+            .map((e) => e.buildingNumber ?? '')
+            .where((num) => num.isNotEmpty)
+            .toSet()
+            .toList();
+        depositReportBuildingNumberList.sort();
+      }
+    }
+
     notifyListeners();
   }
 
@@ -26629,6 +26945,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? buildingName,
+    String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -26638,6 +26956,8 @@ class AdminProvider with ChangeNotifier {
       routeQuery,
       customerTypeQuery,
       serviceDay,
+      buildingName,
+      buildingNumber,
       fromDate,
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
@@ -26649,12 +26969,16 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? buildingName,
+    String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
     isLoadingDepositReport = true;
     notifyListeners();
 
+    print("hhebfvjkqebhv "+buildingName!);
+    print("hhebfvjkqebhv "+buildingNumber!);
     try {
       final hasFilters = hasActiveDepositReportFilters(
         queryText: queryText,
@@ -26662,6 +26986,8 @@ class AdminProvider with ChangeNotifier {
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
         serviceDay: serviceDay,
+        buildingName: buildingName,
+        buildingNumber: buildingNumber,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -26685,6 +27011,8 @@ class AdminProvider with ChangeNotifier {
           fromDate: fromDate,
           toDate: toDate,
           serviceDay: serviceDay,
+          buildingNameQuery: buildingName,
+          buildingNumberQuery: buildingNumber,
           page: 0,
         );
 
@@ -26706,6 +27034,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? buildingName,
+    String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -26723,6 +27053,8 @@ class AdminProvider with ChangeNotifier {
         routeQuery: routeQuery,
         serviceDay: serviceDay,
         customerTypeQuery: customerTypeQuery,
+        buildingNameQuery: buildingName,
+        buildingNumberQuery: buildingNumber,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -26753,10 +27085,14 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
   }) async {
+    print("building   "+buildingNameQuery!);
+    print("building   "+buildingNumberQuery!);
     try {
       final filterableFields = {
         'ROUTE_NUMBER':
@@ -26771,6 +27107,13 @@ class AdminProvider with ChangeNotifier {
         'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
             ? null
             : serviceDay,
+        'BUILDING_NAME':
+            (buildingNameQuery == '' || buildingNameQuery.trim().isEmpty)
+                ? null
+                : buildingNameQuery,
+        'BUILDING_NUMBER': (buildingNumberQuery == '' || buildingNumberQuery.trim().isEmpty)
+                ? null
+                : buildingNumberQuery,
       };
 
       List<String> filtersList = [];
@@ -26834,6 +27177,8 @@ class AdminProvider with ChangeNotifier {
   void clearDepositReportModelReports() {
     selectedCustomerTypeForReport = "Customer Type";
     depositReportSearchQuery.clear();
+    buildingNameForDepositReportController.clear();
+    buildingNumberForDepositReportController.clear();
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
     selectedComplaintTypeForReport = null;
@@ -26841,6 +27186,8 @@ class AdminProvider with ChangeNotifier {
     selectedServiceDayForReport = 'Service Day';
     toCustomerReportDate = null;
     filterDepositReportList.clear();
+    depositReportBuildingNameList.clear();
+    depositReportBuildingNumberList.clear();
     notifyListeners();
   }
 
