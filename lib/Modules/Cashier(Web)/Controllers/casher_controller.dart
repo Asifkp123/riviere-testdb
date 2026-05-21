@@ -7209,6 +7209,7 @@ class CashierProvider with ChangeNotifier {
             (element) => element['id'] == selectedSalesmanId)['name'],
         salesmanRoute: salesmanRouteString,
         staffType: '',
+        excessAmount:  0.0,
       );
 
       await db.collection('CREDIT_SETTLEMENT').doc(settlement.id).set({
@@ -7307,6 +7308,7 @@ class CashierProvider with ChangeNotifier {
         salesmanName: staffName,
         salesmanRoute: Route,
         staffType: '',
+        excessAmount:  0.0,
       );
 
       // await db
@@ -7430,6 +7432,7 @@ class CashierProvider with ChangeNotifier {
         salesmanName: staffName,
         salesmanRoute: Route,
         staffType: '',
+        excessAmount:  0.0,
       );
 
       // await db
@@ -7600,6 +7603,7 @@ class CashierProvider with ChangeNotifier {
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['STAFF_ROUTE'] ?? '',
           staffType: data['STAFF_JOB_ROLE'] ?? '',
+          excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
         );
       }).toList();
 
@@ -7654,6 +7658,7 @@ class CashierProvider with ChangeNotifier {
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['STAFF_ROUTE'] ?? '',
           staffType: data['STAFF_JOB_ROLE'] ?? '',
+          excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
         );
       }).toList();
 

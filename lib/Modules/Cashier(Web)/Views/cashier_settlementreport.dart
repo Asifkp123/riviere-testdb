@@ -67,7 +67,7 @@ class CashierSettlementReport extends StatelessWidget {
                   children: [
                     SizedBox(
                       height: 60,
-                      width: width / 2.1,
+                      width: width / 2.4,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
@@ -172,41 +172,7 @@ class CashierSettlementReport extends StatelessWidget {
                         );
                       },
                     ),
-                    // SizedBox(width: width / 80),
-                    // Consumer<CashierSettlementProvider>(
-                    //   builder: (context, provider, child) => GestureDetector(
-                    //     onTap: () {
-                    //       provider.setSearchQuery(provider.searchController.text);
-                    //     },
-                    //     child: Container(
-                    //       padding: const EdgeInsets.symmetric(horizontal: 15),
-                    //       height: 40,
-                    //       decoration: BoxDecoration(
-                    //         borderRadius: BorderRadius.circular(30),
-                    //         color: blue2C3F,
-                    //       ),
-                    //       child: Row(
-                    //         mainAxisAlignment: MainAxisAlignment.center,
-                    //         children: [
-                    //           Text(
-                    //             "Search",
-                    //             style: GoogleFonts.poppins(
-                    //               fontWeight: FontWeight.w500,
-                    //               fontSize: 14,
-                    //               color: whiteFFFF,
-                    //             ),
-                    //           ),
-                    //           const SizedBox(width: 5),
-                    //           const Icon(
-                    //             Icons.search_rounded,
-                    //             color: whiteFFFF,
-                    //             size: 18,
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
+
                     SizedBox(width: width / 80),
                     const DatePickersettlement(),
                     SizedBox(width: width / 80),
