@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 class MapProvider with ChangeNotifier {
   GoogleMapController? _mapController;
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _shiftLocationController = TextEditingController();
   LatLng? _selectedLocation;
   String _address = '';
   Set<Marker> _markers = {};
@@ -29,6 +30,7 @@ class MapProvider with ChangeNotifier {
   // Getters
   GoogleMapController? get mapController => _mapController;
   TextEditingController get searchController => _searchController;
+  TextEditingController get shiftLocationController => _shiftLocationController;
   LatLng? get selectedLocation => _selectedLocation;
   String get address => _address;
   Set<Marker> get markers => _markers;
@@ -49,6 +51,7 @@ class MapProvider with ChangeNotifier {
 
   setSelectedAddress(String address) {
     _address = address;
+    _shiftLocationController.text=address;
     notifyListeners();
   }
 
@@ -75,6 +78,7 @@ class MapProvider with ChangeNotifier {
     _selectedLocation = null;
     _address = '';
     _searchController.clear();
+    _shiftLocationController.clear();
     notifyListeners();
   }
 
@@ -597,5 +601,10 @@ class MapProvider with ChangeNotifier {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
+  }
+  void locationTextAdd(String value){
+    _selectedLocation=null;
+    _address=value;
+    notifyListeners();
   }
 }

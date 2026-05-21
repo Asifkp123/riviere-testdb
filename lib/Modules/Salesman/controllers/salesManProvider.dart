@@ -19819,6 +19819,36 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  String formatTimeStr(dynamic timestamp) {
+    DateTime? date;
+
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
+  String formatDateStr(dynamic timestamp) {
+    DateTime? date;
+
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
+  }
+
   Future<void> getSalesmanApprovedCoupons(String salesmanId) async {
     if (isLoadingSalesmanCouponApproved) return;
     isLoadingSalesmanCouponApproved = true;
