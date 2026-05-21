@@ -132,21 +132,17 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                           hintText: 'Search Name, ID, Building Name',
                                         ),
                                         CustomFilterButton(
-                                          text: adminPro.fromEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!) : "From Date",
-                                          onTap: () => adminPro
-                                              .selectFromDateEnquiryReport(context),
+                                          text:   adminPro.fromCustomerReportDate != null && adminPro.toCustomerReportDate != null
+                                              ? (DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adminPro.toCustomerReportDate!)
+                                              ? DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!)
+                                              : '${DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adminPro.toCustomerReportDate!)}')
+                                              : 'Select Date Range',
+                                          onTap: () {
+                                            adminPro.selectCustomerReportDateFilter(context);
+                                          },
                                           trailingIcon: Icons.calendar_month,
                                           iconColor: const Color(0xff545454),
-                                          width:140,
-                                        ),
-                                        CustomFilterButton(
-                                          text:
-                                          adminPro.toEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!) : "To Date",
-                                          onTap: () => adminPro
-                                              .selectToDateEnquiryReport(context),
-                                          trailingIcon: Icons.calendar_month,
-                                          iconColor: const Color(0xff545454),
-                                          width:130,
+                                          width: 250,
                                         ),
                                         CustomDropdownButton(
                                           options: adminPro.regionListForRepost,
@@ -264,44 +260,145 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             );
                                           }
                                         ),
-                                        Container(
-                                          width: width / 8.7,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(30),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(0.5),
-                                                spreadRadius: 1,
-                                                blurRadius: 2,
-                                                offset: const Offset(0, 1),
+                                        Consumer<AdminProvider>(
+                                            builder: (context,adminController,_) {
+                                            return SizedBox(
+                                              width: 210,
+                                              height: 50,
+                                              child: CustomAutocompleteForRoute(
+                                                title: '',
+                                                showTitle: false,
+                                                borderColor: grey9B9B,
+                                                borderRadius: 30,
+                                                width: 250,
+                                                hintText: 'Location',
+                                                hintTextColor: grey5454,
+                                                hintTextSize: 16,
+                                                hintTextWeight: wt400,
+                                                options: adminController.NewEnquiryReportLocationList,
+                                                controller:
+                                                adminController.NewEnquiryReportLocationFilterCT,
+                                                onSelected: (val) {
+                                                  adminController
+                                                      .setSelectedNewEnquiryLocation(val);
+                                                },
+                                                onChanged: (val) {
+                                                  if (val.isEmpty) {
+                                                    adminController
+                                                        .setSelectedNewEnquiryLocation(null);
+                                                  }
+                                                },
+                                                showShadow: true,
                                               ),
-                                            ],
-                                          ),
-                                          child: DropdownButtonExample(
-                                            options: adminPro.focListForReport,
-                                            initialValue: adminPro.selectedFocForReport,
-                                            onChanged: (value) =>
-                                                adminPro.onFocChanged(value),
+                                            );
+                                          }
+                                        ),
+                                        GestureDetector(
+                                          onTap: () {
+                                            adminPro.toggleFoc();
+
+                                            adminPro.fetchInitialNewEnquiryReport(
+                                              fromPetBottle: "Yes",
+                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+                                              foc: adminPro.selectedFocForReport,
+                                              mFoc: adminPro.selectedMFocForReport,
+                                              staffType: adminPro.selectedStaffTypeReport,
+                                              salesExecutiveQuery: adminPro.selectedExecutive,
+                                              fromDate: adminPro.fromEnquiryReportDate,
+                                              toDate: adminPro.toEnquiryReportDate,
+                                              queryText: adminPro.enquirySearchController.text,
+                                              regionQuery:adminPro.selectedRegionForCustomerReport,
+                                              routeNumber: adminPro.selectedRouteNoForReport,
+                                              customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                              locationQuery: adminPro.selectedNewEnquiryLocation,
+
+
+                                            );
+                                          },
+                                          child: Container(
+                                            width: 140,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 15,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: adminPro.isFocSelected
+                                                  ? blue3F9D
+                                                  : whiteFFFF,
+                                              borderRadius: BorderRadius.circular(26),
+                                              border: Border.all(color: grey9B9B),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.5),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 2,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Center(
+                                              child: Text_Widget(
+                                                text: 'FOC',
+                                                fontSize: 12,
+                                                color: adminPro.isFocSelected
+                                                    ? whiteFFFF
+                                                    : Colors.black,
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                        Container(
-                                          width: width / 8.7,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(30),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(0.5),
-                                                spreadRadius: 1,
-                                                blurRadius: 2,
-                                                offset: const Offset(0, 1),
+                                        GestureDetector(
+                                          onTap: () {
+                                            adminPro.toggleMFoc();
+
+                                            adminPro.fetchInitialNewEnquiryReport(
+                                              fromPetBottle: "Yes",
+                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+                                              foc: adminPro.selectedFocForReport,
+                                              mFoc: adminPro.selectedMFocForReport,
+                                              staffType: adminPro.selectedStaffTypeReport,
+                                              salesExecutiveQuery: adminPro.selectedExecutive,
+                                              fromDate: adminPro.fromCustomerReportDate,
+                                              toDate: adminPro.toCustomerReportDate,
+                                              queryText: adminPro.enquirySearchController.text,
+                                              regionQuery:adminPro.selectedRegionForCustomerReport,
+                                              routeNumber: adminPro.selectedRouteNoForReport,
+                                              customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                              locationQuery: adminPro.selectedNewEnquiryLocation,
+
+
+                                            );
+                                          },
+                                          child: Container(
+                                            width: 140,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 15,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: adminPro.isMFocSelected
+                                                  ? blue3F9D
+                                                  : whiteFFFF,
+                                              borderRadius: BorderRadius.circular(26),
+                                              border: Border.all(color: grey9B9B),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.5),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 2,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Center(
+                                              child: Text_Widget(
+                                                text: 'MFOC',
+                                                fontSize: 12,
+                                                color: adminPro.isMFocSelected
+                                                    ? whiteFFFF
+                                                    : Colors.black,
                                               ),
-                                            ],
-                                          ),
-                                          child: DropdownButtonExample(
-                                            options: adminPro.mFocListForReport,
-                                            initialValue: adminPro.selectedMFocForReport,
-                                            onChanged: (value) =>
-                                                adminPro.onMFocChanged(value),
+                                            ),
                                           ),
                                         ),
                                         Consumer<AdminProvider>(
@@ -316,12 +413,14 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                     mFoc: adminPro.selectedMFocForReport,
                                                     staffType: adminPro.selectedStaffTypeReport,
                                                     salesExecutiveQuery: adminPro.selectedExecutive,
-                                                    fromDate: adminPro.fromEnquiryReportDate,
-                                                    toDate: adminPro.toEnquiryReportDate,
+                                                    fromDate: adminPro.fromCustomerReportDate,
+                                                    toDate: adminPro.toCustomerReportDate,
                                                     queryText: adminPro.enquirySearchController.text,
                                                     regionQuery:adminPro.selectedRegionForCustomerReport,
                                                     routeNumber: adminPro.selectedRouteNoForReport,
                                                     customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                                    locationQuery: adminPro.selectedNewEnquiryLocation,
+
 
                                                   );
                                                   },
@@ -370,12 +469,14 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                     mFoc: adminPro.selectedMFocForReport,
                                                     staffType: adminPro.selectedStaffTypeReport,
                                                     salesExecutiveQuery: adminPro.selectedExecutive,
-                                                    fromDate: adminPro.fromEnquiryReportDate,
-                                                    toDate: adminPro.toEnquiryReportDate,
+                                                    fromDate: adminPro.fromCustomerReportDate,
+                                                    toDate: adminPro.toCustomerReportDate,
                                                     queryText: adminPro.enquirySearchController.text,
                                                     regionQuery:adminPro.selectedRegionForCustomerReport,
                                                     routeNumber: adminPro.selectedRouteNoForReport,
                                                     customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                                    locationQuery: adminPro.selectedNewEnquiryLocation,
+
 
                                                   );
                                                 },
@@ -434,12 +535,13 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                               mFoc: adminPro.selectedMFocForReport,
                                               staffType: adminPro.selectedStaffTypeReport,
                                               salesExecutiveQuery: adminPro.selectedExecutive,
-                                              fromDate: adminPro.fromEnquiryReportDate,
-                                              toDate: adminPro.toEnquiryReportDate,
+                                              fromDate: adminPro.fromCustomerReportDate,
+                                              toDate: adminPro.toCustomerReportDate,
                                               queryText: adminPro.enquirySearchController.text,
                                               regionQuery:adminPro.selectedRegionForCustomerReport,
                                               routeNumber: adminPro.selectedRouteNoForReport,
                                               customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                              locationQuery: adminPro.selectedNewEnquiryLocation,
 
                                             ),
                                       ),

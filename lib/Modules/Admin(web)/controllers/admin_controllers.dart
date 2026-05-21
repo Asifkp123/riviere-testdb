@@ -18288,8 +18288,14 @@ class AdminProvider with ChangeNotifier {
 
   ///new enquiry report section
   TextEditingController enquirySearchController = TextEditingController();
+  TextEditingController NewEnquiryReportLocationFilterCT = TextEditingController();
+
   List<NewEnquiryReportModel> newEnquiryReportList = [];
   List<NewEnquiryReportModel> filterNewEnquiryReportList = [];
+  List<String> NewEnquiryReportLocationList = [];
+  String? selectedNewEnquiryLocation;
+
+
   int newEnquiryPageSize = 10;
   int newEnquiryCurrentPageIndex = 0;
   int newEnquiryTotalPages = 0;
@@ -18315,6 +18321,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? fromPetFoc,
     String? fromPetBottle,
+    String? locationQuery,
   }) {
     return [
       queryText,
@@ -18328,15 +18335,52 @@ class AdminProvider with ChangeNotifier {
       foc,
       mFoc,
       fromPetFoc,
-      fromPetBottle
+      fromPetBottle,     locationQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
   void _processFetchedDataForNewEnquiry(List<NewEnquiryReportModel> results) {
     newEnquiryReportList = results;
     filterNewEnquiryReportList = List<NewEnquiryReportModel>.from(results);
+    if (selectedNewEnquiryLocation == null || selectedNewEnquiryLocation!.isEmpty) {
+      NewEnquiryReportLocationList = results
+          .map((e) => e.location ?? "")
+          .where((loc) => loc.isNotEmpty)
+          .toSet()
+          .toList();
+      NewEnquiryReportLocationList.sort();
+    }
     notifyListeners();
   }
+
+  void setSelectedNewEnquiryLocation(String? val) {
+    selectedNewEnquiryLocation = val;
+    if (val == null) {
+      NewEnquiryReportLocationFilterCT.clear();
+    } else {
+      NewEnquiryReportLocationFilterCT.text = val;
+    }
+    notifyListeners();
+    fetchInitialNewEnquiryReport(
+      fromPetBottle: isPetBottleFilterClicked?"Yes":null,
+      fromPetBottleFoc: isPetBottleFocFilterClicked?"All":null,
+
+      foc: selectedFocForReport,
+      mFoc: selectedMFocForReport,
+      staffType: selectedStaffTypeReport,
+      salesExecutiveQuery: selectedExecutive,
+      fromDate: fromCustomerReportDate,
+      toDate: toCustomerReportDate,
+      queryText: enquirySearchController.text,
+      regionQuery:selectedRegionForCustomerReport,
+      routeNumber: selectedRouteNoForReport,
+      customerTypeQuery:selectedCustomerTypeForReport,
+      locationQuery:selectedNewEnquiryLocation,
+
+
+    );
+  }
+
 
   void assignNewEnquirySerialNumbers(List<NewEnquiryReportModel> list,
       {int start = 1}) {
@@ -18358,6 +18402,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? locationQuery,
   }) async {
     try {
       isLoadingEnquiry = true;
@@ -18376,6 +18421,7 @@ class AdminProvider with ChangeNotifier {
         foc: foc,
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
+        locationQuery: locationQuery,
       );
 
       if (!hasFilters) {
@@ -18403,6 +18449,7 @@ class AdminProvider with ChangeNotifier {
           mFoc: mFoc,
           foc: foc,
           page: 0,
+          locationQuery: locationQuery,
         );
         assignNewEnquirySerialNumbers(results,
             start: newEnquiryCurrentPageIndex * newEnquiryPageSize + 1);
@@ -18500,6 +18547,7 @@ class AdminProvider with ChangeNotifier {
     String? foc,
     String? mFoc,
     int page = 0,
+    String? locationQuery,
   }) async {
     try {
       //  Step 1: Build filters
@@ -18520,6 +18568,9 @@ class AdminProvider with ChangeNotifier {
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
                 : customerTypeQuery,
+        'LOCATION': (locationQuery == null || locationQuery.isEmpty)
+            ? null
+            : locationQuery,
       };
 
       List<String> filtersList = [];
@@ -20479,6 +20530,7 @@ class AdminProvider with ChangeNotifier {
     toEnquiryReportDate = normalizedTo;
     notifyListeners();
   }
+
 
   /// Reusable snackBar
   void _showError(BuildContext context, String message) {
