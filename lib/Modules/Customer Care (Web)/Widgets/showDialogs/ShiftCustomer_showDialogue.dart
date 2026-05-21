@@ -339,74 +339,153 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       ),
                                       sizedBoxHT5,
                                       Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 10),
-                                        height: height / 22,
+                                        height: height / 18,
                                         width: MediaQuery.of(context).size.width * 0.8,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(12),
                                         ),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: InkWell(
-                                                onTap: () {
-                                                  callNext(
-                                                    DetailedMapWebScreen(
-                                                      onLocationPicked: (LatLng location, String address) {
-                                                        Future.delayed(const Duration(seconds: 1), () {
-                                                          mapPro.setSelectedAddress(address);
-                                                        });
-                                                      },
-                                                    ),
-                                                    context,
-                                                  );
-                                                },
-                                                child: Text_Widget(
-                                                  text: mapPro.selectedLocation != null || mapPro.address.isNotEmpty
-                                                      ? ' ${mapPro.address}'
-                                                      : 'No location selected',
-                                                  fontSize: font10,
-                                                  fontweight: wt400,
-                                                  color: blue8ED0,
-                                                ),
-                                              ),
+                                        child: TextFormField(
+                                          controller: mapPro.shiftLocationController,
+                                          onChanged:provider.isShiftLocationLoading?null: (value) {
+                                           mapPro.locationTextAdd(value);
+                                          },
+
+                                          decoration: InputDecoration(
+                                            enabled: !provider.isShiftLocationLoading,
+                                            hintText: 'Enter location',
+                                            hintStyle: TextStyle(
+                                              fontSize: font10,
+                                              fontWeight: wt400,
+                                              color: blue8ED0,
                                             ),
-                                            Row(
+                                            border: InputBorder.none,
+                                            contentPadding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 12,
+                                            ),
+
+                                            /// Clear Button
+                                            suffixIcon: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                if (mapPro.selectedLocation != null || mapPro.address.isNotEmpty)
+                                                if (mapPro.selectedLocation != null &&
+                                                    mapPro.address.isNotEmpty)
                                                   InkWell(
                                                     onTap: () {
                                                       mapPro.clearMapControllers();
                                                     },
                                                     child: const Padding(
-                                                      padding: EdgeInsets.symmetric(horizontal: 8.0),
-                                                      child: Icon(Icons.clear, color: Colors.red, size: 18),
+                                                      padding: EdgeInsets.symmetric(horizontal: 4),
+                                                      child: Icon(
+                                                        Icons.clear,
+                                                        color: Colors.red,
+                                                        size: 18,
+                                                      ),
                                                     ),
                                                   ),
+
+                                                /// Location Icon
                                                 InkWell(
                                                   onTap: () {
                                                     callNext(
                                                       DetailedMapWebScreen(
-                                                        onLocationPicked: (LatLng location, String address) {
-                                                          Future.delayed(const Duration(seconds: 1), () {
-                                                            mapPro.setSelectedAddress(address);
-                                                          });
+                                                        onLocationPicked:
+                                                            (LatLng location, String address) {
+                                                          Future.delayed(
+                                                            const Duration(seconds: 1),
+                                                                () {
+                                                              mapPro.setSelectedAddress(address);
+                                                            },
+                                                          );
                                                         },
                                                       ),
                                                       context,
                                                     );
                                                   },
-                                                  child: Image.asset("assets/mapButton.png"),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.only(right: 10),
+                                                    child: Image.asset(
+                                                      "assets/mapButton.png",
+                                                      height: 22,
+                                                      width: 22,
+                                                    ),
+                                                  ),
                                                 ),
                                               ],
                                             ),
-                                          ],
+                                          ),
                                         ),
                                       ),
+                                      // Container(
+                                      //   padding: const EdgeInsets.symmetric(
+                                      //       horizontal: 10, vertical: 10),
+                                      //   height: height / 22,
+                                      //   width: MediaQuery.of(context).size.width * 0.8,
+                                      //   decoration: BoxDecoration(
+                                      //     color: whiteFFFF,
+                                      //     borderRadius: BorderRadius.circular(12),
+                                      //   ),
+                                      //   child: Row(
+                                      //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      //     children: [
+                                      //       Expanded(
+                                      //         child: InkWell(
+                                      //           onTap: () {
+                                      //             callNext(
+                                      //               DetailedMapWebScreen(
+                                      //                 onLocationPicked: (LatLng location, String address) {
+                                      //                   Future.delayed(const Duration(seconds: 1), () {
+                                      //                     mapPro.setSelectedAddress(address);
+                                      //                   });
+                                      //                 },
+                                      //               ),
+                                      //               context,
+                                      //             );
+                                      //           },
+                                      //           child: Text_Widget(
+                                      //             text: mapPro.selectedLocation != null || mapPro.address.isNotEmpty
+                                      //                 ? ' ${mapPro.address}'
+                                      //                 : 'No location selected',
+                                      //             fontSize: font10,
+                                      //             fontweight: wt400,
+                                      //             color: blue8ED0,
+                                      //           ),
+                                      //         ),
+                                      //       ),
+                                      //       Row(
+                                      //         mainAxisSize: MainAxisSize.min,
+                                      //         children: [
+                                      //           if (mapPro.selectedLocation != null || mapPro.address.isNotEmpty)
+                                      //             InkWell(
+                                      //               onTap: () {
+                                      //                 mapPro.clearMapControllers();
+                                      //               },
+                                      //               child: const Padding(
+                                      //                 padding: EdgeInsets.symmetric(horizontal: 8.0),
+                                      //                 child: Icon(Icons.clear, color: Colors.red, size: 18),
+                                      //               ),
+                                      //             ),
+                                      //           InkWell(
+                                      //             onTap: () {
+                                      //               callNext(
+                                      //                 DetailedMapWebScreen(
+                                      //                   onLocationPicked: (LatLng location, String address) {
+                                      //                     Future.delayed(const Duration(seconds: 1), () {
+                                      //                       mapPro.setSelectedAddress(address);
+                                      //                     });
+                                      //                   },
+                                      //                 ),
+                                      //                 context,
+                                      //               );
+                                      //             },
+                                      //             child: Image.asset("assets/mapButton.png"),
+                                      //           ),
+                                      //         ],
+                                      //       ),
+                                      //     ],
+                                      //   ),
+                                      // ),
                                       sizedBoxHT20,
                                       Row(
                                         children: [
