@@ -854,7 +854,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesExecutivePro.clearQrControllers();
             await salesExecutivePro
                 .fetchPetBottlesAndAccessories(customerDetailsModel.region);
-            salesmanPro.fetchPetBottlesAndTissue();
+            await salesmanPro.fetchPetBottlesAndTissue();
             log("Start getFiveGallonProductId");
             await salesmanPro.getFiveGallonProductId();
             log("Start fetchPhoneOrderProducts 3");
