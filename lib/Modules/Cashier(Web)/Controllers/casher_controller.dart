@@ -17119,7 +17119,8 @@ class CashierProvider with ChangeNotifier {
           settlementReceivableAmount +=
               (data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0);
           settlementCashReceived += (data['CASH_RECEIVED']?.toDouble() ?? 0.0);
-          settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0);
+          settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0) -
+              (data['SHORTAGE_TAKEN_FROM_EXCESS']?.toDouble() ?? 0.0);
           settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
         }
 
@@ -17170,7 +17171,8 @@ class CashierProvider with ChangeNotifier {
           settlementReceivableAmount +=
               data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0;
           settlementCashReceived += data['CASH_RECEIVED']?.toDouble() ?? 0.0;
-          settlementCredit += data['PENDING_AMOUNT']?.toDouble() ?? 0.0;
+          settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0) -
+              (data['SHORTAGE_TAKEN_FROM_EXCESS']?.toDouble() ?? 0.0);
           settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
         }
 

@@ -19684,6 +19684,16 @@ class AdminProvider with ChangeNotifier {
 
       // Loop through each selected customer
       for (var customer in filterCustomersReportList) {
+
+          // CHECK SELECTED CUSTOMERS
+          if (selectedBulkCustomerListIndex.isNotEmpty&&isEnableBulkCustomerSelection==true) {
+
+            final isSelected = selectedBulkCustomerListIndex.contains(customer.customerId);
+
+            if (!isSelected) {
+              continue;
+            }
+          }
         final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
         final updateData = <String, dynamic>{};
 
@@ -19796,6 +19806,8 @@ class AdminProvider with ChangeNotifier {
 
       notifyListeners();
       await fetchInitialCustomersReport();
+      isEnableBulkCustomerSelection=false;
+      selectedBulkCustomerListIndex.clear();
       clearAllChangeScreenFilters();
       back(context);
     } catch (e, st) {
@@ -19925,6 +19937,10 @@ class AdminProvider with ChangeNotifier {
     String? routeNumber,
     String? building,
     String? location,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerCategory,
+    String? customerVatCategory,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -19942,6 +19958,10 @@ class AdminProvider with ChangeNotifier {
         location: location,
         salesManQuery: salesManQuery,
         page: pageIndex,
+        customerPrice:customerPrice,
+        customerStatus: customerStatus,
+        customerCategory: customerCategory,
+        customerVatCategory: customerVatCategory,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -29867,8 +29887,13 @@ class AdminProvider with ChangeNotifier {
   final focusEnglish = FocusNode();
   final focusValue = FocusNode();
   bool isEnableSelection = false;
+  bool isEnableBulkCustomerSelection = false;
   void enableSelectionDsr() {
     isEnableSelection = !isEnableSelection;
+    notifyListeners();
+  }
+  void enableSelectionBulkCustomer() {
+    isEnableBulkCustomerSelection = !isEnableBulkCustomerSelection;
     notifyListeners();
   }
 
@@ -29891,6 +29916,17 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+  List<String> selectedBulkCustomerListIndex = [];
+  void addBulkCustomerSelectedIndex( String customerId) {
+    final exists = selectedBulkCustomerListIndex.contains(customerId);
+
+    if (exists) {
+      selectedBulkCustomerListIndex.remove(customerId);
+    } else {
+      selectedBulkCustomerListIndex.add( customerId);
+    }
+    notifyListeners();
+  }
 
   Set<String> _uniqueKeys = {};
 
@@ -29906,6 +29942,21 @@ class AdminProvider with ChangeNotifier {
     await _fetchAllPages(totalPages: totalPages);
 
     isLoadingDsrClearance = false;
+    notifyListeners();
+  }
+  bool isSelectAllBulkCustomer=false;
+  Future<void> selectAllBulkCustomerIndex() async {
+    selectedBulkCustomerListIndex.clear();
+
+    final int totalPages = (customersDocCount / customersPageSize).ceil();
+    isSelectAllBulkCustomer=true;
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    await _fetchAllBulkCustomerPages(totalPages: totalPages);
+    totalPossibleDocCount=selectedBulkCustomerListIndex.length;
+    isSelectAllBulkCustomer=false;
+    isLoadingCustomers = false;
     notifyListeners();
   }
 
@@ -29950,7 +30001,45 @@ class AdminProvider with ChangeNotifier {
       // important
     );
   }
+  Future<void> _fetchAllBulkCustomerPages({
+    required int totalPages,
+  }) async {
+    for (int page = 0; page < totalPages; page++) {
+      await fetchChangeCustomersReportAtPage(
+        page,
+        salesExecutiveQuery: selectedSalesExecutive?['name'],
+        salesManQuery:selectedSalesMans?['name'],
+        regionQuery: selectedRegionForCustomerReport,
+        serviceDayQuery: selectedServiceDayFrom,
+        routeNumber: selectedRouteNoForReport,
+        building: selectedBuildingFrom,
+        location: selectedLocationFrom,
+        customerPrice:bulkFromPriceCtlr.text.trim(),
+        customerStatus:selectedCustomerStatusFrom,
+        customerCategory:selectedCustomerCategoryFrom,
+        customerVatCategory: selectedVatCategoryFrom,
+      );
 
+      _addItemsToBulkCustomerSelection(
+        filterCustomersReportList, // will define below
+      );
+    }
+    await fetchChangeCustomersReportAtPage(
+      0,
+      salesExecutiveQuery: selectedSalesExecutive?['name'],
+      salesManQuery:selectedSalesMans?['name'],
+      regionQuery: selectedRegionForCustomerReport,
+      serviceDayQuery: selectedServiceDayFrom,
+      routeNumber: selectedRouteNoForReport,
+      building: selectedBuildingFrom,
+      location: selectedLocationFrom,
+      customerPrice:bulkFromPriceCtlr.text.trim(),
+      customerStatus:selectedCustomerStatusFrom,
+      customerCategory:selectedCustomerCategoryFrom,
+      customerVatCategory: selectedVatCategoryFrom,
+    );
+  }
+var totalPossibleDocCount=0;
   void _addItemsToSelection(
     List<dynamic> items,
     Set<String> uniqueKeys,
@@ -29965,6 +30054,13 @@ class AdminProvider with ChangeNotifier {
         });
       }
     }
+  }void _addItemsToBulkCustomerSelection(
+    List<CustomerReportModel> items,
+  ) {
+    for (var item in items) {
+
+        selectedBulkCustomerListIndex.add(item.customerId);
+    }
   }
 
   String _getKey(String docId, String customerId) {
@@ -29973,6 +30069,11 @@ class AdminProvider with ChangeNotifier {
 
   void removeAllIndex() {
     selectedDsrListIndex.clear();
+    notifyListeners();
+  }
+  void removeBulkCustomerAllIndex() {
+    isEnableBulkCustomerSelection=false;
+    selectedBulkCustomerListIndex.clear();
     notifyListeners();
   }
 
