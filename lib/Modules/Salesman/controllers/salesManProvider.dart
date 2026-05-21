@@ -5071,7 +5071,8 @@ class SalesManProvider extends ChangeNotifier {
     String orderStatus,
     DateTime firstDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     try {
       notifyPhoneOrderLoader(true);
       saleManPhoneOrdersList.clear();
@@ -5121,10 +5122,12 @@ class SalesManProvider extends ChangeNotifier {
               ...rescheduledQuery.docs,
             ];
           } else {
+            print("Fetching PENDING and Rescheduled orders for non-Sales Executive");
             final snapshot = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5134,6 +5137,7 @@ class SalesManProvider extends ChangeNotifier {
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
                 .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
                     isGreaterThanOrEqualTo: firstDate)
@@ -5161,6 +5165,7 @@ class SalesManProvider extends ChangeNotifier {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
+                .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -5187,6 +5192,7 @@ class SalesManProvider extends ChangeNotifier {
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+                .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5212,6 +5218,7 @@ class SalesManProvider extends ChangeNotifier {
                 .collection("PHONE_ORDERS")
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("REGION_ID", isEqualTo: regionId)
+                .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
@@ -19810,6 +19817,36 @@ class SalesManProvider extends ChangeNotifier {
       isLoadingSalesmanCouponPending = false;
       notifyListeners();
     }
+  }
+
+  String formatTimeStr(dynamic timestamp) {
+    DateTime? date;
+
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
+  String formatDateStr(dynamic timestamp) {
+    DateTime? date;
+
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
   }
 
   Future<void> getSalesmanApprovedCoupons(String salesmanId) async {
