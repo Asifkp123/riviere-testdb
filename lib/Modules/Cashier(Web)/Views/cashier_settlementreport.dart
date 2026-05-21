@@ -65,102 +65,77 @@ class CashierSettlementReport extends StatelessWidget {
                 decoration: const BoxDecoration(color: whiteFFFF),
                 child: Row(
                   children: [
-                    Consumer<CashierSettlementProvider>(
-                        builder: (context, value, child) {
-                      return Container(
-                        height: 60,
-                        width: width / 7.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(4)),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "Sales by Card(AED)",
-                              fontSize: 10,
-                              fontweight: wt400,
-                              color: grey5454,
-                            ),
-                            sizedBoxHT8,
-                            Text_Widget(
-                              text:
-                                  '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCard)}',
-                              fontSize: 14,
-                              fontweight: wt700,
-                              color: blue3F9D,
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
                     SizedBox(
-                      width: width / 160,
-                    ),
-                    Consumer<CashierSettlementProvider>(
-                        builder: (context, value, child) {
-                      return Container(
-                        height: 60,
-                        width: width / 7.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(4)),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                      height: 60,
+                      width: width / 2.1,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
                           children: [
-                            Text_Widget(
-                              text: " Sales by Cash(AED)",
-                              fontSize: 10,
-                              fontweight: wt400,
-                              color: grey5454,
+
+                            // CARD 1 - Sales by Card
+                            Consumer<CashierSettlementProvider>(
+                              builder: (context, value, child) {
+                                return _buildSummaryCard(
+                                  width: width,
+                                  label: "Sales by Card(AED)",
+                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCard)}',
+                                );
+                              },
                             ),
-                            sizedBoxHT8,
-                            Text_Widget(
-                              text:
-                                  '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)}',
-                              fontSize: 14,
-                              fontweight: wt700,
-                              color: blue3F9D,
+                            SizedBox(width: width / 160),
+
+                            // CARD 2 - Sales by Cash
+                            Consumer<CashierSettlementProvider>(
+                              builder: (context, value, child) {
+                                return _buildSummaryCard(
+                                  width: width,
+                                  label: "Sales by Cash(AED)",
+                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)}',
+                                );
+                              },
                             ),
+                            SizedBox(width: width / 160),
+
+                            // CARD 3 - Received Amount
+                            Consumer<CashierSettlementProvider>(
+                              builder: (context, value, child) {
+                                return _buildSummaryCard(
+                                  width: width,
+                                  label: "Received Amount(AED)",
+                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.cashReceived)}',
+                                );
+                              },
+                            ),
+                            SizedBox(width: width / 160),
+
+
+                            Consumer<CashierSettlementProvider>(
+                              builder: (context, value, child) {
+                                return _buildSummaryCard(
+                                  width: width,
+                                  label: "Credit Amount(AED)",
+                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.credit)}',
+                                );
+                              },
+                            ),
+                            SizedBox(width: width / 160),
+
+
+                            Consumer<CashierSettlementProvider>(
+                              builder: (context, value, child) {
+                                return _buildSummaryCard(
+                                  width: width,
+                                  label: "Excess Amount(AED)",
+                                  value: '${value.settlements.fold(0.0, (sum, item) => sum + item.excessAmount)}',
+                                );
+                              },
+                            ),
+
                           ],
                         ),
-                      );
-                    }),
-                    SizedBox(
-                      width: width / 160,
+                      ),
                     ),
-                    Consumer<CashierSettlementProvider>(
-                        builder: (context, value, child) {
-                      return Container(
-                        height: 60,
-                        width: width / 7.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(4)),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: " Received Amount(AED)",
-                              fontSize: 10,
-                              fontweight: wt400,
-                              color: grey5454,
-                            ),
-                            sizedBoxHT8,
-                            Text_Widget(
-                              text:
-                                  '${value.settlements.fold(0.0, (sum, item) => sum + item.cashReceived)}',
-                              fontSize: 14,
-                              fontweight: wt700,
-                              color: blue3F9D,
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
 
                     const Spacer(),
 
@@ -1545,4 +1520,37 @@ class DatePickersettlement extends StatelessWidget {
           .setDateFilter(formattedDate);
     }
   }
+}
+Widget _buildSummaryCard({
+  required double width,
+  required String label,
+  required String value,
+}) {
+  return Container(
+    height: 60,
+    width: width / 7.8,
+    decoration: BoxDecoration(
+      color: blueF3FF,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text_Widget(
+          text: label,
+          fontSize: 10,
+          fontweight: wt400,
+          color: grey5454,
+        ),
+        sizedBoxHT8,
+        Text_Widget(
+          text: value,
+          fontSize: 14,
+          fontweight: wt700,
+          color: blue3F9D,
+        ),
+      ],
+    ),
+  );
 }
