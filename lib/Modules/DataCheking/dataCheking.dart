@@ -108,6 +108,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
   int get _totalBalance => _totalLoaded - _totalUnloaded;
 
   // ── sales ─────────────────────────────────────────────────────────────────
+  String _salesTab = 'staff'; // staff or route
   bool _isLoadingSales = false;
   bool _hasSearchedSales = false;
   SalesSummary? _salesSummary;
@@ -117,6 +118,11 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
   final TextEditingController _staffSearchCtrl = TextEditingController();
   bool _isLoadingStaff = false;
   bool _showStaffDropdown = false;
+
+  // route sales
+  String? _selectedSalesRegionId;
+  String? _selectedSalesRegionName;
+  final TextEditingController _routeSearchCtrl = TextEditingController();
 
   // ── summary overlay ───────────────────────────────────────────────────────
   bool _showSummaryOverlay = false;
@@ -133,6 +139,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
   void dispose() {
     _searchCtrl.dispose();
     _staffSearchCtrl.dispose();
+    _routeSearchCtrl.dispose();
     super.dispose();
   }
 
@@ -155,14 +162,13 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     }
   }
 
-  // ── fetch staff ───────────────────────────────────────────────────────────
+  // ── fetch staff (SALESMAN AND DRIVER ONLY) ─────────────────────────────────
   Future<void> _fetchStaff() async {
     setState(() => _isLoadingStaff = true);
     try {
       final snap = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE',
-          whereIn: ['Sales Executive', 'Salesman', 'Driver'])
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
           .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
       final list = snap.docs.map((d) {
@@ -171,11 +177,11 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           id: (data['STAFF_ID'] ?? '') as String,
           name: (data['STAFF_NAME'] ?? '') as String,
           jobRole: (data['STAFF_JOB_ROLE'] ?? '') as String,
-          routeNumber: (data['STAFF_PHONE_NUMBER'] ?? '') as String,
+          routeNumber: (data['ROUTE_NUMBER'] ?? data['STAFF_PHONE_NUMBER'] ?? '') as String,
         );
       }).toList();
       list.sort((a, b) {
-        final order = {'Sales Executive': 0, 'Salesman': 1, 'Driver': 2};
+        final order = {'Salesman': 0, 'Driver': 1};
         return (order[a.jobRole] ?? 9).compareTo(order[b.jobRole] ?? 9);
       });
       setState(() {
@@ -210,7 +216,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     if (picked != null) setState(() => _selectedDate = picked);
   }
 
-  // ── generate transfer ─────────────────────────────────────────────────────
+  // ── generate transfer (unchanged) ────────────────────────────────────────
   Future<void> _generateTransfer() async {
     if (_selectedRegionId == null) {
       _snack('Please select a region first');
@@ -312,10 +318,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 
   // ── generate sales ────────────────────────────────────────────────────────
   Future<void> _generateSales() async {
-    if (_selectedStaff == null) {
-      _snack('Please select a staff member');
-      return;
-    }
     setState(() {
       _isLoadingSales = true;
       _hasSearchedSales = false;
@@ -324,15 +326,36 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     try {
       final startStr = _dayStr(_selectedDate, '00:00:00');
       final endStr = _dayStr(_selectedDate, '23:59:59');
-      final staffId = _selectedStaff!.id;
 
-      final billsSnap = await FirebaseFirestore.instance
-          .collection('BILLS')
-          .where('ADDED_BY_ID', isEqualTo: staffId)
+      final billsQuery = FirebaseFirestore.instance.collection('BILLS')
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr)
-          .where('STATUS', isEqualTo: 'COMPLETED')
-          .get();
+          .where('STATUS', isEqualTo: 'COMPLETED');
+
+      Query<Map<String, dynamic>> query = billsQuery;
+
+      if (_salesTab == 'staff') {
+        if (_selectedStaff == null) {
+          _snack('Please select a staff member');
+          setState(() => _isLoadingSales = false);
+          return;
+        }
+        query = query.where('ADDED_BY_ID', isEqualTo: _selectedStaff!.id);
+      } else {
+        // route mode
+        if (_selectedSalesRegionId == null) {
+          _snack('Please select a region first');
+          setState(() => _isLoadingSales = false);
+          return;
+        }
+        query = query.where('REGION_ID', isEqualTo: _selectedSalesRegionId);
+        final routeVal = _routeSearchCtrl.text.trim();
+        if (routeVal.isNotEmpty) {
+          query = query.where('ROUTE_NUMBER', isEqualTo: routeVal);
+        }
+      }
+
+      final billsSnap = await query.get();
 
       int filledFiveGallon = 0;
       int returnBottles = 0;
@@ -367,20 +390,28 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             productMap.containsKey(pName)
                 ? productMap[pName]!.quantity += pQty
                 : productMap[pName] = SalesProductRow(
-                productName: pName, category: pCat, quantity: pQty);
+                productName: pName,
+                category: pCat,
+                quantity: pQty);
           }
         }
       }
 
       int damagedFilled = 0;
       int damagedEmpty = 0;
-      final damageSnap = await FirebaseFirestore.instance
+      Query damageQuery = FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
-          .where('ADDED_BY', isEqualTo: staffId)
-          .where('UNLOADED', isEqualTo: 'YES')
-          .get();
+          .where('UNLOADED', isEqualTo: 'YES');
+
+      if (_salesTab == 'staff' && _selectedStaff != null) {
+        damageQuery = damageQuery.where('ADDED_BY', isEqualTo: _selectedStaff!.id);
+      } else if (_salesTab == 'route' && _selectedSalesRegionId != null) {
+        damageQuery = damageQuery.where('REGION_ID', isEqualTo: _selectedSalesRegionId);
+      }
+
+      final damageSnap = await damageQuery.get();
       for (final doc in damageSnap.docs) {
-        final data = doc.data();
+        final data = doc.data() as Map<String, dynamic>;
         final addedDate = data['ADDED_DATE'];
         if (addedDate != null && addedDate is Timestamp) {
           final dt = addedDate.toDate();
@@ -442,21 +473,17 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       ),
       body: Stack(
         children: [
-          // ── main split layout ─────────────────────────────────────────────
           isWeb
               ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // LEFT — Stock Transfer
               Expanded(
                 child: _buildTransferSection(isWeb: true),
               ),
-              // divider
               Container(
                 width: 1.5,
                 color: const Color(0xFFE2E8F0),
               ),
-              // RIGHT — Sales
               Expanded(
                 child: _buildSalesSection(isWeb: true),
               ),
@@ -472,8 +499,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               ],
             ),
           ),
-
-          // ── summary overlay ───────────────────────────────────────────────
           if (_showSummaryOverlay && _salesSummary != null)
             _buildSummaryOverlay(),
         ],
@@ -481,24 +506,18 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // LEFT — STOCK TRANSFER SECTION
-  // ═══════════════════════════════════════════════════════════════════════════
-
+  // LEFT — STOCK TRANSFER (unchanged)
   Widget _buildTransferSection({required bool isWeb}) {
     return isWeb
         ? Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // section header
         _sectionHeader(
           icon: Icons.swap_horiz_rounded,
           title: 'Stock Transfer Report',
           color: const Color(0xFF2563EB),
         ),
-        // filter card (fixed on web)
         _buildTransferFilter(),
-        // scrollable content
         Expanded(
           child: SingleChildScrollView(
             child: _buildTransferBody(),
@@ -519,7 +538,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  // ── transfer filter ───────────────────────────────────────────────────────
   Widget _buildTransferFilter() {
     return Container(
       color: Colors.white,
@@ -593,7 +611,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  // ── transfer body ─────────────────────────────────────────────────────────
   Widget _buildTransferBody() {
     if (_isLoadingTransfer) {
       return const Padding(
@@ -612,7 +629,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 
     return Column(
       children: [
-        // summary cards
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
           child: Row(children: [
@@ -634,8 +650,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             ),
           ]),
         ),
-
-        // table card
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
           child: Container(
@@ -692,8 +706,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             ),
           ),
         ),
-
-        // PDF button
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
           child: SizedBox(
@@ -768,10 +780,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     ]);
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // RIGHT — SALES SECTION
-  // ═══════════════════════════════════════════════════════════════════════════
-
+  // RIGHT — SALES SECTION (modified with tabs)
   Widget _buildSalesSection({required bool isWeb}) {
     return isWeb
         ? Column(
@@ -782,6 +791,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           title: 'Sales Report',
           color: const Color(0xFF059669),
         ),
+        _buildSalesTabBar(),
         _buildSalesFilter(),
         Expanded(
           child: SingleChildScrollView(
@@ -797,13 +807,61 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           title: 'Sales Report',
           color: const Color(0xFF059669),
         ),
+        _buildSalesTabBar(),
         _buildSalesFilter(),
         _buildSalesBody(),
       ],
     );
   }
 
-  // ── sales filter ──────────────────────────────────────────────────────────
+  Widget _buildSalesTabBar() {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          _salesTabButton('Staff Sale', 'staff'),
+          const SizedBox(width: 8),
+          _salesTabButton('Route Sale', 'route'),
+        ],
+      ),
+    );
+  }
+
+  Widget _salesTabButton(String label, String tab) {
+    final isActive = _salesTab == tab;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _salesTab = tab;
+            _hasSearchedSales = false;
+            _salesSummary = null;
+            if (tab == 'staff') {
+              _selectedStaff = null;
+            }
+          });
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: isActive ? const Color(0xFF059669) : Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: isActive ? Colors.white : Colors.grey.shade700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSalesFilter() {
     return Container(
       color: Colors.white,
@@ -811,7 +869,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // date row
           Row(children: [
             Expanded(
               child: Text(
@@ -826,39 +883,114 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                   style: TextStyle(fontSize: 12)),
             ),
           ]),
-          const SizedBox(height: 10),
-          // staff + fetch button
-          Row(children: [
-            Expanded(child: _buildStaffSearchDropdown()),
-            const SizedBox(width: 10),
-            ElevatedButton(
-              onPressed: _isLoadingSales ? null : _generateSales,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF059669),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-                elevation: 0,
+          const SizedBox(height: 12),
+
+          if (_salesTab == 'staff') ...[
+            Row(children: [
+              Expanded(child: _buildStaffSearchDropdown()),
+              const SizedBox(width: 10),
+              ElevatedButton(
+                onPressed: _isLoadingSales ? null : _generateSales,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF059669),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                  elevation: 0,
+                ),
+                child: _isLoadingSales
+                    ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white))
+                    : const Text('Fetch Sales',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 14)),
               ),
-              child: _isLoadingSales
-                  ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white))
-                  : const Text('Fetch Sales',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14)),
+            ]),
+          ] else ...[
+            // Route Sale filters
+            Row(children: [
+              Expanded(child: _buildSalesRegionDropdown()),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _routeSearchCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'Route number (optional)',
+                    hintStyle:
+                    TextStyle(fontSize: 13, color: Colors.grey.shade400),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                          color: Colors.grey.shade300, width: 0.8),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _isLoadingSales ? null : _generateSales,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF059669),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
+                child: _isLoadingSales
+                    ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white))
+                    : const Text('Fetch Route Sales',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 14)),
+              ),
             ),
-          ]),
+          ],
         ],
       ),
     );
   }
 
-  // ── staff dropdown ────────────────────────────────────────────────────────
+  Widget _buildSalesRegionDropdown() {
+    return DropdownButtonFormField<String>(
+      value: _selectedSalesRegionId,
+      hint: const Text('Select region', style: TextStyle(fontSize: 13)),
+      isExpanded: true,
+      decoration: InputDecoration(
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 0.8),
+        ),
+      ),
+      items: _regions
+          .map((r) => DropdownMenuItem<String>(
+        value: r['id'] as String,
+        child: Text(r['name'] as String,
+            style: const TextStyle(fontSize: 13)),
+      ))
+          .toList(),
+      onChanged: (v) => setState(() {
+        _selectedSalesRegionId = v;
+        _selectedSalesRegionName =
+        _regions.firstWhere((r) => r['id'] == v)['name'] as String;
+      }),
+    );
+  }
+
   Widget _buildStaffSearchDropdown() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -977,23 +1109,15 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: s.jobRole == 'Sales Executive'
-                              ? const Color(0xFFEFF6FF)
-                              : const Color(0xFFF0FDF4),
+                          color: const Color(0xFFF0FDF4),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          s.jobRole == 'Sales Executive'
-                              ? 'EXE'
-                              : s.jobRole == 'Driver'
-                              ? 'DRV'
-                              : 'SLM',
-                          style: TextStyle(
+                          s.jobRole == 'Driver' ? 'DRV' : 'SLM',
+                          style: const TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
-                            color: s.jobRole == 'Sales Executive'
-                                ? const Color(0xFF1D4ED8)
-                                : const Color(0xFF166534),
+                            color: Color(0xFF166534),
                           ),
                         ),
                       ),
@@ -1025,7 +1149,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  // ── sales body ────────────────────────────────────────────────────────────
   Widget _buildSalesBody() {
     if (_isLoadingSales) {
       return const Padding(
@@ -1036,7 +1159,9 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     }
     if (!_hasSearchedSales) {
       return _emptyState(Icons.person_search_outlined,
-          'Select a staff member and tap Fetch Sales');
+          _salesTab == 'staff'
+              ? 'Select a staff member and tap Fetch Sales'
+              : 'Select region & tap Fetch Route Sales');
     }
     if (_salesSummary == null) {
       return _emptyState(Icons.inbox_rounded, 'No sales data found');
@@ -1051,7 +1176,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // staff info bar
           Container(
             padding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1067,14 +1191,15 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${_selectedStaff!.displayLabel}  ·  ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
+                  _salesTab == 'staff'
+                      ? '${_selectedStaff!.displayLabel}  ·  ${DateFormat('dd MMM yyyy').format(_selectedDate)}'
+                      : 'Route Sales · ${_selectedSalesRegionName ?? ""} · ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
                   style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF059669)),
                 ),
               ),
-              // Live Data button → shows summary overlay
               if (_hasSearchedSales)
                 GestureDetector(
                   onTap: () =>
@@ -1102,7 +1227,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           ),
           const SizedBox(height: 12),
 
-          // metric cards
           Row(children: [
             _metricCard('Filled 5 Gallon', s.filledFiveGallon,
                 const Color(0xFF1D4ED8), const Color(0xFFEFF6FF)),
@@ -1118,7 +1242,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           ]),
           const SizedBox(height: 14),
 
-          // products table
           if (s.products.isNotEmpty) ...[
             _tableTitle('Product Sales', Icons.inventory_2_outlined,
                 const Color(0xFF2563EB)),
@@ -1135,7 +1258,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             const SizedBox(height: 14),
           ],
 
-          // coupons table
           if (s.coupons.isNotEmpty) ...[
             _tableTitle('Coupon Sales', Icons.confirmation_number_outlined,
                 const Color(0xFF7C3AED)),
@@ -1155,7 +1277,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             _emptyState(Icons.receipt_long_rounded,
                 'No product or coupon sales found'),
 
-          // PDF download
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
@@ -1223,7 +1344,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                 e.value,
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: numericCols.contains(e.key)
+                  fontWeight:
+                  numericCols.contains(e.key)
                       ? FontWeight.w600
                       : FontWeight.normal,
                   color: numericCols.contains(e.key)
@@ -1241,10 +1363,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // LIVE DATA SUMMARY OVERLAY
-  // ═══════════════════════════════════════════════════════════════════════════
-
+  // Summary Overlay (unchanged)
   Widget _buildSummaryOverlay() {
     final s = _salesSummary!;
     return GestureDetector(
@@ -1253,7 +1372,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         color: Colors.black54,
         child: Center(
           child: GestureDetector(
-            onTap: () {}, // prevent close on card tap
+            onTap: () {},
             child: Container(
               width: 480,
               margin: const EdgeInsets.all(24),
@@ -1271,7 +1390,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // header
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: const BoxDecoration(
@@ -1293,7 +1411,9 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700)),
                             Text(
-                              '${_selectedStaff!.name}  ·  ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
+                              _salesTab == 'staff'
+                                  ? '${_selectedStaff!.name}  ·  ${DateFormat('dd MMM yyyy').format(_selectedDate)}'
+                                  : '${_selectedSalesRegionName ?? "Route"} · ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
                               style: const TextStyle(
                                   color: Colors.white70, fontSize: 12),
                             ),
@@ -1308,13 +1428,10 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                       ),
                     ]),
                   ),
-
-                  // summary content
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        // bottle summary
                         _summaryRow('Filled 5 Gallon Sold',
                             '${s.filledFiveGallon}', const Color(0xFF1D4ED8)),
                         const Divider(height: 16),
@@ -1357,8 +1474,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                         ],
 
                         const SizedBox(height: 20),
-
-                        // download PDF from overlay
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton.icon(
@@ -1429,10 +1544,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     ]);
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // SHARED WIDGETS  (identical to original)
-  // ═══════════════════════════════════════════════════════════════════════════
-
+  // Shared widgets (unchanged)
   Widget _sectionHeader({
     required IconData icon,
     required String title,
@@ -1599,10 +1711,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     ),
   );
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // PDF — TRANSFER
-  // ═══════════════════════════════════════════════════════════════════════════
-
+  // PDF functions (unchanged)
   Future<void> _downloadTransferPdf() async {
     final pdf = pw.Document();
     final dateStr = DateFormat('dd MMM yyyy').format(_selectedDate);
@@ -1696,16 +1805,12 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // PDF — SALES
-  // ═══════════════════════════════════════════════════════════════════════════
-
   Future<void> _downloadSalesPdf() async {
     if (_salesSummary == null) return;
     final s = _salesSummary!;
     final pdf = pw.Document();
     final dateStr = DateFormat('dd MMM yyyy').format(_selectedDate);
-    final staffName = _selectedStaff?.name ?? '';
+    final staffName = _selectedStaff?.name ?? 'Route Sales';
     final staffRoute = _selectedStaff?.routeNumber ?? '';
 
     pdf.addPage(
@@ -1719,11 +1824,11 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                 style: pw.TextStyle(
                     fontSize: 16, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 4),
-            pw.Text('Staff: $staffName   Route: $staffRoute   Date: $dateStr',
+            pw.Text(
+                'Staff/Route: $staffName   Date: $dateStr',
                 style: const pw.TextStyle(
                     fontSize: 9, color: PdfColors.grey600)),
             pw.SizedBox(height: 8),
-            // summary chips
             pw.Row(children: [
               _pdfChip('Filled 5G', '${s.filledFiveGallon}'),
               pw.SizedBox(width: 10),

@@ -1390,6 +1390,7 @@ final isWeb=width>600;
                                             packageImagePath:
                                             'assets/icons/package-received.png',
                                             productId: item.productId,
+                                            readOnly: true,
                                             // productId: item.productId,
                                           ),
                                         );
@@ -1479,6 +1480,7 @@ final isWeb=width>600;
                                               bottleText: item.productName,
                                               packageImagePath: 'assets/icons/package-received.png',
                                               productId: item.productId,
+                                              readOnly: true,
                                             ),
                                           );
                                         },
@@ -1567,6 +1569,7 @@ final isWeb=width>600;
                                               bottleText: item.productName,
                                               packageImagePath: 'assets/icons/package-received.png',
                                               productId: item.productId,
+                                              readOnly: true,
                                             ),
                                           );
                                         },
@@ -1658,6 +1661,7 @@ final isWeb=width>600;
                                             bottleText: item.productName,
                                             packageImagePath: 'assets/icons/package-received.png',
                                             productId: item.productId,
+                                            readOnly: true,
                                           ),
                                         );
                                       },
@@ -1748,6 +1752,7 @@ final isWeb=width>600;
                                             bottleText: item.productName,
                                             packageImagePath: 'assets/icons/package-received.png',
                                             productId: item.productId,
+                                            readOnly: true,
                                           ),
                                         );
                                       },
@@ -1838,6 +1843,7 @@ final isWeb=width>600;
                                             bottleText: item.productName,
                                             packageImagePath: 'assets/icons/package-received.png',
                                             productId: item.productId,
+                                            readOnly: true,
                                           ),
                                         );
                                       },
@@ -1928,6 +1934,7 @@ final isWeb=width>600;
                                             bottleText: item.productName,
                                             packageImagePath: 'assets/icons/package-received.png',
                                             productId: item.productId,
+                                            readOnly: true,
                                           ),
                                         );
                                       },
@@ -3480,7 +3487,7 @@ class ProductsWidgetUnlo extends StatelessWidget {
   final IconData iconData;
   final String? productId;
   final String? bottleType;
-
+  final bool readOnly;
   const ProductsWidgetUnlo({
     super.key,
     required this.backgroundColor,
@@ -3495,6 +3502,7 @@ class ProductsWidgetUnlo extends StatelessWidget {
     required this.iconData,
     this.productId,
     this.bottleType,
+    this.readOnly = false,
   });
 
   @override
@@ -3561,6 +3569,7 @@ class ProductsWidgetUnlo extends StatelessWidget {
                       maxHeight: 35,
                     ),
                     child: TextField(
+                      readOnly: readOnly,
                       controller: controller,
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
@@ -3601,6 +3610,9 @@ class ProductsWidgetUnlo extends StatelessWidget {
                   child: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: controller ?? TextEditingController(),
                     builder: (context, value, child) {
+                      if (readOnly) {
+                        return const SizedBox.shrink();
+                      }
                       return value.text.isNotEmpty
                           ? IconButton(
                         padding: EdgeInsets.zero,

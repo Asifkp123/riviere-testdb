@@ -365,7 +365,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     log('Products : ${widget.customerData.products.length} IFOIERJEF ');
     log('Products : ${widget.customerData.approvedMarketingFocBottles} LKEDLEWKDEW ');
     log('Products : ${widget.customerData.approvedFocBottles} LKFNRKLJFNRLKF ');
-
+    print("sdddddddddddddddddddddddddddddddddddd");
+print(widget.newfrom);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
@@ -3185,6 +3186,19 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               builder: (context23, salesmanPro, child) {
                             return InkWell(
                               onTap: () => runOnce(() {
+                                if (widget.newfrom == "SALES_EXECUTIVE") {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        "Sales Executive can't do agreement, coming soon",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                      backgroundColor: Colors.red,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                  return;
+                                }
                                 ServiceAgreementProviderForSalesMan
                                     agreementPro = Provider.of<
                                             ServiceAgreementProviderForSalesMan>(
