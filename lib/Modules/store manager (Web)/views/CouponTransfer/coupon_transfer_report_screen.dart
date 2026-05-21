@@ -412,11 +412,11 @@ class CouponTransferReportScreen extends StatelessWidget {
           rows: provider.filteredReportData.map((item) {
             return DataRow(cells: [
               DataCell(Text(
-                item['date'] ?? '',
+                provider.formatDateStr(item['date'] ?? ''),
                 style: GoogleFonts.poppins(fontSize: 13),
               )),
               DataCell(Text(
-                item['time'] ?? '',
+                provider.formatTimeStr(item['time'] ?? ''),
                 style: GoogleFonts.poppins(fontSize: 13),
               )),
               DataCell(Text(

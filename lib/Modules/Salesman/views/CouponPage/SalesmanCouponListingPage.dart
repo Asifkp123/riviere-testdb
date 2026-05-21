@@ -251,7 +251,7 @@ class SalesmanCouponListWidget extends StatelessWidget {
                               fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: value.formatTime(transfer.addedDate ?? 'No Date'),
+                              text: value.formatDateStr(transfer.addedDate ?? 'No Date'),
                               fontSize: font14,
                               fontweight: wt500,
                             ),
@@ -269,7 +269,7 @@ class SalesmanCouponListWidget extends StatelessWidget {
                               color: statusColor,
                             ),
                             Text_Widget(
-                              text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                              text: value.formatTimeStr(transfer.addedDate ?? 'No Time'),
                               fontSize: font14,
                               fontweight: wt500,
                               color: grey5454,
