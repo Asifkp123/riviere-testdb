@@ -689,7 +689,31 @@ if(!hasSearchQuery) {
         query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
       }
 
-      if (_filterDate != null && _filterDate!.isNotEmpty) {
+
+      bool hasDateFilter = startSettlementDate != null && endSettlementDate != null;
+
+      if (hasDateFilter) {
+        print("Export - Date Range Filter Working........");
+
+        DateTime startDate = DateTime(
+          startSettlementDate!.year,
+          startSettlementDate!.month,
+          startSettlementDate!.day,
+        );
+
+        DateTime endDate = DateTime(
+          endSettlementDate!.year,
+          endSettlementDate!.month,
+          endSettlementDate!.day,
+          23, 59, 59, 999,
+        );
+
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+      }
+
+      else if (_filterDate != null && _filterDate!.isNotEmpty) {
         try {
           List<String> dateParts = _filterDate!.split('/');
           if (dateParts.length == 3) {
@@ -716,11 +740,13 @@ if(!hasSearchQuery) {
         query = query
             .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
-      } else if (_filterDate == null || _filterDate!.isEmpty) {
+      }
+
+      else if (!hasDateFilter && (_filterDate == null || _filterDate!.isEmpty)) {
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
 
-      // Execute Query
+
       QuerySnapshot snapshot = await query.get();
 
       _settlements.clear();
