@@ -20595,7 +20595,11 @@ class AdminProvider with ChangeNotifier {
 
   List<String> mFocListForReport = ['MFOC', 'All'];
   String selectedMFocForReport = 'All';
-  List<String> productFilterList = ['Product', 'All'];
+  List<String> productFilterList = [
+    'Product',
+    'All',
+    'Coupon',
+  ];
   String selectedProductFilter = 'Product';
   List<String> productNamesList = [];
 
@@ -20722,19 +20726,31 @@ class AdminProvider with ChangeNotifier {
     selectedMFocForReport = value;
     notifyListeners();
   }
+  bool isFocSelected = false;
 
-  void onPdtChanged(String displayValue) {
-    switch (displayValue) {
-      case "Five Gallon":
-        selectedProductFilter = "FILLED_FIVE_GALLON_BOTTLE";
-        break;
-      default:
-        selectedProductFilter = displayValue;
-    }
+  void toggleFoc() {
+    isFocSelected = !isFocSelected;
+
+    // selected → FOC, unselected → All
+    selectedFocForReport = isFocSelected ? 'FOC' : 'All';
+
+    notifyListeners();
+  }
+  bool isMFocSelected = false;
+
+  void toggleMFoc() {
+    isMFocSelected = !isMFocSelected;
+
+    // Set filter value based on selection
+    selectedMFocForReport = isMFocSelected ? 'MFOC' : 'All';
 
     notifyListeners();
   }
 
+  void onPdtChanged(String displayValue) {
+    selectedProductFilter = displayValue;
+    notifyListeners();
+  }
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
     _selectedRouteNoForReport = '';
@@ -26479,11 +26495,12 @@ class AdminProvider with ChangeNotifier {
       if (productCategory != null && productCategory != "Product") {
         if (productCategory == "All") {
           filtersList.add('PRODUCT_COUNT > 0');
+        } else if (productCategory == "Coupon") {
+          filtersList.add('COUPON_COUNT > 0');
         } else {
           filtersList.add('PRODUCT_CATEGORIES:"$productCategory"');
         }
       }
-
       /// ✅ DATE FILTER
       if (fromDate != null && toDate != null) {
         filtersList.add(
