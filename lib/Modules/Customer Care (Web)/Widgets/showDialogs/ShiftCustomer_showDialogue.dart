@@ -342,22 +342,33 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 10),
                                         height: height / 22,
-                                        width: MediaQuery.of(context).size.width * 0.8,
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.8,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Expanded(
                                               child: InkWell(
                                                 onTap: () {
                                                   callNext(
                                                     DetailedMapWebScreen(
-                                                      onLocationPicked: (LatLng location, String address) {
-                                                        Future.delayed(const Duration(seconds: 1), () {
-                                                          mapPro.setSelectedAddress(address);
+                                                      onLocationPicked:
+                                                          (LatLng location,
+                                                              String address) {
+                                                        Future.delayed(
+                                                            const Duration(
+                                                                seconds: 1),
+                                                            () {
+                                                          mapPro
+                                                              .setSelectedAddress(
+                                                                  address);
                                                         });
                                                       },
                                                     ),
@@ -365,7 +376,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                   );
                                                 },
                                                 child: Text_Widget(
-                                                  text: mapPro.selectedLocation != null || mapPro.address.isNotEmpty
+                                                  text: mapPro.selectedLocation !=
+                                                              null ||
+                                                          mapPro.address
+                                                              .isNotEmpty
                                                       ? ' ${mapPro.address}'
                                                       : 'No location selected',
                                                   fontSize: font10,
@@ -377,30 +391,46 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                if (mapPro.selectedLocation != null || mapPro.address.isNotEmpty)
+                                                if (mapPro.selectedLocation !=
+                                                        null ||
+                                                    mapPro.address.isNotEmpty)
                                                   InkWell(
                                                     onTap: () {
-                                                      mapPro.clearMapControllers();
+                                                      mapPro
+                                                          .clearMapControllers();
                                                     },
                                                     child: const Padding(
-                                                      padding: EdgeInsets.symmetric(horizontal: 8.0),
-                                                      child: Icon(Icons.clear, color: Colors.red, size: 18),
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                              horizontal: 8.0),
+                                                      child: Icon(Icons.clear,
+                                                          color: Colors.red,
+                                                          size: 18),
                                                     ),
                                                   ),
                                                 InkWell(
                                                   onTap: () {
                                                     callNext(
                                                       DetailedMapWebScreen(
-                                                        onLocationPicked: (LatLng location, String address) {
-                                                          Future.delayed(const Duration(seconds: 1), () {
-                                                            mapPro.setSelectedAddress(address);
+                                                        onLocationPicked:
+                                                            (LatLng location,
+                                                                String
+                                                                    address) {
+                                                          Future.delayed(
+                                                              const Duration(
+                                                                  seconds: 1),
+                                                              () {
+                                                            mapPro
+                                                                .setSelectedAddress(
+                                                                    address);
                                                           });
                                                         },
                                                       ),
                                                       context,
                                                     );
                                                   },
-                                                  child: Image.asset("assets/mapButton.png"),
+                                                  child: Image.asset(
+                                                      "assets/mapButton.png"),
                                                 ),
                                               ],
                                             ),
@@ -1855,13 +1885,20 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                             TicketResult result;
                                             if (isEditing) {
+                                              final currentRouteId =
+                                                  value10.routeNo?.isNotEmpty ==
+                                                          true
+                                                      ? value10.routeNo!
+                                                      : routeId;
+
                                               result = await value10
                                                   .editShiftLocation(
-                                                      cusID,
-                                                      "SHIFT_LOCATION",
-                                                      docId!,
-                                                      context,
-                                                      routeId);
+                                                cusID,
+                                                "SHIFT_LOCATION",
+                                                docId!,
+                                                context,
+                                                currentRouteId,
+                                              );
                                             } else {
                                               result = await value10
                                                   .addShiftLocation(
