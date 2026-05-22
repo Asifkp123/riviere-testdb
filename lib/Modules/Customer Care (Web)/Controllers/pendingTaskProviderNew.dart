@@ -1427,30 +1427,54 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // Shift Location edit flow - using ShiftCustomer_showDialogue
   void _handleLocationShiftEdit(ActivityModel activity, BuildContext context,
       CustomerCareWebMainProvider provider) {
-    print("Tapped  shiftlocation ");
-    print("dddddd+${activity.id}");
-    print("agfsgshgjshassigned to+${activity.assignedTo}");
-    print("dddddd-----------+${activity.customerId}");
+    print("=== [DEBUG START] _handleLocationShiftEdit ===");
+    print("Activity ID: ${activity.id}");
+    print("Assigned To: ${activity.assignedTo}");
+    print("Customer ID: ${activity.customerId}");
+    print("Customer Region: ${activity.customerRegion}");
+    print("Assigned Route: ${activity.assignedRoute}");
 
-    // Update shift location data in provider
+    // 1. Trigger Data Fetching
+    print("1. Calling fetchRegionsForLocation()...");
     provider.fetchRegionsForLocation();
+
+    // 2. Map existing data to controllers/variables
+    print("2. Calling updateShiftLocation()...");
     provider.updateShiftLocation(activity);
+
+    // 3. Set editing mode flag
     provider.isEditing = true;
+    print("3. provider.isEditing set to: ${provider.isEditing}");
+
+    // 4. Fetch job roles
+    print("4. Calling fetchShiftLocationJobRoles()...");
     provider.fetchShiftLocationJobRoles();
 
-    // Show shift customer dialog
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return ShiftCustomer_showDialogue(
-          cusID: activity.customerId,
-          docId: activity.id,
-          isEditing: true,
-          region: activity.customerRegion!,
-          routeId: activity.assignedRoute,
-        );
-      },
-    );
+    print("5. Attempting to open dialog...");
+
+    // Using addPostFrameCallback ensures that all provider state updates
+    // and notifyListeners() finish processing before the dialog is built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      print(
+          "6. Inside post-frame callback: Opening ShiftCustomer_showDialogue");
+
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return ShiftCustomer_showDialogue(
+            cusID: activity.customerId,
+            docId: activity.id,
+            isEditing: true,
+            region: activity.customerRegion ?? "No Region",
+            // Fall back to customerRoute when assignedRoute is empty
+            routeId: (activity.assignedRoute?.isNotEmpty == true)
+                ? activity.assignedRoute!
+                : activity.customerRoute ?? '',
+          );
+        },
+      );
+    });
+    print("=== [DEBUG END] _handleLocationShiftEdit ===");
   }
 
   // Service Request edit flow - using ServiceRequestForCustomerCare

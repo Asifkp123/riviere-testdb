@@ -2921,13 +2921,57 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     dSRClearenceRequestCount = 0;
     serviceAgreementCount = 0;
 
-    Query<T> applyDateRange<T>(Query<T> q, String dateField) => q
-        .where(dateField, isGreaterThanOrEqualTo: firstDate)
-        .where(dateField, isLessThanOrEqualTo: endDate);
+    Future<int> getDualDateCount(Query<Map<String, dynamic>> query, String dateField) async {
+      final qTimestamp = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          .where(dateField, isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
+
+      // final firstDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(firstDate);
+      // final endDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(endDate);
+      final firstDateStr = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+      final qString = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDateStr)
+          .where(dateField, isLessThanOrEqualTo: endDateStr)
+          .count()
+          .get();
+
+      final counts = await Future.wait([qTimestamp, qString]);
+      return (counts[0].count ?? 0) + (counts[1].count ?? 0);
+    }
+
+    Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> getDualDateDocs(
+        Query<Map<String, dynamic>> query, String dateField) async {
+      final qTimestamp = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          .where(dateField, isLessThanOrEqualTo: endDate)
+          .get();
+
+      final firstDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(firstDate);
+      final endDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(endDate);
+      final qString = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDateStr)
+          .where(dateField, isLessThanOrEqualTo: endDateStr)
+          .get();
+
+      final results = await Future.wait([qTimestamp, qString]);
+
+      final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+      for (final doc in results[0].docs) {
+        uniqueDocs[doc.id] = doc;
+      }
+      for (final doc in results[1].docs) {
+        uniqueDocs[doc.id] = doc;
+      }
+      return uniqueDocs.values.toList();
+    }
 
     try {
       // ── 1) CUSTOMER_CARE_LOGS ─────────────────────────────────────────────
-      final q1 = db
+      final baseQ1 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
         "OTHERCALL",
@@ -2938,12 +2982,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "PHONEORDER",
       ])
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q2 = db
+      final baseQ2 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
         "Replacement",
@@ -2952,36 +2993,26 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "Equipment Issue",
         "Support Agent",
         "Other",
-        // "LostAdjustment" intentionally removed — covered by q3
       ])
-          .where("ADDED_BY", isEqualTo: "Salesman")
+          .where("ADDED_BY", whereIn: ["Salesman",'Customer Care'])
           .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q3 = db
+      final baseQ3 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE',
           whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
           .where("ADDED_BY",
           arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q4 = db
+      final baseQ4 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q5 = db
+      final baseQ5 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
         "Replacement",
@@ -2994,24 +3025,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       ])
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final results = await Future.wait([q1, q2, q3, q4, q5]);
+      final results = await Future.wait([
+        getDualDateDocs(baseQ1, 'CREATED_AT'),
+        getDualDateDocs(baseQ2, 'CREATED_AT'),
+        getDualDateDocs(baseQ3, 'CREATED_AT'),
+        getDualDateDocs(baseQ4, 'CREATED_AT'),
+        getDualDateDocs(baseQ5, 'CREATED_AT'),
+      ]);
 
-      final List<QueryDocumentSnapshot> allDocs = [
-        ...results[0].docs,
-        ...results[1].docs,
-        ...results[2].docs,
-        ...results[3].docs,
-        ...results[4].docs,
+      final List<QueryDocumentSnapshot<Map<String, dynamic>>> allDocs = [
+        ...results[0],
+        ...results[1],
+        ...results[2],
+        ...results[3],
+        ...results[4],
       ];
 
       final Map<String, bool> uniqueMap = {};
       for (final doc in allDocs) {
-        final data = doc.data() as Map<String, dynamic>;
+        final data = doc.data();
         final callType = data["CALL_TYPE"] as String?;
         final customerId = data["CUSTOMER_ID"];
         if (callType == "LostAdjustment" || callType == "LostAgreement") {
@@ -3023,125 +3057,73 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final mergedTaskCount = uniqueMap.length;
 
       // ── 2) CANCELLED BILLS ────────────────────────────────────────────────
-      // Uses count() — requires ADDED_BY_DATE stored as Firestore Timestamp.
-      // If count seems low, your data may have string dates — use the manual
-      // loop approach from saFuture below as a fallback.
-      final cancelledFuture = applyDateRange(
-        db
-            .collection('BILLS')
-            .where('STATUS', isEqualTo: 'CANCELLED')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ORDER_TYPE', isEqualTo: 'DSR'),
-        'ADDED_BY_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final baseCancelled = db
+          .collection('BILLS')
+          .where('STATUS', isEqualTo: 'CANCELLED')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ORDER_TYPE', isEqualTo: 'DSR');
+      final cancelledFuture = getDualDateCount(baseCancelled, 'ADDED_BY_DATE');
 
       // ── 3) SHORTAGE / EXCESS ──────────────────────────────────────────────
-      final shortageFuture = applyDateRange(
-        db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('TYPE', whereIn: ['Shortage', 'Excess']),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final baseShortage = db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TYPE', whereIn: ['Shortage', 'Excess']);
+      final shortageFuture = getDualDateCount(baseShortage, 'ADDED_DATE');
 
       // ── 4) FOC REQUESTS ───────────────────────────────────────────────────
-      final focFuture = applyDateRange(
-        db
-            .collection('FOC_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'PENDING'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final baseFoc = db
+          .collection('FOC_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING');
+      final focFuture = getDualDateCount(baseFoc, 'ADDED_DATE');
 
-      final marketingFocFuture = applyDateRange(
-        db
-            .collection('MARKETING_FOC_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'PENDING'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final baseMarketingFoc = db
+          .collection('MARKETING_FOC_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING');
+      final marketingFocFuture = getDualDateCount(baseMarketingFoc, 'ADDED_DATE');
 
-      final petBottleFocFuture = applyDateRange(
-        db
-            .collection('PETBOTTLE_FOC_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'PENDING'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final basePetBottleFoc = db
+          .collection('PETBOTTLE_FOC_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING');
+      final petBottleFocFuture = getDualDateCount(basePetBottleFoc, 'ADDED_DATE');
 
       // ── 5) ENQUIRIES ──────────────────────────────────────────────────────
-      final enquiryFuture = applyDateRange(
-        db
-            .collection('ENQUIRIES')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ENQUIRY_STATUS', isEqualTo: 'SAVED'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final baseEnquiry = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+      final enquiryFuture = getDualDateCount(baseEnquiry, 'ADDED_DATE');
 
       // ── 6) DSR CLEARANCE ──────────────────────────────────────────────────
-      final dsrFuture = applyDateRange(
-        db
-            .collection('DSR_CLEARANCE_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final baseDsr = db
+          .collection('DSR_CLEARANCE_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId);
+      final dsrFuture = getDualDateCount(baseDsr, 'ADDED_DATE');
 
       // ── 7) SERVICE AGREEMENTS ─────────────────────────────────────────────
-      // Cannot use count() — ADDED_BY_DATE is stored inconsistently across
-      // documents (some Timestamp, some "yyyy-MM-dd HH:mm:ss" string).
-      // count() silently skips string-dated docs, causing a low count.
-      // Manual loop handles both formats to match the original behaviour.
-      final saFuture = db
+      final baseSa = db
           .collection('SERVICE_AGREEMENTS')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get()
-          .then((snapshot) {
-        int count = 0;
-        for (final doc in snapshot.docs) {
-          final data = doc.data();
-          DateTime? addedDate;
-          final dateField = data['ADDED_BY_DATE'];
-
-          if (dateField is Timestamp) {
-            addedDate = dateField.toDate();
-          } else if (dateField is String && dateField.trim().isNotEmpty) {
-            try {
-              addedDate = DateFormat('yyyy-MM-dd HH:mm:ss').parse(dateField);
-            } catch (e) {
-              print('Date parse error in ${doc.id}: $e');
-            }
-          }
-
-          if (addedDate != null) {
-            final isWithinRange =
-                !addedDate.isBefore(firstDate) && !addedDate.isAfter(endDate);
-            if (isWithinRange) count++;
-          }
-        }
-        return count;
-      });
+          .where('REGION_ID', isEqualTo: regionId);
+      final saFuture = getDualDateCount(baseSa, 'ADDED_BY_DATE');
 
       // ── 8) DISCOUNT PRICE ─────────────────────────────────────────────────
-      final discountPrice = applyDateRange(
-        db
-            .collection('WATER_PRICE_DISCOUNT_APPROVALS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('APPROVAL_STATUS', isEqualTo: 'PENDING'),
-        'ADDED_BY_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      final baseDiscountPrice = db
+          .collection('WATER_PRICE_DISCOUNT_APPROVALS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('APPROVAL_STATUS', isEqualTo: 'PENDING');
+      final discountPrice = getDualDateCount(baseDiscountPrice, 'ADDED_BY_DATE');
 
-      // NOTE: Cannot use count() — APPROVAL_STATUS is inside a nested PRODUCTS
-      // map which Firestore cannot filter on server-side. Full doc fetch is
-      // unavoidable until a top-level HAS_PENDING_PRODUCT boolean field is added
-      // to the document on write, after which this becomes a simple count().
-      final petBottleDiscountPrice = applyDateRange(
-        db
-            .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
-            .where('REGION_ID', isEqualTo: regionId),
-        'ADDED_BY_DATE',
-      ).get().then((snapshot) {
+      // ── 9) PETBOTTLE DISCOUNT PRICE ───────────────────────────────────────
+      final basePetBottleDiscountPrice = db
+          .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
+          .where('REGION_ID', isEqualTo: regionId);
+
+      final petBottleDiscountPrice = getDualDateDocs(basePetBottleDiscountPrice, 'ADDED_BY_DATE').then((docs) {
         int count = 0;
-        for (final doc in snapshot.docs) {
+        for (final doc in docs) {
           final productsMap =
           Map<String, dynamic>.from(doc.data()['PRODUCTS'] ?? {});
           final hasPending = productsMap.values.any((p) {
