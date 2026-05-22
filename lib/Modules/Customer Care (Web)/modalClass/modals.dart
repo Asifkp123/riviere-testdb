@@ -514,18 +514,20 @@ class ServiceRequestModel {
   final String region;
   final String route;
   final String salesMan;
-  final String? technicianName; // IN_PROGRESS_USER_NAME or SERVICED_USER_NAME
-  final String? technicianId; // IN_PROGRESS_USER_ID or SERVICED_USER_ID
-  final String? productSerialNumber; // top-level SERIAL_NUMBER
-  final String? damageReason; // DAMAGE_REASON
-  final String? serviceAmount; // SERVICE_AMOUNT
-  final List<SparePartModel> spareParts; // SPARE_PARTS_LIST
+  final String? technicianName;
+  final String? technicianId;
+  final String? productSerialNumber;
+  final String? damageReason;
+  final String? serviceAmount;
+  final List<SparePartModel> spareParts;
   final DateTime? pickupDate;
   final DateTime? pendingDate;
   final DateTime? postponedDate;
   final DateTime? servicedDate;
   final DateTime? returnedDate;
-  final DateTime? damageDate; // DAMAGE_DATE
+  final DateTime? damageDate;
+  final String? addedBy;
+
 
   ServiceRequestModel({
     this.serialNumber,
@@ -549,6 +551,7 @@ class ServiceRequestModel {
     this.servicedDate,
     this.returnedDate,
     this.damageDate,
+    required this.addedBy,
   });
 
   factory ServiceRequestModel.fromMap(Map<String, dynamic> map) {
@@ -560,45 +563,61 @@ class ServiceRequestModel {
       return null;
     }
 
-    // Technician name: prefer SERVICED_USER_NAME, fallback to IN_PROGRESS_USER_NAME
+    // Technician details
     final technicianName =
-        map['SERVICED_USER_NAME'] ?? map['IN_PROGRESS_USER_NAME'];
-    final technicianId = map['SERVICED_USER_ID'] ?? map['IN_PROGRESS_USER_ID'];
+        map['SERVICED_USER_NAME']?.toString() ??
+            map['IN_PROGRESS_USER_NAME']?.toString();
 
-    // Parse spare parts list
+    final technicianId =
+        map['SERVICED_USER_ID']?.toString() ??
+            map['IN_PROGRESS_USER_ID']?.toString();
+
+    // Spare parts
     final rawSpares = map['SPARE_PARTS_LIST'];
     final List<SparePartModel> spareParts = rawSpares is List
         ? rawSpares
-            .whereType<Map<String, dynamic>>()
-            .map((e) => SparePartModel.fromMap(e))
-            .toList()
+        .whereType<Map<String, dynamic>>()
+        .map((e) => SparePartModel.fromMap(e))
+        .toList()
         : [];
 
     return ServiceRequestModel(
-      complaint: map['MAIN_ISSUE'] ?? '',
-      complaintBrief: map['COMPLAINT_BRIEF'] ?? '',
-      customerName: map['CUSTOMER_NAME'] ?? '',
-      customerId: map['CUSTOMER_ID'] ?? '',
-      region: map['REGION'] ?? '',
-      route: map['ROUTE_NUMBER'] ?? '',
-      salesMan: map['PICKED_UP_BY'] ?? '',
+      complaint: map['MAIN_ISSUE']?.toString() ?? '',
+      complaintBrief: map['COMPLAINT_BRIEF']?.toString() ?? '',
+      customerName: map['CUSTOMER_NAME']?.toString() ?? '',
+      customerId: map['CUSTOMER_ID']?.toString() ?? '',
+      region: map['REGION']?.toString() ?? '',
+      route: map['ROUTE_NUMBER']?.toString() ?? '',
+      salesMan: map['PICKED_UP_BY']?.toString() ?? '',
+
       technicianName: technicianName,
       technicianId: technicianId,
-      productSerialNumber: map['SERIAL_NUMBER'],
-      damageReason: map['DAMAGE_REASON'],
-      serviceAmount: map['SERVICE_AMOUNT'],
+
+      productSerialNumber:
+      map['SERIAL_NUMBER']?.toString(),
+
+      damageReason:
+      map['DAMAGE_REASON']?.toString(),
+
+      serviceAmount:
+      map['SERVICE_AMOUNT']?.toString(),
+
       spareParts: spareParts,
+
       pickupDate: getDate(map['PICKED_UP_TIMESTAMP']),
       pendingDate: getDate(map['PENDING_TIMESTAMP']),
       postponedDate: getDate(map['POSTPONED_DATE_TIME']),
       servicedDate: getDate(map['SERVICE_TIME']),
       returnedDate: getDate(map['RETURNED_TIME']),
       damageDate: getDate(map['DAMAGE_DATE']),
-      products: Map<String, dynamic>.from(map['PRODUCTS'] ?? {}),
+
+      products: Map<String, dynamic>.from(
+        map['PRODUCTS'] ?? {},
+      ),
+      addedBy:   map['ADDED_ADMIN_NAME']?.toString(),
     );
   }
 }
-
 class ComplaintsReportModel {
   int? serialNumber;
   final String region;

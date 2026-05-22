@@ -5,7 +5,9 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-// ─── Model ────────────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════════
+// MODELS  (unchanged)
+// ═══════════════════════════════════════════════════════════════════════════════
 
 class TransferProductRow {
   final String productName;
@@ -15,9 +17,7 @@ class TransferProductRow {
   int unloadedQty;
   final String transferId;
   final String status;
-
   int get balance => loadedQty - unloadedQty;
-
   TransferProductRow({
     required this.productName,
     required this.transferTo,
@@ -29,48 +29,121 @@ class TransferProductRow {
   });
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
+class StaffModel {
+  final String id;
+  final String name;
+  final String jobRole;
+  final String routeNumber;
+  StaffModel({
+    required this.id,
+    required this.name,
+    required this.jobRole,
+    required this.routeNumber,
+  });
+  String get displayLabel =>
+      routeNumber.isNotEmpty ? '$routeNumber – $name' : name;
+}
+
+class SalesProductRow {
+  final String productName;
+  final String category;
+  int quantity;
+  SalesProductRow({
+    required this.productName,
+    required this.category,
+    required this.quantity,
+  });
+}
+
+class CouponRow {
+  final String couponName;
+  int redeemedCount;
+  CouponRow({required this.couponName, required this.redeemedCount});
+}
+
+class SalesSummary {
+  int filledFiveGallon;
+  int returnBottles;
+  List<SalesProductRow> products;
+  List<CouponRow> coupons;
+  int damagedFilled;
+  int damagedEmpty;
+  SalesSummary({
+    this.filledFiveGallon = 0,
+    this.returnBottles = 0,
+    List<SalesProductRow>? products,
+    List<CouponRow>? coupons,
+    this.damagedFilled = 0,
+    this.damagedEmpty = 0,
+  })  : products = products ?? [],
+        coupons = coupons ?? [];
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PAGE
+// ═══════════════════════════════════════════════════════════════════════════════
 
 class StockTransferReportPage extends StatefulWidget {
   const StockTransferReportPage({super.key});
-
   @override
   State<StockTransferReportPage> createState() =>
       _StockTransferReportPageState();
 }
 
 class _StockTransferReportPageState extends State<StockTransferReportPage> {
-  // ── Filter state ──────────────────────────────────────────────────────────
-  String? _selectedRegionId;
-  String? _selectedRegionName;
+  // ── shared ────────────────────────────────────────────────────────────────
   DateTime _selectedDate = DateTime.now();
-  String _searchMode = 'route'; // 'route' or 'exec'
-  final TextEditingController _searchCtrl = TextEditingController();
-
-  // ── UI state ──────────────────────────────────────────────────────────────
-  bool _isLoading = false;
-  bool _hasSearched = false;
-  List<TransferProductRow> _rows = [];
   List<Map<String, dynamic>> _regions = [];
 
-  // ── Summary ───────────────────────────────────────────────────────────────
+  // ── transfer ──────────────────────────────────────────────────────────────
+  String? _selectedRegionId;
+  String? _selectedRegionName;
+  String _searchMode = 'route';
+  final TextEditingController _searchCtrl = TextEditingController();
+  bool _isLoadingTransfer = false;
+  bool _hasSearchedTransfer = false;
+  List<TransferProductRow> _rows = [];
   int get _totalLoaded => _rows.fold(0, (s, r) => s + r.loadedQty);
   int get _totalUnloaded => _rows.fold(0, (s, r) => s + r.unloadedQty);
   int get _totalBalance => _totalLoaded - _totalUnloaded;
+
+  // ── sales ─────────────────────────────────────────────────────────────────
+  String _salesTab = 'staff'; // staff or route
+  bool _isLoadingSales = false;
+  bool _hasSearchedSales = false;
+  SalesSummary? _salesSummary;
+  List<StaffModel> _staffList = [];
+  List<StaffModel> _filteredStaffList = [];
+  StaffModel? _selectedStaff;
+  final TextEditingController _staffSearchCtrl = TextEditingController();
+  bool _isLoadingStaff = false;
+  bool _showStaffDropdown = false;
+
+  // route sales
+  String? _selectedSalesRegionId;
+  String? _selectedSalesRegionName;
+  final TextEditingController _routeSearchCtrl = TextEditingController();
+
+  // ── summary overlay ───────────────────────────────────────────────────────
+  bool _showSummaryOverlay = false;
 
   @override
   void initState() {
     super.initState();
     _fetchRegions();
+    _fetchStaff();
+    _staffSearchCtrl.addListener(_onStaffSearchChanged);
   }
 
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _staffSearchCtrl.dispose();
+    _routeSearchCtrl.dispose();
     super.dispose();
   }
 
-  // ── Fetch regions dropdown ────────────────────────────────────────────────
+  // ── fetch regions ─────────────────────────────────────────────────────────
   Future<void> _fetchRegions() async {
     try {
       final snap =
@@ -79,9 +152,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         _regions = snap.docs.map((d) {
           final data = d.data();
           return {
-            // REGION_ID field inside the doc (the long number string)
-            'id':   (data['REGION_ID']   ?? d.id) as String,
-            'name': (data['REGION_NAME'] ?? '')   as String,
+            'id': (data['REGION_ID'] ?? d.id) as String,
+            'name': (data['REGION_NAME'] ?? '') as String,
           };
         }).toList();
       });
@@ -90,7 +162,50 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     }
   }
 
-  // ── Date picker ───────────────────────────────────────────────────────────
+  // ── fetch staff (SALESMAN AND DRIVER ONLY) ─────────────────────────────────
+  Future<void> _fetchStaff() async {
+    setState(() => _isLoadingStaff = true);
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .get();
+      final list = snap.docs.map((d) {
+        final data = d.data();
+        return StaffModel(
+          id: (data['STAFF_ID'] ?? '') as String,
+          name: (data['STAFF_NAME'] ?? '') as String,
+          jobRole: (data['STAFF_JOB_ROLE'] ?? '') as String,
+          routeNumber: (data['ROUTE_NUMBER'] ?? data['STAFF_PHONE_NUMBER'] ?? '') as String,
+        );
+      }).toList();
+      list.sort((a, b) {
+        final order = {'Salesman': 0, 'Driver': 1};
+        return (order[a.jobRole] ?? 9).compareTo(order[b.jobRole] ?? 9);
+      });
+      setState(() {
+        _staffList = list;
+        _filteredStaffList = list;
+        _isLoadingStaff = false;
+      });
+    } catch (e) {
+      debugPrint('Staff fetch error: $e');
+      setState(() => _isLoadingStaff = false);
+    }
+  }
+
+  void _onStaffSearchChanged() {
+    final q = _staffSearchCtrl.text.toLowerCase();
+    setState(() {
+      _filteredStaffList = _staffList.where((s) {
+        return s.name.toLowerCase().contains(q) ||
+            s.routeNumber.toLowerCase().contains(q);
+      }).toList();
+    });
+  }
+
+  // ── date picker ───────────────────────────────────────────────────────────
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -101,223 +216,332 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     if (picked != null) setState(() => _selectedDate = picked);
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // MAIN FIRESTORE FETCH
-  // ─────────────────────────────────────────────────────────────────────────
-  Future<void> _generate() async {
+  // ── generate transfer (unchanged) ────────────────────────────────────────
+  Future<void> _generateTransfer() async {
     if (_selectedRegionId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a region first')),
-      );
+      _snack('Please select a region first');
       return;
     }
-
     setState(() {
-      _isLoading = true;
-      _hasSearched = false;
+      _isLoadingTransfer = true;
+      _hasSearchedTransfer = false;
       _rows = [];
     });
-
     try {
-      // ── Build day-start and day-end timestamps ────────────────────────────
-      final startOfDay =
-          "${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')} 23:59:59";
-
-      // ── Firestore query ───────────────────────────────────────────────────
-      //
-      //  Step 1 – always applied:
-      //    .where('REGION_ID',       isEqualTo: _selectedRegionId)   ← from dropdown
-      //    .where('TRANSFER_STATUS', isEqualTo: 'Approved')          ← only approved
-      //    .where('ADDED_DATE',      isGreaterThanOrEqualTo: dayStart)
-      //    .where('ADDED_DATE',      isLessThanOrEqualTo:    dayEnd)
-      //
-      //  Step 2 – optional, only when user typed something:
-      //    route mode → .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: value)
-      //    exec  mode → .where('SALES_EXECUTIVE_NAME',     isEqualTo: value)
-      //
-      //  ⚠️  Firestore composite index required:
-      //       REGION_ID  +  TRANSFER_STATUS  +  ADDED_DATE  (ASC)
-      //      Add it in Firebase Console → Firestore → Indexes → Composite.
-
+      final start = _dayStr(_selectedDate, '00:00:00');
+      final end = _dayStr(_selectedDate, '23:59:59');
       Query<Map<String, dynamic>> query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('REGION_ID',       isEqualTo: _selectedRegionId)
+          .where('REGION_ID', isEqualTo: _selectedRegionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ADDED_DATE', isLessThanOrEqualTo:    endOfDay);
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+          .where('ADDED_DATE', isLessThanOrEqualTo: end);
       final searchVal = _searchCtrl.text.trim();
-
       if (searchVal.isNotEmpty) {
-        if (_searchMode == 'route') {
-          // filter by route number
-          query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: searchVal);
-        } else {
-          // filter by executive name
-          query = query.where('SALES_EXECUTIVE_NAME', isEqualTo: searchVal);
-        }
+        query = _searchMode == 'route'
+            ? query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: searchVal)
+            : query.where('SALES_EXECUTIVE_NAME', isEqualTo: searchVal);
       }
-
       final snap = await query.get();
-
-      // ── Loop docs → accumulate products ───────────────────────────────────
-      //
-      //  Each document is either LOADED or UNLOADED.
-      //  We group by:  productName + transferTo + routeOrExec
-      //  So the same product going to the same route/exec ends up in one row,
-      //  with loadedQty and unloadedQty summed separately.
-
       final Map<String, TransferProductRow> productMap = {};
-
       for (final doc in snap.docs) {
         final data = doc.data();
-
-        final transferType = (data['TRANSFER_TYPE']   ?? '') as String; // 'LOADED' or 'UNLOADED'
-        final transferTo   = (data['TRANSFER_TO']     ?? '') as String; // 'Route' or 'Sales Executive'
-        final transferId   = (data['TRANSFER_ID']     ?? '') as String;
-        final status       = (data['TRANSFER_STATUS'] ?? '') as String;
-
-        // Destination label shown in the table
-        final routeOrExec = transferTo == 'Route'
+        final tType = (data['TRANSFER_TYPE'] ?? '') as String;
+        final tTo = (data['TRANSFER_TO'] ?? '') as String;
+        final tId = (data['TRANSFER_ID'] ?? '') as String;
+        final tStatus = (data['TRANSFER_STATUS'] ?? '') as String;
+        final routeOrExec = tTo == 'Route'
             ? (data['TRANSFER_TO_ROUTE_NUMBER'] ?? '') as String
-            : (data['SALES_EXECUTIVE_NAME']     ?? '') as String;
+            : (data['SALES_EXECUTIVE_NAME'] ?? '') as String;
+        final isL = tType == 'LOADED';
+        final isU = tType == 'UNLOADED';
 
-        final isLoaded   = transferType == 'LOADED';
-        final isUnloaded = transferType == 'UNLOADED';
-
-        // ── 1. Filled 5-gallon bottle field ──────────────────────────────
-        final filled5 = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        if (filled5 > 0) {
-          _accumulate(
-            map:         productMap,
-            productName: 'Filled 5 gallon bottle',
-            transferTo:  transferTo,
-            routeOrExec: routeOrExec,
-            loaded:      isLoaded   ? filled5 : 0,
-            unloaded:    isUnloaded ? filled5 : 0,
-            transferId:  transferId,
-            status:      status,
-          );
-        }
-
-        // ── 2. Empty 5-gallon bottle field ────────────────────────────────
-        final empty5 = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        if (empty5 > 0) {
-          _accumulate(
-            map:         productMap,
-            productName: 'Empty 5 gallon bottle',
-            transferTo:  transferTo,
-            routeOrExec: routeOrExec,
-            loaded:      isLoaded   ? empty5 : 0,
-            unloaded:    isUnloaded ? empty5 : 0,
-            transferId:  transferId,
-            status:      status,
-          );
-        }
-
-        // ── 3. OTHER_PRODUCTS array ───────────────────────────────────────
+        void acc(String name, int qty) => _accumulate(
+          map: productMap,
+          productName: name,
+          transferTo: tTo,
+          routeOrExec: routeOrExec,
+          loaded: isL ? qty : 0,
+          unloaded: isU ? qty : 0,
+          transferId: tId,
+          status: tStatus,
+        );
+        final f5 = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        if (f5 > 0) acc('Filled 5 Gallon Bottle', f5);
+        final e5 = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        if (e5 > 0) acc('Empty 5 Gallon Bottle', e5);
         final others = (data['OTHER_PRODUCTS'] as List<dynamic>?) ?? [];
         for (final item in others) {
-          final p    = item as Map<String, dynamic>;
-          final qty  = (p['quantity']    ?? 0)  as int;
+          final p = item as Map<String, dynamic>;
+          final qty = (p['quantity'] ?? 0) as int;
           final name = (p['productName'] ?? '') as String;
-          if (qty > 0 && name.isNotEmpty) {
-            _accumulate(
-              map:         productMap,
-              productName: name,
-              transferTo:  transferTo,
-              routeOrExec: routeOrExec,
-              loaded:      isLoaded   ? qty : 0,
-              unloaded:    isUnloaded ? qty : 0,
-              transferId:  transferId,
-              status:      status,
-            );
-          }
+          if (qty > 0 && name.isNotEmpty) acc(name, qty);
         }
       }
-
       setState(() {
-        _rows        = productMap.values.toList();
-        _isLoading   = false;
-        _hasSearched = true;
+        _rows = productMap.values.toList();
+        _isLoadingTransfer = false;
+        _hasSearchedTransfer = true;
       });
     } catch (e) {
-      setState(() => _isLoading = false);
-      debugPrint('Fetch error: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
-      }
+      setState(() => _isLoadingTransfer = false);
+      _snack('Error: $e');
     }
   }
 
-  // ── Accumulate helper ─────────────────────────────────────────────────────
   void _accumulate({
     required Map<String, TransferProductRow> map,
     required String productName,
     required String transferTo,
     required String routeOrExec,
-    required int    loaded,
-    required int    unloaded,
+    required int loaded,
+    required int unloaded,
     required String transferId,
     required String status,
   }) {
     final key = '$productName||$transferTo||$routeOrExec';
     if (map.containsKey(key)) {
-      // Same product + same destination → just add quantities
-      map[key]!.loadedQty   += loaded;
+      map[key]!.loadedQty += loaded;
       map[key]!.unloadedQty += unloaded;
     } else {
       map[key] = TransferProductRow(
-        productName:      productName,
-        transferTo:       transferTo,
+        productName: productName,
+        transferTo: transferTo,
         routeOrExecutive: routeOrExec,
-        loadedQty:        loaded,
-        unloadedQty:      unloaded,
-        transferId:       transferId,
-        status:           status,
+        loadedQty: loaded,
+        unloadedQty: unloaded,
+        transferId: transferId,
+        status: status,
       );
     }
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ── generate sales ────────────────────────────────────────────────────────
+  Future<void> _generateSales() async {
+    setState(() {
+      _isLoadingSales = true;
+      _hasSearchedSales = false;
+      _salesSummary = null;
+    });
+    try {
+      final startStr = _dayStr(_selectedDate, '00:00:00');
+      final endStr = _dayStr(_selectedDate, '23:59:59');
+
+      final billsQuery = FirebaseFirestore.instance.collection('BILLS')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr)
+          .where('STATUS', isEqualTo: 'COMPLETED');
+
+      Query<Map<String, dynamic>> query = billsQuery;
+
+      if (_salesTab == 'staff') {
+        if (_selectedStaff == null) {
+          _snack('Please select a staff member');
+          setState(() => _isLoadingSales = false);
+          return;
+        }
+        query = query.where('ADDED_BY_ID', isEqualTo: _selectedStaff!.id);
+      } else {
+        // route mode
+        if (_selectedSalesRegionId == null) {
+          _snack('Please select a region first');
+          setState(() => _isLoadingSales = false);
+          return;
+        }
+        query = query.where('REGION_ID', isEqualTo: _selectedSalesRegionId);
+        final routeVal = _routeSearchCtrl.text.trim();
+        if (routeVal.isNotEmpty) {
+          query = query.where('ROUTE_NUMBER', isEqualTo: routeVal);
+        }
+      }
+
+      final billsSnap = await query.get();
+
+      int filledFiveGallon = 0;
+      int returnBottles = 0;
+      final Map<String, SalesProductRow> productMap = {};
+      final Map<String, CouponRow> couponMap = {};
+
+      for (final doc in billsSnap.docs) {
+        final data = doc.data();
+        filledFiveGallon += (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        returnBottles += (data['RETURN_BOTTLES'] ?? 0) as int;
+        final couponDetails =
+            (data['COUPON_DETAILS'] as List<dynamic>?) ?? [];
+        for (final c in couponDetails) {
+          final cm = c as Map<String, dynamic>;
+          final cName = (cm['coupon_name'] ?? '') as String;
+          final cCount = (cm['redeemed_count'] ?? 0) as int;
+          if (cName.isNotEmpty && cCount > 0) {
+            couponMap.containsKey(cName)
+                ? couponMap[cName]!.redeemedCount += cCount
+                : couponMap[cName] =
+                CouponRow(couponName: cName, redeemedCount: cCount);
+          }
+        }
+        final productsMap =
+            (data['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+        for (final entry in productsMap.entries) {
+          final p = entry.value as Map<String, dynamic>;
+          final pName = (p['NAME'] ?? entry.key) as String;
+          final pCat = (p['CATEGORY'] ?? '') as String;
+          final pQty = (p['QUANTITY'] ?? 0) as int;
+          if (pQty > 0) {
+            productMap.containsKey(pName)
+                ? productMap[pName]!.quantity += pQty
+                : productMap[pName] = SalesProductRow(
+                productName: pName,
+                category: pCat,
+                quantity: pQty);
+          }
+        }
+      }
+
+      int damagedFilled = 0;
+      int damagedEmpty = 0;
+      Query damageQuery = FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('UNLOADED', isEqualTo: 'YES');
+
+      if (_salesTab == 'staff' && _selectedStaff != null) {
+        damageQuery = damageQuery.where('ADDED_BY', isEqualTo: _selectedStaff!.id);
+      } else if (_salesTab == 'route' && _selectedSalesRegionId != null) {
+        damageQuery = damageQuery.where('REGION_ID', isEqualTo: _selectedSalesRegionId);
+      }
+
+      final damageSnap = await damageQuery.get();
+      for (final doc in damageSnap.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final addedDate = data['ADDED_DATE'];
+        if (addedDate != null && addedDate is Timestamp) {
+          final dt = addedDate.toDate();
+          if (dt.year == _selectedDate.year &&
+              dt.month == _selectedDate.month &&
+              dt.day == _selectedDate.day) {
+            damagedFilled += (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            damagedEmpty += (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+          }
+        }
+      }
+
+      setState(() {
+        _salesSummary = SalesSummary(
+          filledFiveGallon: filledFiveGallon,
+          returnBottles: returnBottles,
+          products: productMap.values.toList(),
+          coupons: couponMap.values.toList(),
+          damagedFilled: damagedFilled,
+          damagedEmpty: damagedEmpty,
+        );
+        _isLoadingSales = false;
+        _hasSearchedSales = true;
+      });
+    } catch (e) {
+      setState(() => _isLoadingSales = false);
+      _snack('Error: $e');
+    }
+  }
+
+  // ── helpers ───────────────────────────────────────────────────────────────
+  String _dayStr(DateTime d, String time) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')} $time';
+
+  void _snack(String msg) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // BUILD
-  // ─────────────────────────────────────────────────────────────────────────
+  // ═══════════════════════════════════════════════════════════════════════════
 
   @override
   Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    final isWeb = w >= 900;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
       appBar: AppBar(
-        title: const Text('Stock Transfer Report'),
+        title: const Text('Stock & Sales Report',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
         elevation: 0.5,
       ),
-      body: Column(
+      body: Stack(
         children: [
-          _buildFilterSection(),
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : !_hasSearched
-                ? _buildHint()
-                : _rows.isEmpty
-                ? _buildNoResults()
-                : _buildResults(),
+          isWeb
+              ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _buildTransferSection(isWeb: true),
+              ),
+              Container(
+                width: 1.5,
+                color: const Color(0xFFE2E8F0),
+              ),
+              Expanded(
+                child: _buildSalesSection(isWeb: true),
+              ),
+            ],
+          )
+              : SingleChildScrollView(
+            child: Column(
+              children: [
+                _buildTransferSection(isWeb: false),
+                const Divider(
+                    thickness: 1.5, color: Color(0xFFE2E8F0)),
+                _buildSalesSection(isWeb: false),
+              ],
+            ),
           ),
+          if (_showSummaryOverlay && _salesSummary != null)
+            _buildSummaryOverlay(),
         ],
       ),
     );
   }
 
-  // ── Filter card ───────────────────────────────────────────────────────────
-  Widget _buildFilterSection() {
+  // LEFT — STOCK TRANSFER (unchanged)
+  Widget _buildTransferSection({required bool isWeb}) {
+    return isWeb
+        ? Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader(
+          icon: Icons.swap_horiz_rounded,
+          title: 'Stock Transfer Report',
+          color: const Color(0xFF2563EB),
+        ),
+        _buildTransferFilter(),
+        Expanded(
+          child: SingleChildScrollView(
+            child: _buildTransferBody(),
+          ),
+        ),
+      ],
+    )
+        : Column(
+      children: [
+        _sectionHeader(
+          icon: Icons.swap_horiz_rounded,
+          title: 'Stock Transfer Report',
+          color: const Color(0xFF2563EB),
+        ),
+        _buildTransferFilter(),
+        _buildTransferBody(),
+      ],
+    );
+  }
+
+  Widget _buildTransferFilter() {
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -361,7 +585,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             ),
             const SizedBox(width: 10),
             ElevatedButton(
-              onPressed: _isLoading ? null : _generate,
+              onPressed: _isLoadingTransfer ? null : _generateTransfer,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF2563EB),
                 foregroundColor: Colors.white,
@@ -371,7 +595,13 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                     borderRadius: BorderRadius.circular(8)),
                 elevation: 0,
               ),
-              child: const Text('Generate',
+              child: _isLoadingTransfer
+                  ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white))
+                  : const Text('Generate',
                   style: TextStyle(
                       fontWeight: FontWeight.w600, fontSize: 14)),
             ),
@@ -381,24 +611,369 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  Widget _buildRegionDropdown() {
+  Widget _buildTransferBody() {
+    if (_isLoadingTransfer) {
+      return const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!_hasSearchedTransfer) {
+      return _emptyState(Icons.filter_list_rounded,
+          'Select region & date, then tap Generate');
+    }
+    if (_rows.isEmpty) {
+      return _emptyState(Icons.inbox_rounded,
+          'No approved transfers found for selected filters');
+    }
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+          child: Row(children: [
+            _metricCard('Total Loaded', _totalLoaded,
+                const Color(0xFF1D4ED8), const Color(0xFFEFF6FF)),
+            const SizedBox(width: 10),
+            _metricCard('Total Unloaded', _totalUnloaded,
+                const Color(0xFF166534), const Color(0xFFF0FDF4)),
+            const SizedBox(width: 10),
+            _metricCard(
+              'Balance',
+              _totalBalance,
+              _totalBalance >= 0
+                  ? const Color(0xFF1D4ED8)
+                  : const Color(0xFF991B1B),
+              _totalBalance >= 0
+                  ? const Color(0xFFEFF6FF)
+                  : const Color(0xFFFEF2F2),
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: Colors.grey.shade200, width: 0.8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                  child: Text(
+                    '${_rows.length} row(s) · ${DateFormat('dd MMM yyyy').format(_selectedDate)}'
+                        '${_selectedRegionName != null ? ' · $_selectedRegionName' : ''}',
+                    style: TextStyle(
+                        fontSize: 12, color: Colors.grey.shade500),
+                  ),
+                ),
+                const Divider(height: 1, thickness: 0.5),
+                SizedBox(
+                  height: 260,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: DataTable(
+                        headingRowHeight: 36,
+                        dataRowMinHeight: 38,
+                        dataRowMaxHeight: 44,
+                        columnSpacing: 16,
+                        headingRowColor: WidgetStateProperty.all(
+                            const Color(0xFFF8F9FB)),
+                        columns: const [
+                          DataColumn(label: _TH('Product')),
+                          DataColumn(label: _TH('Transfer to')),
+                          DataColumn(label: _TH('Route / Exec')),
+                          DataColumn(
+                              label: _TH('Loaded'), numeric: true),
+                          DataColumn(
+                              label: _TH('Unloaded'), numeric: true),
+                          DataColumn(
+                              label: _TH('Balance'), numeric: true),
+                          DataColumn(label: _TH('Transfer ID')),
+                        ],
+                        rows: _rows.map(_buildTransferRow).toList(),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _downloadTransferPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined,
+                  size: 18, color: Color(0xFFDC2626)),
+              label: const Text('Download Transfer PDF',
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFDC2626))),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                side: const BorderSide(
+                    color: Color(0xFFDC2626), width: 1),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+                backgroundColor: const Color(0xFFFEF2F2),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  DataRow _buildTransferRow(TransferProductRow r) {
+    final balColor = r.balance > 0
+        ? const Color(0xFF1D4ED8)
+        : r.balance < 0
+        ? const Color(0xFF991B1B)
+        : Colors.grey.shade500;
+    return DataRow(cells: [
+      DataCell(SizedBox(
+        width: 150,
+        child: Text(r.productName,
+            style: const TextStyle(fontSize: 12),
+            overflow: TextOverflow.ellipsis),
+      )),
+      DataCell(_badge(
+        r.transferTo,
+        r.transferTo == 'Route'
+            ? const Color(0xFFEFF6FF)
+            : const Color(0xFFF0FDF4),
+        r.transferTo == 'Route'
+            ? const Color(0xFF1D4ED8)
+            : const Color(0xFF166534),
+      )),
+      DataCell(Text(r.routeOrExecutive,
+          style: const TextStyle(fontSize: 12))),
+      DataCell(Text('${r.loadedQty}',
+          style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1D4ED8)))),
+      DataCell(Text('${r.unloadedQty}',
+          style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF166534)))),
+      DataCell(Text(
+          r.balance >= 0 ? '+${r.balance}' : '${r.balance}',
+          style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: balColor))),
+      DataCell(Text(r.transferId,
+          style:
+          TextStyle(fontSize: 11, color: Colors.grey.shade500))),
+    ]);
+  }
+
+  // RIGHT — SALES SECTION (modified with tabs)
+  Widget _buildSalesSection({required bool isWeb}) {
+    return isWeb
+        ? Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader(
+          icon: Icons.receipt_long_rounded,
+          title: 'Sales Report',
+          color: const Color(0xFF059669),
+        ),
+        _buildSalesTabBar(),
+        _buildSalesFilter(),
+        Expanded(
+          child: SingleChildScrollView(
+            child: _buildSalesBody(),
+          ),
+        ),
+      ],
+    )
+        : Column(
+      children: [
+        _sectionHeader(
+          icon: Icons.receipt_long_rounded,
+          title: 'Sales Report',
+          color: const Color(0xFF059669),
+        ),
+        _buildSalesTabBar(),
+        _buildSalesFilter(),
+        _buildSalesBody(),
+      ],
+    );
+  }
+
+  Widget _buildSalesTabBar() {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          _salesTabButton('Staff Sale', 'staff'),
+          const SizedBox(width: 8),
+          _salesTabButton('Route Sale', 'route'),
+        ],
+      ),
+    );
+  }
+
+  Widget _salesTabButton(String label, String tab) {
+    final isActive = _salesTab == tab;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _salesTab = tab;
+            _hasSearchedSales = false;
+            _salesSummary = null;
+            if (tab == 'staff') {
+              _selectedStaff = null;
+            }
+          });
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: isActive ? const Color(0xFF059669) : Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: isActive ? Colors.white : Colors.grey.shade700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSalesFilter() {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text(
+                'Date: ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
+                style: const TextStyle(fontSize: 13, color: Colors.black87),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _pickDate,
+              icon: const Icon(Icons.calendar_today_outlined, size: 14),
+              label: const Text('Change Date',
+                  style: TextStyle(fontSize: 12)),
+            ),
+          ]),
+          const SizedBox(height: 12),
+
+          if (_salesTab == 'staff') ...[
+            Row(children: [
+              Expanded(child: _buildStaffSearchDropdown()),
+              const SizedBox(width: 10),
+              ElevatedButton(
+                onPressed: _isLoadingSales ? null : _generateSales,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF059669),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                  elevation: 0,
+                ),
+                child: _isLoadingSales
+                    ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white))
+                    : const Text('Fetch Sales',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 14)),
+              ),
+            ]),
+          ] else ...[
+            // Route Sale filters
+            Row(children: [
+              Expanded(child: _buildSalesRegionDropdown()),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _routeSearchCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'Route number (optional)',
+                    hintStyle:
+                    TextStyle(fontSize: 13, color: Colors.grey.shade400),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(
+                          color: Colors.grey.shade300, width: 0.8),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _isLoadingSales ? null : _generateSales,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF059669),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
+                child: _isLoadingSales
+                    ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white))
+                    : const Text('Fetch Route Sales',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 14)),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSalesRegionDropdown() {
     return DropdownButtonFormField<String>(
-      value: _selectedRegionId,
-      hint: const Text('Select region',
-          style: TextStyle(fontSize: 13)),
+      value: _selectedSalesRegionId,
+      hint: const Text('Select region', style: TextStyle(fontSize: 13)),
       isExpanded: true,
       decoration: InputDecoration(
         contentPadding:
         const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide:
-          BorderSide(color: Colors.grey.shade300, width: 0.8),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide:
-          BorderSide(color: Colors.grey.shade300, width: 0.8),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 0.8),
         ),
       ),
       items: _regions
@@ -409,7 +984,621 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       ))
           .toList(),
       onChanged: (v) => setState(() {
-        _selectedRegionId   = v;
+        _selectedSalesRegionId = v;
+        _selectedSalesRegionName =
+        _regions.firstWhere((r) => r['id'] == v)['name'] as String;
+      }),
+    );
+  }
+
+  Widget _buildStaffSearchDropdown() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => setState(() => _showStaffDropdown = true),
+          child: Container(
+            padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              border: Border.all(
+                  color: _showStaffDropdown
+                      ? const Color(0xFF059669)
+                      : Colors.grey.shade300,
+                  width: _showStaffDropdown ? 1.5 : 0.8),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(children: [
+              const Icon(Icons.person_search_outlined,
+                  size: 16, color: Colors.grey),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _showStaffDropdown
+                    ? TextField(
+                  controller: _staffSearchCtrl,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    hintText: 'Search staff name or route…',
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  style: const TextStyle(fontSize: 13),
+                )
+                    : Text(
+                  _selectedStaff != null
+                      ? _selectedStaff!.displayLabel
+                      : 'Select staff member…',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: _selectedStaff != null
+                        ? Colors.black87
+                        : Colors.grey.shade400,
+                  ),
+                ),
+              ),
+              if (_selectedStaff != null && !_showStaffDropdown)
+                GestureDetector(
+                  onTap: () => setState(() {
+                    _selectedStaff = null;
+                    _staffSearchCtrl.clear();
+                  }),
+                  child:
+                  const Icon(Icons.close, size: 16, color: Colors.grey),
+                ),
+              if (_showStaffDropdown)
+                GestureDetector(
+                  onTap: () => setState(() {
+                    _showStaffDropdown = false;
+                    _staffSearchCtrl.clear();
+                    _filteredStaffList = _staffList;
+                  }),
+                  child: const Icon(Icons.keyboard_arrow_up,
+                      size: 18, color: Colors.grey),
+                )
+              else
+                const Icon(Icons.keyboard_arrow_down,
+                    size: 18, color: Colors.grey),
+            ]),
+          ),
+        ),
+        if (_showStaffDropdown)
+          Container(
+            constraints: const BoxConstraints(maxHeight: 220),
+            margin: const EdgeInsets.only(top: 2),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade200),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: _isLoadingStaff
+                ? const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()))
+                : _filteredStaffList.isEmpty
+                ? const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('No staff found',
+                    style: TextStyle(
+                        fontSize: 13, color: Colors.grey)))
+                : ListView.builder(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              itemCount: _filteredStaffList.length,
+              itemBuilder: (context, i) {
+                final s = _filteredStaffList[i];
+                return InkWell(
+                  onTap: () => setState(() {
+                    _selectedStaff = s;
+                    _showStaffDropdown = false;
+                    _staffSearchCtrl.clear();
+                    _filteredStaffList = _staffList;
+                  }),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 10),
+                    child: Row(children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          s.jobRole == 'Driver' ? 'DRV' : 'SLM',
+                          style: const TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF166534),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                          children: [
+                            Text(s.name,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500)),
+                            if (s.routeNumber.isNotEmpty)
+                              Text(s.routeNumber,
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey.shade500)),
+                          ],
+                        ),
+                      ),
+                    ]),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSalesBody() {
+    if (_isLoadingSales) {
+      return const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(
+            child: CircularProgressIndicator(color: Color(0xFF059669))),
+      );
+    }
+    if (!_hasSearchedSales) {
+      return _emptyState(Icons.person_search_outlined,
+          _salesTab == 'staff'
+              ? 'Select a staff member and tap Fetch Sales'
+              : 'Select region & tap Fetch Route Sales');
+    }
+    if (_salesSummary == null) {
+      return _emptyState(Icons.inbox_rounded, 'No sales data found');
+    }
+    return _buildSalesResults();
+  }
+
+  Widget _buildSalesResults() {
+    final s = _salesSummary!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDF4),
+              borderRadius: BorderRadius.circular(8),
+              border:
+              Border.all(color: const Color(0xFF86EFAC), width: 0.8),
+            ),
+            child: Row(children: [
+              const Icon(Icons.person_rounded,
+                  size: 16, color: Color(0xFF059669)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _salesTab == 'staff'
+                      ? '${_selectedStaff!.displayLabel}  ·  ${DateFormat('dd MMM yyyy').format(_selectedDate)}'
+                      : 'Route Sales · ${_selectedSalesRegionName ?? ""} · ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF059669)),
+                ),
+              ),
+              if (_hasSearchedSales)
+                GestureDetector(
+                  onTap: () =>
+                      setState(() => _showSummaryOverlay = true),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF059669),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Row(children: [
+                      Icon(Icons.summarize_outlined,
+                          size: 13, color: Colors.white),
+                      SizedBox(width: 5),
+                      Text('Live Data',
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white)),
+                    ]),
+                  ),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 12),
+
+          Row(children: [
+            _metricCard('Filled 5 Gallon', s.filledFiveGallon,
+                const Color(0xFF1D4ED8), const Color(0xFFEFF6FF)),
+            const SizedBox(width: 8),
+            _metricCard('Return Bottles', s.returnBottles,
+                const Color(0xFF059669), const Color(0xFFF0FDF4)),
+            const SizedBox(width: 8),
+            _metricCard('Damaged Filled', s.damagedFilled,
+                const Color(0xFF991B1B), const Color(0xFFFEF2F2)),
+            const SizedBox(width: 8),
+            _metricCard('Damaged Empty', s.damagedEmpty,
+                const Color(0xFF92400E), const Color(0xFFFFFBEB)),
+          ]),
+          const SizedBox(height: 14),
+
+          if (s.products.isNotEmpty) ...[
+            _tableTitle('Product Sales', Icons.inventory_2_outlined,
+                const Color(0xFF2563EB)),
+            const SizedBox(height: 6),
+            _buildSalesTable(
+              columns: const ['Product Name', 'Category', 'Qty'],
+              rows: s.products
+                  .map((p) =>
+              [p.productName, p.category, '${p.quantity}'])
+                  .toList(),
+              colWidths: const [180.0, 120.0, 60.0],
+              numericCols: const [2],
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          if (s.coupons.isNotEmpty) ...[
+            _tableTitle('Coupon Sales', Icons.confirmation_number_outlined,
+                const Color(0xFF7C3AED)),
+            const SizedBox(height: 6),
+            _buildSalesTable(
+              columns: const ['Coupon Name', 'Redeemed Count'],
+              rows: s.coupons
+                  .map((c) => [c.couponName, '${c.redeemedCount}'])
+                  .toList(),
+              colWidths: const [200.0, 120.0],
+              numericCols: const [1],
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          if (s.products.isEmpty && s.coupons.isEmpty)
+            _emptyState(Icons.receipt_long_rounded,
+                'No product or coupon sales found'),
+
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _downloadSalesPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined,
+                  size: 18, color: Color(0xFFDC2626)),
+              label: const Text('Download Sales PDF',
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFDC2626))),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                side: const BorderSide(
+                    color: Color(0xFFDC2626), width: 1),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+                backgroundColor: const Color(0xFFFEF2F2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSalesTable({
+    required List<String> columns,
+    required List<List<String>> rows,
+    required List<double> colWidths,
+    List<int> numericCols = const [],
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade200, width: 0.8),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          headingRowHeight: 34,
+          dataRowMinHeight: 36,
+          dataRowMaxHeight: 42,
+          columnSpacing: 16,
+          headingRowColor:
+          WidgetStateProperty.all(const Color(0xFFF8F9FB)),
+          columns: columns
+              .asMap()
+              .entries
+              .map((e) => DataColumn(
+            label: _TH(e.value),
+            numeric: numericCols.contains(e.key),
+          ))
+              .toList(),
+          rows: rows
+              .map((row) => DataRow(
+            cells: row
+                .asMap()
+                .entries
+                .map((e) => DataCell(SizedBox(
+              width: colWidths[e.key],
+              child: Text(
+                e.value,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight:
+                  numericCols.contains(e.key)
+                      ? FontWeight.w600
+                      : FontWeight.normal,
+                  color: numericCols.contains(e.key)
+                      ? const Color(0xFF1D4ED8)
+                      : Colors.black87,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            )))
+                .toList(),
+          ))
+              .toList(),
+        ),
+      ),
+    );
+  }
+
+  // Summary Overlay (unchanged)
+  Widget _buildSummaryOverlay() {
+    final s = _salesSummary!;
+    return GestureDetector(
+      onTap: () => setState(() => _showSummaryOverlay = false),
+      child: Container(
+        color: Colors.black54,
+        child: Center(
+          child: GestureDetector(
+            onTap: () {},
+            child: Container(
+              width: 480,
+              margin: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 30,
+                    offset: const Offset(0, 10),
+                  )
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF059669),
+                      borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(16)),
+                    ),
+                    child: Row(children: [
+                      const Icon(Icons.summarize_outlined,
+                          color: Colors.white, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Live Summary',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700)),
+                            Text(
+                              _salesTab == 'staff'
+                                  ? '${_selectedStaff!.name}  ·  ${DateFormat('dd MMM yyyy').format(_selectedDate)}'
+                                  : '${_selectedSalesRegionName ?? "Route"} · ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () =>
+                            setState(() => _showSummaryOverlay = false),
+                        child: const Icon(Icons.close,
+                            color: Colors.white, size: 20),
+                      ),
+                    ]),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        _summaryRow('Filled 5 Gallon Sold',
+                            '${s.filledFiveGallon}', const Color(0xFF1D4ED8)),
+                        const Divider(height: 16),
+                        _summaryRow('Return Bottles',
+                            '${s.returnBottles}', const Color(0xFF059669)),
+                        const Divider(height: 16),
+                        _summaryRow('Damaged Filled',
+                            '${s.damagedFilled}', const Color(0xFF991B1B)),
+                        const Divider(height: 16),
+                        _summaryRow('Damaged Empty',
+                            '${s.damagedEmpty}', const Color(0xFF92400E)),
+
+                        if (s.products.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          _overlaySection('Products', const Color(0xFF2563EB)),
+                          const SizedBox(height: 8),
+                          ...s.products.map((p) => Padding(
+                            padding:
+                            const EdgeInsets.symmetric(vertical: 4),
+                            child: _summaryRow(
+                                p.productName,
+                                '${p.quantity}',
+                                const Color(0xFF2563EB)),
+                          )),
+                        ],
+
+                        if (s.coupons.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          _overlaySection(
+                              'Coupons', const Color(0xFF7C3AED)),
+                          const SizedBox(height: 8),
+                          ...s.coupons.map((c) => Padding(
+                            padding:
+                            const EdgeInsets.symmetric(vertical: 4),
+                            child: _summaryRow(
+                                c.couponName,
+                                '${c.redeemedCount} redeemed',
+                                const Color(0xFF7C3AED)),
+                          )),
+                        ],
+
+                        const SizedBox(height: 20),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              setState(
+                                      () => _showSummaryOverlay = false);
+                              _downloadSalesPdf();
+                            },
+                            icon: const Icon(
+                                Icons.picture_as_pdf_outlined,
+                                size: 16),
+                            label: const Text('Download Summary PDF'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFDC2626),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                              elevation: 0,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _summaryRow(String label, String value, Color color) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: const TextStyle(
+                fontSize: 13, color: Colors.black87)),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(value,
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: color)),
+        ),
+      ],
+    );
+  }
+
+  Widget _overlaySection(String title, Color color) {
+    return Row(children: [
+      Container(width: 4, height: 14, color: color,
+          margin: const EdgeInsets.only(right: 8)),
+      Text(title,
+          style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: color)),
+    ]);
+  }
+
+  // Shared widgets (unchanged)
+  Widget _sectionHeader({
+    required IconData icon,
+    required String title,
+    required Color color,
+  }) {
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      child: Row(children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: color, size: 18),
+        ),
+        const SizedBox(width: 10),
+        Text(title,
+            style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: color)),
+      ]),
+    );
+  }
+
+  Widget _buildRegionDropdown() {
+    return DropdownButtonFormField<String>(
+      value: _selectedRegionId,
+      hint: const Text('Select region', style: TextStyle(fontSize: 13)),
+      isExpanded: true,
+      decoration: InputDecoration(
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 0.8),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 0.8),
+        ),
+      ),
+      items: _regions
+          .map((r) => DropdownMenuItem<String>(
+        value: r['id'] as String,
+        child: Text(r['name'] as String,
+            style: const TextStyle(fontSize: 13)),
+      ))
+          .toList(),
+      onChanged: (v) => setState(() {
+        _selectedRegionId = v;
         _selectedRegionName =
         _regions.firstWhere((r) => r['id'] == v)['name'] as String;
       }),
@@ -420,11 +1609,9 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     return GestureDetector(
       onTap: _pickDate,
       child: Container(
-        padding:
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(
-          border:
-          Border.all(color: Colors.grey.shade300, width: 0.8),
+          border: Border.all(color: Colors.grey.shade300, width: 0.8),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(children: [
@@ -446,16 +1633,12 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         _searchCtrl.clear();
       }),
       child: Container(
-        padding:
-        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color:
-          active ? const Color(0xFF2563EB) : Colors.grey.shade100,
+          color: active ? const Color(0xFF2563EB) : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: active
-                ? const Color(0xFF2563EB)
-                : Colors.grey.shade300,
+            color: active ? const Color(0xFF2563EB) : Colors.grey.shade300,
             width: 0.8,
           ),
         ),
@@ -468,221 +1651,72 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  // ── Summary cards ─────────────────────────────────────────────────────────
-  Widget _buildSummaryCards() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-      child: Row(children: [
-        _metricCard('Total Loaded',   _totalLoaded,
-            const Color(0xFF1D4ED8), const Color(0xFFEFF6FF)),
-        const SizedBox(width: 10),
-        _metricCard('Total Unloaded', _totalUnloaded,
-            const Color(0xFF166534), const Color(0xFFF0FDF4)),
-        const SizedBox(width: 10),
-        _metricCard(
-          'Balance', _totalBalance,
-          _totalBalance >= 0
-              ? const Color(0xFF1D4ED8)
-              : const Color(0xFF991B1B),
-          _totalBalance >= 0
-              ? const Color(0xFFEFF6FF)
-              : const Color(0xFFFEF2F2),
-        ),
-      ]),
-    );
-  }
-
   Widget _metricCard(
       String label, int value, Color textColor, Color bgColor) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(10)),
+            color: bgColor, borderRadius: BorderRadius.circular(10)),
         child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 11,
-                      color: textColor.withOpacity(0.75),
-                      fontWeight: FontWeight.w500)),
-              const SizedBox(height: 4),
-              Text('$value',
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: textColor)),
-            ]),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label,
+                style: TextStyle(
+                    fontSize: 10,
+                    color: textColor.withOpacity(0.75),
+                    fontWeight: FontWeight.w500)),
+            const SizedBox(height: 4),
+            Text('$value',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: textColor)),
+          ],
+        ),
       ),
     );
   }
 
-  // ── Results ───────────────────────────────────────────────────────────────
-  Widget _buildResults() {
-    return Column(
-      children: [
-        // summary cards — fixed, not scrolling
-        _buildSummaryCards(),
-
-        // table — takes remaining space, scrolls vertically
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade200, width: 0.8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-                    child: Text(
-                      '${_rows.length} row(s) · '
-                          '${DateFormat('dd MMM yyyy').format(_selectedDate)}'
-                          '${_selectedRegionName != null ? ' · $_selectedRegionName' : ''}',
-                      style: TextStyle(
-                          fontSize: 12, color: Colors.grey.shade500),
-                    ),
-                  ),
-                  const Divider(height: 1, thickness: 0.5),
-                  // horizontal + vertical scroll for table
-                  Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: DataTable(
-                          headingRowHeight: 38,
-                          dataRowMinHeight: 44,
-                          dataRowMaxHeight: 54,
-                          columnSpacing: 18,
-                          headingRowColor: WidgetStateProperty.all(
-                              const Color(0xFFF8F9FB)),
-                          columns: const [
-                            DataColumn(label: _TH('Product')),
-                            DataColumn(label: _TH('Transfer to')),
-                            DataColumn(label: _TH('Route / Exec')),
-                            DataColumn(label: _TH('Loaded'), numeric: true),
-                            DataColumn(label: _TH('Unloaded'), numeric: true),
-                            DataColumn(label: _TH('Balance'), numeric: true),
-                            DataColumn(label: _TH('Transfer ID')),
-                          ],
-                          rows: _rows.map(_buildRow).toList(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-        // ── PDF button — always visible at the bottom ─────────────────────
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-          child: SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: _downloadPdf,
-              icon: const Icon(Icons.picture_as_pdf_outlined,
-                  size: 18, color: Color(0xFFDC2626)),
-              label: const Text(
-                'Download PDF',
-                style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFDC2626)),
-              ),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                side: const BorderSide(color: Color(0xFFDC2626), width: 1),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-                backgroundColor: const Color(0xFFFEF2F2),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  DataRow _buildRow(TransferProductRow r) {
-    final balColor = r.balance > 0
-        ? const Color(0xFF1D4ED8)
-        : r.balance < 0
-        ? const Color(0xFF991B1B)
-        : Colors.grey.shade500;
-
-    return DataRow(cells: [
-      DataCell(SizedBox(
-        width: 155,
-        child: Text(r.productName,
-            style: const TextStyle(fontSize: 13),
-            overflow: TextOverflow.ellipsis),
-      )),
-      DataCell(_badge(
-        r.transferTo,
-        r.transferTo == 'Route'
-            ? const Color(0xFFEFF6FF)
-            : const Color(0xFFF0FDF4),
-        r.transferTo == 'Route'
-            ? const Color(0xFF1D4ED8)
-            : const Color(0xFF166534),
-      )),
-      DataCell(Text(r.routeOrExecutive,
-          style: const TextStyle(fontSize: 13))),
-      DataCell(Text('${r.loadedQty}',
-          style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF1D4ED8)))),
-      DataCell(Text('${r.unloadedQty}',
-          style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF166534)))),
-      DataCell(Text(
-        r.balance >= 0 ? '+${r.balance}' : '${r.balance}',
-        style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: balColor),
-      )),
-      DataCell(Text(r.transferId,
+  Widget _tableTitle(String title, IconData icon, Color color) {
+    return Row(children: [
+      Icon(icon, size: 14, color: color),
+      const SizedBox(width: 6),
+      Text(title,
           style: TextStyle(
-              fontSize: 11, color: Colors.grey.shade500))),
+              fontSize: 13, fontWeight: FontWeight.w700, color: color)),
     ]);
   }
 
   Widget _badge(String text, Color bg, Color fg) => Container(
-    padding:
-    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12)),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration:
+    BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
     child: Text(text,
         style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            color: fg)),
+            fontSize: 11, fontWeight: FontWeight.w500, color: fg)),
   );
 
-  // ── PDF Download ──────────────────────────────────────────────────────────
-  Future<void> _downloadPdf() async {
-    final pdf = pw.Document();
+  Widget _emptyState(IconData icon, String msg) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 28),
+    child: Center(
+      child: Column(children: [
+        Icon(icon, size: 40, color: Colors.grey.shade300),
+        const SizedBox(height: 10),
+        Text(msg,
+            style: TextStyle(
+                fontSize: 13, color: Colors.grey.shade400),
+            textAlign: TextAlign.center),
+      ]),
+    ),
+  );
 
+  // PDF functions (unchanged)
+  Future<void> _downloadTransferPdf() async {
+    final pdf = pw.Document();
     final dateStr = DateFormat('dd MMM yyyy').format(_selectedDate);
     final regionStr = _selectedRegionName ?? '';
     final searchVal = _searchCtrl.text.trim();
-
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4.landscape,
@@ -690,24 +1724,23 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         header: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text(
-              'Stock Transfer Report',
-              style: pw.TextStyle(
-                  fontSize: 16, fontWeight: pw.FontWeight.bold),
-            ),
+            pw.Text('Stock Transfer Report',
+                style: pw.TextStyle(
+                    fontSize: 16, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 4),
             pw.Text(
               'Date: $dateStr   Region: $regionStr'
                   '${searchVal.isNotEmpty ? '   ${_searchMode == 'route' ? 'Route' : 'Executive'}: $searchVal' : ''}',
-              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
+              style: const pw.TextStyle(
+                  fontSize: 9, color: PdfColors.grey600),
             ),
             pw.SizedBox(height: 4),
             pw.Row(children: [
-              _pdfSummaryChip('Total Loaded',   '$_totalLoaded'),
+              _pdfChip('Total Loaded', '$_totalLoaded'),
               pw.SizedBox(width: 16),
-              _pdfSummaryChip('Total Unloaded', '$_totalUnloaded'),
+              _pdfChip('Total Unloaded', '$_totalUnloaded'),
               pw.SizedBox(width: 16),
-              _pdfSummaryChip('Balance',        '$_totalBalance'),
+              _pdfChip('Balance', '$_totalBalance'),
             ]),
             pw.SizedBox(height: 8),
             pw.Divider(thickness: 0.5),
@@ -722,16 +1755,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             headerStyle: pw.TextStyle(
                 fontSize: 9, fontWeight: pw.FontWeight.bold),
             cellStyle: const pw.TextStyle(fontSize: 9),
-            cellAlignment: pw.Alignment.centerLeft,
-            columnWidths: {
-              0: const pw.FlexColumnWidth(3),   // Product
-              1: const pw.FlexColumnWidth(2),   // Transfer to
-              2: const pw.FlexColumnWidth(2),   // Route/Exec
-              3: const pw.FlexColumnWidth(1.2), // Loaded
-              4: const pw.FlexColumnWidth(1.2), // Unloaded
-              5: const pw.FlexColumnWidth(1.2), // Balance
-              6: const pw.FlexColumnWidth(2.5), // Transfer ID
-            },
             headers: [
               'Product',
               'Transfer to',
@@ -739,12 +1762,11 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               'Loaded',
               'Unloaded',
               'Balance',
-              'Transfer ID',
+              'Transfer ID'
             ],
             data: _rows.map((r) {
-              final bal = r.balance >= 0
-                  ? '+${r.balance}'
-                  : '${r.balance}';
+              final bal =
+              r.balance >= 0 ? '+${r.balance}' : '${r.balance}';
               return [
                 r.productName,
                 r.transferTo,
@@ -755,12 +1777,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                 r.transferId,
               ];
             }).toList(),
-            // Color balance cell: blue if positive, red if negative
-            cellAlignments: {
-              3: pw.Alignment.center,
-              4: pw.Alignment.center,
-              5: pw.Alignment.center,
-            },
             oddRowDecoration:
             const pw.BoxDecoration(color: PdfColors.grey50),
           ),
@@ -782,7 +1798,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         ),
       ),
     );
-
     await Printing.layoutPdf(
       onLayout: (format) async => pdf.save(),
       name:
@@ -790,45 +1805,144 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
   }
 
-  pw.Widget _pdfSummaryChip(String label, String value) {
-    return pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: pw.BoxDecoration(
-        color: PdfColors.grey100,
-        borderRadius: pw.BorderRadius.circular(4),
-      ),
-      child: pw.RichText(
-        text: pw.TextSpan(children: [
-          pw.TextSpan(
-              text: '$label: ',
+  Future<void> _downloadSalesPdf() async {
+    if (_salesSummary == null) return;
+    final s = _salesSummary!;
+    final pdf = pw.Document();
+    final dateStr = DateFormat('dd MMM yyyy').format(_selectedDate);
+    final staffName = _selectedStaff?.name ?? 'Route Sales';
+    final staffRoute = _selectedStaff?.routeNumber ?? '';
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(24),
+        header: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text('Sales Report',
+                style: pw.TextStyle(
+                    fontSize: 16, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 4),
+            pw.Text(
+                'Staff/Route: $staffName   Date: $dateStr',
+                style: const pw.TextStyle(
+                    fontSize: 9, color: PdfColors.grey600)),
+            pw.SizedBox(height: 8),
+            pw.Row(children: [
+              _pdfChip('Filled 5G', '${s.filledFiveGallon}'),
+              pw.SizedBox(width: 10),
+              _pdfChip('Return', '${s.returnBottles}'),
+              pw.SizedBox(width: 10),
+              _pdfChip('Dmg Filled', '${s.damagedFilled}'),
+              pw.SizedBox(width: 10),
+              _pdfChip('Dmg Empty', '${s.damagedEmpty}'),
+            ]),
+            pw.SizedBox(height: 8),
+            pw.Divider(thickness: 0.5),
+          ],
+        ),
+        build: (context) {
+          final widgets = <pw.Widget>[];
+
+          if (s.products.isNotEmpty) {
+            widgets.add(
+              pw.Text('Product Sales',
+                  style: pw.TextStyle(
+                      fontSize: 11, fontWeight: pw.FontWeight.bold)),
+            );
+            widgets.add(pw.SizedBox(height: 6));
+            widgets.add(
+              pw.TableHelper.fromTextArray(
+                border: pw.TableBorder.all(
+                    color: PdfColors.grey300, width: 0.5),
+                headerDecoration:
+                const pw.BoxDecoration(color: PdfColors.grey200),
+                headerStyle: pw.TextStyle(
+                    fontSize: 9, fontWeight: pw.FontWeight.bold),
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                headers: ['Product Name', 'Category', 'Qty'],
+                data: s.products
+                    .map((p) =>
+                [p.productName, p.category, '${p.quantity}'])
+                    .toList(),
+                oddRowDecoration:
+                const pw.BoxDecoration(color: PdfColors.grey50),
+              ),
+            );
+            widgets.add(pw.SizedBox(height: 16));
+          }
+
+          if (s.coupons.isNotEmpty) {
+            widgets.add(
+              pw.Text('Coupon Sales',
+                  style: pw.TextStyle(
+                      fontSize: 11, fontWeight: pw.FontWeight.bold)),
+            );
+            widgets.add(pw.SizedBox(height: 6));
+            widgets.add(
+              pw.TableHelper.fromTextArray(
+                border: pw.TableBorder.all(
+                    color: PdfColors.grey300, width: 0.5),
+                headerDecoration:
+                const pw.BoxDecoration(color: PdfColors.grey200),
+                headerStyle: pw.TextStyle(
+                    fontSize: 9, fontWeight: pw.FontWeight.bold),
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                headers: ['Coupon Name', 'Redeemed Count'],
+                data: s.coupons
+                    .map((c) => [c.couponName, '${c.redeemedCount}'])
+                    .toList(),
+                oddRowDecoration:
+                const pw.BoxDecoration(color: PdfColors.grey50),
+              ),
+            );
+          }
+
+          return widgets;
+        },
+        footer: (context) => pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Text(
+              'Generated: ${DateFormat('dd MMM yyyy – HH:mm').format(DateTime.now())}',
               style: const pw.TextStyle(
-                  fontSize: 9, color: PdfColors.grey700)),
-          pw.TextSpan(
-              text: value,
-              style: pw.TextStyle(
-                  fontSize: 9, fontWeight: pw.FontWeight.bold)),
-        ]),
+                  fontSize: 8, color: PdfColors.grey500),
+            ),
+            pw.Text(
+              'Page ${context.pageNumber} of ${context.pagesCount}',
+              style: const pw.TextStyle(
+                  fontSize: 8, color: PdfColors.grey500),
+            ),
+          ],
+        ),
       ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (format) async => pdf.save(),
+      name: 'sales_report_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
     );
   }
 
-  Widget _buildHint() => _emptyState(Icons.filter_list_rounded,
-      'Select region & date, then tap Generate');
-
-  Widget _buildNoResults() => _emptyState(Icons.inbox_rounded,
-      'No approved transfers found for selected filters');
-
-  Widget _emptyState(IconData icon, String msg) => Center(
-    child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 48, color: Colors.grey.shade300),
-          const SizedBox(height: 12),
-          Text(msg,
-              style: TextStyle(
-                  fontSize: 14, color: Colors.grey.shade500),
-              textAlign: TextAlign.center),
-        ]),
+  pw.Widget _pdfChip(String label, String value) => pw.Container(
+    padding:
+    const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: pw.BoxDecoration(
+        color: PdfColors.grey100,
+        borderRadius: pw.BorderRadius.circular(4)),
+    child: pw.RichText(
+      text: pw.TextSpan(children: [
+        pw.TextSpan(
+            text: '$label: ',
+            style: const pw.TextStyle(
+                fontSize: 9, color: PdfColors.grey700)),
+        pw.TextSpan(
+            text: value,
+            style: pw.TextStyle(
+                fontSize: 9, fontWeight: pw.FontWeight.bold)),
+      ]),
+    ),
   );
 }
 

@@ -3498,13 +3498,17 @@ class SalesManagerMainProvider with ChangeNotifier {
     cancelledDsrList.clear();
     filterCancelledDsrList.clear();
 
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
     final querySnapshot = await db
         .collection('BILLS')
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ORDER_TYPE", isEqualTo: "DSR")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
         .get();
     if (querySnapshot.docs.isNotEmpty) {
       cancelledDsrList.clear();
@@ -3513,9 +3517,17 @@ class SalesManagerMainProvider with ChangeNotifier {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime addedDate = DateTime.now();
 
+        // if (map['ADDED_BY_DATE'] != null) {
+        //   Timestamp timestamp = map['ADDED_BY_DATE'];
+        //   addedDate = timestamp.toDate();
+        // }
         if (map['ADDED_BY_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_BY_DATE'];
-          addedDate = timestamp.toDate();
+          final raw = map['ADDED_BY_DATE'];
+          if (raw is Timestamp) {
+            addedDate = raw.toDate();
+          } else if (raw is String) {
+            addedDate = DateTime.tryParse(raw) ?? DateTime.now();
+          }
         }
 
         cancelledDsrList.add(CancelledDsrModelForSalesManager(

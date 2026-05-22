@@ -18288,8 +18288,14 @@ class AdminProvider with ChangeNotifier {
 
   ///new enquiry report section
   TextEditingController enquirySearchController = TextEditingController();
+  TextEditingController NewEnquiryReportLocationFilterCT = TextEditingController();
+
   List<NewEnquiryReportModel> newEnquiryReportList = [];
   List<NewEnquiryReportModel> filterNewEnquiryReportList = [];
+  List<String> NewEnquiryReportLocationList = [];
+  String? selectedNewEnquiryLocation;
+
+
   int newEnquiryPageSize = 10;
   int newEnquiryCurrentPageIndex = 0;
   int newEnquiryTotalPages = 0;
@@ -18315,6 +18321,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? fromPetFoc,
     String? fromPetBottle,
+    String? locationQuery,
   }) {
     return [
       queryText,
@@ -18328,15 +18335,51 @@ class AdminProvider with ChangeNotifier {
       foc,
       mFoc,
       fromPetFoc,
-      fromPetBottle
+      fromPetBottle,     locationQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
   void _processFetchedDataForNewEnquiry(List<NewEnquiryReportModel> results) {
     newEnquiryReportList = results;
     filterNewEnquiryReportList = List<NewEnquiryReportModel>.from(results);
+    if (selectedNewEnquiryLocation == null || selectedNewEnquiryLocation!.isEmpty) {
+      NewEnquiryReportLocationList = results
+          .map((e) => e.location ?? "")
+          .where((loc) => loc.isNotEmpty)
+          .toSet()
+          .toList();
+      NewEnquiryReportLocationList.sort();
+    }
     notifyListeners();
   }
+
+  void setSelectedNewEnquiryLocation(String? val) {
+    selectedNewEnquiryLocation = val;
+    if (val == null) {
+      NewEnquiryReportLocationFilterCT.clear();
+    } else {
+      NewEnquiryReportLocationFilterCT.text = val;
+    }
+    notifyListeners();
+    fetchInitialNewEnquiryReport(
+      fromPetBottle: isPetBottleFilterClicked?"Yes":null,
+      fromPetBottleFoc: isPetBottleFocFilterClicked?"All":null,
+
+      foc: selectedFocForReport,
+      mFoc: selectedMFocForReport,
+      staffType: selectedStaffTypeReport,
+      salesExecutiveQuery: selectedExecutive,
+      fromDate: fromCustomerReportDate,
+      toDate: toCustomerReportDate,
+      queryText: enquirySearchController.text,
+      regionQuery:selectedRegionForCustomerReport,
+      routeNumber: selectedRouteNoForReport,
+      customerTypeQuery:selectedCustomerTypeForReport,
+      locationQuery:selectedNewEnquiryLocation,
+
+    );
+  }
+
 
   void assignNewEnquirySerialNumbers(List<NewEnquiryReportModel> list,
       {int start = 1}) {
@@ -18358,6 +18401,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? locationQuery,
   }) async {
     try {
       isLoadingEnquiry = true;
@@ -18376,6 +18420,7 @@ class AdminProvider with ChangeNotifier {
         foc: foc,
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
+        locationQuery: locationQuery,
       );
 
       if (!hasFilters) {
@@ -18403,6 +18448,7 @@ class AdminProvider with ChangeNotifier {
           mFoc: mFoc,
           foc: foc,
           page: 0,
+          locationQuery: locationQuery,
         );
         assignNewEnquirySerialNumbers(results,
             start: newEnquiryCurrentPageIndex * newEnquiryPageSize + 1);
@@ -18500,6 +18546,7 @@ class AdminProvider with ChangeNotifier {
     String? foc,
     String? mFoc,
     int page = 0,
+    String? locationQuery,
   }) async {
     try {
       //  Step 1: Build filters
@@ -18520,6 +18567,9 @@ class AdminProvider with ChangeNotifier {
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
                 : customerTypeQuery,
+        'LOCATION': (locationQuery == null || locationQuery.isEmpty)
+            ? null
+            : locationQuery,
       };
 
       List<String> filtersList = [];
@@ -20480,6 +20530,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   /// Reusable snackBar
   void _showError(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -20564,6 +20615,7 @@ class AdminProvider with ChangeNotifier {
   List<String> availableRoutes = [];
   List<String> regionListForRepost = ['Region'];
 
+
   Future<void> fetchRegionsFromFirestore() async {
     if (shouldAbortFetch()) return; // Check if logged out
     print('entering adminfetc,,,,,,,,,,,,,,.............');
@@ -20590,12 +20642,33 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  List<String> addedByReportList = [];
+  String? selectedAddedByReportList;
+
+  TextEditingController addedByReportFilterCT = TextEditingController();
+  void setSelectedAddedByReport(String? val) {
+    selectedAddedByReportList = val;
+    if (val == null) {
+      addedByReportFilterCT.clear();
+    } else {
+      addedByReportFilterCT.text = val;
+    }
+    notifyListeners();
+    fetchInitialServiceRequests();
+  }
+
+
   List<String> focListForReport = ['FOC', 'All'];
   String selectedFocForReport = 'All';
 
   List<String> mFocListForReport = ['MFOC', 'All'];
   String selectedMFocForReport = 'All';
-  List<String> productFilterList = ['Product', 'All'];
+  List<String> productFilterList = [
+    'Product',
+    'All',
+    'Coupon',
+  ];
   String selectedProductFilter = 'Product';
   List<String> productNamesList = [];
 
@@ -20722,19 +20795,31 @@ class AdminProvider with ChangeNotifier {
     selectedMFocForReport = value;
     notifyListeners();
   }
+  bool isFocSelected = false;
 
-  void onPdtChanged(String displayValue) {
-    switch (displayValue) {
-      case "Five Gallon":
-        selectedProductFilter = "FILLED_FIVE_GALLON_BOTTLE";
-        break;
-      default:
-        selectedProductFilter = displayValue;
-    }
+  void toggleFoc() {
+    isFocSelected = !isFocSelected;
+
+    // selected → FOC, unselected → All
+    selectedFocForReport = isFocSelected ? 'FOC' : 'All';
+
+    notifyListeners();
+  }
+  bool isMFocSelected = false;
+
+  void toggleMFoc() {
+    isMFocSelected = !isMFocSelected;
+
+    // Set filter value based on selection
+    selectedMFocForReport = isMFocSelected ? 'MFOC' : 'All';
 
     notifyListeners();
   }
 
+  void onPdtChanged(String displayValue) {
+    selectedProductFilter = displayValue;
+    notifyListeners();
+  }
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
     _selectedRouteNoForReport = '';
@@ -25327,59 +25412,115 @@ class AdminProvider with ChangeNotifier {
           .collection("SERVICE_REQUEST")
           .orderBy("CREATED_AT", descending: true);
 
+      // Region Filter
       if (selectedRegionForCustomerReport != null &&
           selectedRegionForCustomerReport != "Region") {
-        query =
-            query.where("REGION", isEqualTo: selectedRegionForCustomerReport);
-        countQuery = countQuery.where("REGION",
-            isEqualTo: selectedRegionForCustomerReport);
+        query = query.where(
+          "REGION",
+          isEqualTo: selectedRegionForCustomerReport,
+        );
+
+        countQuery = countQuery.where(
+          "REGION",
+          isEqualTo: selectedRegionForCustomerReport,
+        );
       }
 
+      // Route Filter
       if (selectedRouteNoForReport != null &&
           selectedRouteNoForReport != "Route") {
-        query =
-            query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
-        countQuery = countQuery.where("ROUTE_NUMBER",
-            isEqualTo: selectedRouteNoForReport);
-      }
+        query = query.where(
+          "ROUTE_NUMBER",
+          isEqualTo: selectedRouteNoForReport,
+        );
 
+        countQuery = countQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: selectedRouteNoForReport,
+        );
+      }
+      if (selectedAddedByReportList != null &&
+          selectedAddedByReportList != "Added By") {
+        query = query.where(
+          "ADDED_ADMIN_NAME",
+          isEqualTo: selectedAddedByReportList,
+        );
+
+        countQuery = countQuery.where(
+          "ADDED_ADMIN_NAME",
+          isEqualTo: selectedAddedByReportList,
+        );
+      }
+      // Customer Type Filter
       if (selectedCustomerTypeForReport != null &&
           selectedCustomerTypeForReport.isNotEmpty &&
           selectedCustomerTypeForReport != "Customer Type") {
-        query = query.where("CUSTOMER_CATEGORY",
-            isEqualTo: selectedCustomerTypeForReport);
-        countQuery = countQuery.where("CUSTOMER_CATEGORY",
-            isEqualTo: selectedCustomerTypeForReport);
+        query = query.where(
+          "CUSTOMER_CATEGORY",
+          isEqualTo: selectedCustomerTypeForReport,
+        );
+
+        countQuery = countQuery.where(
+          "CUSTOMER_CATEGORY",
+          isEqualTo: selectedCustomerTypeForReport,
+        );
       }
 
+      // Complaint Type Filter
       if (selectedComplaintTypeForReport != null &&
           selectedComplaintTypeForReport!.isNotEmpty) {
-        query = query.where("MAIN_ISSUE",
-            isEqualTo: selectedComplaintTypeForReport);
-        countQuery = countQuery.where("MAIN_ISSUE",
-            isEqualTo: selectedComplaintTypeForReport);
+        query = query.where(
+          "MAIN_ISSUE",
+          isEqualTo: selectedComplaintTypeForReport,
+        );
+
+        countQuery = countQuery.where(
+          "MAIN_ISSUE",
+          isEqualTo: selectedComplaintTypeForReport,
+        );
       }
 
-      if (fromCustomerReportDate != null && toCustomerReportDate != null) {
+      // Date Filter
+      if (fromCustomerReportDate != null &&
+          toCustomerReportDate != null) {
         query = query
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo:
-                    Timestamp.fromDate(fromCustomerReportDate!))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
+            .where(
+          "CREATED_AT",
+          isGreaterThanOrEqualTo:
+          Timestamp.fromDate(fromCustomerReportDate!),
+        )
+            .where(
+          "CREATED_AT",
+          isLessThanOrEqualTo:
+          Timestamp.fromDate(toCustomerReportDate!),
+        );
+
         countQuery = countQuery
-            .where("CREATED_AT",
-                isGreaterThanOrEqualTo:
-                    Timestamp.fromDate(fromCustomerReportDate!))
-            .where("CREATED_AT",
-                isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
+            .where(
+          "CREATED_AT",
+          isGreaterThanOrEqualTo:
+          Timestamp.fromDate(fromCustomerReportDate!),
+        )
+            .where(
+          "CREATED_AT",
+          isLessThanOrEqualTo:
+          Timestamp.fromDate(toCustomerReportDate!),
+        );
       }
 
+      // Search Filter
       if (serviceRequestSearchQuery.text.isNotEmpty) {
         final keyword = serviceRequestSearchQuery.text.toLowerCase();
-        query = query.where('SEARCHABLE_FIELD', arrayContains: keyword);
-        countQuery =
-            countQuery.where('SEARCHABLE_FIELD', arrayContains: keyword);
+
+        query = query.where(
+          'SEARCHABLE_FIELD',
+          arrayContains: keyword,
+        );
+
+        countQuery = countQuery.where(
+          'SEARCHABLE_FIELD',
+          arrayContains: keyword,
+        );
       }
 
       final snapshot = await query.get();
@@ -25388,24 +25529,21 @@ class AdminProvider with ChangeNotifier {
         serviceRequestPages = [snapshot.docs];
         serviceRequestCurrentPageIndex = 0;
         serviceRequestLastDocument = snapshot.docs.last;
+
         processServiceRequestDocs(snapshot.docs);
       } else {
         serviceRequestReportList.clear();
       }
 
       final countSnapshot = await countQuery.count().get();
-      serviceRequestDocCount = countSnapshot.count!;
+      serviceRequestDocCount = countSnapshot.count ?? 0;
     } catch (e) {
       debugPrint("Error fetching service requests: $e");
     } finally {
       isLoadingServiceRequest = false;
       notifyListeners();
     }
-    // print(serviceRequestDocCount);
-    // print(serviceRequestReportList.length);
-    // print("dsghdfgvdfv");
   }
-
   Future<void> fetchNextServiceRequests() async {
     if (serviceRequestLastDocument == null && serviceRequestPages.isNotEmpty) {
       return;
@@ -25512,6 +25650,7 @@ class AdminProvider with ChangeNotifier {
     serviceRequestReportList = docs.map((doc) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       return ServiceRequestModel.fromMap(data);
+
     }).toList();
 
     for (int i = 0; i < serviceRequestReportList.length; i++) {
@@ -25519,6 +25658,16 @@ class AdminProvider with ChangeNotifier {
           serviceRequestCurrentPageIndex * serviceRequestPageSize + i + 1;
     }
 
+    if (selectedAddedByReportList == null ||
+        selectedAddedByReportList!.isEmpty) {
+      addedByReportList = serviceRequestReportList
+          .map((e) => e.addedBy ?? "")
+          .where((e) => e.isNotEmpty)
+          .toSet()
+          .toList();
+
+      addedByReportList.sort();
+    }
     debugPrint(
         "✅ Processed ${serviceRequestReportList.length} service requests");
     notifyListeners();
@@ -26479,11 +26628,12 @@ class AdminProvider with ChangeNotifier {
       if (productCategory != null && productCategory != "Product") {
         if (productCategory == "All") {
           filtersList.add('PRODUCT_COUNT > 0');
+        } else if (productCategory == "Coupon") {
+          filtersList.add('COUPON_COUNT > 0');
         } else {
           filtersList.add('PRODUCT_CATEGORIES:"$productCategory"');
         }
       }
-
       /// ✅ DATE FILTER
       if (fromDate != null && toDate != null) {
         filtersList.add(

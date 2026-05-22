@@ -340,10 +340,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       sizedBoxHT5,
                                       Container(
                                         height: height / 18,
-                                        width: MediaQuery.of(context).size.width * 0.8,
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.8,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: TextFormField(
                                           controller: mapPro.shiftLocationController,
@@ -354,6 +357,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           decoration: InputDecoration(
                                             enabled: !provider.isShiftLocationLoading,
                                             hintText: 'Enter location',
+
                                             hintStyle: TextStyle(
                                               fontSize: font10,
                                               fontWeight: wt400,
@@ -369,18 +373,21 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             suffixIcon: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                if (mapPro.selectedLocation != null &&
+                                                if (mapPro.selectedLocation !=
+                                                        null &&
                                                     mapPro.address.isNotEmpty)
                                                   InkWell(
                                                     onTap: () {
-                                                      mapPro.clearMapControllers();
+                                                      mapPro
+                                                          .clearMapControllers();
                                                     },
                                                     child: const Padding(
-                                                      padding: EdgeInsets.symmetric(horizontal: 4),
-                                                      child: Icon(
-                                                        Icons.clear,
-                                                        color: Colors.red,
-                                                        size: 18,
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                              horizontal: 4),
+                                                      child: Icon(Icons.clear,
+                                                          color: Colors.red,
+                                                          size: 18,
                                                       ),
                                                     ),
                                                   ),
@@ -391,12 +398,17 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     callNext(
                                                       DetailedMapWebScreen(
                                                         onLocationPicked:
-                                                            (LatLng location, String address) {
+                                                            (LatLng location,
+                                                                String
+                                                                    address) {
                                                           Future.delayed(
-                                                            const Duration(seconds: 1),
-                                                                () {
-                                                              mapPro.setSelectedAddress(address);
-                                                            },
+                                                              const Duration(
+                                                                  seconds: 1),
+                                                              () {
+                                                            mapPro
+                                                                .setSelectedAddress(
+                                                                    address);
+                                                          },
                                                           );
                                                         },
                                                       ),
@@ -1934,13 +1946,20 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                             TicketResult result;
                                             if (isEditing) {
+                                              final currentRouteId =
+                                                  value10.routeNo?.isNotEmpty ==
+                                                          true
+                                                      ? value10.routeNo!
+                                                      : routeId;
+
                                               result = await value10
                                                   .editShiftLocation(
-                                                      cusID,
-                                                      "SHIFT_LOCATION",
-                                                      docId!,
-                                                      context,
-                                                      routeId);
+                                                cusID,
+                                                "SHIFT_LOCATION",
+                                                docId!,
+                                                context,
+                                                currentRouteId,
+                                              );
                                             } else {
                                               result = await value10
                                                   .addShiftLocation(
