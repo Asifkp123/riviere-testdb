@@ -645,6 +645,17 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     customerCount = customerSnapshot.count;
 
+    final totalCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where('ADDED_DATE',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
     final petBottleCustomerSnapshot = await FirebaseFirestore.instance
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
@@ -658,6 +669,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .get();
 
     petBottleCustomerCount = petBottleCustomerSnapshot.count;
+    final totalCustomerCount = totalCustomerSnapshot.count ?? 0;
+    customerCount = totalCustomerCount - petBottleCustomerCount!;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -1355,6 +1368,16 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     customerCount = customerSnapshot.count;
 
+    final totalCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where("ADDED_BY_ID", isEqualTo: executive)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where('ADDED_DATE',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
     final petBottleCustomerSnapshot = await FirebaseFirestore.instance
         .collection('CUSTOMERS')
         .where("ADDED_BY_ID", isEqualTo: executive)
@@ -1367,6 +1390,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .get();
 
     petBottleCustomerCount = petBottleCustomerSnapshot.count;
+    final totalCustomerCount = totalCustomerSnapshot.count ?? 0;
+    customerCount = totalCustomerCount - petBottleCustomerCount!;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
