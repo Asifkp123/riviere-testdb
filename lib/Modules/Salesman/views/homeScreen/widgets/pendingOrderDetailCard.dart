@@ -793,6 +793,28 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
         builder: (context12, salesmanPro, salesmanHomePro, child) {
       return InkWell(
         onTap: () async {
+          if (fromWhere == 'BRANCH_MANAGER') {
+            return;
+          }
+
+          if (customerData.acknowledgmentStatus == 'PENDING') {
+            _showAcceptTaskDialog(context, customerData, salesmanPro);
+            return;
+          }
+
+          if (customerData.acknowledgmentStatus == 'REJECTED') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content: Text("Task was rejected. Cannot proceed.")),
+            );
+            return;
+          }
+
+          if (salesmanPro.customerDetailsLoading) {
+            showCustomSnackBar(context);
+            return;
+          }
+
           showDialog(
             context: context,
             barrierDismissible: false,
@@ -804,24 +826,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             ),
           );
 
-          if (fromWhere != 'BRANCH_MANAGER') {
-            if (customerData.acknowledgmentStatus == 'PENDING') {
-              _showAcceptTaskDialog(context, customerData, salesmanPro);
-              return;
-            }
-
-            if (customerData.acknowledgmentStatus == 'REJECTED') {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text("Task was rejected. Cannot proceed.")),
-              );
-              return;
-            }
-
-            if (salesmanPro.customerDetailsLoading) {
-              showCustomSnackBar(context);
-              return;
-            }
+          try {
             salesmanPro.toggleDismiss();
             salesmanPro.clearExtraAgreementControllers();
             salesmanPro.clearReturnControllers();
@@ -830,10 +835,17 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.notifyAgreementPdf(false);
             var customerDetailsModel =
                 await salesmanPro.getCustomerDetails(customerData.customerId);
-            if (customerDetailsModel != null) {
-              salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+            if (customerDetailsModel == null) {
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              }
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Customer details not found')),
+              );
+              return;
             }
-            salesmanPro.getCustomerCoupons(customerDetailsModel!.region,
+            salesmanPro.clearSaleDetailsControllers(customerDetailsModel);
+            salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                 customerId: customerDetailsModel.customerId);
             final prefs = await SharedPreferences.getInstance();
             List<String>? staffRouteId = prefs.getStringList('routeId');
@@ -842,7 +854,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesExecutivePro.clearQrControllers();
             await salesExecutivePro
                 .fetchPetBottlesAndAccessories(customerDetailsModel.region);
-            salesmanPro.fetchPetBottlesAndTissue();
+            await salesmanPro.fetchPetBottlesAndTissue();
             log("Start getFiveGallonProductId");
             await salesmanPro.getFiveGallonProductId();
             log("Start fetchPhoneOrderProducts 3");
@@ -853,6 +865,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             log("Start salesDetailsGrandTotalSum");
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
             salesmanPro.notifySalesShowCount(customerDetailsModel);
+            
             if (Navigator.canPop(context)) {
               Navigator.pop(context);
             }
@@ -871,6 +884,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 fromShiftLocation: '',
               ),
               context,
+            );
+          } catch (e) {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+            print(e);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Error loading customer details: $e')),
             );
           }
         },
@@ -1109,8 +1130,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
       SalesManPhoneOrderModel phoneOrder, SalesManProvider sPro) {
     showDialog(
       context: context,
-      builder: (context) => Consumer<SalesManProvider>(
-        builder: (context, salesmanPro, child) {
+      builder: (dialogContext) => Consumer<SalesManProvider>(
+        builder: (consumerContext, salesmanPro, child) {
           int index = salesmanPro.saleManPhoneOrdersList
               .indexWhere((e) => e.phoneOrderId == phoneOrder.phoneOrderId);
           SalesManPhoneOrderModel latestOrder = index != -1
@@ -1167,7 +1188,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     onTap: () {
                       salesmanPro.clearScheduledControllers();
                       _showEditDeliveryTimeDialog(
-                          context,
+                          dialogContext,
                           latestOrder.customerId,
                           latestOrder.phoneOrderId,
                           salesmanPro);
@@ -1208,13 +1229,13 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   ElevatedButton(
                     onPressed: () {
                       if (latestOrder.deliveryTime.isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
                           const SnackBar(
                               content:
                                   Text("Please select delivery time first")),
                         );
                       } else {
-                        Navigator.pop(context);
+                        Navigator.pop(dialogContext);
                         salesmanPro.updatePhoneOrderAcknowledgmentStatus(
                             latestOrder.phoneOrderId, 'ACCEPTED', context);
                       }
@@ -1233,7 +1254,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => Navigator.pop(dialogContext),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 54),
                       side: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -1348,7 +1369,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () => Navigator.pop(context85),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 48),
                         side: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -1366,7 +1387,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () {
                         salesmanPro.editDeliveryTime(
-                            customerId, phoneOrderId, context);
+                            customerId, phoneOrderId, context85);
                       },
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 48),

@@ -3498,13 +3498,17 @@ class SalesManagerMainProvider with ChangeNotifier {
     cancelledDsrList.clear();
     filterCancelledDsrList.clear();
 
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
     final querySnapshot = await db
         .collection('BILLS')
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ORDER_TYPE", isEqualTo: "DSR")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
         .get();
     if (querySnapshot.docs.isNotEmpty) {
       cancelledDsrList.clear();
@@ -3513,9 +3517,17 @@ class SalesManagerMainProvider with ChangeNotifier {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime addedDate = DateTime.now();
 
+        // if (map['ADDED_BY_DATE'] != null) {
+        //   Timestamp timestamp = map['ADDED_BY_DATE'];
+        //   addedDate = timestamp.toDate();
+        // }
         if (map['ADDED_BY_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_BY_DATE'];
-          addedDate = timestamp.toDate();
+          final raw = map['ADDED_BY_DATE'];
+          if (raw is Timestamp) {
+            addedDate = raw.toDate();
+          } else if (raw is String) {
+            addedDate = DateTime.tryParse(raw) ?? DateTime.now();
+          }
         }
 
         cancelledDsrList.add(CancelledDsrModelForSalesManager(
@@ -10848,218 +10860,77 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchEnquiries(
-    String regionId,
-    DateTime startDate,
-    DateTime endDate,
-  ) async {
-    isEnquiryLoading = true;
-    selectedEnquiryRegionId = regionId;
-    notifyListeners();
-
-    /// 🔹 Clear lists first (fix for doubling)
-    filteredEnquirySM.clear();
-    enquirySM.clear();
-
-    try {
-      QuerySnapshot querySnapshot = await db
-          .collection("ENQUIRIES")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-          .orderBy("ADDED_DATE", descending: true)
-          .get();
-
-      List<EnquiryModel> tempEnquiryList = [];
-      DateTime now = DateTime.now();
-
-      for (var doc in querySnapshot.docs) {
-        developer.log("Document Id ${doc.id}");
-        var map = doc.data() as Map<String, dynamic>;
-
-        /// Early Optimization: Filter before parsing EnquiryModel
-        String status = map["ENQUIRY_STATUS"] ?? "";
-
-// ENQUIRY TAB
-        if (_selectedEnquiriesType == 'Enq') {
-          if (!(status == 'SAVED' || status == 'FOLLOW_UP')) {
-            continue;
-          }
-        }
-
-// SALE TAB
-        if (_selectedEnquiriesType == 'Sale') {
-          if (status != 'SALE') {
-            continue;
-          }
-        }
-
-// FOLLOW UP TAB
-        if (_selectedEnquiriesType == 'followUp') {
-
-          if (!(status == 'SAVED' || status == 'FOLLOW_UP')) {
-            continue;
-          }
-
-          DateTime followUp =
-              (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? now;
-
-          if (followUp.year != now.year ||
-              followUp.month != now.month ||
-              followUp.day != now.day) {
-            continue;
-          }
-        }
-
-        // Apply Route and Executive Filters
-        if (selectedNewEnquiryRoute.isNotEmpty &&
-            map["ROUTE_NUMBER"] != selectedNewEnquiryRoute) continue;
-        if (selectedNewEnquiryExecutiveId.isNotEmpty &&
-            map["ADDED_BY_ID"] != selectedNewEnquiryExecutiveId) continue;
-
-        /// Handle phone
-        String customerPhone = "";
-        if (map["CUSTOMER_PHONE"] is String) {
-          customerPhone = map["CUSTOMER_PHONE"] ?? "";
-        } else if (map["CUSTOMER_PHONE"] is List) {
-          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
-              ? (map["CUSTOMER_PHONE"] as List).first.toString()
-              : "";
-        }
-        tempEnquiryList.add(EnquiryModel(
-          doc.id,
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["SORT_NUMBER"] ?? 0,
-          map["CUSTOMER_NAME"] ?? "",
-          customerPhone,
-          map["CUSTOMER_ID"] ?? "",
-          map["ROUTE_NUMBER"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["BUILDING_LOCATION"] ?? "",
-          map["DND_STATUS"] ?? "",
-          map["RECENTLY_ADDED"] ?? "",
-          map["VACATION_STATUS"] ?? "",
-          map["ENQUIRY_STATUS"] ?? "",
-          map["FOLLOWUP_STATUS"] ?? "",
-          map["ROOM_NUMBER"] ?? "",
-          map["FLOOR"] ?? "",
-          _parseToInt(map["REQUIRED_BOTTLES"]),
-          _parseToInt(map["DSR_BOTTLES"]),
-          _parseToDouble(map["CUSTOMER_PRICE"]),
-          (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-          (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-          (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
-              DateTime.now(),
-          map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] != null
-              ? List<String>.from(map["DELIVERY_DAY"])
-              : [],
-          map["EMAIL_ID"] ?? "",
-          map["LOCATION"] ?? "",
-          map["STREET_NAME"] ?? "",
-          map["MAIN_ROAD"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          "", // Reserved field
-          _parseToDouble(map["LATITUDE"]),
-          _parseToDouble(map["LONGITUDE"]),
-          map["ADDED_ADMIN_TYPE"] ?? "",
-          map["REGION"] ?? "",
-          map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"] ?? "",
-          map["REMARKS"] ?? "", map["SECTION"] ?? "",
-          map["CREDIT_LIMIT"] ?? "",
-          map["PAYMENT_MODE"] ?? "",
-          map["PAYMENT_TERM"] ?? "",
-          map["CURRENT_SUPPLIER"] ?? "",
-          map["ORDER_STATUS"] ?? "",
-        ));
-      }
-
-      // enquirySM.clear();
-      enquirySM.addAll(tempEnquiryList);
-
-      _applyLocalEnquiryFilter();
-    } catch (e) {
-      log('failed to fetch new enquiries : $e');
-    }
-
-    isEnquiryLoading = false;
-    notifyListeners();
-  }
 //   Future<void> fetchEnquiries(
-//       String regionId,
-//       DateTime startDate,
-//       DateTime endDate,
-//       ) async {
-//
+//     String regionId,
+//     DateTime startDate,
+//     DateTime endDate,
+//   ) async {
 //     isEnquiryLoading = true;
 //     selectedEnquiryRegionId = regionId;
 //     notifyListeners();
 //
+//     /// 🔹 Clear lists first (fix for doubling)
 //     filteredEnquirySM.clear();
 //     enquirySM.clear();
 //
 //     try {
-//
-//       Query query = db.collection("ENQUIRIES")
-//           .where("REGION_ID", isEqualTo: regionId);
-//
-//       // ENQUIRY TAB
-//       if (_selectedEnquiriesType == 'Enq') {
-//
-//         query = query
-//             .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-//             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
-//             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
-//             .orderBy("ENQUIRY_DATE", descending: true);
-//
-//       }
-//
-//       // SALE TAB
-//       else if (_selectedEnquiriesType == 'Sale') {
-//
-//         query = query
-//             .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
-//             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-//             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-//             .orderBy("ADDED_DATE", descending: true);
-//
-//       }
-//
-//       // FOLLOW UP TAB
-//       else if (_selectedEnquiriesType == 'followUp') {
-//
-//         query = query
-//             .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-//             .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-//             .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
-//             .orderBy("FOLLOW_UP_DATE", descending: true);
-//
-//       }
-//
-//       QuerySnapshot querySnapshot = await query.get();
+//       QuerySnapshot querySnapshot = await db
+//           .collection("ENQUIRIES")
+//           .where("REGION_ID", isEqualTo: regionId)
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//           .orderBy("ADDED_DATE", descending: true)
+//           .get();
 //
 //       List<EnquiryModel> tempEnquiryList = [];
+//       DateTime now = DateTime.now();
 //
 //       for (var doc in querySnapshot.docs) {
-//
+//         developer.log("Document Id ${doc.id}");
 //         var map = doc.data() as Map<String, dynamic>;
 //
-//         // Route filter
+//         /// Early Optimization: Filter before parsing EnquiryModel
+//         String status = map["ENQUIRY_STATUS"] ?? "";
+//
+// // ENQUIRY TAB
+//         if (_selectedEnquiriesType == 'Enq') {
+//           if (!(status == 'SAVED' || status == 'FOLLOW_UP')) {
+//             continue;
+//           }
+//         }
+//
+// // SALE TAB
+//         if (_selectedEnquiriesType == 'Sale') {
+//           if (status != 'SALE') {
+//             continue;
+//           }
+//         }
+//
+// // FOLLOW UP TAB
+//         if (_selectedEnquiriesType == 'followUp') {
+//
+//           if (!(status == 'SAVED' || status == 'FOLLOW_UP')) {
+//             continue;
+//           }
+//
+//           DateTime followUp =
+//               (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? now;
+//
+//           if (followUp.year != now.year ||
+//               followUp.month != now.month ||
+//               followUp.day != now.day) {
+//             continue;
+//           }
+//         }
+//
+//         // Apply Route and Executive Filters
 //         if (selectedNewEnquiryRoute.isNotEmpty &&
-//             map["ROUTE_NUMBER"] != selectedNewEnquiryRoute) {
-//           continue;
-//         }
-//
-//         // Executive filter
+//             map["ROUTE_NUMBER"] != selectedNewEnquiryRoute) continue;
 //         if (selectedNewEnquiryExecutiveId.isNotEmpty &&
-//             map["ADDED_BY_ID"] != selectedNewEnquiryExecutiveId) {
-//           continue;
-//         }
+//             map["ADDED_BY_ID"] != selectedNewEnquiryExecutiveId) continue;
 //
+//         /// Handle phone
 //         String customerPhone = "";
-//
 //         if (map["CUSTOMER_PHONE"] is String) {
 //           customerPhone = map["CUSTOMER_PHONE"] ?? "";
 //         } else if (map["CUSTOMER_PHONE"] is List) {
@@ -11067,72 +10938,318 @@ class SalesManagerMainProvider with ChangeNotifier {
 //               ? (map["CUSTOMER_PHONE"] as List).first.toString()
 //               : "";
 //         }
-//
-//         tempEnquiryList.add(
-//           EnquiryModel(
-//             doc.id,
-//             map["CUSTOMER_CATEGORY"] ?? "",
-//             map["BUILDING_NAME"] ?? "",
-//             map["BUILDING_ID"] ?? "",
-//             map["SORT_NUMBER"] ?? 0,
-//             map["CUSTOMER_NAME"] ?? "",
-//             customerPhone,
-//             map["CUSTOMER_ID"] ?? "",
-//             map["ROUTE_NUMBER"] ?? "",
-//             map["BUILDING_NUMBER"] ?? "",
-//             map["BUILDING_LOCATION"] ?? "",
-//             map["DND_STATUS"] ?? "",
-//             map["RECENTLY_ADDED"] ?? "",
-//             map["VACATION_STATUS"] ?? "",
-//             map["ENQUIRY_STATUS"] ?? "",
-//             map["FOLLOWUP_STATUS"] ?? "",
-//             map["ROOM_NUMBER"] ?? "",
-//             map["FLOOR"] ?? "",
-//             _parseToInt(map["REQUIRED_BOTTLES"]),
-//             _parseToInt(map["DSR_BOTTLES"]),
-//             (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-//             (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-//             (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-//             (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-//             map["WHATSAPP_NUMBER"] ?? "",
-//             map["DELIVERY_DAY"] != null
-//                 ? List<String>.from(map["DELIVERY_DAY"])
-//                 : [],
-//             map["EMAIL_ID"] ?? "",
-//             map["LOCATION"] ?? "",
-//             map["STREET_NAME"] ?? "",
-//             map["MAIN_ROAD"] ?? "",
-//             map["ADDED_BY_NAME"] ?? "",
-//             "",
-//             map["LATITUDE"] ?? 0,
-//             map["LONGITUDE"] ?? 0,
-//             map["ADDED_ADMIN_TYPE"] ?? "",
-//             map["REGION"] ?? "",
-//             map["LAND_MARK"] ?? "",
-//             map["ADDED_BY_NAME"] ?? "",
-//             map["REMARKS"] ?? "",
-//             map["SECTION"] ?? "",
-//             map["CREDIT_LIMIT"] ?? "",
-//             map["PAYMENT_MODE"] ?? "",
-//             map["PAYMENT_TERM"] ?? "",
-//             map["CURRENT_SUPPLIER"] ?? "",
-//             map["ORDER_STATUS"] ?? "",
-//           ),
-//         );
+//         tempEnquiryList.add(EnquiryModel(
+//           doc.id,
+//           map["CUSTOMER_CATEGORY"] ?? "",
+//           map["BUILDING_NAME"] ?? "",
+//           map["BUILDING_ID"] ?? "",
+//           map["SORT_NUMBER"] ?? 0,
+//           map["CUSTOMER_NAME"] ?? "",
+//           customerPhone,
+//           map["CUSTOMER_ID"] ?? "",
+//           map["ROUTE_NUMBER"] ?? "",
+//           map["BUILDING_NUMBER"] ?? "",
+//           map["BUILDING_LOCATION"] ?? "",
+//           map["DND_STATUS"] ?? "",
+//           map["RECENTLY_ADDED"] ?? "",
+//           map["VACATION_STATUS"] ?? "",
+//           map["ENQUIRY_STATUS"] ?? "",
+//           map["FOLLOWUP_STATUS"] ?? "",
+//           map["ROOM_NUMBER"] ?? "",
+//           map["FLOOR"] ?? "",
+//           _parseToInt(map["REQUIRED_BOTTLES"]),
+//           _parseToInt(map["DSR_BOTTLES"]),
+//           _parseToDouble(map["CUSTOMER_PRICE"]),
+//           (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+//           (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+//           (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
+//               DateTime.now(),
+//           map["WHATSAPP_NUMBER"] ?? "",
+//           map["DELIVERY_DAY"] != null
+//               ? List<String>.from(map["DELIVERY_DAY"])
+//               : [],
+//           map["EMAIL_ID"] ?? "",
+//           map["LOCATION"] ?? "",
+//           map["STREET_NAME"] ?? "",
+//           map["MAIN_ROAD"] ?? "",
+//           map["ADDED_BY_NAME"] ?? "",
+//           "", // Reserved field
+//           _parseToDouble(map["LATITUDE"]),
+//           _parseToDouble(map["LONGITUDE"]),
+//           map["ADDED_ADMIN_TYPE"] ?? "",
+//           map["REGION"] ?? "",
+//           map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"] ?? "",
+//           map["REMARKS"] ?? "", map["SECTION"] ?? "",
+//           map["CREDIT_LIMIT"] ?? "",
+//           map["PAYMENT_MODE"] ?? "",
+//           map["PAYMENT_TERM"] ?? "",
+//           map["CURRENT_SUPPLIER"] ?? "",
+//           map["ORDER_STATUS"] ?? "",
+//         ));
 //       }
 //
-//       enquirySM.clear();
+//       // enquirySM.clear();
 //       enquirySM.addAll(tempEnquiryList);
 //
 //       _applyLocalEnquiryFilter();
-//
 //     } catch (e) {
-//       debugPrint("Error: $e");
+//       log('failed to fetch new enquiries : $e');
 //     }
 //
 //     isEnquiryLoading = false;
 //     notifyListeners();
 //   }
+  Future<void> fetchEnquiries(
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+
+    isEnquiryLoading = true;
+    selectedEnquiryRegionId = regionId;
+    notifyListeners();
+
+    filteredEnquirySM.clear();
+    enquirySM.clear();
+
+    try {
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs = [];
+
+      // BASE QUERY
+      Query<Map<String, dynamic>> baseQuery = db
+          .collection("ENQUIRIES")
+          .where("REGION_ID", isEqualTo: regionId);
+
+      if (selectedNewEnquiryRoute.isNotEmpty) {
+        baseQuery = baseQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: selectedNewEnquiryRoute,
+        );
+      }
+
+      if (selectedNewEnquiryExecutiveId.isNotEmpty) {
+        baseQuery = baseQuery.where(
+          "ADDED_BY_ID",
+          isEqualTo: selectedNewEnquiryExecutiveId,
+        );
+      }
+
+      // =========================================================
+      // ENQUIRY TAB
+      // =========================================================
+
+      if (_selectedEnquiriesType == 'Enq') {
+
+        Query<Map<String, dynamic>> enquiryQuery = baseQuery
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true);
+
+        final querySnapshot = await enquiryQuery.get();
+
+        docs = querySnapshot.docs;
+      }
+
+      // =========================================================
+      // SALE TAB
+      // =========================================================
+
+      else if (_selectedEnquiriesType == 'Sale') {
+
+        Query<Map<String, dynamic>> saleBaseQuery = baseQuery
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE');
+
+        final enquiryDateSnapshot = await saleBaseQuery
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true)
+            .get();
+
+        QuerySnapshot<Map<String, dynamic>>? saleDateSnapshot;
+
+        try {
+
+          saleDateSnapshot = await saleBaseQuery
+              .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("SALE_DATE", descending: true)
+              .get();
+
+        } catch (e) {
+
+          print("SALE_DATE query failed: $e");
+          saleDateSnapshot = null;
+
+        }
+
+        final allDocs = [
+          ...enquiryDateSnapshot.docs,
+          ...(saleDateSnapshot?.docs ?? []),
+        ];
+
+        docs = allDocs
+            .fold<Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>>(
+            {}, (map, doc) {
+
+          map[doc.id] = doc;
+          return map;
+
+        }).values.toList();
+      }
+
+      // =========================================================
+      // FOLLOW UP TAB
+      // =========================================================
+
+      else if (_selectedEnquiriesType == 'followUp') {
+
+        Query<Map<String, dynamic>> followUpBaseQuery = baseQuery
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP']);
+
+        final followUpSnapshot = await followUpBaseQuery
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("FOLLOW_UP_DATE", descending: true)
+            .get();
+
+        QuerySnapshot<Map<String, dynamic>>? followupStatusSnapshot;
+
+        try {
+
+          followupStatusSnapshot = await followUpBaseQuery
+              .where(
+            "FOLLOWUP_STATUS_DATE",
+            isGreaterThanOrEqualTo: startDate,
+          )
+              .where(
+            "FOLLOWUP_STATUS_DATE",
+            isLessThanOrEqualTo: endDate,
+          )
+              .orderBy("FOLLOWUP_STATUS_DATE", descending: true)
+              .get();
+
+        } catch (e) {
+
+          print("FOLLOWUP_STATUS_DATE query failed: $e");
+          followupStatusSnapshot = null;
+
+        }
+
+        final allDocs = [
+          ...followUpSnapshot.docs,
+          ...(followupStatusSnapshot?.docs ?? []),
+        ];
+
+        docs = allDocs
+            .fold<Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>>(
+            {}, (map, doc) {
+
+          map[doc.id] = doc;
+          return map;
+
+        }).values.toList();
+      }
+
+      // =========================================================
+      // MODEL CONVERSION
+      // =========================================================
+
+      List<EnquiryModel> tempEnquiryList = [];
+
+      for (var doc in docs) {
+
+        var map = doc.data();
+
+        String customerPhone = "";
+
+        if (map["CUSTOMER_PHONE"] is String) {
+
+          customerPhone = map["CUSTOMER_PHONE"] ?? "";
+
+        } else if (map["CUSTOMER_PHONE"] is List) {
+
+          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+              ? (map["CUSTOMER_PHONE"] as List)
+              .first
+              .toString()
+              : "";
+        }
+
+        tempEnquiryList.add(
+          EnquiryModel(
+            doc.id,
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            map["SORT_NUMBER"] ?? 0,
+            map["CUSTOMER_NAME"] ?? "",
+            customerPhone,
+            map["CUSTOMER_ID"] ?? "",
+            map["ROUTE_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? "",
+            map["FOLLOWUP_STATUS"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["FLOOR"] ?? "",
+            _parseToInt(map["REQUIRED_BOTTLES"]),
+            _parseToInt(map["DSR_BOTTLES"]),
+            (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+            (map["ENQUIRY_DATE"] as Timestamp?)
+                ?.toDate() ??
+                DateTime.now(),
+            (map["FOLLOW_UP_DATE"] as Timestamp?)
+                ?.toDate() ??
+                DateTime.now(),
+            (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)
+                ?.toDate() ??
+                DateTime.now(),
+            map["WHATSAPP_NUMBER"] ?? "",
+            map["DELIVERY_DAY"] != null
+                ? List<String>.from(map["DELIVERY_DAY"])
+                : [],
+            map["EMAIL_ID"] ?? "",
+            map["LOCATION"] ?? "",
+            map["STREET_NAME"] ?? "",
+            map["MAIN_ROAD"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            "",
+            map["LATITUDE"] ?? 0,
+            map["LONGITUDE"] ?? 0,
+            map["ADDED_ADMIN_TYPE"] ?? "",
+            map["REGION"] ?? "",
+            map["LAND_MARK"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            map["REMARKS"] ?? "",
+            map["SECTION"] ?? "",
+            map["CREDIT_LIMIT"] ?? "",
+            map["PAYMENT_MODE"] ?? "",
+            map["PAYMENT_TERM"] ?? "",
+            map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
+          ),
+        );
+      }
+
+      enquirySM.clear();
+      enquirySM.addAll(tempEnquiryList);
+
+      _applyLocalEnquiryFilter();
+
+    } catch (e) {
+
+      debugPrint("Error: $e");
+
+    }
+
+    isEnquiryLoading = false;
+    notifyListeners();
+  }
 
   // Add this helper method to your class
   double _parseToDouble(dynamic value) {

@@ -1578,7 +1578,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
   List<StaffDetailsClass> allExecutives = [];
   String selectedStatus = 'All';
   Map<String, int> statusCounts = {'Total': 0, 'Closed': 0, 'Pending': 0, 'Approval Pending': 0};
-
+  bool isLoading = true;
 
   @override
   void initState() {
@@ -1608,7 +1608,6 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
   }
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    // String? currentRegion = widget.region;
     String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
     List<StaffDetailsClass> regionExecutives = provider.regionSalesExecutives[currentRegion] ?? [];
     if (regionExecutives.isNotEmpty) {
@@ -1622,12 +1621,15 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           }
         });
       }
-
-
       setState(() {
         allExecutives = regionExecutives;
         filteredExecutivesNotifier.value = regionExecutives;
         statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        isLoading = false;
       });
     }
   }
@@ -1725,11 +1727,9 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         return FutureBuilder<Map<String, int>>(
           future: value.getStatusCounts(isExecutiveView: true),
           builder: (context2222222, filteredExecutives) {
-            if (!filteredExecutives.hasData) {
+            if (isLoading || !filteredExecutives.hasData) {
               return Center(child: Image.asset('assets/loading.gif', scale: 5));
             }
-
-            Map<String, int> statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
 
             return regionExecutives.isEmpty
                 ? Center(child: Text('No sales executives found for this region'))

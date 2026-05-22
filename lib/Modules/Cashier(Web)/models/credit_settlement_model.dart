@@ -17,7 +17,7 @@ class CreditSettlementModel {
   final String salesmanName;
   final String salesmanRoute;
   final String staffType;
-
+  double excessAmount;
   CreditSettlementModel({
     required this.id,
     required this.salesmanId,
@@ -35,6 +35,7 @@ class CreditSettlementModel {
     required this.salesmanName,
     required this.salesmanRoute,
     required this.staffType,
+    required this.excessAmount,
   });
 
   factory CreditSettlementModel.fromJson(Map<String, dynamic> json, String id) {
@@ -55,6 +56,7 @@ class CreditSettlementModel {
       salesmanName: json['STAFF_NAME'] ?? '',
       salesmanRoute: json['STAFF_ROUTE'] ?? '',
       staffType: json['STAFF_JOB_ROLE'] ?? '',
+      excessAmount: (json['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
     );
   }
 
@@ -76,6 +78,8 @@ class CreditSettlementModel {
       'STAFF_ROUTE': salesmanRoute,
       'TYPE': 'SETTLED',
       'STAFF_JOB_ROLE': staffType,
+      'EXCESS_AMOUNT': excessAmount,
+
     };
   }
 }

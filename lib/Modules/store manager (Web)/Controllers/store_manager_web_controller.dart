@@ -16660,10 +16660,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           couponIds.add(coupon['couponId']);
 
           allReportData.add({
-            'date': DateFormat('dd/MM/yyyy')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
-            'time': DateFormat('hh:mm a')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'date': (data['ADDED_DATE'])??'',
+            'time': (data['ADDED_DATE'])??'',
             'particular': data['TRANSFER_TO_CASHIER_NAME'] ??
                 data['ADDED_BY_TYPE'] ??
                 'Unknown',
@@ -16704,11 +16702,41 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       filterReportData();
     } catch (e) {
-      print('Error fetching report: $e');
+      print('Error fetching Coupon report: $e');
     } finally {
       isLoadingReport = false;
       notifyListeners();
     }
+  }
+
+  String formatTimeStr(dynamic timestamp) {
+    DateTime? date;
+
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
+  String formatDateStr(dynamic timestamp) {
+    DateTime? date;
+
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
   }
 
   Future<void> generateCouponDistributionPDF(
@@ -16811,8 +16839,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               ...filteredReportData.map((item) {
                 return pw.TableRow(
                   children: [
-                    tableCell(item['date'] ?? '', normalFont),
-                    tableCell(item['time'] ?? '', normalFont),
+                    tableCell(formatDateStr(item['date'] ?? ''), normalFont),
+                    tableCell(formatTimeStr(item['time'] ?? ''), normalFont),
                     tableCell(item['particular'] ?? '', normalFont),
                     ...couponColumns.map((name) {
                       var coupon =
@@ -16933,8 +16961,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     /// ================= DATA ROWS =================
     for (var item in filteredReportData) {
-      sheet.getRangeByIndex(row, 1).setText(item['date'] ?? '');
-      sheet.getRangeByIndex(row, 2).setText(item['time'] ?? '');
+      sheet.getRangeByIndex(row, 1).setText(formatDateStr(item['date'] ?? ''));
+      sheet.getRangeByIndex(row, 2).setText(formatTimeStr(item['time'] ?? ''));
       sheet.getRangeByIndex(row, 3).setText(item['particular'] ?? '');
 
       for (int i = 0; i < couponColumns.length; i++) {

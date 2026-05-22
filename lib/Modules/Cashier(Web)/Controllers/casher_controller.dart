@@ -7128,54 +7128,35 @@ class CashierProvider with ChangeNotifier {
       results = await Future.wait([
         db
             .collection("CASHIER_SETTLEMENT")
-            .where('REGION_ID', isEqualTo: regionId)
             .where('STAFF_ID', isEqualTo: userId)
             .aggregate(sum('PENDING_AMOUNT'))
             .get(),
         db
             .collection("CREDIT_SETTLEMENT")
-            .where('REGION_ID', isEqualTo: regionId)
             .where('STAFF_ID', isEqualTo: userId)
             .aggregate(sum('RECEIVED_AMOUNT'))
             .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('STAFF_ID', isEqualTo: userId)
+            .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+            .get(),
       ]);
-      // }
-      // else {
-      //   print("clllllllllllll : $routeNumber");
-      //   print("REGION_ID : $regionId");
-      //   results = await Future.wait([
-      //     db
-      //         .collection("CASHIER_SETTLEMENT")
-      //         .where('REGION_ID', isEqualTo: regionId)
-      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
-      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-      //         .aggregate(sum('PENDING_AMOUNT'))
-      //         .get(),
-      //     db
-      //         .collection("CREDIT_SETTLEMENT")
-      //         .where('REGION_ID', isEqualTo: regionId)
-      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
-      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-      //         .aggregate(sum('RECEIVED_AMOUNT'))
-      //         .get(),
-      //   ]);
-      // }
 
-      // results[0] -> PENDING_AMOUNT
-      // results[1] -> RECEIVED_AMOUNT
       final totalCreditQuery = results[0];
       final totalSettledQuery = results[1];
-
+      final totalShortageTakenQuery = results[2];
       // Use tryParse-like approach for safety
       double totalCreditAmount =
           (totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
       double totalSettleAmount =
           (totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
-
+      double totalShortageTaken =
+      (totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
       print('Total Credit Amount: $totalCreditAmount');
       print('Total Settle Amount: $totalSettleAmount');
 
-      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
+      selectedSalesmanCredit = totalCreditAmount - (totalSettleAmount + totalShortageTaken);
       print('Selected Salesman Credit: $selectedSalesmanCredit');
 
       notifyListeners();
@@ -7185,45 +7166,7 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  /// For selected Staff......
 
-  Future<void> calculateSalesmanCreditsForSelectedStaff(String staffId) async {
-    try {
-      selectedSalesmanCredit = 0;
-
-      final results = await Future.wait([
-        db
-            .collection("CREDIT_SETTLEMENT")
-            .where('TYPE', isEqualTo: "CREDIT")
-            .where('STAFF_ID', isEqualTo: staffId)
-            .aggregate(sum('CREDIT_AMOUNT'))
-            .get(),
-        db
-            .collection("CREDIT_SETTLEMENT")
-            .where('TYPE', isEqualTo: "SETTLED")
-            .where('STAFF_ID', isEqualTo: staffId)
-            .aggregate(sum('RECEIVED_AMOUNT'))
-            .get(),
-      ]);
-
-      final totalCreditQuery = results[0];
-      final totalSettledQuery = results[1];
-
-      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double totalSettleAmount =
-          totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-
-      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
-      print('Updated selectedSalesmanCredit: $selectedSalesmanCredit');
-
-      notifyListeners();
-      return;
-    } catch (e) {
-      print('Error calculating salesman credits: $e');
-      selectedSalesmanCredit = 0;
-      notifyListeners();
-    }
-  }
 
   Future<void> addCreditsettlementReport(String staffJobRole) async {
     try {
@@ -7266,6 +7209,7 @@ class CashierProvider with ChangeNotifier {
             (element) => element['id'] == selectedSalesmanId)['name'],
         salesmanRoute: salesmanRouteString,
         staffType: '',
+        excessAmount:  0.0,
       );
 
       await db.collection('CREDIT_SETTLEMENT').doc(settlement.id).set({
@@ -7364,6 +7308,7 @@ class CashierProvider with ChangeNotifier {
         salesmanName: staffName,
         salesmanRoute: Route,
         staffType: '',
+        excessAmount:  0.0,
       );
 
       // await db
@@ -7487,6 +7432,7 @@ class CashierProvider with ChangeNotifier {
         salesmanName: staffName,
         salesmanRoute: Route,
         staffType: '',
+        excessAmount:  0.0,
       );
 
       // await db
@@ -7657,6 +7603,7 @@ class CashierProvider with ChangeNotifier {
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['STAFF_ROUTE'] ?? '',
           staffType: data['STAFF_JOB_ROLE'] ?? '',
+          excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
         );
       }).toList();
 
@@ -7711,6 +7658,7 @@ class CashierProvider with ChangeNotifier {
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['STAFF_ROUTE'] ?? '',
           staffType: data['STAFF_JOB_ROLE'] ?? '',
+          excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
         );
       }).toList();
 
@@ -17176,7 +17124,8 @@ class CashierProvider with ChangeNotifier {
           settlementReceivableAmount +=
               (data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0);
           settlementCashReceived += (data['CASH_RECEIVED']?.toDouble() ?? 0.0);
-          settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0);
+          settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0) -
+              (data['SHORTAGE_TAKEN_FROM_EXCESS']?.toDouble() ?? 0.0);
           settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
         }
 
@@ -17227,7 +17176,8 @@ class CashierProvider with ChangeNotifier {
           settlementReceivableAmount +=
               data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0;
           settlementCashReceived += data['CASH_RECEIVED']?.toDouble() ?? 0.0;
-          settlementCredit += data['PENDING_AMOUNT']?.toDouble() ?? 0.0;
+          settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0) -
+              (data['SHORTAGE_TAKEN_FROM_EXCESS']?.toDouble() ?? 0.0);
           settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
         }
 
@@ -17390,7 +17340,35 @@ class CashierProvider with ChangeNotifier {
     }
     return 'No Date';
   }
+  String formatTimeStr(dynamic timestamp) {
+    DateTime? date;
 
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
+  String formatDateStr(dynamic timestamp) {
+    DateTime? date;
+
+    if (timestamp is Timestamp) {
+      date = timestamp.toDate();
+    } else if (timestamp is String && timestamp.isNotEmpty) {
+      date = DateTime.tryParse(timestamp);
+    }
+
+    if (date != null) {
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
+  }
   Future<void> getCashierPendingCoupons(String cashierId) async {
     if (isLoadingCouponPending) return;
     isLoadingCouponPending = true;

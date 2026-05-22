@@ -923,9 +923,21 @@ print("staffId : $staffId");
 
       final snapshot = await aggregateQuery.get(); // Get the AggregateQuerySnapshot
 
-      totalCreditPaidAmount = snapshot.getSum('RECEIVED_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
+      double receivedAmount = snapshot.getSum('RECEIVED_AMOUNT') ?? 0.0;
 
       print("Total Credit Amount: $totalCreditPaidAmount");
+      final shortageTakenQuery = await db
+          .collection('CASHIER_SETTLEMENT')
+          .where('STAFF_ID', isEqualTo: staffId)
+          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+          .get();
+
+      double shortageTakenAmount =
+      (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
+
+      print("Shortage Taken Amount: $shortageTakenAmount");
+
+      totalCreditPaidAmount = receivedAmount + shortageTakenAmount;
 
     } catch (e) {
       print("Error fetching credit amount: $e");

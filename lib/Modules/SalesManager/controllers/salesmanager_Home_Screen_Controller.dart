@@ -2519,12 +2519,398 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   int newEnquiryCount = 0;
   int dSRClearenceRequestCount = 0;
   int discountPriceCount = 0;
+  // Future<void> fetchAllTabsCount(
+  //   String loginid,
+  //   String regionId,
+  //   DateTime firstDate,
+  //   DateTime endDate,
+  // ) async {
+  //   // reset counters
+  //   taskCount = 0;
+  //   newEnquiryCount = 0;
+  //   discountPriceCount = 0;
+  //   cancelledDRSCount = 0;
+  //   missingExcessCount = 0;
+  //   focRequestCount = 0;
+  //   dSRClearenceRequestCount = 0;
+  //   serviceAgreementCount = 0;
+  //
+  //   /// Helper that adds the common date-range filters.
+  //   Query<T> applyDateRange<T>(Query<T> q, String dateField) => q
+  //       .where(dateField, isGreaterThanOrEqualTo: firstDate)
+  //       .where(dateField, isLessThanOrEqualTo: endDate);
+  //
+  //   try {
+  //     // 1) CUSTOMER_CARE_LOGS  -----------------------------------------------
+  //     final q1 = db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where('CALL_TYPE', whereIn: [
+  //           "OTHERCALL",
+  //           "TICKET",
+  //           "SERVICE_REQUEST",
+  //           "NEW_CONNECTION",
+  //           "SHIFT_LOCATION",
+  //           "PHONEORDER",
+  //         ])
+  //         .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
+  //         .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+  //         .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+  //         .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     final q2 = db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where('CALL_TYPE', whereIn: [
+  //           "Replacement",
+  //           "Service Issue",
+  //           "Quality",
+  //           "Equipment Issue",
+  //           "Support Agent",
+  //           "Other",
+  //           "LostAdjustment",
+  //         ])
+  //         .where("ADDED_BY", isEqualTo: "Salesman")
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+  //         .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+  //         .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     final q3 = db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where('CALL_TYPE',
+  //             whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
+  //         .where("ADDED_BY",
+  //             arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+  //         .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+  //         .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     final q4 = db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
+  //         .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+  //         .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+  //         .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .get();
+  //
+  //     final q5 = db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where('CALL_TYPE', whereIn: [
+  //           "Replacement",
+  //           "Service Issue",
+  //           "Quality",
+  //           "Equipment Issue",
+  //           "Support Agent",
+  //           "Other",
+  //           "LostAdjustment",
+  //         ])
+  //         .where("ADDED_BY", isEqualTo: "CUSTOMER")
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+  //         .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+  //         .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .get();
+  //
+  //     final results = await Future.wait([q1, q2, q3, q4, q5]);
+  //
+  //     // final mergedTaskCount =
+  //     //     results[0].docs.length +
+  //     //         results[1].docs.length +
+  //     //         results[2].docs.length;
+  //
+  //     List<QueryDocumentSnapshot> allDocs = [
+  //       ...results[0].docs,
+  //       ...results[1].docs,
+  //       ...results[2].docs,
+  //       ...results[3].docs,
+  //       ...results[4].docs,
+  //     ];
+  //
+  //     Map<String, dynamic> uniqueMap = {};
+  //
+  //     for (var doc in allDocs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final callType = data["CALL_TYPE"];
+  //       final customerId = data["CUSTOMER_ID"];
+  //       final docId = doc.id;
+  //
+  //       if (callType == "LostAdjustment" || callType == "LostAgreement") {
+  //         String key = "${customerId}_${callType}";
+  //         uniqueMap[key] = data;
+  //       } else {
+  //         uniqueMap[docId] = data;
+  //       }
+  //     }
+  //
+  //     final mergedTaskCount = uniqueMap.length;
+  //
+  //     print("TOTAL TASK COUNT = $mergedTaskCount");
+  //
+  //     print("TOTAL TASK COUNT = $mergedTaskCount");
+  //     // final taskFuture = applyDateRange(
+  //     //   db
+  //     //       .collection('CUSTOMER_CARE_LOGS')
+  //     //       .where('CALL_TYPE', whereIn: [
+  //     //         "OTHERCALL",
+  //     //         "TICKET",
+  //     //         "SERVICE_REQUEST",
+  //     //         "MARK VACATION",
+  //     //         "SHIFT_LOCATION",
+  //     //         "NEW_CONNECTION",
+  //     //         "Replacement",
+  //     //         "Service Issue",
+  //     //         "Quality",
+  //     //         "Equipment Issue",
+  //     //         "Support Agent",
+  //     //         "Other",
+  //     //         "LostAdjustment",
+  //     //         "CancelAgreement"
+  //     //       ])
+  //     //       .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+  //     //       .where("ASSIGNED_STAFF_ID", arrayContains: loginid),
+  //     //   'CREATED_AT',
+  //     // ).count().get().then((r) => r.count ?? 0);
+  //     // 2) CANCELLED BILLS  ---------------------------------------------------
+  //     // final cancelledFuture = applyDateRange(
+  //     //   db
+  //     //       .collection('BILLS')
+  //     //       .where('STATUS', isEqualTo: 'CANCELLED')
+  //     //       .where('REGION_ID', isEqualTo: regionId)
+  //     //       .where('ORDER_TYPE', isEqualTo: 'DSR'),
+  //     //   'ADDED_BY_DATE',
+  //     // ).count().get().then((r) => r.count ?? 0);
+  //     final cancelledFuture = db
+  //         .collection('BILLS')
+  //         .where('STATUS', isEqualTo: 'CANCELLED')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('ORDER_TYPE', isEqualTo: 'DSR')
+  //         .get()
+  //         .then((snapshot) {
+  //       int count = 0;
+  //
+  //       for (var doc in snapshot.docs) {
+  //         final data = doc.data();
+  //
+  //         DateTime? addedDate;
+  //
+  //         final dateField = data['ADDED_BY_DATE'];
+  //
+  //         if (dateField is Timestamp) {
+  //           addedDate = dateField.toDate();
+  //         } else if (dateField is String &&
+  //             dateField.trim().isNotEmpty) {
+  //           try {
+  //             addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+  //                 .parse(dateField);
+  //           } catch (e) {
+  //             print('Date parse error in ${doc.id}: $e');
+  //           }
+  //         }
+  //
+  //         if (addedDate != null) {
+  //           final isWithinRange =
+  //               !addedDate.isBefore(firstDate) &&
+  //                   !addedDate.isAfter(endDate);
+  //
+  //           if (isWithinRange) {
+  //             count++;
+  //           }
+  //         }
+  //       }
+  //
+  //       return count;
+  //     });
+  //     // 3) SHORTAGE  ----------------------------------------------------------
+  //     final shortageFuture = applyDateRange(
+  //       db
+  //           .collection('SHORTAGE_OR_EXCESS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('TYPE', whereIn: ['Shortage', 'Excess']),
+  //       'ADDED_DATE',
+  //     ).count().get().then((r) => r.count ?? 0);
+  //
+  //     // 4) FOC REQUESTS  ------------------------------------------------------
+  //     final focFuture = applyDateRange(
+  //       db
+  //           .collection('FOC_REQUESTS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('STATUS', isEqualTo: 'PENDING'),
+  //       'ADDED_DATE',
+  //     ).count().get().then((r) => r.count ?? 0);
+  //
+  //     final marketingFocFuture = applyDateRange(
+  //       db
+  //           .collection('MARKETING_FOC_REQUESTS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('STATUS', isEqualTo: 'PENDING'),
+  //       'ADDED_DATE',
+  //     ).count().get().then((r) => r.count ?? 0);
+  //
+  //     final petBottleFocFuture = applyDateRange(
+  //       db
+  //           .collection('PETBOTTLE_FOC_REQUESTS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('STATUS', isEqualTo: 'PENDING'),
+  //       'ADDED_DATE',
+  //     ).count().get().then((r) => r.count ?? 0);
+  //
+  //     // 5) ENQUIRIES  ---------------------------------------------------------
+  //     final enquiryFuture = applyDateRange(
+  //       db
+  //           .collection('ENQUIRIES')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED'),
+  //       'ADDED_DATE',
+  //     ).count().get().then((r) => r.count ?? 0);
+  //
+  //     // 6) DSR CLEARANCE  -----------------------------------------------------
+  //     final dsrFuture = applyDateRange(
+  //       db
+  //           .collection('DSR_CLEARANCE_REQUESTS')
+  //           .where('REGION_ID', isEqualTo: regionId),
+  //       'ADDED_DATE',
+  //     ).count().get().then((r) => r.count ?? 0);
+  //
+  //     // 7) SERVICE AGREEMENTS  ------------------------------------------------
+  //     // final saFuture = applyDateRange(
+  //     //   db
+  //     //       .collection('SERVICE_AGREEMENTS')
+  //     //       .where('REGION_ID', isEqualTo: regionId),
+  //     //   // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+  //     //   'ADDED_BY_DATE',
+  //     // ).count().get().then((r) => r.count ?? 0);
+  //     final saFuture = db
+  //         .collection('SERVICE_AGREEMENTS')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .get()
+  //         .then((snapshot) {
+  //       int count = 0;
+  //
+  //       for (var doc in snapshot.docs) {
+  //         final data = doc.data();
+  //
+  //         DateTime? addedDate;
+  //
+  //         final dateField = data['ADDED_BY_DATE'];
+  //
+  //         if (dateField is Timestamp) {
+  //           addedDate = dateField.toDate();
+  //         } else if (dateField is String &&
+  //             dateField.trim().isNotEmpty) {
+  //           try {
+  //             addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+  //                 .parse(dateField);
+  //           } catch (e) {
+  //             print('Date parse error: $e');
+  //           }
+  //         }
+  //
+  //         if (addedDate != null) {
+  //           final isWithinRange =
+  //               !addedDate.isBefore(firstDate) &&
+  //                   !addedDate.isAfter(endDate);
+  //
+  //           if (isWithinRange) {
+  //             count++;
+  //           }
+  //         }
+  //       }
+  //
+  //       return count;
+  //     });
+  //     // 8) DISCOUNT PRICE------------------------------------------------
+  //     final discountPrice = applyDateRange(
+  //       db
+  //           .collection('WATER_PRICE_DISCOUNT_APPROVALS')
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('APPROVAL_STATUS', isEqualTo: 'PENDING'),
+  //       // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+  //       'ADDED_BY_DATE',
+  //     ).count().get().then((r) => r.count ?? 0);
+  //
+  //     final petBottleDiscountPrice = applyDateRange(
+  //       db
+  //           .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
+  //           .where('REGION_ID', isEqualTo: regionId),
+  //       'ADDED_BY_DATE',
+  //     ).get().then((snapshot) {
+  //       int count = 0;
+  //       for (var doc in snapshot.docs) {
+  //         final productsMap =
+  //             Map<String, dynamic>.from(doc.data()['PRODUCTS'] ?? {});
+  //         bool hasPending = false;
+  //         for (var productEntry in productsMap.values) {
+  //           final productData = Map<String, dynamic>.from(productEntry);
+  //           final String status =
+  //               (productData['APPROVAL_STATUS'] as String? ?? 'PENDING')
+  //                   .toUpperCase();
+  //           if (status == 'PENDING') {
+  //             hasPending = true;
+  //             break;
+  //           }
+  //         }
+  //         if (hasPending) {
+  //           count++;
+  //         }
+  //       }
+  //       return count;
+  //     });
+  //
+  //     // ------------------------------------------------------------------
+  //     // Fire all in parallel and destructure the record
+  //     // ------------------------------------------------------------------
+  //     final tabResults = await Future.wait([
+  //       cancelledFuture,
+  //       shortageFuture,
+  //       focFuture,
+  //       marketingFocFuture,
+  //       petBottleFocFuture,
+  //       enquiryFuture,
+  //       dsrFuture,
+  //       saFuture,
+  //       discountPrice,
+  //       petBottleDiscountPrice,
+  //     ]);
+  //
+  //     final cancelled = tabResults[0];
+  //     final shortage = tabResults[1];
+  //     final foc = tabResults[2];
+  //     final markFoc = tabResults[3];
+  //     final petBottleFoc = tabResults[4];
+  //     final enquiry = tabResults[5];
+  //     final dsr = tabResults[6];
+  //
+  //     final sa = tabResults[7];
+  //     final dp = tabResults[8];
+  //     final pbdp = tabResults[9];
+  //
+  //     taskCount = mergedTaskCount;
+  //     cancelledDRSCount = cancelled;
+  //     missingExcessCount = shortage;
+  //     focRequestCount = foc + markFoc + petBottleFoc;
+  //     newEnquiryCount = enquiry;
+  //     dSRClearenceRequestCount = dsr;
+  //     serviceAgreementCount = sa;
+  //     discountPriceCount = dp + pbdp;
+  //
+  //     notifyListeners();
+  //   } catch (e, st) {
+  //     print('Error fetching tab counts: $e\n$st');
+  //   }
+  // }
+
+
   Future<void> fetchAllTabsCount(
-    String loginid,
-    String regionId,
-    DateTime firstDate,
-    DateTime endDate,
-  ) async {
+      String loginid,
+      String regionId,
+      DateTime firstDate,
+      DateTime endDate,
+      ) async {
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
@@ -2535,335 +2921,224 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     dSRClearenceRequestCount = 0;
     serviceAgreementCount = 0;
 
-    /// Helper that adds the common date-range filters.
-    Query<T> applyDateRange<T>(Query<T> q, String dateField) => q
-        .where(dateField, isGreaterThanOrEqualTo: firstDate)
-        .where(dateField, isLessThanOrEqualTo: endDate);
+    Future<int> getDualDateCount(Query<Map<String, dynamic>> query, String dateField) async {
+      final qTimestamp = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          .where(dateField, isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
+
+      // final firstDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(firstDate);
+      // final endDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(endDate);
+      final firstDateStr = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+      final qString = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDateStr)
+          .where(dateField, isLessThanOrEqualTo: endDateStr)
+          .count()
+          .get();
+
+      final counts = await Future.wait([qTimestamp, qString]);
+      return (counts[0].count ?? 0) + (counts[1].count ?? 0);
+    }
+
+    Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> getDualDateDocs(
+        Query<Map<String, dynamic>> query, String dateField) async {
+      final qTimestamp = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          .where(dateField, isLessThanOrEqualTo: endDate)
+          .get();
+
+      final firstDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(firstDate);
+      final endDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(endDate);
+      final qString = query
+          .where(dateField, isGreaterThanOrEqualTo: firstDateStr)
+          .where(dateField, isLessThanOrEqualTo: endDateStr)
+          .get();
+
+      final results = await Future.wait([qTimestamp, qString]);
+
+      final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+      for (final doc in results[0].docs) {
+        uniqueDocs[doc.id] = doc;
+      }
+      for (final doc in results[1].docs) {
+        uniqueDocs[doc.id] = doc;
+      }
+      return uniqueDocs.values.toList();
+    }
 
     try {
-      // 1) CUSTOMER_CARE_LOGS  -----------------------------------------------
-      final q1 = db
+      // ── 1) CUSTOMER_CARE_LOGS ─────────────────────────────────────────────
+      final baseQ1 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-            "OTHERCALL",
-            "TICKET",
-            "SERVICE_REQUEST",
-            "NEW_CONNECTION",
-            "SHIFT_LOCATION",
-            "PHONEORDER",
-          ])
+        "OTHERCALL",
+        "TICKET",
+        "SERVICE_REQUEST",
+        "NEW_CONNECTION",
+        "SHIFT_LOCATION",
+        "PHONEORDER",
+      ])
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q2 = db
+      final baseQ2 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-            "Replacement",
-            "Service Issue",
-            "Quality",
-            "Equipment Issue",
-            "Support Agent",
-            "Other",
-            "LostAdjustment",
-          ])
-          .where("ADDED_BY", isEqualTo: "Salesman")
+        "Replacement",
+        "Service Issue",
+        "Quality",
+        "Equipment Issue",
+        "Support Agent",
+        "Other",
+      ])
+          .where("ADDED_BY", whereIn: ["Salesman",'Customer Care'])
           .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q3 = db
+      final baseQ3 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE',
-              whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
+          whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
           .where("ADDED_BY",
-              arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+          arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q4 = db
+      final baseQ4 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final q5 = db
+      final baseQ5 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-            "Replacement",
-            "Service Issue",
-            "Quality",
-            "Equipment Issue",
-            "Support Agent",
-            "Other",
-            "LostAdjustment",
-          ])
+        "Replacement",
+        "Service Issue",
+        "Quality",
+        "Equipment Issue",
+        "Support Agent",
+        "Other",
+        "LostAdjustment",
+      ])
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
-          .get();
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
-      final results = await Future.wait([q1, q2, q3, q4, q5]);
+      final results = await Future.wait([
+        getDualDateDocs(baseQ1, 'CREATED_AT'),
+        getDualDateDocs(baseQ2, 'CREATED_AT'),
+        getDualDateDocs(baseQ3, 'CREATED_AT'),
+        getDualDateDocs(baseQ4, 'CREATED_AT'),
+        getDualDateDocs(baseQ5, 'CREATED_AT'),
+      ]);
 
-      // final mergedTaskCount =
-      //     results[0].docs.length +
-      //         results[1].docs.length +
-      //         results[2].docs.length;
-
-      List<QueryDocumentSnapshot> allDocs = [
-        ...results[0].docs,
-        ...results[1].docs,
-        ...results[2].docs,
-        ...results[3].docs,
-        ...results[4].docs,
+      final List<QueryDocumentSnapshot<Map<String, dynamic>>> allDocs = [
+        ...results[0],
+        ...results[1],
+        ...results[2],
+        ...results[3],
+        ...results[4],
       ];
 
-      Map<String, dynamic> uniqueMap = {};
-
-      for (var doc in allDocs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final callType = data["CALL_TYPE"];
+      final Map<String, bool> uniqueMap = {};
+      for (final doc in allDocs) {
+        final data = doc.data();
+        final callType = data["CALL_TYPE"] as String?;
         final customerId = data["CUSTOMER_ID"];
-        final docId = doc.id;
-
         if (callType == "LostAdjustment" || callType == "LostAgreement") {
-          String key = "${customerId}_${callType}";
-          uniqueMap[key] = data;
+          uniqueMap["${customerId}_$callType"] = true;
         } else {
-          uniqueMap[docId] = data;
+          uniqueMap[doc.id] = true;
         }
       }
-
       final mergedTaskCount = uniqueMap.length;
 
-      print("TOTAL TASK COUNT = $mergedTaskCount");
-
-      print("TOTAL TASK COUNT = $mergedTaskCount");
-      // final taskFuture = applyDateRange(
-      //   db
-      //       .collection('CUSTOMER_CARE_LOGS')
-      //       .where('CALL_TYPE', whereIn: [
-      //         "OTHERCALL",
-      //         "TICKET",
-      //         "SERVICE_REQUEST",
-      //         "MARK VACATION",
-      //         "SHIFT_LOCATION",
-      //         "NEW_CONNECTION",
-      //         "Replacement",
-      //         "Service Issue",
-      //         "Quality",
-      //         "Equipment Issue",
-      //         "Support Agent",
-      //         "Other",
-      //         "LostAdjustment",
-      //         "CancelAgreement"
-      //       ])
-      //       .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-      //       .where("ASSIGNED_STAFF_ID", arrayContains: loginid),
-      //   'CREATED_AT',
-      // ).count().get().then((r) => r.count ?? 0);
-      // 2) CANCELLED BILLS  ---------------------------------------------------
-      // final cancelledFuture = applyDateRange(
-      //   db
-      //       .collection('BILLS')
-      //       .where('STATUS', isEqualTo: 'CANCELLED')
-      //       .where('REGION_ID', isEqualTo: regionId)
-      //       .where('ORDER_TYPE', isEqualTo: 'DSR'),
-      //   'ADDED_BY_DATE',
-      // ).count().get().then((r) => r.count ?? 0);
-      final cancelledFuture = db
+      // ── 2) CANCELLED BILLS ────────────────────────────────────────────────
+      final baseCancelled = db
           .collection('BILLS')
           .where('STATUS', isEqualTo: 'CANCELLED')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ORDER_TYPE', isEqualTo: 'DSR')
-          .get()
-          .then((snapshot) {
-        int count = 0;
+          .where('ORDER_TYPE', isEqualTo: 'DSR');
+      final cancelledFuture = getDualDateCount(baseCancelled, 'ADDED_BY_DATE');
 
-        for (var doc in snapshot.docs) {
-          final data = doc.data();
-
-          DateTime? addedDate;
-
-          final dateField = data['ADDED_BY_DATE'];
-
-          if (dateField is Timestamp) {
-            addedDate = dateField.toDate();
-          } else if (dateField is String &&
-              dateField.trim().isNotEmpty) {
-            try {
-              addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
-                  .parse(dateField);
-            } catch (e) {
-              print('Date parse error in ${doc.id}: $e');
-            }
-          }
-
-          if (addedDate != null) {
-            final isWithinRange =
-                !addedDate.isBefore(firstDate) &&
-                    !addedDate.isAfter(endDate);
-
-            if (isWithinRange) {
-              count++;
-            }
-          }
-        }
-
-        return count;
-      });
-      // 3) SHORTAGE  ----------------------------------------------------------
-      final shortageFuture = applyDateRange(
-        db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('TYPE', whereIn: ['Shortage', 'Excess']),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
-
-      // 4) FOC REQUESTS  ------------------------------------------------------
-      final focFuture = applyDateRange(
-        db
-            .collection('FOC_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'PENDING'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
-
-      final marketingFocFuture = applyDateRange(
-        db
-            .collection('MARKETING_FOC_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'PENDING'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
-
-      final petBottleFocFuture = applyDateRange(
-        db
-            .collection('PETBOTTLE_FOC_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('STATUS', isEqualTo: 'PENDING'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
-
-      // 5) ENQUIRIES  ---------------------------------------------------------
-      final enquiryFuture = applyDateRange(
-        db
-            .collection('ENQUIRIES')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ENQUIRY_STATUS', isEqualTo: 'SAVED'),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
-
-      // 6) DSR CLEARANCE  -----------------------------------------------------
-      final dsrFuture = applyDateRange(
-        db
-            .collection('DSR_CLEARANCE_REQUESTS')
-            .where('REGION_ID', isEqualTo: regionId),
-        'ADDED_DATE',
-      ).count().get().then((r) => r.count ?? 0);
-
-      // 7) SERVICE AGREEMENTS  ------------------------------------------------
-      // final saFuture = applyDateRange(
-      //   db
-      //       .collection('SERVICE_AGREEMENTS')
-      //       .where('REGION_ID', isEqualTo: regionId),
-      //   // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
-      //   'ADDED_BY_DATE',
-      // ).count().get().then((r) => r.count ?? 0);
-      final saFuture = db
-          .collection('SERVICE_AGREEMENTS')
+      // ── 3) SHORTAGE / EXCESS ──────────────────────────────────────────────
+      final baseShortage = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where('REGION_ID', isEqualTo: regionId)
-          .get()
-          .then((snapshot) {
+          .where('TYPE', whereIn: ['Shortage', 'Excess']);
+      final shortageFuture = getDualDateCount(baseShortage, 'ADDED_DATE');
+
+      // ── 4) FOC REQUESTS ───────────────────────────────────────────────────
+      final baseFoc = db
+          .collection('FOC_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING');
+      final focFuture = getDualDateCount(baseFoc, 'ADDED_DATE');
+
+      final baseMarketingFoc = db
+          .collection('MARKETING_FOC_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING');
+      final marketingFocFuture = getDualDateCount(baseMarketingFoc, 'ADDED_DATE');
+
+      final basePetBottleFoc = db
+          .collection('PETBOTTLE_FOC_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING');
+      final petBottleFocFuture = getDualDateCount(basePetBottleFoc, 'ADDED_DATE');
+
+      // ── 5) ENQUIRIES ──────────────────────────────────────────────────────
+      final baseEnquiry = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+      final enquiryFuture = getDualDateCount(baseEnquiry, 'ADDED_DATE');
+
+      // ── 6) DSR CLEARANCE ──────────────────────────────────────────────────
+      final baseDsr = db
+          .collection('DSR_CLEARANCE_REQUESTS')
+          .where('REGION_ID', isEqualTo: regionId);
+      final dsrFuture = getDualDateCount(baseDsr, 'ADDED_DATE');
+
+      // ── 7) SERVICE AGREEMENTS ─────────────────────────────────────────────
+      final baseSa = db
+          .collection('SERVICE_AGREEMENTS')
+          .where('REGION_ID', isEqualTo: regionId);
+      final saFuture = getDualDateCount(baseSa, 'ADDED_BY_DATE');
+
+      // ── 8) DISCOUNT PRICE ─────────────────────────────────────────────────
+      final baseDiscountPrice = db
+          .collection('WATER_PRICE_DISCOUNT_APPROVALS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('APPROVAL_STATUS', isEqualTo: 'PENDING');
+      final discountPrice = getDualDateCount(baseDiscountPrice, 'ADDED_BY_DATE');
+
+      // ── 9) PETBOTTLE DISCOUNT PRICE ───────────────────────────────────────
+      final basePetBottleDiscountPrice = db
+          .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
+          .where('REGION_ID', isEqualTo: regionId);
+
+      final petBottleDiscountPrice = getDualDateDocs(basePetBottleDiscountPrice, 'ADDED_BY_DATE').then((docs) {
         int count = 0;
-
-        for (var doc in snapshot.docs) {
-          final data = doc.data();
-
-          DateTime? addedDate;
-
-          final dateField = data['ADDED_BY_DATE'];
-
-          if (dateField is Timestamp) {
-            addedDate = dateField.toDate();
-          } else if (dateField is String &&
-              dateField.trim().isNotEmpty) {
-            try {
-              addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
-                  .parse(dateField);
-            } catch (e) {
-              print('Date parse error: $e');
-            }
-          }
-
-          if (addedDate != null) {
-            final isWithinRange =
-                !addedDate.isBefore(firstDate) &&
-                    !addedDate.isAfter(endDate);
-
-            if (isWithinRange) {
-              count++;
-            }
-          }
-        }
-
-        return count;
-      });
-      // 8) DISCOUNT PRICE------------------------------------------------
-      final discountPrice = applyDateRange(
-        db
-            .collection('WATER_PRICE_DISCOUNT_APPROVALS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('APPROVAL_STATUS', isEqualTo: 'PENDING'),
-        // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
-        'ADDED_BY_DATE',
-      ).count().get().then((r) => r.count ?? 0);
-
-      final petBottleDiscountPrice = applyDateRange(
-        db
-            .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
-            .where('REGION_ID', isEqualTo: regionId),
-        'ADDED_BY_DATE',
-      ).get().then((snapshot) {
-        int count = 0;
-        for (var doc in snapshot.docs) {
+        for (final doc in docs) {
           final productsMap =
-              Map<String, dynamic>.from(doc.data()['PRODUCTS'] ?? {});
-          bool hasPending = false;
-          for (var productEntry in productsMap.values) {
-            final productData = Map<String, dynamic>.from(productEntry);
-            final String status =
-                (productData['APPROVAL_STATUS'] as String? ?? 'PENDING')
-                    .toUpperCase();
-            if (status == 'PENDING') {
-              hasPending = true;
-              break;
-            }
-          }
-          if (hasPending) {
-            count++;
-          }
+          Map<String, dynamic>.from(doc.data()['PRODUCTS'] ?? {});
+          final hasPending = productsMap.values.any((p) {
+            final status =
+            ((p as Map<String, dynamic>)['APPROVAL_STATUS'] as String? ??
+                'PENDING')
+                .toUpperCase();
+            return status == 'PENDING';
+          });
+          if (hasPending) count++;
         }
         return count;
       });
 
-      // ------------------------------------------------------------------
-      // Fire all in parallel and destructure the record
-      // ------------------------------------------------------------------
+      // ── Fire all remaining queries in parallel ────────────────────────────
       final tabResults = await Future.wait([
         cancelledFuture,
         shortageFuture,
@@ -2877,33 +3152,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         petBottleDiscountPrice,
       ]);
 
-      final cancelled = tabResults[0];
-      final shortage = tabResults[1];
-      final foc = tabResults[2];
-      final markFoc = tabResults[3];
-      final petBottleFoc = tabResults[4];
-      final enquiry = tabResults[5];
-      final dsr = tabResults[6];
-
-      final sa = tabResults[7];
-      final dp = tabResults[8];
-      final pbdp = tabResults[9];
-
-      taskCount = mergedTaskCount;
-      cancelledDRSCount = cancelled;
-      missingExcessCount = shortage;
-      focRequestCount = foc + markFoc + petBottleFoc;
-      newEnquiryCount = enquiry;
-      dSRClearenceRequestCount = dsr;
-      serviceAgreementCount = sa;
-      discountPriceCount = dp + pbdp;
+      taskCount                = mergedTaskCount;
+      cancelledDRSCount        = tabResults[0];
+      missingExcessCount       = tabResults[1];
+      focRequestCount          = tabResults[2] + tabResults[3] + tabResults[4];
+      newEnquiryCount          = tabResults[5];
+      dSRClearenceRequestCount = tabResults[6];
+      serviceAgreementCount    = tabResults[7];
+      discountPriceCount       = tabResults[8] + tabResults[9];
 
       notifyListeners();
     } catch (e, st) {
       print('Error fetching tab counts: $e\n$st');
     }
   }
-
   /// for bm................
 
   String _selectedCategory = "New";
