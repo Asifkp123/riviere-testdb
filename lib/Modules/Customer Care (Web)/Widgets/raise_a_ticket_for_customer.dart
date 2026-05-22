@@ -293,148 +293,84 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     sizedBoxWT15,
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context1, value10, child) {
-                        return value10.addTicketToloader
-                            ? const CircularProgressIndicator(
-                                color: Colors.blue)
-                            : GestureDetector(
-                                onTap: () async {
-                                  // 1. Capture services BEFORE async gaps
-                                  final messenger =
-                                      ScaffoldMessenger.of(context);
-                                  final navigator = Navigator.of(context);
+                        return  value10.addTicketToloader?CircularProgressIndicator(color: Colors.blue,):GestureDetector(
+                          onTap: () async {
+                            // final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
 
-                                  final jobRoleError =
-                                      value10.jobRollValidation(
-                                          selectedAgents:
-                                              value10.selectedAgents,
-                                          rolesList: value10
-                                              .fetchRaiseTicketJobRolesList);
+                            print(value10.selectedAgents.map((e) => e.agentName,));
+                            print("value10.selectedAgents");
 
-                                  if (jobRoleError != null) {
-                                    messenger.showSnackBar(
-                                      SnackBar(
-                                          content: Text(jobRoleError),
-                                          backgroundColor: Colors.red),
-                                    );
-                                    return;
-                                  }
+                            final jobRoleError = value10.jobRollValidation(
+                                selectedAgents: value10.selectedAgents,
+                                rolesList: value10.fetchRaiseTicketJobRolesList);
 
-                                  if (value10.validateForm()) {
-                                    // Show loader in provider
-                                    value10.setLoading(true);
-
-                                    try {
-                                      final customerDoc =
-                                          await FirebaseFirestore.instance
-                                              .collection('CUSTOMERS')
-                                              .doc(cusId)
-                                              .get();
-
-                                      if (!context.mounted) return;
-
-                                      if (!customerDoc.exists) {
-                                        messenger.showSnackBar(
-                                          const SnackBar(
-                                              content:
-                                                  Text("Customer not found."),
-                                              backgroundColor: Colors.red),
-                                        );
-                                        value10.setLoading(false);
-                                        return;
-                                      }
-
-                                      final customerData = customerDoc.data()!;
-
-                                      // Execute the logic we fixed earlier
-                                      await value10.addCustomerComplaint(
-                                        customerData['CUSTOMER_ID'] ?? cusId,
-                                        customerData['CUSTOMER_NAME'] ?? '',
-                                        value10.chosenComplaint ?? '',
-                                        value10.selectedSubOption ?? '',
-                                        value10.bottleQuantity,
-                                        value10.selectedSubOption ?? '',
-                                        value10.otherComplaintText ?? '',
-                                        '',
-                                        customerDataSalesMan: customerData,
-                                      );
-
-                                      if (!context.mounted) return;
-
-                                      final isBottleRelated = [
-                                        'Replacement',
-                                        'Quality'
-                                      ].contains(value10.chosenComplaint);
-
-                                      if (!isBottleRelated) {
-                                        final result =
-                                            await value10.addTicketToFirestore(
-                                          customerId: cusId,
-                                          complaintBrief: value10
-                                              .briefForTicketsController.text,
-                                          customerMessage:
-                                              value10.messageController.text,
-                                          context: context,
-                                        );
-
-                                        if (!context.mounted) return;
-
-                                        if (result.success) {
-                                          // Listen: false is crucial here
-                                          Provider.of<PendingTasksProvider>(
-                                                  context,
-                                                  listen: false)
-                                              .fetchAllPendingTaskTicketRaisedCount();
-                                        }
-
-                                        // POP FIRST, then show snackbar using the captured messenger
-                                        navigator.pop();
-                                        messenger.showSnackBar(
-                                          SnackBar(
-                                              content: Text(result.message),
-                                              backgroundColor: result.success
-                                                  ? Colors.green
-                                                  : Colors.red),
-                                        );
-                                      } else {
-                                        // Bottle related success
-                                        navigator.pop();
-                                        messenger.showSnackBar(
-                                          const SnackBar(
-                                              content: Text(
-                                                  "Submitted successfully"),
-                                              backgroundColor: Colors.green),
-                                        );
-                                      }
-                                    } catch (e) {
-                                      debugPrint("Error during submission: $e");
-                                    } finally {
-                                      value10.setLoading(false);
-                                    }
-                                  }
-                                },
-                                child: Container(
-                                  height: 48,
-                                  width: formElementWidth / 3,
-                                  decoration: BoxDecoration(
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: Colors.black12,
-                                          blurStyle: BlurStyle.outer,
-                                          blurRadius: 5)
-                                    ],
-                                    color: blue3F9D,
-                                    borderRadius: BorderRadius.circular(25),
-                                  ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: "Submit",
-                                      fontSize: font11,
-                                      fontweight: wt600,
-                                      color: whiteFFFF,
-                                    ),
-                                  ),
+                            if (jobRoleError != null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(jobRoleError),
+                                  backgroundColor: Colors.red,
+                                  duration: const Duration(seconds: 2),
                                 ),
                               );
+                              return;
+                            }
+
+                            if (value10.validateForm()) {
+                              final result = await value10.addTicketToFirestore(
+                                customerId: cusId,
+                                complaintBrief: value10.briefForTicketsController.text,
+                                customerMessage: value10.messageController.text,
+                                context: context,
+                              );
+
+                              if(result.success){
+                                // fetchAllPendingTaskTicketRaisedCount();
+                                Provider.of<PendingTasksProvider>(context, listen: false).fetchAllPendingTaskTicketRaisedCount();
+                              }
+
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(result.message),
+                                  backgroundColor: result.success ? Colors.green : Colors.red,
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please select a complaint."),
+                                  backgroundColor: Colors.red,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          },
+                          child: Container(
+                            height:48,
+                            width: formElementWidth / 3,
+                            decoration: BoxDecoration(
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Colors.black12,
+                                    blurStyle: BlurStyle.outer,
+                                    blurRadius: 5
+
+                                )
+                              ],
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(25),
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                text: "Submit",
+                                fontSize: font11,
+                                fontweight: wt600,
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        );
                       },
                     ),
                   ],
