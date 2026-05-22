@@ -131,9 +131,9 @@ class Sidebar extends StatelessWidget {
                       Future.microtask(() async {
                         await Future.wait([
                           value.calculateTotalPages(),
-                          value.calculateTotalPagesInvetry('Inventory In'),
+                          value.calculateTotalPagesInventory('Inventory In'),
                           value.fetchAllStoreTransferReport(),
-                          value.getInventoryInOutReports("Inventory In"),
+                          value.getInventoryInOutReports("Inventory In",page: 1,isInitial: true),
                         ]);
                       });
                     }),
