@@ -36,7 +36,7 @@ class CouponRedemptionReport extends StatelessWidget {
     'Customer ID',
     'Customer Phone',
     'Coupon Book Code',
-    'Redeemed Coupons',
+    'Redeemed Leaf Count',
     // 'Redeemed Coupon code',
     
   ];
@@ -314,22 +314,61 @@ class CouponRedemptionReport extends StatelessWidget {
                                               controller: repPro.couponRedemptionReportSearchQuery,
                                               hintText: 'Search ',
                                             ),
-                                            CustomFilterButton(
-                                              text: adminPro.fromEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!) : "From Date",
-                                              onTap: () => adminPro
-                                                  .selectFromDateEnquiryReport(context),
-                                              trailingIcon: Icons.calendar_month,
-                                              iconColor: const Color(0xff545454),
-                                              width:140,
-                                            ),
-                                            CustomFilterButton(
-                                              text:
-                                              adminPro.toEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!) : "To Date",
-                                              onTap: () => adminPro
-                                                  .selectToDateEnquiryReport(context),
-                                              trailingIcon: Icons.calendar_month,
-                                              iconColor: const Color(0xff545454),
-                                              width:130,
+                                            Consumer<AdminProvider>(
+                                                builder: (context,adPro,_) {
+                                                  return GestureDetector(
+                                                    onTap: () async {
+
+                                                      adPro.selectCustomerReportDateFilter(context);
+                                                    },
+                                                    child: Container(
+                                                      width: 220,
+                                                      padding: const EdgeInsets.symmetric(
+                                                          vertical: 12),
+                                                      decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(30),
+                                                        border: Border.all(color: Colors.grey),
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: Colors.grey.withOpacity(0.5),
+                                                            spreadRadius: 1,
+                                                            blurRadius: 2,
+                                                            offset: const Offset(0, 1),
+                                                          ),
+                                                        ],
+                                                        color: Colors.white,
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        children: [
+                                                          Expanded(
+                                                            child: Text(
+                                                              adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
+                                                                  ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
+                                                                  ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
+                                                                  : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
+                                                                  : 'Select Date Range',
+                                                              style: const TextStyle(
+                                                                fontSize: 14,
+                                                                fontWeight: FontWeight.w400,
+                                                                color: grey5454,
+                                                              ),
+                                                              overflow: TextOverflow.ellipsis,
+                                                              textAlign: TextAlign.center,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          const Icon(
+                                                            Icons.calendar_month,
+                                                            color: grey5454,
+                                                            size: 20,
+                                                          ),
+                                                          const SizedBox(width: 10),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
                                             ),
                                             Consumer<AdminProvider>(
                                                 builder: (ctx,p,child) {
@@ -378,11 +417,11 @@ class CouponRedemptionReport extends StatelessWidget {
                                                       'Residence Customer',
                                                       'Residence',
                                                       'Corporate customer',
-                                                      'Watch Man',
+                                                      'Watchman',
                                                       'Shop',
                                                     ],
                                                     initialValue: p.selectedCustomerTypeForReport==""?'':p.selectedCustomerTypeForReport,
-                                                    hintText: " Customer Type",
+                                                    hintText: "Customer Type",
                                                     width: 230,
                                                     onSelected: (String? selection) {
                                                       if (selection != null) {
@@ -394,39 +433,36 @@ class CouponRedemptionReport extends StatelessWidget {
                                                   );
                                                 }
                                             ),
+                                            SearchButton(
+                                              onTap: () => repPro.fetchInitialCouponRedemptionReport(
+                                                routeQuery: adminPro.selectedRouteNoForReport,
+                                                customerCategory: adminPro.selectedCustomerTypeForReport,
+                                                regionQuery: adminPro.selectedRegionForCustomerReport,
+                                                queryText: repPro.couponRedemptionReportSearchQuery.text,
+                                                fromDate: adminPro.fromEnquiryReportDate,
+                                                toDate: adminPro.toEnquiryReportDate,),
+                                            ),
+                                            Consumer<AdminProvider>(
+                                                builder: (ctx,ap,child) {
+                                                  return RefreshButton(onTap: (){
+                                                    ap.refreshCouponRedemptionReport(repPro);
+                                                  }
+                                                  );
+                                                }
+                                            ),
+                                            SizedBox(
+                                              width: 50,
+                                              child: ExcelDownloadButton(onTap:(){
+                                                repPro.downloadCouponRedemptionReportAsExcel();
+                                              }),
+                                            ),
 
 
                                           ],
                                         ),
                                       ),
-                                      sizedBoxWT12,
-                                      Row(
-                                        children: [
-                                          SearchButton(
-                                            onTap: () => repPro.fetchInitialCouponRedemptionReport(
-                                              routeQuery: adminPro.selectedRouteNoForReport,
-                                              customerCategory: adminPro.selectedCustomerTypeForReport,
-                                                    regionQuery: adminPro.selectedRegionForCustomerReport,
-                                                    queryText: repPro.couponRedemptionReportSearchQuery.text,
-                                                    fromDate: adminPro.fromEnquiryReportDate,
-                                                    toDate: adminPro.toEnquiryReportDate,),
-                                          ),
-                                          sizedBoxWT12,
-                                          Consumer<AdminProvider>(
-                                              builder: (ctx,ap,child) {
-                                                return RefreshButton(onTap: (){
-                                                  ap.refreshCouponRedemptionReport(repPro);
-                                                }
-                                                );
-                                              }
-                                          ),
-                                          sizedBoxWT12,
-                                          ExcelDownloadButton(onTap:(){
-                                            adminPro.downloadFilteredShiftedCustomerAsExcel(adminPro.filterShiftedCustomerReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
+                                      // sizedBoxWT12,
 
-                                          }),
-                                        ],
-                                      ),
                                     ],
                                   );
                                 },
