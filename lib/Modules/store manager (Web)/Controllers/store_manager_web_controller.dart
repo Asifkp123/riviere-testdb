@@ -8400,7 +8400,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   DocumentSnapshot? lastRouteDoc;
   List<DocumentSnapshot> routePageSnapshots = [];
 
-  int pageSizeRoute = 1;
+  int pageSizeRoute = 5;
 
   // Future<List<List<String>>> getRouteTransferReports({
   //   String? productId,
@@ -8533,7 +8533,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           isLessThanOrEqualTo: endDate,
         );
       }
-if (route != null&&route.isNotEmpty) {
+      if (route != null && route.isNotEmpty) {
         query = query.where(
           'TRANSFER_TO_ROUTE_NUMBER',
           isEqualTo: route,
@@ -8549,6 +8549,7 @@ if (route != null&&route.isNotEmpty) {
         if (!routeLastDocs.containsKey(page - 1)) {
           await getRouteTransferReports(
             page: page - 1,
+            route: route,
             productId: productId,
             fromDate: fromDate,
             toDate: toDate,
@@ -8609,221 +8610,189 @@ if (route != null&&route.isNotEmpty) {
       return [];
     }
   }
-  // List<List<String>> _processRouteReports(
-  //     Map<String, dynamic> params) {
-  //
-  //   final List docs = params["docs"];
-  //   final String? productId = params["productId"];
-  //   final List allProducts = params["allProducts"];
-  //
-  //   /// START SERIAL
-  //   int docIndex = params["startSerial"] ?? 0;
-  //
-  //   List<List<String>> rows = [];
-  //
-  //   /// find selected product name
-  //   String? selectedProductName;
-  //
-  //   if (productId != null &&
-  //       productId.isNotEmpty) {
-  //
-  //     Map<String, dynamic> matchedProduct = {};
-  //
-  //     try {
-  //
-  //       matchedProduct =
-  //           allProducts.firstWhere(
-  //                 (p) => p["id"] == productId,
-  //           );
-  //
-  //     } catch (e) {
-  //
-  //       matchedProduct = {};
-  //     }
-  //
-  //     if (matchedProduct.isNotEmpty) {
-  //
-  //       selectedProductName =
-  //       matchedProduct["name"];
-  //     }
-  //   }
-  //
-  //   for (var data in docs) {
-  //
-  //     DateTime addedDate;
-  //
-  //     final rawDate = data['ADDED_DATE'];
-  //
-  //     if (rawDate is String) {
-  //
-  //       addedDate =
-  //           DateTime.parse(rawDate);
-  //
-  //     } else if (rawDate is Timestamp) {
-  //
-  //       addedDate =
-  //           rawDate.toDate();
-  //
-  //     } else {
-  //
-  //       addedDate = DateTime.now();
-  //     }
-  //
-  //     String formattedDate =
-  //     DateFormat('yyyy/MM/dd')
-  //         .format(addedDate);
-  //
-  //     String formattedTime =
-  //     DateFormat('hh:mm a')
-  //         .format(addedDate);
-  //
-  //     String routeNumber = '';
-  //
-  //     if (data['TRANSFER_TO_ROUTE_NUMBER']
-  //         != null) {
-  //
-  //       if (data[
-  //       'TRANSFER_TO_ROUTE_NUMBER']
-  //       is List) {
-  //
-  //         List routeList =
-  //         data['TRANSFER_TO_ROUTE_NUMBER'];
-  //
-  //         if (routeList.isNotEmpty) {
-  //
-  //           routeNumber =
-  //               routeList[0].toString();
-  //         }
-  //
-  //       } else {
-  //
-  //         routeNumber = data[
-  //         'TRANSFER_TO_ROUTE_NUMBER']
-  //             .toString();
-  //       }
-  //     }
-  //
-  //     int filled =
-  //         data['FILLED_FIVE_GALLON_BOTTLE']
-  //             ?? 0;
-  //
-  //     int empty =
-  //         data['EMPTY_FIVE_GALLON_BOTTLE']
-  //             ?? 0;
-  //
-  //     String transferType =
-  //         data['TRANSFER_TYPE']
-  //             ?? 'LOADED';
-  //
-  //     /// FILLED
-  //     if ((selectedProductName == null ||
-  //
-  //         selectedProductName ==
-  //             "Filled 5 Gallon Bottle" ||
-  //
-  //         selectedProductName ==
-  //             "Filled Five Gallon Bottle") &&
-  //
-  //         filled > 0) {
-  //
-  //       docIndex++;
-  //
-  //       rows.add([
-  //         formattedDate,
-  //         formattedTime,
-  //         routeNumber,
-  //         "Filled 5 Gallon Bottle",
-  //         transferType == 'LOADED'
-  //             ? filled.toString()
-  //             : '0',
-  //         transferType == 'UNLOADED'
-  //             ? filled.toString()
-  //             : '0',
-  //         "0",
-  //         docIndex.toString()
-  //       ]);
-  //     }
-  //
-  //     /// EMPTY
-  //     if ((selectedProductName == null ||
-  //
-  //         selectedProductName ==
-  //             "Empty 5 Gallon Bottle" ||
-  //
-  //         selectedProductName ==
-  //             "Empty Five Gallon Bottle") &&
-  //
-  //         empty > 0) {
-  //
-  //       docIndex++;
-  //
-  //       rows.add([
-  //         formattedDate,
-  //         formattedTime,
-  //         routeNumber,
-  //         "Empty 5 Gallon Bottle",
-  //         transferType == 'LOADED'
-  //             ? empty.toString()
-  //             : '0',
-  //         transferType == 'UNLOADED'
-  //             ? empty.toString()
-  //             : '0',
-  //         "0",
-  //         docIndex.toString()
-  //       ]);
-  //     }
-  //
-  //     /// OTHER PRODUCTS
-  //     List<dynamic> otherProducts =
-  //         data['OTHER_PRODUCTS'] ?? [];
-  //
-  //     for (var product in otherProducts) {
-  //
-  //       int quantity =
-  //           product['quantity'] ?? 0;
-  //
-  //       if (quantity > 0) {
-  //
-  //         String productName =
-  //             product['productName'] ??
-  //                 'Unknown Product';
-  //
-  //         /// FILTER
-  //         if (selectedProductName != null &&
-  //             selectedProductName !=
-  //                 productName) {
-  //
-  //           continue;
-  //         }
-  //
-  //         docIndex++;
-  //
-  //         String productTransferType =
-  //             product['transferType'] ??
-  //                 transferType;
-  //
-  //         rows.add([
-  //           formattedDate,
-  //           formattedTime,
-  //           routeNumber,
-  //           productName,
-  //           productTransferType ==
-  //               'LOADED'
-  //               ? quantity.toString()
-  //               : '0',
-  //           productTransferType ==
-  //               'UNLOADED'
-  //               ? quantity.toString()
-  //               : '0',
-  //           "0",
-  //           docIndex.toString()
-  //         ]);
-  //       }
-  //     }
-  //   }
-  //
-  //   return rows;
-  // }
+  List<List<String>> _processRouteReports(
+      Map<String, dynamic> params) {
+
+    final List docs = params["docs"];
+    final String? productId = params["productId"];
+    final List allProducts = params["allProducts"];
+
+    final int page = params["page"];
+    final int pageSize = params["pageSize"];
+
+    List<List<String>> rows = [];
+
+    /// GLOBAL SERIAL START
+    int docIndex = ((page - 1) * pageSize);
+
+    /// find selected product name
+    String? selectedProductName;
+
+    if (productId != null && productId.isNotEmpty) {
+      Map<String, dynamic> matchedProduct = {};
+
+      try {
+        matchedProduct = allProducts.firstWhere(
+              (p) => p["id"] == productId,
+        );
+      } catch (e) {
+        matchedProduct = {};
+      }
+
+      if (matchedProduct.isNotEmpty) {
+        selectedProductName = matchedProduct["name"];
+      }
+    }
+
+    for (var data in docs) {
+
+      DateTime addedDate;
+
+      final rawDate = data['ADDED_DATE'];
+
+      if (rawDate is String) {
+        addedDate = DateTime.parse(rawDate);
+      } else if (rawDate is Timestamp) {
+        addedDate = rawDate.toDate();
+      } else {
+        addedDate = DateTime.now();
+      }
+
+      docIndex++;
+
+      String formattedDate =
+      DateFormat('yyyy/MM/dd').format(addedDate);
+
+      String formattedTime =
+      DateFormat('hh:mm a').format(addedDate);
+
+      String routeNumber = '';
+
+      if (data['TRANSFER_TO_ROUTE_NUMBER'] != null) {
+
+        if (data['TRANSFER_TO_ROUTE_NUMBER'] is List) {
+
+          List routeList =
+          data['TRANSFER_TO_ROUTE_NUMBER'];
+
+          if (routeList.isNotEmpty) {
+            routeNumber = routeList[0].toString();
+          }
+
+        } else {
+
+          routeNumber =
+              data['TRANSFER_TO_ROUTE_NUMBER']
+                  .toString();
+        }
+      }
+
+      int filled =
+          data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+
+      int empty =
+          data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+
+      String transferType =
+          data['TRANSFER_TYPE'] ?? 'LOADED';
+
+      /// =========================
+      /// FILLED BOTTLE FILTER
+      /// =========================
+      if ((selectedProductName == null ||
+          selectedProductName ==
+              "Filled 5 Gallon Bottle"||selectedProductName ==
+          "Filled Five Gallon Bottle") &&
+          filled > 0) {
+
+        rows.add([
+          formattedDate,
+          formattedTime,
+          routeNumber,
+          "Filled 5 Gallon Bottle",
+          transferType == 'LOADED'
+              ? filled.toString()
+              : '0',
+          transferType == 'UNLOADED'
+              ? filled.toString()
+              : '0',
+          "0",
+          docIndex.toString()
+        ]);
+      }
+
+      /// =========================
+      /// EMPTY BOTTLE FILTER
+      /// =========================
+      if ((selectedProductName == null ||
+          selectedProductName ==
+              "Empty 5 Gallon Bottle"||selectedProductName ==
+          "Empty Five Gallon Bottle") &&
+          empty > 0) {
+
+        rows.add([
+          formattedDate,
+          formattedTime,
+          routeNumber,
+          "Empty 5 Gallon Bottle",
+          transferType == 'LOADED'
+              ? empty.toString()
+              : '0',
+          transferType == 'UNLOADED'
+              ? empty.toString()
+              : '0',
+          "0",
+          docIndex.toString()
+        ]);
+      }
+
+      /// =========================
+      /// OTHER PRODUCTS
+      /// =========================
+      List<dynamic> otherProducts =
+          data['OTHER_PRODUCTS'] ?? [];
+
+      for (var product in otherProducts) {
+
+        int quantity = product['quantity'] ?? 0;
+
+        if (quantity > 0) {
+
+          String productName =
+              product['productName'] ??
+                  'Unknown Product';
+
+          /// PRODUCT FILTER
+          if (selectedProductName != null &&
+              selectedProductName != productName) {
+            continue;
+          }
+
+          String productTransferType =
+              product['transferType'] ??
+                  transferType;
+
+          rows.add([
+            formattedDate,
+            formattedTime,
+            routeNumber,
+            productName,
+            productTransferType == 'LOADED'
+                ? quantity.toString()
+                : '0',
+            productTransferType == 'UNLOADED'
+                ? quantity.toString()
+                : '0',
+            "0",
+            docIndex.toString()
+          ]);
+        }
+      }
+    }
+
+    return rows;
+  }
+
 
   // List<List<String>> _processRouteReports(Map<String, dynamic> params) {
   //   final List docs = params["docs"];
@@ -14987,7 +14956,7 @@ if (route != null&&route.isNotEmpty) {
   bool isRoutePaginationReady = false;
 
   Future<void> calculateTotalPagesRouteReports(
-      { DateTime? fromDate,  DateTime? toDate}) async {
+      { DateTime? fromDate,  DateTime? toDate,String? route}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');

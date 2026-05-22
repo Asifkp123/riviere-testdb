@@ -1234,7 +1234,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 await dateProvider.getRouteTransferReports(
                   isRefresh: true,
                   page: 1,
-                  route: dateProvider.,
+                  route: dateProvider.selectedRoute,
                   productId: dateProvider.selectedRouteProduct,
                   fromDate: dateProvider.fromDateCurrentReportRoute,
                   toDate: dateProvider.toDateCurrentReportRoute,
