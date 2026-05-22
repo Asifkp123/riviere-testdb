@@ -1932,28 +1932,38 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          children: [
-                                            CircleAvatar(
-                                              radius: 14,
-                                              backgroundColor: const Color(0x26008ED0),
-                                              child: Image.asset(
-                                                "assets/images/salesExecutiveIcon.png",
-                                                scale: 4,
-                                                color: Colors.black,
+                                        // Name Section - Takes available space but doesn't overflow
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 14,
+                                                backgroundColor: const Color(0x26008ED0),
+                                                child: Image.asset(
+                                                  "assets/images/salesExecutiveIcon.png",
+                                                  scale: 4,
+                                                  color: Colors.black,
+                                                ),
                                               ),
-                                            ),
-                                            SizedBox(width: 8),
-                                            FittedBox(
-                                              child: Text_Widget(
-                                                text: executive.staffName,
-                                                fontSize: font14,
-                                                fontweight: FontWeight.w500,
+                                              const SizedBox(width: 8),
+
+                                              // This is the key fix
+                                              Expanded(
+                                                child: Text_Widget(
+                                                  text: executive.staffName,
+                                                  fontSize: font14,
+                                                  fontweight: FontWeight.w500,
+                                                  textOverflow: TextOverflow.ellipsis,   // ← Important
+                                                  maxLine: 1,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
-                                        FittedBox(
+
+                                        // Status - Always visible
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
                                           child: Text_Widget(
                                             text: status,
                                             fontSize: font14,

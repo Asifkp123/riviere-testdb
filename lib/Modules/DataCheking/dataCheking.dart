@@ -2187,10 +2187,10 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         ),
       ),
     );
-    await Printing.layoutPdf(
-      onLayout: (format) async => pdf.save(),
-      name:
-      'stock_transfer_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
+    final bytes = await pdf.save();
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: 'stock_transfer_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
     );
   }
 
@@ -2312,9 +2312,12 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       ),
     );
 
-    await Printing.layoutPdf(
-      onLayout: (format) async => pdf.save(),
-      name: 'sales_report_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
+    final bytes = await pdf.save();
+
+    // Direct Download
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: 'sales_report_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
     );
   }
 
