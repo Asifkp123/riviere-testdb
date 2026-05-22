@@ -1821,6 +1821,144 @@ class ReportsProvider with ChangeNotifier {
     }
   }
 
+  String getCouponShortName(String couponName) {
+    switch (couponName.toLowerCase()) {
+      case 'five gallon coupon':
+        return '5G';
+      case 'free of cost':
+        return 'FOC';
+      case 'monthly foc':
+        return 'M FOC';
+      default:
+        return couponName;
+    }
+  }
+
+  Future<void> downloadCouponRedemptionReportAsExcel() async {
+    try {
+      final excel = Excel.createExcel();
+      final customSheet = excel['Coupon Redemption Report'];
+
+      // Title
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+          .value = 'Coupon Redemption Report';
+
+      // Headers
+      final headers = [
+        'Sl',
+        'Region',
+        'Route',
+        'Customer Category',
+        'Customer Name',
+        'Customer ID',
+        'Customer Phone',
+        'Coupon Names',
+        'Redeemed Counts',
+      ];
+
+      // Header styling
+      for (int i = 0; i < headers.length; i++) {
+        final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 2,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+      }
+
+      // Fill data rows
+      int row = 3;
+
+      for (var item in filterCouponRedemptionReportList) {
+        // Coupon names in one cell (multi-line)
+        final couponNames = item.coupons
+            .map((c) => c.couponName)
+            .join('\n');
+
+        // Coupon counts in one cell (multi-line)
+        final redeemedCounts = item.coupons
+            .map((c) => c.redeemedCount.toString())
+            .join('\n');
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = item.serialNumber?.toString() ?? '';
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+            .value = item.region;
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = item.route;
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = item.customerCategory;
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+            .value = item.customerName;
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+            .value = item.customerId;
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+            .value = item.customerPhone;
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+            .value = couponNames;
+
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+            .value = redeemedCounts;
+
+        row++;
+      }
+
+      // Auto-fit columns
+      for (int i = 0; i < headers.length; i++) {
+        customSheet.setColAutoFit(i);
+      }
+
+      // Save Excel
+      final bytes = excel.save();
+
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "coupon_redemption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      }
+
+      print("✅ Coupon Redemption Excel downloaded");
+    } catch (e) {
+      print("❌ Excel export error: $e");
+    }
+  }
+
   Future<void> fetchCouponRedemptionReportAtPage(
     int pageIndex, {
     String? queryText,

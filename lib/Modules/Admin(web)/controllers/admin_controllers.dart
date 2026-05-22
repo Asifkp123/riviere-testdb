@@ -19123,7 +19123,6 @@ class AdminProvider with ChangeNotifier {
 
       row++;
     }
-
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
