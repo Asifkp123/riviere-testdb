@@ -279,13 +279,11 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                 controller:
                                                 adminController.NewEnquiryReportLocationFilterCT,
                                                 onSelected: (val) {
-                                                  adminController
-                                                      .setSelectedNewEnquiryLocation(val);
+                                                  adminController.setSelectedNewEnquiryLocation(val);
                                                 },
                                                 onChanged: (val) {
                                                   if (val.isEmpty) {
-                                                    adminController
-                                                        .setSelectedNewEnquiryLocation(null);
+                                                    adminController.setSelectedNewEnquiryLocation(null);
                                                   }
                                                 },
                                                 showShadow: true,

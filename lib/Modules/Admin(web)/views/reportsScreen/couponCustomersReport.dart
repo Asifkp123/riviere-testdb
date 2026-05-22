@@ -113,25 +113,63 @@ class CouponCustomersReport extends StatelessWidget {
                             hintText: 'Search Here',
 
                           ),
-                          CustomFilterButton(
+                          Consumer<AdminProvider>(
+                              builder: (context,adPro,_) {
+                                return GestureDetector(
+                                  onTap: () async {
 
-                            text: reportsPro.fromDate != null
-                                ? DateFormat('dd/MM/yyyy').format(reportsPro.fromDate!)
-                                : "From Date",
-                            onTap: () => reportsPro.selectFromDate(context),
-                            trailingIcon: Icons.calendar_month,
-                            iconColor: const Color(0xff545454),
-                            width: !sidebarProvider.isReportSidebarVisible?160:140,
+                                    adPro.selectCustomerReportDateFilter(context);
+                                  },
+                                  child: Container(
+                                    width: 220,
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      border: Border.all(color: Colors.grey),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                      color: Colors.white,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
+                                                ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
+                                                ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
+                                                : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
+                                                : 'Select Date Range',
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        const Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 10),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
                           ),
-                          CustomFilterButton(
-                            text: reportsPro.toDate != null
-                                ? DateFormat('dd/MM/yyyy').format(reportsPro.toDate!)
-                                : "To Date",
-                            onTap: () => reportsPro.selectToDate(context),
-                            trailingIcon: Icons.calendar_month,
-                            iconColor: const Color(0xff545454),
-                            width:!sidebarProvider.isReportSidebarVisible?140: 120,
-                          ),
+
                           CustomDropdownButton(
                             options: adminPro.regionListForRepost,
                             initialValue: adminPro.selectedRegionForCustomerReport,
@@ -162,8 +200,8 @@ class CouponCustomersReport extends StatelessWidget {
                                   onTap: () {
                                     reportsPro.fetchInitialCouponCustomers(
                                       queryText: reportsPro.couponCustomerSearchController.text,
-                                      fromDate: reportsPro.fromDate,
-                                      toDate: reportsPro.toDate,
+                                        fromDate: adminPro.fromEnquiryReportDate,
+                                        toDate: adminPro.toEnquiryReportDate,
                                       regionQuery: adminPro.selectedRegionForCustomerReport,
                                       routeQuery: reportsPro.selectedRouteNoForReport
 
@@ -369,8 +407,8 @@ class PaginationCouponCustomerWidget extends StatelessWidget {
             reportsPro.fetchCouponCustomerAtPage(
               pageIndex,
               queryText: reportsPro.couponCustomerSearchController.text,
-              fromDate: reportsPro.fromDate,
-              toDate: reportsPro.toDate,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeQuery: reportsPro.selectedRouteNoForReport,
             );
@@ -379,8 +417,8 @@ class PaginationCouponCustomerWidget extends StatelessWidget {
             reportsPro.fetchCouponCustomerAtPage(
               reportsPro.couponCustomerCurrentPageIndex - 1,
               queryText: reportsPro.couponCustomerSearchController.text,
-              fromDate: reportsPro.fromDate,
-              toDate: reportsPro.toDate,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeQuery: reportsPro.selectedRouteNoForReport,
             );
@@ -389,8 +427,8 @@ class PaginationCouponCustomerWidget extends StatelessWidget {
             reportsPro.fetchCouponCustomerAtPage(
               reportsPro.couponCustomerCurrentPageIndex + 1,
               queryText: reportsPro.couponCustomerSearchController.text,
-              fromDate: reportsPro.fromDate,
-              toDate: reportsPro.toDate,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeQuery: reportsPro.selectedRouteNoForReport,
             );
