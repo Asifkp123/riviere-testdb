@@ -7644,111 +7644,389 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<List<List<String>>> getInventoryInOutReports(
+  //   String status, {
+  //   String? productId,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   bool isNextPage = false,
+  //   bool isJump = false,
+  // }) async {
+  //   try {
+  //     isLoadingInventoryReports = true;
+  //     inventoryInRows.clear();
+  //     inventoryOutRows.clear();
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? staffRegionId = prefs.getString('staffRegionId');
+  //
+  //     DateTime day = DateTime.now();
+  //     String queryFromDate;
+  //     String queryToDate;
+  //     if (fromDate != null) {
+  //       queryFromDate = "${fromDate.year}-${fromDate.month.toString().padLeft(2,'0')}-${fromDate.day.toString().padLeft(2,'0')} 00:00:00";
+  //     } else {
+  //       queryFromDate = "${day.year}-${day.month.toString().padLeft(2,'0')}-${day.day.toString().padLeft(2,'0')} 00:00:00";
+  //     }
+  //
+  //     if (toDate != null) {
+  //       queryToDate = "${toDate.year}-${toDate.month.toString().padLeft(2,'0')}-${toDate.day.toString().padLeft(2,'0')} 23:59:59";
+  //     } else if (fromDate == null) {
+  //       queryToDate = "${day.year}-${day.month.toString().padLeft(2,'0')}-${day.day.toString().padLeft(2,'0')} 23:59:59";
+  //     } else {
+  //       return [];
+  //     }
+  //     Query query = db
+  //         .collection('STOCK_TRANSFER')
+  //         .where('INVENTORY_STATUS', isEqualTo: status)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
+  //         .where('REGION_ID', isEqualTo: staffRegionId)
+  //         .orderBy('ADDED_DATE', descending: true)
+  //         .limit(perPageLimit);
+  //
+  //     List<DocumentSnapshot> pageSnapshotList = status == 'Inventory In'
+  //         ? inventoryInPageSnapshots
+  //         : inventoryOutPageSnapshots;
+  //
+  //     if ((isNextPage || isJump) && lastInventoryReportDoc != null) {
+  //       query = query.startAfterDocument(lastInventoryReportDoc!);
+  //     } else if (!isNextPage && isJump && pageSnapshotList.length >= 2) {
+  //       final prevDoc = pageSnapshotList[pageSnapshotList.length - 2];
+  //       query = query.startAtDocument(prevDoc);
+  //     }
+  //
+  //     QuerySnapshot querySnapshot = await query.get();
+  //     final docs = querySnapshot.docs;
+  //
+  //     if (docs.isEmpty) {
+  //       return [];
+  //     }
+  //
+  //     if (docs.isNotEmpty) {
+  //       lastInventoryReportDoc = docs.last;
+  //       if (isNextPage || (!isNextPage && !isJump)) {
+  //         pageSnapshotList.add(docs.first);
+  //       } else if (!isNextPage && isJump && pageSnapshotList.length > 1) {
+  //         pageSnapshotList.removeLast();
+  //       }
+  //     } else {
+  //       hasMoreInventoryReports = false;
+  //     }
+  //     if (status == 'Inventory In') {
+  //       inventoryInRows.clear();
+  //     } else {
+  //       inventoryOutRows.clear();
+  //     }
+  //
+  //     List<List<String>> rows = [];
+  //     int docIndex = 0;
+  //
+  //     String? selectedProductName;
+  //     String? selectedProductType;
+  //     bool hasAddedRowForDoc = false;
+  //     if (productId != null) {
+  //       try {
+  //         final product = allProducts.firstWhere(
+  //           (product) => product.productId == productId,
+  //         );
+  //         selectedProductName = product.productName;
+  //
+  //         if (selectedProductName != null) {
+  //           if (selectedProductName.toLowerCase().contains('empty') &&
+  //               selectedProductName.toLowerCase().contains('gallon')) {
+  //             selectedProductType = 'EMPTY_BOTTLE';
+  //           } else if (selectedProductName.toLowerCase().contains('filled') &&
+  //               selectedProductName.toLowerCase().contains('gallon')) {
+  //             selectedProductType = 'FILLED_BOTTLE';
+  //           }
+  //         }
+  //       } catch (e) {
+  //         selectedProductName = null;
+  //       }
+  //     }
+  //
+  //     for (var doc in docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       // DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
+  //       DateTime documentDate;
+  //
+  //       final addedDate = data['ADDED_DATE'];
+  //
+  //       if (addedDate is Timestamp) {
+  //         documentDate = addedDate.toDate();
+  //       } else if (addedDate is String) {
+  //         documentDate = DateTime.parse(addedDate);
+  //       } else {
+  //         // fallback (optional)
+  //         documentDate = DateTime.now();
+  //       }
+  //
+  //       bool passesDateFilter = true;
+  //       if (fromDate != null) {
+  //         DateTime fromDateStart =
+  //             DateTime(fromDate.year, fromDate.month, fromDate.day);
+  //         if (documentDate.isBefore(fromDateStart)) {
+  //           passesDateFilter = false;
+  //         }
+  //       }
+  //       if (toDate != null && passesDateFilter) {
+  //         DateTime toDateEnd =
+  //             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+  //         if (documentDate.isAfter(toDateEnd)) {
+  //           passesDateFilter = false;
+  //         }
+  //       }
+  //
+  //       if (!passesDateFilter) {
+  //         continue;
+  //       }
+  //
+  //       docIndex++;
+  //       final timeFormatter = DateFormat('hh:mm a');
+  //       String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
+  //       String timeStr = timeFormatter.format(documentDate);
+  //       String unitName = data['UNIT_NAME'] ?? '';
+  //       String purchaseFrom = data['PURCHASE_FROM'] ?? '';
+  //       int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+  //       int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+  //       String particulars = unitName;
+  //       if (unitName == 'Purchase' && purchaseFrom.isNotEmpty) {
+  //         particulars = 'Purchase - ($purchaseFrom)';
+  //       }
+  //
+  //       String? originalProductId = productId;
+  //       int rowsAddedForThisDoc = 0;
+  //       if (emptyBottles > 0) {
+  //         if (selectedProductName == null ||
+  //             selectedProductType == 'EMPTY_BOTTLE') {
+  //           rows.add([
+  //             dateStr,
+  //             timeStr,
+  //             particulars,
+  //             'Empty 5 Gallon Bottle',
+  //             emptyBottles.toString(),
+  //             '0',
+  //             docIndex.toString()
+  //           ]);
+  //           hasAddedRowForDoc = true;
+  //         } else {
+  //           print('Skipped Empty Bottle - Filter Type: $selectedProductType');
+  //         }
+  //       }
+  //
+  //       if (filledBottles > 0) {
+  //         if (selectedProductName == null ||
+  //             selectedProductType == 'FILLED_BOTTLE') {
+  //           rows.add([
+  //             dateStr,
+  //             timeStr,
+  //             particulars,
+  //             'Filled 5 Gallon Bottle',
+  //             filledBottles.toString(),
+  //             '0',
+  //             docIndex.toString()
+  //           ]);
+  //           hasAddedRowForDoc = true;
+  //         } else {
+  //           print('Skipped Filled Bottle - Filter Type: $selectedProductType');
+  //         }
+  //       }
+  //       if (data['OTHER_PRODUCTS'] != null) {
+  //         List<dynamic> products = data['OTHER_PRODUCTS'];
+  //         for (var product in products) {
+  //           String currentProductId = product['productId'] ?? '';
+  //           if (originalProductId == null ||
+  //               originalProductId == currentProductId) {
+  //             String productName = product['productName'] ?? 'Unknown Product';
+  //             rows.add([
+  //               dateStr,
+  //               timeStr,
+  //               particulars,
+  //               productName,
+  //               (product['quantity'] ?? 0).toString(),
+  //               '0',
+  //               docIndex.toString()
+  //             ]);
+  //             rowsAddedForThisDoc++;
+  //           } else {}
+  //         }
+  //       }
+  //     }
+  //     if (status == 'Inventory In') {
+  //       inventoryInRows.addAll(rows);
+  //     } else if (status == 'Inventory Out' || status == 'OUT') {
+  //       inventoryOutRows.addAll(rows);
+  //     }
+  //     notifyListeners();
+  //     return rows;
+  //   } catch (e) {
+  //     print('ERROR in getInventoryInOutReports: $e');
+  //     print('Stack trace: ${StackTrace.current}');
+  //     return [];
+  //   } finally {
+  //     isLoadingInventoryReports = false;
+  //     print("Set isLoadingInventoryReports = false");
+  //   }
+  // }
+  /// ===============================
+  /// PAGINATION VARIABLES
+  /// ===============================
+
+
+  /// page -> rows cache
+  Map<int, List<List<String>>> inventoryPageCache = {};
+
+  /// firestore last docs
+  List<DocumentSnapshot> inventoryLastDocs = [];
+
+
+  /// ===============================
+  /// MAIN FUNCTION
+  /// ===============================
+
   Future<List<List<String>>> getInventoryInOutReports(
-    String status, {
-    String? productId,
-    DateTime? fromDate,
-    DateTime? toDate,
-    bool isNextPage = false,
-    bool isJump = false,
-  }) async {
+      String status, {
+        required int page,
+        String? productId,
+        DateTime? fromDate,
+        DateTime? toDate,
+        bool isInitial = false,
+      }) async {
     try {
       isLoadingInventoryReports = true;
-      inventoryInRows.clear();
-      inventoryOutRows.clear();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? staffRegionId = prefs.getString('staffRegionId');
+      /// ===============================
+      /// INITIAL RESET
+      /// ===============================
+      if (isInitial) {
+        currentPage = 1;
+        inventoryPageCache.clear();
+        inventoryLastDocs.clear();
+        hasMoreInventoryReports = true;
 
-      DateTime day = DateTime.now();
-      String queryFromDate;
-      String queryToDate;
-      if (fromDate != null) {
-        queryFromDate = "${fromDate.year}-${fromDate.month.toString().padLeft(2,'0')}-${fromDate.day.toString().padLeft(2,'0')} 00:00:00";
-      } else {
-        queryFromDate = "${day.year}-${day.month.toString().padLeft(2,'0')}-${day.day.toString().padLeft(2,'0')} 00:00:00";
-      }
-
-      if (toDate != null) {
-        queryToDate = "${toDate.year}-${toDate.month.toString().padLeft(2,'0')}-${toDate.day.toString().padLeft(2,'0')} 23:59:59";
-      } else if (fromDate == null) {
-        queryToDate = "${day.year}-${day.month.toString().padLeft(2,'0')}-${day.day.toString().padLeft(2,'0')} 23:59:59";
-      } else {
-        return [];
-      }
-      Query query = db
-          .collection('STOCK_TRANSFER')
-          .where('INVENTORY_STATUS', isEqualTo: status)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .where('REGION_ID', isEqualTo: staffRegionId)
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(perPageLimit);
-
-      List<DocumentSnapshot> pageSnapshotList = status == 'Inventory In'
-          ? inventoryInPageSnapshots
-          : inventoryOutPageSnapshots;
-
-      if ((isNextPage || isJump) && lastInventoryReportDoc != null) {
-        query = query.startAfterDocument(lastInventoryReportDoc!);
-      } else if (!isNextPage && isJump && pageSnapshotList.length >= 2) {
-        final prevDoc = pageSnapshotList[pageSnapshotList.length - 2];
-        query = query.startAtDocument(prevDoc);
-      }
-
-      QuerySnapshot querySnapshot = await query.get();
-      final docs = querySnapshot.docs;
-
-      if (docs.isEmpty) {
-        return [];
-      }
-
-      if (docs.isNotEmpty) {
-        lastInventoryReportDoc = docs.last;
-        if (isNextPage || (!isNextPage && !isJump)) {
-          pageSnapshotList.add(docs.first);
-        } else if (!isNextPage && isJump && pageSnapshotList.length > 1) {
-          pageSnapshotList.removeLast();
-        }
-      } else {
-        hasMoreInventoryReports = false;
-      }
-      if (status == 'Inventory In') {
         inventoryInRows.clear();
-      } else {
         inventoryOutRows.clear();
       }
 
-      List<List<String>> rows = [];
-      int docIndex = 0;
+      /// ===============================
+      /// RETURN LOCAL CACHE
+      /// ===============================
+      if (inventoryPageCache.containsKey(page)) {
+        final cachedRows = inventoryPageCache[page]!;
+
+        if (status == 'Inventory In') {
+          inventoryInRows = List.from(cachedRows);
+        } else {
+          inventoryOutRows = List.from(cachedRows);
+        }
+
+        currentPage = page;
+
+        notifyListeners();
+        return cachedRows;
+      }
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String? staffRegionId = prefs.getString('staffRegionId');
+
+      DateTime now = DateTime.now();
+
+      /// ===============================
+      /// DATE RANGE
+      /// ===============================
+
+      DateTime queryFrom = fromDate != null
+          ? DateTime(fromDate.year, fromDate.month, fromDate.day)
+          : DateTime(now.year, now.month, now.day);
+
+      DateTime queryTo = toDate != null
+          ? DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59)
+          : DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      /// ===============================
+      /// FIRESTORE QUERY
+      /// ===============================
+
+      Query query = db
+          .collection('STOCK_TRANSFER')
+          .where('INVENTORY_STATUS', isEqualTo: status)
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .where(
+        'ADDED_DATE',
+        isGreaterThanOrEqualTo: queryFrom.toIso8601String(),
+      )
+          .where(
+        'ADDED_DATE',
+        isLessThanOrEqualTo: queryTo.toIso8601String(),
+      )
+          .orderBy('ADDED_DATE', descending: true)
+          .limit(perPageLimit);
+
+      /// ===============================
+      /// NEXT PAGE
+      /// ===============================
+
+      if (page > 1 && inventoryLastDocs.length >= page - 1) {
+        query = query.startAfterDocument(
+          inventoryLastDocs[page - 2],
+        );
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      final docs = querySnapshot.docs;
+
+      if (docs.isEmpty) {
+        hasMoreInventoryReports = false;
+        return [];
+      }
+
+      /// save last doc
+      if (inventoryLastDocs.length < page) {
+        inventoryLastDocs.add(docs.last);
+      } else {
+        inventoryLastDocs[page - 1] = docs.last;
+      }
+
+      /// ===============================
+      /// LOCAL PRODUCT FILTER
+      /// ===============================
 
       String? selectedProductName;
       String? selectedProductType;
-      bool hasAddedRowForDoc = false;
+
       if (productId != null) {
         try {
           final product = allProducts.firstWhere(
-            (product) => product.productId == productId,
+                (e) => e.productId == productId,
           );
+
           selectedProductName = product.productName;
 
-          if (selectedProductName != null) {
-            if (selectedProductName.toLowerCase().contains('empty') &&
-                selectedProductName.toLowerCase().contains('gallon')) {
-              selectedProductType = 'EMPTY_BOTTLE';
-            } else if (selectedProductName.toLowerCase().contains('filled') &&
-                selectedProductName.toLowerCase().contains('gallon')) {
-              selectedProductType = 'FILLED_BOTTLE';
-            }
+          if (selectedProductName.toLowerCase().contains('empty') &&
+              selectedProductName.toLowerCase().contains('gallon')) {
+            selectedProductType = 'EMPTY_BOTTLE';
+          } else if (selectedProductName.toLowerCase().contains('filled') &&
+              selectedProductName.toLowerCase().contains('gallon')) {
+            selectedProductType = 'FILLED_BOTTLE';
           }
-        } catch (e) {
-          selectedProductName = null;
-        }
+        } catch (_) {}
       }
 
+      /// ===============================
+      /// PROCESS ROWS
+      /// ===============================
+
+      List<List<String>> rows = [];
+
+      int docIndex = 0;
+
       for (var doc in docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        // DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        Map<String, dynamic> data =
+        doc.data() as Map<String, dynamic>;
+
         DateTime documentDate;
 
         final addedDate = data['ADDED_DATE'];
@@ -7758,45 +8036,35 @@ class StoreManagerWebProvider with ChangeNotifier {
         } else if (addedDate is String) {
           documentDate = DateTime.parse(addedDate);
         } else {
-          // fallback (optional)
-          documentDate = DateTime.now();
-        }
-
-        bool passesDateFilter = true;
-        if (fromDate != null) {
-          DateTime fromDateStart =
-              DateTime(fromDate.year, fromDate.month, fromDate.day);
-          if (documentDate.isBefore(fromDateStart)) {
-            passesDateFilter = false;
-          }
-        }
-        if (toDate != null && passesDateFilter) {
-          DateTime toDateEnd =
-              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-          if (documentDate.isAfter(toDateEnd)) {
-            passesDateFilter = false;
-          }
-        }
-
-        if (!passesDateFilter) {
           continue;
         }
 
         docIndex++;
-        final timeFormatter = DateFormat('hh:mm a');
-        String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
-        String timeStr = timeFormatter.format(documentDate);
+
+        String dateStr =
+        DateFormat('yyyy/MM/dd').format(documentDate);
+
+        String timeStr =
+        DateFormat('hh:mm a').format(documentDate);
+
         String unitName = data['UNIT_NAME'] ?? '';
+
         String purchaseFrom = data['PURCHASE_FROM'] ?? '';
-        int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+
         String particulars = unitName;
-        if (unitName == 'Purchase' && purchaseFrom.isNotEmpty) {
+
+        if (unitName == 'Purchase' &&
+            purchaseFrom.isNotEmpty) {
           particulars = 'Purchase - ($purchaseFrom)';
         }
 
-        String? originalProductId = productId;
-        int rowsAddedForThisDoc = 0;
+        int emptyBottles =
+            data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+
+        int filledBottles =
+            data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+
+        /// EMPTY BOTTLE
         if (emptyBottles > 0) {
           if (selectedProductName == null ||
               selectedProductType == 'EMPTY_BOTTLE') {
@@ -7807,14 +8075,12 @@ class StoreManagerWebProvider with ChangeNotifier {
               'Empty 5 Gallon Bottle',
               emptyBottles.toString(),
               '0',
-              docIndex.toString()
+              docIndex.toString(),
             ]);
-            hasAddedRowForDoc = true;
-          } else {
-            print('Skipped Empty Bottle - Filter Type: $selectedProductType');
           }
         }
 
+        /// FILLED BOTTLE
         if (filledBottles > 0) {
           if (selectedProductName == null ||
               selectedProductType == 'FILLED_BOTTLE') {
@@ -7825,51 +8091,65 @@ class StoreManagerWebProvider with ChangeNotifier {
               'Filled 5 Gallon Bottle',
               filledBottles.toString(),
               '0',
-              docIndex.toString()
+              docIndex.toString(),
             ]);
-            hasAddedRowForDoc = true;
-          } else {
-            print('Skipped Filled Bottle - Filter Type: $selectedProductType');
           }
         }
+
+        /// OTHER PRODUCTS
         if (data['OTHER_PRODUCTS'] != null) {
           List<dynamic> products = data['OTHER_PRODUCTS'];
+
           for (var product in products) {
-            String currentProductId = product['productId'] ?? '';
-            if (originalProductId == null ||
-                originalProductId == currentProductId) {
-              String productName = product['productName'] ?? 'Unknown Product';
+            String currentProductId =
+                product['productId'] ?? '';
+
+            if (productId == null ||
+                productId == currentProductId) {
               rows.add([
                 dateStr,
                 timeStr,
                 particulars,
-                productName,
+                product['productName'] ??
+                    'Unknown Product',
                 (product['quantity'] ?? 0).toString(),
                 '0',
-                docIndex.toString()
+                docIndex.toString(),
               ]);
-              rowsAddedForThisDoc++;
-            } else {}
+            }
           }
         }
       }
+
+      /// ===============================
+      /// SAVE CACHE
+      /// ===============================
+
+      inventoryPageCache[page] = rows;
+
+      currentPage = page;
+
+      /// ===============================
+      /// UPDATE UI LIST
+      /// ===============================
+
       if (status == 'Inventory In') {
-        inventoryInRows.addAll(rows);
-      } else if (status == 'Inventory Out' || status == 'OUT') {
-        inventoryOutRows.addAll(rows);
+        inventoryInRows = List.from(rows);
+      } else {
+        inventoryOutRows = List.from(rows);
       }
+
       notifyListeners();
+
       return rows;
     } catch (e) {
-      print('ERROR in getInventoryInOutReports: $e');
-      print('Stack trace: ${StackTrace.current}');
+      print("ERROR : $e");
       return [];
     } finally {
       isLoadingInventoryReports = false;
-      print("Set isLoadingInventoryReports = false");
+      notifyListeners();
     }
   }
-
   // Future<List<List<String>>> getInventoryInOutReports(
   //     String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,}) async {
   //   try {
@@ -8120,7 +8400,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   DocumentSnapshot? lastRouteDoc;
   List<DocumentSnapshot> routePageSnapshots = [];
 
-  int pageSizeRoute = 10;
+  int pageSizeRoute = 5;
 
   // Future<List<List<String>>> getRouteTransferReports({
   //   String? productId,
@@ -8512,6 +8792,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     return rows;
   }
+
+
   // List<List<String>> _processRouteReports(Map<String, dynamic> params) {
   //   final List docs = params["docs"];
   //   final String? productId = params["productId"];
@@ -9140,6 +9422,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime? fromDateFilter = fromDateCurrentReportInventoryIn;
       DateTime? toDateFilter = toDateCurrentReportInventoryIn;
       getInventoryInOutReports('Inventory In',
+          page: 1,
+          isInitial: true,
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
@@ -9149,6 +9433,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime? toDateFilter = toDateCurrentReportInventoryOut;
 
       getInventoryInOutReports('Inventory Out',
+          page: 1,
+          isInitial: true,
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
@@ -9175,8 +9461,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           toDate: toDateFilter);
     } else if (currentFilter == 'All') {
       getInventoryInOutReports('Inventory In',
+          page: 1,
+          isInitial: true,
           fromDate: fromDateFilter, toDate: toDateFilter);
       getInventoryInOutReports('Inventory Out',
+          page: 1,isInitial: true,
           fromDate: fromDateFilter, toDate: toDateFilter);
     }
   }
@@ -14032,13 +14321,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         case 'Inventory In':
           await getInventoryInOutReports(
             'Inventory In',
-            isNextPage: true,
+            page: currentPage + 1,
+            // isNextPage: true,
           );
           break;
         case 'Inventory Out':
           await getInventoryInOutReports(
+            page: currentPage + 1,
             'Inventory Out',
-            isNextPage: true,
+            // isNextPage: true,
           );
           break;
       }
@@ -14058,7 +14349,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         case 'Inventory In':
           await getInventoryInOutReports(
             'Inventory In',
-            isNextPage: true,
+            page: currentPage-1,
+            // isNextPage: true,
           );
           break;
       }
@@ -14376,32 +14668,88 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   int totalPageStoremanager = 0;
   int perPageLimit = 5;
-  Future<void> calculateTotalPagesInvetry(String status) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
+  Future<void> calculateTotalPagesInventory(
+      String status, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
 
     try {
-      final now = DateTime.now();
-      final firstDate =
-          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
-      final endDate =
-          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+
+      SharedPreferences prefs =
+      await SharedPreferences.getInstance();
+
+      String? staffRegionId =
+      prefs.getString('staffRegionId');
+
+      DateTime now = DateTime.now();
+
+      DateTime queryFrom = fromDate != null
+          ? DateTime(
+        fromDate.year,
+        fromDate.month,
+        fromDate.day,
+      )
+          : DateTime(
+        now.year,
+        now.month,
+        now.day,
+      );
+
+      DateTime queryTo = toDate != null
+          ? DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+      )
+          : DateTime(
+        now.year,
+        now.month,
+        now.day,
+        23,
+        59,
+        59,
+      );
+
       final countSnapshot = await db
           .collection('STOCK_TRANSFER')
-          .where('INVENTORY_STATUS', isEqualTo: status)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where('REGION_ID', isEqualTo: staffRegionId)
+          .where(
+        'INVENTORY_STATUS',
+        isEqualTo: status,
+      )
+          .where(
+        'REGION_ID',
+        isEqualTo: staffRegionId,
+      )
+          .where(
+        'ADDED_DATE',
+        isGreaterThanOrEqualTo:
+        queryFrom.toIso8601String(),
+      )
+          .where(
+        'ADDED_DATE',
+        isLessThanOrEqualTo:
+        queryTo.toIso8601String(),
+      )
           .count()
           .get();
 
-      int? totalDocs = countSnapshot.count;
-      totalPageStoremanager = (totalDocs! / perPageLimit).ceil();
+      int totalDocs = countSnapshot.count ?? 0;
 
-      // print('📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
+      totalPageStoremanager =
+          (totalDocs / perPageLimit)
+              .ceil();
+
       notifyListeners();
+
     } catch (e) {
-      print('❌ Error getting document count: $e');
+
+      print(
+        'ERROR calculateTotalPagesInventory: $e',
+      );
     }
   }
 
@@ -14411,10 +14759,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       switch (selectedFilter) {
         case 'Inventory In':
-          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          await getInventoryInOutReports('Inventory In',page: currentPage+1);
           break;
         case 'Inventory Out':
-          await getInventoryInOutReports('OUT', isNextPage: true);
+          await getInventoryInOutReports('OUT',page: currentPage+1);
           break;
       }
 
@@ -14431,13 +14779,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           lastInventoryReportDoc = currentPage == 1
               ? null
               : inventoryInPageSnapshots[currentPage - 2];
-          await getInventoryInOutReports('Inventory In', isNextPage: true);
+          await getInventoryInOutReports('Inventory In',page: currentPage);
           break;
         case 'Inventory Out':
           lastInventoryReportDoc = currentPage == 1
               ? null
               : inventoryOutPageSnapshots[currentPage - 2];
-          await getInventoryInOutReports('OUT', isNextPage: true);
+          await getInventoryInOutReports('OUT', page:currentPage);
           break;
       }
 
@@ -14445,25 +14793,47 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  void jumpToPageForInventoryReports(int page) {
-    if (page >= 1 && page <= totalPageStoremanager) {
-      currentPage = page;
+  Future<void> jumpToPageForInventoryReports(int targetPage) async {
 
-      switch (selectedFilter) {
-        case 'Inventory In':
-          lastInventoryReportDoc =
-              page == 1 ? null : inventoryInPageSnapshots[page - 2];
-          getInventoryInOutReports('Inventory In', isNextPage: true);
-          break;
-        case 'Inventory Out':
-          lastInventoryReportDoc =
-              page == 1 ? null : inventoryOutPageSnapshots[page - 2];
-          getInventoryInOutReports('Inventory Out', isNextPage: true);
-          break;
-      }
+    if (targetPage < 1 ||
+        targetPage > totalPageStoremanager) {
+      return;
+    }
+
+    /// already loaded page
+    if (inventoryPageCache.containsKey(targetPage)) {
+
+      currentPage = targetPage;
+
+      await getInventoryInOutReports(
+        selectedFilter == 'Inventory In'
+            ? 'Inventory In'
+            : 'OUT',
+        page: targetPage,
+      );
 
       notifyListeners();
+      return;
     }
+
+    /// sequential fetch required
+    int startPage = currentPage;
+
+    for (int i = startPage + 1;
+    i <= targetPage;
+    i++) {
+
+      await getInventoryInOutReports(
+        selectedFilter == 'Inventory In'
+            ? 'Inventory In'
+            : 'OUT',
+        page: i,
+      );
+    }
+
+    currentPage = targetPage;
+
+    notifyListeners();
   }
 
   int currentPageWareHouse = 1;
@@ -14586,7 +14956,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isRoutePaginationReady = false;
 
   Future<void> calculateTotalPagesRouteReports(
-      { DateTime? fromDate,  DateTime? toDate}) async {
+      { DateTime? fromDate,  DateTime? toDate,String? route}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
@@ -14612,6 +14982,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         query = query.where(
           'ADDED_DATE',
           isLessThanOrEqualTo: endDate,
+        );
+      }
+      if (route != null&&route.isNotEmpty) {
+        query = query.where(
+          'TRANSFER_TO_ROUTE_NUMBER',
+          isEqualTo: route,
         );
       }
       AggregateQuerySnapshot countSnapshot = await query.count().get();

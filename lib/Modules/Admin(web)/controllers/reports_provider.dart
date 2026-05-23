@@ -1655,6 +1655,141 @@ class ReportsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isDownloadingLostAdjustmentExcel = false;
+
+  Future<void> downloadLostAdjustmentAsExcel(
+    List<LostAdjustmentCustomerReportModel> reportList,
+    DateTime? fromDate,
+    DateTime? toDate,
+  ) async {
+    if (_isDownloadingLostAdjustmentExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingLostAdjustmentExcel = true;
+    notifyListeners();
+
+    try {
+      final excel = Excel.createExcel();
+      final customSheet = excel['Sheet1'];
+
+      // // Title
+      // customSheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+      //     .value = 'Lost Adjustment Report';
+      //
+      // // Date Range
+      // customSheet
+      //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+      //         .value =
+      //     'Date Range: ${fromDate != null && toDate != null ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}' : '-'}';
+
+      // Headers
+      final headers = [
+        'SL',
+        'Date & Time',
+        'Region',
+        'Route',
+        'Staff Type',
+        'Staff Name',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Product',
+        'Quantity',
+      ];
+
+      // Header styling
+      for (int i = 0; i < headers.length; i++) {
+        final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 3,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+      }
+
+      // Fill data rows
+      int row = 4;
+      int serial = 1;
+
+      for (var item in reportList) {
+        if (item.lostProducts.isEmpty) {
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial.toString();
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = item.region;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = item.route;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = item.staff;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = item.salesExecutive;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = item.customerName;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = item.customerId;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = item.phoneNumber;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = '-';
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = '-';
+          row++;
+          serial++;
+        } else {
+          for (int i = 0; i < item.lostProducts.length; i++) {
+            final p = item.lostProducts[i];
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = i == 0 ? serial.toString() : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime) : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = i == 0 ? item.region : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = i == 0 ? item.route : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = i == 0 ? item.staff : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = i == 0 ? item.salesExecutive : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = i == 0 ? item.customerName : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = i == 0 ? item.customerId : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = i == 0 ? item.phoneNumber : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = p.productName;
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = p.quantity.toString();
+            row++;
+          }
+          serial++;
+        }
+      }
+
+      // Auto-fit columns
+      for (int i = 0; i < headers.length; i++) {
+        customSheet.setColAutoFit(i);
+      }
+
+      // Save Excel
+      final bytes = excel.save();
+
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "lost_adjustment_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      }
+
+      debugPrint("✅ Lost Adjustment Excel downloaded");
+    } catch (e, st) {
+      debugPrint("❌ Excel export error: $e\n$st");
+    } finally {
+      _isDownloadingLostAdjustmentExcel = false;
+      notifyListeners();
+    }
+  }
+
   ///dsr clearance report
   ///dsr clearence
 

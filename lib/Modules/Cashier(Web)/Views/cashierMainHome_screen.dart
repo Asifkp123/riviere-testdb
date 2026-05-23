@@ -375,9 +375,11 @@ class CashierMainHomeScreen extends StatelessWidget {
                                           headProvider
                                               .endDateForRegionSalesReport!,
                                           null);
-                                  await cashierPro
-                                      .fetchSettlementDetailsForRegion(
-                                          userId, day);
+                                  await cashierPro.fetchSettlementDetailsForRegion(
+                                    regionId,
+                                    headProvider.startDateForRegionSalesReport!,
+                                    headProvider.endDateForRegionSalesReport!,
+                                  );
                                   await cashierPro
                                       .fetchSalesExecutive(regionId);
 

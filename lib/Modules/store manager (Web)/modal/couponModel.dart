@@ -31,7 +31,7 @@ class CouponModel {
       name: json['NAME'] ?? '',
       description: json['DESCRIPTION'] ?? '',
       serialNumber: json['SERIAL_NUMBER'] ?? '',
-      couponPrice: json['COUPON_PRICE'] ?? 0,
+      couponPrice: (json['COUPON_PRICE'] ?? 0).toInt(),
       leafCount: json['LEAF_COUNT'] ?? 0,
       bottleCount: json['BOTTLE_COUNT'] ?? 0,
       couponImage: json['COUPON_IMAGE'] ?? '',
