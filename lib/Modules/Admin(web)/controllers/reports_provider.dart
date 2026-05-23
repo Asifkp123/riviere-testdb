@@ -1554,18 +1554,18 @@ class ReportsProvider with ChangeNotifier {
 
     try {
       final excel = Excel.createExcel();
-      final customSheet = excel['Lost Adjustment Report'];
+      final customSheet = excel['Sheet1'];
 
-      // Title
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-          .value = 'Lost Adjustment Report';
-
-      // Date Range
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-              .value =
-          'Date Range: ${fromDate != null && toDate != null ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}' : '-'}';
+      // // Title
+      // customSheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+      //     .value = 'Lost Adjustment Report';
+      //
+      // // Date Range
+      // customSheet
+      //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+      //         .value =
+      //     'Date Range: ${fromDate != null && toDate != null ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}' : '-'}';
 
       // Headers
       final headers = [
