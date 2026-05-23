@@ -586,7 +586,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
       builder: (context, provider, child) {
         int currentPage = provider.currentPageRoute;
         int totalPages = provider.totalPageRoute;
-
+        print("Current Page: $currentPage");
+        print("Total Pages: $totalPages");
         if (totalPages == 0) {
           return const SizedBox();
         }
@@ -621,7 +622,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.chevron_left),
               onPressed: currentPage > 1
-                  ? () => provider.goToPreviousPageForRouteReports()
+                  ? () => provider.goToPreviousPageForRouteReports(currentPage-1)
                   : null,
               color: currentPage > 1 ? Colors.black : Colors.grey,
             ),
@@ -629,7 +630,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.chevron_right),
               onPressed: currentPage < totalPages
-                  ? () => provider.goToNextPageForRouteReports()
+                  ? () => provider.goToNextPageForRouteReports(currentPage+1)
                   : null,
               color: currentPage < totalPages ? Colors.black : Colors.grey,
             ),
@@ -867,18 +868,18 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                     switch (index) {
                                       case 0: // Inventory In
                                         value.currentPage = 1;
-                                        value.getInventoryInOutReports("Inventory In");
-                                        value.calculateTotalPagesInvetry('Inventory In');
+                                        value.getInventoryInOutReports("Inventory In",page:1,isInitial:true,);
+                                        value.calculateTotalPagesInventory('Inventory In');
                                         break;
                                       case 1: // Inventory Out
                                         value.currentPage = 1;
-                                        value.getInventoryInOutReports("OUT");
-                                        value.calculateTotalPagesInvetry('OUT');
+                                        value.getInventoryInOutReports("OUT",page:1,isInitial:true,);
+                                        value.calculateTotalPagesInventory('OUT');
                                         break;
                                       case 2: // Route
                                         value.currentPage = 1;
-                                        value.getRouteTransferReports();
-                                        value.calculateTotalPagesRouteReports();
+                                        value.getRouteTransferReports(isRefresh:true,page:1,fromDate: value.fromDateCurrentReportRoute??DateTime.now(),toDate: value.toDateCurrentReportRoute??DateTime.now());
+                                        value.calculateTotalPagesRouteReports(fromDate: value.fromDateCurrentReportRoute??DateTime.now(),toDate: value.toDateCurrentReportRoute??DateTime.now());
                                         break;
                                       case 3: // SalesExecutive
                                         value.calculateTotalPagesExecutiveReports();
@@ -1007,9 +1008,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider.selectType('');
                                   productProvider.routeController?.clear();
                                   productProvider.setSelectedFilter('Inventory In');
-                                  productProvider.getInventoryInOutReports("Inventory In");
-                                  productProvider.getInventoryInOutReports("Out");
-                                  productProvider.getRouteTransferReports();
+                                  productProvider.getInventoryInOutReports("Inventory In",page: 1,isInitial: true);
+                                  productProvider.getInventoryInOutReports("Out",page: 1,isInitial: true);
+                                  productProvider.getRouteTransferReports(page: 1);
                                   productProvider.getExecutiveTransferReports();
                                   productProvider.getWareHouseTransferReports();
                                   productProvider. allStoreTransferList.clear();
@@ -1227,7 +1228,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
               dateProvider.setToDateCurrentReportRoute(selectedDate);
               if (dateProvider.fromDateCurrentReportRoute != null &&
                   dateProvider.toDateCurrentReportRoute != null) {
+
+                dateProvider.calculateTotalPagesRouteReports( fromDate: dateProvider.fromDateCurrentReportRoute,
+                  toDate: dateProvider.toDateCurrentReportRoute,);
                 await dateProvider.getRouteTransferReports(
+                  isRefresh: true,
+                  page: 1,
+                  route: dateProvider.selectedRoute,
                   productId: dateProvider.selectedRouteProduct,
                   fromDate: dateProvider.fromDateCurrentReportRoute,
                   toDate: dateProvider.toDateCurrentReportRoute,
@@ -1240,6 +1247,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
               if (dateProvider.fromDateCurrentReportInventoryIn != null &&
                   dateProvider.toDateCurrentReportInventoryIn != null) {
                 await dateProvider.getInventoryInOutReports(
+                  page: 1,
+                  isInitial: true,
                   'Inventory In',
                   productId: dateProvider.selectedProductInventoryIn,
                   fromDate: dateProvider.fromDateCurrentReportInventoryIn,
@@ -1255,6 +1264,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
               if (dateProvider.fromDateCurrentReportInventoryOut != null &&
                   dateProvider.toDateCurrentReportInventoryOut != null) {
                 await dateProvider.getInventoryInOutReports(
+                  page: 1,
+                  isInitial: true,
                   'OUT',
                   productId: dateProvider.selectedProductInventoryOut,
                   fromDate: dateProvider.fromDateCurrentReportInventoryOut,
@@ -1266,6 +1277,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
               if (dateProvider.fromDateCurrentReportInventoryOut != null &&
                   dateProvider.toDateCurrentReportInventoryOut != null) {
                 await dateProvider.getInventoryInOutReports(
+                  page: 1,
+                  isInitial: true,
                   'OUT',
                   productId: dateProvider.selectedProductInventoryOut,
                   fromDate: dateProvider.fromDateCurrentReportInventoryOut,
@@ -1902,9 +1915,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
 
                 if (value == "All") {
                   productProvider.clearDropdownSelection();
-                  productProvider.getInventoryInOutReports("Inventory In");
-                  productProvider.getInventoryInOutReports("Out");
-                  productProvider.getRouteTransferReports();
+                  productProvider.getInventoryInOutReports("Inventory In",page: 1,
+                    isInitial: true,);
+                  productProvider.getInventoryInOutReports("Out",page: 1,
+                    isInitial: true,);
+                  productProvider.getRouteTransferReports(isRefresh:true,page: 1,
+                    fromDate: productProvider.fromDateCurrentReportRoute,
+                    toDate: productProvider.toDateCurrentReportRoute,);
                   productProvider.getExecutiveTransferReports();
                   productProvider.getWareHouseTransferReports();
                   return;
@@ -1914,23 +1931,27 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 switch (productProvider.selectedFilter) {
                   case 'Inventory In':
                     productProvider.setSelectedProductInventoryIn(value!);
-                    productProvider.getInventoryInOutReports('Inventory In', productId: value);
+                    productProvider.getInventoryInOutReports('Inventory In', productId: value,page: 1,
+                      isInitial: true,);
                     break;
                   case 'Inventory Out':
                     productProvider.setSelectedProductInventoryOut(value!);
-                    productProvider.getInventoryInOutReports('OUT', productId: value);
+                    productProvider.getInventoryInOutReports('OUT', productId: value,page: 1,
+                      isInitial: true,);
                     break;
                   case 'Route':
                     productProvider.setSelectedRouteProduct(value!);
-                    if (productProvider.routeRows.isEmpty) {
+                    // if (productProvider.routeRows.isNotEmpty) {
                       await productProvider.getRouteTransferReports(
+                        isRefresh:true,
+                        page: 1,
                         productId: value,
                         fromDate: productProvider.fromDateCurrentReportRoute,
                         toDate: productProvider.toDateCurrentReportRoute,
                       );
-                    } else {
-                      productProvider.applyRouteReportFilters();
-                    }
+                    // } else {
+                    //   productProvider.applyRouteReportFilters();
+                    // }
                     break;
                   case 'SalesExecutive':
                     productProvider.setSelectedSalesExecutiveProduct(value!);
@@ -2147,7 +2168,12 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
             },
             onSelected: (String selection) {
               provider.selectType(selection);
-              provider.applyRouteReportFilters();
+              provider.getRouteTransferReports(isRefresh:true,page: 1,
+                productId: provider.selectedRouteProduct,
+                route: selection,
+                fromDate: provider.fromDateCurrentReportRoute,
+                toDate: provider.toDateCurrentReportRoute,);
+              // provider.applyRouteReportFilters();
               if(selection!=''){
                 print(selection+' FMKERFR<FM ');
                 provider.routeWiseFilterStoreTrasnferData(selection);

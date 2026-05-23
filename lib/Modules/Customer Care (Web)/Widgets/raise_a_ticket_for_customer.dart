@@ -294,14 +294,18 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context1, value10, child) {
                         return value10.addTicketToloader
-                            ? const CircularProgressIndicator(
-                                color: Colors.blue)
+                            ? CircularProgressIndicator(
+                                color: Colors.blue,
+                              )
                             : GestureDetector(
                                 onTap: () async {
-                                  // 1. Capture services BEFORE async gaps
                                   final messenger =
                                       ScaffoldMessenger.of(context);
                                   final navigator = Navigator.of(context);
+
+                                  print(value10.selectedAgents
+                                      .map((e) => e.agentName));
+                                  print("value10.selectedAgents");
 
                                   final jobRoleError =
                                       value10.jobRollValidation(
@@ -311,16 +315,17 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                               .fetchRaiseTicketJobRolesList);
 
                                   if (jobRoleError != null) {
-                                    messenger.showSnackBar(
+                                    ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                          content: Text(jobRoleError),
-                                          backgroundColor: Colors.red),
+                                        content: Text(jobRoleError),
+                                        backgroundColor: Colors.red,
+                                        duration: const Duration(seconds: 2),
+                                      ),
                                     );
                                     return;
                                   }
 
                                   if (value10.validateForm()) {
-                                    // Show loader in provider
                                     value10.setLoading(true);
 
                                     try {
@@ -345,7 +350,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                                       final customerData = customerDoc.data()!;
 
-                                      // Execute the logic we fixed earlier
+                             
                                       await value10.addCustomerComplaint(
                                         customerData['CUSTOMER_ID'] ?? cusId,
                                         customerData['CUSTOMER_NAME'] ?? '',
@@ -360,53 +365,52 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                                       if (!context.mounted) return;
 
-                                      final isBottleRelated = [
-                                        'Replacement',
-                                        'Quality'
-                                      ].contains(value10.chosenComplaint);
+                                      // ✅ Both bottle & non-bottle — addTicketToFirestore call ആകുന്നു
+                                      final result =
+                                          await value10.addTicketToFirestore(
+                                        customerId: cusId,
+                                        complaintBrief: value10
+                                            .briefForTicketsController.text,
+                                        customerMessage:
+                                            value10.messageController.text,
+                                        context: context,
+                                      );
 
-                                      if (!isBottleRelated) {
-                                        final result =
-                                            await value10.addTicketToFirestore(
-                                          customerId: cusId,
-                                          complaintBrief: value10
-                                              .briefForTicketsController.text,
-                                          customerMessage:
-                                              value10.messageController.text,
-                                          context: context,
-                                        );
+                                      if (!context.mounted) return;
 
-                                        if (!context.mounted) return;
-
-                                        if (result.success) {
-                                          // Listen: false is crucial here
-                                          Provider.of<PendingTasksProvider>(
-                                                  context,
-                                                  listen: false)
-                                              .fetchAllPendingTaskTicketRaisedCount();
-                                        }
-
-                                        // POP FIRST, then show snackbar using the captured messenger
-                                        navigator.pop();
-                                        messenger.showSnackBar(
-                                          SnackBar(
-                                              content: Text(result.message),
-                                              backgroundColor: result.success
-                                                  ? Colors.green
-                                                  : Colors.red),
-                                        );
-                                      } else {
-                                        // Bottle related success
-                                        navigator.pop();
-                                        messenger.showSnackBar(
-                                          const SnackBar(
-                                              content: Text(
-                                                  "Submitted successfully"),
-                                              backgroundColor: Colors.green),
-                                        );
+                                      // ✅ Pending Tasks update ആകുന്നു
+                                      if (result.success) {
+                                        Provider.of<PendingTasksProvider>(
+                                                context,
+                                                listen: false)
+                                            .fetchAllPendingTaskTicketRaisedCount();
                                       }
+
+                                      // ✅ Pop & Snackbar — both cases handle ആകുന്നു
+                                      navigator.pop();
+                                      messenger.showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            result.success
+                                                ? "Submitted successfully"
+                                                : result.message,
+                                          ),
+                                          backgroundColor: result.success
+                                              ? Colors.green
+                                              : Colors.red,
+                                        ),
+                                      );
                                     } catch (e) {
                                       debugPrint("Error during submission: $e");
+                                      if (context.mounted) {
+                                        messenger.showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                "Something went wrong: $e"),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
                                     } finally {
                                       value10.setLoading(false);
                                     }

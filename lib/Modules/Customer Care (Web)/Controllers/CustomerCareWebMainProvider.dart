@@ -18895,6 +18895,215 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool isEditing = false;
 
+  // Future<TicketResult> editShiftLocation(
+  //   String customerId,
+  //   String callType,
+  //   String docId,
+  //   context,
+  //   String routeId,
+  // ) async {
+  //   print("regionsList.map((e) => e.regionName,111111111)");
+
+  //   final mapPro = Provider.of<MapProvider>(context, listen: false);
+
+  //   try {
+  //     PendingTasksProvider pendingTaskPro =
+  //         Provider.of<PendingTasksProvider>(context, listen: false);
+
+  //     print("Editing started");
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+  //     String forwardedById = prefs.getString('id') ?? 'Unknown';
+  //     String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+  //     final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
+  //       (role) => role.isJobRollSelected == true,
+  //       orElse: () => JobRolls(
+  //           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+  //     );
+
+  //     String selectedRole = selectedJobRoll.jobRollName;
+  //     String selectedJobRollID = selectedJobRoll.jobRollID;
+
+  //     String selectedShiftedRegion = regionsList
+  //         .firstWhere((region) => region.isSelected,
+  //             orElse: () => RegionModel("", "", false))
+  //         .regionName;
+
+  //     String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+  //     DocumentSnapshot customerDoc =
+  //         await db.collection("CUSTOMERS").doc(customerId).get();
+
+  //     if (!customerDoc.exists) {
+  //       return TicketResult(
+  //           success: false,
+  //           message: 'Customer not found in database    zzzzzxxxx');
+  //     }
+
+  //     Map<String, dynamic> customerData =
+  //         customerDoc.data() as Map<String, dynamic>;
+  //     // print("âœ… Previous Data:");
+  //     // customerData.forEach((key, value) {
+  //     //   print("  $key: $value");
+  //     // });
+  //     Map<String, dynamic> updatedData = {
+  //       'SHIFTING_DATE': formattedDate,
+  //       'PAYMENT_TYPE': _radioVal,
+  //       'ASSIGNED_TO': selectedRole,
+  //     };
+  //     // print("\nâœï¸ Updated Data:");
+  //     // updatedData.forEach((key, value) {
+  //     //   print("  $key: $value");
+  //     // });
+
+  //     // Always save all shift details, even if empty (set to "" or 0)
+  //     updatedData['SHIFTING_LOCATION'] = mapPro.address.trim();
+  //     updatedData['SHIFTED_STREET_NAME'] =
+  //         streetNameForShiftCustomerController.text.trim();
+  //     updatedData['SHIFTED_LAND_MARK'] =
+  //         landmarkShiftCustomerController.text.trim();
+  //     updatedData['SHIFTED_BUILDING_NAME'] =
+  //         buildingNameShiftCustomerController.text.trim();
+  //     updatedData['SHIFTED_BUILDING_NUMBER'] =
+  //         buildingNumberShiftCustomerController.text.trim();
+  //     updatedData['SHIFTED_FLOOR'] =
+  //         floorNumberShiftCustomerController.text.trim();
+  //     updatedData['SHIFTED_ROOM_NUMBER'] =
+  //         roomNumberShiftCustomerController.text.trim();
+  //     updatedData['DSR_IN_SHIFT'] =
+  //         bottlesCarriedShiftCustomerController.text.trim();
+
+  //     // REQUIRED_BOTTLES should always be an int (0 if empty)
+  //     final parsedBottles =
+  //         int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
+  //     updatedData['REQUIRED_BOTTLES'] = parsedBottles;
+
+  //     // SHIFTED_REGION and SHIFTED_REGION_ID
+  //     updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
+  //     if (selectedShiftedRegion.isNotEmpty) {
+  //       final selectedRegionObj = regionList.firstWhere(
+  //         (r) => r.regionName == selectedShiftedRegion,
+  //         orElse: () => RegionModel("", "", false),
+  //       );
+  //       updatedData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty
+  //           ? selectedRegionObj.regionId
+  //           : "";
+  //     } else {
+  //       updatedData['SHIFTED_REGION_ID'] = "";
+  //     }
+
+  //     // SHIFTED_ROUTE (always set, even if empty)
+  //     // SHIFTED_ROUTE (always set, even if empty)
+  //     updatedData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
+  //     updatedData['ASSIGNED_ROUTE'] =
+  //         selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
+
+  //     if (compressedImage != null) {
+  //       updatedData['image'] = Blob(compressedImage!);
+  //     }
+
+  //     if (selectedShiftDeliveryDays.isNotEmpty) {
+  //       updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
+  //     }
+
+  //     Map<String, Map<String, dynamic>> convertProductsToMap(
+  //         List<SelectedProduct> products) {
+  //       return {
+  //         for (var product in products)
+  //           product.productID ?? 'unknown': {
+  //             'NAME': product.productName ?? '',
+  //             'PRICE': product.productPrice ?? 0.0,
+  //             'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+  //             'CATEGORY': product.productCategory ?? '',
+  //             'QUANTITY': product.quantity ?? 0,
+  //           }
+  //       };
+  //     }
+
+  //     updatedData['ORDERED_PRODUCTS'] =
+  //         convertProductsToMap(selectedProductsForCC);
+
+  //     /// Update in CUSTOMERS
+  //     await db
+  //         .collection("CUSTOMERS")
+  //         .doc(docId)
+  //         .set(updatedData, SetOptions(merge: true));
+
+  //     String key = DateTime.now().millisecondsSinceEpoch.toString();
+
+  //     /// Build complete ticket data for updating logs
+  //     final fullTicketData = {
+  //       ...customerData,
+  //       ...updatedData,
+  //       'CUSTOMER_ID': customerId,
+  //       'FORWARDED_BY_ID': forwardedById,
+  //       'FORWARDED_BY_NAME': forwardedByName,
+  //       'ROLE': selectedRole,
+  //       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+  //       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+  //       'CALL_TYPE': "SHIFT_LOCATION",
+  //       'CREATED_AT': FieldValue.serverTimestamp(),
+  //       'SEARCHABLE_FIELD': [
+  //         customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+  //         customerData['CUSTOMER_PHONE'] ?? '',
+  //         customerId.toLowerCase()
+  //       ],
+  //       'CUSTOMER_STATUS': 'PENDING',
+  //       'LOCATION': customerData['LOCATION'] ?? '-',
+  //       'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
+  //       'STREET_NAME': customerData['STREET_NAME'] ?? '-',
+  //       'REGION_ID': customerData['REGION_ID'] ?? '-',
+  //       'DOC_ID': key,
+  //     };
+  //     // print("\nðŸ“¦ Final Merged Ticket Data to Update:");
+  //     // fullTicketData.forEach((key, value) {
+  //     //   print("  $key: $value");
+  //     // });
+
+  //     /// Update in task or log based on designation
+  //     if (designationID != selectedJobRoll.jobRollID) {
+  //       final pendingDoc =
+  //           await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+
+  //       final pendingData = pendingDoc.data() ?? {};
+
+  //       // Transfer full pendingData to CUSTOMER_CARE_LOGS
+  //       await db
+  //           .collection("CUSTOMER_CARE_LOGS")
+  //           .doc(docId)
+  //           .set(pendingData, SetOptions(merge: true));
+
+  //       // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
+  //       await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete();
+  //     }
+
+  //     print(designationID + selectedJobRoll.jobRollID);
+  //     if (designationID == selectedJobRoll.jobRollID) {
+  //       await db
+  //           .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //           .doc(docId)
+  //           .set(fullTicketData, SetOptions(merge: true));
+  //     } else {
+  //       await db
+  //           .collection("CUSTOMER_CARE_LOGS")
+  //           .doc(docId)
+  //           .set(fullTicketData, SetOptions(merge: true));
+  //     }
+
+  //     print("Editing completed");
+  //     fetchInitalActivities(callType);
+  //     pendingTaskPro.fetchInitalPendingTasks(callType, context);
+  //     resetAndFetchActivities(callType);
+  //     clearCustomerMessage();
+  //     return TicketResult(
+  //         success: true, message: 'Shift details updated successfully');
+  //   } catch (e) {
+  //     return TicketResult(
+  //         success: false, message: 'Failed to update shift: $e');
+  //   }
+  // }
+
   Future<TicketResult> editShiftLocation(
     String customerId,
     String callType,
@@ -18902,7 +19111,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     context,
     String routeId,
   ) async {
-    print("regionsList.map((e) => e.regionName,111111111)");
+    print("=========================================================");
+    print("=== [DEBUG START] editShiftLocation ===");
+    print(
+        "Received Arguments -> customerId: '$customerId', docId: '$docId', callType: '$callType', routeId: '$routeId'");
+    print("=========================================================");
 
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
@@ -18910,12 +19123,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       PendingTasksProvider pendingTaskPro =
           Provider.of<PendingTasksProvider>(context, listen: false);
 
-      print("Editing started");
+      print("[DEBUG] Fetching SharedPreferences...");
       final prefs = await SharedPreferences.getInstance();
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      print(
+          "[DEBUG] Prefs -> Name: $forwardedByName, ID: $forwardedById, Designation ID: $designationID");
 
+      print("[DEBUG] Evaluating Selected Job Roll...");
       final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
         (role) => role.isJobRollSelected == true,
         orElse: () => JobRolls(
@@ -18924,40 +19140,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String selectedRole = selectedJobRoll.jobRollName;
       String selectedJobRollID = selectedJobRoll.jobRollID;
+      print(
+          "[DEBUG] Selected Job Roll -> Name: $selectedRole, ID: $selectedJobRollID");
 
+      print("[DEBUG] Evaluating Selected Region...");
       String selectedShiftedRegion = regionsList
           .firstWhere((region) => region.isSelected,
               orElse: () => RegionModel("", "", false))
           .regionName;
+      print("[DEBUG] Selected Shifted Region Name: '$selectedShiftedRegion'");
 
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
+      print(
+          "[DEBUG] STEP 1: Fetching CUSTOMERS document using customerId: '$customerId'");
       DocumentSnapshot customerDoc =
           await db.collection("CUSTOMERS").doc(customerId).get();
 
+      print("[DEBUG] Customer Doc Exists? : ${customerDoc.exists}");
       if (!customerDoc.exists) {
+        print(
+            "[⛔ ERROR] Customer document does NOT exist for ID: '$customerId'");
+        print("=== [DEBUG END - FAILED] ===");
         return TicketResult(
-            success: false,
-            message: 'Customer not found in database    zzzzzxxxx');
+            success: false, message: 'Customer not found in database');
       }
 
       Map<String, dynamic> customerData =
           customerDoc.data() as Map<String, dynamic>;
-      // print("âœ… Previous Data:");
-      // customerData.forEach((key, value) {
-      //   print("  $key: $value");
-      // });
+      print(
+          "[DEBUG] Customer Data fetched successfully. Name: ${customerData['CUSTOMER_NAME']}");
+
+      // ✅ updatedData with CUSTOMER_MESSAGE fix
       Map<String, dynamic> updatedData = {
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
+        'CUSTOMER_MESSAGE': messageController.text.trim(), // ✅ message save
       };
-      // print("\nâœï¸ Updated Data:");
-      // updatedData.forEach((key, value) {
-      //   print("  $key: $value");
-      // });
 
-      // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTING_LOCATION'] = mapPro.address.trim();
       updatedData['SHIFTED_STREET_NAME'] =
           streetNameForShiftCustomerController.text.trim();
@@ -18974,12 +19195,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       updatedData['DSR_IN_SHIFT'] =
           bottlesCarriedShiftCustomerController.text.trim();
 
-      // REQUIRED_BOTTLES should always be an int (0 if empty)
       final parsedBottles =
           int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
       updatedData['REQUIRED_BOTTLES'] = parsedBottles;
 
-      // SHIFTED_REGION and SHIFTED_REGION_ID
       updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
       if (selectedShiftedRegion.isNotEmpty) {
         final selectedRegionObj = regionList.firstWhere(
@@ -18993,8 +19212,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['SHIFTED_REGION_ID'] = "";
       }
 
-      // SHIFTED_ROUTE (always set, even if empty)
-      // SHIFTED_ROUTE (always set, even if empty)
       updatedData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
       updatedData['ASSIGNED_ROUTE'] =
           selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
@@ -19024,15 +19241,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       updatedData['ORDERED_PRODUCTS'] =
           convertProductsToMap(selectedProductsForCC);
 
-      /// Update in CUSTOMERS
+      // ✅ FIX 1: Update CUSTOMERS using customerId (not docId)
+      print(
+          "[DEBUG] STEP 2: Updating CUSTOMERS collection using customerId: '$customerId'");
       await db
           .collection("CUSTOMERS")
-          .doc(docId)
+          .doc(customerId) // ✅ customerId, not docId
           .set(updatedData, SetOptions(merge: true));
+      print("[DEBUG] CUSTOMERS document updated successfully.");
 
-      String key = DateTime.now().millisecondsSinceEpoch.toString();
-
-      /// Build complete ticket data for updating logs
+      // ✅ FIX 2: Use existing docId + preserve CUSTOMER_STATUS
       final fullTicketData = {
         ...customerData,
         ...updatedData,
@@ -19049,56 +19267,66 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerData['CUSTOMER_PHONE'] ?? '',
           customerId.toLowerCase()
         ],
-        'CUSTOMER_STATUS': 'PENDING',
+        'CUSTOMER_STATUS':
+            customerData['CUSTOMER_STATUS'] ?? 'PENDING', // ✅ preserve status
         'LOCATION': customerData['LOCATION'] ?? '-',
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
-        'DOC_ID': key,
+        'DOC_ID': docId, // ✅ existing docId, not new timestamp
       };
-      // print("\nðŸ“¦ Final Merged Ticket Data to Update:");
-      // fullTicketData.forEach((key, value) {
-      //   print("  $key: $value");
-      // });
 
-      /// Update in task or log based on designation
+      print(
+          "[DEBUG] STEP 3: Managing Pending Tasks and Logs. designationID: '$designationID', selectedJobRollID: '$selectedJobRollID'");
+
       if (designationID != selectedJobRoll.jobRollID) {
+        print(
+            "[DEBUG] Designation mismatch. Moving task from PENDING_TASKS to LOGS for docId: '$docId'");
         final pendingDoc =
             await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
 
         final pendingData = pendingDoc.data() ?? {};
 
-        // Transfer full pendingData to CUSTOMER_CARE_LOGS
         await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(docId)
             .set(pendingData, SetOptions(merge: true));
 
-        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete();
+        print("[DEBUG] Moved and deleted from PENDING_TASKS.");
       }
 
-      print(designationID + selectedJobRoll.jobRollID);
       if (designationID == selectedJobRoll.jobRollID) {
+        print(
+            "[DEBUG] Writing to CUSTOMER_CARE_PENDING_TASKS for docId: '$docId'");
         await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(docId)
+            .doc(docId) // ✅ existing docId
             .set(fullTicketData, SetOptions(merge: true));
       } else {
+        print("[DEBUG] Writing to CUSTOMER_CARE_LOGS for docId: '$docId'");
         await db
             .collection("CUSTOMER_CARE_LOGS")
-            .doc(docId)
+            .doc(docId) // ✅ existing docId
             .set(fullTicketData, SetOptions(merge: true));
       }
 
-      print("Editing completed");
+      print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
       pendingTaskPro.fetchInitalPendingTasks(callType, context);
       resetAndFetchActivities(callType);
       clearCustomerMessage();
+
+      print("=== [DEBUG END - SUCCESS] ===");
+      print("=========================================================");
       return TicketResult(
           success: true, message: 'Shift details updated successfully');
-    } catch (e) {
+    } catch (e, stacktrace) {
+      print(
+          "[⛔ CRITICAL ERROR] Catch Block Triggered in editShiftLocation: $e");
+      print("Stacktrace: $stacktrace");
+      print("=== [DEBUG END - EXCEPTION] ===");
+      print("=========================================================");
       return TicketResult(
           success: false, message: 'Failed to update shift: $e');
     }
@@ -19369,28 +19597,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedShiftedRegion => _selectedShiftedRegion;
 
   void updateShiftLocation(ActivityModel item) {
-    _selectedShiftedRegion = item.shiftedRegion;
-    _routeNo = item.shiftedRoute;
-    routeController.text = item.shiftedRoute;
-    print(_routeNo + "asdasdasasdassssd");
-    // for (var region in _regionsList) {
-    //   region.isSelected = region.regionName == _selectedShiftedRegion;
-    // }
+    // Fix 1: Fall back to customerRegion/customerRoute when shifted fields are empty
+    _selectedShiftedRegion = (item.shiftedRegion?.isNotEmpty == true)
+        ? item.shiftedRegion
+        : item.customerRegion;
 
-    streetNameForShiftCustomerController.text = item.shiftedStreet;
-    landmarkShiftCustomerController.text = item.shiftedLandmark;
-    buildingNameShiftCustomerController.text = item.shiftedBuildingName;
-    buildingNumberShiftCustomerController.text = item.shiftedBuildingNumber;
-    floorNumberShiftCustomerController.text = item.shiftedFloor;
-    roomNumberShiftCustomerController.text = item.shiftedRoomNo;
-    bottlesCarriedShiftCustomerController.text = item.dsrShift;
-    bottlesNeededShiftCustomerController.text = item.requiredBottles.toString();
-    // _shiftingDate = item.shiftedDate is Timestamp
-    //     ? (item.shiftedDate as Timestamp).toDate()
-    //     : (item.shiftedDate is String
-    //     ? DateFormat('dd-MM-yyyy').parse(item.shiftedDate)
-    //     : null);
-    // Handle shiftedDate safely
+    final resolvedRoute = (item.shiftedRoute?.isNotEmpty == true)
+        ? item.shiftedRoute!
+        : item.customerRoute ?? '';
+
+    _routeNo = resolvedRoute;
+    routeController.text = resolvedRoute;
+
+    print(_routeNo + "asdasdasasdassssd");
+
+    // Fix 2: Actually mark the correct region as selected in the list
+    for (var region in _regionsList) {
+      region.isSelected = region.regionName == _selectedShiftedRegion;
+    }
+
+    streetNameForShiftCustomerController.text = item.shiftedStreet ?? '';
+    landmarkShiftCustomerController.text = item.shiftedLandmark ?? '';
+    buildingNameShiftCustomerController.text = item.shiftedBuildingName ?? '';
+    buildingNumberShiftCustomerController.text =
+        item.shiftedBuildingNumber ?? '';
+    floorNumberShiftCustomerController.text = item.shiftedFloor ?? '';
+    roomNumberShiftCustomerController.text = item.shiftedRoomNo ?? '';
+    bottlesCarriedShiftCustomerController.text = item.dsrShift ?? '';
+    bottlesNeededShiftCustomerController.text =
+        item.requiredBottles?.toString() ?? '0';
+
     if (item.shiftedDate is Timestamp) {
       _shiftingDate = (item.shiftedDate as Timestamp).toDate();
     } else if (item.shiftedDate is String && item.shiftedDate.isNotEmpty) {
@@ -19398,17 +19634,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         _shiftingDate = DateFormat('dd-MM-yyyy').parse(item.shiftedDate);
       } catch (e) {
         print('Error parsing shiftedDate: ${item.shiftedDate}, Error: $e');
-        _shiftingDate = null; // Fallback to null or a default date
+        _shiftingDate = null;
       }
     } else {
-      _shiftingDate = null; // Fallback for null or invalid cases
+      _shiftingDate = null;
     }
-    messageController.text = item.customerMessage ?? "";
-    // _radioVal=item.paymentType;
+
+    messageController.text = item.customerMessage ?? '';
+
     if (item.paymentType is String) {
       _radioVal = item.paymentType;
-
-      // Set the corresponding _radioSelected value based on _radioVal
       switch (_radioVal) {
         case 'Cash':
           _radioSelected = 1;
@@ -19423,20 +19658,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           _radioSelected = 4;
           break;
         default:
-          _radioSelected = 1; // Default to Cash
+          _radioSelected = 1;
       }
     }
 
-    // selectedRole=item.assignedTo;
-    String assignedRole = item.assignedTo;
+    String assignedRole = item.assignedTo ?? '';
 
-// Reset all selections
     for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
       fetchShiftLocationJobRolesList[i].isJobRollSelected = false;
     }
 
-// Set the correct role as selected
-    if (assignedRole != null && assignedRole.isNotEmpty) {
+    if (assignedRole.isNotEmpty) {
       for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
         if (fetchShiftLocationJobRolesList[i].jobRollName == assignedRole) {
           fetchShiftLocationJobRolesList[i].isJobRollSelected = true;
@@ -19445,6 +19677,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
     }
+
     notifyListeners();
   }
 
