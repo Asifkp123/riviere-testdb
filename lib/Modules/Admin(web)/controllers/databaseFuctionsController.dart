@@ -44,8 +44,11 @@ class SaleItem {
   factory SaleItem.fromFirestore(DocumentSnapshot doc, String source) {
     final data = doc.data() as Map<String, dynamic>;
     DateTime date = DateTime.now();
+
     try {
-      date = (data['ADDED_BY_DATE'] as Timestamp).toDate();
+      if (data['ADDED_BY_DATE'] != null) {
+        date = DateTime.tryParse(data['ADDED_BY_DATE'].toString()) ?? DateTime.now();
+      }
     } catch (_) {}
     return SaleItem(
       billId: data['BILL_ID'] ?? doc.id,
