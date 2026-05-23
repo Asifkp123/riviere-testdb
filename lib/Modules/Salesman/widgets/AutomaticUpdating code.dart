@@ -64,13 +64,6 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
   void _startStream() {
     setState(() => _isListening = true);
 
-    // Stream: Customer Care-ൽ നിന്ന് add ചെയ്ത orders,
-    // ORDER_BY_ID field ഇല്ലാത്തവ / empty ആയവ fetch ചെയ്യുന്നു.
-    //
-    // NOTE: Firestore-ൽ "field does not exist" directly query
-    // ചെയ്യാൻ പറ്റില്ല. അതുകൊണ്ട് ADDED_ADMIN_TYPE == "Customer Care"
-    // filter ഉപയോഗിക്കുന്നു. ORDER_BY_ID check code-ൽ ചെയ്യുന്നു.
-
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
     final todayEnd   = DateTime(now.year, now.month, now.day, 23, 59, 59);
@@ -78,7 +71,7 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
     _subscription = _db
         .collection("PHONE_ORDERS")
         .where("ADDED_ADMIN_TYPE", isEqualTo: "Customer Care")
-        .where("ORDER_BY_ID", isNull: true)
+        // .where("ORDER_BY_ID", isNull: true)
         .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
         .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(todayEnd))
         .orderBy("ADDED_DATE", descending: true)
@@ -98,8 +91,6 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
 
   Future<void> _onPhoneOrdersSnapshot(
       QuerySnapshot<Map<String, dynamic>> snapshot) async {
-    // snapshot.docChanges ഉപയോഗിക്കുന്നു – already processed docs
-    // വീണ്ടും process ചെയ്യില്ല.
     for (final change in snapshot.docChanges) {
       final doc = change.doc;
       final docId = doc.id;
@@ -113,7 +104,7 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
       if (change.type == DocumentChangeType.added ||
           change.type == DocumentChangeType.modified) {
         if (isMissingId) {
-          // ── Pending list-ൽ add ചെയ്യുക (duplicate ഒഴിവാക്കുക) ──
+
           if (mounted) {
             setState(() {
               _pendingFix.removeWhere((e) => e['DOC_ID'] == docId);
@@ -127,7 +118,7 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
             await _fixOrderById(docId, data);
           }
         } else {
-          // ORDER_BY_ID ഉണ്ട് → pending list-ൽ നിന്ന് remove ചെയ്യുക
+
           if (mounted) {
             setState(() {
               _pendingFix.removeWhere((e) => e['_docId'] == docId);
@@ -138,11 +129,6 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
     }
   }
 
-  // ══════════════════════════════════════════════════════════════
-  //  CORE FIX LOGIC
-  //  ASSIGNED_ROUTE + REGION_ID → STAFF_DETAILS → STAFF_ID
-  //  → PHONE_ORDERS doc update
-  // ══════════════════════════════════════════════════════════════
 
   Future<void> _fixOrderById(
       String docId, Map<String, dynamic> orderData) async {
@@ -154,15 +140,15 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
       return;
     }
 
-    // Processing indicator കാണിക്കുക
+
     if (mounted) setState(() => _processingIds.add(docId));
 
     try {
-      // ── Step 1: STAFF_DETAILS-ൽ Salesman കണ്ടെത്തുക ──────────
+
       final staffQuery = await _db
           .collection("STAFF_DETAILS")
           .where("STAFF_ROUTE", arrayContains: route)
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
           .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
           .limit(1)
           .get();
@@ -184,19 +170,18 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
         return;
       }
 
-      // ── Step 2: PHONE_ORDERS doc update (merge: true) ─────────
-      // merge: true → existing fields delete ആകില്ല
+
       await _db.collection("PHONE_ORDERS").doc(docId).set(
         {
           'ORDER_BY_ID': staffId,
-          'ORDER_BY_NAME': staffName, // optional: name-ഉം update ചെയ്യുക
+          'ORDER_BY_NAME': staffName,
         },
         SetOptions(merge: true),
       );
 
       debugPrint("[$docId] ✅ ORDER_BY_ID updated → $staffId ($staffName)");
 
-      // ── Step 3: Fixed list-ൽ add ചെയ്യുക ──────────────────────
+
       if (mounted) {
         setState(() {
           _processingIds.remove(docId);
@@ -220,9 +205,6 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
     }
   }
 
-  // ══════════════════════════════════════════════════════════════
-  //  UI HELPERS
-  // ══════════════════════════════════════════════════════════════
 
   void _showSnackBar(String msg, {bool isError = false}) {
     if (!mounted) return;
@@ -446,8 +428,8 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
     if (_pendingFix.isEmpty) {
       return _emptyState(
         icon: Icons.check_circle_outline,
-        title: "എല്ലാ Orders-ഉം Fixed!",
-        subtitle: "Pending orders ഒന്നുമില്ല",
+        title:"All Orders Fixed!",
+        subtitle: "No pending orders",
         color: Colors.green,
       );
     }
@@ -608,8 +590,8 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
     if (_fixedOrders.isEmpty) {
       return _emptyState(
         icon: Icons.hourglass_empty,
-        title: "ഇതുവരെ Fix ചെയ്തിട്ടില്ല",
-        subtitle: "Fixed orders ഇവിടെ കാണും",
+        title: "No Fixed Orders Yet",
+        subtitle: "Fixed orders will appear here",
         color: Colors.blue,
       );
     }

@@ -159,7 +159,7 @@
 //                   options: ['All', ...provider.gmRegionList],
 //                   onChanged: (val) {
 //                     provider.setGMPriceReqRegion(val);
-//                     // region change ആകുമ്പോൾ routes കൂടി refresh ചെയ്യുക
+//
 //                     provider.fetchGMRoutes(region: val);
 //                   },
 //                 );
