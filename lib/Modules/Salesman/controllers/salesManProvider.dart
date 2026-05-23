@@ -5090,6 +5090,9 @@ class SalesManProvider extends ChangeNotifier {
       print("User ID: $userId");
       print("Job Role: $jobRole");
       print("Date Range: $firstDate to $endDate");
+      print(routeNumber);
+      print(orderStatus);
+      print(userId);
 
       switch (orderStatus) {
         case "PENDING":
@@ -5182,9 +5185,10 @@ class SalesManProvider extends ChangeNotifier {
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-                .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-                .orderBy("ADDED_DATE", descending: true)
+                .where('PHONE_ORDER_DELIVERY_DATE',
+                    isGreaterThanOrEqualTo: firstDate)
+                .where('PHONE_ORDER_DELIVERY_DATE', isLessThanOrEqualTo: endDate)
+                .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
                 .get();
             queryDocs = snapshot.docs;
           } else {
@@ -5194,9 +5198,11 @@ class SalesManProvider extends ChangeNotifier {
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-                .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-                .orderBy("ADDED_DATE", descending: true)
+                .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
+                    isGreaterThanOrEqualTo: firstDate)
+                .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
+                    isLessThanOrEqualTo: endDate)
+                .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
                 .get();
             queryDocs = snapshot.docs;
           }
@@ -5354,9 +5360,10 @@ class SalesManProvider extends ChangeNotifier {
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_STAFF_ID", arrayContains: userId)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-              .orderBy("ADDED_DATE", descending: true)
+              .where('PHONE_ORDER_DELIVERY_DATE',
+                  isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_DELIVERY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
               .get();
           queryDocs = snapshot.docs;
         } else {
@@ -5365,9 +5372,11 @@ class SalesManProvider extends ChangeNotifier {
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-              .orderBy("ADDED_DATE", descending: true)
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
+                  isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
+                  isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
               .get();
           queryDocs = snapshot.docs;
         }
