@@ -335,9 +335,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                             child: routeWiseDropdown("Routes", context,
                                 widget.adminRegionId, widget.regionName))),
                     sizedBoxWT10,
-                    Consumer2<HeadCashierDashboardScreenProvider,
-                            HeadCashierMainProvider>(
-                        builder: (context1, headDashPro, headMainPro, _) {
+                    Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,CashierProvider>(
+                        builder: (context1, headDashPro, headMainPro, cashierPro,child) {
                       return Material(
                         color: Colors.transparent,
                         child: InkWell(
@@ -357,7 +356,10 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                     start.month, start.day, 0, 0, 0);
                                 final endOfDay = DateTime(end.year, end.month,
                                     end.day, 23, 59, 59, 999);
-
+                                print("🗓️ START DATE: $startOfDay");
+                                print("🗓️ END DATE: $endOfDay");
+                                print("🔑 REGION ID: ${widget.adminRegionId}");
+                                print("🛣️ SELECTED ROUTE: ${headMainPro.selectedSalesReportRoute}");
                                 await headDashPro.setDateRange(
                                   startOfDay,
                                   endOfDay,
@@ -383,6 +385,24 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                     startOfDay,
                                     endOfDay,
                                     headMainPro.selectedSalesReportRoute ?? "");
+                                print("📡 CALLING fetchSettlementDetailsForRegion...");
+                                print("   staffId: ${widget.adminRegionId}");
+                                print("   date passed: $startOfDay");
+
+                                await cashierPro.fetchSettlementDetailsForRegion(
+                                  widget.adminRegionId,
+                                  startOfDay,
+                                  endOfDay,
+                                  selectedRoute: headMainPro.selectedSalesReportRoute,
+                                  selectedStaffId: cashierPro.selectedSalesExecutiveId,
+                                );
+                                // ✅ Step 3: After fetch — result check
+                                print("✅ AFTER FETCH:");
+                                print("   isSettlementDataLoaded: ${cashierPro.isSettlementDataLoaded}");
+                                print("   receivable: ${cashierPro.settlementReceivableAmount}");
+                                print("   cashReceived: ${cashierPro.settlementCashReceived}");
+                                print("   credit: ${cashierPro.settlementCredit}");
+                                print("   excess: ${cashierPro.settlementExcessAmount}");
                               },
                               onCancel: () async {
                                 await headDashPro
@@ -1359,7 +1379,7 @@ Widget routeSaleExecutiveDropdown(
 ) {
   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
       CashierProvider>(
-    builder: (context1, headDashPro, headMainPro, pro, _) {
+    builder: (context1, headDashPro, headMainPro, pro, child) {
       return Container(
         height: 50,
         decoration: BoxDecoration(
@@ -1434,6 +1454,13 @@ Widget routeSaleExecutiveDropdown(
                 headDashPro.endDateForRegionSalesReport!,
                 headMainPro.selectedSalesReportRoute ?? "",
                 staffId: staffId,
+              );
+              await pro.fetchSettlementDetailsForRegion(
+                regionId,
+                headDashPro.startDateForRegionSalesReport!,
+                headDashPro.endDateForRegionSalesReport!,
+                selectedRoute: headMainPro.selectedSalesReportRoute,
+                selectedStaffId: staffId,
               );
             },
 
@@ -1575,7 +1602,7 @@ void showRouteSearchDialog(
                                 onTap: () async {
                                   Navigator.pop(context);
 
-                                  // 🔥 Clear executive when route changes
+
                                   pro.setSelectedSalesExecutiveId("");
 
                                   headMainPro.setSelectedRoute(route);
@@ -1601,6 +1628,13 @@ void showRouteSearchDialog(
                                     headDashPro.startDateForRegionSalesReport!,
                                     headDashPro.endDateForRegionSalesReport!,
                                     route,
+                                  );
+                                  await pro.fetchSettlementDetailsForRegion(
+                                    regionId,
+                                    headDashPro.startDateForRegionSalesReport!,
+                                    headDashPro.endDateForRegionSalesReport!,
+                                    selectedRoute: route,
+                                    selectedStaffId: "",
                                   );
                                 },
                               );

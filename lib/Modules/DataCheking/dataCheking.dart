@@ -8,7 +8,32 @@ import 'package:printing/printing.dart';
 // ═══════════════════════════════════════════════════════════════════════════════
 // MODELS  (unchanged)
 // ═══════════════════════════════════════════════════════════════════════════════
+class _SummaryTableRow {
+  final String name;
+  final int loaded, unloaded, sold, damaged;
+  const _SummaryTableRow({
+    required this.name,
+    required this.loaded,
+    required this.unloaded,
+    required this.sold,
+    required this.damaged,
+  });
+}
 
+class ProductSummaryRow {
+  final String productName;
+  final int loaded;
+  final int unloaded;
+  final int sold;
+  final int damaged;
+  ProductSummaryRow({
+    required this.productName,
+    required this.loaded,
+    required this.unloaded,
+    required this.sold,
+    required this.damaged,
+  });
+}
 class TransferProductRow {
   final String productName;
   final String transferTo;
@@ -60,23 +85,36 @@ class CouponRow {
   int redeemedCount;
   CouponRow({required this.couponName, required this.redeemedCount});
 }
-
+class CouponBookRow {
+  final String couponName;
+  int quantity;
+  CouponBookRow({required this.couponName, required this.quantity});
+}
 class SalesSummary {
   int filledFiveGallon;
   int returnBottles;
-  List<SalesProductRow> products;
+  int loadedFiveGallon;
+  int unloadedFiveGallon;
+  int couponRedeemedTotal;        // ← ADD THIS
+  List<ProductSummaryRow> productSummaryRows;
   List<CouponRow> coupons;
+  List<CouponBookRow> couponBooks; // ← ADD THIS
   int damagedFilled;
   int damagedEmpty;
   SalesSummary({
     this.filledFiveGallon = 0,
     this.returnBottles = 0,
-    List<SalesProductRow>? products,
+    this.loadedFiveGallon = 0,
+    this.unloadedFiveGallon = 0,
+    this.couponRedeemedTotal = 0,        // ← ADD THIS
+    List<ProductSummaryRow>? productSummaryRows,
     List<CouponRow>? coupons,
+    List<CouponBookRow>? couponBooks,    // ← ADD THIS
     this.damagedFilled = 0,
     this.damagedEmpty = 0,
-  })  : products = products ?? [],
-        coupons = coupons ?? [];
+  })  : productSummaryRows = productSummaryRows ?? [],
+        coupons = coupons ?? [],
+        couponBooks = couponBooks ?? [];  // ← ADD THIS
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -194,7 +232,130 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       setState(() => _isLoadingStaff = false);
     }
   }
+// ── NEW: fetch current stock for the summary overlay ─────────────────────
+  Map<String, List<Map<String, dynamic>>> _currentStock = {};
+  bool _isLoadingStock = false;
+// ── NEW: Fetch Daily Closing Status ─────────────────────────────────────
+  bool _isLoadingClosing = false;
+  String? _closingStatus = null;
+  String? _closingAddedBy = null;
+  String? _closingDateTime = null;
+  Future<void> _fetchDailyClosing() async {
+    setState(() {
+      _isLoadingClosing = true;
+      _closingStatus = null;
+      _closingAddedBy = null;
+      _closingDateTime = null;
+    });
 
+    try {
+      final dateStr = _dayStr(_selectedDate, '').split(' ')[0]; // YYYY-MM-DD
+
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: dateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: '$dateStr\uf8ff');
+
+      // Route Mode
+      if (_searchMode == 'route' && _searchCtrl.text.trim().isNotEmpty) {
+        query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: _searchCtrl.text.trim());
+      }
+      // Executive Mode
+      else if (_searchMode == 'exec' && _searchCtrl.text.trim().isNotEmpty) {
+        query = query.where('ADDED_EXECUTIVE_NAME', isEqualTo: _searchCtrl.text.trim());
+      }
+
+      final snap = await query.get();
+
+      if (snap.docs.isNotEmpty) {
+        final data = snap.docs.first.data();
+        setState(() {
+          _closingStatus = (data['STATUS'] ?? 'Unknown') as String;
+          _closingAddedBy = (data['ADDED_NAME'] ?? 'N/A') as String;
+          _closingDateTime = (data['ADDED_DATE'] ?? '') as String;
+        });
+      } else {
+        setState(() {
+          _closingStatus = 'Not Closed';
+        });
+      }
+    } catch (e) {
+      debugPrint('Daily Closing fetch error: $e');
+      setState(() => _closingStatus = 'Error');
+    } finally {
+      setState(() => _isLoadingClosing = false);
+    }
+  }
+  Future<void> _fetchCurrentStock() async {
+    setState(() {
+      _isLoadingStock = true;
+      _currentStock = {};
+    });
+
+    try {
+      Query<Map<String, dynamic>> stockQuery =
+      FirebaseFirestore.instance.collection('STOCKS');
+
+      if (_salesTab == 'staff' && _selectedStaff != null) {
+        stockQuery = stockQuery.where('TYPE_ID', isEqualTo: _selectedStaff!.id);
+      } else if (_salesTab == 'route') {
+        final routeVal = _routeSearchCtrl.text.trim();
+        stockQuery = stockQuery.where('TYPE', isEqualTo: 'Route');
+        if (routeVal.isNotEmpty) {
+          stockQuery = stockQuery.where('TYPE_NAME', isEqualTo: routeVal);
+        }
+      }
+
+      final stockSnap = await stockQuery.get();
+      final Map<String, List<Map<String, dynamic>>> grouped = {};
+
+      const skipCategories = {
+        'Spare Parts',
+        'Empty Gallon Damage Bottle',
+        'Five Gallon Filled Damage Bottle',
+      };
+
+      for (final doc in stockSnap.docs) {
+        final prodSnap = await FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(doc.id)
+            .collection('PRODUCTS')
+            .get();
+
+        for (final pDoc in prodSnap.docs) {
+          final pData = pDoc.data();
+
+          final category = (pData['PRODUCT_CATEGORY_NAME'] ?? 'Others') as String;
+          if (skipCategories.contains(category)) continue;
+
+          final name = (pData['PRODUCT_NAME'] ?? pData['NAME'] ?? '') as String;
+          final stockVal = (pData['STOCK'] ?? 0) as int;
+          if (name.isEmpty) continue;
+
+          grouped[category] ??= [];
+          final existing = grouped[category]!.indexWhere((e) => e['name'] == name);
+          if (existing >= 0) {
+            grouped[category]![existing]['stock'] =
+                grouped[category]![existing]['stock'] + stockVal;
+          } else {
+            grouped[category]!.add({'name': name, 'stock': stockVal});
+          }
+        }
+      }
+
+      setState(() {
+        _currentStock = grouped;
+        _isLoadingStock = false;
+      });
+    } catch (e) {
+      debugPrint('Stock fetch error: $e');
+      setState(() => _isLoadingStock = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Stock error: $e')));
+      }
+    }
+  }
   void _onStaffSearchChanged() {
     final q = _staffSearchCtrl.text.toLowerCase();
     setState(() {
@@ -283,6 +444,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         _isLoadingTransfer = false;
         _hasSearchedTransfer = true;
       });
+      await _fetchDailyClosing();
     } catch (e) {
       setState(() => _isLoadingTransfer = false);
       _snack('Error: $e');
@@ -325,15 +487,15 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     });
     try {
       final startStr = _dayStr(_selectedDate, '00:00:00');
-      final endStr = _dayStr(_selectedDate, '23:59:59');
+      final endStr   = _dayStr(_selectedDate, '23:59:59');
 
+      // ── BILLS query (unchanged logic) ─────────────────────────────────
       final billsQuery = FirebaseFirestore.instance.collection('BILLS')
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr)
           .where('STATUS', isEqualTo: 'COMPLETED');
 
       Query<Map<String, dynamic>> query = billsQuery;
-
       if (_salesTab == 'staff') {
         if (_selectedStaff == null) {
           _snack('Please select a staff member');
@@ -342,7 +504,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         }
         query = query.where('ADDED_BY_ID', isEqualTo: _selectedStaff!.id);
       } else {
-        // route mode
         if (_selectedSalesRegionId == null) {
           _snack('Please select a region first');
           setState(() => _isLoadingSales = false);
@@ -357,84 +518,202 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 
       final billsSnap = await query.get();
 
-      int filledFiveGallon = 0;
-      int returnBottles = 0;
-      final Map<String, SalesProductRow> productMap = {};
-      final Map<String, CouponRow> couponMap = {};
-
+      int filledFiveGallonSold = 0;
+      int returnBottles        = 0;
+      final Map<String, int>        billsProductSold  = {}; // productName → sold qty
+      final Map<String, CouponRow>  couponMap         = {};
+      int totalCouponRedeemed = 0;
+      final Map<String, CouponBookRow> couponBookMap = {};
       for (final doc in billsSnap.docs) {
         final data = doc.data();
-        filledFiveGallon += (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        returnBottles += (data['RETURN_BOTTLES'] ?? 0) as int;
-        final couponDetails =
-            (data['COUPON_DETAILS'] as List<dynamic>?) ?? [];
-        for (final c in couponDetails) {
-          final cm = c as Map<String, dynamic>;
-          final cName = (cm['coupon_name'] ?? '') as String;
-          final cCount = (cm['redeemed_count'] ?? 0) as int;
-          if (cName.isNotEmpty && cCount > 0) {
+        filledFiveGallonSold += (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        returnBottles        += (data['RETURN_BOTTLES'] ?? 0) as int;
+
+        // coupons
+        for (final c in (data['COUPON_DETAILS'] as List<dynamic>? ?? [])) {
+          final cm    = c as Map<String, dynamic>;
+          final cName = (cm['coupon_name']    ?? '') as String;
+          final cCnt  = (cm['redeemed_count'] ?? 0)  as int;
+          if (cName.isNotEmpty && cCnt > 0) {
             couponMap.containsKey(cName)
-                ? couponMap[cName]!.redeemedCount += cCount
-                : couponMap[cName] =
-                CouponRow(couponName: cName, redeemedCount: cCount);
+                ? couponMap[cName]!.redeemedCount += cCnt
+                : couponMap[cName] = CouponRow(couponName: cName, redeemedCount: cCnt);
+            totalCouponRedeemed += cCnt; // ← sum for five gallon row
           }
         }
-        final productsMap =
-            (data['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+
+        // COUPON_DATA map → Coupon Book Sale
+        final couponData = (data['COUPON_DATA'] as Map<String, dynamic>? ?? {});
+        for (final entry in couponData.entries) {
+          final cb   = entry.value as Map<String, dynamic>;
+          final name = (cb['NAME']     ?? '') as String;
+          final qty  = (cb['QUANTITY'] ?? 0)  as int;
+          if (name.isNotEmpty && qty > 0) {
+            couponBookMap.containsKey(name)
+                ? couponBookMap[name]!.quantity += qty
+                : couponBookMap[name] = CouponBookRow(couponName: name, quantity: qty);
+          }
+        }
+
+        // products sold
+        final productsMap = (data['PRODUCTS'] as Map<String, dynamic>? ?? {});
         for (final entry in productsMap.entries) {
-          final p = entry.value as Map<String, dynamic>;
+          final p     = entry.value as Map<String, dynamic>;
           final pName = (p['NAME'] ?? entry.key) as String;
-          final pCat = (p['CATEGORY'] ?? '') as String;
-          final pQty = (p['QUANTITY'] ?? 0) as int;
-          if (pQty > 0) {
-            productMap.containsKey(pName)
-                ? productMap[pName]!.quantity += pQty
-                : productMap[pName] = SalesProductRow(
-                productName: pName,
-                category: pCat,
-                quantity: pQty);
+          final pQty  = (p['QUANTITY'] ?? 0) as int;
+          if (pQty > 0 && pName.isNotEmpty) {
+            billsProductSold[pName] = (billsProductSold[pName] ?? 0) + pQty;
           }
         }
       }
 
-      int damagedFilled = 0;
-      int damagedEmpty = 0;
-      Query damageQuery = FirebaseFirestore.instance
-          .collection('MARK_DAMAGE')
-          .where('UNLOADED', isEqualTo: 'YES');
+      // ── STOCK TRANSFER fetch (same date, same region/staff) ───────────
+      // Fetch loaded & unloaded transfers for the day
+      Query<Map<String, dynamic>> transferQuery = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
 
       if (_salesTab == 'staff' && _selectedStaff != null) {
-        damageQuery = damageQuery.where('ADDED_BY', isEqualTo: _selectedStaff!.id);
+        // filter by route number of selected staff
+        if (_selectedStaff!.routeNumber.isNotEmpty) {
+          transferQuery = transferQuery.where(
+              'TRANSFER_TO_ROUTE_NUMBER', isEqualTo: _selectedStaff!.routeNumber);
+        }
       } else if (_salesTab == 'route' && _selectedSalesRegionId != null) {
-        damageQuery = damageQuery.where('REGION_ID', isEqualTo: _selectedSalesRegionId);
-      }
-
-      final damageSnap = await damageQuery.get();
-      for (final doc in damageSnap.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final addedDate = data['ADDED_DATE'];
-        if (addedDate != null && addedDate is Timestamp) {
-          final dt = addedDate.toDate();
-          if (dt.year == _selectedDate.year &&
-              dt.month == _selectedDate.month &&
-              dt.day == _selectedDate.day) {
-            damagedFilled += (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-            damagedEmpty += (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-          }
+        transferQuery = transferQuery.where(
+            'REGION_ID', isEqualTo: _selectedSalesRegionId);
+        final routeVal = _routeSearchCtrl.text.trim();
+        if (routeVal.isNotEmpty) {
+          transferQuery = transferQuery.where(
+              'TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeVal);
         }
       }
+
+      final transferSnap = await transferQuery.get();
+
+      // productName → {loaded, unloaded}
+      final Map<String, Map<String, int>> transferMap = {};
+
+      int loadedFiveGallon   = 0;
+      int unloadedFiveGallon = 0;
+
+      for (final doc in transferSnap.docs) {
+        final data  = doc.data();
+        final tType = (data['TRANSFER_TYPE'] ?? '') as String;
+        final isL   = tType == 'LOADED';
+        final isU   = tType == 'UNLOADED';
+
+        // Five gallon
+        final f5 = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        if (f5 > 0) {
+          if (isL) loadedFiveGallon   += f5;
+          if (isU) unloadedFiveGallon += f5;
+        }
+
+        // Other products
+        for (final item in (data['OTHER_PRODUCTS'] as List<dynamic>? ?? [])) {
+          final p    = item as Map<String, dynamic>;
+          final qty  = (p['quantity']    ?? 0) as int;
+          final name = (p['productName'] ?? '') as String;
+          if (qty <= 0 || name.isEmpty) continue;
+          transferMap[name] ??= {'loaded': 0, 'unloaded': 0};
+          if (isL) transferMap[name]!['loaded']   = transferMap[name]!['loaded']!   + qty;
+          if (isU) transferMap[name]!['unloaded'] = transferMap[name]!['unloaded']! + qty;
+        }
+      }
+
+      // ── DAMAGE fetch (FIXED for String ADDED_DATE) ─────────────────────
+      int damagedFilled = 0;
+      int damagedEmpty = 0;
+
+      print('🔍 DAMAGE DEBUG START - Tab: $_salesTab | Date: ${_selectedDate.toIso8601String().split('T')[0]}');
+
+      Query damageQuery = FirebaseFirestore.instance.collection('MARK_DAMAGE');
+
+      // String-based date filtering (YYYY-MM-DD)
+      final dateStr = '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}';
+
+      print('📅 Searching for date string: $dateStr');
+
+      if (_salesTab == 'staff' && _selectedStaff != null) {
+        print('👤 Staff Mode - ADDED_BY: ${_selectedStaff!.id}');
+        damageQuery = damageQuery.where('ADDED_BY', isEqualTo: _selectedStaff!.id);
+      }
+      else if (_salesTab == 'route' && _selectedSalesRegionId != null) {
+        print('🛣️ Route Mode - Region: $_selectedSalesRegionId');
+        damageQuery = damageQuery.where('REGION_ID', isEqualTo: _selectedSalesRegionId);
+
+        final routeVal = _routeSearchCtrl.text.trim();
+        if (routeVal.isNotEmpty) {
+          print('🔢 Route Number: $routeVal');
+          damageQuery = damageQuery.where('ROUTE_NUMBER', arrayContains: routeVal);
+        }
+
+        // Optional: Filter by Driver only
+        // damageQuery = damageQuery.where('ADDED_BY_TYPE', isEqualTo: 'Driver');
+      }
+
+      // String date filter using prefix match
+      damageQuery = damageQuery.where('ADDED_DATE', isGreaterThanOrEqualTo: dateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: '$dateStr\uf8ff');
+
+      print('🚀 Executing Firestore Query...');
+      final damageSnap = await damageQuery.get();
+
+      print('📊 Documents fetched: ${damageSnap.docs.length}');
+
+      for (final doc in damageSnap.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final docId = doc.id;
+
+        final filled = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        final empty  = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        final addedDate = data['ADDED_DATE'] ?? 'N/A';
+        final addedByType = data['ADDED_BY_TYPE'] ?? 'N/A';
+
+        damagedFilled += filled;
+        damagedEmpty += empty;
+
+        print('✅ Doc $docId | Date: $addedDate | Filled: $filled | Empty: $empty | Type: $addedByType');
+      }
+
+      print('🎯 FINAL DAMAGE - Filled: $damagedFilled | Empty: $damagedEmpty');
+      // ── BUILD ProductSummaryRows ──────────────────────────────────────
+      // All product names from transfer + bills combined
+      final allProductNames = <String>{
+        ...transferMap.keys,
+        ...billsProductSold.keys,
+      };
+
+      final productSummaryRows = allProductNames.map((name) {
+        final tData   = transferMap[name] ?? {'loaded': 0, 'unloaded': 0};
+        final sold    = billsProductSold[name] ?? 0;
+        return ProductSummaryRow(
+          productName: name,
+          loaded:   tData['loaded']!,
+          unloaded: tData['unloaded']!,
+          sold:     sold,
+          damaged:  0, // product-level damage not tracked separately
+        );
+      }).toList();
 
       setState(() {
         _salesSummary = SalesSummary(
-          filledFiveGallon: filledFiveGallon,
-          returnBottles: returnBottles,
-          products: productMap.values.toList(),
-          coupons: couponMap.values.toList(),
-          damagedFilled: damagedFilled,
-          damagedEmpty: damagedEmpty,
+          filledFiveGallon:    filledFiveGallonSold,
+          returnBottles:       returnBottles,
+          loadedFiveGallon:    loadedFiveGallon,
+          unloadedFiveGallon:  unloadedFiveGallon,
+          couponRedeemedTotal: totalCouponRedeemed,          // ← ADD
+          productSummaryRows:  productSummaryRows,
+          coupons:             couponMap.values.toList(),
+          couponBooks:         couponBookMap.values.toList(), // ← ADD
+          damagedFilled:       damagedFilled,
+          damagedEmpty:        damagedEmpty,
         );
-        _isLoadingSales = false;
-        _hasSearchedSales = true;
+        _isLoadingSales    = false;
+        _hasSearchedSales  = true;
       });
     } catch (e) {
       setState(() => _isLoadingSales = false);
@@ -648,8 +927,81 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                   ? const Color(0xFFEFF6FF)
                   : const Color(0xFFFEF2F2),
             ),
+            const SizedBox(width: 10),
+
+            // ==================== FIXED STORE CLOSED CARD ====================
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade200, width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.store_outlined,
+                            color: Color(0xFF7C3AED), size: 20),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Store Status',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Colors.black87),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (_isLoadingClosing)
+                      const Center(
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.5, color: Color(0xFF7C3AED)),
+                      )
+                    else if (_closingStatus != null)
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: (_closingStatus == 'Closed' ||
+                                  _closingStatus?.toLowerCase() == 'approved')
+                                  ? const Color(0xFFF0FDF4)
+                                  : const Color(0xFFFEF2F2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              _closingStatus ?? 'N/A',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: (_closingStatus == 'Closed' ||
+                                    _closingStatus?.toLowerCase() == 'approved')
+                                    ? const Color(0xFF166534)
+                                    : const Color(0xFF991B1B),
+                              ),
+                            ),
+                          ),
+
+                        ],
+                      )
+                    else
+                      const Text(
+                        'No closing data found for this date',
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            // ==================== END OF STORE CLOSED CARD ====================
           ]),
         ),
+
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
           child: Container(
@@ -1202,8 +1554,14 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               ),
               if (_hasSearchedSales)
                 GestureDetector(
-                  onTap: () =>
-                      setState(() => _showSummaryOverlay = true),
+                  onTap: () {
+                    setState(() => _showSummaryOverlay = true);
+
+
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      _fetchCurrentStock();
+                    });
+                  },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 5),
@@ -1242,18 +1600,22 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           ]),
           const SizedBox(height: 14),
 
-          if (s.products.isNotEmpty) ...[
+          if (s.productSummaryRows.isNotEmpty) ...[
             _tableTitle('Product Sales', Icons.inventory_2_outlined,
                 const Color(0xFF2563EB)),
             const SizedBox(height: 6),
             _buildSalesTable(
-              columns: const ['Product Name', 'Category', 'Qty'],
-              rows: s.products
-                  .map((p) =>
-              [p.productName, p.category, '${p.quantity}'])
+              columns: const ['Product Name', 'Loaded', 'Unloaded', 'Sold'],
+              rows: s.productSummaryRows
+                  .map((p) => [
+                p.productName,
+                '${p.loaded}',
+                '${p.unloaded}',
+                '${p.sold}',
+              ])
                   .toList(),
-              colWidths: const [180.0, 120.0, 60.0],
-              numericCols: const [2],
+              colWidths: const [180.0, 70.0, 80.0, 60.0],
+              numericCols: const [1, 2, 3],
             ),
             const SizedBox(height: 14),
           ],
@@ -1273,7 +1635,25 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             const SizedBox(height: 14),
           ],
 
-          if (s.products.isEmpty && s.coupons.isEmpty)
+          // ── Coupon Book Sale (Main View) ─────────────────────────────
+          if (s.couponBooks.isNotEmpty) ...[
+            _tableTitle('Coupon Book Sale', Icons.menu_book_outlined,
+                const Color(0xFFD97706)),
+            const SizedBox(height: 6),
+            _buildSalesTable(
+              columns: const ['Coupon Book Name', 'Quantity'],
+              rows: s.couponBooks
+                  .map((cb) => [cb.couponName, '${cb.quantity}'])
+                  .toList(),
+              colWidths: const [200.0, 100.0],
+              numericCols: const [1],
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          if (s.productSummaryRows.isEmpty &&
+              s.coupons.isEmpty &&
+              s.couponBooks.isEmpty)
             _emptyState(Icons.receipt_long_rounded,
                 'No product or coupon sales found'),
 
@@ -1318,51 +1698,157 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowHeight: 34,
-          dataRowMinHeight: 36,
-          dataRowMaxHeight: 42,
-          columnSpacing: 16,
-          headingRowColor:
-          WidgetStateProperty.all(const Color(0xFFF8F9FB)),
-          columns: columns
-              .asMap()
-              .entries
-              .map((e) => DataColumn(
-            label: _TH(e.value),
-            numeric: numericCols.contains(e.key),
-          ))
-              .toList(),
-          rows: rows
-              .map((row) => DataRow(
-            cells: row
-                .asMap()
-                .entries
-                .map((e) => DataCell(SizedBox(
-              width: colWidths[e.key],
-              child: Text(
-                e.value,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight:
-                  numericCols.contains(e.key)
-                      ? FontWeight.w600
-                      : FontWeight.normal,
-                  color: numericCols.contains(e.key)
-                      ? const Color(0xFF1D4ED8)
-                      : Colors.black87,
-                ),
-                overflow: TextOverflow.ellipsis,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Header row ──────────────────────────────────────
+            Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFFF8F9FB),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
               ),
-            )))
-                .toList(),
-          ))
-              .toList(),
+              child: Row(
+                children: columns.asMap().entries.map((e) {
+                  final isNum = numericCols.contains(e.key);
+                  return SizedBox(
+                    width: colWidths[e.key],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      child: Text(
+                        e.value,
+                        textAlign: isNum ? TextAlign.center : TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const Divider(height: 1, thickness: 0.5),
+
+            // ── Data rows ────────────────────────────────────────
+            ...rows.asMap().entries.map((rowEntry) {
+              final rowIdx = rowEntry.key;
+              final row    = rowEntry.value;
+              final bg = rowIdx.isOdd
+                  ? const Color(0xFFF8F9FB)
+                  : Colors.white;
+              return Container(
+                color: bg,
+                child: Row(
+                  children: row.asMap().entries.map((e) {
+                    final isNum = numericCols.contains(e.key);
+                    return SizedBox(
+                      width: colWidths[e.key],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        child: Text(
+                          e.value,
+                          textAlign: isNum ? TextAlign.center : TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: isNum
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                            color: isNum
+                                ? const Color(0xFF1D4ED8)
+                                : Colors.black87,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              );
+            }),
+          ],
         ),
       ),
     );
   }
+  Widget _buildSummaryTable({required List<_SummaryTableRow> rows}) {
+    const headerStyle = TextStyle(
+        fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF374151));
+    const cellStyle   = TextStyle(fontSize: 12);
 
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        children: [
+          // Header row
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: const BoxDecoration(
+              color: Color(0xFFF8F9FB),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+            ),
+            child: Row(children: [
+              Expanded(child: Text('Product', style: headerStyle)),
+              SizedBox(width: 70, child: Center(child: Text('Loaded',   style: headerStyle))),
+              SizedBox(width: 70, child: Center(child: Text('Unloaded', style: headerStyle))),
+              SizedBox(width: 55, child: Center(child: Text('Sold',     style: headerStyle))),
+              SizedBox(width: 65, child: Center(child: Text('Damaged',  style: headerStyle))),
+            ]),
+          ),
+          const Divider(height: 1, thickness: 0.5),
+          // Data rows
+          ...rows.asMap().entries.map((entry) {
+            final i = entry.key;
+            final r = entry.value;
+            final bg = i.isOdd ? const Color(0xFFF8F9FB) : Colors.white;
+            return Container(
+              color: bg,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(children: [
+                Expanded(
+                  child: Text(r.name,
+                      style: cellStyle, overflow: TextOverflow.ellipsis),
+                ),
+                SizedBox(
+                    width: 70,
+                    child: Center(
+                        child: Text('${r.loaded}',
+                            style: cellStyle.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF1D4ED8))))),
+                SizedBox(
+                    width: 70,
+                    child: Center(
+                        child: Text('${r.unloaded}',
+                            style: cellStyle.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF059669))))),
+                SizedBox(
+                    width: 55,
+                    child: Center(
+                        child: Text('${r.sold}',
+                            style: cellStyle.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF7C3AED))))),
+                SizedBox(
+                    width: 65,
+                    child: Center(
+                        child: Text('${r.damaged}',
+                            style: cellStyle.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF991B1B))))),
+              ]),
+            );
+          }),
+        ],
+      ),
+    );
+  }
   // Summary Overlay (unchanged)
   Widget _buildSummaryOverlay() {
     final s = _salesSummary!;
@@ -1374,8 +1860,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           child: GestureDetector(
             onTap: () {},
             child: Container(
-              width: 480,
-              margin: const EdgeInsets.all(24),
+              width: double.infinity,
+              margin: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
@@ -1390,17 +1876,18 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // ── Header ──────────────────────────────────────────
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(16),
                     decoration: const BoxDecoration(
                       color: Color(0xFF059669),
-                      borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(16)),
+                      borderRadius:
+                      BorderRadius.vertical(top: Radius.circular(16)),
                     ),
                     child: Row(children: [
                       const Icon(Icons.summarize_outlined,
-                          color: Colors.white, size: 20),
-                      const SizedBox(width: 10),
+                          color: Colors.white, size: 18),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1408,93 +1895,370 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                             const Text('Live Summary',
                                 style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 16,
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w700)),
                             Text(
                               _salesTab == 'staff'
                                   ? '${_selectedStaff!.name}  ·  ${DateFormat('dd MMM yyyy').format(_selectedDate)}'
                                   : '${_selectedSalesRegionName ?? "Route"} · ${DateFormat('dd MMM yyyy').format(_selectedDate)}',
                               style: const TextStyle(
-                                  color: Colors.white70, fontSize: 12),
+                                  color: Colors.white70, fontSize: 11),
                             ),
                           ],
                         ),
                       ),
+                      // Stock refresh button
                       GestureDetector(
                         onTap: () =>
                             setState(() => _showSummaryOverlay = false),
                         child: const Icon(Icons.close,
-                            color: Colors.white, size: 20),
+                            color: Colors.white, size: 18),
                       ),
                     ]),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
+
+                  // ── Body: Left (summary) + Right (stock) ──────────
+                  Flexible(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _summaryRow('Filled 5 Gallon Sold',
-                            '${s.filledFiveGallon}', const Color(0xFF1D4ED8)),
-                        const Divider(height: 16),
-                        _summaryRow('Return Bottles',
-                            '${s.returnBottles}', const Color(0xFF059669)),
-                        const Divider(height: 16),
-                        _summaryRow('Damaged Filled',
-                            '${s.damagedFilled}', const Color(0xFF991B1B)),
-                        const Divider(height: 16),
-                        _summaryRow('Damaged Empty',
-                            '${s.damagedEmpty}', const Color(0xFF92400E)),
+                        // ── LEFT: existing summary ───────────────────
+                        Expanded(
+                          flex: 5,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Five Gallon Summary
+                                _overlaySection(
+                                    'Five Gallon Summary',
+                                    const Color(0xFF1D4ED8)),
+                                const SizedBox(height: 6),
+                                _buildSummaryTable(
+                                  rows: [
+                                    _SummaryTableRow(
+                                      name: 'Filled 5 Gallon Bottle',
+                                      loaded: s.loadedFiveGallon,
+                                      unloaded: s.unloadedFiveGallon,
+                                      sold: s.filledFiveGallon,
+                                      damaged: s.damagedFilled,
+                                    ),
+                                    _SummaryTableRow(
+                                      name: 'Return Bottles',
+                                      loaded: 0,
+                                      unloaded: 0,
+                                      sold: s.returnBottles,
+                                      damaged: 0,
+                                    ),
+                                    _SummaryTableRow(
+                                      name: 'Coupon Sale (Redeemed)',
+                                      loaded: 0,
+                                      unloaded: 0,
+                                      sold: s.couponRedeemedTotal,
+                                      damaged: 0,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
 
-                        if (s.products.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          _overlaySection('Products', const Color(0xFF2563EB)),
-                          const SizedBox(height: 8),
-                          ...s.products.map((p) => Padding(
-                            padding:
-                            const EdgeInsets.symmetric(vertical: 4),
-                            child: _summaryRow(
-                                p.productName,
-                                '${p.quantity}',
-                                const Color(0xFF2563EB)),
-                          )),
-                        ],
+                                // Other Products
+                                if (s.productSummaryRows.isNotEmpty) ...[
+                                  _overlaySection(
+                                      'Products', const Color(0xFF2563EB)),
+                                  const SizedBox(height: 6),
+                                  _buildSummaryTable(
+                                    rows: s.productSummaryRows
+                                        .map((p) => _SummaryTableRow(
+                                      name: p.productName,
+                                      loaded: p.loaded,
+                                      unloaded: p.unloaded,
+                                      sold: p.sold,
+                                      damaged: p.damaged,
+                                    ))
+                                        .toList(),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
 
-                        if (s.coupons.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          _overlaySection(
-                              'Coupons', const Color(0xFF7C3AED)),
-                          const SizedBox(height: 8),
-                          ...s.coupons.map((c) => Padding(
-                            padding:
-                            const EdgeInsets.symmetric(vertical: 4),
-                            child: _summaryRow(
-                                c.couponName,
-                                '${c.redeemedCount} redeemed',
-                                const Color(0xFF7C3AED)),
-                          )),
-                        ],
+                                // Coupons
+                                if (s.coupons.isNotEmpty) ...[
+                                  _overlaySection('Coupon Sales',
+                                      const Color(0xFF7C3AED)),
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.circular(8),
+                                      border: Border.all(
+                                          color: Colors.grey.shade200),
+                                    ),
+                                    child: Column(
+                                      children:
+                                      s.coupons.asMap().entries.map((e) {
+                                        final c = e.value;
+                                        final bg = e.key.isOdd
+                                            ? const Color(0xFFF8F9FB)
+                                            : Colors.white;
+                                        return Container(
+                                          color: bg,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 8),
+                                          child: Row(children: [
+                                            const Icon(
+                                                Icons
+                                                    .confirmation_number_outlined,
+                                                size: 12,
+                                                color: Color(0xFF7C3AED)),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(c.couponName,
+                                                  style: const TextStyle(
+                                                      fontSize: 12)),
+                                            ),
+                                            Container(
+                                              padding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                const Color(0xFFF5F3FF),
+                                                borderRadius:
+                                                BorderRadius.circular(6),
+                                              ),
+                                              child: Text(
+                                                '${c.redeemedCount}',
+                                                style: const TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight:
+                                                    FontWeight.w700,
+                                                    color:
+                                                    Color(0xFF7C3AED)),
+                                              ),
+                                            ),
+                                          ]),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
 
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              setState(
-                                      () => _showSummaryOverlay = false);
-                              _downloadSalesPdf();
-                            },
-                            icon: const Icon(
-                                Icons.picture_as_pdf_outlined,
-                                size: 16),
-                            label: const Text('Download Summary PDF'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFDC2626),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
-                              elevation: 0,
+                                // Coupon Books
+                                if (s.couponBooks.isNotEmpty) ...[
+                                  _overlaySection('Coupon Book Sale',
+                                      const Color(0xFFD97706)),
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius:
+                                      BorderRadius.circular(8),
+                                      border: Border.all(
+                                          color: Colors.grey.shade200),
+                                    ),
+                                    child: Column(children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 7),
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFFF8F9FB),
+                                          borderRadius: BorderRadius.vertical(
+                                              top: Radius.circular(8)),
+                                        ),
+                                        child: Row(children: [
+                                          Expanded(
+                                            child: Text('Name',
+                                                style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                    FontWeight.w700,
+                                                    color:
+                                                    Colors.grey.shade700)),
+                                          ),
+                                          Text('Qty',
+                                              style: TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w700,
+                                                  color:
+                                                  Colors.grey.shade700)),
+                                        ]),
+                                      ),
+                                      const Divider(height: 1, thickness: 0.5),
+                                      ...s.couponBooks.asMap().entries.map(
+                                              (e) {
+                                            final cb = e.value;
+                                            final bg = e.key.isOdd
+                                                ? const Color(0xFFF8F9FB)
+                                                : Colors.white;
+                                            return Container(
+                                              color: bg,
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 12, vertical: 8),
+                                              child: Row(children: [
+                                                const Icon(
+                                                    Icons.menu_book_outlined,
+                                                    size: 12,
+                                                    color: Color(0xFFD97706)),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                    child: Text(cb.couponName,
+                                                        style: const TextStyle(
+                                                            fontSize: 12))),
+                                                Container(
+                                                  padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 3),
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                    const Color(0xFFFFFBEB),
+                                                    borderRadius:
+                                                    BorderRadius.circular(6),
+                                                  ),
+                                                  child: Text('${cb.quantity}',
+                                                      style: const TextStyle(
+                                                          fontSize: 11,
+                                                          fontWeight:
+                                                          FontWeight.w700,
+                                                          color: Color(
+                                                              0xFFD97706))),
+                                                ),
+                                              ]),
+                                            );
+                                          }),
+                                    ]),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+
+                                // Download button
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      setState(
+                                              () => _showSummaryOverlay = false);
+                                      _downloadSalesPdf();
+                                    },
+                                    icon: const Icon(
+                                        Icons.picture_as_pdf_outlined,
+                                        size: 14),
+                                    label: const Text('Download PDF',
+                                        style: TextStyle(fontSize: 13)),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor:
+                                      const Color(0xFFDC2626),
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                          BorderRadius.circular(8)),
+                                      elevation: 0,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                        ),
+
+                        // ── DIVIDER ──────────────────────────────────
+                        Container(
+                          width: 1,
+                          color: const Color(0xFFE2E8F0),
+                        ),
+
+                        // ── RIGHT: Current Stock ──────────────────────
+                        Expanded(
+                          flex: 4,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Stock header
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF0FDF4),
+                                  border: Border(
+                                      bottom: BorderSide(
+                                          color: Color(0xFFBBF7D0),
+                                          width: 0.8)),
+                                ),
+                                child: Row(children: [
+                                  const Icon(Icons.inventory_2_outlined,
+                                      size: 14,
+                                      color: Color(0xFF059669)),
+                                  const SizedBox(width: 6),
+                                  const Expanded(
+                                    child: Text('Current Stock',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF059669))),
+                                  ),
+                                  if (_isLoadingStock)
+                                    const SizedBox(
+                                      width: 12,
+                                      height: 12,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 1.5,
+                                          color: Color(0xFF059669)),
+                                    )
+                                  else
+                                    GestureDetector(
+                                      onTap: _fetchCurrentStock,
+                                      child: const Icon(Icons.refresh,
+                                          size: 14,
+                                          color: Color(0xFF059669)),
+                                    ),
+                                ]),
+                              ),
+
+                              // Stock content
+                              Flexible(
+                                child: _currentStock.isEmpty &&
+                                    !_isLoadingStock
+                                    ? GestureDetector(
+                                  onTap: _fetchCurrentStock,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(20),
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                              Icons
+                                                  .inventory_2_outlined,
+                                              size: 32,
+                                              color:
+                                              Colors.grey.shade300),
+                                          const SizedBox(height: 8),
+                                          Text('Tap to load stock',
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Colors
+                                                      .grey.shade400)),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                    : SingleChildScrollView(
+                                  padding: const EdgeInsets.all(10),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: _buildStockCategoryWidgets(),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -1507,6 +2271,130 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         ),
       ),
     );
+  }
+
+  // ── Stock category widgets ──────────────────────────────────────────────
+  List<Widget> _buildStockCategoryWidgets() {
+    // Category display order & colors
+    final categoryOrder = [
+      'Five Gallon Bottle',
+      'Pet Bottles',
+      'Accessories',
+      'Service',
+    ];
+    final categoryColors = {
+      'Five Gallon Bottle': const Color(0xFF1D4ED8),
+      'Pet Bottles':        const Color(0xFF059669),
+      'Accessories':        const Color(0xFF7C3AED),
+      'Service':            const Color(0xFFD97706),
+    };
+    final categoryBg = {
+      'Five Gallon Bottle': const Color(0xFFEFF6FF),
+      'Pet Bottles':        const Color(0xFFF0FDF4),
+      'Accessories':        const Color(0xFFF5F3FF),
+      'Service':            const Color(0xFFFFFBEB),
+    };
+
+    final widgets = <Widget>[];
+
+    // Show ordered categories first, then any remaining
+    final shown = <String>{};
+    final orderedKeys = [
+      ...categoryOrder.where(_currentStock.containsKey),
+      ..._currentStock.keys.where((k) => !categoryOrder.contains(k)),
+    ];
+
+    for (final cat in orderedKeys) {
+      if (shown.contains(cat)) continue;
+      shown.add(cat);
+      final items = _currentStock[cat] ?? [];
+      final color = categoryColors[cat] ?? const Color(0xFF374151);
+      final bg    = categoryBg[cat]    ?? const Color(0xFFF8F9FB);
+
+      widgets.add(
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Column(children: [
+            // Category header
+            Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(8)),
+              ),
+              child: Row(children: [
+                Container(
+                    width: 3,
+                    height: 11,
+                    color: color,
+                    margin: const EdgeInsets.only(right: 6)),
+                Expanded(
+                  child: Text(cat,
+                      style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: color)),
+                ),
+              ]),
+            ),
+            const Divider(height: 1, thickness: 0.5),
+            // Product rows
+            ...items.asMap().entries.map((e) {
+              final item = e.value;
+              final rowBg = e.key.isOdd
+                  ? const Color(0xFFF8F9FB)
+                  : Colors.white;
+              final stock = item['stock'] as int;
+              return Container(
+                color: rowBg,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 7),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(item['name'] as String,
+                        style: const TextStyle(fontSize: 11),
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: stock > 0 ? bg : const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      '$stock',
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: stock > 0
+                              ? color
+                              : const Color(0xFF991B1B)),
+                    ),
+                  ),
+                ]),
+              );
+            }),
+          ]),
+        ),
+      );
+    }
+
+    if (widgets.isEmpty) {
+      widgets.add(Center(
+        child: Text('No stock data',
+            style: TextStyle(fontSize: 11, color: Colors.grey.shade400)),
+      ));
+    }
+
+    return widgets;
   }
 
   Widget _summaryRow(String label, String value, Color color) {
@@ -1798,10 +2686,10 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         ),
       ),
     );
-    await Printing.layoutPdf(
-      onLayout: (format) async => pdf.save(),
-      name:
-      'stock_transfer_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
+    final bytes = await pdf.save();
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: 'stock_transfer_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
     );
   }
 
@@ -1845,7 +2733,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         build: (context) {
           final widgets = <pw.Widget>[];
 
-          if (s.products.isNotEmpty) {
+          if (s.productSummaryRows.isNotEmpty) {
             widgets.add(
               pw.Text('Product Sales',
                   style: pw.TextStyle(
@@ -1861,10 +2749,14 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                 headerStyle: pw.TextStyle(
                     fontSize: 9, fontWeight: pw.FontWeight.bold),
                 cellStyle: const pw.TextStyle(fontSize: 9),
-                headers: ['Product Name', 'Category', 'Qty'],
-                data: s.products
-                    .map((p) =>
-                [p.productName, p.category, '${p.quantity}'])
+                headers: ['Product Name', 'Loaded', 'Unloaded', 'Sold'],
+                data: s.productSummaryRows
+                    .map((p) => [
+                  p.productName,
+                  '${p.loaded}',
+                  '${p.unloaded}',
+                  '${p.sold}',
+                ])
                     .toList(),
                 oddRowDecoration:
                 const pw.BoxDecoration(color: PdfColors.grey50),
@@ -1901,6 +2793,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 
           return widgets;
         },
+
         footer: (context) => pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
@@ -1919,9 +2812,12 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       ),
     );
 
-    await Printing.layoutPdf(
-      onLayout: (format) async => pdf.save(),
-      name: 'sales_report_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
+    final bytes = await pdf.save();
+
+    // Direct Download
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: 'sales_report_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
     );
   }
 

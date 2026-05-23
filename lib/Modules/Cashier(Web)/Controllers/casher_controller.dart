@@ -9820,7 +9820,8 @@ class CashierProvider with ChangeNotifier {
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
   Future<void> fetchCustomersByPaymentType(
-      String staffId, String fromWhere) async {
+      String staffId, String fromWhere)
+  async {
     customersByPaymentTypeList.clear();
 
     DateTime startDate = DateTime(selectedCashierDateTime.year,
@@ -10289,7 +10290,7 @@ class CashierProvider with ChangeNotifier {
           'by card': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
+              ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
               : DateTime.now(),
           'products': productsList,
         });
@@ -10462,7 +10463,7 @@ class CashierProvider with ChangeNotifier {
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
+              ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
               : DateTime.now(),
           'products': productsList,
         });
@@ -10477,7 +10478,7 @@ class CashierProvider with ChangeNotifier {
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
+              ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
               : DateTime.now(),
           'products': productsList,
         });
@@ -17152,37 +17153,55 @@ class CashierProvider with ChangeNotifier {
   /// for region..........
 
   Future<void> fetchSettlementDetailsForRegion(
-      String staffId, DateTime date) async {
+      String regionId,
+      DateTime startDate,
+      DateTime endDate, {
+        String? selectedRoute,
+        String? selectedStaffId,
+      }) async {
     try {
-      DateTime startOfDay = DateTime(date.year, date.month, date.day);
-      DateTime endOfDay =
-          DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
+      print("fetchSettlementDetailsForRegion QUERY:");
+      print("   REGION_ID: $regionId");
+      print("   DATE: $startDate → $endDate");  // ✅
+      print("   selectedRoute: $selectedRoute");
+      print("   selectedStaffId: $selectedStaffId");
+
+      Query query = FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
-          .where('CASHIER_ID', isEqualTo: staffId)
-          .where('CREATED_AT', isGreaterThanOrEqualTo: startOfDay)
-          .where('CREATED_AT', isLessThanOrEqualTo: endOfDay)
-          .where('STATUS', isEqualTo: 'Closed')
-          .get();
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: startDate)  // ✅
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)       // ✅
+          .where('STATUS', isEqualTo: 'Closed');
+
+      if (selectedRoute != null && selectedRoute.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: selectedRoute);
+      }
+
+      if (selectedStaffId != null && selectedStaffId.isNotEmpty) {
+        query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
+      }
+
+      QuerySnapshot snapshot = await query.get();
+      print("DOCS FOUND: ${snapshot.docs.length}");
 
       if (snapshot.docs.isNotEmpty) {
         settlementReceivableAmount = 0.0;
         settlementCashReceived = 0.0;
         settlementCredit = 0.0;
         settlementExcessAmount = 0.0;
+
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          settlementReceivableAmount +=
-              data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0;
+          settlementReceivableAmount += data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0;
           settlementCashReceived += data['CASH_RECEIVED']?.toDouble() ?? 0.0;
           settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0) -
               (data['SHORTAGE_TAKEN_FROM_EXCESS']?.toDouble() ?? 0.0);
-          settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
+          settlementExcessAmount += data['EXCESS_AMOUNT']?.toDouble() ?? 0.0;
         }
-
         isSettlementDataLoaded = true;
       } else {
+        print("❌ NO DOCS FOUND");
         isSettlementDataLoaded = false;
         settlementReceivableAmount = 0.0;
         settlementCashReceived = 0.0;
@@ -17191,12 +17210,11 @@ class CashierProvider with ChangeNotifier {
       }
       notifyListeners();
     } catch (e) {
-      print('Error fetching settlement details: $e');
+      print('Error: $e');
       isSettlementDataLoaded = false;
       notifyListeners();
     }
   }
-
   /// for credit sheet............
 
   List<CreditSheetModel> _creditSheetList = [];
@@ -18046,6 +18064,7 @@ class CashierProvider with ChangeNotifier {
       loadingCouponControllers.clear();
       unloadingCouponControllers.clear();
       for (var coupon in couponList) {
+        if (coupon.couponId.isEmpty) continue;
         loadingCouponControllers[coupon.couponId] = TextEditingController();
         unloadingCouponControllers[coupon.couponId] = TextEditingController();
       }

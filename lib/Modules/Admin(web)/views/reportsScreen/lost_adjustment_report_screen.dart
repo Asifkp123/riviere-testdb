@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
@@ -200,7 +201,17 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                 }
                               },
                             ),
-
+                            SizedBox(
+                              width: context.width/28,
+                              child: ExcelDownloadButton(
+                                onTap: () => adminPro
+                                    .downloadLostAdjustmentAsExcel(
+                                  adminPro.filteredLostAdjustmentReportList,
+                                  adPro.fromEnquiryReportDate,
+                                  adPro.toEnquiryReportDate,
+                                ),
+                              ),
+                            ),
                             /// 🔍 ACTION BUTTONS
                             SearchButton(
                               onTap: () =>
@@ -224,15 +235,6 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                 adminPro.refreshLostAdjustmentReport(adPro);
                               },
                             ),
-
-                            // ExcelDownloadButton(
-                            //   onTap: () => adminPro
-                            //       .downloadLostAdjustmentAsExcel(
-                            //     adminPro.filterLostAdjustmentReportList,
-                            //     adminPro.fromLostAdjustmentDate,
-                            //     adminPro.toLostAdjustmentDate,
-                            //   ),
-                            // ),
                           ],
                         ),
                       ),
