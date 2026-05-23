@@ -787,10 +787,7 @@ class AdminWebProvider with ChangeNotifier {
       final bytes = excel.save();
 
       if (kIsWeb && bytes != null) {
-      
-      } else if (bytes != null) {
-      
-      }
+      } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
     }
@@ -1065,6 +1062,7 @@ class AdminWebProvider with ChangeNotifier {
 
   int enquiryDocCount = 0;
   int enquiryPageSize = 10;
+  // int enquiryPageSize = 50;
   int enquiryCurrentPageIndex = 0;
   DocumentSnapshot? lastEnquiryDocument;
   DocumentSnapshot? firstEnquiryDocument;
@@ -2246,7 +2244,8 @@ class AdminWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> selectDateFilter(BuildContext context, {bool fetchEnquiries = true}) async {
+  Future<void> selectDateFilter(BuildContext context,
+      {bool fetchEnquiries = true}) async {
     await showDialog(
       context: context,
       builder: (context) {
@@ -4565,6 +4564,8 @@ class AdminProviderTwo with ChangeNotifier {
         toDate = toDateCurrentReportInventoryIn;
         productId = selectedProductInventoryIn;
         productionUnitId = selectedProductionUnitInventoryIn; // NEW
+        isFilterChange:
+        true;
 
         break;
       case 'Inventory Out':
@@ -4572,6 +4573,8 @@ class AdminProviderTwo with ChangeNotifier {
         toDate = toDateCurrentReportInventoryOut;
         productId = selectedProductInventoryOut;
         productionUnitId = selectedProductionUnitInventoryOut; // NEW
+        isFilterChange:
+        true;
 
         break;
       case 'Route':
@@ -4714,10 +4717,19 @@ class AdminProviderTwo with ChangeNotifier {
   String _selectedFilter = 'Inventory In';
 
   String get selectedFilter => _selectedFilter;
+  bool _hasInitializedStoreReport = false;
 
   void setSelectedFilter(String filter) {
     _selectedFilter = filter;
     notifyListeners();
+  }
+
+  void initializeStoreReport() {
+    if (!_hasInitializedStoreReport) {
+      _hasInitializedStoreReport = true;
+      getInventoryInOutReports("Inventory In");
+      calculateTotalPagesInvetry('Inventory In');
+    }
   }
 
   int currentPage = 1;
@@ -5007,7 +5019,7 @@ class AdminProviderTwo with ChangeNotifier {
   }
 
   int totalPageStoremanager = 0;
-  int perPageLimit = 5;
+  int perPageLimit = 50;
   // Future<void> calculateTotalPagesInvetry(String status,{String? regionId,  String? productionUnitId // NEW parameter
   // }) async {
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5170,6 +5182,8 @@ class AdminProviderTwo with ChangeNotifier {
   DocumentSnapshot? lastInventoryReportDoc;
   bool hasMoreInventoryReports = true;
   bool isLoadingInventoryReports = false;
+  // int pageSizeInventory = 50;
+  int pageSizeInventory = 10;
   List<DocumentSnapshot> inventoryInPageSnapshots = [];
   List<DocumentSnapshot> inventoryOutPageSnapshots = [];
 
@@ -5234,6 +5248,8 @@ class AdminProviderTwo with ChangeNotifier {
   }
 
   List<List<String>> wareHouseRow = [];
+  DocumentSnapshot? lastWareHouseDoc;
+  List<DocumentSnapshot> wareHousePageSnapshots = [];
 
   Future<List<List<String>>> getWareHouseTransferReports({
     String? productId,
@@ -5270,38 +5286,53 @@ class AdminProviderTwo with ChangeNotifier {
       isFilledBottle = productName.contains("filled");
       isEmptyBottle = productName.contains("empty");
     }
-    DateTime day = DateTime.now();
-    DateTime queryFromDate;
-    DateTime queryToDate;
-
-    if (fromDate != null) {
-      queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
-    } else {
-      queryFromDate = DateTime(day.year, day.month, day.day);
-    }
-
-    if (toDate != null) {
-      queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-    } else if (fromDate == null) {
-      queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
-    } else {
-      return [];
-    }
     Query query = FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
         .where("TYPE", isEqualTo: 'wareHouse');
+
+    if (fromDate != null) {
+      String fromStr = DateFormat('yyyy-MM-dd 00:00:00').format(fromDate);
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: fromStr);
+    }
+    if (toDate != null) {
+      String toStr = DateFormat('yyyy-MM-dd 23:59:59').format(toDate);
+      query = query.where('ADDED_DATE', isLessThanOrEqualTo: toStr);
+    }
     if (filterRegionId != null && filterRegionId != 'All') {
       query = query.where('REGION_ID', isEqualTo: filterRegionId);
     }
 
+    // Add limit for pagination
+    query = query.orderBy('ADDED_DATE', descending: true).limit(pageSize);
+
+    // Pagination logic
+    if ((isNextPage || isJump) && lastWareHouseDoc != null) {
+      query = query.startAfterDocument(lastWareHouseDoc!);
+    } else if (!isNextPage && isJump && wareHousePageSnapshots.length >= 2) {
+      final prevDoc = wareHousePageSnapshots[wareHousePageSnapshots.length - 2];
+      query = query.startAtDocument(prevDoc);
+    }
+
     QuerySnapshot stockTransferSnapshot = await query.get();
     List combinedDocs = stockTransferSnapshot.docs;
-    List<List<String>> wareHouseRow = [];
-    int docIndex = 0;
+
+    // Store last document for pagination
+    if (combinedDocs.isNotEmpty) {
+      lastWareHouseDoc = combinedDocs.last;
+      if (isNextPage || (!isNextPage && !isJump)) {
+        wareHousePageSnapshots.add(combinedDocs.first);
+      } else if (!isNextPage && isJump && wareHousePageSnapshots.length > 1) {
+        wareHousePageSnapshots.removeLast();
+      }
+    }
+
+    // Only clear rows on fresh fetch, not when loading next page
+    if (!isNextPage && !isJump && !isPreviousPage) {
+      this.wareHouseRow.clear();
+    }
+    int docIndex = this.wareHouseRow.length;
 
     for (var doc in combinedDocs) {
       docIndex++;
@@ -5409,10 +5440,9 @@ class AdminProviderTwo with ChangeNotifier {
       }
     }
 
-    this.wareHouseRow = wareHouseRow;
     notifyListeners();
 
-    return wareHouseRow;
+    return this.wareHouseRow;
   }
 
   void goToPreviousPageForWareHouseReports() {
@@ -5424,7 +5454,7 @@ class AdminProviderTwo with ChangeNotifier {
   }
 
   bool isWareHousePaginationReady = false;
-  int pageSize = 10;
+  int pageSize = 50;
   Future<void> calculateTotalPagesWareHouseReports({
     String? regionId,
     // DateTime? fromDate,
@@ -5488,7 +5518,8 @@ class AdminProviderTwo with ChangeNotifier {
   List<DocumentSnapshot> routePageSnapshots = [];
   List<List<String>> routeRows = [];
 
-  int pageSizeRoute = 10;
+  // int pageSizeRoute = 50;
+  int pageSizeRoute = 50;
   Future<List<List<String>>> getRouteTransferReports({
     String? productId,
     DateTime? fromDate,
@@ -5503,34 +5534,27 @@ class AdminProviderTwo with ChangeNotifier {
     String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
 
     isLoadingRouteReports = true;
-    filteredRouteRows.clear();
+    // Only clear rows on fresh fetch, not when loading next page
+    if (!isNextPage && !isJump && !isPreviousPage) {
+      filteredRouteRows.clear();
+    }
     try {
-      routeRows.clear();
-      DateTime day = DateTime.now();
-      DateTime queryFromDate;
-      DateTime queryToDate;
-
-      if (fromDate != null) {
-        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      } else {
-        queryFromDate = DateTime(day.year, day.month, day.day);
+      if (!isNextPage && !isJump && !isPreviousPage) {
+        routeRows.clear();
       }
-
-      if (toDate != null) {
-        queryToDate =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-      } else if (fromDate == null) {
-        queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
-      } else {
-        return [];
-      }
-
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO', isEqualTo: "Route")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
           .where('TRANSFER_STATUS', isEqualTo: "Approved");
+
+      if (fromDate != null) {
+        String fromStr = DateFormat('yyyy-MM-dd 00:00:00').format(fromDate);
+        query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: fromStr);
+      }
+      if (toDate != null) {
+        String toStr = DateFormat('yyyy-MM-dd 23:59:59').format(toDate);
+        query = query.where('ADDED_DATE', isLessThanOrEqualTo: toStr);
+      }
       if (filterRegionId != null && filterRegionId != 'All') {
         query = query.where('REGION_ID', isEqualTo: filterRegionId);
       }
@@ -5596,8 +5620,7 @@ class AdminProviderTwo with ChangeNotifier {
         docIndex++;
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
-
+        DateTime addedDate = DateTime.parse(data['ADDED_DATE'] as String); // ✅
         // Date filter
         if (fromDate != null &&
             addedDate.isBefore(
@@ -5905,7 +5928,8 @@ class AdminProviderTwo with ChangeNotifier {
   bool hasMoreExecutiveDocs = true;
   DocumentSnapshot? lastExecutiveDoc;
   List<DocumentSnapshot> executivePageSnapshots = [];
-  int pageSizeExecutive = 10; // You can adjust this as needed
+  // int pageSizeExecutive = 50; // You can adjust this as needed
+  int pageSizeExecutive = 50;
 
   bool isExecutivePaginationReady = false;
   List<List<String>> executiveRow = [];
@@ -5930,33 +5954,24 @@ class AdminProviderTwo with ChangeNotifier {
     isLoadingExecutiveReports = true;
 
     try {
-      executiveRow.clear();
-      filteredExecutiveRows.clear();
-      DateTime day = DateTime.now();
-      DateTime queryFromDate;
-      DateTime queryToDate;
-
-      if (fromDate != null) {
-        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      } else {
-        queryFromDate = DateTime(day.year, day.month, day.day);
+      // Only clear rows on fresh fetch, not when loading next page
+      if (!isNextPage && !isJump && !isPreviousPage) {
+        executiveRow.clear();
+        filteredExecutiveRows.clear();
       }
-
-      if (toDate != null) {
-        queryToDate =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-      } else if (fromDate == null) {
-        queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
-      } else {
-        return [];
-      }
-
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-          .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate);
+          .where('TRANSFER_STATUS', isEqualTo: "Approved");
+
+      if (fromDate != null) {
+        String fromStr = DateFormat('yyyy-MM-dd 00:00:00').format(fromDate);
+        query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: fromStr);
+      }
+      if (toDate != null) {
+        String toStr = DateFormat('yyyy-MM-dd 23:59:59').format(toDate);
+        query = query.where('ADDED_DATE', isLessThanOrEqualTo: toStr);
+      }
       // .where('REGION_ID', isEqualTo: staffRegionId)
       // .orderBy('ADDED_DATE', descending: true)
       // .limit(pageSizeExecutive);
@@ -5999,7 +6014,7 @@ class AdminProviderTwo with ChangeNotifier {
         docIndex++;
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        DateTime addedDate = DateTime.parse(data['ADDED_DATE'] as String); // ✅
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
         String executiveName = data['SALES_EXECUTIVE_NAME'] ?? '';
@@ -6432,42 +6447,37 @@ class AdminProviderTwo with ChangeNotifier {
     bool isNextPage = false,
     bool isJump = false,
     String? productionUnitId, // NEW parameter
+
+    bool isFilterChange = false,
   }) async {
     try {
       isLoadingInventoryReports = true;
 
-      inventoryInRows.clear();
-      inventoryOutRows.clear();
+      // Only clear rows on fresh fetch, not when loading next page
+      if (isFilterChange || (!isNextPage && !isJump)) {
+        inventoryInRows.clear();
+        inventoryOutRows.clear();
+        lastInventoryReportDoc = null;
+        inventoryInPageSnapshots.clear();
+        inventoryOutPageSnapshots.clear();
+        hasMoreInventoryReports = true;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
       String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
 
-      DateTime day = DateTime.now();
-      DateTime queryFromDate;
-      DateTime queryToDate;
-
-      if (fromDate != null) {
-        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      } else {
-        queryFromDate = DateTime(day.year, day.month, day.day);
-      }
-
-      if (toDate != null) {
-        queryToDate =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-      } else if (fromDate == null) {
-        queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
-      } else {
-        return [];
-      }
-
-      print('Query Date Range: $queryFromDate to $queryToDate');
-
       Query query = db
           .collection('STOCK_TRANSFER')
-          .where('INVENTORY_STATUS', isEqualTo: status)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate);
+          .where('INVENTORY_STATUS', isEqualTo: status);
+
+      if (fromDate != null) {
+        String fromStr = DateFormat('yyyy-MM-dd 00:00:00').format(fromDate);
+        query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: fromStr);
+      }
+      if (toDate != null) {
+        String toStr = DateFormat('yyyy-MM-dd 23:59:59').format(toDate);
+        query = query.where('ADDED_DATE', isLessThanOrEqualTo: toStr);
+      }
 
       if (filterRegionId != null && filterRegionId != 'All') {
         query = query.where('REGION_ID', isEqualTo: filterRegionId);
@@ -6476,8 +6486,9 @@ class AdminProviderTwo with ChangeNotifier {
         query = query.where('UNIT_ID', isEqualTo: productionUnitId);
       }
 
-      query = query.orderBy('ADDED_DATE', descending: true);
-      // limit(perPageLimit);
+      query = query
+          .orderBy('ADDED_DATE', descending: true)
+          .limit(pageSizeInventory);
 
       // Pagination logic
       List<DocumentSnapshot> pageSnapshotList = status == 'Inventory In'
@@ -6508,11 +6519,7 @@ class AdminProviderTwo with ChangeNotifier {
       } else {
         hasMoreInventoryReports = false;
       }
-      if (status == 'Inventory In') {
-        inventoryInRows.clear();
-      } else {
-        inventoryOutRows.clear();
-      }
+      // Removed duplicate clear to allow proper pagination appending
 
       List<List<String>> rows = [];
       int docIndex = 0;
@@ -6545,7 +6552,7 @@ class AdminProviderTwo with ChangeNotifier {
         docIndex++;
 
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        DateTime documentDate = DateTime.parse(data['ADDED_DATE'] as String);
         bool passesDateFilter = true;
         if (fromDate != null) {
           DateTime fromDateStart =

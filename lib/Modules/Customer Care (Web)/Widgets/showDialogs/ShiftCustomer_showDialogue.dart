@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widg
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/builidng_model.dart';
+import 'package:riviere/Widgets/showBottomSheerCustom.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Models/newProductModel.dart';
 import '../../../Admin(web)/controllers/admin_controllers.dart';
@@ -349,13 +350,17 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               BorderRadius.circular(12),
                                         ),
                                         child: TextFormField(
-                                          controller: mapPro.shiftLocationController,
-                                          onChanged:provider.isShiftLocationLoading?null: (value) {
-                                           mapPro.locationTextAdd(value);
-                                          },
-
+                                          controller:
+                                              mapPro.shiftLocationController,
+                                          onChanged: provider
+                                                  .isShiftLocationLoading
+                                              ? null
+                                              : (value) {
+                                                  mapPro.locationTextAdd(value);
+                                                },
                                           decoration: InputDecoration(
-                                            enabled: !provider.isShiftLocationLoading,
+                                            enabled: !provider
+                                                .isShiftLocationLoading,
                                             hintText: 'Enter location',
 
                                             hintStyle: TextStyle(
@@ -364,7 +369,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               color: blue8ED0,
                                             ),
                                             border: InputBorder.none,
-                                            contentPadding: const EdgeInsets.symmetric(
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
                                               horizontal: 12,
                                               vertical: 12,
                                             ),
@@ -385,9 +391,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                       padding:
                                                           EdgeInsets.symmetric(
                                                               horizontal: 4),
-                                                      child: Icon(Icons.clear,
-                                                          color: Colors.red,
-                                                          size: 18,
+                                                      child: Icon(
+                                                        Icons.clear,
+                                                        color: Colors.red,
+                                                        size: 18,
                                                       ),
                                                     ),
                                                   ),
@@ -402,13 +409,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                                 String
                                                                     address) {
                                                           Future.delayed(
-                                                              const Duration(
-                                                                  seconds: 1),
-                                                              () {
-                                                            mapPro
-                                                                .setSelectedAddress(
-                                                                    address);
-                                                          },
+                                                            const Duration(
+                                                                seconds: 1),
+                                                            () {
+                                                              mapPro
+                                                                  .setSelectedAddress(
+                                                                      address);
+                                                            },
                                                           );
                                                         },
                                                       ),
@@ -416,7 +423,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     );
                                                   },
                                                   child: Padding(
-                                                    padding: const EdgeInsets.only(right: 10),
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            right: 10),
                                                     child: Image.asset(
                                                       "assets/mapButton.png",
                                                       height: 22,
@@ -614,12 +623,75 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               (TextEditingValue value) {
                                             if (value.text.isEmpty)
                                               return provider.buildingList;
-
                                             return provider.buildingList.where(
                                                 (b) => b.buildingName
                                                     .toLowerCase()
                                                     .contains(value.text
                                                         .toLowerCase()));
+                                          },
+                                          optionsViewBuilder:
+                                              (context, onSelected, options) {
+                                            return Align(
+                                              alignment: Alignment.topLeft,
+                                              child: Material(
+                                                elevation: 4,
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                child: ConstrainedBox(
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                          maxHeight: 250),
+                                                  child: ListView(
+                                                    padding: EdgeInsets.zero,
+                                                    shrinkWrap: true,
+                                                    children: [
+                                                      // ✅ Add Building Option at Top
+                                                      // ListTile(
+                                                      //   leading: const Icon(
+                                                      //       Icons
+                                                      //           .add_circle_outline,
+                                                      //       color: Colors.blue),
+                                                      //   title: const Text(
+                                                      //     'Add Building',
+                                                      //     style: TextStyle(
+                                                      //       color: Colors.blue,
+                                                      //       fontWeight:
+                                                      //           FontWeight.w600,
+                                                      //     ),
+                                                      //   ),
+                                                      //   onTap: () {
+                                                      //     // Close the autocomplete dropdown
+                                                      //     FocusScope.of(context)
+                                                      //         .unfocus();
+
+                                                      //     addNewBuildingBottomSheet(
+                                                      //       context,
+                                                      //       provider.routeNo ??
+                                                      //           '',
+                                                      //       '',
+                                                      //       GlobalKey<
+                                                      //           FormState>(),
+                                                      //     );
+                                                      //   },
+                                                      // ),
+                                                      const Divider(height: 1),
+                                                      // ✅ Existing Building List
+                                                      ...options.map(
+                                                          (BuildingNewModel
+                                                              option) {
+                                                        return ListTile(
+                                                          title: Text(option
+                                                              .buildingName),
+                                                          onTap: () =>
+                                                              onSelected(
+                                                                  option),
+                                                        );
+                                                      }),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            );
                                           },
                                           onSelected: (selected) {
                                             provider.selectedBuilding =
@@ -645,16 +717,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           },
                                           fieldViewBuilder: (context,
                                               textController, focusNode, _) {
-                                            // 🔥 LINK controllers (THIS IS THE FIX)
                                             provider.buildingNameAutoController =
                                                 textController;
 
                                             return TextFormField(
-                                              controller:
-                                                  textController, // ✅ MUST be this
+                                              controller: textController,
                                               focusNode: focusNode,
                                               decoration: textFieldDecoration,
-
                                               onChanged: (value) {
                                                 provider
                                                     .buildingNameShiftCustomerController
@@ -2036,6 +2105,363 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       ),
     );
   }
+
+  // void addNewBuildingBottomSheet(BuildContext context, String route,
+  //     String region, GlobalKey<FormState> formKey) {
+  //   TextEditingController searchController = TextEditingController();
+  //   TextEditingController buildingNumberController = TextEditingController();
+  //   var height = MediaQuery.of(context).size.height;
+  //   var width = MediaQuery.of(context).size.width;
+
+  //   // searchController.text=buildingNameController;
+  //   showModalBottomSheet(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     backgroundColor: Colors.transparent,
+  //     barrierColor: Colors.black54,
+  //     builder: (context) {
+  //       return StatefulBuilder(builder: (context58, setState) {
+  //         return Container(
+  //           width: MediaQuery.of(context).size.width,
+  //           height: MediaQuery.of(context).size.height * 0.8,
+  //           alignment: Alignment.topCenter,
+  //           decoration: const BoxDecoration(
+  //             color: Colors.white,
+  //             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  //           ),
+  //           child: Padding(
+  //             padding: const EdgeInsets.only(
+  //               left: 16,
+  //               right: 16,
+  //               top: 15,
+  //             ),
+  //             child: Form(
+  //               key: formKey,
+  //               child: Column(
+  //                 mainAxisSize: MainAxisSize.min,
+  //                 mainAxisAlignment: MainAxisAlignment.center,
+  //                 children: [
+  //                   const Row(
+  //                     crossAxisAlignment: CrossAxisAlignment.center,
+  //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //                     children: [
+  //                       Padding(
+  //                         padding: EdgeInsets.only(left: 8.0),
+  //                         child: Text(
+  //                           "Add New Building",
+  //                           style: TextStyle(
+  //                               fontSize: 16, fontWeight: FontWeight.w500),
+  //                           textAlign: TextAlign.center,
+  //                         ),
+  //                       ),
+  //                     ],
+  //                   ),
+  //                   const SizedBox(height: 10),
+  //                   Consumer<SalesExecutiveProvider>(
+  //                       builder: (context12, provider, child) {
+  //                     return Padding(
+  //                       padding: const EdgeInsets.symmetric(),
+  //                       child: Column(
+  //                         crossAxisAlignment: CrossAxisAlignment.start,
+  //                         children: [
+  //                           Padding(
+  //                             padding: const EdgeInsets.only(left: 10.0),
+  //                             child: Row(
+  //                               children: [
+  //                                 Text(
+  //                                   'Building Name',
+  //                                   style: GoogleFonts.plusJakartaSans(
+  //                                       textStyle: TextStyle(
+  //                                           color: cl3333,
+  //                                           fontSize: 12,
+  //                                           fontWeight: wt400)),
+  //                                 ),
+  //                               ],
+  //                             ),
+  //                           ),
+  //                           const SizedBox(
+  //                             height: 2,
+  //                           ),
+  //                           TextFormField(
+  //                             controller: searchController,
+  //                             style: GoogleFonts.poppins(
+  //                                 textStyle: const TextStyle(
+  //                                     color: cl3333,
+  //                                     fontSize: 14,
+  //                                     fontWeight: FontWeight.w500)),
+  //                             maxLines: 1,
+  //                             keyboardType: TextInputType.name,
+  //                             inputFormatters: [
+  //                               CapitalizeFirstLetterFormatter(),
+  //                             ],
+  //                             decoration: InputDecoration(
+  //                               contentPadding: const EdgeInsets.symmetric(
+  //                                   vertical: 1, horizontal: 10),
+  //                               hintText: "Building Name",
+  //                               border: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               enabledBorder: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               disabledBorder: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               focusedBorder: const OutlineInputBorder(
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10.0)),
+  //                               ),
+  //                               hintStyle: TextStyle(
+  //                                   fontSize: 12,
+  //                                   fontWeight: wt400,
+  //                                   color: grey9B9B),
+  //                             ),
+  //                             validator: (value) {
+  //                               if ((value == null || value.isEmpty) &&
+  //                                   buildingNumberController.text.isEmpty) {
+  //                                 return 'Enter Building Name or Number';
+  //                               }
+
+  //                               if (value != null &&
+  //                                   value.isNotEmpty &&
+  //                                   buildingNumberController.text.isNotEmpty) {
+  //                                 bool alreadyExists =
+  //                                     provider.filteredBuildingsList.any(
+  //                                   (location) =>
+  //                                       location.buildingName.toLowerCase() ==
+  //                                           value.toLowerCase() &&
+  //                                       location.buildingNumber.toLowerCase() ==
+  //                                           buildingNumberController.text
+  //                                               .toLowerCase(),
+  //                                 );
+  //                                 if (alreadyExists) {
+  //                                   return 'Building already exists';
+  //                                 }
+  //                               }
+  //                               return null;
+  //                             },
+  //                           ),
+  //                           const SizedBox(
+  //                             height: 15,
+  //                           ),
+  //                           Padding(
+  //                             padding: const EdgeInsets.only(left: 10.0),
+  //                             child: Row(
+  //                               children: [
+  //                                 Text(
+  //                                   'Building Number',
+  //                                   style: GoogleFonts.plusJakartaSans(
+  //                                       textStyle: TextStyle(
+  //                                           color: cl3333,
+  //                                           fontSize: 12,
+  //                                           fontWeight: wt400)),
+  //                                 ),
+  //                               ],
+  //                             ),
+  //                           ),
+  //                           const SizedBox(
+  //                             height: 2,
+  //                           ),
+  //                           TextFormField(
+  //                             controller: buildingNumberController,
+  //                             style: GoogleFonts.poppins(
+  //                                 textStyle: const TextStyle(
+  //                                     color: cl3333,
+  //                                     fontSize: 14,
+  //                                     fontWeight: FontWeight.w500)),
+  //                             maxLines: 1,
+  //                             keyboardType: TextInputType.text,
+  //                             decoration: InputDecoration(
+  //                               contentPadding: const EdgeInsets.symmetric(
+  //                                   vertical: 1, horizontal: 10),
+  //                               hintText: "Building Number",
+  //                               border: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               enabledBorder: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               disabledBorder: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               focusedBorder: const OutlineInputBorder(
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10.0)),
+  //                               ),
+  //                               hintStyle: TextStyle(
+  //                                   fontSize: 12,
+  //                                   fontWeight: wt400,
+  //                                   color: grey9B9B),
+  //                             ),
+  //                             validator: (value) {
+  //                               if ((value == null || value.isEmpty) &&
+  //                                   searchController.text.isEmpty) {
+  //                                 return 'Enter Building Name or Number';
+  //                               }
+  //                               return null;
+  //                             },
+  //                           ),
+  //                           const SizedBox(
+  //                             height: 15,
+  //                           ),
+  //                           DropdownButtonFormField<String>(
+  //                             dropdownColor: Colors.white,
+  //                             decoration: InputDecoration(
+  //                               contentPadding: const EdgeInsets.symmetric(
+  //                                   vertical: 1, horizontal: 10),
+  //                               hintText: "Building Section",
+  //                               hintStyle: TextStyle(
+  //                                   fontSize: 12,
+  //                                   fontWeight: wt400,
+  //                                   color: grey9B9B),
+  //                               border: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               enabledBorder: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               disabledBorder: const OutlineInputBorder(
+  //                                 borderSide: BorderSide(color: clB4B4B4),
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10)),
+  //                               ),
+  //                               focusedBorder: const OutlineInputBorder(
+  //                                 borderRadius:
+  //                                     BorderRadius.all(Radius.circular(10.0)),
+  //                               ),
+  //                             ),
+  //                             style: GoogleFonts.poppins(
+  //                               textStyle: const TextStyle(
+  //                                 color: cl3333,
+  //                                 fontSize: 14,
+  //                                 fontWeight: FontWeight.w500,
+  //                               ),
+  //                             ),
+  //                             items: provider.salesmanStaffList.map((staff) {
+  //                               return DropdownMenuItem<String>(
+  //                                 value: staff['section'],
+  //                                 child: Text(
+  //                                     "${staff['section']} (${staff['name']})"),
+  //                               );
+  //                             }).toList(),
+  //                             onChanged: (value) {
+  //                               setState(() {
+  //                                 provider.enquiryCustomerBuildingSectionCt
+  //                                     .text = value!;
+  //                                 // enquiryCustomerBuildingSectionCt.text=
+  //                               });
+  //                             },
+  //                             validator: (value) {
+  //                               if (value == null || value.isEmpty) {
+  //                                 return 'Please add Building Section';
+  //                               }
+  //                               return null;
+  //                             },
+  //                           ),
+  //                         ],
+  //                       ),
+  //                     );
+  //                   }),
+  //                   const SizedBox(height: 30),
+  //                   Row(
+  //                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //                     children: [
+  //                       Expanded(
+  //                         child: InkWell(
+  //                           onTap: () => Navigator.pop(context),
+  //                           child: Container(
+  //                             // width: width*.42,
+  //                             height: 45,
+  //                             alignment: Alignment.center,
+  //                             decoration: BoxDecoration(
+  //                                 border: Border.all(color: Colors.black54),
+  //                                 borderRadius: BorderRadius.circular(30)),
+  //                             child: const Text(
+  //                               "Close",
+  //                               style: TextStyle(
+  //                                 color: Colors.black,
+  //                                 fontSize: 14,
+  //                                 fontWeight: FontWeight.w600,
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ),
+  //                       const SizedBox(
+  //                         width: 5,
+  //                       ),
+  //                       Consumer<SalesExecutiveProvider>(
+  //                           builder: (context12, provider, child) {
+  //                         return Expanded(
+  //                           child: InkWell(
+  //                             onTap: () {
+  //                               if (formKey.currentState != null &&
+  //                                   formKey.currentState!.validate()) {
+  //                                 String buildingName =
+  //                                     searchController.text.isNotEmpty
+  //                                         ? searchController.text
+  //                                         : "";
+  //                                 String buildingNumber =
+  //                                     buildingNumberController.text.isNotEmpty
+  //                                         ? buildingNumberController.text
+  //                                         : "";
+
+  //                                 provider.setBuildingName(
+  //                                     buildingName,
+  //                                     '',
+  //                                     buildingNumber,
+  //                                     provider.enquiryCustomerBuildingSectionCt
+  //                                         .text);
+  //                                 finish(context);
+  //                               }
+  //                             },
+  //                             child: Container(
+  //                               width: width * .42,
+  //                               height: 45,
+  //                               alignment: Alignment.center,
+  //                               decoration: BoxDecoration(
+  //                                   color: violet3F9D,
+  //                                   borderRadius: BorderRadius.circular(30)),
+  //                               child: const Text(
+  //                                 "Add",
+  //                                 style: TextStyle(
+  //                                   color: Colors.white,
+  //                                   fontSize: 14,
+  //                                   fontWeight: FontWeight.w600,
+  //                                 ),
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         );
+  //                       }),
+  //                     ],
+  //                   ),
+  //                   const SizedBox(height: 15),
+  //                 ],
+  //               ),
+  //             ),
+  //           ),
+  //         );
+  //       });
+  //     },
+  //   );
+  // }
 }
 
 class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
