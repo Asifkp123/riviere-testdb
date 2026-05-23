@@ -43,6 +43,20 @@ class ReportsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedCouponCustomerReport = 'Customer Type';
+
+  void setSelecteedCouponCustomerReport(String type) {
+    selectedCouponCustomerReport = type;
+    notifyListeners();
+  }
+  String selectedCouponCustomerForReport = 'Service Day';
+
+  void setSelectedCouponCustomerForReport(String type) {
+    selectedCouponCustomerForReport = type;
+    notifyListeners();
+  }
+
+
   String selectProduct = '';
   void setSelectedProduct(String route) {
     selectProduct = route;
@@ -423,20 +437,33 @@ class ReportsProvider with ChangeNotifier {
   List<CouponCustomersModel> couponCustomerList = [];
   List<CouponCustomersModel> filterCouponCustomerList = [];
 
-  bool hasCouponCustomerActiveFilters({
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) {
-    return [
-      queryText,
-      regionQuery,
-      routeQuery,
-      fromDate,
-      toDate,
-    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  String selectedCouponNameCustomerReport = 'Coupon Name';
+
+  void setSelectedCouponNameCustomerReport(String name) {
+    selectedCouponNameCustomerReport = name;
+    filterCouponCustomerListLocal();
+  }
+
+  void filterCouponCustomerListLocal() {
+    if (selectedCouponNameCustomerReport == 'Coupon Name') {
+      filterCouponCustomerList = List<CouponCustomersModel>.from(couponCustomerList);
+    } else {
+      filterCouponCustomerList = couponCustomerList.where((report) {
+        return report.couponName.trim().toLowerCase() ==
+            selectedCouponNameCustomerReport.trim().toLowerCase();
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  List<String> get uniqueCouponNamesInCustomerReport {
+    Set<String> names = {'Coupon Name'};
+    for (var report in couponCustomerList) {
+      if (report.couponName.trim().isNotEmpty) {
+        names.add(report.couponName.trim());
+      }
+    }
+    return names.toList();
   }
 
   void _processFetchedDataForCouponCustomers(
@@ -474,18 +501,46 @@ class ReportsProvider with ChangeNotifier {
 
     // 3️⃣ Assign to provider lists
     couponCustomerList = processedList;
-    filterCouponCustomerList = List<CouponCustomersModel>.from(processedList);
+    filterCouponCustomerListLocal();
+  }
 
-    notifyListeners();
+  bool hasCouponCustomerActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      routeQuery,
+      customerCategoryQuery,
+      serviceDayQuery,
+    ].any(
+          (e) =>
+      e != null &&
+          e.toString().trim().isNotEmpty &&
+          e.toString() != "Region" &&
+          e.toString() != "Route" &&
+          e.toString() != "Customer Type" &&
+          e.toString() != "Service Day",
+    ) ||
+        (fromDate != null && toDate != null);
   }
 
   Future<void> fetchInitialCouponCustomers({
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    print("hdfsbvjkwhfbv ");
     isLoadingCouponCustomer = true;
     notifyListeners();
 
@@ -494,6 +549,8 @@ class ReportsProvider with ChangeNotifier {
         queryText: queryText,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -513,6 +570,8 @@ class ReportsProvider with ChangeNotifier {
           queryText: queryText,
           regionQuery: regionQuery,
           routeQuery: routeQuery,
+          customerCategoryQuery: customerCategoryQuery,
+          serviceDayQuery: serviceDayQuery,
           fromDate: fromDate,
           toDate: toDate,
           page: 0,
@@ -527,13 +586,15 @@ class ReportsProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponCustomerAtPage(
-    int pageIndex, {
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? routeQuery,
+        String? customerCategoryQuery,
+        String? serviceDayQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (!isUsingCouponCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
 
@@ -545,6 +606,8 @@ class ReportsProvider with ChangeNotifier {
         queryText: queryText,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
         fromDate: fromDate,
         toDate: toDate,
         page: pageIndex,
@@ -562,6 +625,8 @@ class ReportsProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -569,84 +634,130 @@ class ReportsProvider with ChangeNotifier {
     try {
       List<String> filtersList = [];
 
+      // REGION FILTER
       if (regionQuery != null &&
           regionQuery != "Region" &&
           regionQuery.isNotEmpty) {
         filtersList.add('REGION:"$regionQuery"');
       }
+
+      // ROUTE FILTER
       if (routeQuery != null &&
           routeQuery != "Route" &&
           routeQuery.isNotEmpty) {
         filtersList.add('ROUTE_NUMBER:"$routeQuery"');
       }
 
+      // CUSTOMER CATEGORY FILTER
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery.isNotEmpty &&
+          customerCategoryQuery != "Customer Type") {
+        filtersList.add(
+          'CUSTOMER_CATEGORY:"$customerCategoryQuery"',
+        );
+      }
+
+      // DELIVERY DAY FILTER
+      if (serviceDayQuery != null &&
+          serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day") {
+        filtersList.add(
+          'DELIVERY_DAY:"$serviceDayQuery"',
+        );
+      }
+
+      // DATE FILTER
       if (fromDate != null && toDate != null) {
         final from = fromDate.millisecondsSinceEpoch;
         final to = toDate.millisecondsSinceEpoch;
-        filtersList.add('ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to');
+
+        filtersList.add(
+          'ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to',
+        );
       }
 
       final filters = filtersList.join(' AND ');
 
-      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+      if (filters.isEmpty &&
+          (queryText == null || queryText.trim().isEmpty)) {
         debugPrint(
-            "⚠️ No filters and no queryText — skipping Algolia request.");
+          "⚠️ No filters and no queryText — skipping Algolia request.",
+        );
         return [];
       }
 
       final searchParams = SearchForHits(
         indexName: 'bills filter',
         query: queryText?.trim() ?? "",
-        hitsPerPage:
-            1000, // fetch enough to calculate total customers with COUPON_DATA
+        hitsPerPage: 1000,
         page: 0,
         filters: filters,
       );
 
       final response = await _couponCustomerClient.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams],
+        ),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      // Only include documents with COUPON_DATA
       List<CouponCustomersModel> rawList = [];
       List<String> customerIdsWithCoupons = [];
+
       for (var hit in hits) {
         final mapped = Map<String, dynamic>.from(hit as Map);
-        if (mapped['COUPON_DATA'] != null && mapped['COUPON_DATA'].isNotEmpty) {
-          rawList.addAll(CouponCustomersModel.fromMap(mapped));
-          customerIdsWithCoupons.add(mapped['CUSTOMER_ID'].toString());
+
+        if (mapped['COUPON_DATA'] != null &&
+            mapped['COUPON_DATA'].isNotEmpty) {
+          rawList.addAll(
+            CouponCustomersModel.fromMap(mapped),
+          );
+
+          customerIdsWithCoupons.add(
+            mapped['CUSTOMER_ID'].toString(),
+          );
         }
       }
 
-      // Unique customer count for pagination
-      final uniqueCustomerIds = customerIdsWithCoupons.toSet().toList();
-      couponCustomerDocCount = uniqueCustomerIds.length;
-      couponCustomerTotalPages =
-          (couponCustomerDocCount / couponCustomerPageSize).ceil();
+      // UNIQUE CUSTOMER COUNT
+      final uniqueCustomerIds =
+      customerIdsWithCoupons.toSet().toList();
 
-      // Page-wise selection
+      couponCustomerDocCount = uniqueCustomerIds.length;
+
+      couponCustomerTotalPages =
+          (couponCustomerDocCount / couponCustomerPageSize)
+              .ceil();
+
+      // PAGE-WISE CUSTOMER IDS
       final startIndex = page * couponCustomerPageSize;
-      final endIndex =
-          ((page + 1) * couponCustomerPageSize).clamp(0, rawList.length);
+
+      final endIndex = ((page + 1) * couponCustomerPageSize)
+          .clamp(0, uniqueCustomerIds.length);
 
       final pageCustomerIds = uniqueCustomerIds.sublist(
-          startIndex.clamp(0, uniqueCustomerIds.length),
-          endIndex.clamp(0, uniqueCustomerIds.length));
+        startIndex.clamp(0, uniqueCustomerIds.length),
+        endIndex,
+      );
 
-      // Group by customerId and keep only customers in this page
+      // GROUP BY CUSTOMER
       Map<String, List<CouponCustomersModel>> grouped = {};
+
       for (var model in rawList) {
         if (pageCustomerIds.contains(model.customerId)) {
-          grouped.putIfAbsent(model.customerId, () => []).add(model);
+          grouped.putIfAbsent(
+            model.customerId,
+                () => [],
+          ).add(model);
         }
       }
 
-      // Assign serial numbers
+      // SERIAL NUMBER
       List<CouponCustomersModel> finalList = [];
-      int startingSerialNo = startIndex + 1; // continuous serial
+      int startingSerialNo = startIndex + 1;
+
       grouped.forEach((customerId, coupons) {
         for (int i = 0; i < coupons.length; i++) {
           final model = coupons[i];
@@ -659,18 +770,21 @@ class ReportsProvider with ChangeNotifier {
 
       return finalList;
     } catch (e, st) {
-      debugPrint("❌ Algolia searchAllCouponCustomers error: $e\n$st");
+      debugPrint(
+        "❌ Algolia searchAllCouponCustomers error: $e\n$st",
+      );
       return [];
     }
   }
-
   void refreshCouponCustomerReport(AdminProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
     selectProduct = '';
     adminPro.selectedRegionForCustomerReport = '';
-    fromDate = null;
-    toDate = null;
+    adminPro.fromCustomerReportDate = null;
+    adminPro.toCustomerReportDate = null;
+    selectedCouponCustomerForReport = 'Service Day';
+    selectedCouponCustomerReport = 'Customer Type';
     couponCustomerSearchController.clear();
     filterCouponCustomerList.clear();
     couponCustomerList.clear();
@@ -678,6 +792,8 @@ class ReportsProvider with ChangeNotifier {
     couponCustomerTotalPages = 0;
     couponCustomerDocCount = 0;
     isUsingCouponCustomerAlgolia = false;
+    selectedCouponNameCustomerReport = 'Coupon Name';
+
     notifyListeners();
   }
 
@@ -695,6 +811,7 @@ class ReportsProvider with ChangeNotifier {
     couponCustomerTotalPages = 0;
     couponCustomerDocCount = 0;
     isUsingCouponCustomerAlgolia = false;
+    selectedCouponNameCustomerReport = 'Coupon Name';
     notifyListeners();
   }
 
@@ -1536,6 +1653,141 @@ class ReportsProvider with ChangeNotifier {
     lostAdjustmentDocCount = 0;
     isUsingLostAdjustmentAlgolia = false;
     notifyListeners();
+  }
+
+  bool _isDownloadingLostAdjustmentExcel = false;
+
+  Future<void> downloadLostAdjustmentAsExcel(
+    List<LostAdjustmentCustomerReportModel> reportList,
+    DateTime? fromDate,
+    DateTime? toDate,
+  ) async {
+    if (_isDownloadingLostAdjustmentExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingLostAdjustmentExcel = true;
+    notifyListeners();
+
+    try {
+      final excel = Excel.createExcel();
+      final customSheet = excel['Sheet1'];
+
+      // // Title
+      // customSheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+      //     .value = 'Lost Adjustment Report';
+      //
+      // // Date Range
+      // customSheet
+      //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+      //         .value =
+      //     'Date Range: ${fromDate != null && toDate != null ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}' : '-'}';
+
+      // Headers
+      final headers = [
+        'SL',
+        'Date & Time',
+        'Region',
+        'Route',
+        'Staff Type',
+        'Staff Name',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Product',
+        'Quantity',
+      ];
+
+      // Header styling
+      for (int i = 0; i < headers.length; i++) {
+        final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 3,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+      }
+
+      // Fill data rows
+      int row = 4;
+      int serial = 1;
+
+      for (var item in reportList) {
+        if (item.lostProducts.isEmpty) {
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial.toString();
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = item.region;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = item.route;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = item.staff;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = item.salesExecutive;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = item.customerName;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = item.customerId;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = item.phoneNumber;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = '-';
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = '-';
+          row++;
+          serial++;
+        } else {
+          for (int i = 0; i < item.lostProducts.length; i++) {
+            final p = item.lostProducts[i];
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = i == 0 ? serial.toString() : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime) : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = i == 0 ? item.region : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = i == 0 ? item.route : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = i == 0 ? item.staff : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = i == 0 ? item.salesExecutive : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = i == 0 ? item.customerName : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = i == 0 ? item.customerId : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = i == 0 ? item.phoneNumber : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = p.productName;
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = p.quantity.toString();
+            row++;
+          }
+          serial++;
+        }
+      }
+
+      // Auto-fit columns
+      for (int i = 0; i < headers.length; i++) {
+        customSheet.setColAutoFit(i);
+      }
+
+      // Save Excel
+      final bytes = excel.save();
+
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "lost_adjustment_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      }
+
+      debugPrint("✅ Lost Adjustment Excel downloaded");
+    } catch (e, st) {
+      debugPrint("❌ Excel export error: $e\n$st");
+    } finally {
+      _isDownloadingLostAdjustmentExcel = false;
+      notifyListeners();
+    }
   }
 
   ///dsr clearance report

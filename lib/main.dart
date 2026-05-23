@@ -118,6 +118,7 @@ import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
+import 'Modules/Salesman/widgets/AutomaticUpdating code.dart';
 import 'Modules/Service Technician/Providers/serviceTechnicianProvider.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
@@ -560,7 +561,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
@@ -587,11 +588,11 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
@@ -606,7 +607,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
-            // home:StockTransferReportPage(),
+            // home:PhoneOrderAutoFixPage(),
             // home:StockTransferReportPage(),
           );
         });
