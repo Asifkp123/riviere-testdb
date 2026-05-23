@@ -235,7 +235,57 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 // ── NEW: fetch current stock for the summary overlay ─────────────────────
   Map<String, List<Map<String, dynamic>>> _currentStock = {};
   bool _isLoadingStock = false;
+// ── NEW: Fetch Daily Closing Status ─────────────────────────────────────
+  bool _isLoadingClosing = false;
+  String? _closingStatus = null;
+  String? _closingAddedBy = null;
+  String? _closingDateTime = null;
+  Future<void> _fetchDailyClosing() async {
+    setState(() {
+      _isLoadingClosing = true;
+      _closingStatus = null;
+      _closingAddedBy = null;
+      _closingDateTime = null;
+    });
 
+    try {
+      final dateStr = _dayStr(_selectedDate, '').split(' ')[0]; // YYYY-MM-DD
+
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: dateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: '$dateStr\uf8ff');
+
+      // Route Mode
+      if (_searchMode == 'route' && _searchCtrl.text.trim().isNotEmpty) {
+        query = query.where('ADDED_ROUTE_NUMBER', isEqualTo: _searchCtrl.text.trim());
+      }
+      // Executive Mode
+      else if (_searchMode == 'exec' && _searchCtrl.text.trim().isNotEmpty) {
+        query = query.where('ADDED_EXECUTIVE_NAME', isEqualTo: _searchCtrl.text.trim());
+      }
+
+      final snap = await query.get();
+
+      if (snap.docs.isNotEmpty) {
+        final data = snap.docs.first.data();
+        setState(() {
+          _closingStatus = (data['STATUS'] ?? 'Unknown') as String;
+          _closingAddedBy = (data['ADDED_NAME'] ?? 'N/A') as String;
+          _closingDateTime = (data['ADDED_DATE'] ?? '') as String;
+        });
+      } else {
+        setState(() {
+          _closingStatus = 'Not Closed';
+        });
+      }
+    } catch (e) {
+      debugPrint('Daily Closing fetch error: $e');
+      setState(() => _closingStatus = 'Error');
+    } finally {
+      setState(() => _isLoadingClosing = false);
+    }
+  }
   Future<void> _fetchCurrentStock() async {
     setState(() {
       _isLoadingStock = true;
@@ -394,6 +444,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         _isLoadingTransfer = false;
         _hasSearchedTransfer = true;
       });
+      await _fetchDailyClosing();
     } catch (e) {
       setState(() => _isLoadingTransfer = false);
       _snack('Error: $e');
@@ -876,8 +927,81 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                   ? const Color(0xFFEFF6FF)
                   : const Color(0xFFFEF2F2),
             ),
+            const SizedBox(width: 10),
+
+            // ==================== FIXED STORE CLOSED CARD ====================
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade200, width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.store_outlined,
+                            color: Color(0xFF7C3AED), size: 20),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Store Status',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Colors.black87),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (_isLoadingClosing)
+                      const Center(
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.5, color: Color(0xFF7C3AED)),
+                      )
+                    else if (_closingStatus != null)
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: (_closingStatus == 'Closed' ||
+                                  _closingStatus?.toLowerCase() == 'approved')
+                                  ? const Color(0xFFF0FDF4)
+                                  : const Color(0xFFFEF2F2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              _closingStatus ?? 'N/A',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: (_closingStatus == 'Closed' ||
+                                    _closingStatus?.toLowerCase() == 'approved')
+                                    ? const Color(0xFF166534)
+                                    : const Color(0xFF991B1B),
+                              ),
+                            ),
+                          ),
+
+                        ],
+                      )
+                    else
+                      const Text(
+                        'No closing data found for this date',
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            // ==================== END OF STORE CLOSED CARD ====================
           ]),
         ),
+
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
           child: Container(
