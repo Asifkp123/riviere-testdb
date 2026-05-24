@@ -78,7 +78,7 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
     _subscription = _db
         .collection("PHONE_ORDERS")
         .where("ADDED_ADMIN_TYPE", isEqualTo: "Customer Care")
-        .where("ORDER_BY_ID", isNull: true)
+        // .where("ORDER_BY_ID", isNull: true)
         .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
         .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(todayEnd))
         .orderBy("ADDED_DATE", descending: true)
@@ -162,7 +162,7 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
       final staffQuery = await _db
           .collection("STAFF_DETAILS")
           .where("STAFF_ROUTE", arrayContains: route)
-          .where("REGION_ID", isEqualTo: regionId)
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
           .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
           .limit(1)
           .get();
@@ -419,7 +419,7 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
               children: [
                 const Icon(Icons.pending_actions, size: 16),
                 const SizedBox(width: 6),
-                Text("Pending Fix (${_pendingFix.length})"),
+                Text("Pending Fixsss (${_pendingFix.length})"),
               ],
             ),
           ),

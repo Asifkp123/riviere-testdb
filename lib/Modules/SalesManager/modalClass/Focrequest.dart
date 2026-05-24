@@ -122,8 +122,11 @@ class FOCCombinedModel {
   }
 
   static String _formatDate(DateTime date) {
+    final hour = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+    final minute = date.minute.toString().padLeft(2, '0');
     return '${date.day.toString().padLeft(2, '0')}/'
         '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
+        '${date.year} ${hour.toString().padLeft(2, '0')}:$minute $period';
   }
 }
