@@ -5351,115 +5351,49 @@ class SalesManagerMainProvider with ChangeNotifier {
   //   }
   // }
 
+
+
   Future<double> fetchTotalProductSalesAmount({
     required String regionId,
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  })
-  async {
+  }) async {
     try {
       final startTimestamp = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
       final endTimestamp = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
-      final snapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startTimestamp)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endTimestamp)
-          .get();
+      final futures = await Future.wait([
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startTimestamp)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endTimestamp)
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
+            .get(),
 
-      double totalSalesAmount = 0.0;
+      ]);
 
-      print(snapshot);
-      print('dvbhjhvbhjvhjhjvfh');
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
-        final salesAmount = data['SALES_AMOUNT_TOTAL_ONLY'] ?? 0;
+      double totalSalesAmount =
+          futures[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0.0;
+      // double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
+      // double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      // double totalCouponCount = futures[3].getSum('COUPON_COUNT') ?? 0.0;
+      // double totalCouponPrice = futures[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      // double couponSaleAmount = totalCouponCount * totalCouponPrice;
+      // double totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      debugPrint("SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
+      double finalTotal = totalSalesAmount;
+      //
+      // debugPrint(" FINAL = $totalSalesAmount - $totalLostAmount - $totalDepositAmount = $finalTotal");
+      // debugPrint("fetchTotalProductSalesAmount END");
 
-        if (salesAmount is num) {
-          totalSalesAmount += salesAmount.toDouble();
-        } else if (salesAmount is String) {
-          totalSalesAmount += double.tryParse(salesAmount) ?? 0.0;
-        }
-      }
-
-      debugPrint("[$regionName] SALES_AMOUNT_TOTAL_ONLY: $totalSalesAmount");
-      return totalSalesAmount;
+      return finalTotal;
     } catch (e) {
-      debugPrint("Error fetching sales for region $regionName: $e");
+      debugPrint("Error.....................: $e");
       return 0.0;
     }
   }
-
-  // Future<double> fetchTotalProductSalesAmount({
-  //   required String regionId,
-  //   required String regionName,
-  //   required DateTime startDate,
-  //   required DateTime endDate,
-  // }) async {
-  //   try {
-  //     final futures = await Future.wait([
-  //       db
-  //           .collection("BILLS")
-  //           .where("REGION_ID", isEqualTo: regionId)
-  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-  //           .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
-  //           .get(),
-  //
-  //       // db
-  //       //     .collection("BILLS")
-  //       //     .where("REGION_ID", isEqualTo: regionId)
-  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-  //       //     .aggregate(sum('LOST_AMOUNT'))
-  //       //     .get(),
-  //       //
-  //       // db
-  //       //     .collection("BILLS")
-  //       //     .where("REGION_ID", isEqualTo: regionId)
-  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-  //       //     .aggregate(sum('DEPOSIT_TOTAL'))
-  //       //     .get(),
-  //       // db.collection("BILLS")
-  //       //     .where("REGION_ID", isEqualTo: regionId)
-  //       //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
-  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-  //       //     .aggregate(sum('COUPON_COUNT'))
-  //       //     .get(),
-  //       //
-  //       // db.collection("BILLS")
-  //       //     .where("REGION_ID", isEqualTo: regionId)
-  //       //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
-  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-  //       //     .aggregate(sum('COUPON_LEAF_PRICE'))
-  //       //     .get(),
-  //     ]);
-  //
-  //     double totalSalesAmount =
-  //         futures[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0.0;
-  //     // double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
-  //     // double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
-  //     // double totalCouponCount = futures[3].getSum('COUPON_COUNT') ?? 0.0;
-  //     // double totalCouponPrice = futures[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
-  //     // double couponSaleAmount = totalCouponCount * totalCouponPrice;
-  //     // double totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
-  //     debugPrint("SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
-  //     double finalTotal = totalSalesAmount;
-  //     //
-  //     // debugPrint(" FINAL = $totalSalesAmount - $totalLostAmount - $totalDepositAmount = $finalTotal");
-  //     // debugPrint("fetchTotalProductSalesAmount END");
-  //
-  //     return finalTotal;
-  //   } catch (e) {
-  //     debugPrint("Error.....................: $e");
-  //     return 0.0;
-  //   }
-  // }
 
   double totalProductSales = 0;
   finalTotalProductSales(
