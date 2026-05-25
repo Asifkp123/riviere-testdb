@@ -105,7 +105,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                             CustomSearchField(
                               controller:
                                   adminPro.lostAdjustmentSearchController,
-                              hintText: 'Search customer / phone',
+                              hintText: 'Search customer / phone / code',
                             ),
 
                             CustomFilterButton(
@@ -193,7 +193,8 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                             SizedBox(
                               width: context.width/28,
                               child: ExcelDownloadButton(
-                                onTap: () => adminPro
+                                onTap: () =>
+                                    adminPro
                                     .downloadLostAdjustmentAsExcel(
                                   adminPro.filteredLostAdjustmentReportList,
                                   adPro.fromEnquiryReportDate,
