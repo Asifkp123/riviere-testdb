@@ -3,122 +3,93 @@ Please report a bug at https://github.com/flutter/flutter/issues.
 
 ## command
 
-flutter --no-color run --machine --track-widget-creation --device-id=IVS4BQR8QCEA55T4 --start-paused --flavor=CustomerApp --dart-define=flutter.inspector.structuredErrors=true lib\main.dart
+flutter analyze
 
 ## exception
 
-FormatException: FormatException: Unexpected character (at character 1)
-../../runtime/vm/os_thread.cc: 348: error: Could not start thread DartWorke...
-^
-
+_Exception: Exception: analysis server exited with code 64 and output:
+[stderr] 
+[stderr] Project
+[stderr]   compile    Compile Dart to various formats.
+[stderr]   create     Create a new Dart project.
+[stderr]   pub        Work with packages.
+[stderr]   run        Run a Dart program.
+[stderr]   test       Run tests for a project.
+[stderr] 
+[stderr] Source code
+[stderr]   analyze    Analyze Dart code in a directory.
+[stderr]   doc        Generate API documentation for Dart projects.
+[stderr]   fix        Apply automated fixes to Dart source code.
+[stderr]   format     Idiomatically format Dart source code.
+[stderr] 
+[stderr] Tools
+[stderr]   devtools   Open DevTools (optionally connecting to an existing application).
+[stderr]   info       Show diagnostic information about the installed tooling.
+[stderr] 
+[stderr] Run "dart help <command>" for more information about a command.
+[stderr] See https://dart.dev/tools/dart-tool for detailed documentation.
 
 ```
-#0      _ChunkedJsonParser.fail (dart:convert-patch/convert_patch.dart:1467:5)
-#1      _ChunkedJsonParser.parseNumber (dart:convert-patch/convert_patch.dart:1333:9)
-#2      _ChunkedJsonParser.parse (dart:convert-patch/convert_patch.dart:935:22)
-#3      _JsonStringDecoderSink.addSlice (dart:convert-patch/convert_patch.dart:1555:13)
-#4      _JsonStringDecoderSink.add (dart:convert-patch/convert_patch.dart:1560:5)
-#5      _ConverterStreamEventSink.add (dart:convert/chunked_conversion.dart:70:18)
-#6      _SinkTransformerStreamSubscription._handleData (dart:async/stream_transformers.dart:115:24)
-#7      _rootRunUnary (dart:async/zone.dart:1538:47)
-#8      _CustomZone.runUnary (dart:async/zone.dart:1429:19)
-#9      _CustomZone.runUnaryGuarded (dart:async/zone.dart:1329:7)
-#10     _BufferingStreamSubscription._sendData (dart:async/stream_impl.dart:381:11)
-#11     _BufferingStreamSubscription._add (dart:async/stream_impl.dart:312:7)
-#12     _SinkTransformerStreamSubscription._add (dart:async/stream_transformers.dart:67:11)
-#13     _EventSinkWrapper.add (dart:async/stream_transformers.dart:13:11)
-#14     _StringAdapterSink.add (dart:convert/string_conversion.dart:228:11)
-#15     _StringAdapterSink.addSlice (dart:convert/string_conversion.dart:233:7)
-#16     _Utf8ConversionSink.addSlice (dart:convert/string_conversion.dart:313:20)
-#17     _Utf8ConversionSink.add (dart:convert/string_conversion.dart:306:5)
-#18     _ConverterStreamEventSink.add (dart:convert/chunked_conversion.dart:70:18)
-#19     _SinkTransformerStreamSubscription._handleData (dart:async/stream_transformers.dart:115:24)
-#20     _rootRunUnary (dart:async/zone.dart:1538:47)
-#21     _CustomZone.runUnary (dart:async/zone.dart:1429:19)
-#22     _CustomZone.runUnaryGuarded (dart:async/zone.dart:1329:7)
-#23     _BufferingStreamSubscription._sendData (dart:async/stream_impl.dart:381:11)
-#24     _BufferingStreamSubscription._add (dart:async/stream_impl.dart:312:7)
-#25     _SyncStreamControllerDispatch._sendData (dart:async/stream_controller.dart:798:19)
-#26     _StreamController._add (dart:async/stream_controller.dart:663:7)
-#27     _StreamController.add (dart:async/stream_controller.dart:618:5)
-#28     _Socket._onData (dart:io-patch/socket_patch.dart:2912:41)
-#29     _rootRunUnary (dart:async/zone.dart:1546:13)
-#30     _CustomZone.runUnary (dart:async/zone.dart:1429:19)
-#31     _CustomZone.runUnaryGuarded (dart:async/zone.dart:1329:7)
-#32     _BufferingStreamSubscription._sendData (dart:async/stream_impl.dart:381:11)
-#33     _BufferingStreamSubscription._add (dart:async/stream_impl.dart:312:7)
-#34     _SyncStreamControllerDispatch._sendData (dart:async/stream_controller.dart:798:19)
-#35     _StreamController._add (dart:async/stream_controller.dart:663:7)
-#36     _StreamController.add (dart:async/stream_controller.dart:618:5)
-#37     new _RawSocket.<anonymous closure> (dart:io-patch/socket_patch.dart:2331:31)
-#38     _NativeSocket.issueReadEvent.issue (dart:io-patch/socket_patch.dart:1655:14)
-#39     _microtaskLoop (dart:async/schedule_microtask.dart:40:35)
-#40     _startMicrotaskLoop (dart:async/schedule_microtask.dart:49:5)
-#41     _runPendingImmediateCallback (dart:isolate-patch/isolate_patch.dart:127:13)
-#42     _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:194:5)
 ```
 
 ## flutter doctor
 
 ```
-[!] Flutter (Channel stable, 3.35.3, on Microsoft Windows [Version 10.0.26200.7840], locale en-IN) [420ms]
-    • Flutter version 3.35.3 on channel stable at C:\Users\afnit\Downloads\flutter_windows_3.35.3-stable\flutter
-    ! Warning: `flutter` on your path resolves to C:\src\flutter\bin\flutter, which is not inside your current Flutter SDK checkout at C:\Users\afnit\Downloads\flutter_windows_3.35.3-stable\flutter. Consider adding C:\Users\afnit\Downloads\flutter_windows_3.35.3-stable\flutter\bin to the front of your path.
-    ! Warning: `dart` on your path resolves to C:\src\flutter\bin\dart, which is not inside your current Flutter SDK checkout at C:\Users\afnit\Downloads\flutter_windows_3.35.3-stable\flutter. Consider adding C:\Users\afnit\Downloads\flutter_windows_3.35.3-stable\flutter\bin to the front of your path.
+[✓] Flutter (Channel stable, 3.35.1, on macOS 26.4.1 25E253 darwin-arm64, locale en-US) [94ms]
+    • Flutter version 3.35.1 on channel stable at /Users/asifkp/development/flutter
     • Upstream repository https://github.com/flutter/flutter.git
-    • Framework revision a402d9a437 (6 months ago), 2025-09-03 14:54:31 -0700
-    • Engine revision ddf47dd3ff
-    • Dart version 3.9.2
+    • Framework revision 20f8274939 (9 months ago), 2025-08-14 10:53:09 -0700
+    • Engine revision 1e9a811bf8
+    • Dart version 3.9.0
     • DevTools version 2.48.0
     • Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-lldb-debugging
-    • If those were intentional, you can disregard the above warnings; however it is recommended to use "git" directly to perform update checks and upgrades.
 
-[✓] Windows Version (11 Home Single Language 64-bit, 25H2, 2009) [2.8s]
-
-[!] Android toolchain - develop for Android devices (Android SDK version 35.0.0) [7.3s]
-    • Android SDK at C:\Users\afnit\AppData\Local\Android\Sdk
-    • Emulator version 32.1.15.0 (build_id 10696886) (CL:N/A)
-    • Platform android-36, build-tools 35.0.0
-    • Java binary at: C:\Program Files\Android\Android Studio1\jbr\bin\java
+[!] Android toolchain - develop for Android devices (Android SDK version 36.1.0) [2.1s]
+    • Android SDK at /Users/asifkp/Library/Android/sdk
+    • Emulator version 36.5.10.0 (build_id 15081367) (CL:N/A)
+    • Platform android-36.1, build-tools 36.1.0
+    • Java binary at: /Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java
       This is the JDK bundled with the latest Android Studio installation on this machine.
       To manually set the JDK path, use: `flutter config --jdk-dir="path/to/jdk"`.
-    • Java version OpenJDK Runtime Environment (build 17.0.11+0--11852314)
+    • Java version OpenJDK Runtime Environment (build 21.0.10+-117844308-b1163.108)
     ! Some Android licenses not accepted. To resolve this, run: flutter doctor --android-licenses
 
-[✓] Chrome - develop for the web [6ms]
-    • Chrome at C:\Program Files\Google\Chrome\Application\chrome.exe
+[✗] Xcode - develop for iOS and macOS [65ms]
+    ✗ Xcode installation is incomplete; a full installation is necessary for iOS and macOS development.
+      Download at: https://developer.apple.com/xcode/
+      Or install Xcode via the App Store.
+      Once installed, run:
+        sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+        sudo xcodebuild -runFirstLaunch
+    ✗ CocoaPods not installed.
+        CocoaPods is a package manager for iOS or macOS platform code.
+        Without CocoaPods, plugins will not work on iOS or macOS.
+        For more info, see https://flutter.dev/to/platform-plugins
+      For installation instructions, see https://guides.cocoapods.org/using/getting-started.html#installation
 
-[✗] Visual Studio - develop Windows apps [5ms]
-    ✗ Visual Studio not installed; this is necessary to develop Windows apps.
-      Download at https://visualstudio.microsoft.com/downloads/.
-      Please install the "Desktop development with C++" workload, including all of its default components
+[✓] Chrome - develop for the web [27ms]
+    • Chrome at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 
-[!] Android Studio (version 2022.3) [5ms]
-    • Android Studio at C:\Program Files\Android\Android Studio
+[✓] Android Studio (version 2025.3) [26ms]
+    • Android Studio at /Applications/Android Studio.app/Contents
     • Flutter plugin can be installed from:
       🔨 https://plugins.jetbrains.com/plugin/9212-flutter
     • Dart plugin can be installed from:
       🔨 https://plugins.jetbrains.com/plugin/6351-dart
-    ✗ Unable to determine bundled Java version.
-    • Try updating or re-installing Android Studio.
+    • Java version OpenJDK Runtime Environment (build 21.0.10+-117844308-b1163.108)
 
-[✓] Android Studio (version 2024.1) [4ms]
-    • Android Studio at C:\Program Files\Android\Android Studio1
-    • Flutter plugin can be installed from:
-      🔨 https://plugins.jetbrains.com/plugin/9212-flutter
-    • Dart plugin can be installed from:
-      🔨 https://plugins.jetbrains.com/plugin/6351-dart
-    • Java version OpenJDK Runtime Environment (build 17.0.11+0--11852314)
+[✓] VS Code (version 1.119.0) [26ms]
+    • VS Code at /Applications/Visual Studio Code.app/Contents
+    • Flutter extension can be installed from:
+      🔨 https://marketplace.visualstudio.com/items?itemName=Dart-Code.flutter
 
-[✓] Connected device (5 available) [787ms]
-    • CPH2577 (mobile)  • IVS4BQR8QCEA55T4   • android-arm64  • Android 15 (API 35)
-    • CPH2577 (mobile)  • 192.168.0.242:5555 • android-arm64  • Android 15 (API 35)
-    • Windows (desktop) • windows            • windows-x64    • Microsoft Windows [Version 10.0.26200.7840]
-    • Chrome (web)      • chrome             • web-javascript • Google Chrome 145.0.7632.160
-    • Edge (web)        • edge               • web-javascript • Microsoft Edge 145.0.3800.97
+[✓] Connected device (3 available) [1,297ms]
+    • sdk gphone16k arm64 (mobile) • emulator-5554 • android-arm64  • Android 17 (API 37) (emulator)
+    • macOS (desktop)              • macos         • darwin-arm64   • macOS 26.4.1 25E253 darwin-arm64
+    • Chrome (web)                 • chrome        • web-javascript • Google Chrome 148.0.7778.179
 
-[✓] Network resources [368ms]
+[✓] Network resources [2.3s]
     • All expected network resources are available.
 
-! Doctor found issues in 4 categories.
+! Doctor found issues in 2 categories.
 ```

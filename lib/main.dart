@@ -53,6 +53,7 @@ import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesMan
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/Sales Manager (web)/controllers/salesManagerWebProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 // import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
@@ -108,6 +109,7 @@ import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHead
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
 import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import 'Modules/Sales Manager (web)/views/LoginScreen/loginScreenForSalesManagerWeb.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -271,6 +273,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => SalesManagerHomeScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManagerWebProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => DriverProviderForSalesManager(),
@@ -570,6 +575,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
             // home: const SplashScreenForRiviere(),
+            home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: const SplashScreen(),
@@ -588,7 +594,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
@@ -608,6 +614,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
+            // home:StockTransferReportPage(),
             // home:StockTransferReportPage(),
           );
         });

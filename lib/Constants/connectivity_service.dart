@@ -303,7 +303,7 @@ class ConnectivityService {
     if (_isCheckingSpeed) return;
 
     _isCheckingSpeed = true;
-    print("🌐 SPEED CHECK ==> Started testing internet speed...");
+    // print("🌐 SPEED CHECK ==> Started testing internet speed...");
 
     try {
       final stopwatch = Stopwatch()..start();
@@ -311,11 +311,11 @@ class ConnectivityService {
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 4);
 
-      print("🌐 SPEED CHECK ==> Sending HTTP request to google...");
+      // print("🌐 SPEED CHECK ==> Sending HTTP request to google...");
       final request = await client
           .getUrl(Uri.parse('https://clients3.google.com/generate_204'));
 
-      print("🌐 SPEED CHECK ==> Waiting for response...");
+      // print("🌐 SPEED CHECK ==> Waiting for response...");
       final response = await request.close();
       await response.drain();
       client.close();
@@ -323,11 +323,11 @@ class ConnectivityService {
       stopwatch.stop();
       final ping = stopwatch.elapsedMilliseconds;
 
-      print("🟢 SPEED CHECK SUCCESS ==> CURRENT PING: $ping ms");
+      // print("🟢 SPEED CHECK SUCCESS ==> CURRENT PING: $ping ms");
 
       if (ping > 1200) {
-        print(
-            "🟡 SPEED CHECK WARNING ==> Slow network detected ($ping ms > 1200 ms). Showing warning.");
+        // print(
+        //     "🟡 SPEED CHECK WARNING ==> Slow network detected ($ping ms > 1200 ms). Showing warning.");
         HoverSnackbar.hide();
         HoverSnackbar.show(
           "Low Network",
@@ -339,13 +339,13 @@ class ConnectivityService {
 
         _scheduleNextCheck(const Duration(seconds: 60));
       } else {
-        print("🟢 SPEED CHECK STATUS ==> Connection is good and stable.");
+        // print("🟢 SPEED CHECK STATUS ==> Connection is good and stable.");
 
         _scheduleNextCheck(const Duration(seconds: 120));
       }
     } catch (e) {
-      print("🔴 SPEED CHECK FAILED ==> Error occurred or timed out!");
-      print("❌ ERROR DETAILS ==> $e");
+      // print("🔴 SPEED CHECK FAILED ==> Error occurred or timed out!");
+      // print("❌ ERROR DETAILS ==> $e");
 
       HoverSnackbar.hide();
       HoverSnackbar.show(
@@ -359,7 +359,7 @@ class ConnectivityService {
     }
 
     _isCheckingSpeed = false;
-    print("🌐 SPEED CHECK ==> Completed. Scanner is free now.\n---");
+    // print("🌐 SPEED CHECK ==> Completed. Scanner is free now.\n---");
   }
 }
 
