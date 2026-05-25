@@ -5127,7 +5127,7 @@ class SalesManProvider extends ChangeNotifier {
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                .where("ORDER_BY_ID", isEqualTo: userId)
+                // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5137,7 +5137,7 @@ class SalesManProvider extends ChangeNotifier {
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                .where("ORDER_BY_ID", isEqualTo: userId)
+                // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
                 .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
                     isGreaterThanOrEqualTo: firstDate)
@@ -5165,7 +5165,7 @@ class SalesManProvider extends ChangeNotifier {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ORDER_BY_ID", isEqualTo: userId)
+                // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -5192,7 +5192,7 @@ class SalesManProvider extends ChangeNotifier {
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-                .where("ORDER_BY_ID", isEqualTo: userId)
+                // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5218,7 +5218,7 @@ class SalesManProvider extends ChangeNotifier {
                 .collection("PHONE_ORDERS")
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("REGION_ID", isEqualTo: regionId)
-                .where("ORDER_BY_ID", isEqualTo: userId)
+                // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
                 .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
                 .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
@@ -8922,6 +8922,7 @@ class SalesManProvider extends ChangeNotifier {
       "CUSTOMER_ID": customerData.customerId,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_PHONE": customerData.customerPhone,
+      "CUSTOMER_CODE": customerData.customerCode,
       "STREET": customerData.streetName,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -9075,6 +9076,7 @@ class SalesManProvider extends ChangeNotifier {
         "CUSTOMER_ID": customerData.customerId,
         "CUSTOMER_NAME": customerData.customerName,
         "CUSTOMER_PHONE": customerData.customerPhone,
+        "CUSTOMER_CODE": customerData.customerCode,
         "STREET": customerData.streetName,
         "BUILDING_NAME": customerData.buildingName,
         "BUILDING_NUMBER": customerData.buildingNumber,
@@ -9967,6 +9969,7 @@ class SalesManProvider extends ChangeNotifier {
       "CUSTOMER_ID": customerData.customerId,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_PHONE": customerData.customerPhone,
+      "CUSTOMER_CODE": customerData.customerCode,
       'CREDIT_CUSTOMER': customerData.isCreditCustomer,
       'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
       "STREET": customerData.streetName,
@@ -10097,6 +10100,7 @@ class SalesManProvider extends ChangeNotifier {
       'CREDIT_CUSTOMER': customerData.isCreditCustomer,
       'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
       "CUSTOMER_PHONE": customerData.customerPhone,
+      "CUSTOMER_CODE": customerData.customerCode,
       "STREET": customerData.streetName,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -18190,6 +18194,7 @@ class SalesManProvider extends ChangeNotifier {
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
         'CUSTOMER_NAME': customerDataSalesMan.customerName,
         'CUSTOMER_ID': customerDataSalesMan.customerId,
+        'CUSTOMER_CODE': customerDataSalesMan.customerCode,
         'BUILDING_NAME': customerDataSalesMan.buildingName,
         'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
         'LOCATION': customerDataSalesMan.location,
@@ -18877,6 +18882,7 @@ class SalesManProvider extends ChangeNotifier {
         'CUSTOMER_WHATSAPP': customerData.whatsappNumber,
         'CUSTOMER_PRICE': customerData.customerPrice,
         'CUSTOMER_STATUS': customerData.customerStatus,
+        'CUSTOMER_CODE': customerData.customerCode,
         'DND_STATUS': customerData.dndStatus,
         'LATITUDE': customerData.latitude,
         'LONGITUDE': customerData.longitude,
@@ -19140,6 +19146,7 @@ class SalesManProvider extends ChangeNotifier {
           'CUSTOMER_WHATSAPP': customerData.whatsappNumber,
           'CUSTOMER_PRICE': customerData.customerPrice,
           'CUSTOMER_STATUS': customerData.customerStatus,
+          'CUSTOMER_CODE': customerData.customerCode,
           'DND_STATUS': customerData.dndStatus,
           'LATITUDE': customerData.latitude,
           'LONGITUDE': customerData.longitude,

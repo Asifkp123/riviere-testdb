@@ -270,10 +270,8 @@ class DatabaseFunctionProviders with ChangeNotifier {
       notifyListeners();
 
       final now = DateTime.now();
-      final todayStart = Timestamp.fromDate(
-          DateTime(now.year, now.month, now.day, 0, 0, 0));
-      final todayEnd = Timestamp.fromDate(
-          DateTime(now.year, now.month, now.day, 23, 59, 59));
+      final todayStart = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final todayEnd   = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final qTitle = trimmed[0].toUpperCase() +
           trimmed.substring(1).toLowerCase();
       final qUpper = trimmed.toUpperCase();
@@ -299,11 +297,9 @@ class DatabaseFunctionProviders with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
 
           // today filter
-          final dateTs = data['ADDED_BY_DATE'];
-          if (dateTs == null) continue;
-          final dateMs = (dateTs as Timestamp).millisecondsSinceEpoch;
-          if (dateMs < todayStart.millisecondsSinceEpoch ||
-              dateMs > todayEnd.millisecondsSinceEpoch) continue;
+          final dateTs = data['ADDED_BY_DATE']?.toString() ?? '';
+          if (dateTs.isEmpty) continue;
+          if (dateTs.compareTo(todayStart) < 0 || dateTs.compareTo(todayEnd) > 0) continue;
 
           final name = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase();
           final phone = (data['CUSTOMER_PHONE'] ?? '').toString();

@@ -51,7 +51,6 @@ class _PhoneOrderPageCustomerCareWebState
     print("📱 initState - isEdit=${widget.isEdit}");
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-
       context
           .read<CustomerCareWebMainProvider>()
           .ensureFilledFiveGallonSelected(region: widget.region);
@@ -81,7 +80,6 @@ class _PhoneOrderPageCustomerCareWebState
       },
       child: Consumer<CustomerCareWebMainProvider>(
         builder: (context1, value, child) {
-
           return Scaffold(
             backgroundColor: whiteF7F7,
             body: SingleChildScrollView(

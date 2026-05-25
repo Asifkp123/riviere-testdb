@@ -406,6 +406,21 @@
           "destination": "/index.html"
         }
       ]
+    },
+    {
+      "site": "phoneorderautofetch",
+      "public": "build/web",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
     }
   ],
 

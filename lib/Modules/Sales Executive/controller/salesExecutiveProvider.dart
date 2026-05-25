@@ -5759,6 +5759,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_CATEGORY": customerData.classification,
+      "CUSTOMER_CODE": customerData.customerCode,
       "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
@@ -7753,7 +7754,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     bool isExcluding =
         _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
-
+    print("📋 _customerVatType            : '$_customerVatType'");
+    print("📋 isExcluding (VAT applies?)  : $isExcluding");
     petBottleTotalAmount = isExcluding
         ? (petBottleTaxable * 1.05) + petBottleDeposit
         : petBottleTaxable + petBottleDeposit;
@@ -16235,7 +16237,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         print("Sales filled bottles: $filledQty");
 
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        focBottles += focQty;
+        // focBottles += focQty;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+        focBottles += (focQty + marketingFocQty);
 
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -16680,7 +16684,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        focBottles += focQty;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+        focBottles += (focQty + marketingFocQty);
 
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;

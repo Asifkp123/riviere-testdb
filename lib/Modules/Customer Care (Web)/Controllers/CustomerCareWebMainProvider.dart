@@ -86,6 +86,8 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
+    print("its working here 22222222222");
+
     getCustomerTypes();
     getRegionsForAdmin();
     getRouteDetails();
@@ -234,6 +236,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void setRadioSelection(int value, String label) {
     _radioSelected = value;
     _radioVal = label;
+    if (label != 'Bank Transfer') {
+      phoneOrderAmountController.clear();
+      selectedPhoneOrderImage = null;
+      compressedImage = null;
+    }
     notifyListeners();
   }
 
@@ -1438,6 +1445,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedDate = null;
 
     selectedPhoneOrderImage = null;
+    phoneOrderAmountController.clear();
     // selectedProducts.clear();
     setAllQuantitiesToOne();
     // _counters = List.generate(10, (index) => 0);
@@ -9945,19 +9953,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
     try {
-      List<QueryDocumentSnapshot> result = List.from(allFilteredActivityList);
+      if (allFilteredActivityList.isNotEmpty) {
+        List<QueryDocumentSnapshot> result = List.from(allFilteredActivityList);
 
-      int skip = pageIndex * activityPageSize;
+        int skip = pageIndex * activityPageSize;
 
-      result = result.skip(skip).take(activityPageSize).toList();
+        result = result.skip(skip).take(activityPageSize).toList();
 
-      // ✅ Ensure page exists
-      while (activityPages.length <= pageIndex) {
-        activityPages.add([]);
+        // ✅ Ensure page exists
+        while (activityPages.length <= pageIndex) {
+          activityPages.add([]);
+        }
+
+        activityPages[pageIndex] = result;
+        activityCurrentPageIndex = pageIndex;
+      } else {
+        // Fallback to Firebase pagination for unfiltered initial load
+        await fetchSpecificActivityPages(pageIndex, callType);
       }
-
-      activityPages[pageIndex] = result;
-      activityCurrentPageIndex = pageIndex;
     } catch (e) {
       print("Error fetching page $pageIndex: $e");
       throw e;
@@ -11377,21 +11390,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CALL_TYPE"]?.toString() ?? "-",
           map["COMPLAINT_BRIEF"]?.toString() ?? "-",
           createdAt,
-          map["CUSTOMER_ID"] ?? "-",
+          map["CUSTOMER_ID"]?.toString() ?? "-",
           custMessage,
           map["CUSTOMER_NAME"]?.toString() ?? "-",
-          map["CUSTOMER_WHATSAP"] ?? "-",
-          map["CUSTOMER_PHONE_NUMBERS"] ?? [],
+          map["CUSTOMER_WHATSAP"]?.toString() ?? "-",
+          map["CUSTOMER_PHONE_NUMBERS"] is List
+              ? map["CUSTOMER_PHONE_NUMBERS"]
+              : [],
           map["REGION"]?.toString() ?? "-",
           map["ROUTE"]?.toString() ?? map["ROUTE_NUMBER"]?.toString() ?? "-",
           formattedDate,
-          map["FORWARDED_BY_ID"] ?? "-",
-          map["ADDED_BY_NAME"] ?? "-",
-          map["ISSUE"] ?? "-",
-          map["ROLE"] ?? "-",
+          map["FORWARDED_BY_ID"]?.toString() ?? "-",
+          map["ADDED_BY_NAME"]?.toString() ?? "-",
+          map["ISSUE"]?.toString() ?? "-",
+          map["ROLE"]?.toString() ?? "-",
           formattedTime,
           map["BUILDING_NAME"]?.toString() ?? "-",
-          map["CUSTOMER_CATEGORY"] ?? "-",
+          map["CUSTOMER_CATEGORY"]?.toString() ?? "-",
           map["DELIVARY_DAY"] is List
               ? map["DELIVARY_DAY"]
               : (map["DELIVARY_DAY"] != null ? [map["DELIVARY_DAY"]] : []),
@@ -11410,19 +11425,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["DSR_IN_SHIFT"]?.toString() ?? "-",
           map["LAND_MARK"]?.toString() ?? "-",
           shiftedDate,
-          map["SHIFTED_BUILDING_NAME"] ?? "-",
+          map["SHIFTED_BUILDING_NAME"]?.toString() ?? "-",
           map["SHIFTED_BUILDING_NUMBER"]?.toString() ?? "-",
           map["SHIFTED_FLOOR"]?.toString() ?? "-",
           map["SHIFTED_LAND_MARK"]?.toString() ?? "-",
           map["SHIFTED_ROOM_NUMBER"]?.toString() ?? "-",
-          map["SHIFTED_STREET_NAME"] ?? "-",
+          map["SHIFTED_STREET_NAME"]?.toString() ?? "-",
           map["SHIFTED_REGION"]?.toString() ?? "-",
           map["SHIFTED_ROUTE"]?.toString() ?? "-",
           //map["WEEKLY_CONSUMPTION"] ?? "-",
           dsrCount,
-          map["LOCATION"] ?? "-",
-          map["STREET_NAME"] ?? "-",
-          map["MAIN_ROAD"] ?? "-",
+          map["LOCATION"]?.toString() ?? "-",
+          map["STREET_NAME"]?.toString() ?? "-",
+          map["MAIN_ROAD"]?.toString() ?? "-",
           fiveGallonCount,
           miniDispenserCount.toString(),
           bottleRack.toString(),
@@ -11440,11 +11455,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   : "-"
               : map["PAYMENT_TYPE"]?.toString() ?? "-",
           _parseToInt(map["REQUIRED_BOTTLES"]),
-          map["NEW_REGION"] ?? "-",
-          map["NEW_ROUTE"] ?? "-",
-          map["NEW_CUSTOMERCATEGORY"] ?? "-",
-          map["NEW_BUILDINGNAME"] ?? "-",
-          map["NEW_CUSTOMERNAME"] ?? "-",
+          map["NEW_REGION"]?.toString() ?? "-",
+          map["NEW_ROUTE"]?.toString() ?? "-",
+          map["NEW_CUSTOMERCATEGORY"]?.toString() ?? "-",
+          map["NEW_BUILDINGNAME"]?.toString() ?? "-",
+          map["NEW_CUSTOMERNAME"]?.toString() ?? "-",
           selectedProductsForCC,
           isUrgentOrder,
           phoneOrderDeliveryDate,
@@ -11458,9 +11473,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           createdAtDateTime,
           phoneOrderStatus,
           phoneOrderPaymentStatus,
-          map["CUSTOMER_PHONE"],
+          map["CUSTOMER_PHONE"]?.toString() ?? "-",
           map["SHIFTING_LOCATION"]?.toString() ?? "No Location selected",
-          map["CANCELLATION_REASON"] ?? "",
+          map["CANCELLATION_REASON"]?.toString() ?? "",
           shiftLocLat,
           shiftLocLong,
           shiftedStatus,
@@ -11471,28 +11486,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedByBuildingName,
           map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
 
-          map["VACATION_STATUS"] ?? "",
-          map["COMPLAINT_STATUS"] ?? "",
+          map["VACATION_STATUS"]?.toString() ?? "",
+          map["COMPLAINT_STATUS"]?.toString() ?? "",
           rescheduledDate,
-          map["DSR_BOTTLES"] ?? 0,
-          map["ATTENDED_BY_NAME"] ?? "",
+          int.tryParse(map["DSR_BOTTLES"]?.toString() ?? "0") ?? 0,
+          map["ATTENDED_BY_NAME"]?.toString() ?? "",
           cancelledOrderStatus,
-          map["ASSIGNED_ROUTE"] ?? "",
-          map["RETURN_STATUS"] ?? "PENDING",
+          map["ASSIGNED_ROUTE"]?.toString() ?? "",
+          map["RETURN_STATUS"]?.toString() ?? "PENDING",
           productReturnData,
-          map['CALL_TYPE_STATUS'] ?? "PENDING",
+          map['CALL_TYPE_STATUS']?.toString() ?? "PENDING",
           transactionBytes,
           returnDate,
           map["remark"]?.toString() ?? "-",
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
-          map["ORDERED_PRODUCTS"] ?? {},
+          map["ORDERED_PRODUCTS"] != null ? Map<String, dynamic>.from(map["ORDERED_PRODUCTS"]) : null,
           map["BUILDING_NUMBER"]?.toString() ?? "-",
           map["BUILDING_LOCATION"]?.toString() ?? "-",
           map["EMAIL_ID"]?.toString() ?? "-",
           _parseToInt(map["CUSTOMER_PRICE"]),
           map["DND_STATUS"]?.toString() ?? "-",
           map["CURRENT_SUPPLIER"]?.toString() ?? "-",
-          map["ADDED_BY_DSR"] ?? 0,
+          int.tryParse(map["ADDED_BY_DSR"]?.toString() ?? "0") ?? 0,
           map["NEW_CONNECTION_ADDED_BY"]?.toString() ?? "-",
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
@@ -11517,7 +11532,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "", // Add missing 125th argument
         ));
       } catch (e, stacktrace) {
-        print("Unable to fetch activity data: $e");
+        print("Unable to fetch activity data for document ID ${docs[i].id}: $e");
         print("Stack trace: $stacktrace");
       }
     }
