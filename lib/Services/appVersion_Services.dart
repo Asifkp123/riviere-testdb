@@ -6,7 +6,7 @@ import 'dart:io';
 import '../updateScreen.dart';
 
 
-class VersionService with ChangeNotifier {zz
+class VersionService with ChangeNotifier {
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
 
   String? appVersion;
