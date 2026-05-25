@@ -130,7 +130,7 @@ class Sidebar extends StatelessWidget {
                       // Load data asynchronously to prevent blocking
                       Future.microtask(() async {
                         await Future.wait([
-                          value.calculateTotalPages(),
+                          // value.calculateTotalPages(),
                           value.calculateTotalPagesInventory('Inventory In'),
                           value.fetchAllStoreTransferReport(),
                           value.getInventoryInOutReports("Inventory In",page: 1,isInitial: true),

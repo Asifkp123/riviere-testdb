@@ -20,17 +20,19 @@ class CouponIssueReport extends StatelessWidget {
 
   List<String> headingsForCustomerConsumption = [
     'SL',
+    'Added Date',
     'Region',
     'Route',
-    'Staff Name',
-    'Staff Type',
+    'Transfer Staff Name',
+    'Accepted Staff Name',
+    'Accepted Staff Type',
     'Issued Coupon Book',
     'Issued Coupon Count',
   ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: clFFFFFF,
+      backgroundColor: Colors.white,
       body: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Consumer<DashboardScreenProviderForAdmin>(
             builder: (context32, sidebarProvider, child) {
@@ -38,7 +40,7 @@ class CouponIssueReport extends StatelessWidget {
             alignment: Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
             decoration: BoxDecoration(
-              color: whiteFFFF,
+              color: Colors.white,
               boxShadow: [
                 BoxShadow(
                   color: cl000000.withOpacity(0.12),
@@ -57,7 +59,7 @@ class CouponIssueReport extends StatelessWidget {
                         height: 40,
                         width: 40,
                         decoration: BoxDecoration(
-                          color: whiteF4F5,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Center(
@@ -112,31 +114,63 @@ class CouponIssueReport extends StatelessWidget {
                                           adminPro.couponIssueReportSearchQuery,
                                       hintText: 'Search here',
                                     ),
-                                    CustomFilterButton(
-                                      text: adminPro.fromCustomerReportDate !=
-                                              null
-                                          ? DateFormat('dd/MM/yyyy').format(
-                                              adminPro.fromCustomerReportDate!)
-                                          : "From Date",
-                                      onTap: () =>
-                                          adminPro.selectFromDateCustomerReport(
-                                              context),
-                                      trailingIcon: Icons.calendar_month,
-                                      iconColor: const Color(0xff545454),
-                                      width: 140,
+                                    Consumer<AdminProvider>(
+                                        builder: (context,adPro,_) {
+                                          return GestureDetector(
+                                            onTap: () async {
+
+                                              adPro.selectCustomerReportDateFilter(context);
+                                            },
+                                            child: Container(
+                                              width: 220,
+                                              padding: const EdgeInsets.symmetric(
+                                                  vertical: 12),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(30),
+                                                border: Border.all(color: Colors.grey),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.grey.withOpacity(0.5),
+                                                    spreadRadius: 1,
+                                                    blurRadius: 2,
+                                                    offset: const Offset(0, 1),
+                                                  ),
+                                                ],
+                                                color: Colors.white,
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
+                                                          ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
+                                                          ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
+                                                          : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
+                                                          : 'Select Date Range',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      overflow: TextOverflow.ellipsis,
+                                                      textAlign: TextAlign.center,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 5),
+                                                  const Icon(
+                                                    Icons.calendar_month,
+                                                    color: grey5454,
+                                                    size: 20,
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        }
                                     ),
-                                    CustomFilterButton(
-                                      text: adminPro.toCustomerReportDate !=
-                                              null
-                                          ? DateFormat('dd/MM/yyyy').format(
-                                              adminPro.toCustomerReportDate!)
-                                          : "To Date",
-                                      onTap: () => adminPro
-                                          .selectToDateCustomerReport(context),
-                                      trailingIcon: Icons.calendar_month,
-                                      iconColor: const Color(0xff545454),
-                                      width: 130,
-                                    ),
+
                                     CustomDropdownButton(
                                       options: adminPro.regionListForRepost,
                                       initialValue: adminPro
@@ -184,6 +218,17 @@ class CouponIssueReport extends StatelessWidget {
                                           adminPro.selectedStaffTypeReport,
                                       hintText: 'Staff Type',
                                     ),
+                                    CustomDropdownButton(
+                                      width: 150,
+                                      options: adminPro.uniqueCouponNamesInReport,
+                                      onSelected: (String? selection) {
+                                        if (selection != null) {
+                                          adminPro.setSelectedCouponNameReport(selection);
+                                        }
+                                      },
+                                      initialValue: adminPro.selectedCouponNameForReport,
+                                      hintText: 'Coupon Name',
+                                    ),
                                   ],
                                 ),
                               ),
@@ -209,7 +254,8 @@ class CouponIssueReport extends StatelessWidget {
                                   RefreshButton(
                                       onTap: adminPro.refreshCouponIssueReport),
                                   sizedBoxWT12,
-                                  // ExcelDownloadButton(onTap: adminPro.downloadFilteredCustomerReportAsExcel),
+                                  ExcelDownloadButton(
+                                      onTap: adminPro.downloadFilteredCouponIssueReportAsExcel),
                                 ],
                               ),
                             ],
@@ -280,13 +326,13 @@ class CouponIssueReport extends StatelessWidget {
     for (var col in columns) {
       if (col == 'SL')
         colWidths.add(60);
-      else if (col == 'Region' || col == 'Route')
+      else if (col == 'Region' || col == 'Route' || col == 'Added Date')
         colWidths.add(100);
-      else if (col == 'Staff Name')
+      else if (col == 'Transfere Staff Name' || col == 'Accepted Staff Name')
         colWidths.add(180);
       else if (col == 'Issued Coupon Book' ||
           col == 'Issued Coupon Count' ||
-          col == 'Staff Type')
+          col == 'Accepted Staff Type')
         colWidths.add(180);
       else
         colWidths.add(120);
@@ -436,14 +482,19 @@ List<Map<String, dynamic>> convertCustomerReportToRowsWithGroup(
 
   for (int reportIndex = 0; reportIndex < reports.length; reportIndex++) {
     var report = reports[reportIndex];
+    String formattedDate = report.transferDate != null
+        ? DateFormat('dd-MM-yyyy').format(report.transferDate!)
+        : '-';
 
     if (report.coupons.isEmpty) {
       finalRows.add({
         "groupIndex": reportIndex,
         "row": [
           report.serialNumber?.toString() ?? '-',
+          formattedDate,
           report.regionName,
           report.route,
+          report.transferStaffName,
           report.staff,
           report.staffType,
           '-',
@@ -451,20 +502,23 @@ List<Map<String, dynamic>> convertCustomerReportToRowsWithGroup(
         ]
       });
     } else {
-      for (int i = 0; i < report.coupons.length; i++) {
-        finalRows.add({
-          "groupIndex": reportIndex,
-          "row": [
-            i == 0 ? report.serialNumber?.toString() ?? '-' : '',
-            i == 0 ? report.regionName : '',
-            i == 0 ? report.route : '',
-            i == 0 ? report.staff : '',
-            i == 0 ? report.staffType : '',
-            report.coupons[i].couponName,
-            report.coupons[i].quantity.toString(),
-          ]
-        });
-      }
+      String couponNames = report.coupons.map((c) => c.couponName).join(', ');
+      String couponCounts = report.coupons.map((c) => c.quantity.toString()).join(', ');
+
+      finalRows.add({
+        "groupIndex": reportIndex,
+        "row": [
+          report.serialNumber?.toString() ?? '-',
+          formattedDate,
+          report.regionName,
+          report.route,
+          report.transferStaffName,
+          report.staff,
+          report.staffType,
+          couponNames,
+          couponCounts,
+        ]
+      });
     }
   }
 

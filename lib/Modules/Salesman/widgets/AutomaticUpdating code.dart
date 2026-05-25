@@ -401,7 +401,7 @@ class _PhoneOrderAutoFixPageState extends State<PhoneOrderAutoFixPage>
               children: [
                 const Icon(Icons.pending_actions, size: 16),
                 const SizedBox(width: 6),
-                Text("Pending Fix (${_pendingFix.length})"),
+                Text("Pending Fixsss (${_pendingFix.length})"),
               ],
             ),
           ),
