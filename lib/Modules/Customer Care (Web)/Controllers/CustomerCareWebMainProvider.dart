@@ -234,6 +234,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void setRadioSelection(int value, String label) {
     _radioSelected = value;
     _radioVal = label;
+    if (label != 'Bank Transfer') {
+      phoneOrderAmountController.clear();
+      selectedPhoneOrderImage = null;
+      compressedImage = null;
+    }
     notifyListeners();
   }
 
@@ -1438,6 +1443,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedDate = null;
 
     selectedPhoneOrderImage = null;
+    phoneOrderAmountController.clear();
     // selectedProducts.clear();
     setAllQuantitiesToOne();
     // _counters = List.generate(10, (index) => 0);

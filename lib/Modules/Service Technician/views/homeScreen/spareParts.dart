@@ -54,7 +54,7 @@ class SparePartsPage extends StatelessWidget {
                           vertical: 10, horizontal: 16),
                       filled: true,
                       fillColor: whiteF4F4,
-                      // ── ഇത് 4 ഉം വേണം ──
+
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(20),
                         borderSide:

@@ -2500,8 +2500,7 @@ class DriverProvider with ChangeNotifier {
       ///FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
       // FILLED bottles: decrement
       if (filledBottleId != null) {
-        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) -
-            (salesFilledBottles + focBottles);
+        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
         print(
             "Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
       }
@@ -4885,7 +4884,6 @@ class DriverProvider with ChangeNotifier {
       }
     }
 
-    // എല്ലാ lists um sort ചെയ്യുക - ഇതാണ് main fix
     _sortAllLists();
     _updateFilteredLists();
   }

@@ -16235,7 +16235,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         print("Sales filled bottles: $filledQty");
 
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        focBottles += focQty;
+        // focBottles += focQty;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+        focBottles += (focQty + marketingFocQty);
 
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
@@ -16680,7 +16682,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        focBottles += focQty;
+        final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+        focBottles += (focQty + marketingFocQty);
 
         // RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
