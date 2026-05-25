@@ -5289,7 +5289,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  }) async {
+  })
+  async {
     try {
       final snapshot = await db
           .collection("BILLS")
