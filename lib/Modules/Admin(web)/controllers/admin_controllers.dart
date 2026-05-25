@@ -19,6 +19,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xls;
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/ServiceRequestModel.dart';
@@ -20529,6 +20530,85 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Select a date range (From + To) in one picker — used by Lost Adjustment Report
+  Future<void> selectDateRangeEnquiryReport(BuildContext context) async {
+    DateTime? pickedFrom = fromEnquiryReportDate;
+    DateTime? pickedTo = toEnquiryReportDate;
+
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            "Select Date Range",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          content: SizedBox(
+            height: 350,
+            width: 350,
+            child: SfDateRangePicker(
+              selectionMode: DateRangePickerSelectionMode.range,
+              initialSelectedRange: PickerDateRange(
+                fromEnquiryReportDate,
+                toEnquiryReportDate,
+              ),
+              maxDate: DateTime.now(),
+              onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                if (args.value is PickerDateRange) {
+                  pickedFrom = (args.value as PickerDateRange).startDate;
+                  pickedTo = (args.value as PickerDateRange).endDate;
+                }
+              },
+              headerStyle: DateRangePickerHeaderStyle(
+                textStyle: GoogleFonts.inter(
+                  color: black1111,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              monthViewSettings: const DateRangePickerMonthViewSettings(
+                firstDayOfWeek: 1,
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                fromEnquiryReportDate = null;
+                toEnquiryReportDate = null;
+                notifyListeners();
+                Navigator.pop(context);
+              },
+              child: const Text("Clear", style: TextStyle(color: Colors.grey)),
+            ),
+            TextButton(
+              onPressed: () {
+                final start = pickedFrom;
+                final end = pickedTo ?? pickedFrom;
+
+                if (start != null && end != null) {
+                  fromEnquiryReportDate =
+                      DateTime(start.year, start.month, start.day, 0, 0, 0);
+                  toEnquiryReportDate =
+                      DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+                  notifyListeners();
+                }
+
+                Navigator.pop(context);
+              },
+              child: const Text(
+                "OK",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   /// Reusable snackBar
   void _showError(BuildContext context, String message) {

@@ -109,26 +109,15 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                             ),
 
                             CustomFilterButton(
-                              text: adPro.fromEnquiryReportDate != null
-                                  ? DateFormat('dd/MM/yyyy')
-                                      .format(adPro.fromEnquiryReportDate!)
-                                  : "From Date",
+                              text: (adPro.fromEnquiryReportDate != null &&
+                                      adPro.toEnquiryReportDate != null)
+                                  ? '${DateFormat('dd/MM').format(adPro.fromEnquiryReportDate!)} – ${DateFormat('dd/MM/yyyy').format(adPro.toEnquiryReportDate!)}'
+                                  : 'Date Range',
                               onTap: () =>
-                                  adPro.selectFromDateEnquiryReport(context),
-                              trailingIcon: Icons.calendar_month,
+                                  adPro.selectDateRangeEnquiryReport(context),
+                              trailingIcon: Icons.date_range,
                               iconColor: const Color(0xff545454),
-                              width: 140,
-                            ),
-                            CustomFilterButton(
-                              text: adPro.toEnquiryReportDate != null
-                                  ? DateFormat('dd/MM/yyyy')
-                                      .format(adPro.toEnquiryReportDate!)
-                                  : "To Date",
-                              onTap: () =>
-                                  adPro.selectToDateEnquiryReport(context),
-                              trailingIcon: Icons.calendar_month,
-                              iconColor: const Color(0xff545454),
-                              width: 130,
+                              width: 200,
                             ),
                             CustomDropdownButton(
                               options: adPro.regionListForRepost,

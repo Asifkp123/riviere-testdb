@@ -147,9 +147,7 @@ class _SplashScreenForStoreManagerState
   @override
   void initState() {
     super.initState();
-    print('🔵 [SPLASH] initState() called | time: ${DateTime.now()}');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      print('🔵 [SPLASH] addPostFrameCallback fired | time: ${DateTime.now()}');
       _storeManagerProvider =
           Provider.of<StoreManagerWebProvider>(context, listen: false);
       _initializeApp();
@@ -157,21 +155,15 @@ class _SplashScreenForStoreManagerState
   }
 
   Future<void> _initializeApp() async {
-    print('🔵 [SPLASH] _initializeApp() START | time: ${DateTime.now()}');
     try {
-      print(
-          '🔵 [SPLASH] Getting SharedPreferences... | time: ${DateTime.now()}');
+
       final localPrefs = await SharedPreferences.getInstance();
-      print('🔵 [SPLASH] SharedPreferences loaded | time: ${DateTime.now()}');
 
       final savedPhone = localPrefs.getString('staffPhoneNumber');
       final savedRegionId = localPrefs.getString('staffRegionId');
-      print(
-          '🔵 [SPLASH] savedPhone: $savedPhone | savedRegionId: $savedRegionId | time: ${DateTime.now()}');
 
       if (savedPhone == null || savedRegionId == null) {
-        print(
-            '🔴 [SPLASH] No saved credentials → navigating to LOGIN | time: ${DateTime.now()}');
+
         _navigateToLogin();
         return;
       }
@@ -179,50 +171,37 @@ class _SplashScreenForStoreManagerState
       final routeIdList = localPrefs.getStringList('staffRouteId');
       final routeId =
           (routeIdList?.isNotEmpty ?? false) ? routeIdList!.first : null;
-      print(
-          '🔵 [SPLASH] routeIdList: $routeIdList | routeId: $routeId | time: ${DateTime.now()}');
 
       // Load staff details to restore staffId and other cached data
-      print(
-          '🔵 [SPLASH] Loading staff details from Firestore... | time: ${DateTime.now()}');
+
       try {
         await _storeManagerProvider?.loadSavedStaffDetails();
-        print(
-            '🔵 [SPLASH] Staff details loaded successfully | time: ${DateTime.now()}');
+
       } catch (e) {
-        print(
-            '🔴 [SPLASH] Error loading staff details: $e | time: ${DateTime.now()}');
+
         // Continue anyway — some features may still work
       }
 
-      print('🔵 [SPLASH] Starting 500ms delay... | time: ${DateTime.now()}');
       await Future.delayed(const Duration(milliseconds: 500));
-      print('🔵 [SPLASH] Delay complete | time: ${DateTime.now()}');
 
       if (mounted) {
-        print(
-            '🟢 [SPLASH] mounted=true → navigating to HOME | regionId: $savedRegionId | routeId: $routeId | time: ${DateTime.now()}');
+
         _navigateToHome(savedRegionId, routeId);
       } else {
-        print(
-            '🔴 [SPLASH] mounted=false → skipping navigation | time: ${DateTime.now()}');
+
       }
     } catch (e) {
-      print('🔴 [SPLASH] _initializeApp() ERROR: $e | time: ${DateTime.now()}');
       _navigateToLogin();
     }
   }
 
   Future<void> _navigateToHome(String regionId, String? routeId) async {
-    print(
-        '🟢 [SPLASH] _navigateToHome() called | regionId: $regionId | routeId: $routeId | time: ${DateTime.now()}');
+
     if (!mounted) {
-      print(
-          '🔴 [SPLASH] _navigateToHome() aborted — not mounted | time: ${DateTime.now()}');
+
       return;
     }
-    print(
-        '🟢 [SPLASH] pushAndRemoveUntil → HomeScreenForStoreManagerWeb | time: ${DateTime.now()}');
+
     pushAndRemoveUntil(
       HomeScreenForStoreManagerWeb(
         regionId: regionId,
@@ -230,24 +209,18 @@ class _SplashScreenForStoreManagerState
       ),
       context,
     );
-    print('🟢 [SPLASH] pushAndRemoveUntil DONE | time: ${DateTime.now()}');
   }
 
   void _navigateToLogin() {
-    print('🔴 [SPLASH] _navigateToLogin() called | time: ${DateTime.now()}');
     if (!mounted) {
-      print(
-          '🔴 [SPLASH] _navigateToLogin() aborted — not mounted | time: ${DateTime.now()}');
       return;
     }
     pushAndRemoveUntil(const LoginScreenForStoreManager(), context);
-    print(
-        '🔴 [SPLASH] pushAndRemoveUntil to Login DONE | time: ${DateTime.now()}');
+
   }
 
   @override
   void dispose() {
-    print('🔵 [SPLASH] dispose() called | time: ${DateTime.now()}');
     _storeManagerProvider = null;
     _notificationProvider = null;
     prefs = null;
@@ -256,7 +229,6 @@ class _SplashScreenForStoreManagerState
 
   @override
   Widget build(BuildContext context) {
-    print('🔵 [SPLASH] build() called | time: ${DateTime.now()}');
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Center(
