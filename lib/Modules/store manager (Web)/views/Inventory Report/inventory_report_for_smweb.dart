@@ -94,24 +94,24 @@ class InventoryReportForSMWeb extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     List<List<String>> sortedRows = List.from(rows);
-    sortedRows.sort((a, b) {
-      try {
-        final dateFormatter = DateFormat('yyyy/MM/dd');
-        final timeFormatter = DateFormat('hh:mm a');
-        final dateA = dateFormatter.parse(a[0]);
-        final timeA = timeFormatter.parse(a[1]);
-        final dateTimeA = DateTime(dateA.year, dateA.month, dateA.day, timeA.hour, timeA.minute);
-
-        final dateB = dateFormatter.parse(b[0]);
-        final timeB = timeFormatter.parse(b[1]);
-        final dateTimeB = DateTime(dateB.year, dateB.month, dateB.day, timeB.hour, timeB.minute);
-        return dateTimeB.compareTo(dateTimeA);
-      } catch (e) {
-        print('Error parsing date/time for sorting: $e');
-        print('Debug: Failed to parse - a: $a, b: $b');
-        return 0;
-      }
-    });
+    // sortedRows.sort((a, b) {
+    //   try {
+    //     final dateFormatter = DateFormat('yyyy/MM/dd');
+    //     final timeFormatter = DateFormat('hh:mm a');
+    //     final dateA = dateFormatter.parse(a[0]);
+    //     final timeA = timeFormatter.parse(a[1]);
+    //     final dateTimeA = DateTime(dateA.year, dateA.month, dateA.day, timeA.hour, timeA.minute);
+    //
+    //     final dateB = dateFormatter.parse(b[0]);
+    //     final timeB = timeFormatter.parse(b[1]);
+    //     final dateTimeB = DateTime(dateB.year, dateB.month, dateB.day, timeB.hour, timeB.minute);
+    //     return dateTimeB.compareTo(dateTimeA);
+    //   } catch (e) {
+    //     print('Error parsing date/time for sorting: $e');
+    //     print('Debug: Failed to parse - a: $a, b: $b');
+    //     return 0;
+    //   }
+    // });
     // Map<String, List<int>> docIndexGroups = {};
     //
     // for (int i = 0; i < sortedRows.length; i++) {
@@ -885,6 +885,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                         break;
                                       case 3: // SalesExecutive
                                         value.calculateTotalPagesExecutiveReports(
+                                          executive: value.selectedExecutiveForCurrentReport,
                                           fromDate: value.fromDateExecutiveReport,
                                           toDate: value.toDateExecutiveReport,
                                         );
@@ -1017,10 +1018,14 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   productProvider.routeController?.clear();
                                   productProvider.setSelectedFilter('Inventory In');
                                   productProvider.getInventoryInOutReports("Inventory In",page: 1,isInitial: true);
-                                  productProvider.getInventoryInOutReports("OUT",page: 1,isInitial: true);
-                                  productProvider.getRouteTransferReports(page: 1);
-                                  productProvider.getExecutiveTransferReports(page: 1,isInitial: true);
-                                  productProvider.getWareHouseTransferReports();
+                                  dateProvider.calculateTotalPagesInventory('Inventory In',
+                                    fromDate: dateProvider.fromDateCurrentReportInventoryIn,
+                                    toDate: dateProvider.toDateCurrentReportInventoryIn,
+                                  );
+                                  // productProvider.getInventoryInOutReports("OUT",page: 1,isInitial: true);
+                                  // productProvider.getRouteTransferReports(page: 1,isRefresh: true);
+                                  // productProvider.getExecutiveTransferReports(page: 1,isInitial: true);
+                                  // productProvider.getWareHouseTransferReports();
                                   productProvider. allStoreTransferList.clear();
                                   productProvider. allRows.clear();
                                   productProvider. calculateTotalPages();
@@ -1209,12 +1214,14 @@ class InventoryReportForSMWeb extends StatelessWidget {
               if (dateProvider.fromDateExecutiveReport != null &&
                   dateProvider.toDateExecutiveReport != null) {
                 dateProvider.calculateTotalPagesExecutiveReports(
+                  executive: dateProvider.selectedExecutiveForCurrentReport,
                   fromDate: dateProvider.fromDateExecutiveReport,
                   toDate: selectedDate,
                 );
                 await dateProvider.getExecutiveTransferReports(
                   page: 1,
                   isInitial: true,
+                  executive: dateProvider.selectedExecutiveForCurrentReport,
                   productId: dateProvider.selectedSalesExecutiveProduct,
                   fromDate: dateProvider.fromDateExecutiveReport,
                   toDate: dateProvider.toDateExecutiveReport,
@@ -1311,12 +1318,14 @@ class InventoryReportForSMWeb extends StatelessWidget {
             print("herer11");
             if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
               dateProvider.calculateTotalPagesExecutiveReports(
+                executive: dateProvider.selectedExecutiveForCurrentReport,
                 fromDate: dateProvider.fromDateExecutiveReport,
                 toDate: dateProvider.toDateExecutiveReport,
               );
               await dateProvider.getExecutiveTransferReports(
                 page: 1,
                 isInitial: true,
+                executive: dateProvider.selectedExecutiveForCurrentReport,
                 productId: dateProvider.selectedSalesExecutiveProduct,
                 fromDate: dateProvider.fromDateExecutiveReport,
                 toDate: dateProvider.toDateExecutiveReport,
@@ -1681,6 +1690,10 @@ class InventoryReportForSMWeb extends StatelessWidget {
   Widget _buildExecutiveDropdown(String hint, BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
       builder: (context, provider, child) {
+
+        final uniqueExecutives =
+        provider.salesExecutiveNames.toSet().toList();
+
         return Container(
           height: 50,
           decoration: BoxDecoration(
@@ -1689,7 +1702,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: provider.selectedExecutiveForCurrentReport,
+              value: uniqueExecutives.contains(
+                  provider.selectedExecutiveForCurrentReport)
+                  ? provider.selectedExecutiveForCurrentReport
+                  : null,
+
               hint: Padding(
                 padding: const EdgeInsets.only(left: 12),
                 child: Text(
@@ -1700,7 +1717,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   ),
                 ),
               ),
-              items: provider.salesExecutiveNames.map((executive) {
+
+              items: uniqueExecutives.map((executive) {
                 return DropdownMenuItem<String>(
                   value: executive,
                   child: Padding(
@@ -1709,15 +1727,33 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   ),
                 );
               }).toList(),
-              onChanged: (value) {
 
+              onChanged: (value) {
                 provider.setSelectedForCurrentExecutiveReport(value!);
-                provider.applyExecutiveReportFilters();
+                // provider.applyExecutiveReportFilters();
+                provider.calculateTotalPagesExecutiveReports(
+                  executive: provider.selectedExecutiveForCurrentReport,
+                  fromDate: provider.fromDateExecutiveReport,
+                  toDate: provider.toDateExecutiveReport,
+                );
+                provider.getExecutiveTransferReports(
+                  page: 1,
+                  isInitial: true,
+                  executive: provider.selectedExecutiveForCurrentReport,
+                  productId: provider.selectedSalesExecutiveProduct,
+                  fromDate: provider.fromDateExecutiveReport,
+                  toDate: provider.toDateExecutiveReport,
+                );
               },
+
               isExpanded: true,
+
               icon: const Padding(
                 padding: EdgeInsets.only(right: 12),
-                child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                child: Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.grey,
+                ),
               ),
             ),
           ),
@@ -1938,23 +1974,61 @@ class InventoryReportForSMWeb extends StatelessWidget {
 
                 if (value == "All") {
                   productProvider.clearDropdownSelection();
-                  productProvider.getInventoryInOutReports("Inventory In",page: 1,
-                    isInitial: true,);
-                  productProvider.getInventoryInOutReports("OUT",page: 1,
-                    isInitial: true,);
-                  productProvider.getRouteTransferReports(isRefresh:true,page: 1,
-                    route: productProvider.selectedRoute,
-                    productId: productProvider.selectedRouteProduct,
-                    fromDate: productProvider.fromDateCurrentReportRoute,
-                    toDate: productProvider.toDateCurrentReportRoute,);
-                  productProvider.getExecutiveTransferReports(
-                    page: 1,
-                    isInitial: true,
-                    productId: productProvider.selectedSalesExecutiveProduct,
-                    fromDate: productProvider.fromDateExecutiveReport,
-                    toDate: productProvider.toDateExecutiveReport,
-                  );
-                  productProvider.getWareHouseTransferReports();
+                  if(productProvider.selectedFilter=='Inventory In'){
+                    productProvider.calculateTotalPagesInventory('Inventory In',
+                      productId: value,
+                      fromDate: productProvider.fromDateCurrentReportInventoryIn,
+                      toDate: productProvider.toDateCurrentReportInventoryIn,
+                    );
+                    productProvider.getInventoryInOutReports("Inventory In",page: 1,
+                      productId: value,
+                      fromDate: productProvider.fromDateCurrentReportInventoryIn,
+                      toDate: productProvider.toDateCurrentReportInventoryIn,
+                      isInitial: true,);
+                  }else if(productProvider.selectedFilter=="Inventory Out"){
+                    productProvider.calculateTotalPagesInventory('OUT',
+                      productId: value,
+                      fromDate: productProvider.fromDateCurrentReportInventoryOut,
+                      toDate: productProvider.toDateCurrentReportInventoryOut,
+                    );
+                    productProvider.getInventoryInOutReports("OUT",page: 1,
+                      productId: value,
+                      fromDate: productProvider.fromDateCurrentReportInventoryOut,
+                      toDate: productProvider.toDateCurrentReportInventoryOut,
+                      isInitial: true,);
+                  }else if(productProvider.selectedFilter=="SalesExecutive"){
+                    productProvider.calculateTotalPagesExecutiveReports(
+                      productId: value,
+                      executive: productProvider.selectedExecutiveForCurrentReport,
+                      fromDate: productProvider.fromDateExecutiveReport,
+                      toDate: productProvider.toDateExecutiveReport,
+                    );
+                    productProvider.getExecutiveTransferReports(
+                      page: 1,
+                      isInitial: true,
+                      productId: value,
+                      executive: productProvider.selectedExecutiveForCurrentReport,
+                      fromDate: productProvider.fromDateExecutiveReport,
+                      toDate: productProvider.toDateExecutiveReport,
+                    );
+                  }else if(productProvider.selectedFilter=='Route'){
+                    productProvider.calculateTotalPagesRouteReports(
+                      productId: value,
+                      route: productProvider.selectedRoute,
+                      fromDate: productProvider.fromDateCurrentReportRoute,
+                      toDate: productProvider.toDateCurrentReportRoute,);
+                    productProvider.getRouteTransferReports(isRefresh:true,page: 1,
+                      productId: value,
+                      route: productProvider.selectedRoute,
+                      fromDate: productProvider.fromDateCurrentReportRoute,
+                      toDate: productProvider.toDateCurrentReportRoute,);
+                  }else{
+                    productProvider.getWareHouseTransferReports(
+                      productId: value,
+                      fromDate: productProvider.fromDateCurrentReportWareHouse,
+                      toDate: productProvider.toDateCurrentReportWareHouse,
+                    );
+                  }
                   return;
                 }
 
@@ -1962,6 +2036,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 switch (productProvider.selectedFilter) {
                   case 'Inventory In':
                     productProvider.setSelectedProductInventoryIn(value!);
+                    productProvider.calculateTotalPagesInventory('Inventory In',
+                      productId: value,
+                      fromDate: productProvider.fromDateCurrentReportInventoryIn,
+                      toDate: productProvider.toDateCurrentReportInventoryIn,
+                    );
                     productProvider.getInventoryInOutReports('Inventory In',
                       productId: value,
                       page: 1,
@@ -1972,6 +2051,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     break;
                   case 'Inventory Out':
                     productProvider.setSelectedProductInventoryOut(value!);
+                    productProvider.calculateTotalPagesInventory('OUT',
+                      productId: value,
+                      fromDate: productProvider.fromDateCurrentReportInventoryOut,
+                      toDate: productProvider.toDateCurrentReportInventoryOut,
+                    );
                     productProvider.getInventoryInOutReports('OUT',
                       productId: value,
                       page: 1,
@@ -1982,7 +2066,12 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   case 'Route':
                     productProvider.setSelectedRouteProduct(value!);
                     // if (productProvider.routeRows.isNotEmpty) {
-                      await productProvider.getRouteTransferReports(
+                    productProvider.calculateTotalPagesRouteReports(
+                      productId: value,
+                      route: productProvider.selectedRoute,
+                      fromDate: productProvider.fromDateCurrentReportRoute,
+                      toDate: productProvider.toDateCurrentReportRoute,);
+                       productProvider.getRouteTransferReports(
                         isRefresh:true,
                         page: 1,
                         productId: value,
@@ -1996,11 +2085,29 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     break;
                   case 'SalesExecutive':
                     productProvider.setSelectedSalesExecutiveProduct(value!);
-                    productProvider.applyExecutiveReportFilters();
+                    productProvider.calculateTotalPagesExecutiveReports(
+                      productId: value,
+                      executive: productProvider.selectedExecutiveForCurrentReport,
+                      fromDate: productProvider.fromDateExecutiveReport,
+                      toDate: productProvider.toDateExecutiveReport,
+                    );
+                    productProvider.getExecutiveTransferReports(
+                      page: 1,
+                      isInitial: true,
+                      executive: productProvider.selectedExecutiveForCurrentReport,
+                      productId: value,
+                      fromDate: productProvider.fromDateExecutiveReport,
+                      toDate: productProvider.toDateExecutiveReport,
+                    );
+                    // productProvider.applyExecutiveReportFilters();
                     break;
                   case 'Warehouse':
                     productProvider.setSelectedWarehouseProduct(value!);
-                    productProvider.getWareHouseTransferReports(productId: value);
+                    productProvider.getWareHouseTransferReports(
+                        productId: value,
+                        fromDate: productProvider.
+                        fromDateCurrentReportWareHouse,
+                        toDate: productProvider.toDateCurrentReportWareHouse);
                     break;
                   case 'All':
                     final selectedProduct = productProvider.allProducts.firstWhere(
