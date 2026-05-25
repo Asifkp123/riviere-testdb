@@ -53,21 +53,23 @@ class PendingTasksDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        // Use existing PendingTaskProviderNew from parent instead of creating new instance
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
-        // Use existing CustomerCareWebMainProvider from parent instead of creating new instance
-        ChangeNotifierProvider.value(
-            value: Provider.of<CustomerCareWebMainProvider>(context,
-                listen: false)),
-        // Use existing PendingTasksProvider from parent instead of creating new instance
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTasksProvider>(context, listen: false)),
-      ],
-      child: const PendingTasksScreen(),
-    );
+    return  const PendingTasksScreen();
+
+    //   MultiProvider(
+    //   providers: [
+    //     // Use existing PendingTaskProviderNew from parent instead of creating new instance
+    //     ChangeNotifierProvider.value(
+    //         value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
+    //     // Use existing CustomerCareWebMainProvider from parent instead of creating new instance
+    //     ChangeNotifierProvider.value(
+    //         value: Provider.of<CustomerCareWebMainProvider>(context,
+    //             listen: false)),
+    //     // Use existing PendingTasksProvider from parent instead of creating new instance
+    //     ChangeNotifierProvider.value(
+    //         value: Provider.of<PendingTasksProvider>(context, listen: false)),
+    //   ],
+    //   child: const PendingTasksScreen(),
+    // );
   }
 }
 
@@ -1070,251 +1072,251 @@ class TopHeader extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 5),
-                            Consumer<PendingTasksProvider>(
-                                builder: (context1, value10, child) {
-                              if (value10.dateRanges.isNotEmpty &&
-                                  !value10.dateRanges
-                                      .contains(value10.selectedWeek)) {
-                                WidgetsBinding.instance
-                                    .addPostFrameCallback((_) {
-                                  value10.selectCusWeekDate(
-                                      value10.dateRanges.first);
-                                });
-                              }
-                              if (![
-                                "Select Month",
-                                "January",
-                                "February",
-                                "March",
-                                "April",
-                                "May",
-                                "June",
-                                "July",
-                                "August",
-                                "September",
-                                "October",
-                                "November",
-                                "December"
-                              ].contains(value10.selectedMonth)) {
-                                WidgetsBinding.instance
-                                    .addPostFrameCallback((_) {
-                                  value10.selectMonth("Select Month");
-                                });
-                              }
+                            // Consumer<PendingTasksProvider>(
+                            //     builder: (context1, value10, child) {
+                            //   if (value10.dateRanges.isNotEmpty &&
+                            //       !value10.dateRanges
+                            //           .contains(value10.selectedWeek)) {
+                            //     WidgetsBinding.instance
+                            //         .addPostFrameCallback((_) {
+                            //       value10.selectCusWeekDate(
+                            //           value10.dateRanges.first);
+                            //     });
+                            //   }
+                            //   if (![
+                            //     "Select Month",
+                            //     "January",
+                            //     "February",
+                            //     "March",
+                            //     "April",
+                            //     "May",
+                            //     "June",
+                            //     "July",
+                            //     "August",
+                            //     "September",
+                            //     "October",
+                            //     "November",
+                            //     "December"
+                            //   ].contains(value10.selectedMonth)) {
+                            //     WidgetsBinding.instance
+                            //         .addPostFrameCallback((_) {
+                            //       value10.selectMonth("Select Month");
+                            //     });
+                            //   }
 
-                              return Container(
-                                width: 142,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(
-                                      color: Colors.grey.shade400, width: 1),
-                                  // boxShadow: [
-                                  //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                  //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                  // ],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Center(
-                                    child: DropdownButtonHideUnderline(
-                                      child: DropdownButton2<dynamic>(
-                                        iconStyleData: const IconStyleData(
-                                          icon: Icon(
-                                              Icons
-                                                  .keyboard_arrow_down_outlined,
-                                              color: Colors.black,
-                                              size: 16),
-                                        ),
-                                        isExpanded: true,
-                                        items: value10.dateRanges.map((item) {
-                                          return DropdownMenuItem(
-                                            value: item,
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(item,
-                                                    style: TextStyle(
-                                                        fontSize: width / 125,
-                                                        color: cl000000)),
-                                                const Divider(
-                                                    color: clF2F2F2,
-                                                    thickness: 1),
-                                              ],
-                                            ),
-                                          );
-                                        }).toList(),
-                                        value: value10.selectedWeek,
-                                        onChanged: (value) {
-                                          value10.selectCusWeekDate(value);
-                                          // value10.weekClear();
-                                        },
-                                        buttonStyleData:
-                                            ButtonStyleData(width: width / 8),
-                                        dropdownStyleData: DropdownStyleData(
-                                            maxHeight: height / 3),
-                                        menuItemStyleData: MenuItemStyleData(
-                                            height: height / 12),
-                                        selectedItemBuilder:
-                                            (BuildContext context) {
-                                          return value10.dateRanges.map((item) {
-                                            return Container(
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                item,
-                                                style: GoogleFonts.poppins(
-                                                  color: value10.selectedWeek ==
-                                                          "Select Week"
-                                                      ? const Color(0xFF545454)
-                                                      : Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 125,
-                                                ),
-                                              ),
-                                            );
-                                          }).toList();
-                                        },
-                                        onMenuStateChange: (isOpen) {
-                                          if (!isOpen) {}
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }),
-                            sizedBoxWT10,
-                            Consumer<PendingTasksProvider>(
-                                builder: (context, value10, child) {
-                              return Container(
-                                width: width / 9.3,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(
-                                      color: Colors.grey.shade400, width: 1),
-                                  // boxShadow: [
-                                  //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                  //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                  // ],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Center(
-                                    child: DropdownButtonHideUnderline(
-                                      child: DropdownButton2<dynamic>(
-                                        iconStyleData: const IconStyleData(
-                                          icon: Icon(
-                                              Icons
-                                                  .keyboard_arrow_down_outlined,
-                                              color: Colors.black,
-                                              size: 16),
-                                        ),
-                                        isExpanded: true,
-                                        items: [
-                                          "Select Month",
-                                          "January",
-                                          "February",
-                                          "March",
-                                          "April",
-                                          "May",
-                                          "June",
-                                          "July",
-                                          "August",
-                                          "September",
-                                          "October",
-                                          "November",
-                                          "December"
-                                        ].map((item) {
-                                          return DropdownMenuItem(
-                                            value: item,
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(item,
-                                                    style: TextStyle(
-                                                        fontSize: width / 125,
-                                                        color: Colors.black)),
-                                                const Divider(
-                                                    color: clF2F2F2,
-                                                    thickness: 1),
-                                              ],
-                                            ),
-                                          );
-                                        }).toList(),
-                                        value: value10.selectedMonth,
-                                        style: GoogleFonts.poppins(
-                                            color: value10.selectedMonth ==
-                                                    "Select Month"
-                                                ? const Color(0xFF545454)
-                                                : Colors.black),
-                                        onChanged: (value) {
-                                          value10.selectMonth(value);
-                                          value10.monthClear();
-                                        },
-                                        buttonStyleData: ButtonStyleData(
-                                            height: height / 5,
-                                            width: width / 8),
-                                        dropdownStyleData: DropdownStyleData(
-                                            maxHeight: height / 3),
-                                        menuItemStyleData:
-                                            const MenuItemStyleData(),
-                                        selectedItemBuilder:
-                                            (BuildContext context) {
-                                          return [
-                                            "Select Month",
-                                            "January",
-                                            "February",
-                                            "March",
-                                            "April",
-                                            "May",
-                                            "June",
-                                            "July",
-                                            "August",
-                                            "September",
-                                            "October",
-                                            "November",
-                                            "December"
-                                          ].map((item) {
-                                            return Container(
-                                              height: height / 18,
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                item,
-                                                style: GoogleFonts.poppins(
-                                                  color: value10
-                                                              .selectedMonth ==
-                                                          "Select Month"
-                                                      ? const Color(0xFF545454)
-                                                      : Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 125,
-                                                ),
-                                              ),
-                                            );
-                                          }).toList();
-                                        },
-                                        onMenuStateChange: (isOpen) {
-                                          if (!isOpen) {}
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }),
+                            //   return Container(
+                            //     width: 142,
+                            //     height: 40,
+                            //     decoration: BoxDecoration(
+                            //       color: Colors.white,
+                            //       borderRadius: BorderRadius.circular(30),
+                            //       border: Border.all(
+                            //           color: Colors.grey.shade400, width: 1),
+                            //       // boxShadow: [
+                            //       //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                            //       //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                            //       // ],
+                            //     ),
+                            //     child: Padding(
+                            //       padding: const EdgeInsets.symmetric(
+                            //           horizontal: 10),
+                            //       child: Center(
+                            //         child: DropdownButtonHideUnderline(
+                            //           child: DropdownButton2<dynamic>(
+                            //             iconStyleData: const IconStyleData(
+                            //               icon: Icon(
+                            //                   Icons
+                            //                       .keyboard_arrow_down_outlined,
+                            //                   color: Colors.black,
+                            //                   size: 16),
+                            //             ),
+                            //             isExpanded: true,
+                            //             items: value10.dateRanges.map((item) {
+                            //               return DropdownMenuItem(
+                            //                 value: item,
+                            //                 child: Column(
+                            //                   mainAxisAlignment:
+                            //                       MainAxisAlignment
+                            //                           .spaceBetween,
+                            //                   crossAxisAlignment:
+                            //                       CrossAxisAlignment.start,
+                            //                   children: [
+                            //                     Text(item,
+                            //                         style: TextStyle(
+                            //                             fontSize: width / 125,
+                            //                             color: cl000000)),
+                            //                     const Divider(
+                            //                         color: clF2F2F2,
+                            //                         thickness: 1),
+                            //                   ],
+                            //                 ),
+                            //               );
+                            //             }).toList(),
+                            //             value: value10.selectedWeek,
+                            //             onChanged: (value) {
+                            //               value10.selectCusWeekDate(value);
+                            //               // value10.weekClear();
+                            //             },
+                            //             buttonStyleData:
+                            //                 ButtonStyleData(width: width / 8),
+                            //             dropdownStyleData: DropdownStyleData(
+                            //                 maxHeight: height / 3),
+                            //             menuItemStyleData: MenuItemStyleData(
+                            //                 height: height / 12),
+                            //             selectedItemBuilder:
+                            //                 (BuildContext context) {
+                            //               return value10.dateRanges.map((item) {
+                            //                 return Container(
+                            //                   alignment: Alignment.centerLeft,
+                            //                   child: Text(
+                            //                     item,
+                            //                     style: GoogleFonts.poppins(
+                            //                       color: value10.selectedWeek ==
+                            //                               "Select Week"
+                            //                           ? const Color(0xFF545454)
+                            //                           : Colors.black,
+                            //                       fontWeight: FontWeight.w500,
+                            //                       fontSize: width / 125,
+                            //                     ),
+                            //                   ),
+                            //                 );
+                            //               }).toList();
+                            //             },
+                            //             onMenuStateChange: (isOpen) {
+                            //               if (!isOpen) {}
+                            //             },
+                            //           ),
+                            //         ),
+                            //       ),
+                            //     ),
+                            //   );
+                            // }),
+                            // sizedBoxWT10,
+                            // Consumer<PendingTasksProvider>(
+                            //     builder: (context, value10, child) {
+                            //   return Container(
+                            //     width: width / 9.3,
+                            //     height: 40,
+                            //     decoration: BoxDecoration(
+                            //       color: Colors.white,
+                            //       borderRadius: BorderRadius.circular(30),
+                            //       border: Border.all(
+                            //           color: Colors.grey.shade400, width: 1),
+                            //       // boxShadow: [
+                            //       //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                            //       //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                            //       // ],
+                            //     ),
+                            //     child: Padding(
+                            //       padding: const EdgeInsets.symmetric(
+                            //           horizontal: 10),
+                            //       child: Center(
+                            //         child: DropdownButtonHideUnderline(
+                            //           child: DropdownButton2<dynamic>(
+                            //             iconStyleData: const IconStyleData(
+                            //               icon: Icon(
+                            //                   Icons
+                            //                       .keyboard_arrow_down_outlined,
+                            //                   color: Colors.black,
+                            //                   size: 16),
+                            //             ),
+                            //             isExpanded: true,
+                            //             items: [
+                            //               "Select Month",
+                            //               "January",
+                            //               "February",
+                            //               "March",
+                            //               "April",
+                            //               "May",
+                            //               "June",
+                            //               "July",
+                            //               "August",
+                            //               "September",
+                            //               "October",
+                            //               "November",
+                            //               "December"
+                            //             ].map((item) {
+                            //               return DropdownMenuItem(
+                            //                 value: item,
+                            //                 child: Column(
+                            //                   mainAxisAlignment:
+                            //                       MainAxisAlignment
+                            //                           .spaceBetween,
+                            //                   crossAxisAlignment:
+                            //                       CrossAxisAlignment.start,
+                            //                   children: [
+                            //                     Text(item,
+                            //                         style: TextStyle(
+                            //                             fontSize: width / 125,
+                            //                             color: Colors.black)),
+                            //                     const Divider(
+                            //                         color: clF2F2F2,
+                            //                         thickness: 1),
+                            //                   ],
+                            //                 ),
+                            //               );
+                            //             }).toList(),
+                            //             value: value10.selectedMonth,
+                            //             style: GoogleFonts.poppins(
+                            //                 color: value10.selectedMonth ==
+                            //                         "Select Month"
+                            //                     ? const Color(0xFF545454)
+                            //                     : Colors.black),
+                            //             onChanged: (value) {
+                            //               value10.selectMonth(value);
+                            //               value10.monthClear();
+                            //             },
+                            //             buttonStyleData: ButtonStyleData(
+                            //                 height: height / 5,
+                            //                 width: width / 8),
+                            //             dropdownStyleData: DropdownStyleData(
+                            //                 maxHeight: height / 3),
+                            //             menuItemStyleData:
+                            //                 const MenuItemStyleData(),
+                            //             selectedItemBuilder:
+                            //                 (BuildContext context) {
+                            //               return [
+                            //                 "Select Month",
+                            //                 "January",
+                            //                 "February",
+                            //                 "March",
+                            //                 "April",
+                            //                 "May",
+                            //                 "June",
+                            //                 "July",
+                            //                 "August",
+                            //                 "September",
+                            //                 "October",
+                            //                 "November",
+                            //                 "December"
+                            //               ].map((item) {
+                            //                 return Container(
+                            //                   height: height / 18,
+                            //                   alignment: Alignment.centerLeft,
+                            //                   child: Text(
+                            //                     item,
+                            //                     style: GoogleFonts.poppins(
+                            //                       color: value10
+                            //                                   .selectedMonth ==
+                            //                               "Select Month"
+                            //                           ? const Color(0xFF545454)
+                            //                           : Colors.black,
+                            //                       fontWeight: FontWeight.w500,
+                            //                       fontSize: width / 125,
+                            //                     ),
+                            //                   ),
+                            //                 );
+                            //               }).toList();
+                            //             },
+                            //             onMenuStateChange: (isOpen) {
+                            //               if (!isOpen) {}
+                            //             },
+                            //           ),
+                            //         ),
+                            //       ),
+                            //     ),
+                            //   );
+                            // }),
                             Row(
                               children: [
                                 const SizedBox(width: 5),
@@ -1434,7 +1436,7 @@ class TopHeader extends StatelessWidget {
                                       items: const [
                                         'Channel',
                                         'Call',
-                                        'WhatsApp',
+                                        'Wati',
                                         'Mail',
                                         'App',
                                         'Other'

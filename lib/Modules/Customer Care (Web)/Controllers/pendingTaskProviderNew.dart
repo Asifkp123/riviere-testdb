@@ -33,6 +33,11 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'activityLogsProvider.dart';
 
 class PendingTaskProviderNew extends ChangeNotifier {
+
+  PendingTaskProviderNew(){
+    print("its working here3eeeee");
+  }
+
   String _selectedCategory = 'All';
   int _currentPage = 1;
   int _totalPages = 10;

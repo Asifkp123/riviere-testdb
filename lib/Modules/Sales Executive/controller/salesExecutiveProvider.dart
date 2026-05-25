@@ -7754,7 +7754,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     bool isExcluding =
         _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
-
+    print("📋 _customerVatType            : '$_customerVatType'");
+    print("📋 isExcluding (VAT applies?)  : $isExcluding");
     petBottleTotalAmount = isExcluding
         ? (petBottleTaxable * 1.05) + petBottleDeposit
         : petBottleTaxable + petBottleDeposit;
