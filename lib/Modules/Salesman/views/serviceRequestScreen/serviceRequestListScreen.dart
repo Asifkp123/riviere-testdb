@@ -2201,6 +2201,9 @@ class TicketCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(ticket.customerId);
+    print(ticket.docId);
+    print("ticket.customerId");
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
