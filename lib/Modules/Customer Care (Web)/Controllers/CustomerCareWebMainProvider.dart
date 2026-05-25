@@ -86,6 +86,8 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
+    print("its working here 22222222222");
+
     getCustomerTypes();
     getRegionsForAdmin();
     getRouteDetails();
@@ -9951,19 +9953,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
     try {
-      List<QueryDocumentSnapshot> result = List.from(allFilteredActivityList);
+      if (allFilteredActivityList.isNotEmpty) {
+        List<QueryDocumentSnapshot> result = List.from(allFilteredActivityList);
 
-      int skip = pageIndex * activityPageSize;
+        int skip = pageIndex * activityPageSize;
 
-      result = result.skip(skip).take(activityPageSize).toList();
+        result = result.skip(skip).take(activityPageSize).toList();
 
-      // ✅ Ensure page exists
-      while (activityPages.length <= pageIndex) {
-        activityPages.add([]);
+        // ✅ Ensure page exists
+        while (activityPages.length <= pageIndex) {
+          activityPages.add([]);
+        }
+
+        activityPages[pageIndex] = result;
+        activityCurrentPageIndex = pageIndex;
+      } else {
+        // Fallback to Firebase pagination for unfiltered initial load
+        await fetchSpecificActivityPages(pageIndex, callType);
       }
-
-      activityPages[pageIndex] = result;
-      activityCurrentPageIndex = pageIndex;
     } catch (e) {
       print("Error fetching page $pageIndex: $e");
       throw e;

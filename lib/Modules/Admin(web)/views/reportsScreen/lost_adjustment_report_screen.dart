@@ -276,7 +276,8 @@ class LostAdjustmentReportScreen extends StatelessWidget {
 
     for (var entry in list.asMap().entries) {
       final e = entry.value;
-
+       print(e.customerId);
+       print('gfbhjbhdbsfhbhjf');
       // If no products → still show one row
       if (e.lostProducts.isEmpty) {
         finalRows.add([

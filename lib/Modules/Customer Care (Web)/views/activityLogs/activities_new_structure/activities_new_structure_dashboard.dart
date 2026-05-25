@@ -37,21 +37,8 @@ class ActivitiesNewStructure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        // Use existing providers from parent context
-        ChangeNotifierProvider.value(
-            value: Provider.of<CustomerCareWebMainProvider>(context,
-                listen: false)),
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTasksProvider>(context, listen: false)),
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
-        ChangeNotifierProvider.value(
-            value: Provider.of<MainProvider>(context, listen: false)),
-      ],
-      child: const ActivitiesNewStructureDashboard(),
-    );
+    print("HERERERERERERERE");
+    return const ActivitiesNewStructureDashboard();
   }
 }
 
@@ -723,6 +710,7 @@ class TopHeader extends StatelessWidget {
                                     TextButton(
                                       onPressed: () {
                                         carePro.setActivityAllDateClear();
+                                        carePro.applyInitialActivityFilter(carePro.selectedCategory);
                                         Navigator.pop(context);
                                       },
                                       child: const Text("Clear",
@@ -758,6 +746,7 @@ class TopHeader extends StatelessWidget {
                                             // Venamenkil ivide oru Snack-bar kaanikam
                                           }
                                         }
+                                        carePro.applyInitialActivityFilter(carePro.selectedCategory);
                                         Navigator.pop(context);
                                       },
                                       child: const Text("OK",
@@ -1989,8 +1978,7 @@ class TasksListPanel extends StatelessWidget {
             Expanded(
               child: ListView.builder(
                 itemCount: tasks.length,
-                itemBuilder: (context, index) {
-                  final task = tasks[index];
+                itemBuilder: (context, index) {                  final task = tasks[index];
                   return InkWell(
                     onTap: () {
                       provider.selectActivityIndex(index);
@@ -2145,6 +2133,7 @@ class TaskListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DateTime createdDate = DateTime.parse(task.createdAt);
     return Row(
       children: [
         // Task Icon
@@ -2264,7 +2253,8 @@ class TaskListItem extends StatelessWidget {
                             task.callType == 'NEW_CONNECTION'
                         ? DateFormat('dd MMMM yyyy')
                             .format(task.createdDateTime)
-                        : task.date,
+                        :    DateFormat('dd MMMM yyyy').format(createdDate),
+
                     style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w400,
