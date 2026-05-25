@@ -3054,7 +3054,6 @@ class MainProvider with ChangeNotifier {
       final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
       final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
 
-      // ✅ Query 1 — Timestamp ആയി store ചെയ്തവ
       final query1 = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('REGION_ID', isEqualTo: addedByRegionId)
@@ -3067,7 +3066,7 @@ class MainProvider with ChangeNotifier {
               isLessThanOrEqualTo: endOfDay)
           .get();
 
-      // ✅ Query 2 — MILLIS ആയി store ചെയ്തവ
+
       final query2 = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('REGION_ID', isEqualTo: addedByRegionId)
@@ -3080,7 +3079,7 @@ class MainProvider with ChangeNotifier {
               isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch)
           .get();
 
-      // ✅ Merge — duplicate avoid ചെയ്യാൻ doc.id ഉപയോഗിക്കുന്നു
+
       final mergedDocs = <String, QueryDocumentSnapshot>{};
 
       for (var doc in query1.docs) {

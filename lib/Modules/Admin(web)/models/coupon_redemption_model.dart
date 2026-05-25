@@ -156,6 +156,7 @@ class CouponIssueReportModel {
   String staff;
   String staffType;
   DateTime? transferDate;
+  String transferStaffName;
 
   List<CouponIssueDetailModel> coupons;
 
@@ -169,6 +170,7 @@ class CouponIssueReportModel {
     required this.staff,
     required this.staffType,
     required this.transferDate,
+    required this.transferStaffName,
     required this.coupons,
     required this.totalQuantity,
   });
@@ -210,6 +212,7 @@ class CouponIssueReportModel {
       staffType: map["TRANSFER_TO_STAFF_TYPE"] ?? "",
       staff: map["TRANSFER_TO_STAFF_NAME"] ?? "",
       transferDate: getDate(map["ADDED_DATE"]),
+      transferStaffName: map["ADDED_BY_NAME"] ?? "",
       coupons: couponList,
       totalQuantity: totalQty,
     );

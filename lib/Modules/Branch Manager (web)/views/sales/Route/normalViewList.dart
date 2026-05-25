@@ -86,7 +86,7 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
                 ),
               );
 
-              // ✅ Dialog render ആകാൻ wait ചെയ്യുക
+
               await Future.delayed(const Duration(milliseconds: 100));
 
               try {
@@ -101,7 +101,7 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
                 DateTime endDate = firstDate.add(
                     const Duration(hours: 23, seconds: 59, minutes: 59));
 
-                // ✅ ഓരോന്നും await ചെയ്യുക
+
                 await bmSalesProvider.fetchProductSalesAmountRoute(
                   regionId: regionId,
                   regionName: regionName,

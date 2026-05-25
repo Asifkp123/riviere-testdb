@@ -608,7 +608,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
-            // home:StockTransferReportPage(),
+            home:StockTransferReportPage(),
           );
         });
   }

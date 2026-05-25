@@ -193,17 +193,74 @@ class CouponCustomersReport extends StatelessWidget {
                               }
                             },
                           ),
+                          CustomDropdownButton(
+                            options:const [
+                              'Customer Type',
+                              'Residence Customer',
+                              'Residence',
+                              'Corporate customer',
+                              'Watchman',
+                              'Shop',
+                            ],
+                            initialValue: reportsPro.selectedCouponCustomerReport==""?'':reportsPro.selectedCouponCustomerReport,
+                            hintText: "Customer Type",
+                            width: 230,
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                reportsPro.setSelecteedCouponCustomerReport(
+                                    selection);
+                                print('Selected type: $selection');
+                              }},
+
+                          ),
+                          CustomDropdownButton(
+                            width: 130,
+                            options: const [
+                              'Monday',
+                              'Tuesday',
+                              'Wednesday',
+                              'Thursday',
+                              'Saturday',
+                              'Sunday',
+                            ],
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                reportsPro
+                                    .setSelectedCouponCustomerForReport(
+                                    selection);
+                              }
+                            },
+                            initialValue: reportsPro
+                                .selectedCouponCustomerForReport,
+                            hintText: 'Service Day',
+                          ),
+                          CustomDropdownButton(
+                            width: 150,
+                            options: reportsPro.uniqueCouponNamesInCustomerReport,
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                reportsPro.setSelectedCouponNameCustomerReport(selection);
+                              }
+                            },
+                            initialValue: reportsPro.selectedCouponNameCustomerReport,
+                            hintText: 'Coupon Name',
+                          ),
+
+
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               SearchButton(
-                                  onTap: () {
-                                    reportsPro.fetchInitialCouponCustomers(
+                                  onTap: () async {
+                                await    reportsPro.fetchInitialCouponCustomers(
                                       queryText: reportsPro.couponCustomerSearchController.text,
-                                        fromDate: adminPro.fromEnquiryReportDate,
-                                        toDate: adminPro.toEnquiryReportDate,
-                                      regionQuery: adminPro.selectedRegionForCustomerReport,
-                                      routeQuery: reportsPro.selectedRouteNoForReport
+                                        fromDate: adminPro.fromCustomerReportDate,
+                                        toDate: adminPro.toCustomerReportDate,
+                                    customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
+                                    regionQuery: adminPro.selectedRegionForCustomerReport,
+                                      routeQuery: reportsPro.selectedRouteNoForReport,
+                                    serviceDayQuery:reportsPro.selectedCouponCustomerForReport
+
 
                                     );
                                   }),
@@ -407,30 +464,36 @@ class PaginationCouponCustomerWidget extends StatelessWidget {
             reportsPro.fetchCouponCustomerAtPage(
               pageIndex,
               queryText: reportsPro.couponCustomerSearchController.text,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeQuery: reportsPro.selectedRouteNoForReport,
+              customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
+              serviceDayQuery: reportsPro.selectedCouponCustomerForReport,
             );
           },
           onPreviousPage: () {
             reportsPro.fetchCouponCustomerAtPage(
               reportsPro.couponCustomerCurrentPageIndex - 1,
               queryText: reportsPro.couponCustomerSearchController.text,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeQuery: reportsPro.selectedRouteNoForReport,
+              customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
+              serviceDayQuery: reportsPro.selectedCouponCustomerForReport,
             );
           },
           onNextPage: (_) {
             reportsPro.fetchCouponCustomerAtPage(
               reportsPro.couponCustomerCurrentPageIndex + 1,
               queryText: reportsPro.couponCustomerSearchController.text,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeQuery: reportsPro.selectedRouteNoForReport,
+              customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
+              serviceDayQuery: reportsPro.selectedCouponCustomerForReport,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

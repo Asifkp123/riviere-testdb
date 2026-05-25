@@ -67,8 +67,10 @@ class PetBottleDiscountModel {
 
     productsMap.forEach((key, value) {
       final productData = Map<String, dynamic>.from(value);
+      final String dbStatus =
+          (productData['APPROVAL_STATUS'] as String? ?? '').toUpperCase();
 
-      if (productData['APPROVAL_STATUS'] == status) {
+      if (status.isEmpty || dbStatus == status.toUpperCase()) {
         filteredProducts.add(
           DiscountedProductModel.fromMap(productData),
         );

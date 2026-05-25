@@ -714,7 +714,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         }
       }
 
-      // ✅ STEP 4: parameter ആയി വന്ന activity use ചെയ്യുക (last resort)
+
       if (task == null && activity != null) {
         task = activity;
         print("Using activity parameter as task");

@@ -19,6 +19,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xls;
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/ServiceRequestModel.dart';
@@ -20529,6 +20530,85 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Select a date range (From + To) in one picker — used by Lost Adjustment Report
+  Future<void> selectDateRangeEnquiryReport(BuildContext context) async {
+    DateTime? pickedFrom = fromEnquiryReportDate;
+    DateTime? pickedTo = toEnquiryReportDate;
+
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            "Select Date Range",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          content: SizedBox(
+            height: 350,
+            width: 350,
+            child: SfDateRangePicker(
+              selectionMode: DateRangePickerSelectionMode.range,
+              initialSelectedRange: PickerDateRange(
+                fromEnquiryReportDate,
+                toEnquiryReportDate,
+              ),
+              maxDate: DateTime.now(),
+              onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                if (args.value is PickerDateRange) {
+                  pickedFrom = (args.value as PickerDateRange).startDate;
+                  pickedTo = (args.value as PickerDateRange).endDate;
+                }
+              },
+              headerStyle: DateRangePickerHeaderStyle(
+                textStyle: GoogleFonts.inter(
+                  color: black1111,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              monthViewSettings: const DateRangePickerMonthViewSettings(
+                firstDayOfWeek: 1,
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                fromEnquiryReportDate = null;
+                toEnquiryReportDate = null;
+                notifyListeners();
+                Navigator.pop(context);
+              },
+              child: const Text("Clear", style: TextStyle(color: Colors.grey)),
+            ),
+            TextButton(
+              onPressed: () {
+                final start = pickedFrom;
+                final end = pickedTo ?? pickedFrom;
+
+                if (start != null && end != null) {
+                  fromEnquiryReportDate =
+                      DateTime(start.year, start.month, start.day, 0, 0, 0);
+                  toEnquiryReportDate =
+                      DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+                  notifyListeners();
+                }
+
+                Navigator.pop(context);
+              },
+              child: const Text(
+                "OK",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   /// Reusable snackBar
   void _showError(BuildContext context, String message) {
@@ -20864,7 +20944,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String selectedCustomerTypeForReport = '';
+  String selectedCustomerTypeForReport = 'Customer Type';
 
   void setSelecteedCustomerTypeForCustomerReport(String type) {
     selectedCustomerTypeForReport = type;
@@ -21217,7 +21297,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   DateTime? fromCustomerReportDate;
-  DateTime? toCustomerReportDate;
+    DateTime? toCustomerReportDate;
 
   void selectCustomerReportDateFilter(BuildContext context) async {
     await showDialog(
@@ -28622,9 +28702,39 @@ class AdminProvider with ChangeNotifier {
       List<CouponIssueReportModel> results) {
     couponIssueReportList = results;
 
-    filterCouponIssueReportList = List<CouponIssueReportModel>.from(results);
+    filterCouponIssueReportListLocal();
+  }
 
+  String selectedCouponNameForReport = 'Coupon Name';
+
+  void setSelectedCouponNameReport(String name) {
+    selectedCouponNameForReport = name;
+    filterCouponIssueReportListLocal();
+  }
+
+  void filterCouponIssueReportListLocal() {
+    if (selectedCouponNameForReport == 'Coupon Name') {
+      filterCouponIssueReportList = List<CouponIssueReportModel>.from(couponIssueReportList);
+    } else {
+      filterCouponIssueReportList = couponIssueReportList.where((report) {
+        return report.coupons.any((c) =>
+            c.couponName.trim().toLowerCase() ==
+            selectedCouponNameForReport.trim().toLowerCase());
+      }).toList();
+    }
     notifyListeners();
+  }
+
+  List<String> get uniqueCouponNamesInReport {
+    Set<String> names = {'Coupon Name'};
+    for (var report in couponIssueReportList) {
+      for (var c in report.coupons) {
+        if (c.couponName.trim().isNotEmpty) {
+          names.add(c.couponName.trim());
+        }
+      }
+    }
+    return names.toList();
   }
 
   static final SearchClient _couponIssueClient = SearchClient(
@@ -29686,6 +29796,124 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  bool _isDownloadingCouponIssueExcel = false;
+
+  Future<void> downloadFilteredCouponIssueReportAsExcel() async {
+    if (_isDownloadingCouponIssueExcel) return;
+    _isDownloadingCouponIssueExcel = true;
+
+    try {
+      var excel = Excel.createExcel();
+      Sheet sheetObject = excel['Coupon Issue Report'];
+      excel.setDefaultSheet('Coupon Issue Report');
+
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          excel.delete('Sheet1');
+        } catch (e) {}
+      }
+
+      sheetObject.appendRow(['Coupon Issue Report']);
+      sheetObject.appendRow([]);
+
+      final headers = [
+        'SL',
+        'Added Date',
+        'Region',
+        'Route',
+        'Transfere Staff Name',
+        'Accepted Staff Name',
+        'Accepted Staff Type',
+        'Issued Coupon Book',
+        'Issued Coupon Count',
+      ];
+
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        fontFamily: getFontFamily(FontFamily.Calibri),
+        backgroundColorHex: '#E0E0E0',
+        horizontalAlign: HorizontalAlign.Center,
+      );
+
+      sheetObject.appendRow(headers);
+
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheetObject.cell(
+          CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i),
+        );
+        cell.cellStyle = headerStyle;
+      }
+
+      int serialNumber = 1;
+
+      for (var report in filterCouponIssueReportList) {
+        String formattedDate = report.transferDate != null
+            ? DateFormat('dd-MM-yyyy').format(report.transferDate!)
+            : '-';
+
+        if (report.coupons.isEmpty) {
+          sheetObject.appendRow([
+            serialNumber,
+            formattedDate,
+            report.regionName,
+            report.route,
+            report.transferStaffName,
+            report.staff,
+            report.staffType,
+            '-',
+            '-',
+          ]);
+          serialNumber++;
+        } else {
+          String couponNames = report.coupons.map((c) => c.couponName).join(', ');
+          String couponCounts = report.coupons.map((c) => c.quantity.toString()).join(', ');
+
+          sheetObject.appendRow([
+            serialNumber,
+            formattedDate,
+            report.regionName,
+            report.route,
+            report.transferStaffName,
+            report.staff,
+            report.staffType,
+            couponNames,
+            couponCounts,
+          ]);
+          serialNumber++;
+        }
+      }
+
+      for (int i = 0; i < headers.length; i++) {
+        sheetObject.setColWidth(i, 20);
+      }
+
+      if (kIsWeb) {
+        final fileBytes = excel.save();
+        if (fileBytes == null) return;
+
+        final fileName = "coupon_issue_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        final blob = html.Blob(
+          [Uint8List.fromList(fileBytes)],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print("Error downloading excel: $e");
+    } finally {
+      _isDownloadingCouponIssueExcel = false;
+    }
+  }
+
   void refreshCouponIssueReport() {
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
@@ -29694,6 +29922,7 @@ class AdminProvider with ChangeNotifier {
 
     selectedCustomerTypeForReport = '';
     selectedStaffTypeReport = 'Staff Type';
+    selectedCouponNameForReport = 'Coupon Name';
     selectedValueforreport = '';
     selectedExecutive = '';
     fromCustomerReportDate = null;

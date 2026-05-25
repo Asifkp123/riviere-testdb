@@ -11,12 +11,14 @@ import 'package:printing/printing.dart';
 class _SummaryTableRow {
   final String name;
   final int loaded, unloaded, sold, damaged;
+  final int foc;
   const _SummaryTableRow({
     required this.name,
     required this.loaded,
     required this.unloaded,
     required this.sold,
     required this.damaged,
+    this.foc = 0,
   });
 }
 
@@ -26,12 +28,14 @@ class ProductSummaryRow {
   final int unloaded;
   final int sold;
   final int damaged;
+  final int foc;
   ProductSummaryRow({
     required this.productName,
     required this.loaded,
     required this.unloaded,
     required this.sold,
     required this.damaged,
+    this.foc = 0,
   });
 }
 class TransferProductRow {
@@ -96,6 +100,8 @@ class SalesSummary {
   int loadedFiveGallon;
   int unloadedFiveGallon;
   int couponRedeemedTotal;        // ← ADD THIS
+  int mFocBottles;      // ← NEW
+  int focBottles;
   List<ProductSummaryRow> productSummaryRows;
   List<CouponRow> coupons;
   List<CouponBookRow> couponBooks; // ← ADD THIS
@@ -107,6 +113,8 @@ class SalesSummary {
     this.loadedFiveGallon = 0,
     this.unloadedFiveGallon = 0,
     this.couponRedeemedTotal = 0,        // ← ADD THIS
+    this.mFocBottles = 0,           // ← NEW
+    this.focBottles = 0,
     List<ProductSummaryRow>? productSummaryRows,
     List<CouponRow>? coupons,
     List<CouponBookRow>? couponBooks,    // ← ADD THIS
@@ -206,7 +214,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     try {
       final snap = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver', 'Sales Executive'])
           .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
       final list = snap.docs.map((d) {
@@ -520,6 +528,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 
       int filledFiveGallonSold = 0;
       int returnBottles        = 0;
+      int mFocBottlesTotal = 0;     // ← NEW
+      int focBottlesTotal = 0;
       final Map<String, int>        billsProductSold  = {}; // productName → sold qty
       final Map<String, CouponRow>  couponMap         = {};
       int totalCouponRedeemed = 0;
@@ -528,7 +538,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         final data = doc.data();
         filledFiveGallonSold += (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         returnBottles        += (data['RETURN_BOTTLES'] ?? 0) as int;
-
+        mFocBottlesTotal += (data['M_FOC_BOTTLES'] ?? 0) as int;
+        focBottlesTotal += (data['FOC_BOTTLES'] ?? 0) as int;
         // coupons
         for (final c in (data['COUPON_DETAILS'] as List<dynamic>? ?? [])) {
           final cm    = c as Map<String, dynamic>;
@@ -561,6 +572,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           final p     = entry.value as Map<String, dynamic>;
           final pName = (p['NAME'] ?? entry.key) as String;
           final pQty  = (p['QUANTITY'] ?? 0) as int;
+          final pFoc  = (p['FOC'] ?? p['FOC_QUANTITY'] ?? 0) as int;
           if (pQty > 0 && pName.isNotEmpty) {
             billsProductSold[pName] = (billsProductSold[pName] ?? 0) + pQty;
           }
@@ -576,10 +588,16 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
 
       if (_salesTab == 'staff' && _selectedStaff != null) {
-        // filter by route number of selected staff
-        if (_selectedStaff!.routeNumber.isNotEmpty) {
+        if (_selectedStaff!.jobRole == 'Sales Executive') {
+          // Executive: TRANSFER_TO_EXECUTIVE_ID filter
           transferQuery = transferQuery.where(
-              'TRANSFER_TO_ROUTE_NUMBER', isEqualTo: _selectedStaff!.routeNumber);
+              'TRANSFER_TO_EXECUTIVE_ID', isEqualTo: _selectedStaff!.id);
+        } else {
+          // Salesman / Driver: route number filter
+          if (_selectedStaff!.routeNumber.isNotEmpty) {
+            transferQuery = transferQuery.where(
+                'TRANSFER_TO_ROUTE_NUMBER', isEqualTo: _selectedStaff!.routeNumber);
+          }
         }
       } else if (_salesTab == 'route' && _selectedSalesRegionId != null) {
         transferQuery = transferQuery.where(
@@ -696,6 +714,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           unloaded: tData['unloaded']!,
           sold:     sold,
           damaged:  0, // product-level damage not tracked separately
+          foc:      tData['foc'] ?? 0,
         );
       }).toList();
 
@@ -706,6 +725,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           loadedFiveGallon:    loadedFiveGallon,
           unloadedFiveGallon:  unloadedFiveGallon,
           couponRedeemedTotal: totalCouponRedeemed,          // ← ADD
+          mFocBottles: mFocBottlesTotal,      // ← NEW
+          focBottles: focBottlesTotal,
           productSummaryRows:  productSummaryRows,
           coupons:             couponMap.values.toList(),
           couponBooks:         couponBookMap.values.toList(), // ← ADD
@@ -1465,7 +1486,9 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          s.jobRole == 'Driver' ? 'DRV' : 'SLM',
+                          s.jobRole == 'Driver' ? 'DRV'
+                              : s.jobRole == 'Sales Executive' ? 'EXC'
+                              : 'SLM',
                           style: const TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
@@ -1597,6 +1620,10 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
             const SizedBox(width: 8),
             _metricCard('Damaged Empty', s.damagedEmpty,
                 const Color(0xFF92400E), const Color(0xFFFFFBEB)),
+            const SizedBox(width: 8),
+            _metricCard('M FOC', s.mFocBottles, const Color(0xFF7C3AED), const Color(0xFFF5F3FF)),
+            const SizedBox(width: 8),
+            _metricCard('FOC', s.focBottles, const Color(0xFFD97706), const Color(0xFFFFFBEB)),
           ]),
           const SizedBox(height: 14),
 
@@ -1605,17 +1632,18 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                 const Color(0xFF2563EB)),
             const SizedBox(height: 6),
             _buildSalesTable(
-              columns: const ['Product Name', 'Loaded', 'Unloaded', 'Sold'],
+              columns: const ['Product Name', 'Loaded', 'Unloaded', 'Sold', 'FOC'],
               rows: s.productSummaryRows
                   .map((p) => [
                 p.productName,
                 '${p.loaded}',
                 '${p.unloaded}',
                 '${p.sold}',
+                '${p.foc}',
               ])
                   .toList(),
-              colWidths: const [180.0, 70.0, 80.0, 60.0],
-              numericCols: const [1, 2, 3],
+              colWidths: const [180.0, 70.0, 80.0, 60.0, 60.0],   // ← Updated
+              numericCols: const [1, 2, 3, 4],
             ),
             const SizedBox(height: 14),
           ],
@@ -1797,6 +1825,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               SizedBox(width: 70, child: Center(child: Text('Loaded',   style: headerStyle))),
               SizedBox(width: 70, child: Center(child: Text('Unloaded', style: headerStyle))),
               SizedBox(width: 55, child: Center(child: Text('Sold',     style: headerStyle))),
+              SizedBox(width: 55, child: Center(child: Text('FOC', style: headerStyle))),
               SizedBox(width: 65, child: Center(child: Text('Damaged',  style: headerStyle))),
             ]),
           ),
@@ -1835,6 +1864,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                             style: cellStyle.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: const Color(0xFF7C3AED))))),
+                SizedBox(width: 55, child: Center(child: Text('${r.foc}',     // ← NEW
+                    style: cellStyle.copyWith(fontWeight: FontWeight.w600, color: const Color(0xFFD97706))))),
                 SizedBox(
                     width: 65,
                     child: Center(
@@ -1951,6 +1982,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                                       sold: s.returnBottles,
                                       damaged: 0,
                                     ),
+                                    _SummaryTableRow(name: 'M FOC Bottles', loaded: 0, unloaded: 0, sold: s.mFocBottles, damaged: 0),
+                                    _SummaryTableRow(name: 'FOC Bottles', loaded: 0, unloaded: 0, sold: s.focBottles, damaged: 0),
                                     _SummaryTableRow(
                                       name: 'Coupon Sale (Redeemed)',
                                       loaded: 0,
@@ -1975,6 +2008,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
                                       unloaded: p.unloaded,
                                       sold: p.sold,
                                       damaged: p.damaged,
+                                      foc: p.foc,
                                     ))
                                         .toList(),
                                   ),
@@ -2698,9 +2732,21 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     final s = _salesSummary!;
     final pdf = pw.Document();
     final dateStr = DateFormat('dd MMM yyyy').format(_selectedDate);
-    final staffName = _selectedStaff?.name ?? 'Route Sales';
-    final staffRoute = _selectedStaff?.routeNumber ?? '';
+    String headerText = '';
 
+    if (_salesTab == 'staff' && _selectedStaff != null) {
+      headerText = _selectedStaff!.displayLabel;  // e.g. "3706 – sinsar manA"
+    } else {
+      final routeVal = _routeSearchCtrl.text.trim();
+      if (routeVal.isNotEmpty) {
+        headerText = 'Route Sales - $routeVal';
+      } else {
+        headerText = 'Route Sales - ${_selectedSalesRegionName ?? "All Routes"}';
+      }
+    }
+    final regionName = _salesTab == 'staff'
+        ? (_selectedStaff != null ? "Region: ${_selectedSalesRegionName ?? 'N/A'}" : '')
+        : (_selectedSalesRegionName != null ? " - ${_selectedSalesRegionName}" : '');
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
@@ -2710,102 +2756,120 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           children: [
             pw.Text('Sales Report',
                 style: pw.TextStyle(
-                    fontSize: 16, fontWeight: pw.FontWeight.bold)),
-            pw.SizedBox(height: 4),
+                    fontSize: 18, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 6),
             pw.Text(
-                'Staff/Route: $staffName   Date: $dateStr',
-                style: const pw.TextStyle(
-                    fontSize: 9, color: PdfColors.grey600)),
-            pw.SizedBox(height: 8),
-            pw.Row(children: [
-              _pdfChip('Filled 5G', '${s.filledFiveGallon}'),
-              pw.SizedBox(width: 10),
-              _pdfChip('Return', '${s.returnBottles}'),
-              pw.SizedBox(width: 10),
-              _pdfChip('Dmg Filled', '${s.damagedFilled}'),
-              pw.SizedBox(width: 10),
-              _pdfChip('Dmg Empty', '${s.damagedEmpty}'),
-            ]),
-            pw.SizedBox(height: 8),
-            pw.Divider(thickness: 0.5),
+              '$headerText$regionName   |   Date: $dateStr',
+              style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700),
+            ),
+            pw.SizedBox(height: 12),
+            pw.Divider(thickness: 1, color: PdfColors.grey300),
+            pw.SizedBox(height: 12),
           ],
         ),
         build: (context) {
           final widgets = <pw.Widget>[];
 
+          // ==================== FIVE GALLON SUMMARY ====================
+          widgets.add(
+            pw.Text('Five Gallon Summary',
+                style: pw.TextStyle(
+                    fontSize: 13, fontWeight: pw.FontWeight.bold, color: PdfColors.blue800)),
+          );
+          widgets.add(pw.SizedBox(height: 8));
+
+          widgets.add(
+            pw.TableHelper.fromTextArray(
+              border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.8),
+              headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+              headerStyle: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+              cellStyle: const pw.TextStyle(fontSize: 9.5),
+              cellAlignment: pw.Alignment.center,
+              headerAlignment: pw.Alignment.center,
+              headers: ['Product', 'Loaded', 'Unloaded', 'Sold', 'FOC', 'Damaged'],
+              data: [
+                // Filled 5 Gallon
+                ['Filled 5 Gallon Bottle',
+                  '${s.loadedFiveGallon}',
+                  '${s.unloadedFiveGallon}',
+                  '${s.filledFiveGallon}',
+                  '0',
+                  '${s.damagedFilled}'],
+                // Return Bottles
+                ['Return Bottles', '0', '0', '${s.returnBottles}', '0', '0'],
+                // M FOC
+                ['M FOC Bottles', '0', '0', '${s.mFocBottles}', '0', '0'],
+                // FOC
+                ['FOC Bottles', '0', '0', '${s.focBottles}', '0', '0'],
+                // Coupon
+                ['Coupon Sale (Redeemed)', '0', '0', '${s.couponRedeemedTotal}', '0', '0'],
+              ],
+              oddRowDecoration: const pw.BoxDecoration(color: PdfColors.grey50),
+            ),
+          );
+
+          widgets.add(pw.SizedBox(height: 20));
+
+          // ==================== PRODUCTS TABLE ====================
           if (s.productSummaryRows.isNotEmpty) {
             widgets.add(
-              pw.Text('Product Sales',
+              pw.Text('Products',
                   style: pw.TextStyle(
-                      fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                      fontSize: 13, fontWeight: pw.FontWeight.bold, color: PdfColors.blue800)),
             );
-            widgets.add(pw.SizedBox(height: 6));
+            widgets.add(pw.SizedBox(height: 8));
+
             widgets.add(
               pw.TableHelper.fromTextArray(
-                border: pw.TableBorder.all(
-                    color: PdfColors.grey300, width: 0.5),
-                headerDecoration:
-                const pw.BoxDecoration(color: PdfColors.grey200),
-                headerStyle: pw.TextStyle(
-                    fontSize: 9, fontWeight: pw.FontWeight.bold),
-                cellStyle: const pw.TextStyle(fontSize: 9),
-                headers: ['Product Name', 'Loaded', 'Unloaded', 'Sold'],
-                data: s.productSummaryRows
-                    .map((p) => [
+                border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.8),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                headerStyle: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+                cellStyle: const pw.TextStyle(fontSize: 9.5),
+                cellAlignment: pw.Alignment.centerLeft,
+                headerAlignment: pw.Alignment.center,
+                headers: ['Product', 'Loaded', 'Unloaded', 'Sold', 'FOC', 'Damaged'],
+                data: s.productSummaryRows.map((p) => [
                   p.productName,
                   '${p.loaded}',
                   '${p.unloaded}',
                   '${p.sold}',
-                ])
-                    .toList(),
-                oddRowDecoration:
-                const pw.BoxDecoration(color: PdfColors.grey50),
+                  '${p.foc}',
+                  '${p.damaged}',
+                ]).toList(),
+                oddRowDecoration: const pw.BoxDecoration(color: PdfColors.grey50),
               ),
             );
-            widgets.add(pw.SizedBox(height: 16));
           }
 
+          // Coupons (if any)
           if (s.coupons.isNotEmpty) {
+            widgets.add(pw.SizedBox(height: 20));
             widgets.add(
               pw.Text('Coupon Sales',
-                  style: pw.TextStyle(
-                      fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                  style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
             );
-            widgets.add(pw.SizedBox(height: 6));
+            widgets.add(pw.SizedBox(height: 8));
             widgets.add(
               pw.TableHelper.fromTextArray(
-                border: pw.TableBorder.all(
-                    color: PdfColors.grey300, width: 0.5),
-                headerDecoration:
-                const pw.BoxDecoration(color: PdfColors.grey200),
-                headerStyle: pw.TextStyle(
-                    fontSize: 9, fontWeight: pw.FontWeight.bold),
-                cellStyle: const pw.TextStyle(fontSize: 9),
+                border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
                 headers: ['Coupon Name', 'Redeemed Count'],
-                data: s.coupons
-                    .map((c) => [c.couponName, '${c.redeemedCount}'])
-                    .toList(),
-                oddRowDecoration:
-                const pw.BoxDecoration(color: PdfColors.grey50),
+                data: s.coupons.map((c) => [c.couponName, '${c.redeemedCount}']).toList(),
               ),
             );
           }
 
           return widgets;
         },
-
         footer: (context) => pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
               'Generated: ${DateFormat('dd MMM yyyy – HH:mm').format(DateTime.now())}',
-              style: const pw.TextStyle(
-                  fontSize: 8, color: PdfColors.grey500),
+              style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey500),
             ),
             pw.Text(
               'Page ${context.pageNumber} of ${context.pagesCount}',
-              style: const pw.TextStyle(
-                  fontSize: 8, color: PdfColors.grey500),
+              style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey500),
             ),
           ],
         ),
@@ -2813,8 +2877,6 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     );
 
     final bytes = await pdf.save();
-
-    // Direct Download
     await Printing.sharePdf(
       bytes: bytes,
       filename: 'sales_report_${DateFormat('yyyyMMdd').format(_selectedDate)}.pdf',
