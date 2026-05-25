@@ -5284,6 +5284,73 @@ class SalesManagerMainProvider with ChangeNotifier {
   //
   //   return totalSalesAmount;
   // }
+  // Future<double> fetchTotalProductSalesAmount({
+  //   required String regionId,
+  //   required String regionName,
+  //   required DateTime startDate,
+  //   required DateTime endDate,
+  // }) async {
+  //   try {
+  //     final snapshot = await db
+  //         .collection("BILLS")
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .get();
+  //
+  //     double totalSalesAmount = 0.0;
+  //
+  //     for (var doc in snapshot.docs) {
+  //       final data = doc.data();
+  //
+  //       DateTime? addedDate;
+  //
+  //       final dateField = data["ADDED_BY_DATE"];
+  //
+  //       // Handle Timestamp
+  //       if (dateField is Timestamp) {
+  //         addedDate = dateField.toDate();
+  //       }
+  //
+  //       // Handle String date
+  //       else if (dateField is String &&
+  //           dateField.trim().isNotEmpty) {
+  //         try {
+  //           addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+  //               .parse(dateField);
+  //         } catch (e) {
+  //           debugPrint(
+  //               "Date parse error in ${doc.id}: $e");
+  //         }
+  //       }
+  //
+  //       if (addedDate == null) continue;
+  //
+  //       final isWithinRange =
+  //           !addedDate.isBefore(startDate) &&
+  //               !addedDate.isAfter(endDate);
+  //
+  //       if (isWithinRange) {
+  //         final salesAmount =
+  //         (data['SALES_AMOUNT_TOTAL_ONLY'] ?? 0);
+  //
+  //         if (salesAmount is num) {
+  //           totalSalesAmount += salesAmount.toDouble();
+  //         } else if (salesAmount is String) {
+  //           totalSalesAmount +=
+  //               double.tryParse(salesAmount) ?? 0.0;
+  //         }
+  //       }
+  //     }
+  //
+  //     debugPrint(
+  //         "SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
+  //
+  //     return totalSalesAmount;
+  //   } catch (e) {
+  //     debugPrint("Error: $e");
+  //     return 0.0;
+  //   }
+  // }
+
   Future<double> fetchTotalProductSalesAmount({
     required String regionId,
     required String regionName,
@@ -5292,65 +5359,39 @@ class SalesManagerMainProvider with ChangeNotifier {
   })
   async {
     try {
+      final startTimestamp = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endTimestamp = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
       final snapshot = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startTimestamp)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endTimestamp)
           .get();
 
       double totalSalesAmount = 0.0;
 
+      print(snapshot);
+      print('dvbhjhvbhjvhjhjvfh');
       for (var doc in snapshot.docs) {
         final data = doc.data();
+        final salesAmount = data['SALES_AMOUNT_TOTAL_ONLY'] ?? 0;
 
-        DateTime? addedDate;
-
-        final dateField = data["ADDED_BY_DATE"];
-
-        // Handle Timestamp
-        if (dateField is Timestamp) {
-          addedDate = dateField.toDate();
-        }
-
-        // Handle String date
-        else if (dateField is String &&
-            dateField.trim().isNotEmpty) {
-          try {
-            addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
-                .parse(dateField);
-          } catch (e) {
-            debugPrint(
-                "Date parse error in ${doc.id}: $e");
-          }
-        }
-
-        if (addedDate == null) continue;
-
-        final isWithinRange =
-            !addedDate.isBefore(startDate) &&
-                !addedDate.isAfter(endDate);
-
-        if (isWithinRange) {
-          final salesAmount =
-          (data['SALES_AMOUNT_TOTAL_ONLY'] ?? 0);
-
-          if (salesAmount is num) {
-            totalSalesAmount += salesAmount.toDouble();
-          } else if (salesAmount is String) {
-            totalSalesAmount +=
-                double.tryParse(salesAmount) ?? 0.0;
-          }
+        if (salesAmount is num) {
+          totalSalesAmount += salesAmount.toDouble();
+        } else if (salesAmount is String) {
+          totalSalesAmount += double.tryParse(salesAmount) ?? 0.0;
         }
       }
 
-      debugPrint(
-          "SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
-
+      debugPrint("[$regionName] SALES_AMOUNT_TOTAL_ONLY: $totalSalesAmount");
       return totalSalesAmount;
     } catch (e) {
-      debugPrint("Error: $e");
+      debugPrint("Error fetching sales for region $regionName: $e");
       return 0.0;
     }
   }
+
   // Future<double> fetchTotalProductSalesAmount({
   //   required String regionId,
   //   required String regionName,
