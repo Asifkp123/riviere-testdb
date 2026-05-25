@@ -1257,8 +1257,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   page: 1,
                   route: dateProvider.selectedRoute,
                   productId: dateProvider.selectedRouteProduct,
-                  fromDate: dateProvider.fromDateCurrentReportRoute,
-                  toDate: selectedDate,
+                  fromDate: dateProvider.fromDateCurrentReportRoute??DateTime.now(),
+                  toDate: selectedDate??DateTime.now(),
                 );
               }
             }
@@ -2015,13 +2015,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     productProvider.calculateTotalPagesRouteReports(
                       productId: value,
                       route: productProvider.selectedRoute,
-                      fromDate: productProvider.fromDateCurrentReportRoute,
-                      toDate: productProvider.toDateCurrentReportRoute,);
+                      fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+                      toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
                     productProvider.getRouteTransferReports(isRefresh:true,page: 1,
                       productId: value,
                       route: productProvider.selectedRoute,
-                      fromDate: productProvider.fromDateCurrentReportRoute,
-                      toDate: productProvider.toDateCurrentReportRoute,);
+                      fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+                      toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
                   }else{
                     productProvider.getWareHouseTransferReports(
                       productId: value,
@@ -2069,15 +2069,15 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     productProvider.calculateTotalPagesRouteReports(
                       productId: value,
                       route: productProvider.selectedRoute,
-                      fromDate: productProvider.fromDateCurrentReportRoute,
-                      toDate: productProvider.toDateCurrentReportRoute,);
+                      fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+                      toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
                        productProvider.getRouteTransferReports(
                         isRefresh:true,
                         page: 1,
                         productId: value,
                         route: productProvider.selectedRoute,
-                        fromDate: productProvider.fromDateCurrentReportRoute,
-                        toDate: productProvider.toDateCurrentReportRoute,
+                        fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
+                        toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),
                       );
                     // } else {
                     //   productProvider.applyRouteReportFilters();
@@ -2316,11 +2316,16 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
             },
             onSelected: (String selection) {
               provider.selectType(selection);
+              provider.calculateTotalPagesRouteReports(
+                productId: provider.selectedRouteProduct,
+                route: provider.selectedRoute,
+                fromDate: provider.fromDateCurrentReportRoute??DateTime.now(),
+                toDate: provider.toDateCurrentReportRoute??DateTime.now(),);
               provider.getRouteTransferReports(isRefresh:true,page: 1,
                 productId: provider.selectedRouteProduct,
                 route: selection,
-                fromDate: provider.fromDateCurrentReportRoute,
-                toDate: provider.toDateCurrentReportRoute,);
+                fromDate: provider.fromDateCurrentReportRoute??DateTime.now(),
+                toDate: provider.toDateCurrentReportRoute??DateTime.now(),);
               // provider.applyRouteReportFilters();
               if(selection!=''){
                 print(selection+' FMKERFR<FM ');
