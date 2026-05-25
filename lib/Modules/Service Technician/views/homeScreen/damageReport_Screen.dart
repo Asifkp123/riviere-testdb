@@ -201,7 +201,7 @@ class DamageReportScreenServiceTechnician extends StatelessWidget {
     final routeProvider =
         Provider.of<Servicerequestcontrollers>(context, listen: false);
 
-    // ✅ Listener once add — hasListeners check ചെയ്ത്
+
     if (!_scrollController.hasListeners) {
       _scrollController.addListener(() {
         if (_scrollController.hasClients &&

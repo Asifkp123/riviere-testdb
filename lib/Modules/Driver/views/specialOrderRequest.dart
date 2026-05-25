@@ -1254,7 +1254,7 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                   setState(() {
                     quantities[title] = (quantities[title] ?? 0) - 1;
                     if (quantities[title]! < 0) {
-                      quantities[title] = 0; // Negative count avoid ചെയ്യാൻ
+                      quantities[title] = 0;
                     }
                   });
                 },

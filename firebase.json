@@ -408,7 +408,7 @@
       ]
     },
     {
-      "site": "salesmanagerwebportal",
+      "site": "phoneorderautofetch",
       "public": "build/web",
       "ignore": [
         "firebase.json",

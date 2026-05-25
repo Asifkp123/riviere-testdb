@@ -269,11 +269,10 @@ class DatabaseFunctionProviders with ChangeNotifier {
       _filteredSales = [];
       notifyListeners();
 
+      // === String Date Range for Today ===
       final now = DateTime.now();
-      final todayStart = Timestamp.fromDate(
-          DateTime(now.year, now.month, now.day, 0, 0, 0));
-      final todayEnd = Timestamp.fromDate(
-          DateTime(now.year, now.month, now.day, 23, 59, 59));
+      final startTimestamp = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final endTimestamp = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final qTitle = trimmed[0].toUpperCase() +
           trimmed.substring(1).toLowerCase();
       final qUpper = trimmed.toUpperCase();
@@ -282,8 +281,8 @@ class DatabaseFunctionProviders with ChangeNotifier {
       final futures = await Future.wait([
 
         _db.collection('BILLS')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStart)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEnd)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startTimestamp)
             .get(),
       ]);
 
@@ -298,24 +297,23 @@ class DatabaseFunctionProviders with ChangeNotifier {
 
           final data = doc.data() as Map<String, dynamic>;
 
-          // today filter
-          final dateTs = data['ADDED_BY_DATE'];
-          if (dateTs == null) continue;
-          final dateMs = (dateTs as Timestamp).millisecondsSinceEpoch;
-          if (dateMs < todayStart.millisecondsSinceEpoch ||
-              dateMs > todayEnd.millisecondsSinceEpoch) continue;
+          final dateStr = data['ADDED_BY_DATE']?.toString();
+          if (dateStr == null) continue;
+
+
+          if (dateStr.compareTo(startTimestamp) < 0 || dateStr.compareTo(endTimestamp) > 0) {
+            continue;
+          }
 
           final name = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase();
-          final phone = (data['CUSTOMER_PHONE'] ?? '').toString();
-          final addedBy = (data['ADDED_BY_NAME'] ?? '')
-              .toString()
-              .toLowerCase();
+          final phone = (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase();
+          final addedBy = (data['ADDED_BY_NAME'] ?? '').toString().toLowerCase();
           final route = (data['ROUTE_NUMBER'] ?? '').toString();
 
           final matched = name.contains(trimmed) ||
               phone.contains(trimmed) ||
               addedBy.contains(trimmed) ||
-              route == trimmed ||
+              route.contains(trimmed) ||           // improved
               route == qUpper;
 
           if (!matched) continue;

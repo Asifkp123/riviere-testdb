@@ -78,8 +78,8 @@ class WaterPriceRequestModel {
     print('Customer: $customerName');
     print('Price: Current: $currentPrice | Requested: $requestedPrice');
     print('Status: $approvalStatus');
-    print('Approved By: $approvedByName'); // Authority Name ഇപ്പൊ കിട്ടും
-    print('Remark: $remark'); // Remarks ഇപ്പൊ കിട്ടും
+    print('Approved By: $approvedByName');
+    print('Remark: $remark');
     print('-----------------------------------------');
   }
 }

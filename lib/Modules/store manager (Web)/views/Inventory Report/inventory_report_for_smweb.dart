@@ -1502,7 +1502,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
   //             dateProvider.setToDateExecutiveReport(selectedDate);
   //           }
   //
-  //           // API call for Executive - ഇവിടെയാണ് fix
+  //
   //           if (dateProvider.fromDateExecutiveReport != null &&
   //               dateProvider.toDateExecutiveReport != null) {
   //             print('Calling Executive API with dates: ${dateProvider.fromDateExecutiveReport} to ${dateProvider.toDateExecutiveReport}');

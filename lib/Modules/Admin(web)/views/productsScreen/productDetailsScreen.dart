@@ -89,7 +89,7 @@ class ProductDetailsScreen extends StatelessWidget {
         print("🔍 allRegionsPrice: $allRegionsPrice");
 
         for (var region in functionProvider.regionsList) {
-          // ✅ firstWhere crash ഒഴിവാക്കി where+firstOrNull use ചെയ്യൂ
+
           final match = allRegionsPrice
               .where((p) => p['region'] == region.regionName)
               .firstOrNull;
