@@ -38,21 +38,7 @@ class ActivitiesNewStructure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     print("HERERERERERERERE");
-    return MultiProvider(
-      providers: [
-        // Use existing providers from parent context
-        ChangeNotifierProvider.value(
-            value: Provider.of<CustomerCareWebMainProvider>(context,
-                listen: false)),
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTasksProvider>(context, listen: false)),
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
-        ChangeNotifierProvider.value(
-            value: Provider.of<MainProvider>(context, listen: false)),
-      ],
-      child: const ActivitiesNewStructureDashboard(),
-    );
+    return const ActivitiesNewStructureDashboard();
   }
 }
 

@@ -53,21 +53,23 @@ class PendingTasksDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        // Use existing PendingTaskProviderNew from parent instead of creating new instance
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
-        // Use existing CustomerCareWebMainProvider from parent instead of creating new instance
-        ChangeNotifierProvider.value(
-            value: Provider.of<CustomerCareWebMainProvider>(context,
-                listen: false)),
-        // Use existing PendingTasksProvider from parent instead of creating new instance
-        ChangeNotifierProvider.value(
-            value: Provider.of<PendingTasksProvider>(context, listen: false)),
-      ],
-      child: const PendingTasksScreen(),
-    );
+    return  const PendingTasksScreen();
+
+    //   MultiProvider(
+    //   providers: [
+    //     // Use existing PendingTaskProviderNew from parent instead of creating new instance
+    //     ChangeNotifierProvider.value(
+    //         value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
+    //     // Use existing CustomerCareWebMainProvider from parent instead of creating new instance
+    //     ChangeNotifierProvider.value(
+    //         value: Provider.of<CustomerCareWebMainProvider>(context,
+    //             listen: false)),
+    //     // Use existing PendingTasksProvider from parent instead of creating new instance
+    //     ChangeNotifierProvider.value(
+    //         value: Provider.of<PendingTasksProvider>(context, listen: false)),
+    //   ],
+    //   child: const PendingTasksScreen(),
+    // );
   }
 }
 

@@ -86,6 +86,8 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
+    print("its working here 22222222222");
+
     getCustomerTypes();
     getRegionsForAdmin();
     getRouteDetails();

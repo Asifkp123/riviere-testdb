@@ -27,6 +27,8 @@ class PendingTasksProvider with ChangeNotifier {
   TextEditingController pendingSearchController=TextEditingController();
 
   PendingTasksProvider(){
+    print("its working here 33333333333");
+
     selectedWeek = "Select Week";
     selectedActivityMonth = "Select Month";
     _generateDateRangesForCurrentMonth();
