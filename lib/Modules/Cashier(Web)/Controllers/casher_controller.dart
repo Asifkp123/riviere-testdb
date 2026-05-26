@@ -3825,11 +3825,12 @@ class CashierProvider with ChangeNotifier {
   TextEditingController searchRouteOrSeCt = TextEditingController();
   List<SearchRouteAndSEModel> salesExecutiveAndRouteList = [];
   clearHomeSearchCt() {
-    searchRouteOrSeCt.clear();
-    isSearchFocused = false;
+    // searchRouteOrSeCt.clear();
+    // isSearchFocused = false;
     salesExecutiveAndRouteList.clear();
     searchedSalesMansList.clear();
-    selectedSearchFilter = '';
+    // selectedSearchFilter = '';
+    _isExpanded = false;
     notifyListeners();
   }
 

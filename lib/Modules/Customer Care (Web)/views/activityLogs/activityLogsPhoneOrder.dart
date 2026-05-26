@@ -690,7 +690,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         // Static headers
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Payment Type",
+                                          child: Text("Payment Type ",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -732,6 +732,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Date Of Delivery",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text("Time Of Delivery",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -827,33 +835,12 @@ class Activitylogsphoneorder extends StatelessWidget {
                                               columnWidths: {
                                                 0: FixedColumnWidth(
                                                     width / 19), // SL.No
-                                                // 1: FixedColumnWidth(width / 8), // Region
-                                                // 2: FixedColumnWidth(width / 9), // Route
                                                 1: FixedColumnWidth(
                                                     width / 9), // Agent Name
-                                                // 4: FixedColumnWidth(width / 7), // Customer type
-                                                // 5: FixedColumnWidth(width / 10), // Customer Name
-                                                // 6: FixedColumnWidth(width / 9), // Customer ID
-                                                // 7: FixedColumnWidth(width / 9), // Mobile Number
-                                                // 8: FixedColumnWidth(width / 9.5), // Service Day
-                                                // 9: FixedColumnWidth(width / 9), // Building Name
-                                                // 10: FixedColumnWidth(width / 8), // Floor Number
-                                                // 11: FixedColumnWidth(width / 9), // Room Number
                                                 2: FixedColumnWidth(
                                                     width / 6), // Product
                                                 3: FixedColumnWidth(
                                                     width / 10), // Quantity
-                                                // Dynamic widths for Accessories products
-                                                // for (int i = 0; i < tValue.accessoriesListNew.length; i++)
-                                                //   14 + i: FixedColumnWidth(screenWidth / 9),
-                                                // // Dynamic widths for Pet Bottles products
-                                                // for (int i = 0; i < tValue.petBottlesListNew.length; i++)
-                                                //   14 + tValue.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                                // // Dynamic widths for Five Gallon products
-                                                // for (int i = 0; i < tValue.fiveGallonListNew.length; i++)
-                                                //   14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                                ///
-                                                // Static widths for remaining columns
                                                 4: FixedColumnWidth(
                                                     width / 10), // Payment Type
                                                 5: FixedColumnWidth(
@@ -867,19 +854,13 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 9: FixedColumnWidth(width /
                                                     10), // Date Of Delivery
                                                 10: FixedColumnWidth(width /
+                                                    10), // Time Of Delivery
+                                                11: FixedColumnWidth(width /
                                                     9), // Customer Message
-                                                11: FixedColumnWidth(
+                                                12: FixedColumnWidth(
                                                     width / 9), // Remarks
-                                                12: FixedColumnWidth(width /
+                                                13: FixedColumnWidth(width /
                                                     9), // Delivery Status
-                                                // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
-                                                // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
-                                                // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
-                                                // 17 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Time Of Order
-                                                // 18 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
-                                                // 19 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
-                                                // 20 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
-                                                // 21 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
                                               },
                                               children: List.generate(
                                                   tValue.activityLogsList
@@ -889,28 +870,9 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 Color colorRow = index.isEven
                                                     ? Colors.white
                                                     : whiteF4F4;
-                                                // Collect all products with non-zero quantities
                                                 List<Map<String, dynamic>>
                                                     productsList = [];
 
-                                                // // Accessories
-                                                // for (var product in tValue.accessoriesListNew) {
-                                                //   var matchedProduct = activity.productModel.firstWhere(
-                                                //         (p) => p.productID == product.productId,
-                                                //     orElse: () => SelectedProduct(
-                                                //         productID: '',
-                                                //         productName: '',
-                                                //         productCategory: '',
-                                                //         price: '',
-                                                //         quantity: 0),
-                                                //   );
-                                                //   if (matchedProduct.quantity > 0) {
-                                                //     productsList.add({
-                                                //       'name': product.productName,
-                                                //       'quantity': matchedProduct.quantity.toString(),
-                                                //     });
-                                                //   }
-                                                // }
                                                 for (var product
                                                     in activity.productModel) {
                                                   if (product.productCategory
@@ -931,7 +893,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         "🟢 Added accessory: ${product.productName}");
                                                   }
                                                 }
-                                                // Pet Bottles
                                                 for (var product in tValue
                                                     .petBottlesListNew) {
                                                   var matchedProduct = activity
@@ -960,26 +921,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   }
                                                 }
 
-                                                // Five Gallon
-                                                // for (var product in tValue.fiveGallonListNew) {
-                                                //   print(tValue.fiveGallonListNew.length);
-                                                //   print("object");
-                                                //   var matchedProduct = activity.productModel.firstWhere(
-                                                //         (p) => p.productID == product.productId,
-                                                //     orElse: () => SelectedProduct(
-                                                //         productID: '',
-                                                //         productName: '',
-                                                //         productCategory: '',
-                                                //         price: '',
-                                                //         quantity: 0),
-                                                //   );
-                                                //   if (matchedProduct.quantity > 0) {
-                                                //     productsList.add({
-                                                //       'name': product.productName,
-                                                //       'quantity': matchedProduct.quantity.toString(),
-                                                //     });
-                                                //   }
-                                                // }
                                                 for (var product
                                                     in activity.productModel) {
                                                   if (product.productCategory
@@ -1003,10 +944,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   }
                                                 }
 
-                                                // 🔵 ADD COUPONS: Check productModel directly for coupons
                                                 for (var product
                                                     in activity.productModel) {
-                                                  // Check if it's a coupon (category is "coupons" or "coupon" or has couponId)
                                                   String? category = product
                                                       .productCategory
                                                       ?.toLowerCase();
@@ -1023,7 +962,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       product.quantity !=
                                                           null &&
                                                       product.quantity! > 0) {
-                                                    // Check if not already added (to avoid duplicates)
                                                     bool alreadyAdded =
                                                         productsList.any((p) =>
                                                             p['name'] ==
@@ -1043,10 +981,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   }
                                                 }
 
-                                                print(
-                                                    "🟡 activityLogsPhoneOrder - Total products in list: ${productsList.length}");
-                                                print(
-                                                    "🟡 activityLogsPhoneOrder - Products: ${productsList.map((p) => '${p['name']} (${p['quantity']})').join(', ')}");
                                                 return TableRow(
                                                   decoration: BoxDecoration(
                                                       color: colorRow),
@@ -1058,24 +992,12 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         height,
                                                         customHeight:
                                                             height / 15),
-                                                    // tableCellText(activity.customerRegion, width, height),
-                                                    // tableCellText(activity.customerRoute, width, height),
                                                     tableCellText(
                                                         activity.agentName,
                                                         width,
                                                         height),
-                                                    // tableCellText(activity.customerCategory, width, height),
-                                                    // tableCellText(activity.customerName, width, height),
-                                                    // tableCellText(activity.customerId, width, height),
-                                                    // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                    // tableCellText(activity.customerDeliveryDay, width, height),
-                                                    // tableCellText(activity.customerBuildingName, width, height),
-                                                    // tableCellText(activity.customerFloorNo, width, height),
-                                                    // tableCellText(activity.customerRoomNo, width, height),
-                                                    /// Products Column
                                                     TableCell(
                                                       child: Container(
-                                                        // height: height/15,
                                                         alignment:
                                                             Alignment.center,
                                                         child: Container(
@@ -1143,11 +1065,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
-
-                                                    /// Quantity Column
                                                     TableCell(
                                                       child: Container(
-                                                        // height: height/15,
                                                         alignment:
                                                             Alignment.center,
                                                         child: Container(
@@ -1215,73 +1134,33 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
-                                                    // Accessories quantities
-                                                    // for (var product in tValue.accessoriesListNew)
-                                                    //   tableCellText(
-                                                    //         () {
-                                                    //       var matchedProduct = activity.productModel.firstWhere(
-                                                    //             (p) => p.productID == product.productId,
-                                                    //         orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                    //       );
-                                                    //       return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                    //     }(),
-                                                    //     screenWidth,
-                                                    //     screenHeight,
-                                                    //   ),
-                                                    // // Pet Bottles quantities
-                                                    // for (var product in tValue.petBottlesListNew)
-                                                    //   tableCellText(
-                                                    //         () {
-                                                    //       var matchedProduct = activity.productModel.firstWhere(
-                                                    //             (p) => p.productID == product.productId,
-                                                    //         orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                    //       );
-                                                    //       return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                    //     }(),
-                                                    //     screenWidth,
-                                                    //     screenHeight,
-                                                    //   ),
-                                                    // // Five Gallon quantities
-                                                    // for (var product in tValue.fiveGallonListNew)
-                                                    //   tableCellText(
-                                                    //         () {
-                                                    //       var matchedProduct = activity.productModel.firstWhere(
-                                                    //             (p) => p.productID == product.productId,
-                                                    //         orElse: () => SelectedProduct(productID: '', productName: '', productCategory: '', price: '', quantity: 0),
-                                                    //       );
-                                                    //       return matchedProduct.quantity == 0 ? "-------" : matchedProduct.quantity.toString();
-                                                    //     }(),
-                                                    //     screenWidth,
-                                                    //     screenHeight,
-                                                    //   ),
                                                     tableCellText(
                                                         activity.paymentType,
                                                         width,
-                                                        height), // Payment Type
+                                                        height),
                                                     tableCellText(
                                                         activity.urgentOrder ==
                                                                 true
                                                             ? "Urgent Order"
                                                             : "---",
                                                         width,
-                                                        height), // Urgent Order
-                                                    tableCellText(
-                                                        activity.date,
-                                                        width,
-                                                        height), // Date Of Order
-                                                    tableCellText(
-                                                        activity.time,
-                                                        width,
-                                                        height), // Time Of Order
-
+                                                        height),
+                                                    tableCellText(activity.date,
+                                                        width, height),
+                                                    tableCellText(activity.time,
+                                                        width, height),
                                                     tableCellText(
                                                         activity.assignedTo,
                                                         width,
-                                                        height), // Assigned To
+                                                        height),
                                                     tableCellText(
                                                         activity.deliveryDate,
                                                         width,
-                                                        height), // Date Of Delivery
+                                                        height),
+                                                    tableCellText(
+                                                        activity.deliveryTime,
+                                                        width,
+                                                        height),
                                                     tableCellText(
                                                         activity.customerMessage
                                                                 .isEmpty
@@ -1289,13 +1168,13 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                             : activity
                                                                 .customerMessage,
                                                         width,
-                                                        height), // Customer Message
+                                                        height),
                                                     tableCellText(
                                                         activity.remarks.isEmpty
                                                             ? "---"
                                                             : activity.remarks,
                                                         width,
-                                                        height), // Customer Message
+                                                        height),
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment
@@ -1356,7 +1235,9 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                                   width:
                                                                       8), // sizedBoxWT5 → horizontal spacing
                                                               // Status change dropdown - only show when assigned to Customer Care
-                                                              if (activity.assignedTo == "Customer Care")
+                                                              if (activity
+                                                                      .assignedTo ==
+                                                                  "Customer Care")
                                                                 Consumer<
                                                                     ActivityLogsProvider>(
                                                                   builder: (context,

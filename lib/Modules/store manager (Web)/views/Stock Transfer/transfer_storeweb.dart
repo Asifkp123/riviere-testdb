@@ -1178,7 +1178,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 'assets/icons/package-received.png',
                                 // bottleType: "FILLED",
                                 focusNode: value1.getFocusNodeUnloading(0),
-                                fieldIndex: 0,
+                                fieldIndex: 0, readOnly: true,
                                 onSubmitted: (_) {
                                   print('onSubmitted called for unloading index: 0');
                                   value1.handleEnterKeyUnloading(fieldIndex: 0);
@@ -1201,6 +1201,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 // bottleType: "EMPTY",
                                 focusNode: value1.getFocusNodeUnloading(1),
                                 fieldIndex: 1,
+                                readOnly: true,
                                 onSubmitted: (_) => value1.handleEnterKeyUnloading(fieldIndex: 1),
                                 // productId: '',
                               ),
@@ -1339,6 +1340,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           additionalHint: 'Type here',
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
+                                                          readOnly: true,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
 
                                                           // productId: item.productId,
@@ -1441,6 +1443,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           additionalHint: 'Type here',
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
+                                                          readOnly: true,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
 
                                                           // productId: item.productId,
@@ -1543,6 +1546,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                           // productId: item.productId,
                                                         ),
                                                       );
@@ -1639,6 +1643,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -1733,6 +1738,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -1827,6 +1833,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -1921,6 +1928,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -2015,6 +2023,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -2110,6 +2119,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -2200,6 +2210,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -2285,6 +2296,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                           focusNode: value.getFocusNodeUnloading(focusIndex),
                                                           fieldIndex: focusIndex,
                                                           onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                          readOnly: true,
                                                         ),
                                                       );
                                                     },
@@ -3175,6 +3187,7 @@ class BottleInputWidget extends StatelessWidget {
   final FocusNode? focusNode;
   final int fieldIndex;
   final Function(String)? onSubmitted; // Add onSubmitted
+  final bool readOnly;
   const BottleInputWidget({
     super.key,
     required this.backgroundColor,
@@ -3192,6 +3205,7 @@ class BottleInputWidget extends StatelessWidget {
     this.focusNode,
     required this.fieldIndex,
     this.onSubmitted,
+    this.readOnly = false,
   });
 
   @override
@@ -3258,6 +3272,7 @@ class BottleInputWidget extends StatelessWidget {
                       maxHeight: 35,
                     ),
                     child: TextField(
+                      readOnly: readOnly,
                       controller: controller,
                       focusNode: focusNode,
                       textAlign: TextAlign.left,
@@ -3318,6 +3333,9 @@ class BottleInputWidget extends StatelessWidget {
                   child: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: controller ?? TextEditingController(),
                     builder: (context, value, child) {
+                      if (readOnly) {
+                        return const SizedBox.shrink();
+                      }
                       return value.text.isNotEmpty
                           ? IconButton(
                         padding: EdgeInsets.zero,
@@ -3360,7 +3378,7 @@ class ProductsWidget extends StatelessWidget {
   final FocusNode? focusNode;
   final int? fieldIndex;
   final Function(String)? onSubmitted;
-
+  final bool readOnly;
   const ProductsWidget({
     super.key,
     required this.backgroundColor,
@@ -3378,6 +3396,7 @@ class ProductsWidget extends StatelessWidget {
     this.focusNode,
     this.fieldIndex,
     this.onSubmitted,
+    this.readOnly = false,
   });
 
   @override
@@ -3444,6 +3463,7 @@ class ProductsWidget extends StatelessWidget {
                       maxHeight: 35,
                     ),
                     child: TextField(
+                      readOnly: readOnly,
                       controller: controller,
                       focusNode: focusNode,
                       textAlign: TextAlign.left,
@@ -3494,6 +3514,9 @@ class ProductsWidget extends StatelessWidget {
                   child: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: controller ?? TextEditingController(),
                     builder: (context, value, child) {
+                      if (readOnly) {
+                        return const SizedBox.shrink();
+                      }
                       return value.text.isNotEmpty
                           ? IconButton(
                         padding: EdgeInsets.zero,
@@ -3539,7 +3562,7 @@ class damageTextFiled extends StatelessWidget {
   final FocusNode? focusNode; // Add focusNode
   final int? fieldIndex; // Add fieldIndex
   final Function(String)? onSubmitted; // Add onSubmitted
-
+  final bool readOnly;
   const damageTextFiled({
     super.key,
     required this.backgroundColor,
@@ -3560,6 +3583,7 @@ class damageTextFiled extends StatelessWidget {
     this.focusNode,
     this.fieldIndex,
     this.onSubmitted,
+    this.readOnly = false,
 
   });
 
@@ -3667,6 +3691,7 @@ class damageTextFiled extends StatelessWidget {
                       maxHeight: 35,
                     ),
                     child: TextField(
+                      readOnly: readOnly,
                       controller: controller,
                       focusNode: focusNode,
                       textAlign: TextAlign.left,
@@ -3707,6 +3732,9 @@ class damageTextFiled extends StatelessWidget {
                   child: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: controller ?? TextEditingController(),
                     builder: (context, value, child) {
+                      if (readOnly) {
+                        return const SizedBox.shrink();
+                      }
                       return value.text.isNotEmpty
                           ? IconButton(
                         padding: EdgeInsets.zero,
