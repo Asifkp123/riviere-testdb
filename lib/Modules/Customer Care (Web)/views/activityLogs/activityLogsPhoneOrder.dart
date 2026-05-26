@@ -690,7 +690,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         // Static headers
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Payment Type",
+                                          child: Text("Payment Type ",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
