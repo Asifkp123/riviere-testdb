@@ -9966,7 +9966,9 @@ class SalesExecutiveProvider with ChangeNotifier {
   int totalPetBottleCount = 0;
 
   Future<void> fetchSalesReportForSalesExecutive(
-      String userId, var startDate, var endDate) async {
+      String userId, var startDate, var endDate)
+  async {
+    print("sdfdsfdsfdsfsd");
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -10127,6 +10129,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0)
             .count()
             .get(),
+        billsBaseQuery
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(), // 17
       ]);
 
       // Process results
@@ -10172,8 +10177,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final totalBillAmount =
           (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
-      totalSalesAmount = totalBillAmount - saleByCouponAmount;
-
+      final approvedCreditSalesAmount =
+      (results[17].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+      // totalSalesAmount = totalBillAmount - saleByCouponAmount;
+      totalSalesAmount = totalBillAmount - saleByCouponAmount - approvedCreditSalesAmount;
       print(totalCouponBookSaleAmount.toString());
       print(totalCouponBookSaleCount.toString());
       print("totalCouponBookSaleCount.toString()");
