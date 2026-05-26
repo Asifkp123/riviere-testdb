@@ -1042,8 +1042,8 @@ print(widget.newfrom);
                                                 '⚠️ You can return up to $maxPossible bottles only');
                                             salesManPro.isIncrementSaleLoading =
                                                 false;
-                                            salesManPro.salesDetailsGrandTotal =
-                                                0;
+                                            // salesManPro.salesDetailsGrandTotal =
+                                            //     0;
                                             salesManPro.selectedSaleAgreements =
                                                 [];
                                             salesManPro.notifyListeners();
