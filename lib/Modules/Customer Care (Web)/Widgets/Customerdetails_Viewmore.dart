@@ -1512,15 +1512,19 @@ import 'package:riviere/utils/extention.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../views/widgets/copy_to_clipboard_widget.dart';
 
-
-
 class Customerdetails_Viewmore extends StatefulWidget {
   final String CustID;
+  final ValueChanged<bool>? onToggleDropdown;
 
-  Customerdetails_Viewmore({super.key, required this.CustID});
+  Customerdetails_Viewmore({
+    super.key,
+    required this.CustID,
+    this.onToggleDropdown,
+  });
 
   @override
-  State<Customerdetails_Viewmore> createState() => _Customerdetails_ViewmoreState();
+  State<Customerdetails_Viewmore> createState() =>
+      _Customerdetails_ViewmoreState();
 }
 
 class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
@@ -1536,7 +1540,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   void _fetchNames() {
-    final value = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final value =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     String route = value.getCustomerValue("ROUTE_NUMBER", "-");
     String region = value.getCustomerValue("REGION", "-");
     String section = value.getCustomerValue("SECTION", "-");
@@ -1566,6 +1571,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     setState(() {
       _isDropdownVisible = !_isDropdownVisible;
     });
+    if (widget.onToggleDropdown != null) {
+      widget.onToggleDropdown!(_isDropdownVisible);
+    }
   }
 
   @override
@@ -1576,9 +1584,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
         builder: (context, value, salesPro, child) {
-
           // --- CACHE ALL VALUES ONCE AT START OF BUILD ---
-          final phoneNumbers = value.getCustomerListValue("CUSTOMER_PHONE_NUMBERS", []);
+          final phoneNumbers =
+              value.getCustomerListValue("CUSTOMER_PHONE_NUMBERS", []);
           final customerName = value.getCustomerValue("CUSTOMER_NAME", "-");
           final bldgLoc = value.getCustomerValue("BUILDING_LOCATION", "-");
           final loc = value.getCustomerValue("LOCATION", "-");
@@ -1589,9 +1597,11 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           final dataMap = {
             'name': customerName,
             'id': value.getCustomerValue("CUSTOMER_CODE", "-"),
+            'code': value.getCustomerValue("CUSTOMER_CODE", "-"),
             'status': value.getCustomerStatus(),
             'route': value.getCustomerValue("ROUTE_NUMBER", "-"),
-            'location': finalLocation,
+            'location': loc,
+            'bldgLoc': bldgLoc,
             'bldgName': value.getCustomerValue("BUILDING_NAME", "-"),
             'bldgNum': value.getCustomerValue("BUILDING_NUMBER", "-"),
             'floor': value.getCustomerValue("FLOOR", "-"),
@@ -1600,23 +1610,26 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'phone2': phoneNumbers.length > 1 ? phoneNumbers[1] : "-",
             'phone3': phoneNumbers.length > 2 ? phoneNumbers[2] : "-",
             'phone4': phoneNumbers.length > 3 ? phoneNumbers[3] : "-",
-            'custIdFull':value.getCustomerValue("CUSTOMER_ID", "-"),
+            'custIdFull': value.getCustomerValue("CUSTOMER_ID", "-"),
             'street': value.getCustomerValue("STREET_NAME", "-"),
             'prevSupplier': value.getCustomerValue("CURRENT_SUPPLIER", "-"),
-            'whatsapp': value.getCustomerValue("WHATSAPP_NUMBER", value.getCustomerValue("CUSTOMER_WHATSAP", "-")),
+            'whatsapp': value.getCustomerValue("WHATSAPP_NUMBER",
+                value.getCustomerValue("CUSTOMER_WHATSAP", "-")),
             'region': value.getCustomerValue("REGION", "-"),
             'mainRoad': value.getCustomerValue("MAIN_ROAD", "-"),
             'category': value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
-            'price': "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
+            'price':
+                "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
             'joined': value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
-            'email': value.getCustomerValue("EMAIL_ID", "-"),
+            'email': value.getCustomerValue("EMAIL", value.getCustomerValue("EMAIL_ID", "-")),
             'landmark': value.getCustomerValue("LAND_MARK", "-"),
             'remarks': value.getCustomerValue("REMARKS", "-"),
+            'commonRemark': value.getCustomerValue("CUSTOMER_COMMON_REMARK", "-"),
             'weekly': value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
-            'isNewEnquiry': value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
+            'isNewEnquiry':
+                value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
             'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
             'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
-
           };
 
           return Column(
@@ -1635,12 +1648,13 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                       if (dataMap['isNewEnquiry'] == "TRUE") ...[
                         sizedBoxWT10,
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                               color: Colors.orange.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(5),
-                              border: Border.all(color: Colors.orange[900]!, width: 1)
-                          ),
+                              border: Border.all(
+                                  color: Colors.orange[900]!, width: 1)),
                           child: Text_Widget(
                             text: "New Customer Enquiry",
                             fontSize: font10,
@@ -1651,18 +1665,27 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                       ],
                       if (dataMap['dndStatus'] == "YES") ...[
                         sizedBoxWT5,
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(border: Border.all(color: Colors.red), borderRadius: BorderRadius.circular(4),color:
-                          redF575A),
-                          child: Text_Widget(text: "Do not disturb", fontSize: font10, color: Colors.white, fontweight: wt600),
+                        Tooltip(
+                          message: "Do not disturb",
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 4),
+                            decoration: BoxDecoration(
+                                border: Border.all(color: Colors.red),
+                                borderRadius: BorderRadius.circular(4),
+                                color: redF575A),
+                            child: const Icon(
+                              Icons.do_not_disturb,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ],
                       sizedBoxWT10,
                       InkWell(
                         onTap: () {
-                          String text =
-                              "\nCustomer Code : ${dataMap['id']}"
+                          String text = "\nCustomer Code : ${dataMap['id']}"
                               "\nName : ${dataMap['name']}"
                               "\nNumber : ${phoneNumbers.join(', ')}"
                               "\nLocation : $finalLocation"
@@ -1673,19 +1696,24 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                               "\nService Day   : $deliveryDay"
                               "\nCustomer ID   : ${dataMap['custIdFull']}";
                           Clipboard.setData(ClipboardData(text: text));
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Details copied')));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Details copied')));
                         },
                         child: Row(
                           children: [
                             const Icon(Icons.copy, size: 12, color: blue3F9D),
                             sizedBoxWT5,
-                            Text_Widget(text: "Copy profile", fontSize: font11, color: blue3F9D),
+                            Text_Widget(
+                                text: "Copy profile",
+                                fontSize: font11,
+                                color: blue3F9D),
                           ],
                         ),
                       ),
                     ],
                   ),
-                  _buildHeaderActions(value,dataMap, phoneNumbers, deliveryDay, finalLocation,deliveryDay),
+                  _buildHeaderActions(value, dataMap, phoneNumbers, deliveryDay,
+                      finalLocation, deliveryDay),
                 ],
               ),
               sizedBoxHT10,
@@ -1706,7 +1734,13 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   // --- HEADER ACTIONS (Toggle) ---
-  Widget _buildHeaderActions(CustomerCareWebMainProvider value,Map<String,String>data, List<String> phones, String day, String loc,String deliveryDay) {
+  Widget _buildHeaderActions(
+      CustomerCareWebMainProvider value,
+      Map<String, String> data,
+      List<String> phones,
+      String day,
+      String loc,
+      String deliveryDay) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -1714,8 +1748,16 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           onTap: _toggleDropdown,
           child: Row(
             children: [
-              Text_Widget(text: _isDropdownVisible ? "View Less" : "View More", fontSize: font11, color: blue3F9D),
-              Icon(_isDropdownVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: blue3F9D, size: 12),
+              Text_Widget(
+                  text: _isDropdownVisible ? "View Less" : "View More",
+                  fontSize: font11,
+                  color: blue3F9D),
+              Icon(
+                  _isDropdownVisible
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  color: blue3F9D,
+                  size: 12),
             ],
           ),
         ),
@@ -1724,31 +1766,95 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   // --- BASIC INFO ROW ---
-  Widget _buildBasicInfoRow(Size size, Map<String, dynamic> data, BuildContext context, CustomerCareWebMainProvider value) {
+  Widget _buildBasicInfoRow(Size size, Map<String, dynamic> data,
+      BuildContext context, CustomerCareWebMainProvider value) {
+    final String codeVal = data['code']?.toString().trim() ?? '';
+    final bool hasCode = codeVal.isNotEmpty &&
+        codeVal != '-' &&
+        codeVal.toLowerCase() != 'null' &&
+        codeVal.toLowerCase() != 'nil';
+    final String displayCode = hasCode ? data['code'] : data['custIdFull'];
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Text_Widget(text: data['name'], fontSize: font14, fontweight: wt500),
-              sizedBoxWT5,
-              buildCopyIcon(textToCopy: data['name'], context: context)
-            ]),
-            sizedBoxHT5,
-            Row(children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(18)),
-                child: Text_Widget(text: data['id'], fontSize: font10, color: blue3F9D, fontweight: wt600),
-              ),
-              sizedBoxWT5,
-              buildCopyIcon(textToCopy: data['id'], context: context),
-            ]),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Text_Widget(
+                    text: data['name'], fontSize: font14, fontweight: wt500),
+                sizedBoxWT5,
+                buildCopyIcon(textToCopy: data['name'], context: context),
+                if (data['remarks'] != null &&
+                    data['remarks'].toString().trim().isNotEmpty &&
+                    data['remarks'].toString().trim() != '-') ...[
+                  sizedBoxWT5,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: blue3F9D, width: 0.5)),
+                    child: Text_Widget(
+                        text: data['remarks'],
+                        fontSize: font10,
+                        color: blue3F9D,
+                        fontweight: wt600),
+                  ),
+                ],
+                sizedBoxWT12,
+                _buildStatusColumn(data, context),
+              ]),
+              sizedBoxHT5,
+              Row(children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                      color: blueF3FF, borderRadius: BorderRadius.circular(18)),
+                  child: Text_Widget(
+                      text: displayCode,
+                      fontSize: font10,
+                      color: blue3F9D,
+                      fontweight: wt600),
+                ),
+                sizedBoxWT5,
+                buildCopyIcon(textToCopy: displayCode, context: context),
+                if (data['commonRemark'] != null &&
+                    data['commonRemark'].toString().trim().isNotEmpty &&
+                    data['commonRemark'].toString().trim() != '-') ...[
+                  sizedBoxWT10,
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text_Widget(
+                            text: "remarks: ",
+                            fontSize: font11,
+                            color: grey5454,
+                            fontweight: wt700),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Text_Widget(
+                                text: data['commonRemark'],
+                                fontSize: font11,
+                                color: grey5454,
+                                fontweight: wt500),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ]),
+            ],
+          ),
         ),
-        _buildStatusColumn(data, context),
+        // _buildStatusColumn(data, context),
       ],
     );
   }
@@ -1757,27 +1863,50 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text_Widget(text: "Customer Status", fontSize: font12),
-        Row(children: [
-          Text_Widget(text: data['status'], fontSize: font11, fontweight: wt700, color: Colors.greenAccent[700]),
-          if (data['status'] != "-") buildCopyIcon(textToCopy: data['status'], context: context),
-        ]),
+        Row(
+          children: [
+            Text_Widget(text: "Customer Status", fontSize: font12),
+            sizedBoxWT5,
+            Text_Widget(
+                text: data['status'],
+                fontSize: font11,
+                fontweight: wt700,
+                color: Colors.greenAccent[700]),
+            if (data['status'] != "-")
+              buildCopyIcon(textToCopy: data['status'], context: context),
+          ],
+        ),
+        Row(children: []),
       ],
     );
   }
 
   // --- DETAILED GRID ---
-  Widget _buildDetailedGrid(BuildContext context, CustomerCareWebMainProvider value, SalesExecutiveProvider salesPro, Map<String, dynamic> data) {
+  Widget _buildDetailedGrid(
+      BuildContext context,
+      CustomerCareWebMainProvider value,
+      SalesExecutiveProvider salesPro,
+      Map<String, dynamic> data) {
+    final String codeVal = data['code']?.toString().trim() ?? '';
+    final bool hasCode = codeVal.isNotEmpty &&
+        codeVal != '-' &&
+        codeVal.toLowerCase() != 'null' &&
+        codeVal.toLowerCase() != 'nil';
     return Column(
       children: [
         Row(children: [
           _buildDetailCell("customer", data['name'], context, value),
-          _buildDetailCell("Phone Number 1", data['phone1'], context, value, isPhone: true, phoneIndex: 0),
+          _buildDetailCell("Phone Number 1", data['phone1'], context, value,
+              isPhone: true, phoneIndex: 0),
           _buildDetailCell("Phone Number 2", data['phone2'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("code", data['custIdFull'], context, value),
+          _buildDetailCell(
+              hasCode ? "code" : "Customer id",
+              hasCode ? data['code'] : data['custIdFull'],
+              context,
+              value),
           _buildDetailCell("Phone Number 3", data['phone3'], context, value),
           _buildDetailCell("Phone Number 4", data['phone4'], context, value),
         ]),
@@ -1791,7 +1920,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         Row(children: [
           _buildDetailCell("room", data['room'], context, value),
           _buildDetailCell("Emirates", data['region'], context, value),
-          _buildDetailCell("Email", data['email'], context, value, color: blue8ED0),
+          _buildDetailCell("Email", data['email'], context, value,
+              color: blue8ED0),
         ]),
         sizedBoxHT10,
         Row(children: [
@@ -1802,20 +1932,25 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("building no", data['bldgNum'], context, value),
-          _buildDetailCell("Previous Supplier", data['prevSupplier'], context, value),
-          _buildDetailCell("Weekly Average Consumption", salesPro.customerAverageConsumption.toString(), context, value, isBold: true, color: blue8ED0),
+          _buildDetailCell("building location", data['bldgLoc'], context, value),
+          _buildDetailCell("Weekly Average Consumption",
+              salesPro.customerAverageConsumption.toString(), context, value,
+              isBold: true, color: blue8ED0),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("building name", data['bldgName'], context, value),
-          _buildDetailCell("Customer Price", data['price'], context, value, isBold: true, color: blue3F9D),
+          _buildDetailCell("Customer Price", data['price'], context, value,
+              isBold: true, color: blue3F9D),
           _buildDetailCell("Joined Date", data['joined'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("location", data['location'], context, value, isLink: true, isExpandedText: true),
-          _buildDetailCell("Next Service Date", value.getNextDeliveryDate(data['weekly']), context, value),
-          const Expanded(child: SizedBox.shrink()),
+          _buildDetailCell("location", data['location'], context, value,
+              isLink: true, isExpandedText: true),
+          _buildDetailCell("Previous Supplier", data['prevSupplier'], context, value),
+          _buildDetailCell("Next Service Date",
+              value.getNextDeliveryDate(data['weekly']), context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
@@ -1831,14 +1966,18 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("salesman", salesManName, context, value, isExpandedText: true),
+          _buildDetailCell("salesman", salesManName, context, value,
+              isExpandedText: true),
           const Expanded(child: SizedBox.shrink()),
           const Expanded(child: SizedBox.shrink()),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildConditionalDetailCell("executive", salesExecutiveName, context, value,
-              isVisible: salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error"),
+          _buildConditionalDetailCell(
+              "executive", salesExecutiveName, context, value,
+              isVisible: salesExecutiveName != "No Name" &&
+                  salesExecutiveName != "NIL" &&
+                  salesExecutiveName != "Error"),
           const Expanded(child: SizedBox.shrink()),
           const Expanded(child: SizedBox.shrink()),
         ]),
@@ -1847,12 +1986,14 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   // --- COLLAPSED GRID ---
-  Widget _buildCollapsedGrid(BuildContext context, CustomerCareWebMainProvider value, Map<String, dynamic> data) {
+  Widget _buildCollapsedGrid(BuildContext context,
+      CustomerCareWebMainProvider value, Map<String, dynamic> data) {
     return Column(
       children: [
         Row(children: [
           _buildDetailCell("Route", data['route'], context, value),
-          _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
+          _buildDetailCell("Location", data['location'], context, value,
+              isLink: true, isExpandedText: true),
           _buildDetailCell("Building Name", data['bldgName'], context, value),
         ]),
         sizedBoxHT10,
@@ -1863,7 +2004,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("Phone Number 1", data['phone1'], context, value, isPhone: true, phoneIndex: 0),
+          _buildDetailCell("Phone Number 1", data['phone1'], context, value,
+              isPhone: true, phoneIndex: 0),
           _buildDetailCell("Phone Number 2", data['phone2'], context, value),
           _buildDetailCell("Phone Number 3", data['phone3'], context, value),
         ]),
@@ -1876,13 +2018,22 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Emirates", data['region'], context, value),
-          _buildDetailCell("Customer Price", data['price'], context, value, isBold: true, color: blue3F9D),
-          _buildDetailCell("Weekly Average Consumption", data['weekly'], context, value, isBold: true, color: blue8ED0),
+          _buildDetailCell("Customer Price", data['price'], context, value,
+              isBold: true, color: blue3F9D),
+          _buildDetailCell(
+              "Weekly Average Consumption", data['weekly'], context, value,
+              isBold: true, color: blue8ED0),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildServiceDayCell(context, value),
           _buildDetailCell("Main Road", data['mainRoad'], context, value),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          const Expanded(child: SizedBox.shrink()),
+          _buildDetailCell("building location", data['bldgLoc'], context, value),
           const Expanded(child: SizedBox.shrink()),
         ]),
       ],
@@ -1891,8 +2042,14 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
 
   // --- SHARED HELPER WIDGETS ---
 
-  Widget _buildDetailCell(String label, String valueTxt, BuildContext context, CustomerCareWebMainProvider provider,
-      {bool isLink = false, bool isBold = false, Color? color, bool isExpandedText = false, bool isPhone = false, int? phoneIndex}) {
+  Widget _buildDetailCell(String label, String valueTxt, BuildContext context,
+      CustomerCareWebMainProvider provider,
+      {bool isLink = false,
+      bool isBold = false,
+      Color? color,
+      bool isExpandedText = false,
+      bool isPhone = false,
+      int? phoneIndex}) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1901,10 +2058,22 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           Row(
             children: [
               isExpandedText
-                  ? Expanded(child: Text_Widget(text: valueTxt, fontSize: font12, maxLine: 2, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)))
-                  : Text_Widget(text: valueTxt, fontSize: font12, maxLine: 2, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)),
+                  ? Expanded(
+                      child: Text_Widget(
+                          text: valueTxt,
+                          fontSize: font12,
+                          maxLine: 2,
+                          fontweight: isBold ? wt700 : wt400,
+                          color: color ?? (isLink ? blue3F9D : black1111)))
+                  : Text_Widget(
+                      text: valueTxt,
+                      fontSize: font12,
+                      maxLine: 2,
+                      fontweight: isBold ? wt700 : wt400,
+                      color: color ?? (isLink ? blue3F9D : black1111)),
               sizedBoxWT5,
-              if (valueTxt != "-" && valueTxt != "Loading...") buildCopyIcon(textToCopy: valueTxt, context: context),
+              if (valueTxt != "-" && valueTxt != "Loading...")
+                buildCopyIcon(textToCopy: valueTxt, context: context),
               if (isPhone && phoneIndex != null && phoneIndex == 0) ...[
                 sizedBoxWT5,
                 InkWell(
@@ -1918,7 +2087,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                       );
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Customer data loading. Please wait.")),
+                        const SnackBar(
+                            content:
+                                Text("Customer data loading. Please wait.")),
                       );
                     }
                     provider.loadCustomerForEdit(widget.CustID);
@@ -1933,11 +2104,16 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     );
   }
 
-  Widget _buildConditionalDetailCell(String label, String valueTxt, BuildContext context, CustomerCareWebMainProvider provider, {required bool isVisible}) {
-    return isVisible ? _buildDetailCell(label, valueTxt, context, provider) : const Expanded(child: SizedBox.shrink());
+  Widget _buildConditionalDetailCell(String label, String valueTxt,
+      BuildContext context, CustomerCareWebMainProvider provider,
+      {required bool isVisible}) {
+    return isVisible
+        ? _buildDetailCell(label, valueTxt, context, provider)
+        : const Expanded(child: SizedBox.shrink());
   }
 
-  Widget _buildRemarksSection(String remarks, BuildContext context, CustomerCareWebMainProvider value) {
+  Widget _buildRemarksSection(
+      String remarks, BuildContext context, CustomerCareWebMainProvider value) {
     return Row(
       children: [
         Column(
@@ -1947,14 +2123,17 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             Row(children: [
               Text_Widget(text: remarks, fontSize: font12),
               sizedBoxWT5,
-              if (remarks != "-") buildCopyIcon(textToCopy: remarks, context: context),
+              if (remarks != "-")
+                buildCopyIcon(textToCopy: remarks, context: context),
             ]),
           ],
         ),
       ],
     );
   }
-  Widget _buildAddedBySection(String remarks, BuildContext context, CustomerCareWebMainProvider value) {
+
+  Widget _buildAddedBySection(
+      String remarks, BuildContext context, CustomerCareWebMainProvider value) {
     return Row(
       children: [
         Column(
@@ -1964,7 +2143,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             Row(children: [
               Text_Widget(text: remarks, fontSize: font12),
               sizedBoxWT5,
-              if (remarks != "-") buildCopyIcon(textToCopy: remarks, context: context),
+              if (remarks != "-")
+                buildCopyIcon(textToCopy: remarks, context: context),
             ]),
           ],
         ),
@@ -1972,7 +2152,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     );
   }
 
-  Widget _buildServiceDayCell(BuildContext context, CustomerCareWebMainProvider provider) {
+  Widget _buildServiceDayCell(
+      BuildContext context, CustomerCareWebMainProvider provider) {
     String deliveryDay = provider.getCustomerValue("DELIVERY_DAY", "-");
     return Expanded(
       child: Column(
@@ -1984,17 +2165,48 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
               deliveryDay == "-"
                   ? Text_Widget(text: "-", fontSize: font12)
                   : Expanded(
-                child: Wrap(
-                  spacing: 5,
-                  children: deliveryDay.split(",").map((day) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(12)),
-                    child: Text_Widget(text: day.trim(), fontSize: font10, color: blue3F9D, fontweight: wt600),
-                  )).toList(),
-                ),
-              ),
+                      child: Wrap(
+                        spacing: 5,
+                        children: deliveryDay
+                            .split(",")
+                            .map((day) {
+                              String shortDay = day.trim().toLowerCase();
+                              if (shortDay == 'monday') {
+                                shortDay = 'mon';
+                              } else if (shortDay == 'tuesday') {
+                                shortDay = 'tue';
+                              } else if (shortDay == 'wednesday') {
+                                shortDay = 'wed';
+                              } else if (shortDay == 'thursday') {
+                                shortDay = 'thu';
+                              } else if (shortDay == 'friday') {
+                                shortDay = 'fri';
+                              } else if (shortDay == 'saturday') {
+                                shortDay = 'sat';
+                              } else if (shortDay == 'sunday') {
+                                shortDay = 'sun';
+                              } else {
+                                shortDay = day.trim();
+                              }
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                    color: blueF3FF,
+                                    borderRadius: BorderRadius.circular(12)),
+                                child: Text_Widget(
+                                    text: shortDay,
+                                    fontSize: font10,
+                                    color: blue3F9D,
+                                    fontweight: wt600),
+                              );
+                            })
+                            .toList(),
+                      ),
+                    ),
               sizedBoxWT5,
-              if (deliveryDay != "-") buildCopyIcon(textToCopy: deliveryDay, context: context),
+              if (deliveryDay != "-")
+                buildCopyIcon(textToCopy: deliveryDay, context: context),
             ],
           ),
         ],

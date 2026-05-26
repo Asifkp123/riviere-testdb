@@ -7180,6 +7180,11 @@ class DriverProvider with ChangeNotifier {
       log("🚀 Starting ultra-fast fetch for route: $routeNumber");
       log("🚀 $today : $startDate");
 
+      final String startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
       // 1. PARALLEL FETCH - DRIVER_SALES + BILLS
       final driverSalesFuture = db
           .collection("DRIVER_SALES")
@@ -7193,8 +7198,8 @@ class DriverProvider with ChangeNotifier {
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
           .get();
 
       final results = await Future.wait([driverSalesFuture, billsFuture]);
@@ -7460,6 +7465,11 @@ class DriverProvider with ChangeNotifier {
 
     debugPrint("route number completed is : $routeNumber");
 
+    final String startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
     // Run DRIVER_SALES and BILLS queries in parallel (saves time)
     final driverSalesFuture = db
         .collection("DRIVER_SALES")
@@ -7473,8 +7483,8 @@ class DriverProvider with ChangeNotifier {
         .collection("BILLS")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
         .get();
 
     // Wait for both together
@@ -7564,6 +7574,11 @@ class DriverProvider with ChangeNotifier {
 
     debugPrint("route number cancelled is : $routeNumber");
 
+    final String startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
     // Run DRIVER_SALES and CANCELLED BILLS queries in parallel
     final driverSalesFuture = db
         .collection("DRIVER_SALES")
@@ -7579,8 +7594,8 @@ class DriverProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
         // .where("STATUS", isEqualTo: "CANCELLED") // Removed to check latest status
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
         .get();
 
     final results = await Future.wait([driverSalesFuture, billFuture]);

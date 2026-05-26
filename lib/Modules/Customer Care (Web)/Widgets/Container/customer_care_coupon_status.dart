@@ -43,8 +43,8 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                     child: CircularProgressIndicator(color: Color(0xff3F9DFF)),
                   );
                 }
-                
-              if (allEntries.isEmpty) {
+
+                if (allEntries.isEmpty) {
                   return Center(
                     child: Text(
                       "No coupons found",
@@ -121,7 +121,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
     return Padding(
       padding: const EdgeInsets.only(right: 10, bottom: 5),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: const Color(0xffFAFAFA),
           borderRadius: BorderRadius.circular(12),
@@ -133,14 +133,15 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
             Text(
               data.name,
               style: GoogleFonts.poppins(
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xff095BCC),
               ),
             ),
-            const SizedBox(width: 15),
-            _simpleStat("Used", usedLeafCount.toString(), const Color(0xffE23939)),
-            const SizedBox(width: 15),
+            const SizedBox(width: 8),
+            _simpleStat(
+                "Used", usedLeafCount.toString(), const Color(0xffE23939)),
+            const SizedBox(width: 8),
             _simpleStat("Balance", balance.toString(), const Color(0xff34C759)),
           ],
         ),
@@ -154,7 +155,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
         Text(
           "$label: ",
           style: GoogleFonts.poppins(
-            fontSize: 10,
+            fontSize: 8,
             fontWeight: FontWeight.w400,
             color: const Color(0xff545454),
           ),
@@ -162,7 +163,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
         Text(
           value,
           style: GoogleFonts.poppins(
-            fontSize: 13,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             color: color,
           ),
@@ -203,19 +204,19 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
   Widget build(BuildContext context) {
     if (widget.couponsData.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               "Coupon Status",
               style: GoogleFonts.poppins(
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xff111111),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
               width: double.infinity,
@@ -243,7 +244,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
     final totalCoupons = allCouponEntries.length;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -253,7 +254,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
               Text(
                 "Coupon Status",
                 style: GoogleFonts.poppins(
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: const Color(0xff111111),
                 ),
@@ -273,16 +274,18 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                           Text(
                             _isExpanded ? "View Less" : "View More",
                             style: GoogleFonts.poppins(
-                              fontSize: 10,
+                              fontSize: 9,
                               fontWeight: FontWeight.w500,
                               color: const Color(0xff3F9DFF),
                             ),
                           ),
                           const SizedBox(width: 4),
                           Icon(
-                            _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                            _isExpanded
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
                             color: const Color(0xff3F9DFF),
-                            size: 14,
+                            size: 12,
                           ),
                         ],
                       ),
@@ -296,13 +299,14 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                           Text(
                             "View All",
                             style: GoogleFonts.poppins(
-                              fontSize: 10,
+                              fontSize: 9,
                               fontWeight: FontWeight.w500,
                               color: const Color(0xff3F9DFF),
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.arrow_forward_ios, color: Color(0xff3F9DFF), size: 10),
+                          const Icon(Icons.arrow_forward_ios,
+                              color: Color(0xff3F9DFF), size: 8),
                         ],
                       ),
                     ),
@@ -311,7 +315,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           _isExpanded
               ? Wrap(
                   spacing: 10,
@@ -328,7 +332,10 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ...allCouponEntries.take(3).map((entry) => _buildSimpleCouponItem(entry)).toList(),
+                      ...allCouponEntries
+                          .take(3)
+                          .map((entry) => _buildSimpleCouponItem(entry))
+                          .toList(),
                     ],
                   ),
                 ),
@@ -488,5 +495,6 @@ class _CouponData {
   final double price;
   final int currentStockInLeaf;
 
-  _CouponData(this.imageUrl, this.name, this.leafCount, this.price, this.currentStockInLeaf);
+  _CouponData(this.imageUrl, this.name, this.leafCount, this.price,
+      this.currentStockInLeaf);
 }
