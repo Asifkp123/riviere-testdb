@@ -97,17 +97,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // getCustomerPhoneOrder();
       // fetchData();
       // getCustomerStatusCounts();
-      getAllProducts("", "");
+
+      // getAllProducts("", "");
       getGreetingMessage();
-      fetchAllProducts();
+      // fetchAllProducts();
       fetchRegions();
       getOffersForCC();
       getComplaintCategory();
       fetchJobRoles();
       _generateDateRangesForCurrentMonth();
       fetchComplaintTypes();
-      getRegionsForAddNewCustomer();
-      fetchPhoneOrderJobRoles();
+      // getRegionsForAddNewCustomer();
+      // fetchPhoneOrderJobRoles();
       fetchReturnJobRoles();
       fetchComplaintCategories();
       getBuildingsByRegion('');
@@ -26383,7 +26384,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     buildingList.clear();
     selectedBuilding = null;
 
-    if (regionId.isEmpty) {
+    if (regionId.isEmpty||regionId=='') {
       notifyListeners();
       return;
     }

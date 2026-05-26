@@ -26,7 +26,7 @@ class ActivityLogsProvider with ChangeNotifier {
     _generateDateRangesForCurrentMonth();
     getRegionsForAdmin();
     fetchActivityRegions();
-    getAllProducts("");
+    // getAllProducts("");
   }
 
   // Text controller for remark dialog
