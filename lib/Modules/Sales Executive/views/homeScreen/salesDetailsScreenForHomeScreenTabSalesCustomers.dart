@@ -2365,6 +2365,58 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                             ),
                                           ],
                                         ),
+                                        if (salesExecutivePro.cashInBills > 0 ||
+                                            salesExecutivePro.cardInBills > 0) ...[
+                                          const Divider(
+                                            color: grey9B9B,
+                                            thickness: 0.5,
+                                          ),
+                                          sizedBoxHT5,
+                                          if (salesExecutivePro.cashInBills > 0) ...[
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: 'Cash',
+                                                  fontSize: font13,
+                                                  fontweight: wt500,
+                                                  color: grey5454,
+                                                ),
+                                                Text_Widget(
+                                                  text:
+                                                      '${salesExecutivePro.cashInBills.toStringAsFixed(2)} AED',
+                                                  fontSize: font13,
+                                                  fontweight: wt500,
+                                                  color: grey5454,
+                                                ),
+                                              ],
+                                            ),
+                                            sizedBoxHT5,
+                                          ],
+                                          if (salesExecutivePro.cardInBills > 0) ...[
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: 'Card',
+                                                  fontSize: font13,
+                                                  fontweight: wt500,
+                                                  color: grey5454,
+                                                ),
+                                                Text_Widget(
+                                                  text:
+                                                      '${salesExecutivePro.cardInBills.toStringAsFixed(2)} AED',
+                                                  fontSize: font13,
+                                                  fontweight: wt500,
+                                                  color: grey5454,
+                                                ),
+                                              ],
+                                            ),
+                                            sizedBoxHT5,
+                                          ],
+                                        ],
                                       ],
                                     );
                                   },

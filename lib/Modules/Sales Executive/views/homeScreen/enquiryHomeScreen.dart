@@ -168,7 +168,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         );
                       } else {
                         print("ddddddddddddddddddddddd");
-                        await  provider.getCouponWiseSaleDetails(customerDetailsModel.customerId);
+                        await  provider.getCouponWiseSaleDetails(customerDetailsModel.customerId, enquiryId: item.enquiryId);
                         provider.getCustomerWiseBottlePrice(item.customerId, 'SALES');
                         provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                         provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
