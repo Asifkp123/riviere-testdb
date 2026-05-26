@@ -275,8 +275,8 @@ class LeftSidebar extends StatelessWidget {
                         title: 'All',
                         count: pendingTasksProvider.totalallCount,
                         isSelected: provider.selectedCategory == 'All',
-                        onTap: () async =>
-                            await provider.selectCategory('All', context),
+                        onTap: ()  =>
+                             provider.selectCategory('All', context),
                       );
                     }),
 
@@ -335,7 +335,7 @@ class LeftSidebar extends StatelessWidget {
                             pendingTasksProvider.getCountForCallType('TICKET'),
                         isSelected:
                             provider.selectedCategory == 'Tickets Raised',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'Tickets Raised', context),
                         onTapExtra: () {
                           final carePro =
@@ -355,7 +355,7 @@ class LeftSidebar extends StatelessWidget {
                             .getCountForCallType('SHIFT_LOCATION'),
                         isSelected:
                             provider.selectedCategory == 'Location Shifted',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'Location Shifted', context),
                         onTapExtra: () {
                           final carePro =
@@ -375,7 +375,7 @@ class LeftSidebar extends StatelessWidget {
                             .getCountForCallType('PRODUCT RETURN'),
                         isSelected:
                             provider.selectedCategory == 'Return Product',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'Return Product', context),
                         onTapExtra: () {
                           final carePro =
@@ -395,7 +395,7 @@ class LeftSidebar extends StatelessWidget {
                             .getCountForCallType('SERVICE_REQUEST'),
                         isSelected:
                             provider.selectedCategory == 'Service Request',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'Service Request', context),
                         onTapExtra: () {
                           final carePro =
@@ -414,7 +414,7 @@ class LeftSidebar extends StatelessWidget {
                         count: pendingTasksProvider
                             .getCountForCallType('NEW CUSTOMER'),
                         isSelected: provider.selectedCategory == 'New Customer',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'New Customer', context),
                         onTapExtra: () {
                           final carePro =
@@ -434,7 +434,7 @@ class LeftSidebar extends StatelessWidget {
                             .getCountForCallType('NEW_CONNECTION'),
                         isSelected:
                             provider.selectedCategory == 'New Connection',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'New Connection', context),
                         onTapExtra: () {
                           final carePro =
@@ -453,8 +453,8 @@ class LeftSidebar extends StatelessWidget {
                         count: pendingTasksProvider
                             .getCountForCallType('OTHERCALL'),
                         isSelected: provider.selectedCategory == 'Other',
-                        onTap: () async =>
-                            await provider.selectCategory('Other', context),
+                        onTap: ()  =>
+                             provider.selectCategory('Other', context),
                         onTapExtra: () {
                           final carePro =
                               context.read<CustomerCareWebMainProvider>();
@@ -479,8 +479,8 @@ class LeftSidebar extends StatelessWidget {
                         count: pendingTasksProvider
                             .getCountForCallType('CALL_BACK'),
                         isSelected: provider.selectedCategory == 'Call Back',
-                        onTap: () async =>
-                            await provider.selectCategory('Call Back', context),
+                        onTap: ()  =>
+                             provider.selectCategory('Call Back', context),
                         onTapExtra: () {
                           final carePro =
                               context.read<CustomerCareWebMainProvider>();
@@ -499,7 +499,7 @@ class LeftSidebar extends StatelessWidget {
                             .getCountForCallType('Cancelled'),
                         isSelected:
                             provider.selectedCategory == 'Cancelled Orders',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'Cancelled Orders', context),
                         onTapExtra: () {
                           final carePro =
@@ -519,7 +519,7 @@ class LeftSidebar extends StatelessWidget {
                             .getCountForCallType('Rescheduled'),
                         isSelected:
                             provider.selectedCategory == 'Rescheduled Orders',
-                        onTap: () async => await provider.selectCategory(
+                        onTap: ()  =>  provider.selectCategory(
                             'Rescheduled Orders', context),
                         onTapExtra: () {
                           final carePro =
