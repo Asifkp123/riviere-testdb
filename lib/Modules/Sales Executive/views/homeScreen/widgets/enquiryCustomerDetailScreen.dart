@@ -2037,6 +2037,9 @@ class _EnquiryCustomerDetailsScreenState
                                         provider.continueEnquiryOff();
                                         provider.updateIndex(
                                             widget.customerData.classification);
+                                        provider.updateCustomerVatType(
+                                            widget.customerData.customerTaxCategory ?? 'EXCLUDING'
+                                        );
                                         for (var element
                                         in salesManPro.couponsDataList) {
                                           element.isSelected = false;

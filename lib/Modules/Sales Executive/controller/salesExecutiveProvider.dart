@@ -5759,6 +5759,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_CATEGORY": customerData.classification,
+      "CUSTOMER_CODE": customerData.customerCode,
       "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
@@ -7753,7 +7754,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     bool isExcluding =
         _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
-
+    print("📋 _customerVatType            : '$_customerVatType'");
+    print("📋 isExcluding (VAT applies?)  : $isExcluding");
     petBottleTotalAmount = isExcluding
         ? (petBottleTaxable * 1.05) + petBottleDeposit
         : petBottleTaxable + petBottleDeposit;

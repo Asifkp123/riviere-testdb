@@ -24,6 +24,10 @@ import '../controllers/customerDetailScreenController.dart';
 void showShiftLocationForSMDialog(BuildContext context,) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
+  
+  // Load regions dynamically on-demand
+  Provider.of<CustomerCareWebMainProvider>(context, listen: false).fetchRegions();
+
   showDialog(
       context: context,
       builder: (BuildContext context) {

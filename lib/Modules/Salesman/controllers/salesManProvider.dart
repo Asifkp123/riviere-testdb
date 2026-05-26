@@ -772,6 +772,7 @@ class SalesManProvider extends ChangeNotifier {
         (userData["job_role"] ?? "").toUpperCase();
     phoneOrderMap["STATUS"] = "CANCELLED";
     phoneOrderMap["PHONE_ORDER_STATUS"] = "CANCELLED";
+    phoneOrderMap["CALL_TYPE_STATUS"] = "CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"] = cancellationTye;
     phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"] =
@@ -811,19 +812,23 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["ADDED_BY_DATE"] = addedDate;
     cancelMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
 
-    if (fromWhere == "PHONE_ORDER") {
+    if (fromWhere == "PHONE_ORDER" || fromWhere == "NEW_CONNECTION") {
       print("herere");
       addToCustomerOrders(phoneOrderId, "cancelled", '');
-      cancelMap["ORDER_TYPE"] = 'PHONE_ORDER';
-      saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
-      db
-          .collection("PHONE_ORDERS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
+      cancelMap["ORDER_TYPE"] = fromWhere;
+      if (fromWhere == "PHONE_ORDER") {
+        saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
+        db
+            .collection("PHONE_ORDERS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+      } else {
+        ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+      }
       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(phoneOrderId)
-          .set(cancelMapForCustomerCare, SetOptions(merge: true));
+          .set(phoneOrderMap, SetOptions(merge: true));
       db
           .collection("CUSTOMER_LOGS")
           .doc(phoneOrderId)
@@ -831,7 +836,7 @@ class SalesManProvider extends ChangeNotifier {
       db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(phoneOrderId)
-          .set(cancelMapForCustomerCare, SetOptions(merge: true));
+          .set(phoneOrderMap, SetOptions(merge: true));
     } else {
       print("herere11111");
       cancelMap["ORDER_TYPE"] = 'DSR';
@@ -8922,6 +8927,7 @@ class SalesManProvider extends ChangeNotifier {
       "CUSTOMER_ID": customerData.customerId,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_PHONE": customerData.customerPhone,
+      "CUSTOMER_CODE": customerData.customerCode,
       "STREET": customerData.streetName,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -9075,6 +9081,7 @@ class SalesManProvider extends ChangeNotifier {
         "CUSTOMER_ID": customerData.customerId,
         "CUSTOMER_NAME": customerData.customerName,
         "CUSTOMER_PHONE": customerData.customerPhone,
+        "CUSTOMER_CODE": customerData.customerCode,
         "STREET": customerData.streetName,
         "BUILDING_NAME": customerData.buildingName,
         "BUILDING_NUMBER": customerData.buildingNumber,
@@ -9967,6 +9974,7 @@ class SalesManProvider extends ChangeNotifier {
       "CUSTOMER_ID": customerData.customerId,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_PHONE": customerData.customerPhone,
+      "CUSTOMER_CODE": customerData.customerCode,
       'CREDIT_CUSTOMER': customerData.isCreditCustomer,
       'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
       "STREET": customerData.streetName,
@@ -10097,6 +10105,7 @@ class SalesManProvider extends ChangeNotifier {
       'CREDIT_CUSTOMER': customerData.isCreditCustomer,
       'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
       "CUSTOMER_PHONE": customerData.customerPhone,
+      "CUSTOMER_CODE": customerData.customerCode,
       "STREET": customerData.streetName,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -18190,6 +18199,7 @@ class SalesManProvider extends ChangeNotifier {
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
         'CUSTOMER_NAME': customerDataSalesMan.customerName,
         'CUSTOMER_ID': customerDataSalesMan.customerId,
+        'CUSTOMER_CODE': customerDataSalesMan.customerCode,
         'BUILDING_NAME': customerDataSalesMan.buildingName,
         'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
         'LOCATION': customerDataSalesMan.location,
@@ -18877,6 +18887,7 @@ class SalesManProvider extends ChangeNotifier {
         'CUSTOMER_WHATSAPP': customerData.whatsappNumber,
         'CUSTOMER_PRICE': customerData.customerPrice,
         'CUSTOMER_STATUS': customerData.customerStatus,
+        'CUSTOMER_CODE': customerData.customerCode,
         'DND_STATUS': customerData.dndStatus,
         'LATITUDE': customerData.latitude,
         'LONGITUDE': customerData.longitude,
@@ -19140,6 +19151,7 @@ class SalesManProvider extends ChangeNotifier {
           'CUSTOMER_WHATSAPP': customerData.whatsappNumber,
           'CUSTOMER_PRICE': customerData.customerPrice,
           'CUSTOMER_STATUS': customerData.customerStatus,
+          'CUSTOMER_CODE': customerData.customerCode,
           'DND_STATUS': customerData.dndStatus,
           'LATITUDE': customerData.latitude,
           'LONGITUDE': customerData.longitude,
