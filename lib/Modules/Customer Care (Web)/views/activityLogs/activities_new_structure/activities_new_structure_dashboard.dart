@@ -710,7 +710,8 @@ class TopHeader extends StatelessWidget {
                                     TextButton(
                                       onPressed: () {
                                         carePro.setActivityAllDateClear();
-                                        carePro.applyInitialActivityFilter(carePro.selectedCategory);
+                                        carePro.applyInitialActivityFilter(
+                                            carePro.selectedCategory);
                                         Navigator.pop(context);
                                       },
                                       child: const Text("Clear",
@@ -746,7 +747,8 @@ class TopHeader extends StatelessWidget {
                                             // Venamenkil ivide oru Snack-bar kaanikam
                                           }
                                         }
-                                        carePro.applyInitialActivityFilter(carePro.selectedCategory);
+                                        carePro.applyInitialActivityFilter(
+                                            carePro.selectedCategory);
                                         Navigator.pop(context);
                                       },
                                       child: const Text("OK",
@@ -1978,7 +1980,8 @@ class TasksListPanel extends StatelessWidget {
             Expanded(
               child: ListView.builder(
                 itemCount: tasks.length,
-                itemBuilder: (context, index) {                  final task = tasks[index];
+                itemBuilder: (context, index) {
+                  final task = tasks[index];
                   return InkWell(
                     onTap: () {
                       provider.selectActivityIndex(index);
@@ -2089,28 +2092,40 @@ class TaskListItem extends StatelessWidget {
 
   String getIconForCallType(String callType) {
     switch (callType.toUpperCase()) {
-      case 'ALL':
-        return 'assets/icons/all.png';
       case 'PHONEORDER':
+      case 'PHONE ORDER':
+      case 'PHONE ORDERS':
         return 'assets/icons/phoneoRDERbLACKcOLOR.png';
       case 'TICKET':
+      case 'TICKETS RAISED':
         return 'assets/icons/ticketRaisedWhite.png';
       case 'SERVICE_REQUEST':
+      case 'SERVICE REQUEST':
         return 'assets/icons/serviceBlKcOLORIcons.jpg';
       case 'NEW CUSTOMER':
+      case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
         return 'assets/icons/newCusBlkColor.jpg';
       case 'SHIFT_LOCATION':
+      case 'SHIFT LOCATION':
+      case 'LOCATION SHIFTED':
         return 'assets/icons/locationShiftedBlbColor.jpg';
       case 'PRODUCT RETURN':
+      case 'RETURN PRODUCT':
         return 'assets/icons/return_product_white.png';
       case 'NEW_CONNECTION':
+      case 'NEW CONNECTION':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'OTHERCALL':
+      case 'OTHER':
+      case 'OTHER CALL':
         return 'assets/icons/otherIconBlkColor.png';
       case 'MARK VACATION':
+      case 'ON VACATION':
+      case 'VACATION':
         return 'assets/icons/vacation_white.png';
       default:
-        return 'assets/icons/all.png';
+        return '';
     }
   }
 
@@ -2146,24 +2161,30 @@ class TaskListItem extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                getColorForCallType(task.callType),
-                BlendMode.srcIn,
-              ),
-              child: Image.asset(
-                getIconForCallType(task.callType),
-                width: 24,
-                height: 24,
-                errorBuilder: (context, error, stackTrace) {
-                  return Icon(
+            child: getIconForCallType(task.callType).isNotEmpty
+                ? ColorFiltered(
+                    colorFilter: ColorFilter.mode(
+                      getColorForCallType(task.callType),
+                      BlendMode.srcIn,
+                    ),
+                    child: Image.asset(
+                      getIconForCallType(task.callType),
+                      width: 24,
+                      height: 24,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(
+                          Icons.help_outline,
+                          size: 24,
+                          color: getColorForCallType(task.callType),
+                        );
+                      },
+                    ),
+                  )
+                : Icon(
                     Icons.help_outline,
                     size: 24,
                     color: getColorForCallType(task.callType),
-                  );
-                },
-              ),
-            ),
+                  ),
           ),
         ),
         const SizedBox(width: 12),
@@ -2199,33 +2220,43 @@ class TaskListItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 24),
 
-                  // Call Type
-                  Text(
-                    getActivityType(task.callType),
-                    style: GoogleFonts.poppins(
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w400,
-                      fontSize: 13,
+                  // Call Type Icon
+                  if (getIconForCallType(task.callType).isNotEmpty) ...[
+                    Tooltip(
+                      message: getActivityType(task.callType),
+                      child: Image.asset(
+                        getIconForCallType(task.callType),
+                        width: 16,
+                        height: 16,
+                        color: Colors.red,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(
+                            Icons.help_outline,
+                            size: 16,
+                            color: Colors.red,
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 24),
+                    const SizedBox(width: 24),
+                  ],
 
                   // Channel Icon
                   Image.asset(_getChannelIcon(task.selectedChannel),
                       width: 16, height: 16, color: Colors.grey[600]),
                   const SizedBox(width: 4),
-                  Text(
-                    task.selectedChannel.isNotEmpty
-                        ? task.selectedChannel.trim() == "WhatsApp"
-                            ? "Wati"
-                            : task.selectedChannel
-                        : "Call",
-                    style: GoogleFonts.poppins(
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w400,
-                      fontSize: 13,
-                    ),
-                  ),
+                  // Text(
+                  //   task.selectedChannel.isNotEmpty
+                  //       ? task.selectedChannel.trim() == "WhatsApp"
+                  //           ? "Wati"
+                  //           : task.selectedChannel
+                  //       : "Call",
+                  //   style: GoogleFonts.poppins(
+                  //     color: Colors.grey[600],
+                  //     fontWeight: FontWeight.w400,
+                  //     fontSize: 13,
+                  //   ),
+                  // ),
                   const SizedBox(width: 24),
 
                   // Customer Name
@@ -2253,8 +2284,7 @@ class TaskListItem extends StatelessWidget {
                             task.callType == 'NEW_CONNECTION'
                         ? DateFormat('dd MMMM yyyy')
                             .format(task.createdDateTime)
-                        :    DateFormat('dd MMMM yyyy').format(createdDate),
-
+                        : DateFormat('dd MMMM yyyy').format(createdDate),
                     style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w400,
