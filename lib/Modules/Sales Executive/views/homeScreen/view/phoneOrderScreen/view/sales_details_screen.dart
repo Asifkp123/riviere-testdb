@@ -3560,8 +3560,8 @@ print(widget.newfrom);
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
-                                print(item.couponName);
-                                print("item.couponNameeeeeeeee");
+                                // print(item.couponName);
+                                // print("item.couponNameeeeeeeee");
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(

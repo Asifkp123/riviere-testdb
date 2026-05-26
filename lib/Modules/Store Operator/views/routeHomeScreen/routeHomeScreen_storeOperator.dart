@@ -1909,8 +1909,6 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: InkWell(
                                   onTap: () {
-                                    print("select executive ........."+executive.staffName);
-                                    print("select executive ........."+executive.staffId);
                                     _navigateToScreen(context, status, executive.staffName, executive.staffId, executive.staffRegionId);
                                   },
                                   child: Container(
@@ -1949,12 +1947,14 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
 
                                               // This is the key fix
                                               Expanded(
-                                                child: Text_Widget(
-                                                  text: executive.staffName,
-                                                  fontSize: font14,
-                                                  fontweight: FontWeight.w500,
-                                                  textOverflow: TextOverflow.ellipsis,   // ← Important
-                                                  maxLine: 1,
+                                                child: SingleChildScrollView(
+                                                  scrollDirection: Axis.horizontal,
+                                                  child: Text_Widget(
+                                                    text: executive.staffName,
+                                                    fontSize: font14,
+                                                    fontweight: FontWeight.w500,
+                                                    maxLine: 1,
+                                                  ),
                                                 ),
                                               ),
                                             ],
