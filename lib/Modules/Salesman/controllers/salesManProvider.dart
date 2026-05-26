@@ -2263,17 +2263,31 @@ class SalesManProvider extends ChangeNotifier {
   //   return null;
   // }
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(
-      String route, String regionId, String query) async {
+      String fromWhere,  String route, String regionId, String query) async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<String> routes = prefs.getStringList('routeString') ?? [];
+
     print("jnfjffnfnjfnfjfnfjn : $route");
     print("regionId : $regionId");
     print("queryquery : $query");
     try {
-      final phoneSnapshot = await db
-          .collection('CUSTOMERS')
-          // .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: route)
-          .where('CUSTOMER_PHONE', isEqualTo: query.trim())
-          .get();
+      var phoneSnapshot;
+      if(fromWhere !='SALES_EXECUTIVE') {
+        phoneSnapshot = await db
+            .collection('CUSTOMERS')
+        // .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: route)
+            .where('CUSTOMER_PHONE', isEqualTo: query.trim())
+            .get();
+      }
+      else{
+        phoneSnapshot = await db
+            .collection('CUSTOMERS')
+        // .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", whereIn: routes)
+            .where('CUSTOMER_PHONE', isEqualTo: query.trim())
+            .get();
+      }
 
       if (phoneSnapshot.docs.isNotEmpty && phoneSnapshot.docs.first.exists) {
         debugPrint('Document data: ${phoneSnapshot.docs.first.data()}');
@@ -19395,9 +19409,11 @@ class SalesManProvider extends ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
+      String? routeNumber = prefs.getString('route');
       print("Region ID for Algolia Search: $regionId");
       final filterableFields = {
         'REGION_ID': regionId,
+        'ROUTE_NUMBER': routeNumber,
         // Service Day
         'DELIVERY_DAY':
             (serviceDayQuery == null || serviceDayQuery == "Service Day")
@@ -19473,6 +19489,99 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  Future<List<EnquiryModel>> searchAllCustomersForExecutive({
+    String? location,
+    String? serviceDayQuery,
+    String? buildingName,
+    String? buildingNumber,
+    String? floor,
+    String? room,
+    int page = 0,
+  }) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+      List<String> routes = prefs.getStringList('routeString') ?? [];
+
+      debugPrint("Region ID for Algolia Search: $regionId");
+      debugPrint("Routes: $routes");
+
+      if (routes.isEmpty) {
+        debugPrint("⚠️ No routes assigned to staff — skipping Algolia request.");
+        return [];
+      }
+
+      final String routeFilter = '(${routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ')})';
+
+      final filterableFields = {
+        'REGION_ID': regionId,
+        'DELIVERY_DAY':
+        (serviceDayQuery == null || serviceDayQuery == "Service Day")
+            ? null
+            : serviceDayQuery,
+        'BUILDING_NAME': (buildingName == null || buildingName.trim().isEmpty)
+            ? null
+            : buildingName,
+        'BUILDING_NUMBER':
+        (buildingNumber == null || buildingNumber.trim().isEmpty)
+            ? null
+            : buildingNumber,
+        'FLOOR': (floor == null || floor.trim().isEmpty) ? null : floor,
+        'ROOM_NUMBER': (room == null || room.trim().isEmpty) ? null : room,
+      };
+
+      List<String> filtersList = [routeFilter];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      final filters = filtersList.join(' AND ');
+
+      final String searchQuery =
+      (location != null && location.trim().isNotEmpty)
+          ? location.trim()
+          : "";
+
+      if (searchQuery.isEmpty && filtersList.length == 1) {
+        // Only route filter present and no text query
+        print("⚠️ No additional filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      print("📌 Final Query: '$searchQuery'");
+      print("📌 Final Filters sent to Algolia: $filters");
+
+      final searchParams = SearchForHits(
+        indexName: 'customer care advanced search',
+        query: searchQuery,
+        hitsPerPage: customersPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _client.search(
+          searchMethodParams: SearchMethodParams(requests: [searchParams]));
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      customersDocCount = result['nbHits'] ?? hits.length;
+      customersTotalPages = result['nbPages'] ?? 1;
+      customersCurrentPageIndex = result['page'] ?? 0;
+
+      return hits
+          .map((hit) =>
+          EnquiryModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+          .toList();
+    } catch (e, st) {
+      print("Algolia search error: $e\n$st");
+      return [];
+    }
+  }
+
   bool hasActiveFilters({
     String? queryText,
     String? serviceDayQuery,
@@ -19510,6 +19619,7 @@ class SalesManProvider extends ChangeNotifier {
     String? buildingNumber,
     String? floor,
     String? room,
+    required String fromWhere,
   }) async {
     print(location);
     print(serviceDayQuery);
@@ -19527,16 +19637,29 @@ class SalesManProvider extends ChangeNotifier {
     customersCurrentPageIndex = 0;
 
     notifyListeners();
-
-    final results = await searchAllCustomers(
-      page: 0,
-      location: location,
-      serviceDayQuery: serviceDayQuery,
-      buildingName: buildingName,
-      buildingNumber: buildingNumber,
-      floor: floor,
-      room: room,
-    );
+    final results;
+    if(fromWhere != 'SALES_EXECUTIVE') {
+      results = await searchAllCustomers(
+        page: 0,
+        location: location,
+        serviceDayQuery: serviceDayQuery,
+        buildingName: buildingName,
+        buildingNumber: buildingNumber,
+        floor: floor,
+        room: room,
+      );
+    }
+    else{
+      results = await searchAllCustomersForExecutive(
+        page: 0,
+        location: location,
+        serviceDayQuery: serviceDayQuery,
+        buildingName: buildingName,
+        buildingNumber: buildingNumber,
+        floor: floor,
+        room: room,
+      );
+    }
 
     if (results.isEmpty) {
       hasMoreCustomers = false;
