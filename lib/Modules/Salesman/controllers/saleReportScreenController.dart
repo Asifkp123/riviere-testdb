@@ -151,7 +151,7 @@ for(var element in filterSalesByCardList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
-
+print("dsssssssssssssssssssssssssss");
       /// 🚀 PARALLEL AGGREGATIONS
       final results = await Future.wait([
 
@@ -213,6 +213,9 @@ for(var element in filterSalesByCardList){
         billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
         billsBaseQuery.aggregate(sum('PETBOTTLE_TOTAL_AMOUNT')).get(),
         billsBaseQuery.where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0).count().get(),
+        billsBaseQuery
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
       ]);
 
       /// 🎟 COUPON REDEEM CALCULATION
@@ -237,10 +240,10 @@ for(var element in filterSalesByCardList){
       print('$saleByCouponAmount KFRFMKRFMRF ');
 
       /// ✅ ASSIGN VALUES (SAFE CASTING)
-      final totalBillAmount =
-      (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
-
-      totalSalesAmount = totalBillAmount - saleByCouponAmount ;
+      final totalBillAmount = (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+      final approvedCreditSalesAmount = (results[22].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+      // totalSalesAmount = totalBillAmount - saleByCouponAmount ;
+      totalSalesAmount = totalBillAmount - saleByCouponAmount - approvedCreditSalesAmount;
 
       totalSalesByCardAmount =
           (results[1].getSum('CARD') ?? 0).toDouble();
