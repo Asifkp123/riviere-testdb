@@ -1250,8 +1250,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
               if (dateProvider.fromDateCurrentReportRoute != null &&
                   dateProvider.toDateCurrentReportRoute != null) {
 
-                dateProvider.calculateTotalPagesRouteReports( fromDate: dateProvider.fromDateCurrentReportRoute,
-                  toDate: dateProvider.toDateCurrentReportRoute,);
+                dateProvider.calculateTotalPagesRouteReports(
+                  productId: dateProvider.selectedRouteProduct,
+                  route: dateProvider.selectedRoute,
+                  fromDate: dateProvider.fromDateCurrentReportRoute??DateTime.now(),
+                  toDate: dateProvider.toDateCurrentReportRoute??DateTime.now(),);
                 await dateProvider.getRouteTransferReports(
                   isRefresh: true,
                   page: 1,
@@ -1976,29 +1979,24 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   productProvider.clearDropdownSelection();
                   if(productProvider.selectedFilter=='Inventory In'){
                     productProvider.calculateTotalPagesInventory('Inventory In',
-                      productId: value,
                       fromDate: productProvider.fromDateCurrentReportInventoryIn,
                       toDate: productProvider.toDateCurrentReportInventoryIn,
                     );
                     productProvider.getInventoryInOutReports("Inventory In",page: 1,
-                      productId: value,
                       fromDate: productProvider.fromDateCurrentReportInventoryIn,
                       toDate: productProvider.toDateCurrentReportInventoryIn,
                       isInitial: true,);
                   }else if(productProvider.selectedFilter=="Inventory Out"){
                     productProvider.calculateTotalPagesInventory('OUT',
-                      productId: value,
                       fromDate: productProvider.fromDateCurrentReportInventoryOut,
                       toDate: productProvider.toDateCurrentReportInventoryOut,
                     );
                     productProvider.getInventoryInOutReports("OUT",page: 1,
-                      productId: value,
                       fromDate: productProvider.fromDateCurrentReportInventoryOut,
                       toDate: productProvider.toDateCurrentReportInventoryOut,
                       isInitial: true,);
                   }else if(productProvider.selectedFilter=="SalesExecutive"){
                     productProvider.calculateTotalPagesExecutiveReports(
-                      productId: value,
                       executive: productProvider.selectedExecutiveForCurrentReport,
                       fromDate: productProvider.fromDateExecutiveReport,
                       toDate: productProvider.toDateExecutiveReport,
@@ -2006,25 +2004,21 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     productProvider.getExecutiveTransferReports(
                       page: 1,
                       isInitial: true,
-                      productId: value,
                       executive: productProvider.selectedExecutiveForCurrentReport,
                       fromDate: productProvider.fromDateExecutiveReport,
                       toDate: productProvider.toDateExecutiveReport,
                     );
                   }else if(productProvider.selectedFilter=='Route'){
                     productProvider.calculateTotalPagesRouteReports(
-                      productId: value,
                       route: productProvider.selectedRoute,
                       fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
                       toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
                     productProvider.getRouteTransferReports(isRefresh:true,page: 1,
-                      productId: value,
                       route: productProvider.selectedRoute,
                       fromDate: productProvider.fromDateCurrentReportRoute??DateTime.now(),
                       toDate: productProvider.toDateCurrentReportRoute??DateTime.now(),);
                   }else{
                     productProvider.getWareHouseTransferReports(
-                      productId: value,
                       fromDate: productProvider.fromDateCurrentReportWareHouse,
                       toDate: productProvider.toDateCurrentReportWareHouse,
                     );

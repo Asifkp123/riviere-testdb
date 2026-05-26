@@ -43,17 +43,24 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   }
 
   Future<void> _loadRegionsAndData() async {
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    // Load regions first
-    provider.getRegionsForAddNewCustomer();
-    // Wait for regions to load (check every 100ms, max 2 seconds)
-    int attempts = 0;
-    while (provider.regionList.isEmpty && attempts < 20) {
-      await Future.delayed(const Duration(milliseconds: 100));
-      attempts++;
+    try {
+      final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      // Load regions first
+      provider.getRegionsForAddNewCustomer();
+      // Wait for regions to load (check every 100ms, max 2 seconds)
+      int attempts = 0;
+      while (provider.regionList.isEmpty && attempts < 20) {
+        await Future.delayed(const Duration(milliseconds: 100));
+        attempts++;
+      }
+      // Now fetch and populate data
+      await _fetchAndPopulateData();
+    } catch (e) {
+      print("Error loading regions and data: $e");
+      setState(() {
+        isLoading = false;
+      });
     }
-    // Now fetch and populate data
-    _fetchAndPopulateData();
   }
 
   Future<void> _fetchAndPopulateData() async {
@@ -81,15 +88,15 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
       if (doc.exists) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         
-        // Populate form fields
-        provider.messageController.text = data['CUSTOMER_MESSAGE'] ?? '';
-        provider.streetNameForShiftCustomerController.text = data['SHIFTED_STREET_NAME'] ?? widget.taskData.shiftedStreetName ?? '';
-        provider.landmarkShiftCustomerController.text = data['SHIFTED_LAND_MARK'] ?? widget.taskData.shiftedLandMark ?? '';
-        provider.buildingNameShiftCustomerController.text = data['SHIFTED_BUILDING_NAME'] ?? widget.taskData.shiftedBuildingName ?? '';
-        provider.buildingNumberShiftCustomerController.text = data['SHIFTED_BUILDING_NUMBER'] ?? widget.taskData.shiftedBuildingNumber ?? '';
-        provider.floorNumberShiftCustomerController.text = data['SHIFTED_FLOOR'] ?? widget.taskData.shiftedFloor ?? '';
-        provider.roomNumberShiftCustomerController.text = data['SHIFTED_ROOM_NUMBER'] ?? widget.taskData.shiftedRoomNumber ?? '';
-        provider.bottlesCarriedShiftCustomerController.text = data['DSR_IN_SHIFT'] ?? widget.taskData.dsrInShift ?? '';
+        // Populate form fields safely using toString() to prevent TypeErrors (e.g. if numbers or other types are returned)
+        provider.messageController.text = data['CUSTOMER_MESSAGE']?.toString() ?? '';
+        provider.streetNameForShiftCustomerController.text = data['SHIFTED_STREET_NAME']?.toString() ?? widget.taskData.shiftedStreetName ?? '';
+        provider.landmarkShiftCustomerController.text = data['SHIFTED_LAND_MARK']?.toString() ?? widget.taskData.shiftedLandMark ?? '';
+        provider.buildingNameShiftCustomerController.text = data['SHIFTED_BUILDING_NAME']?.toString() ?? widget.taskData.shiftedBuildingName ?? '';
+        provider.buildingNumberShiftCustomerController.text = data['SHIFTED_BUILDING_NUMBER']?.toString() ?? widget.taskData.shiftedBuildingNumber ?? '';
+        provider.floorNumberShiftCustomerController.text = data['SHIFTED_FLOOR']?.toString() ?? widget.taskData.shiftedFloor ?? '';
+        provider.roomNumberShiftCustomerController.text = data['SHIFTED_ROOM_NUMBER']?.toString() ?? widget.taskData.shiftedRoomNumber ?? '';
+        provider.bottlesCarriedShiftCustomerController.text = data['DSR_IN_SHIFT']?.toString() ?? widget.taskData.dsrInShift ?? '';
         provider.bottlesNeededShiftCustomerController.text = data['REQUIRED_BOTTLES']?.toString() ?? '';
         
         // Set shifting date
@@ -165,7 +172,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
         }
 
         // Set region - wait for regionList to be populated
-        String shiftedRegion = data['SHIFTED_REGION'] ?? widget.taskData.shiftedRegion ?? widget.taskData.region;
+        String shiftedRegion = data['SHIFTED_REGION']?.toString() ?? widget.taskData.shiftedRegion ?? widget.taskData.region;
         if (shiftedRegion.isNotEmpty) {
           // Wait a bit more if regionList is still empty (with longer timeout)
           int attempts = 0;
@@ -208,7 +215,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
         }
 
         // Set route - populate both routeNo and routeController so it displays
-        String shiftedRoute = data['SHIFTED_ROUTE'] ?? widget.taskData.shiftedRoute ?? '';
+        String shiftedRoute = data['SHIFTED_ROUTE']?.toString() ?? widget.taskData.shiftedRoute ?? '';
         if (shiftedRoute.isNotEmpty) {
           provider.selectedPhoneOrderRouteId = shiftedRoute;
           // Also set routeNo and routeController so the field displays the route
