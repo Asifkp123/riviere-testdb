@@ -21,7 +21,39 @@ class _SummaryTableRow {
     this.foc = 0,
   });
 }
+class TransferDocRow {
+  final String productName;
+  final String fromName;      // ADDED_BY_NAME
+  final int quantity;
+  final String addedDate;     // for time display
+  final String transferType;  // LOADED or UNLOADED
 
+  TransferDocRow({
+    required this.productName,
+    required this.fromName,
+    required this.quantity,
+    required this.addedDate,
+    required this.transferType,
+  });
+}
+String _format12Hour(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return '';
+  try {
+    final dt = DateTime.parse(dateStr.replaceAll(' ', 'T'));
+    return DateFormat('hh:mm a').format(dt);   // ← 07:44 PM
+  } catch (e) {
+    return dateStr;
+  }
+}
+String _formatDate(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return '';
+  try {
+    final dt = DateTime.parse(dateStr.replaceAll(' ', 'T'));
+    return DateFormat('dd MMM yy').format(dt); // 25 May 26
+  } catch (e) {
+    return dateStr;
+  }
+}
 class ProductSummaryRow {
   final String productName;
   final int loaded;
@@ -46,6 +78,7 @@ class TransferProductRow {
   int unloadedQty;
   final String transferId;
   final String status;
+  final String addedDate;
   int get balance => loadedQty - unloadedQty;
   TransferProductRow({
     required this.productName,
@@ -55,6 +88,7 @@ class TransferProductRow {
     required this.unloadedQty,
     required this.transferId,
     required this.status,
+    this.addedDate = '',
   });
 }
 
@@ -148,6 +182,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
   final TextEditingController _searchCtrl = TextEditingController();
   bool _isLoadingTransfer = false;
   bool _hasSearchedTransfer = false;
+  List<TransferDocRow> _loadedRows = [];    // ← REPLACE _rows
+  List<TransferDocRow> _unloadedRows = [];
   List<TransferProductRow> _rows = [];
   int get _totalLoaded => _rows.fold(0, (s, r) => s + r.loadedQty);
   int get _totalUnloaded => _rows.fold(0, (s, r) => s + r.unloadedQty);
@@ -394,64 +430,75 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     setState(() {
       _isLoadingTransfer = true;
       _hasSearchedTransfer = false;
-      _rows = [];
+      _loadedRows = [];
+      _unloadedRows = [];
     });
     try {
       final start = _dayStr(_selectedDate, '00:00:00');
-      final end = _dayStr(_selectedDate, '23:59:59');
+      final end   = _dayStr(_selectedDate, '23:59:59');
+
       Query<Map<String, dynamic>> query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: _selectedRegionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
           .where('ADDED_DATE', isLessThanOrEqualTo: end);
+
       final searchVal = _searchCtrl.text.trim();
       if (searchVal.isNotEmpty) {
         query = _searchMode == 'route'
             ? query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: searchVal)
             : query.where('SALES_EXECUTIVE_NAME', isEqualTo: searchVal);
       }
+
       final snap = await query.get();
-      final Map<String, TransferProductRow> productMap = {};
+
+      final List<TransferDocRow> loaded   = [];
+      final List<TransferDocRow> unloaded = [];
+
       for (final doc in snap.docs) {
-        final data = doc.data();
-        final tType = (data['TRANSFER_TYPE'] ?? '') as String;
-        final tTo = (data['TRANSFER_TO'] ?? '') as String;
-        final tId = (data['TRANSFER_ID'] ?? '') as String;
-        final tStatus = (data['TRANSFER_STATUS'] ?? '') as String;
-        final routeOrExec = tTo == 'Route'
-            ? (data['TRANSFER_TO_ROUTE_NUMBER'] ?? '') as String
-            : (data['SALES_EXECUTIVE_NAME'] ?? '') as String;
+        final data      = doc.data();
+        final tType     = (data['TRANSFER_TYPE'] ?? '') as String;
+        final fromName  = (data['ADDED_BY_NAME'] ?? 'Unknown') as String;
+        final addedDate = (data['ADDED_DATE'] ?? '') as String;
         final isL = tType == 'LOADED';
         final isU = tType == 'UNLOADED';
 
-        void acc(String name, int qty) => _accumulate(
-          map: productMap,
-          productName: name,
-          transferTo: tTo,
-          routeOrExec: routeOrExec,
-          loaded: isL ? qty : 0,
-          unloaded: isU ? qty : 0,
-          transferId: tId,
-          status: tStatus,
-        );
+        void addRow(String productName, int qty, List<TransferDocRow> target) {
+          if (qty <= 0 || productName.isEmpty) return;
+          target.add(TransferDocRow(
+            productName:  productName,
+            fromName:     fromName,
+            quantity:     qty,
+            addedDate:    addedDate,
+            transferType: tType,
+          ));
+        }
+
+        final target = isL ? loaded : isU ? unloaded : null;
+        if (target == null) continue;
+
         final f5 = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        if (f5 > 0) acc('Filled 5 Gallon Bottle', f5);
+        addRow('Filled 5 Gallon Bottle', f5, target);
+
         final e5 = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        if (e5 > 0) acc('Empty 5 Gallon Bottle', e5);
-        final others = (data['OTHER_PRODUCTS'] as List<dynamic>?) ?? [];
-        for (final item in others) {
-          final p = item as Map<String, dynamic>;
-          final qty = (p['quantity'] ?? 0) as int;
+        addRow('Empty 5 Gallon Bottle', e5, target);
+
+        for (final item in (data['OTHER_PRODUCTS'] as List<dynamic>? ?? [])) {
+          final p    = item as Map<String, dynamic>;
+          final qty  = (p['quantity'] ?? 0) as int;
           final name = (p['productName'] ?? '') as String;
-          if (qty > 0 && name.isNotEmpty) acc(name, qty);
+          addRow(name, qty, target);
         }
       }
+
       setState(() {
-        _rows = productMap.values.toList();
+        _loadedRows        = loaded;
+        _unloadedRows      = unloaded;
         _isLoadingTransfer = false;
         _hasSearchedTransfer = true;
       });
+
       await _fetchDailyClosing();
     } catch (e) {
       setState(() => _isLoadingTransfer = false);
@@ -468,6 +515,7 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     required int unloaded,
     required String transferId,
     required String status,
+    required String addedDate,
   }) {
     final key = '$productName||$transferTo||$routeOrExec';
     if (map.containsKey(key)) {
@@ -482,10 +530,37 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
         unloadedQty: unloaded,
         transferId: transferId,
         status: status,
+        addedDate: addedDate,
       );
     }
   }
-
+  DataRow _buildDocRow(TransferDocRow r) {
+    return DataRow(cells: [
+      DataCell(SizedBox(
+        width: 140,
+        child: Text(r.productName,
+            style: const TextStyle(fontSize: 12),
+            overflow: TextOverflow.ellipsis),
+      )),
+      DataCell(SizedBox(
+        width: 110,
+        child: Text(r.fromName,
+            style: const TextStyle(fontSize: 12),
+            overflow: TextOverflow.ellipsis),
+      )),
+      DataCell(Text(
+        '${r.quantity}',
+        style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF1D4ED8)),
+      )),
+      DataCell(Text(
+        _format12Hour(r.addedDate),
+        style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+      )),
+    ]);
+  }
   // ── generate sales ────────────────────────────────────────────────────────
   Future<void> _generateSales() async {
     setState(() {
@@ -922,29 +997,33 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
       return _emptyState(Icons.filter_list_rounded,
           'Select region & date, then tap Generate');
     }
-    if (_rows.isEmpty) {
+    if (_loadedRows.isEmpty && _unloadedRows.isEmpty) {
       return _emptyState(Icons.inbox_rounded,
           'No approved transfers found for selected filters');
     }
-
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
           child: Row(children: [
-            _metricCard('Total Loaded', _totalLoaded,
+            _metricCard('Total Loaded',
+                _loadedRows.fold(0, (s, r) => s + r.quantity),
                 const Color(0xFF1D4ED8), const Color(0xFFEFF6FF)),
             const SizedBox(width: 10),
-            _metricCard('Total Unloaded', _totalUnloaded,
+            _metricCard('Total Unloaded',
+                _unloadedRows.fold(0, (s, r) => s + r.quantity),
                 const Color(0xFF166534), const Color(0xFFF0FDF4)),
             const SizedBox(width: 10),
             _metricCard(
               'Balance',
-              _totalBalance,
-              _totalBalance >= 0
+              _loadedRows.fold(0, (s, r) => s + r.quantity) -
+                  _unloadedRows.fold(0, (s, r) => s + r.quantity),
+              (_loadedRows.fold(0, (s, r) => s + r.quantity) -
+                  _unloadedRows.fold(0, (s, r) => s + r.quantity)) >= 0
                   ? const Color(0xFF1D4ED8)
                   : const Color(0xFF991B1B),
-              _totalBalance >= 0
+              (_loadedRows.fold(0, (s, r) => s + r.quantity) -
+                  _unloadedRows.fold(0, (s, r) => s + r.quantity)) >= 0
                   ? const Color(0xFFEFF6FF)
                   : const Color(0xFFFEF2F2),
             ),
@@ -1025,58 +1104,26 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                  color: Colors.grey.shade200, width: 0.8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-                  child: Text(
-                    '${_rows.length} row(s) · ${DateFormat('dd MMM yyyy').format(_selectedDate)}'
-                        '${_selectedRegionName != null ? ' · $_selectedRegionName' : ''}',
-                    style: TextStyle(
-                        fontSize: 12, color: Colors.grey.shade500),
-                  ),
-                ),
-                const Divider(height: 1, thickness: 0.5),
-                SizedBox(
-                  height: 260,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        headingRowHeight: 36,
-                        dataRowMinHeight: 38,
-                        dataRowMaxHeight: 44,
-                        columnSpacing: 16,
-                        headingRowColor: WidgetStateProperty.all(
-                            const Color(0xFFF8F9FB)),
-                        columns: const [
-                          DataColumn(label: _TH('Product')),
-                          DataColumn(label: _TH('Transfer to')),
-                          DataColumn(label: _TH('Route / Exec')),
-                          DataColumn(
-                              label: _TH('Loaded'), numeric: true),
-                          DataColumn(
-                              label: _TH('Unloaded'), numeric: true),
-                          DataColumn(
-                              label: _TH('Balance'), numeric: true),
-                          DataColumn(label: _TH('Transfer ID')),
-                        ],
-                        rows: _rows.map(_buildTransferRow).toList(),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          child: Column(
+            children: [
+              // ── LOADED TABLE ──────────────────────────
+              _buildTransferTable(
+                title: 'Loaded',
+                color: const Color(0xFF1D4ED8),
+                bgColor: const Color(0xFFEFF6FF),
+                rows: _loadedRows,
+                quantityLabel: 'Loaded',
+              ),
+              const SizedBox(height: 12),
+              // ── UNLOADED TABLE ────────────────────────
+              _buildTransferTable(
+                title: 'Unloaded',
+                color: const Color(0xFF166534),
+                bgColor: const Color(0xFFF0FDF4),
+                rows: _unloadedRows,
+                quantityLabel: 'Unloaded',
+              ),
+            ],
           ),
         ),
         Padding(
@@ -1147,9 +1194,9 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: balColor))),
-      DataCell(Text(r.transferId,
-          style:
-          TextStyle(fontSize: 11, color: Colors.grey.shade500))),
+      DataCell(Text(
+          _format12Hour(r.addedDate),   // ← Time column
+          style: TextStyle(fontSize: 11, color: Colors.grey.shade500))),
     ]);
   }
 
@@ -2903,7 +2950,109 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
     ),
   );
 }
-
+Widget _buildTransferTable({
+  required String title,
+  required Color color,
+  required Color bgColor,
+  required List<TransferDocRow> rows,
+  required String quantityLabel,
+}) {
+  return Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Colors.grey.shade200, width: 0.8),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius:
+            const BorderRadius.vertical(top: Radius.circular(10)),
+          ),
+          child: Row(children: [
+            Icon(
+              title == 'Loaded'
+                  ? Icons.arrow_downward_rounded
+                  : Icons.arrow_upward_rounded,
+              size: 15,
+              color: color,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '$title  ·  ${rows.length} record(s)',
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: color),
+            ),
+          ]),
+        ),
+        const Divider(height: 1, thickness: 0.5),
+        rows.isEmpty
+            ? Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text('No $title records',
+              style: TextStyle(
+                  fontSize: 12, color: Colors.grey.shade400)),
+        )
+            : SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            headingRowHeight: 36,
+            dataRowMinHeight: 38,
+            dataRowMaxHeight: 44,
+            columnSpacing: 16,
+            headingRowColor: WidgetStateProperty.all(
+                const Color(0xFFF8F9FB)),
+            columns: [
+              const DataColumn(label: _TH('Product')),
+              const DataColumn(label: _TH('From')),
+              DataColumn(
+                  label: _TH(quantityLabel), numeric: true),
+              const DataColumn(label: _TH('Time')),
+              const DataColumn(label: _TH('Date')),
+            ],
+            rows: rows.map((r) {
+              return DataRow(cells: [
+                DataCell(SizedBox(
+                  width: 140,
+                  child: Text(r.productName,
+                      style: const TextStyle(fontSize: 12),
+                      overflow: TextOverflow.ellipsis),
+                )),
+                DataCell(SizedBox(
+                  width: 110,
+                  child: Text(r.fromName,
+                      style: const TextStyle(fontSize: 12),
+                      overflow: TextOverflow.ellipsis),
+                )),
+                DataCell(Text(
+                  '${r.quantity}',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color),
+                )),
+                DataCell(Text(
+                  _format12Hour(r.addedDate),
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                )),
+                DataCell(Text(                          // ← ADD
+                  _formatDate(r.addedDate),
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                )),
+              ]);
+            }).toList(),
+          ),
+        ),
+      ],
+    ),
+  );
+}
 // ── Table heading helper ──────────────────────────────────────────────────────
 class _TH extends StatelessWidget {
   final String text;

@@ -7918,7 +7918,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       /// ===============================
-      /// RETURN LOCAL CACHE
+      /// RETURN CACHE
       /// ===============================
 
       if (inventoryPageCache.containsKey(page)) {
@@ -7945,15 +7945,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       SharedPreferences prefs =
-      await SharedPreferences
-          .getInstance();
+      await SharedPreferences.getInstance();
 
       String? staffRegionId =
-      prefs.getString(
-          'staffRegionId');
+      prefs.getString('staffRegionId');
 
-      DateTime now =
-      DateTime.now();
+      DateTime now = DateTime.now();
 
       /// ===============================
       /// DATE RANGE
@@ -8026,7 +8023,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .limit(perPageLimit);
 
       /// ===============================
-      /// START AFTER FOR PAGE
+      /// PAGINATION
       /// ===============================
 
       Query currentQuery = baseQuery;
@@ -8042,14 +8039,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       /// ===============================
-      /// LOCAL PRODUCT FILTER
+      /// PRODUCT FILTER
       /// ===============================
-
-      String? selectedProductName;
 
       String? selectedProductType;
 
-      if (productId != null&&productId!='All') {
+      if (productId != null &&
+          productId != 'All') {
 
         try {
 
@@ -8059,25 +8055,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             e.productId == productId,
           );
 
-          selectedProductName =
-              product.productName;
+          String productName =
+          product.productName
+              .toLowerCase();
 
-          if (selectedProductName
-              .toLowerCase()
-              .contains('empty') &&
-              selectedProductName
-                  .toLowerCase()
-                  .contains('gallon')) {
+          if (productName.contains(
+              'empty') &&
+              productName.contains(
+                  'gallon')) {
 
             selectedProductType =
             'EMPTY_BOTTLE';
 
-          } else if (selectedProductName
-              .toLowerCase()
-              .contains('filled') &&
-              selectedProductName
-                  .toLowerCase()
-                  .contains('gallon')) {
+          } else if (productName
+              .contains(
+              'filled') &&
+              productName.contains(
+                  'gallon')) {
 
             selectedProductType =
             'FILLED_BOTTLE';
@@ -8087,7 +8081,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       /// ===============================
-      /// FETCH UNTIL PAGE FULL
+      /// FETCH LOOP
       /// ===============================
 
       List<List<String>> rows = [];
@@ -8095,7 +8089,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       int docIndex =
       ((page - 1) * perPageLimit);
 
-      DocumentSnapshot? lastFetchedDoc;
+      DocumentSnapshot?
+      lastFetchedDoc;
 
       bool stopFetch = false;
 
@@ -8138,16 +8133,15 @@ class StoreManagerWebProvider with ChangeNotifier {
           is String) {
 
             documentDate =
-                DateTime.parse(
+                DateTime.tryParse(
                   addedDate,
-                );
+                ) ??
+                    DateTime.now();
 
           } else {
 
             continue;
           }
-
-          bool addedAnyRow = false;
 
           String dateStr =
           DateFormat('yyyy/MM/dd')
@@ -8185,6 +8179,10 @@ class StoreManagerWebProvider with ChangeNotifier {
               'FILLED_FIVE_GALLON_BOTTLE'] ??
                   0;
 
+          /// =====================================
+          /// TEMP ROWS FOR ONE COMPLETE DOCUMENT
+          /// =====================================
+
           List<List<String>>
           tempRows = [];
 
@@ -8194,7 +8192,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             if (productId == null ||
                 productId == 'All' ||
-                selectedProductType == 'EMPTY_BOTTLE'){
+                selectedProductType ==
+                    'EMPTY_BOTTLE') {
 
               tempRows.add([
                 dateStr,
@@ -8214,7 +8213,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             if (productId == null ||
                 productId == 'All' ||
-                selectedProductType == 'FILLED_BOTTLE') {
+                selectedProductType ==
+                    'FILLED_BOTTLE') {
 
               tempRows.add([
                 dateStr,
@@ -8245,42 +8245,47 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (productId == null ||
                   productId == 'All' ||
-                  productId == currentProductId) {
+                  productId ==
+                      currentProductId) {
 
-                tempRows.add([
-                  dateStr,
-                  timeStr,
-                  particulars,
-                  product['productName'] ??
-                      'Unknown Product',
-                  (product['quantity'] ??
-                      0)
-                      .toString(),
-                  '0',
-                  '',
-                ]);
+                int qty =
+                    product['quantity'] ??
+                        0;
+
+                if (qty > 0) {
+
+                  tempRows.add([
+                    dateStr,
+                    timeStr,
+                    particulars,
+                    product['productName'] ??
+                        'Unknown Product',
+                    qty.toString(),
+                    '0',
+                    '',
+                  ]);
+                }
               }
             }
           }
 
-          /// only increment if matching rows found
+          /// =====================================
+          /// ADD COMPLETE DOCUMENT ROWS
+          /// =====================================
 
-          if (tempRows.isNotEmpty) {
+          for (var row in tempRows) {
 
             docIndex++;
 
-            for (var row in tempRows) {
+            row[6] =
+                docIndex.toString();
 
-              row[6] =
-                  docIndex.toString();
-
-              rows.add(row);
-            }
-
-            addedAnyRow = true;
+            rows.add(row);
           }
 
-          /// PAGE FULL
+          /// =====================================
+          /// PAGE LIMIT CHECK
+          /// =====================================
 
           if (rows.length >=
               perPageLimit) {
@@ -8291,7 +8296,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
+        /// ===============================
         /// SAVE LAST DOC
+        /// ===============================
 
         if (lastFetchedDoc != null) {
 
@@ -8304,18 +8311,22 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           } else {
 
-            inventoryLastDocs[page - 1] =
+            inventoryLastDocs[
+            page - 1] =
                 lastFetchedDoc;
           }
         }
 
+        /// ===============================
         /// NEXT FETCH
+        /// ===============================
 
-        if (!stopFetch) {
+        if (!stopFetch &&
+            lastFetchedDoc != null) {
 
           currentQuery =
               baseQuery.startAfterDocument(
-                lastFetchedDoc!,
+                lastFetchedDoc,
               );
         }
       }
@@ -16176,7 +16187,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (!routeLastDocs.containsKey(i)) {
 
         await getRouteTransferReports(page: i,
-            route: _selectedRoute,
+            route: selectedRoute,
             productId: selectedRouteProduct,
             fromDate: fromDateCurrentReportRoute??DateTime.now(),
             toDate: toDateCurrentReportRoute??DateTime.now()
@@ -16186,7 +16197,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     /// load requested page
     await getRouteTransferReports(page: pageNumber,
-        route: _selectedRoute,
+        route: selectedRoute,
         productId: selectedRouteProduct,
         fromDate: fromDateCurrentReportRoute??DateTime.now(),
         toDate: toDateCurrentReportRoute??DateTime.now()
@@ -16197,7 +16208,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (currentPageRoute < totalPageRoute) {
       currentPageRoute++;
       getRouteTransferReports(page:page,
-          route: _selectedRoute,
+          route: selectedRoute,
           productId: selectedRouteProduct,
           fromDate: fromDateCurrentReportRoute??DateTime.now(),
           toDate: toDateCurrentReportRoute??DateTime.now()
@@ -16210,7 +16221,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (currentPageRoute > 1) {
       currentPageRoute--;
       getRouteTransferReports(page:page,
-          route: _selectedRoute,
+          route: selectedRoute,
           productId: selectedRouteProduct,
           fromDate: fromDateCurrentReportRoute??DateTime.now(),
           toDate: toDateCurrentReportRoute??DateTime.now()

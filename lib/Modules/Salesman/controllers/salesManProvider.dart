@@ -772,6 +772,7 @@ class SalesManProvider extends ChangeNotifier {
         (userData["job_role"] ?? "").toUpperCase();
     phoneOrderMap["STATUS"] = "CANCELLED";
     phoneOrderMap["PHONE_ORDER_STATUS"] = "CANCELLED";
+    phoneOrderMap["CALL_TYPE_STATUS"] = "CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"] = cancellationTye;
     phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"] =
@@ -811,19 +812,23 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["ADDED_BY_DATE"] = addedDate;
     cancelMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
 
-    if (fromWhere == "PHONE_ORDER") {
+    if (fromWhere == "PHONE_ORDER" || fromWhere == "NEW_CONNECTION") {
       print("herere");
       addToCustomerOrders(phoneOrderId, "cancelled", '');
-      cancelMap["ORDER_TYPE"] = 'PHONE_ORDER';
-      saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
-      db
-          .collection("PHONE_ORDERS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
+      cancelMap["ORDER_TYPE"] = fromWhere;
+      if (fromWhere == "PHONE_ORDER") {
+        saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
+        db
+            .collection("PHONE_ORDERS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+      } else {
+        ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+      }
       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(phoneOrderId)
-          .set(cancelMapForCustomerCare, SetOptions(merge: true));
+          .set(phoneOrderMap, SetOptions(merge: true));
       db
           .collection("CUSTOMER_LOGS")
           .doc(phoneOrderId)
@@ -831,7 +836,7 @@ class SalesManProvider extends ChangeNotifier {
       db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(phoneOrderId)
-          .set(cancelMapForCustomerCare, SetOptions(merge: true));
+          .set(phoneOrderMap, SetOptions(merge: true));
     } else {
       print("herere11111");
       cancelMap["ORDER_TYPE"] = 'DSR';
