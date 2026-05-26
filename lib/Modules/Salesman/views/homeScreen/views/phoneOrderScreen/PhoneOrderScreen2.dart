@@ -413,6 +413,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                       onPressed: ()=>runOnce(() {
                         if (salesManPro.phoneOrderSelectDatetime != null) {
                           if (salesManPro.selectedDeliveryTime.isNotEmpty) {
+                          if (salesManPro.phoneOrderDsrSaleCount !=0 || salesManPro.selectedCouponsNew.isNotEmpty || salesManPro.selectedProducts.isNotEmpty) {
                             // if (salesManPro.phoneOrderDsrSaleCount > 0) {
                               salesManPro.createPhoneOrderBySalesManOrDriver(
                                 customerData, addedById, addedByName, addedByPhone,fromWhere);
@@ -420,6 +421,10 @@ class PhoneOrderScreen2 extends StatelessWidget {
                             // } else {
                             //   showSnackbar(context, "Please select sales count");
                             // }
+                            }
+                          else{
+                            showSnackbar(context, "Please select a product");
+                          }
                           } else {
                             showSnackbar(context, "Please select delivery time");
                           }
