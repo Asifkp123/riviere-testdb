@@ -65,139 +65,137 @@ class waterCombinations_TransparentContainer extends StatelessWidget {
               ],
             ),
             sizedBoxHT20,
-            Expanded(
-              child: SizedBox(
-                width: double.infinity,
-                child:
-                Consumer<AdminProvider>(builder: (context, adminPro, child) {
-                  if (adminPro.isLoadingComposition) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: Colors.white,),
-                    );
-                  }
-                  if (adminPro.isLoadingComposition == false &&
-                      adminPro.compositions.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        "No Composition Added yet!",
-                        style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w500,color: Colors.white),
-                      ),
-                    );
-                  }
-                  var compositions = adminPro.compositions;
-                  final verticalController = ScrollController();
-                  final horizontalController = ScrollController();
-                  return Scrollbar(
+            SizedBox(
+              width: double.infinity,
+              child:
+              Consumer<AdminProvider>(builder: (context, adminPro, child) {
+                if (adminPro.isLoadingComposition) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Colors.white,),
+                  );
+                }
+                if (adminPro.isLoadingComposition == false &&
+                    adminPro.compositions.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      "No Composition Added yet!",
+                      style:
+                      TextStyle(fontSize: 16, fontWeight: FontWeight.w500,color: Colors.white),
+                    ),
+                  );
+                }
+                var compositions = adminPro.compositions;
+                final verticalController = ScrollController();
+                final horizontalController = ScrollController();
+                return Scrollbar(
+                  controller: verticalController,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
                     controller: verticalController,
-                    thumbVisibility: true,
-                    child: SingleChildScrollView(
-                      controller: verticalController,
-                      scrollDirection: Axis.vertical,
-                      child: Scrollbar(
+                    scrollDirection: Axis.vertical,
+                    child: Scrollbar(
+                      controller: horizontalController,
+                      thumbVisibility: true,
+                      notificationPredicate: (notif) => notif.depth == 1,
+                      child: SingleChildScrollView(
                         controller: horizontalController,
-                        thumbVisibility: true,
-                        notificationPredicate: (notif) => notif.depth == 1,
-                        child: SingleChildScrollView(
-                          controller: horizontalController,
-                          scrollDirection: Axis.horizontal,
-                          child: DataTable(
-                            dataRowMinHeight: 30,
-                            dataRowMaxHeight: double.infinity,
-                            headingRowColor: WidgetStateProperty.all( Colors.white),
-                            border:
-                            TableBorder.all(color: Colors.white, width: 1.5),
-                            columns: const [
-                              DataColumn(
-                                  label: Text(
-                                    'SL',
+                        scrollDirection: Axis.horizontal,
+                        child: DataTable(
+                          dataRowMinHeight: 30,
+                          dataRowMaxHeight: double.infinity,
+                          headingRowColor: WidgetStateProperty.all( Colors.white),
+                          border:
+                          TableBorder.all(color: Colors.white, width: 1.5),
+                          columns: const [
+                            DataColumn(
+                                label: Text(
+                                  'SL',
+                                  style: TextStyle(
+                                      color: black1111,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                )),
+                            DataColumn(
+                                label: Text(
+                                  'Composition',
+                                  style: TextStyle(
+                                      color: black1111,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                )),
+                            DataColumn(
+                                label: Text(
+                                  '(Approx.) in mg/L',
+                                  style: TextStyle(
+                                      color: black1111,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                )),
+                            DataColumn(
+                              label: Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    'التركيب',
+                                    textAlign: TextAlign.right,
                                     style: TextStyle(
-                                        color: black1111,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600),
-                                  )),
-                              DataColumn(
-                                  label: Text(
-                                    'Composition',
-                                    style: TextStyle(
-                                        color: black1111,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600),
-                                  )),
-                              DataColumn(
-                                  label: Text(
-                                    '(Approx.) in mg/L',
-                                    style: TextStyle(
-                                        color: black1111,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600),
-                                  )),
-                              DataColumn(
-                                label: Expanded(
-                                  child: Align(
+                                      color: black1111,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                          rows: List.generate(compositions.length, (index) {
+                            // final model = agreementProvider.filterServiceAgreementReportList[index];
+
+                            return DataRow(
+                              color: WidgetStateProperty.all(Colors.transparent),
+                              cells: [
+                                DataCell(Text('${index + 1}',style: const TextStyle(
+                            color:Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                            )),
+                                DataCell(Text(
+                                  compositions[index].en,
+                                  style: const TextStyle(
+                                      color:Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                )),
+                                DataCell(Text(
+                                  compositions[index].value,
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                )),
+                                DataCell(
+                                  Align(
                                     alignment: Alignment.centerRight,
                                     child: Text(
-                                      'التركيب',
+                                      compositions[index].ar,
                                       textAlign: TextAlign.right,
-                                      style: TextStyle(
-                                        color: black1111,
+                                      style: const TextStyle(
+                                        color: Colors.white,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                            rows: List.generate(compositions.length, (index) {
-                              // final model = agreementProvider.filterServiceAgreementReportList[index];
-
-                              return DataRow(
-                                color: WidgetStateProperty.all(Colors.transparent),
-                                cells: [
-                                  DataCell(Text('${index + 1}',style: const TextStyle(
-                              color:Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600),
-                              )),
-                                  DataCell(Text(
-                                    compositions[index].en,
-                                    style: const TextStyle(
-                                        color:Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600),
-                                  )),
-                                  DataCell(Text(
-                                    compositions[index].value,
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600),
-                                  )),
-                                  DataCell(
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Text(
-                                        compositions[index].ar,
-                                        textAlign: TextAlign.right,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }),
-                          ),
+                              ],
+                            );
+                          }),
                         ),
                       ),
                     ),
-                  );
-                }),
-              ),
+                  ),
+                );
+              }),
             ),
           ],
         ),

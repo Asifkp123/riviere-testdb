@@ -265,7 +265,7 @@ class SalesmanSalesList extends StatelessWidget {
             salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
           // }
             await   salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
-            await  salesExPro.getCouponWiseSaleDetails(customerDetailsModel.customerId);
+            await  salesExPro.getCouponWiseSaleDetails(customerDetailsModel.customerId, enquiryId: item.enquiryId);
           salesExPro.isViewAgreement(false);
           salesExPro.isViewInvoice(false);
             hideLoaderDialog(context);

@@ -1042,8 +1042,8 @@ print(widget.newfrom);
                                                 '⚠️ You can return up to $maxPossible bottles only');
                                             salesManPro.isIncrementSaleLoading =
                                                 false;
-                                            salesManPro.salesDetailsGrandTotal =
-                                                0;
+                                            // salesManPro.salesDetailsGrandTotal =
+                                            //     0;
                                             salesManPro.selectedSaleAgreements =
                                                 [];
                                             salesManPro.notifyListeners();
@@ -3560,8 +3560,8 @@ print(widget.newfrom);
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
-                                print(item.couponName);
-                                print("item.couponNameeeeeeeee");
+                                // print(item.couponName);
+                                // print("item.couponNameeeeeeeee");
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(

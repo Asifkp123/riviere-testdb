@@ -128,6 +128,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                 ],
               ),
             ),
+            SizedBox(height: 10,),
             Row(
               children: [
                 const SizedBox(width: 10),

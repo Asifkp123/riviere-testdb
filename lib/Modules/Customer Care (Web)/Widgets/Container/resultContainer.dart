@@ -120,6 +120,8 @@ class resultContainerWidget extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
+                                    maxLine: 2,
+                                    textOverflow: TextOverflow.ellipsis,
                                     text: "Customer Status",
                                     fontSize: font10,
                                     fontweight: wt400,
@@ -230,91 +232,96 @@ class resultContainerWidget extends StatelessWidget {
                               ),
                               sizedBoxWT40,
                               Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: "Weekly Average Consumption",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.weekly_consumption ?? '0',
-                                    fontSize: font14,
-                                    fontweight: wt700,
-                                    color: blue8ED0,
-                                  ),
-                                  sizedBoxHT15,
-                                  Text_Widget(
-                                    text: "WhatsApp Number",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.custWhatsppNumber ?? '',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxHT15,
-                                  Text_Widget(
-                                    text: "Service Day",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: (customer.deliveryDay is List && customer.deliveryDay!.isNotEmpty) 
-                                        ? customer.deliveryDay!.join(', ') 
-                                        : 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxHT15,
-                                  Text_Widget(
-                                    text: "Main Road",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.mainRoad ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxHT15,
-                                  Text_Widget(
-                                    text: "Building Number",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.building_numbert ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Weekly Average Consumption",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.weekly_consumption ?? '0',
+                                      fontSize: font14,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    ),
+                                    sizedBoxHT15,
+                                    Text_Widget(
+                                      text: "WhatsApp Number",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.custWhatsppNumber ?? '',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxHT15,
+                                    Text_Widget(
+                                      text: "Service Day",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    SizedBox(
+                                      width:200,
+                                      child: Text_Widget(
+                                        maxLine: 3,
+                                        textOverflow: TextOverflow.ellipsis,
+                                        text: (customer.deliveryDay is List && customer.deliveryDay!.isNotEmpty)
+                                            ? customer.deliveryDay!.join(', ')
+                                            : 'N/A',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                    sizedBoxHT15,
+                                    Text_Widget(
+                                      text: "Main Road",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.mainRoad ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxHT15,
+                                    Text_Widget(
+                                      text: "Building Number",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.building_numbert ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
 
 
-                                  sizedBoxHT15,
-                                  Text_Widget(
-                                    text: "Email ID",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.email ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                ],
-                              ),
+                                    sizedBoxHT15,
+                                    Text_Widget(
+                                      text: "Email ID",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.email ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
                               sizedBoxWT25,
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,16 +354,21 @@ class resultContainerWidget extends StatelessWidget {
                                   ),
                                   sizedBoxHT15,
                                   Text_Widget(
-                                    text: "Location",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.location ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
+                                      text: "Location",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                  SizedBox(
+                                    width: 200,
+                                    child: Text_Widget(
+                                      maxLine: 3,
+                                      textOverflow: TextOverflow.ellipsis,
+                                      text: customer.location ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
                                   ),
                                   sizedBoxHT15,
                                   Text_Widget(
@@ -433,48 +445,48 @@ class resultContainerWidget extends StatelessWidget {
                               ),
                               sizedBoxWT40,
                               Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: "Room",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.roomNumber ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxHT15,
-                                  Text_Widget(
-                                    text: "Floor",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.floor ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxHT15,
-                                  Text_Widget(
-                                    text: "Building Number",
-                                    fontSize: font10,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: customer.building_numbert ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                ],
-                              ),
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Room",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.roomNumber ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxHT15,
+                                    Text_Widget(
+                                      text: "Floor",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.floor ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxHT15,
+                                    Text_Widget(
+                                      text: "Building Number",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey9B9B,
+                                    ),
+                                    Text_Widget(
+                                      text: customer.building_numbert ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
                               sizedBoxWT25,
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,11 +510,16 @@ class resultContainerWidget extends StatelessWidget {
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
-                                  Text_Widget(
-                                    text: customer.location ?? 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
+                                  SizedBox(
+                                    width: 250,
+                                    child: Text_Widget(
+                                      textOverflow: TextOverflow.ellipsis,
+                                      maxLine: 3,
+                                      text: customer.location ?? 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
                                   ),
                                   sizedBoxHT15,
                                   Text_Widget(
@@ -511,14 +528,19 @@ class resultContainerWidget extends StatelessWidget {
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
-                                  Text_Widget(
-                                    text: (customer.deliveryDay is List &&
-                                            customer.deliveryDay!.isNotEmpty)
-                                        ? customer.deliveryDay!.join(', ')
-                                        : 'N/A',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: black1111,
+                                  SizedBox(
+                                    width: 250,
+                                    child: Text_Widget(
+                                      maxLine: 2,
+                                      textOverflow: TextOverflow.ellipsis,
+                                      text: (customer.deliveryDay is List &&
+                                              customer.deliveryDay!.isNotEmpty)
+                                          ? customer.deliveryDay!.join(', ')
+                                          : 'N/A',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
                                   ),
                                 ],
                               ),

@@ -1564,6 +1564,17 @@ class _CompletedSalesDetailsScreenState
 
                                 Consumer<SalesManProvider>(
                                   builder: (context90, salesManPro, child) {
+                                    final billData = salesManPro.billDataMap[summary.billId];
+                                    double cashAmount = 0.0;
+                                    double cardAmount = 0.0;
+                                    bool hasPaymentDetails = false;
+
+                                    if (billData != null) {
+                                      cashAmount = (billData['CASH'] as num?)?.toDouble() ?? 0.0;
+                                      cardAmount = (billData['CARD'] as num?)?.toDouble() ?? 0.0;
+                                      hasPaymentDetails = true;
+                                    }
+
                                     // Calculate total deposit amount (NO VAT on deposits)
                                     // 1. Five Gallon deposits from agreement
 
@@ -1842,6 +1853,67 @@ class _CompletedSalesDetailsScreenState
                                             ),
                                           ],
                                         ),
+                                        if (hasPaymentDetails) ...[
+                                          if (cashAmount > 0 || cardAmount > 0) ...[
+                                            const Divider(
+                                              color: grey9B9B,
+                                              thickness: 0.5,
+                                            ),
+                                            sizedBoxHT5,
+                                            if (cashAmount > 0) ...[
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: 'Cash',
+                                                    fontSize: font13,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: '${cashAmount.toStringAsFixed(2)} AED',
+                                                    fontSize: font13,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT5,
+                                            ],
+                                            if (cardAmount > 0) ...[
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: 'Card',
+                                                    fontSize: font13,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: '${cardAmount.toStringAsFixed(2)} AED',
+                                                    fontSize: font13,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT5,
+                                            ],
+                                          ],
+                                        ] else if (salesManPro.isBillDataLoadingFor(summary.billId)) ...[
+                                          sizedBoxHT5,
+                                          const Center(
+                                            child: SizedBox(
+                                              height: 12,
+                                              width: 12,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 1.5,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     );
                                   },
