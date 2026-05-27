@@ -3523,6 +3523,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                           'Urgent Order', activity.urgentOrder ? 'Yes' : 'No'),
                       const SizedBox(height: 16),
                       _buildDetailItem('Added Agent', activity.agentName),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Accepted by',
+                          activity.acknowledgedBy.isEmpty || activity.acknowledgedBy == "-" ? "-" : activity.acknowledgedBy),
                     ],
                   ),
                 ),
@@ -3548,8 +3551,37 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       //     :
                       _buildDetailItem(
                           'Cancellation Reason', activity.cancellationReason),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Delivered by',
+                          activity.completedBy.isEmpty || activity.completedBy == "-" ? "-" : activity.completedBy),
                     ],
                   ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          // Customer Message Section
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Customer Message',
+                style: GoogleFonts.poppins(
+                  color: black5454,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                activity.customerMessage.isNotEmpty && activity.customerMessage != "-"
+                    ? activity.customerMessage
+                    : '-',
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
                 ),
               ),
             ],

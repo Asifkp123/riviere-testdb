@@ -1206,7 +1206,9 @@ class BranchManagerProvider extends ChangeNotifier {
           returnDate,
           map["remark"]?.toString() ?? "-",
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
-          map["ORDERED_PRODUCTS"] != null ? Map<String, dynamic>.from(map["ORDERED_PRODUCTS"]) : null,
+          map["ORDERED_PRODUCTS"] != null
+              ? Map<String, dynamic>.from(map["ORDERED_PRODUCTS"])
+              : null,
           map["BUILDING_NUMBER"]?.toString() ?? "-",
           map["BUILDING_LOCATION"]?.toString() ?? "-",
 
@@ -1239,7 +1241,8 @@ class BranchManagerProvider extends ChangeNotifier {
           map['REJECTION_REMARK']?.toString() ?? "-",
         ));
       } catch (e, stacktrace) {
-        print("Unable to fetch activity data for document ID ${docs[i].id}: $e");
+        print(
+            "Unable to fetch activity data for document ID ${docs[i].id}: $e");
         print("Stack trace: $stacktrace");
       }
     }
@@ -8979,8 +8982,10 @@ class BranchManagerProvider extends ChangeNotifier {
       finalReceivedAmount = 0;
       saleByCouponAmount = 0.0;
 
-      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       final results = await Future.wait([
         db
@@ -9078,8 +9083,10 @@ class BranchManagerProvider extends ChangeNotifier {
       depositReturnedAmount = 0;
       finalReceivedAmount = 0;
 
-      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       Query billQuery = db
           .collection("BILLS")
@@ -15030,7 +15037,7 @@ class BranchManagerProvider extends ChangeNotifier {
     debugPrint('DEBUG: regionId: $regionId');
     debugPrint('DEBUG: _priceReqRoute: $_priceReqRoute');
     debugPrint('DEBUG: _priceRequestStatus: $_priceRequestStatus');
-    
+
     Query query = _db
         .collection('WATER_PRICE_DISCOUNT_APPROVALS')
         .where('REGION_ID', isEqualTo: regionId)
@@ -15054,7 +15061,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
     final snapshot = await query.get();
     debugPrint('DEBUG: Query returned ${snapshot.docs.length} documents');
-    
+
     if (snapshot.docs.isEmpty) {
       debugPrint('DEBUG: No documents found for current filters');
       _hasMorePriceRequests = false;

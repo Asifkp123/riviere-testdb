@@ -2476,8 +2476,10 @@ class ActivityLogsProvider with ChangeNotifier {
           "Date Of Order",
           "Time Of Order",
           "Assigned To",
+          "Accepted By",
           "Date Of Delivery",
           "Time Of Delivery",
+          "Delivered By",
           "Customer Message",
           "Remarks",
           "Delivery Status"
@@ -2492,8 +2494,10 @@ class ActivityLogsProvider with ChangeNotifier {
           "Date Of Order": "date",
           "Time Of Order": "time",
           "Assigned To": "assignedTo",
+          "Accepted By": "acknowledgedBy",
           "Date Of Delivery": "phoneOrderDeliveryDate",
           "Time Of Delivery": "deliveryTime",
+          "Delivered By": "completedBy",
           "Customer Message": "customerMessage",
           "Remarks": "remarks",
           "Delivery Status": "phoneOrderDeliveryStatus"
@@ -2936,6 +2940,10 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.deliveryTime;
       case 'remarks':
         return model.remarks;
+      case 'acknowledgedBy':
+        return model.acknowledgedBy;
+      case 'completedBy':
+        return model.completedBy;
       // case "returnDate": return model.productReturnData?['returnDate'];
       case 'location':
         return convertToDMS(model.shiftedLocLat, model.shiftedLocLong);

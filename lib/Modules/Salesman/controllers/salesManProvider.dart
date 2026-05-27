@@ -928,6 +928,54 @@ class SalesManProvider extends ChangeNotifier {
         return Future.value();
       });
 
+      // Also update in CUSTOMER_LOGS if it exists there
+      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_PENDING_TASKS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_LOGS if it exists there
+      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_PENDING_TASKS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
       // Update local lists
       int index = saleManPhoneOrdersList
           .indexWhere((order) => order.phoneOrderId == phoneOrderId);
@@ -7442,6 +7490,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -7457,6 +7506,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -7474,6 +7524,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
