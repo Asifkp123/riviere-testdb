@@ -135,6 +135,7 @@ class ActivityModel {
   String acknowledgmentStatus;
   String? rejectionRemark;
   String customerCareCompletionRemark;
+  String cancelledByName;
 
   ActivityModel(
     this.sl,
@@ -262,6 +263,7 @@ class ActivityModel {
     this.rejectionRemark,
     this.deliveryTime,
     this.customerCareCompletionRemark,
+    this.cancelledByName,
     [this.acknowledgedBy = "-"]
   );
 
@@ -320,6 +322,7 @@ class ActivityModel {
     print("CALLED_STATUS: ${map["CALLED_STATUS"]}");
     print("COMPLAINT_STATUS: ${map["COMPLAINT_STATUS"]}");
     print("DELIVERY_TIME: ${map["DELIVERY_TIME"]}");
+    print("CANCELLED_BY_NAME: ${map["CANCELLED_BY_NAME"]}");
 
     //doc id
     // String idValue = map["ID"]?.toString() ?? docId ?? "-";
@@ -845,6 +848,7 @@ class ActivityModel {
       rejectionRemark,
       deliveryTime,
       map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
+      map["CANCELLED_BY_NAME"]?.toString() ?? "-",
       acknowledgedBy,
     );
   }

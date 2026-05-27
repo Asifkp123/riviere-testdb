@@ -238,7 +238,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       ],
                       validator: (value) {
                         if (!provider.isOneTimeCustomer) {
-                          return "Please enter your Company's Primary Mobile Number";
+                          if (value == null || value.trim().isEmpty) {
+                            return "Please enter your Company's Primary Mobile Number";
+                          }
                         }
                         return null;
                       },

@@ -1512,8 +1512,11 @@ Future<void> handleSearch(
         activityLogPro
             .fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
+        final regionName = carePro.regionList.isNotEmpty
+            ? carePro.regionList[0].regionName
+            : region;
         salesProvider
-            .fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+            .fetchPetBottlesAndAccessories(regionName);
         salesProvider
             .weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 
@@ -1542,7 +1545,7 @@ Future<void> handleSearch(
         );
       }
     } catch (error) {
-      print("Error in handleSearch: $error");
+      print("Error in handleSearch for home: $error");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,

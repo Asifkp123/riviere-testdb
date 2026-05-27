@@ -214,7 +214,7 @@ class OutgoingCallLoggsScreen extends StatelessWidget {
                             Expanded(
                               flex: 2,
                               child: Container(
-                                height: 180,
+                                // height: 180,
                                   width: 180,
                                   // padding: EdgeInsets.all(10),
                                   decoration: BoxDecoration(

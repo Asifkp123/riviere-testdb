@@ -802,7 +802,7 @@ print(widget.newfrom);
                                                 .returnFocController.text = '0';
                                             salesmanPro.lostFocQuantity = 0;
                                             salesmanPro.fiveGallonLostFacility = 0;
-                                            salesmanPro.salesDetailsGrandTotal = 0;
+                                            // salesmanPro.salesDetailsGrandTotal = 0;
                                             salesManPro.notifyListeners();
                                             return;
                                           }
@@ -997,8 +997,8 @@ print(widget.newfrom);
                                               salesManPro
                                                       .isIncrementSaleLoading =
                                                   false;
-                                              salesManPro
-                                                  .salesDetailsGrandTotal = 0;
+                                              // salesManPro
+                                              //     .salesDetailsGrandTotal = 0;
                                               salesManPro
                                                   .selectedSaleAgreements = [];
                                               salesManPro.notifyListeners();
@@ -1042,8 +1042,8 @@ print(widget.newfrom);
                                                 '⚠️ You can return up to $maxPossible bottles only');
                                             salesManPro.isIncrementSaleLoading =
                                                 false;
-                                            salesManPro.salesDetailsGrandTotal =
-                                                0;
+                                            // salesManPro.salesDetailsGrandTotal =
+                                            //     0;
                                             salesManPro.selectedSaleAgreements =
                                                 [];
                                             salesManPro.notifyListeners();

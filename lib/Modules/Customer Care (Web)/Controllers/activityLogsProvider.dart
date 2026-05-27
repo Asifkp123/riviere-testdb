@@ -26,7 +26,7 @@ class ActivityLogsProvider with ChangeNotifier {
     _generateDateRangesForCurrentMonth();
     getRegionsForAdmin();
     fetchActivityRegions();
-    getAllProducts("");
+    // getAllProducts("");
   }
 
   // Text controller for remark dialog
@@ -1114,7 +1114,8 @@ class ActivityLogsProvider with ChangeNotifier {
       // Base query for the collection
       Query<Map<String, dynamic>> collectionRef =
           db.collection("CUSTOMER_LOGS");
-
+print('cancellleeeeeeed');
+print(callType);
       if (callType != "") {
         collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
       }
@@ -2530,6 +2531,30 @@ class ActivityLogsProvider with ChangeNotifier {
         }
       },
       "SERVICE_REQUEST": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Complaint",
+          "Complaint Brief",
+          "Requested Date",
+          "Requested Time",
+          "Assigned To",
+          "Customer Message",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Complaint": "mainIssue",
+          "Complaint Brief": "complaintBrief",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage",
+          "Status": "customerStatus"
+        }
+      },
+      "CANCELLED_ORDER": {
         "headers": [
           "Sl. No",
           "Agent Name",

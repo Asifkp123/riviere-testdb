@@ -28,7 +28,7 @@ class CallLoggs extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         body: Padding(
-          padding: const EdgeInsets.all(45.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
               Container(
@@ -81,7 +81,7 @@ class CallLoggs extends StatelessWidget {
                 },
               ),
               SizedBox(
-                height: 32,
+                height: 10,
               ),
               Expanded(
                 child: Builder(
