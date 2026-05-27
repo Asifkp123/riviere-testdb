@@ -598,6 +598,32 @@ class CashierProvider with ChangeNotifier {
     String routeNumber,
     BuildContext context,
   ) async {
+    Map<String, String> executiveNames = {};
+    Map<String, String> executiveIds = {};
+
+    try {
+      final executivesSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .get();
+
+      for (var doc in executivesSnapshot.docs) {
+        final data = doc.data();
+        final name = data['STAFF_NAME']?.toString() ?? '';
+        final sid = data['STAFF_ID']?.toString() ?? '';
+        final routes = data['STAFF_ROUTE'] ?? [];
+
+        if (routes is List) {
+          for (var r in routes) {
+            executiveNames[r.toString().trim()] = name;
+            executiveIds[r.toString().trim()] = sid;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching executives for region: $e");
+    }
     print(
         "fetchTotalProductsFromTotalSalesForHC called with regionId: $regionId");
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -666,6 +692,15 @@ class CashierProvider with ChangeNotifier {
 
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
+      final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+      final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+      final String execId = executiveIds[route] ?? '';
+      final String sid = execId.isNotEmpty ? execId : originalId;
+
+      if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+        continue;
+      }
+
       final billId = doc.id;
 
       // ✅ REMOVED fiveGallonVatAmount — no longer used for water
@@ -2673,6 +2708,33 @@ class CashierProvider with ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
 
+    Map<String, String> executiveNames = {};
+    Map<String, String> executiveIds = {};
+
+    try {
+      final executivesSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .get();
+
+      for (var doc in executivesSnapshot.docs) {
+        final data = doc.data();
+        final name = data['STAFF_NAME']?.toString() ?? '';
+        final sid = data['STAFF_ID']?.toString() ?? '';
+        final routes = data['STAFF_ROUTE'] ?? [];
+
+        if (routes is List) {
+          for (var r in routes) {
+            executiveNames[r.toString().trim()] = name;
+            executiveIds[r.toString().trim()] = sid;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching executives for region: $e");
+    }
+
     final start = dateProvider.startDateForRegionSalesReport;
     final end = dateProvider.endDateForRegionSalesReport;
 
@@ -2717,6 +2779,14 @@ class CashierProvider with ChangeNotifier {
       customersByCashReceivedList.clear();
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String execId = executiveIds[route] ?? '';
+        final String sid = execId.isNotEmpty ? execId : originalId;
+
+        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          continue;
+        }
         if (data["CREDIT_CUSTOMER"] == "YES") {
           continue;
         }
@@ -3051,6 +3121,14 @@ class CashierProvider with ChangeNotifier {
       // ================================================================
       for (var doc in serviceSnapshot.docs) {
         final data = doc.data();
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String execId = executiveIds[route] ?? '';
+        final String sid = execId.isNotEmpty ? execId : originalId;
+
+        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          continue;
+        }
 
         final List<dynamic> agreements = data["AGREEMENTS"] != null
             ? List<dynamic>.from(data["AGREEMENTS"])
@@ -5117,6 +5195,10 @@ class CashierProvider with ChangeNotifier {
           59,
           59,
           999);
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      final startStr = formatter.format(start);
+      final endStr = formatter.format(end);
+
       List<String> staffIds = staffToProcess.map((e) => e.staffId).toList();
       String? actualRegionId = regionId ??
           (staffToProcess.isNotEmpty ? staffToProcess.first.regionId : null);
@@ -5127,8 +5209,8 @@ class CashierProvider with ChangeNotifier {
         // Sales Executive Specific Query (Don't filter by designation)
         snapshot = await db
             .collection('BILLS')
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .get();
       } else if (actualRegionId != null && actualRegionId.isNotEmpty) {
@@ -5136,15 +5218,15 @@ class CashierProvider with ChangeNotifier {
         snapshot = await db
             .collection('BILLS')
             .where("REGION_ID", isEqualTo: actualRegionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where('ADDED_BY_DESIGNATION',
                 whereIn: ['SALESMAN', 'DRIVER']).get();
       } else {
         snapshot = await db
             .collection('BILLS')
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where('ADDED_BY_DESIGNATION',
                 whereIn: ['SALESMAN', 'DRIVER']).get();
       }
@@ -5181,15 +5263,15 @@ class CashierProvider with ChangeNotifier {
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .get();
       } else {
         lostSnapshot = await db
             .collection('SERVICE_AGREEMENTS')
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .get();
       }
 
@@ -5699,6 +5781,10 @@ class CashierProvider with ChangeNotifier {
           59,
           59,
           999);
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      final startStr = formatter.format(start);
+      final endStr = formatter.format(end);
+
       List<String> staffIds = staffToProcess.map((e) => e.staffId).toList();
       String? actualRegionId = regionId ??
           (staffToProcess.isNotEmpty ? staffToProcess.first.regionId : null);
@@ -5708,23 +5794,23 @@ class CashierProvider with ChangeNotifier {
       if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
         snapshot = await db
             .collection('BILLS')
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .get();
       } else if (actualRegionId != null && actualRegionId.isNotEmpty) {
         snapshot = await db
             .collection('BILLS')
             .where("REGION_ID", isEqualTo: actualRegionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where('ADDED_BY_DESIGNATION',
                 whereIn: ['SALESMAN', 'DRIVER']).get();
       } else {
         snapshot = await db
             .collection('BILLS')
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where('ADDED_BY_DESIGNATION',
                 whereIn: ['SALESMAN', 'DRIVER']).get();
       }
@@ -5759,15 +5845,15 @@ class CashierProvider with ChangeNotifier {
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .get();
       } else {
         lostSnapshot = await db
             .collection('SERVICE_AGREEMENTS')
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .get();
       }
 
@@ -6730,8 +6816,6 @@ class CashierProvider with ChangeNotifier {
           headDashPro.startDateForRegionSalesReport ?? DateTime.now();
       DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
 
-      // start = DateTime(start.year, start.month, start.day, 0, 0, 0);
-      // end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
       final startOfDay = "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
       final endOfDay = "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
@@ -6773,10 +6857,43 @@ class CashierProvider with ChangeNotifier {
       Set<String> allCoupons = {};
       Set<String> allCouponBookHeaders = {};
 
-      void ensureRoute(String route) {
-        if (!routeData.containsKey(route)) {
-          routeData[route] = {
+      Map<String, String> executiveNames = {};
+      Map<String, String> executiveIds = {};
+
+      try {
+        final executivesSnapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+            .get();
+
+        for (var doc in executivesSnapshot.docs) {
+          final data = doc.data();
+          final name = data['STAFF_NAME']?.toString() ?? '';
+          final sid = data['STAFF_ID']?.toString() ?? '';
+          final routes = data['STAFF_ROUTE'] ?? [];
+
+          if (routes is List) {
+            for (var r in routes) {
+              executiveNames[r.toString().trim()] = name;
+              executiveIds[r.toString().trim()] = sid;
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching executives for region: $e");
+      }
+
+      print("DEBUG: selectedSalesExecutiveId = $selectedSalesExecutiveId");
+      print("DEBUG: executiveIds = $executiveIds");
+
+      Map<String, dynamic> getRouteEntry(String id, String name, String route) {
+        String uniqueId = "$route-$id";
+        if (!routeData.containsKey(uniqueId)) {
+          routeData[uniqueId] = {
             'routeNumber': route,
+            'name': name,
+            'staffId': id,
             'prices': <String, double>{},
             'total': 0.0,
             'lossChargesQty': 0.0,
@@ -6798,24 +6915,51 @@ class CashierProvider with ChangeNotifier {
             },
           };
         }
+        return routeData[uniqueId]!;
+      }
+
+      Future<void> _populateMissingRoute(String r) async {
+        bool hasRoute = routeData.keys.any((key) => key.startsWith("${r.trim()}-"));
+        if (!hasRoute) {
+          String sname = executiveNames[r.trim()] ?? '';
+          String sid = executiveIds[r.trim()] ?? '';
+
+          if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+            return;
+          }
+          getRouteEntry(sid, sname, r.trim());
+        }
       }
 
       if (selectedRoute == null || selectedRoute.isEmpty) {
-        for (var route in headDashPro.routeList) {
-          ensureRoute(route);
+        final List<String> availableRoutes = headDashPro.routeList.isNotEmpty
+            ? headDashPro.routeList
+            : executiveNames.keys.toList();
+        for (var route in availableRoutes) {
+          await _populateMissingRoute(route.trim());
         }
       } else {
-        ensureRoute(selectedRoute);
+        await _populateMissingRoute(selectedRoute.trim());
       }
 
-      /// LOST AGREEMENTS
       for (var doc in lostSnapshot.docs) {
         final data = doc.data();
-        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString();
-        ensureRoute(route);
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+
+        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String originalName = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
+
+        final String execId = executiveIds[route] ?? '';
+        final String execName = executiveNames[route] ?? '';
+
+        final String sid = execId.isNotEmpty ? execId : originalId;
+        final String sname = execName.isNotEmpty ? execName : originalName;
+
+        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          continue;
+        }
 
         double bottleQty = 0;
-
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
           bottleQty = ((fg["TOTAL_COUNT"] ?? 0) as num).toDouble();
@@ -6823,7 +6967,7 @@ class CashierProvider with ChangeNotifier {
 
         double amount = ((data["TOTAL_PRICE"] ?? 0) as num).toDouble();
 
-        var entry = routeData[route]!;
+        var entry = getRouteEntry(sid, sname, route);
 
         entry['lossChargesQty'] += bottleQty;
         entry['lossChargesAmnt'] += amount;
@@ -6832,10 +6976,28 @@ class CashierProvider with ChangeNotifier {
       /// PROCESS BILLS
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
-        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString();
-        ensureRoute(route);
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
 
-        var entry = routeData[route]!;
+        final String originalId =
+            (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String originalName =
+            (data['ADDED_BY_NAME'] ?? data['STAFF_NAME'] ?? 'Unknown')
+                .toString();
+
+        final String execId = executiveIds[route] ?? '';
+        final String execName = executiveNames[route] ?? '';
+
+        final String sid = execId.isNotEmpty ? execId : originalId;
+        final String sname = execName.isNotEmpty ? execName : originalName;
+
+        print("DEBUG Bill: route = $route, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
+
+        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          print("DEBUG Bill skipped: route = $route");
+          continue;
+        }
+
+        var entry = getRouteEntry(sid, sname, route);
 
         double filled =
             ((data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0) as num).toDouble();
@@ -6981,30 +7143,47 @@ class CashierProvider with ChangeNotifier {
       List<Map<String, dynamic>> finalRows = [];
 
       Map<String, double> colTotals = {
-        'TOTAL_SALES': 0,
+        'DEPOSIT_QTY': 0.0,
+        'DEPOSIT_AMNT': 0.0,
+        'LOSS_QTY': 0.0,
+        'LOSS_AMNT': 0.0,
+        'COOLER_QTY': 0.0,
+        'COOLER_AMNT': 0.0,
+        'PUMP_AMNT': 0.0,
+        'DISPENSER_AMNT': 0.0,
+        'PET_TISSUE_QTY': 0.0,
+        'PET_TISSUE_AMNT': 0.0,
+        'TOTAL_SALES': 0.0,
       };
+      for (var p in sortedPrices) colTotals[p] = 0.0;
+      for (var c in sortedCoupons) colTotals[c] = 0.0;
+      for (var cb in sortedCouponBooks) colTotals[cb] = 0.0;
+      for (var f in focHeaders) colTotals[f] = 0.0;
 
-      List<String> sortedRoutes = routeData.keys.toList()..sort();
-
-      for (var route in sortedRoutes) {
-        var entry = routeData[route]!;
-
+      for (var entry in routeData.values) {
         Map<String, dynamic> row = {
-          'routeNumber': route,
+          'routeNumber': entry['routeNumber'],
+          'name': entry['name'],
+          'staffId': entry['staffId'],
         };
 
         for (var p in sortedPrices) {
-          row[p] = entry['prices'][p] ?? 0;
+          double val = entry['prices'][p] ?? 0;
+          row[p] = val;
+          colTotals[p] = (colTotals[p]!) + val;
         }
 
         for (var c in sortedCoupons) {
-          row[c] = entry['coupons'][c] ?? 0;
+          double val = entry['coupons'][c] ?? 0;
+          row[c] = val;
+          colTotals[c] = (colTotals[c]!) + val;
         }
 
         double cbAmt = 0;
         for (var cb in sortedCouponBooks) {
           double val = entry['couponBooks'][cb] ?? 0;
           row[cb] = val;
+          colTotals[cb] = (colTotals[cb]!) + val;
 
           try {
             var parts = cb.split(' - ');
@@ -7015,8 +7194,11 @@ class CashierProvider with ChangeNotifier {
         }
 
         for (var f in focHeaders) {
-          row[f] = entry['foc'][f] ?? 0;
+          double val = entry['foc'][f] ?? 0;
+          row[f] = val;
+          colTotals[f] = (colTotals[f]!) + val;
         }
+
         row['DEPOSIT_QTY'] = entry['depositQty'];
         row['DEPOSIT_AMNT'] = entry['depositAmount'];
         row['LOSS_QTY'] = entry['lossChargesQty'];
@@ -7027,6 +7209,17 @@ class CashierProvider with ChangeNotifier {
         row['DISPENSER_AMNT'] = entry['dispenserAmnt'];
         row['PET_TISSUE_QTY'] = entry['petBottleTissueQty'];
         row['PET_TISSUE_AMNT'] = entry['petBottleTissueAmount'];
+
+        colTotals['DEPOSIT_QTY'] = (colTotals['DEPOSIT_QTY']!) + entry['depositQty'];
+        colTotals['DEPOSIT_AMNT'] = (colTotals['DEPOSIT_AMNT']!) + entry['depositAmount'];
+        colTotals['LOSS_QTY'] = (colTotals['LOSS_QTY']!) + entry['lossChargesQty'];
+        colTotals['LOSS_AMNT'] = (colTotals['LOSS_AMNT']!) + entry['lossChargesAmnt'];
+        colTotals['COOLER_QTY'] = (colTotals['COOLER_QTY']!) + entry['coolerQty'];
+        colTotals['COOLER_AMNT'] = (colTotals['COOLER_AMNT']!) + entry['coolerAmnt'];
+        colTotals['PUMP_AMNT'] = (colTotals['PUMP_AMNT']!) + entry['pumpAmnt'];
+        colTotals['DISPENSER_AMNT'] = (colTotals['DISPENSER_AMNT']!) + entry['dispenserAmnt'];
+        colTotals['PET_TISSUE_QTY'] = (colTotals['PET_TISSUE_QTY']!) + entry['petBottleTissueQty'];
+        colTotals['PET_TISSUE_AMNT'] = (colTotals['PET_TISSUE_AMNT']!) + entry['petBottleTissueAmount'];
 
         double finalTotal = entry['totalSalesAmount'] +
             cbAmt +
@@ -7042,6 +7235,13 @@ class CashierProvider with ChangeNotifier {
 
         finalRows.add(row);
       }
+
+      // Sort rows by route number
+      finalRows.sort((a, b) {
+        String routeA = (a['routeNumber'] ?? '').toString();
+        String routeB = (b['routeNumber'] ?? '').toString();
+        return routeA.compareTo(routeB);
+      });
 
       return {
         'dateText': dateText,
@@ -21315,7 +21515,6 @@ class CashierProvider with ChangeNotifier {
             .collection("STAFF_DETAILS")
             .where("STAFF_REGION_ID", isEqualTo: regionId)
             .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-            .where("STATUS", isEqualTo: "ACTIVE")
             .get();
 
         for (var doc in executivesSnapshot.docs) {
@@ -21326,8 +21525,8 @@ class CashierProvider with ChangeNotifier {
 
           if (routes is List) {
             for (var r in routes) {
-              executiveNames[r.toString()] = name;
-              executiveIds[r.toString()] = sid;
+              executiveNames[r.toString().trim()] = name;
+              executiveIds[r.toString().trim()] = sid;
             }
           }
         }
@@ -21335,9 +21534,12 @@ class CashierProvider with ChangeNotifier {
         print("Error fetching executives for region: $e");
       }
 
+      print("DEBUG Cash Sheet: selectedSalesExecutiveId = $selectedSalesExecutiveId");
+      print("DEBUG Cash Sheet: executiveIds = $executiveIds");
+
       for (var doc in billsSnapshot.docs) {
         final billData = doc.data();
-        final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
+        final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString().trim();
 
         final String originalId =
             (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
@@ -21350,6 +21552,13 @@ class CashierProvider with ChangeNotifier {
 
         final String sid = execId.isNotEmpty ? execId : originalId;
         final String sname = execName.isNotEmpty ? execName : originalName;
+
+        print("DEBUG Cash Sheet Bill: sroute = $sroute, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
+
+        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          print("DEBUG Cash Sheet Bill skipped: sroute = $sroute");
+          continue;
+        }
 
         final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
         final String billTaxCategory =
@@ -21467,7 +21676,7 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in lostSnapshot.docs) {
         final data = doc.data();
-        final String sroute = (data['ROUTE_NUMBER'] ?? '').toString();
+        final String sroute = (data['ROUTE_NUMBER'] ?? '').toString().trim();
 
         final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
         final String originalName =
@@ -21479,6 +21688,10 @@ class CashierProvider with ChangeNotifier {
         final String sid = execId.isNotEmpty ? execId : originalId;
         final String sname = execName.isNotEmpty ? execName : originalName;
 
+        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          continue;
+        }
+
         updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
             (data['TOTAL_PRICE'] ?? 0).toDouble());
       }
@@ -21486,12 +21699,16 @@ class CashierProvider with ChangeNotifier {
       // Post-populate missing routes so they still show up if no bills existed
       // Post-populate missing routes so they still show up if no bills existed
       Future<void> _populateMissingRoute(String r) async {
-        bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("$r-"));
+        bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("${r.trim()}-"));
         if (!hasRoute) {
-          String sname = executiveNames[r] ?? '';
-          String sid = executiveIds[r] ?? '';
+          String sname = executiveNames[r.trim()] ?? '';
+          String sid = executiveIds[r.trim()] ?? '';
 
-          updateSalesmanData(sid, sname, r, 'CASH_SALE_QTY', 0);
+          if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+            return;
+          }
+
+          updateSalesmanData(sid, sname, r.trim(), 'CASH_SALE_QTY', 0);
         }
       }
 
@@ -21500,10 +21717,10 @@ class CashierProvider with ChangeNotifier {
             ? headDashPro.routeList
             : executiveNames.keys.toList();
         for (var route in availableRoutes) {
-          await _populateMissingRoute(route);
+          await _populateMissingRoute(route.trim());
         }
       } else {
-        await _populateMissingRoute(selectedRoute);
+        await _populateMissingRoute(selectedRoute.trim());
       }
 
       regionSalesCashSheetSummaryRows = [];
