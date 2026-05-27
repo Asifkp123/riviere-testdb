@@ -1237,6 +1237,7 @@ class BranchManagerProvider extends ChangeNotifier {
           map["DELIVERY_TIME"]?.toString() ?? "-",
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
           map['REJECTION_REMARK']?.toString() ?? "-",
+          map['CANCELLED_BY_NAME']?.toString() ?? "-",
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data for document ID ${docs[i].id}: $e");

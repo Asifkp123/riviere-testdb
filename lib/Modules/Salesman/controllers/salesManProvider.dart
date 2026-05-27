@@ -697,6 +697,7 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_BY_PHONE': userData["phoneNumber"] ?? "",
       'ADDED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
       'CANCELLED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
+      'CANCELLED_BY_NAME': (userData["userName"] ?? "").toUpperCase(),
       'PHONE_ORDER_STATUS': "CANCELLED",
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
