@@ -2124,6 +2124,10 @@ class TaskListItem extends StatelessWidget {
       case 'ON VACATION':
       case 'VACATION':
         return 'assets/icons/vacation_white.png';
+      case 'CANCELLED_ORDER':
+      case 'CANCELLED ORDER':
+      case 'CANCEL ORDER':
+        return 'assets/icons/cancelledOrderBlkColor.png';
       default:
         return '';
     }
@@ -2148,6 +2152,7 @@ class TaskListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("Sl No: ${task.sl}, Call Type: ${task.callType}");
     DateTime createdDate = DateTime.parse(task.createdAt);
     return Row(
       children: [
@@ -3524,8 +3529,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       const SizedBox(height: 16),
                       _buildDetailItem('Added Agent', activity.agentName),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Accepted by',
-                          activity.acknowledgedBy.isEmpty || activity.acknowledgedBy == "-" ? "-" : activity.acknowledgedBy),
+                      _buildDetailItem(
+                          'Accepted by',
+                          activity.acknowledgedBy.isEmpty ||
+                                  activity.acknowledgedBy == "-"
+                              ? "-"
+                              : activity.acknowledgedBy),
                     ],
                   ),
                 ),
@@ -3552,8 +3561,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       _buildDetailItem(
                           'Cancellation Reason', activity.cancellationReason),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Delivered by',
-                          activity.completedBy.isEmpty || activity.completedBy == "-" ? "-" : activity.completedBy),
+                      _buildDetailItem(
+                          'Delivered by',
+                          activity.completedBy.isEmpty ||
+                                  activity.completedBy == "-"
+                              ? "-"
+                              : activity.completedBy),
                     ],
                   ),
                 ),
@@ -3575,7 +3588,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                activity.customerMessage.isNotEmpty && activity.customerMessage != "-"
+                activity.customerMessage.isNotEmpty &&
+                        activity.customerMessage != "-"
                     ? activity.customerMessage
                     : '-',
                 style: GoogleFonts.poppins(
