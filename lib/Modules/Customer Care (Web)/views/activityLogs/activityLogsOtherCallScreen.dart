@@ -600,6 +600,14 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                     ),
                                     SizedBox(
                                       width: width / 5,
+                                      child: Text("Assigned to",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 5,
                                       child: Text("Status",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
@@ -681,8 +689,10 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                               4: FixedColumnWidth(width /
                                                   3.5), // Customer Message
                                               5: FixedColumnWidth(width /
-                                                  3.5), // Customer Message
-                                              6: FixedColumnWidth(width / 5),
+                                                  4.5), // Customer Message
+                                          6: FixedColumnWidth(width /
+                                                  5), // Assigned to
+                                              7: FixedColumnWidth(width / 5),
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -730,6 +740,11 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                       height),
                                                   tableCellText(
                                                       activity.complaintBrief ??
+                                                          "N/A",
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.assignedTo ??
                                                           "N/A",
                                                       width,
                                                       height),

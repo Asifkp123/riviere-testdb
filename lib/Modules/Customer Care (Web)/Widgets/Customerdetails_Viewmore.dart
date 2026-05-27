@@ -1621,10 +1621,12 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'price':
                 "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
             'joined': value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
-            'email': value.getCustomerValue("EMAIL", value.getCustomerValue("EMAIL_ID", "-")),
+            'email': value.getCustomerValue(
+                "EMAIL", value.getCustomerValue("EMAIL_ID", "-")),
             'landmark': value.getCustomerValue("LAND_MARK", "-"),
             'remarks': value.getCustomerValue("REMARKS", "-"),
-            'commonRemark': value.getCustomerValue("CUSTOMER_COMMON_REMARK", "-"),
+            'commonRemark':
+                value.getCustomerValue("CUSTOMER_COMMON_REMARK", "-"),
             'weekly': value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
             'isNewEnquiry':
                 value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
@@ -1670,14 +1672,14 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 4),
-                            decoration: BoxDecoration(
-                                border: Border.all(color: Colors.red),
-                                borderRadius: BorderRadius.circular(4),
-                                color: redF575A),
+                            // decoration: BoxDecoration(
+                            //     border: Border.all(color: Colors.red),
+                            //     borderRadius: BorderRadius.circular(4),
+                            //     color: redF575A),
                             child: const Icon(
-                              Icons.do_not_disturb,
+                              Icons.remove_circle,
                               size: 14,
-                              color: Colors.white,
+                              color: redF575A,
                             ),
                           ),
                         ),
@@ -1792,8 +1794,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                     data['remarks'].toString().trim() != '-') ...[
                   sizedBoxWT5,
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(12),
@@ -1902,11 +1904,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell(
-              hasCode ? "code" : "Customer id",
-              hasCode ? data['code'] : data['custIdFull'],
-              context,
-              value),
+          _buildDetailCell(hasCode ? "code" : "Customer id",
+              hasCode ? data['code'] : data['custIdFull'], context, value),
           _buildDetailCell("Phone Number 3", data['phone3'], context, value),
           _buildDetailCell("Phone Number 4", data['phone4'], context, value),
         ]),
@@ -1932,7 +1931,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("building no", data['bldgNum'], context, value),
-          _buildDetailCell(width: 200, "building location", data['bldgLoc'], context, value),
+          _buildDetailCell(
+              width: 200, "building location", data['bldgLoc'], context, value),
           _buildDetailCell("Weekly Average Consumption",
               salesPro.customerAverageConsumption.toString(), context, value,
               isBold: true, color: blue8ED0),
@@ -1948,7 +1948,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         Row(children: [
           _buildDetailCell("location", data['location'], context, value,
               isLink: true, isExpandedText: true),
-          _buildDetailCell("Previous Supplier", data['prevSupplier'], context, value),
+          _buildDetailCell(
+              "Previous Supplier", data['prevSupplier'], context, value),
           _buildDetailCell("Next Service Date",
               value.getNextDeliveryDate(data['weekly']), context, value),
         ]),
@@ -2033,7 +2034,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(children: [
           const Expanded(child: SizedBox.shrink()),
-          _buildDetailCell("building location", data['bldgLoc'], context, value),
+          _buildDetailCell(
+              "building location", data['bldgLoc'], context, value),
           const Expanded(child: SizedBox.shrink()),
         ]),
       ],
@@ -2042,16 +2044,19 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
 
   // --- SHARED HELPER WIDGETS ---
 
-  Widget _buildDetailCell(String label, String valueTxt, BuildContext context,
-      CustomerCareWebMainProvider provider,
-      {bool isLink = false,
-      bool isBold = false,
-      Color? color,
-      bool isExpandedText = false,
-      bool isPhone = false,
-      int? phoneIndex,
-      double? width,
-      }) {
+  Widget _buildDetailCell(
+    String label,
+    String valueTxt,
+    BuildContext context,
+    CustomerCareWebMainProvider provider, {
+    bool isLink = false,
+    bool isBold = false,
+    Color? color,
+    bool isExpandedText = false,
+    bool isPhone = false,
+    int? phoneIndex,
+    double? width,
+  }) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2061,23 +2066,24 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             children: [
               isExpandedText
                   ? Expanded(
-                      child: SizedBox(width: width,
-                        child: Text_Widget(
-                            text: valueTxt,
-                            fontSize: font12,
-                            maxLine: 2,
-                            fontweight: isBold ? wt700 : wt400,
-                            color: color ?? (isLink ? blue3F9D : black1111)),
-                      ))
+                      child: SizedBox(
+                      width: width,
+                      child: Text_Widget(
+                          text: valueTxt,
+                          fontSize: font12,
+                          maxLine: 2,
+                          fontweight: isBold ? wt700 : wt400,
+                          color: color ?? (isLink ? blue3F9D : black1111)),
+                    ))
                   : SizedBox(
-                width: width,
-                    child: Text_Widget(
-                        text: valueTxt,
-                        fontSize: font12,
-                        maxLine: 2,
-                        fontweight: isBold ? wt700 : wt400,
-                        color: color ?? (isLink ? blue3F9D : black1111)),
-                  ),
+                      width: width,
+                      child: Text_Widget(
+                          text: valueTxt,
+                          fontSize: font12,
+                          maxLine: 2,
+                          fontweight: isBold ? wt700 : wt400,
+                          color: color ?? (isLink ? blue3F9D : black1111)),
+                    ),
               sizedBoxWT5,
               if (valueTxt != "-" && valueTxt != "Loading...")
                 buildCopyIcon(textToCopy: valueTxt, context: context),
@@ -2174,41 +2180,38 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                   : Expanded(
                       child: Wrap(
                         spacing: 5,
-                        children: deliveryDay
-                            .split(",")
-                            .map((day) {
-                              String shortDay = day.trim().toLowerCase();
-                              if (shortDay == 'monday') {
-                                shortDay = 'mon';
-                              } else if (shortDay == 'tuesday') {
-                                shortDay = 'tue';
-                              } else if (shortDay == 'wednesday') {
-                                shortDay = 'wed';
-                              } else if (shortDay == 'thursday') {
-                                shortDay = 'thu';
-                              } else if (shortDay == 'friday') {
-                                shortDay = 'fri';
-                              } else if (shortDay == 'saturday') {
-                                shortDay = 'sat';
-                              } else if (shortDay == 'sunday') {
-                                shortDay = 'sun';
-                              } else {
-                                shortDay = day.trim();
-                              }
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(12)),
-                                child: Text_Widget(
-                                    text: shortDay,
-                                    fontSize: font10,
-                                    color: blue3F9D,
-                                    fontweight: wt600),
-                              );
-                            })
-                            .toList(),
+                        children: deliveryDay.split(",").map((day) {
+                          String shortDay = day.trim().toLowerCase();
+                          if (shortDay == 'monday') {
+                            shortDay = 'mon';
+                          } else if (shortDay == 'tuesday') {
+                            shortDay = 'tue';
+                          } else if (shortDay == 'wednesday') {
+                            shortDay = 'wed';
+                          } else if (shortDay == 'thursday') {
+                            shortDay = 'thu';
+                          } else if (shortDay == 'friday') {
+                            shortDay = 'fri';
+                          } else if (shortDay == 'saturday') {
+                            shortDay = 'sat';
+                          } else if (shortDay == 'sunday') {
+                            shortDay = 'sun';
+                          } else {
+                            shortDay = day.trim();
+                          }
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: Text_Widget(
+                                text: shortDay,
+                                fontSize: font10,
+                                color: blue3F9D,
+                                fontweight: wt600),
+                          );
+                        }).toList(),
                       ),
                     ),
               sizedBoxWT5,
