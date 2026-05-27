@@ -35,7 +35,6 @@ class Activitylogsscreen extends StatefulWidget {
 
 class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
   int selectedTabIndex = 0;
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;

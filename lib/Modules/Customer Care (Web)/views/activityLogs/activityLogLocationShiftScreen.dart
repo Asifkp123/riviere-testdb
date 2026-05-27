@@ -620,14 +620,14 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-                                    SizedBox(
-                                      width: width / 8,
-                                      child: Text("Address",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
+                                    // SizedBox(
+                                    //   width: width / 8,
+                                    //   child: Text("Address",
+                                    //       style: GoogleFonts.poppins(
+                                    //           color: Colors.black,
+                                    //           fontWeight: FontWeight.w500,
+                                    //           fontSize: width / 120)),
+                                    // ),
                                     SizedBox(
                                       width: width / 10,
                                       child: Text("Location",
@@ -759,21 +759,21 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                 width / 8.5), // Shifted Region
                                             5: FixedColumnWidth(
                                                 width / 9), // Shifted Route
+                                            // 6: FixedColumnWidth(
+                                            //     width / 8), // Address
                                             6: FixedColumnWidth(
-                                                width / 8), // Address
-                                            7: FixedColumnWidth(
                                                 width / 10), // Location
-                                            8: FixedColumnWidth(
+                                            7: FixedColumnWidth(
                                                 width / 9), // Shifted Building
-                                            9: FixedColumnWidth(
+                                            8: FixedColumnWidth(
                                                 width / 9), // Shifted Floor
-                                            10: FixedColumnWidth(
+                                            9: FixedColumnWidth(
                                                 width / 9), // Shifted Room
-                                            11: FixedColumnWidth(
+                                            10: FixedColumnWidth(
                                                 width / 10), // Assigned To
-                                            12: FixedColumnWidth(
+                                            11: FixedColumnWidth(
                                                 width / 9), // Customer Message
-                                            13: FixedColumnWidth(
+                                            12: FixedColumnWidth(
                                                 width / 9), // Status
                                           },
                                           children: List.generate(
@@ -823,16 +823,16 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     activity.shiftedRoute,
                                                     width,
                                                     height),
-                                                tableCellText(
-                                                    activity.shiftedStreet
-                                                                .isNotEmpty &&
-                                                            activity.shiftedStreet !=
-                                                                '-'
-                                                        ? "${activity.shiftedStreet}, ${activity.shiftedLandmark}"
-                                                        : activity
-                                                            .shiftedLandmark,
-                                                    width,
-                                                    height),
+                                                // tableCellText(
+                                                //     activity.shiftedStreet
+                                                //                 .isNotEmpty &&
+                                                //             activity.shiftedStreet !=
+                                                //                 '-'
+                                                //         ? "${activity.shiftedStreet}, ${activity.shiftedLandmark}"
+                                                //         : activity
+                                                //             .shiftedLandmark,
+                                                //     width,
+                                                //     height),
                                                 tableCellText(
                                                     activity.shiftingLocation,
                                                     width,
