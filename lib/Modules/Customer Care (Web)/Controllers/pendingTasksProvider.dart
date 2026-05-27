@@ -769,9 +769,7 @@ print("hrer reachedddddd calltype= $type");
 
       final rescheduledCountFuture = FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-          .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
-          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALLED_STATUS", isEqualTo: "Rescheduled")
           .count()
           .get()
           .then((snapshot) => snapshot.count ?? 0);
@@ -1350,10 +1348,7 @@ print("hrer reachedddddd calltype= $type");
       } else if (callType == "Rescheduled") {
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
-            .where("RESCHEDULED_BY_DESIGNATION",
-            isNotEqualTo: "Customer Care");
+            .where("CALLED_STATUS", isEqualTo: "Rescheduled");
       } else if (callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -1654,10 +1649,7 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
       } else if (callType == "Rescheduled") {
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
-            .where("RESCHEDULED_BY_DESIGNATION",
-            isNotEqualTo: "Customer Care");
+            .where("CALLED_STATUS", isEqualTo: "Rescheduled");
       } else if (callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -5420,30 +5412,22 @@ print("serviceRequest_AttendingCount");
 
     final results = await Future.wait([
       collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
+          .where("CALLED_STATUS", whereIn: ['Pending', 'Rescheduled'])
           .count()
           .get(),
       collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
           .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
       collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
           .where("CALLED_STATUS", isEqualTo: 'Completed')
           .count()
           .get(),
       collection
-          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
-          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALL_TYPE_STATUS", isEqualTo: 'RESCHEDULED')
           .count()
           .get(),
     ]);

@@ -3878,8 +3878,12 @@ Future<void> handleSearch(
         activityLogPro
             .fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
+        // Safely fetch pet bottles & accessories using customer's actual region
+        String activeRegion = (region != null && region != '-' && region.isNotEmpty)
+            ? region
+            : (carePro.regionList.isNotEmpty ? carePro.regionList.first.regionName : 'Dubai');
         salesProvider
-            .fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+            .fetchPetBottlesAndAccessories(activeRegion);
         salesProvider
             .weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 

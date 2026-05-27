@@ -2068,41 +2068,114 @@ class ActivityLogsProvider with ChangeNotifier {
       String agentName = prefs.getString('user_name') ?? 'Unknown';
       String? agentDesignation = prefs.getString('Designation');
 
-      map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
-      map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] = parsedDate;
+      String callType = ThreeitemfilteractivityLogsList[index].callType;
+
       map["CUSTOMER_MESSAGE"] = message;
-      map["PHONE_ORDER_STATUS"] = "Rescheduled";
       map["RESCHEDULED_BY"] = agentID;
       map["RESCHEDULED_BY_NAME"] = agentName;
       map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
+      map["UPDATED_AT"] = FieldValue.serverTimestamp();
 
-      map['DELIVERY_DATE'] = newDate;
-      map['DELIVERY_DATE_MILLIES'] = parsedDate;
-      map['PHONE_ORDER_DELIVERY_DATE'] = parsedDate;
-      map['updatedAt'] = newDate;
+      map["CALLED_STATUS"] = "Rescheduled";
+      map["CALL_TYPE_STATUS"] = "RESCHEDULED";
+      map["DATE"] = DateFormat('yyyy-MM-dd').format(parsedDate);
+      map["RESCHEDULED_DATE"] = Timestamp.fromDate(parsedDate);
+      map["RESCHEDULED_DATE_STR"] = DateFormat('yyyy-MM-dd').format(parsedDate);
+      map["RESCHEDULED_REMARK"] = message;
 
-      db
+      if (callType == "PHONEORDER") {
+        map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+        map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] = parsedDate;
+        map["PHONE_ORDER_STATUS"] = "Rescheduled";
+        map['DELIVERY_DATE'] = newDate;
+        map['DELIVERY_DATE_MILLIES'] = parsedDate;
+        map['PHONE_ORDER_DELIVERY_DATE'] = parsedDate;
+        map['updatedAt'] = newDate;
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "SHIFT_LOCATION") {
+        map["SHIFTED_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "PRODUCT RETURN") {
+        map["RETURN_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+        map["CUSTOMER_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
+        map["COMPLAINT_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "SERVICE_REQUEST") {
+        map["REQUEST_STATUS"] = "RESCHEDULED";
+        map["STATUS"] = "Rescheduled";
+      }
+
+      await db
           .collection('CUSTOMER_LOGS')
           .doc(logId)
           .set(map, SetOptions(merge: true));
-      db
+      await db
           .collection('CUSTOMER_CARE_LOGS')
           .doc(logId)
           .set(map, SetOptions(merge: true));
-      db
+      await db
           .collection('CUSTOMER_CARE_PENDING_TASKS')
           .doc(logId)
           .set(map, SetOptions(merge: true));
-      db
-          .collection('PHONE_ORDERS')
-          .doc(logId)
-          .set(map, SetOptions(merge: true));
+
+      if (callType == "PHONEORDER") {
+        await db
+            .collection('PHONE_ORDERS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+        await addToCustomerOrders(logId, 'Rescheduled');
+      } else if (callType == "SHIFT_LOCATION") {
+        await db
+            .collection('SHIFT_LOCATION_REQUEST')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+      } else if (callType == "PRODUCT RETURN") {
+        await db
+            .collection('PRODUCT RETURN')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+      } else if (callType == "SERVICE_REQUEST") {
+        await db
+            .collection('SERVICE_REQUEST')
+            .doc(logId)
+            .set({
+              'REQUEST_STATUS': 'RESCHEDULED',
+              'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
+              'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
+              ...map,
+            }, SetOptions(merge: true));
+      } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
+        await db
+            .collection('CUSTOMER_COMPLAINTS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+      }
+
+      // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
-      ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus =
-          "Rescheduled";
-      addToCustomerOrders(logId, 'Rescheduled');
+      ThreeitemfilteractivityLogsList[index].rescheduledDate = newDate;
+      ThreeitemfilteractivityLogsList[index].customerMessage = message;
+      ThreeitemfilteractivityLogsList[index].remarks = message;
+      ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
+      ThreeitemfilteractivityLogsList[index].otherCallStatus = "RESCHEDULED";
+      ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus = "Rescheduled";
+
+      if (callType == "SHIFT_LOCATION") {
+        ThreeitemfilteractivityLogsList[index].shiftedStatus = "Rescheduled";
+      } else if (callType == "PRODUCT RETURN") {
+        ThreeitemfilteractivityLogsList[index].returnStatus = "Rescheduled";
+      } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+        ThreeitemfilteractivityLogsList[index].customerStatus = "Rescheduled";
+      } else if (callType == "TICKET") {
+        ThreeitemfilteractivityLogsList[index].complaintStatus = "Rescheduled";
+      }
+
       finish(context);
-      print("Rescheduled log $logId to $newDate with message $message");
+      print("Rescheduled log $logId of type $callType to $newDate with message $message");
     } catch (e) {
       print("Error rescheduling order: $e");
     }
@@ -2157,23 +2230,114 @@ class ActivityLogsProvider with ChangeNotifier {
 
       print(agentDesignation);
       print("agentDesignation");
-      map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+
+      String callType = pendingTasksProvider.pendingTaskList[index].callType;
+      DateTime parsedDate;
+      try {
+        parsedDate = DateFormat('dd-MM-yyyy').parse(newDate);
+      } catch (e) {
+        parsedDate = DateTime.now();
+      }
+
       map["CUSTOMER_MESSAGE"] = message;
-      map["PHONE_ORDER_STATUS"] = "Rescheduled";
       map["RESCHEDULED_BY"] = agentID;
       map["RESCHEDULED_BY_NAME"] = agentName;
       map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
       map["UPDATED_AT"] = FieldValue.serverTimestamp();
-      ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
 
-      db
+      map["CALLED_STATUS"] = "Rescheduled";
+      map["CALL_TYPE_STATUS"] = "RESCHEDULED";
+      map["DATE"] = DateFormat('yyyy-MM-dd').format(parsedDate);
+      map["RESCHEDULED_DATE"] = Timestamp.fromDate(parsedDate);
+      map["RESCHEDULED_DATE_STR"] = DateFormat('yyyy-MM-dd').format(parsedDate);
+      map["RESCHEDULED_REMARK"] = message;
+
+      if (callType == "PHONEORDER") {
+        map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+        map["PHONE_ORDER_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "SHIFT_LOCATION") {
+        map["SHIFTED_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "PRODUCT RETURN") {
+        map["RETURN_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+        map["CUSTOMER_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
+        map["COMPLAINT_STATUS"] = "Rescheduled";
+        map["STATUS"] = "Rescheduled";
+      } else if (callType == "SERVICE_REQUEST") {
+        map["REQUEST_STATUS"] = "RESCHEDULED";
+        map["STATUS"] = "Rescheduled";
+      }
+
+      await db
           .collection('CUSTOMER_LOGS')
           .doc(logId)
           .set(map, SetOptions(merge: true));
-      db
+      await db
           .collection('CUSTOMER_CARE_LOGS')
           .doc(logId)
           .set(map, SetOptions(merge: true));
+      await db
+          .collection('CUSTOMER_CARE_PENDING_TASKS')
+          .doc(logId)
+          .set(map, SetOptions(merge: true));
+
+      if (callType == "PHONEORDER") {
+        await db
+            .collection('PHONE_ORDERS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+        await addToCustomerOrders(logId, 'Rescheduled');
+      } else if (callType == "SHIFT_LOCATION") {
+        await db
+            .collection('SHIFT_LOCATION_REQUEST')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+      } else if (callType == "PRODUCT RETURN") {
+        await db
+            .collection('PRODUCT RETURN')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+      } else if (callType == "SERVICE_REQUEST") {
+        await db
+            .collection('SERVICE_REQUEST')
+            .doc(logId)
+            .set({
+              'REQUEST_STATUS': 'RESCHEDULED',
+              'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
+              'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
+              ...map,
+            }, SetOptions(merge: true));
+      } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
+        await db
+            .collection('CUSTOMER_COMPLAINTS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true));
+      }
+
+      // Update local state
+      ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
+      ThreeitemfilteractivityLogsList[index].rescheduledDate = newDate;
+      ThreeitemfilteractivityLogsList[index].customerMessage = message;
+      ThreeitemfilteractivityLogsList[index].remarks = message;
+      ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
+      ThreeitemfilteractivityLogsList[index].otherCallStatus = "RESCHEDULED";
+      ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus = "Rescheduled";
+
+      if (callType == "SHIFT_LOCATION") {
+        ThreeitemfilteractivityLogsList[index].shiftedStatus = "Rescheduled";
+      } else if (callType == "PRODUCT RETURN") {
+        ThreeitemfilteractivityLogsList[index].returnStatus = "Rescheduled";
+      } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+        ThreeitemfilteractivityLogsList[index].customerStatus = "Rescheduled";
+      } else if (callType == "TICKET") {
+        ThreeitemfilteractivityLogsList[index].complaintStatus = "Rescheduled";
+      }
+
       pendingTasksProvider.pendingTaskList[index].rescheduledDate = newDate;
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");

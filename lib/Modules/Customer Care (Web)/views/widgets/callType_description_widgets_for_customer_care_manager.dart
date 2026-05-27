@@ -3360,7 +3360,11 @@ Future<void> handleSearch(
         activityLogPro.applyInitalActivityLogs("");
         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
-        salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+        // Safely fetch pet bottles & accessories using customer's actual region
+        String activeRegion = (region != null && region != '-' && region.isNotEmpty)
+            ? region
+            : (carePro.regionList.isNotEmpty ? carePro.regionList.first.regionName : 'Dubai');
+        salesProvider.fetchPetBottlesAndAccessories(activeRegion);
         salesProvider.weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 
         await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);

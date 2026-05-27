@@ -45,6 +45,9 @@ import '../modalClass/customerSearch.dart';
 
 import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
+// Current local app version (increment this to e.g. "2" before building and deploying)
+const String localCCVersion = "5";
+
 class HomeScreen_CustomerCare extends StatefulWidget {
   HomeScreen_CustomerCare({super.key});
 
@@ -375,49 +378,81 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                           fontweight: wt600,
                                           color: blue3F9D,
                                         ),
-                                        FutureBuilder<DocumentSnapshot>(
-                                          future: FirebaseFirestore.instance
-                                              .collection("VERSIONS")
-                                              .doc("CUSTOMER_CARE")
+                                        FutureBuilder<DataSnapshot>(
+                                          future: FirebaseDatabase.instance
+                                              .ref()
+                                              .child("0")
+                                              .child("CC_VERSION")
                                               .get(),
                                           builder: (context, snapshot) {
                                             if (snapshot.connectionState ==
                                                     ConnectionState.done &&
                                                 snapshot.hasData &&
-                                                snapshot.data != null &&
-                                                snapshot.data!.exists) {
-                                              final data = snapshot.data!
-                                                      .data()
-                                                  as Map<String, dynamic>;
-                                              final version = data['version']
-                                                      ?.toString() ??
-                                                  '1';
-                                              return Container(
-                                                margin: const EdgeInsets.only(
-                                                    top: 4),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 3),
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      blueF3FF.withOpacity(0.8),
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  border: Border.all(
-                                                      color: blue3F9D
-                                                          .withOpacity(0.3),
-                                                      width: 1),
-                                                ),
-                                                child: Text_Widget(
-                                                  text: "Version: $version",
-                                                  fontSize: font9,
-                                                  fontweight: wt700,
-                                                  color: blue3F9D,
-                                                ),
-                                              );
+                                                snapshot.data!.value != null) {
+                                              final serverVersion = snapshot
+                                                  .data!.value
+                                                  .toString();
+                                              if (serverVersion !=
+                                                  localCCVersion) {
+                                                return PulsingUpdateBadge(
+                                                  currentVersion:
+                                                      localCCVersion,
+                                                  latestVersion: serverVersion,
+                                                );
+                                              } else {
+                                                return Container(
+                                                  margin: const EdgeInsets.only(
+                                                      top: 4),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 3),
+                                                  decoration: BoxDecoration(
+                                                    color: blueF3FF
+                                                        .withOpacity(0.8),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                    border: Border.all(
+                                                        color: blue3F9D
+                                                            .withOpacity(0.3),
+                                                        width: 1),
+                                                  ),
+                                                  child: Text_Widget(
+                                                    text:
+                                                        "Version: $localCCVersion",
+                                                    fontSize: font9,
+                                                    fontweight: wt700,
+                                                    color: blue3F9D,
+                                                  ),
+                                                );
+                                              }
                                             }
-                                            return const SizedBox.shrink();
+                                            // Fallback while loading
+                                            return Container(
+                                              margin:
+                                                  const EdgeInsets.only(top: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    blueF3FF.withOpacity(0.8),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                    color: blue3F9D
+                                                        .withOpacity(0.3),
+                                                    width: 1),
+                                              ),
+                                              child: Text_Widget(
+                                                text: "Version: $localCCVersion",
+                                                fontSize: font9,
+                                                fontweight: wt700,
+                                                color: blue3F9D,
+                                              ),
+                                            );
                                           },
                                         ),
                                       ],
@@ -1612,4 +1647,87 @@ Future<void> handleSearch(
     );
   }
   // Re-request focus after search
+}
+
+class PulsingUpdateBadge extends StatefulWidget {
+  final String currentVersion;
+  final String latestVersion;
+  const PulsingUpdateBadge({
+    super.key,
+    required this.currentVersion,
+    required this.latestVersion,
+  });
+
+  @override
+  State<PulsingUpdateBadge> createState() => _PulsingUpdateBadgeState();
+}
+
+class _PulsingUpdateBadgeState extends State<PulsingUpdateBadge>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 1000),
+      vsync: this,
+    )..repeat(reverse: true);
+    _animation = Tween<double>(begin: 0.3, end: 1.0).animate(_controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Container(
+          margin: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: Colors.red.withOpacity(0.12 * _animation.value),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Colors.red.withOpacity(0.6 * _animation.value),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.red.withOpacity(0.15 * _animation.value),
+                blurRadius: 4,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text_Widget(
+                text: "Version: ${widget.currentVersion} (Please Refresh to ${widget.latestVersion}!)",
+                fontSize: font9,
+                fontweight: wt700,
+                color: Colors.red[700],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

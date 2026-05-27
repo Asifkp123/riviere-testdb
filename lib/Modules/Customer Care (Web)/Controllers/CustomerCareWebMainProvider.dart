@@ -7510,7 +7510,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(customerId)
           .collection('COUPONS')
           .get();
-      log("Fetched ${couponSnapshot.docs.length} coupon docs for $collectionName: $customerId");
       if (couponSnapshot.docs.isNotEmpty) {
         Map<String, dynamic> couponsMap = {};
         for (var doc in couponSnapshot.docs) {
@@ -7967,7 +7966,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
             .get();
 
-        print("here11111111");
+        print("here111111111233333");
         if (querySnapshot.docs.isNotEmpty) {
           print("here2222222s - Found results by phone");
 
@@ -8002,7 +8001,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where("CUSTOMER_ID", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
-        print("here11111111");
+        print("here1111111144444");
         if (querySnapshot.docs.isNotEmpty) {
           print("here2222222s - Found results by customer ID");
 
@@ -8035,7 +8034,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where("CUSTOMER_CODE", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
-        print("here11111111");
+        print("here1111111155555");
         if (querySnapshot.docs.isNotEmpty) {
           print("here2222222s - Found results by customer code");
 
@@ -14673,9 +14672,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerDataSalesMan?['REGION'] ?? customerData['REGION'] ?? '';
       String customerRegionId =
           customerDataSalesMan?['REGION_ID'] ?? customerData['REGION_ID'] ?? '';
-      String customerRoute = customerDataSalesMan?['ROUTE_NUMBER'] ??
+      String customerRoute = (customerDataSalesMan?['ROUTE_NUMBER'] ??
+          customerDataSalesMan?['ROUTE'] ??
           customerData['ROUTE_NUMBER'] ??
-          '';
+          customerData['ROUTE'] ??
+          '').toString();
 
       debugPrint('--- Step 3: Regional Data extracted ---');
       debugPrint('REGION: $customerRegion');
@@ -14713,7 +14714,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "ADDED_BY": staffRole,
         "ADDED_BY_NAME": staffName,
         "REGION_ID": customerRegionId, // THIS IS SAVED HERE
-        "CALL_TYPE": selectedComplaints,
+        "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
         "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
         "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
         "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
@@ -14767,7 +14768,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 ? additionalData.values.first.toString()
                 : '',
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'CALL_TYPE': isBottleRelated ? selectedComplaints : "TICKET",
+        'CALL_TYPE': isBottleRelated
+            ? (selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints)
+            : "TICKET",
         'CUSTOMER_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': staffRole,
       };
@@ -14893,8 +14896,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
-        'ASSIGNED_ROUTE':
-            selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
+        'ASSIGNED_ROUTE': selectedRole == 'Route'
+            ? (selectedPhoneOrderRouteId != null && selectedPhoneOrderRouteId!.isNotEmpty
+                ? selectedPhoneOrderRouteId!
+                : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString())
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString(),
 
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -15116,11 +15122,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SELECTED_CHANNEL': selectedActionLabel,
       };
 
-      if (selectedPhoneOrderRouteId != null) {
+      if (selectedPhoneOrderRouteId != null && selectedPhoneOrderRouteId!.isNotEmpty) {
         ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
       } else {
-        ticketData['ASSIGNED_ROUTE'] =
-            selectedRole == "Route" ? routeNumber : '';
+        ticketData['ASSIGNED_ROUTE'] = (selectedRole == "Route" && routeNumber != null && routeNumber.isNotEmpty)
+            ? routeNumber
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString();
       }
 
       // Handle image upload to Firebase Storage
@@ -25285,7 +25292,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         other_PendingCount;
 
     allActivities_RequestedCount = ticketRaised_RequestedCount;
-    allActivities_RescheduledCount = phoneOrders_RecheduledCount;
+    final rescheduledCountSnap = await _buildFilteredCountQuery(
+            collection: collection,
+            callType: "ALL",
+            statusField: "CALLED_STATUS",
+            statusValue: "Rescheduled")
+        .count()
+        .get();
+    allActivities_RescheduledCount = rescheduledCountSnap.count ?? 0;
     allActivities_ActiveCount = newCustomer_ActiveCount;
     allActivities_CancelledCount = phoneOrders_CancelledCount;
     allActivities_VacationCount = vacationCount;
