@@ -352,113 +352,473 @@ class StaffEditPage extends StatelessWidget {
                             Expanded(
                               child: Consumer<AdminProvider>(
                                 builder: (context, adminProvider, child) {
+
                                   // Show route selection only for valid job roles
-                                  if (["driver", "salesman", "sales executive"].contains(adminProvider.selectedJobRole.toLowerCase())) {
-                                    // Filter routes based on selected region
+                                  if ([
+                                    "driver",
+                                    "salesman",
+                                    "sales executive"
+                                  ].contains(adminProvider.selectedJobRole.toLowerCase())) {
+
+                                    /// FILTER + REMOVE DUPLICATES
                                     final filteredRoutes = adminProvider.routeDetailsList
-                                        .where((route) => route.region == adminProvider.selectedRegion)
-                                        .map((route) => route.routeNo)
+                                        .where(
+                                          (route) =>
+                                      route.region == adminProvider.selectedRegion,
+                                    )
+                                        .map((route) => route.routeNo.toString())
+                                        .toSet() // REMOVE DUPLICATES
                                         .toList();
 
-                                    final isSingleRoute = adminProvider.selectedJobRole.toLowerCase() == 'driver' ||
-                                        adminProvider.selectedJobRole.toLowerCase() == 'salesman';
+                                    /// OPTIONAL SORTING
+                                    filteredRoutes.sort();
+
+                                    final isSingleRoute =
+                                        adminProvider.selectedJobRole.toLowerCase() == 'driver' ||
+                                            adminProvider.selectedJobRole.toLowerCase() == 'salesman';
 
                                     return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.only(left: 8.0),
+                                          padding:
+                                          const EdgeInsets.only(left: 8.0),
                                           child: RichText(
                                             text: TextSpan(
                                               children: [
                                                 TextSpan(
-                                                  text: 'Route',
-                                                  style: TextStyle(
-                                                    fontSize: 14, // Increased for accessibility
-                                                    color: Colors.grey[800], // Higher contrast
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: '*',
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: Colors.red[700], // Higher contrast
-                                                  ),
-                                                ),
+                                                    text: 'Route ',
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.grey[600])),
+                                                const TextSpan(
+                                                    text: '*',
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.red)),
                                               ],
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 8), // Standardized spacing
+                                        const SizedBox(height: 8),
                                         Container(
-                                          height: MediaQuery.of(context).size.height * 0.06, // Responsive height
-                                          width: double.infinity, // Full width
-                                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                          height: 59,
+                                          width: double.infinity,
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 4),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 3, horizontal: 3),
                                           decoration: BoxDecoration(
                                             color: Colors.white,
-                                            borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: Colors.grey[300]!), // Subtle border
+                                            borderRadius:
+                                            BorderRadius.circular(14),
+                                            border: Border.all(
+                                              color: Colors.grey[300]!,
+                                            ),
                                           ),
-                                          child: isSingleRoute
-                                              ? DropdownButtonFormField<String>(
-                                            value: adminProvider.selectedRoutes.isNotEmpty
-                                                ? adminProvider.selectedRoutes.first
-                                                : null,
-                                            decoration: const InputDecoration(
-                                              border: InputBorder.none,
-                                              contentPadding: EdgeInsets.symmetric(horizontal: 12),
-                                            ),
-                                            hint: Text(
-                                              "Select Route",
-                                              style: TextStyle(
-                                                color: Colors.grey[700],
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                            items: filteredRoutes.map((routeNo) {
-                                              return DropdownMenuItem<String>(
-                                                value: routeNo,
-                                                child: Text(routeNo),
-                                              );
-                                            }).toList(),
-                                            onChanged: (selected) {
-                                              if (selected != null) {
-                                                adminProvider.updateRoutes([selected]);
-                                              }
-                                            },
-                                            icon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.grey[700]),
+                                          child: adminProvider.selectedRegion.isEmpty
+                                              ? Container(
+                                            alignment: Alignment.centerLeft,
+                                            padding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 10),
+                                            child: Text(
+                                                "Please select a region",
+                                                style: TextStyle(
+                                                    color: Colors.grey[600],
+                                                    fontSize: 14)),
                                           )
-                                              : MultiSelectDialogField(
-                                            items: filteredRoutes
-                                                .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
-                                                .toList(),
-                                            initialValue: adminProvider.selectedRoutes,
-                                            title: const Text("Select Routes"),
-                                            buttonText: Text(
-                                              adminProvider.selectedRoutes.isNotEmpty
-                                                  ? adminProvider.selectedRoutes.join(", ")
-                                                  : "Select Routes",
-                                              style: TextStyle(
-                                                color: Colors.grey[700],
-                                                fontSize: 16,
+                                              : () {
+                                            if (filteredRoutes.isEmpty) {
+                                              return Padding(
+                                                padding:
+                                                const EdgeInsets.all(
+                                                    8.0),
+                                                child: Text(
+                                                    "No routes available for ${adminProvider.selectedRegion}",
+                                                    style: TextStyle(
+                                                        color: Colors
+                                                            .grey[600],
+                                                        fontSize: 14)),
+                                              );
+                                            }
+
+                                            return Padding(
+                                              padding: const EdgeInsets
+                                                  .symmetric(vertical: 3),
+                                              child: !isSingleRoute
+                                                  ? InkWell(
+                                                onTap: () async {
+                                                  String searchQuery = '';
+                                                  List<String> tempSelected =
+                                                  List<String>.from(
+                                                      adminProvider.selectedRoutes);
+                                                  await showDialog(
+                                                    context: context,
+                                                    builder: (ctx) {
+                                                      return StatefulBuilder(
+                                                        builder:
+                                                            (ctx, setStateDialog) {
+                                                          final List<String>
+                                                          displayedRoutes =
+                                                          filteredRoutes
+                                                              .where((r) =>
+                                                              r
+                                                                  .toLowerCase()
+                                                                  .contains(
+                                                                  searchQuery
+                                                                      .toLowerCase()))
+                                                              .toList();
+                                                          return AlertDialog(
+                                                            backgroundColor: Colors.white,
+                                                            title: const Text(
+                                                                'Select Routes'),
+                                                            content: SizedBox(
+                                                              width: MediaQuery.of(
+                                                                  context)
+                                                                  .size
+                                                                  .width *
+                                                                  0.6,
+                                                              height: MediaQuery.of(
+                                                                  context)
+                                                                  .size
+                                                                  .height *
+                                                                  0.55,
+                                                              child: Column(
+                                                                children: [
+                                                                  // Search bar
+                                                                  TextField(
+                                                                    autofocus:
+                                                                    true,
+                                                                    decoration:
+                                                                    const InputDecoration(
+                                                                      hintText:
+                                                                      'Search route...',
+                                                                      prefixIcon:
+                                                                      Icon(Icons
+                                                                          .search),
+                                                                      border:
+                                                                      OutlineInputBorder(),
+                                                                      focusedBorder: OutlineInputBorder(
+                                                                        borderSide: BorderSide(color: Colors.grey),
+                                                                      ),
+                                                                      contentPadding:
+                                                                      EdgeInsets
+                                                                          .symmetric(
+                                                                          horizontal:
+                                                                          12,
+                                                                          vertical:
+                                                                          8),
+                                                                    ),
+                                                                    onChanged:
+                                                                        (val) {
+                                                                      setStateDialog(
+                                                                              () {
+                                                                            searchQuery =
+                                                                                val;
+                                                                          });
+                                                                    },
+                                                                  ),
+                                                                  const SizedBox(
+                                                                      height: 8),
+                                                                  // Select All / Clear All buttons
+                                                                  Row(
+                                                                    mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
+                                                                    children: [
+                                                                      TextButton(
+                                                                        onPressed:
+                                                                            () {
+                                                                          setStateDialog(
+                                                                                  () {
+                                                                                for (final r
+                                                                                in filteredRoutes) {
+                                                                                  if (!tempSelected
+                                                                                      .contains(
+                                                                                      r)) {
+                                                                                    tempSelected
+                                                                                        .add(
+                                                                                        r);
+                                                                                  }
+                                                                                }
+                                                                              });
+                                                                        },
+                                                                        child:
+                                                                        const Text(
+                                                                            'Select All'),
+                                                                      ),
+                                                                      TextButton(
+                                                                        onPressed:
+                                                                            () {
+                                                                          setStateDialog(
+                                                                                  () {
+                                                                                tempSelected
+                                                                                    .clear();
+                                                                              });
+                                                                        },
+                                                                        child:
+                                                                        const Text(
+                                                                            'Clear All'),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                  const Divider(
+                                                                      height: 1),
+                                                                  // Route list
+                                                                  Expanded(
+                                                                    child: displayedRoutes
+                                                                        .isEmpty
+                                                                        ? const Center(
+                                                                      child:
+                                                                      Text(
+                                                                        'No routes found',
+                                                                        style: TextStyle(
+                                                                            color:
+                                                                            Colors.grey),
+                                                                      ),
+                                                                    )
+                                                                        : ListView
+                                                                        .builder(
+                                                                      itemCount:
+                                                                      displayedRoutes
+                                                                          .length,
+                                                                      itemBuilder:
+                                                                          (_,
+                                                                          index) {
+                                                                        final route =
+                                                                        displayedRoutes[
+                                                                        index];
+                                                                        return CheckboxListTile(
+                                                                          value: tempSelected
+                                                                              .contains(
+                                                                              route),
+                                                                          title:
+                                                                          Text(
+                                                                              route),
+                                                                          onChanged:
+                                                                              (checked) {
+                                                                            setStateDialog(
+                                                                                    () {
+                                                                                  if (checked ==
+                                                                                      true) {
+                                                                                    if (!tempSelected
+                                                                                        .contains(
+                                                                                        route)) {
+                                                                                      tempSelected
+                                                                                          .add(
+                                                                                          route);
+                                                                                    }
+                                                                                  } else {
+                                                                                    tempSelected
+                                                                                        .remove(
+                                                                                        route);
+                                                                                  }
+                                                                                });
+                                                                          },
+                                                                        );
+                                                                      },
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                            actions: [
+                                                              TextButton(
+                                                                onPressed: () =>
+                                                                    Navigator.pop(
+                                                                        ctx),
+                                                                child: const Text(
+                                                                    'Cancel'),
+                                                              ),
+                                                              ElevatedButton(
+                                                                onPressed: () {
+                                                                  adminProvider
+                                                                      .updateRoutes(
+                                                                      List<
+                                                                          String>.from(
+                                                                          tempSelected));
+                                                                  Navigator.pop(
+                                                                      ctx);
+                                                                },
+                                                                child: const Text(
+                                                                    'Confirm'),
+                                                              ),
+                                                            ],
+                                                          );
+                                                        },
+                                                      );
+                                                    },
+                                                  );
+                                                },
+                                                child: Container(
+                                                  padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10),
+                                                  alignment:
+                                                  Alignment.centerLeft,
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          adminProvider.selectedRoutes
+                                                              .isNotEmpty
+                                                              ? adminProvider
+                                                              .selectedRoutes
+                                                              .join(', ')
+                                                              : 'Select Routes',
+                                                          style: const TextStyle(
+                                                            color: Colors.black,
+                                                            fontSize: 14,
+                                                          ),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                      ),
+                                                      const Icon(
+                                                        Icons
+                                                            .keyboard_arrow_down_outlined,
+                                                        color: Colors.black,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              )
+                                                  : InkWell(
+                                                onTap: () async {
+                                                  String searchQuery = '';
+                                                  String? selected =
+                                                  adminProvider.selectedRoutes.isNotEmpty
+                                                      ? adminProvider.selectedRoutes.first
+                                                      : null;
+                                                  await showDialog(
+                                                    context: context,
+                                                    builder: (ctx) {
+                                                      return StatefulBuilder(
+                                                        builder: (ctx, setStateDialog) {
+                                                          final List<String> displayedRoutes =
+                                                          filteredRoutes
+                                                              .where((r) =>
+                                                              r.toLowerCase().contains(
+                                                                  searchQuery.toLowerCase()))
+                                                              .toList();
+                                                          return AlertDialog(
+                                                            backgroundColor: Colors.white,
+                                                            title: const Text('Select Route'),
+                                                            content: SizedBox(
+                                                              width: MediaQuery.of(context).size.width * 0.5,
+                                                              height: MediaQuery.of(context).size.height * 0.5,
+                                                              child: Column(
+                                                                children: [
+                                                                  TextField(
+                                                                    autofocus: true,
+                                                                    decoration: const InputDecoration(
+                                                                      hintText: 'Search route...',
+                                                                      prefixIcon: Icon(Icons.search),
+                                                                      border: OutlineInputBorder(),
+                                                                      focusedBorder: OutlineInputBorder(
+                                                                        borderSide: BorderSide(color: Colors.grey),
+                                                                      ),
+                                                                      contentPadding: EdgeInsets.symmetric(
+                                                                          horizontal: 12, vertical: 8),
+                                                                    ),
+                                                                    onChanged: (val) {
+                                                                      setStateDialog(() {
+                                                                        searchQuery = val;
+                                                                      });
+                                                                    },
+                                                                  ),
+                                                                  const SizedBox(height: 8),
+                                                                  Expanded(
+                                                                    child: displayedRoutes.isEmpty
+                                                                        ? const Center(
+                                                                      child: Text(
+                                                                        'No routes found',
+                                                                        style: TextStyle(color: Colors.grey),
+                                                                      ),
+                                                                    )
+                                                                        : ListView.builder(
+                                                                      itemCount: displayedRoutes.length,
+                                                                      itemBuilder: (_, index) {
+                                                                        final route = displayedRoutes[index];
+                                                                        return RadioListTile<String>(
+                                                                          value: route,
+                                                                          groupValue: selected,
+                                                                          title: Text(route),
+                                                                          onChanged: (val) {
+                                                                            setStateDialog(() {
+                                                                              selected = val;
+                                                                            });
+                                                                          },
+                                                                        );
+                                                                      },
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                            actions: [
+                                                              TextButton(
+                                                                onPressed: () =>
+                                                                    Navigator.pop(ctx),
+                                                                child: const Text('Cancel'),
+                                                              ),
+                                                              ElevatedButton(
+                                                                onPressed: () {
+                                                                  if (selected != null) {
+                                                                    adminProvider.updateRoutes([selected!]);
+                                                                  }
+                                                                  Navigator.pop(ctx);
+                                                                },
+                                                                child: const Text('OK'),
+                                                              ),
+                                                            ],
+                                                          );
+                                                        },
+                                                      );
+                                                    },
+                                                  );
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10),
+                                                  alignment: Alignment.centerLeft,
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          adminProvider.selectedRoutes.isNotEmpty
+                                                              ? adminProvider.selectedRoutes.first
+                                                              : 'Select Route',
+                                                          style: const TextStyle(
+                                                            color: Colors.black,
+                                                            fontSize: 14,
+                                                          ),
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
+                                                      ),
+                                                      const Icon(
+                                                        Icons.keyboard_arrow_down_outlined,
+                                                        color: Colors.black,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
                                               ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            onConfirm: (values) {
-                                              adminProvider.updateRoutes(values.cast<String>());
-                                            },
-                                            chipDisplay: MultiSelectChipDisplay.none(),
-                                            decoration: const BoxDecoration(),
-                                            buttonIcon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.grey[700]),
-                                            dialogWidth: MediaQuery.of(context).size.width * 0.8, // Responsive width
-                                            dialogHeight: MediaQuery.of(context).size.height * 0.4, // Responsive height
-                                          ),
+                                            );
+                                          }(),
                                         ),
                                       ],
                                     );
                                   }
-                                  return const SizedBox.shrink(); // Return empty widget if condition not met
+
+                                  return const SizedBox.shrink();
                                 },
                               ),
                             )

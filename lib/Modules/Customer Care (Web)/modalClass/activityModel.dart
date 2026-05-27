@@ -129,6 +129,7 @@ class ActivityModel {
   String completedBy;
   String completedById;
   String deliveryTime;
+  String acknowledgedBy;
 
   String get com => completedBy;
   String acknowledgmentStatus;
@@ -263,6 +264,7 @@ class ActivityModel {
     this.deliveryTime,
     this.customerCareCompletionRemark,
     this.cancelledByName,
+    [this.acknowledgedBy = "-"]
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -671,10 +673,30 @@ class ActivityModel {
     int addedByDsr = map["ADDED_BY_DSR"] ?? 0;
     String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
     String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
+    String acknowledgedBy = map["ACKNOWLEDGED_BY"]?.toString() ?? "-";
     String acknowledgmentStatus =
         map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
-    String deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+    String deliveryTime = "-";
+    if (map["COMPLETED_BY_DATE"] != null) {
+      if (map["COMPLETED_BY_DATE"] is Timestamp) {
+        try {
+          DateTime completedDateTime = (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
+          deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
+        } catch (e) {
+          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+        }
+      } else if (map["COMPLETED_BY_DATE"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
+          deliveryTime = DateFormat('hh:mm a').format(parsedDate);
+        } catch (e) {
+          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+        }
+      }
+    } else {
+      deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+    }
 
     print("🔴 acknowledgmentStatus: $acknowledgmentStatus");
     print("🔴 rejectionRemark: $rejectionRemark");
@@ -827,6 +849,7 @@ class ActivityModel {
       deliveryTime,
       map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
       map["CANCELLED_BY_NAME"]?.toString() ?? "-",
+      acknowledgedBy,
     );
   }
 
@@ -846,7 +869,7 @@ class ActivityModel {
         'newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate,'
         ' calledTime: $calledTime, subIssue: $subIssue, subDetailIssue: $subDetailIssue, mainIssue: $mainIssue, createdDateTime: $createdDateTime, phoneOrderDeliveryStatus: $phoneOrderDeliveryStatus, phoneOrderTransactionStatus: $phoneOrderTransactionStatus,'
         ' customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute,'
-        ' addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, remarks: $remarks)';
+        ' addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, acknowledgedBy: $acknowledgedBy, completedBy: $completedBy, remarks: $remarks)';
   }
 }
 

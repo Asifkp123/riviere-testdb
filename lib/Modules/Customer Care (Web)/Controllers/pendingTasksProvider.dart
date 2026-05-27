@@ -17,7 +17,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
-// import 'package:universal_html/html.dart' as html;
+import 'package:universal_html/html.dart' as html;
 // import 'dart:typed_data';
 
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
@@ -3917,6 +3917,11 @@ print("processedDocIds");
     case 'urgentOrder': return model.urgentOrder;
     case 'paymentType': return model.paymentType;
       case 'phoneOrderDeliveryDate': return model.deliveryDate;
+      case 'acknowledgedBy': return model.acknowledgedBy;
+      case 'deliveryTime': return model.deliveryTime;
+      case 'completedBy': return model.completedBy;
+      case 'remarks': return model.remarks;
+      case 'phoneOrderDeliveryStatus': return model.phoneOrderDeliveryStatus;
       default: return "";
     }
   }
@@ -5772,7 +5777,11 @@ print("serviceRequest_AttendingCount");
           "Time of Order",
           "Customer Message",
           "Assigned To",
+          "Accepted By",
           "Date of Delivery",
+          "Time of Delivery",
+          "Delivered By",
+          "Remarks",
           "Delivery Status"
         ],
         "fieldMapping": {
@@ -5797,7 +5806,11 @@ print("serviceRequest_AttendingCount");
           "Time of Order": "time",
           "Customer Message": "customerMessage",
           "Assigned To": "assignedTo",
+          "Accepted By": "acknowledgedBy",
           "Date of Delivery": "phoneOrderDeliveryDate",
+          "Time of Delivery": "deliveryTime",
+          "Delivered By": "completedBy",
+          "Remarks": "remarks",
           "Delivery Status": "phoneOrderDeliveryStatus",
         }
       },
@@ -5998,12 +6011,12 @@ print("serviceRequest_AttendingCount");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${type}_Activities_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${type}_Activities_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
   Future<void> exportPhoneOrderActivitiesToExcel(
       List<ActivityModel> activityList,String sheetName) async {
@@ -6027,15 +6040,17 @@ print("serviceRequest_AttendingCount");
       'Building Name',
       'Floor Number',
       'Room Number',
-      // 'Products',
-      // 'Quantity',
       'Payment Type',
       'Urgent Order',
       'Date of Order',
       'Time of Order',
       'Customer Message',
       'Assigned To',
+      'Accepted By',
       'Date of Delivery',
+      'Time of Delivery',
+      'Delivered By',
+      'Remarks',
       'Delivery Status',
     ];
 
@@ -6066,16 +6081,17 @@ print("serviceRequest_AttendingCount");
         activity.customerBuildingName ?? '-',
         activity.customerFloorNo ?? '-',
         activity.customerRoomNo ?? '-',
-        // activity.productModel?.join(', ') ?? '-',
-        // activity.qua?.toString() ?? '-',
-        // '-',
         activity.paymentType ?? '-',
         activity.urgentOrder ?? '-',
         activity.date ?? '-',
         activity.time ?? '-',
         activity.customerMessage ?? '-',
         activity.assignedTo ?? '-',
+        activity.acknowledgedBy ?? '-',
         activity.phoneOrderDeliveryDate ?? '-',
+        activity.deliveryTime ?? '-',
+        activity.completedBy ?? '-',
+        activity.remarks ?? '-',
         activity.phoneOrderDeliveryStatus ?? '-',
       ];
 
@@ -6093,17 +6109,17 @@ print("serviceRequest_AttendingCount");
     final bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    // final blob = web_file.Blob(
-    //   [bytes],
-    //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    // );
+    final blob = html.Blob(
+      [bytes],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
 
-    // final url = web_file.Url.createObjectUrlFromBlob(blob);
-    // web_file.AnchorElement(href: url)
-    //   ..setAttribute("download", "${sheetName}_Report.xlsx")
-    //   ..click();
-    //
-    // web_file.Url.revokeObjectUrl(url);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download", "${sheetName}_Report.xlsx")
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
   }
 
 }

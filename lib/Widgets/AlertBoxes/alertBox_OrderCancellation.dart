@@ -122,13 +122,15 @@ class OrderCancellationConfirmation extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
                         pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!,
-                          userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
+                          userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!,
+                          userRouteId: routeId!.first,), context);
                       }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
                         pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
                       } else{
                         final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
                         categoryProvider.selectCategory("Pending");
-                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!, regionId: regionId!, route: route!,
+                        pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!,
+                          userName: userName!, userPhone: phoneNumber!, region:region!, regionId: regionId!, route: route!,
                           userDesignation: jobRole!, routeId: routeId!.first,), context);
                       }
 

@@ -67,7 +67,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    final isWeb=width>600;
+    final isWeb = width > 600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: const Appbar_Widget(
@@ -85,7 +85,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     Consumer<Servicerequestcontrollers>(
                       builder: (context, controller, _) {
                         return ReusableTabBar(
-                          categories: const ["Pending", "Rescheduled", "Completed"],
+                          categories: const [
+                            "Pending",
+                            "Rescheduled",
+                            "Completed"
+                          ],
                           selectedCategory: controller.selectedCategory,
                           onCategorySelected: (selectedCategory) async {
                             try {
@@ -108,7 +112,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   addedRoute,
                                   regionId,
                                 );
-                                await salesManProvider.fetchAssignedPendingTasks(
+                                await salesManProvider
+                                    .fetchAssignedPendingTasks(
                                   regionId,
                                   addedRoute,
                                   fromWhere,
@@ -127,9 +132,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 }
                               } else if (selectedCategory == "Rescheduled") {
                                 print("called rescheduled fetch");
-                                serviceController.fetchRescheduledServiceRequests(
-                                    addedRoute, regionId);
-                                await salesManProvider.fetchAssignedPendingTasks(
+                                serviceController
+                                    .fetchRescheduledServiceRequests(
+                                        addedRoute, regionId);
+                                await salesManProvider
+                                    .fetchAssignedPendingTasks(
                                   regionId,
                                   addedRoute,
                                   fromWhere,
@@ -193,7 +200,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
       String category, userId, userName, userPhone, BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-    final isWeb=width>600;
+    final isWeb = width > 600;
     SalesExecutiveProvider salesExe =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     SalesManProvider salesmanPro =
@@ -292,7 +299,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Image.asset('assets/icons/shiftLocation.png', scale: isWeb?2:3),
+                        Image.asset('assets/icons/shiftLocation.png',
+                            scale: isWeb ? 2 : 3),
                         sizedBoxWT8,
                         Expanded(
                           child: Column(
@@ -302,7 +310,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               Text(
                                 "Location Shifted Customers",
                                 style: GoogleFonts.inter(
-                                  fontSize: isWeb?16:14,
+                                  fontSize: isWeb ? 16 : 14,
                                   color: black5454,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -310,10 +318,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             ],
                           ),
                         ),
-                         Icon(
+                        Icon(
                           Icons.chevron_right,
                           color: Colors.black,
-                          size: isWeb?28:25,
+                          size: isWeb ? 28 : 25,
                         ),
                       ],
                     ),
@@ -1299,9 +1307,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                    if (servicePro.selectedCategory == "Pending")
+                                    if (servicePro.selectedCategory ==
+                                        "Pending")
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 8),
                                         child: SizedBox(
                                           width: double.infinity,
                                           child: ElevatedButton(
@@ -1319,11 +1329,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: Colors.blue,
                                               shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(10),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
                                               ),
                                             ),
                                             child: const Text("Reschedule Task",
-                                                style: TextStyle(color: Colors.white)),
+                                                style: TextStyle(
+                                                    color: Colors.white)),
                                           ),
                                         ),
                                       ),
@@ -2204,6 +2216,20 @@ class TicketCard extends StatelessWidget {
     print(ticket.customerId);
     print(ticket.docId);
     print("ticket.customerId");
+    if (ticket.callType == "SHIFT_LOCATION") {
+      print("--- SHIFT_LOCATION Customer Details ---");
+      print("Name: ${ticket.customerName}");
+      print("Phone: ${ticket.customerPhone}");
+      print("ID: ${ticket.customerId}");
+      print("Building: ${ticket.buildingName}");
+      print("Bldg No: ${ticket.buildingNumber}");
+      print("Room: ${ticket.roomNumber}");
+      print("Floor: ${ticket.floor}");
+      print("Route: ${ticket.routeNumber}");
+      print("Location: ${ticket.location}");
+      print("Main Road: ${ticket.mainRoad}");
+      print("---------------------------------------");
+    }
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
@@ -2508,9 +2534,11 @@ class TicketCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (ticket.calledStatus == "Rescheduled" && ticket.rescheduledDate != null)
+                      if (ticket.calledStatus == "Rescheduled" &&
+                          ticket.rescheduledDate != null)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 4, horizontal: 4),
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
@@ -2523,7 +2551,8 @@ class TicketCard extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.event_repeat, color: Colors.orange, size: 16),
+                                    const Icon(Icons.event_repeat,
+                                        color: Colors.orange, size: 16),
                                     const SizedBox(width: 6),
                                     Text(
                                       "Rescheduled: ${DateFormat('dd-MM-yyyy').format(ticket.rescheduledDate!)}",
@@ -2535,9 +2564,11 @@ class TicketCard extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                if (ticket.rescheduledRemark != null && ticket.rescheduledRemark!.isNotEmpty)
+                                if (ticket.rescheduledRemark != null &&
+                                    ticket.rescheduledRemark!.isNotEmpty)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 4, left: 22),
+                                    padding:
+                                        const EdgeInsets.only(top: 4, left: 22),
                                     child: Text(
                                       "Remark: ${ticket.rescheduledRemark}",
                                       style: TextStyle(
@@ -3258,15 +3289,16 @@ void showOtherCallCompletedDialog(BuildContext context, String taskId) {
 }
 
 void showRescheduleDialog(
-    BuildContext context, 
-    String taskId, 
-    SalesManProvider sPro, 
-    String regionId, 
-    String addedRoute, 
-    String fromWhere, 
-    String addedById, 
+    BuildContext context,
+    String taskId,
+    SalesManProvider sPro,
+    String regionId,
+    String addedRoute,
+    String fromWhere,
+    String addedById,
     String category) {
-  final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+  final serviceController =
+      Provider.of<Servicerequestcontrollers>(context, listen: false);
   DateTime selectedDate = DateTime.now();
   final TextEditingController remarkController = TextEditingController();
 
@@ -3276,7 +3308,8 @@ void showRescheduleDialog(
       return StatefulBuilder(
         builder: (context, setState) {
           return Dialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
@@ -3324,7 +3357,8 @@ void showRescheduleDialog(
                       }
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
                         color: const Color(0xFFEFF4FF),
                         borderRadius: BorderRadius.circular(8),
@@ -3332,7 +3366,8 @@ void showRescheduleDialog(
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today_outlined, color: Color(0xFF0061A4), size: 20),
+                          const Icon(Icons.calendar_today_outlined,
+                              color: Color(0xFF0061A4), size: 20),
                           const SizedBox(width: 12),
                           Text(
                             "Select Date: ${DateFormat('dd-MM-yyyy').format(selectedDate)}",
@@ -3399,18 +3434,20 @@ void showRescheduleDialog(
                               final navigator = Navigator.of(context);
 
                               try {
-                                await sPro.rescheduleTicketTask(
-                                    taskId, selectedDate, remarkController.text);
-                                
+                                await sPro.rescheduleTicketTask(taskId,
+                                    selectedDate, remarkController.text);
+
                                 // Refresh both lists using the passed parameters
                                 await sPro.fetchAssignedPendingTasks(
-                                    regionId, addedRoute, fromWhere, addedById, 
+                                    regionId, addedRoute, fromWhere, addedById,
                                     status: category);
-                                await serviceController.fetchPendingServiceRequests(
-                                    addedRoute, regionId);
+                                await serviceController
+                                    .fetchPendingServiceRequests(
+                                        addedRoute, regionId);
                                 if (category == "Rescheduled") {
-                                  await serviceController.fetchRescheduledServiceRequests(
-                                      addedRoute, regionId);
+                                  await serviceController
+                                      .fetchRescheduledServiceRequests(
+                                          addedRoute, regionId);
                                 }
 
                                 navigator.pop();
@@ -3431,13 +3468,15 @@ void showRescheduleDialog(
                               }
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text("Please enter a remark")),
+                                const SnackBar(
+                                    content: Text("Please enter a remark")),
                               );
                             }
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF0061A4),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             elevation: 0,
                           ),
