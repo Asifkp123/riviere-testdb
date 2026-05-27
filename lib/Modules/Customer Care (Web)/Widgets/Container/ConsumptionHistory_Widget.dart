@@ -443,8 +443,6 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: item.productModel.map((product) {
-                                print(item.productModel);
-                                print("item.productModel");
                                 return Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   crossAxisAlignment: CrossAxisAlignment.start,
