@@ -107,11 +107,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       fetchJobRoles();
       _generateDateRangesForCurrentMonth();
       fetchComplaintTypes();
-      // getRegionsForAddNewCustomer();
+      getRegionsForAddNewCustomer();
       // fetchPhoneOrderJobRoles();
       fetchReturnJobRoles();
       fetchComplaintCategories();
-      getBuildingsByRegion('');
+      // getBuildingsByRegion('');
       // fetchTicketImage();
       initRecentSearches();
     }
@@ -6104,7 +6104,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final hits = result['hits'] as List;
 
-      print(hits);
       print("✅ CUSTOMER SEARCH SUCCESS");
 
       /// ✅ PAGINATION
@@ -7595,8 +7594,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedById: data['ADDED_BY_ID']?.toString() ?? '-',
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
           addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
-          addedByDate:
-              (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          addedByDate: data['ADDED_BY_DATE'] == null
+              ? DateTime.now()
+              : data['ADDED_BY_DATE'] is Timestamp
+              ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(
+              data['ADDED_BY_DATE'].toString()) ??
+              DateTime.now(),
           addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
           customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
         );

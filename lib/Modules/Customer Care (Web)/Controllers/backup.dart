@@ -1753,7 +1753,9 @@ class CustomerCareWebProvider with ChangeNotifier {
           serialNumber: 1,
           remark: data["CANCELLED_REMARKS"] ?? "",
           addedByPhone: data['ADDED_BY_PHONE'] ?? "",
-          serviceDay: data['DELIVERY_DAY'] ?? "",
+          serviceDay: data['DELIVERY_DAY'] is List
+              ? (data['DELIVERY_DAY'] as List).join(', ')
+              : data['DELIVERY_DAY']?.toString() ?? "",
           streetName: data['STREET'] ?? "",
           addedByType: data['ADDED_ADMIN_TYPE'] ?? "",
         );

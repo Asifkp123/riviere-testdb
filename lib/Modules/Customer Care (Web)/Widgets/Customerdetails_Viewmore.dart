@@ -1932,7 +1932,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("building no", data['bldgNum'], context, value),
-          _buildDetailCell("building location", data['bldgLoc'], context, value),
+          _buildDetailCell(width: 200, "building location", data['bldgLoc'], context, value),
           _buildDetailCell("Weekly Average Consumption",
               salesPro.customerAverageConsumption.toString(), context, value,
               isBold: true, color: blue8ED0),
@@ -2049,7 +2049,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
       Color? color,
       bool isExpandedText = false,
       bool isPhone = false,
-      int? phoneIndex}) {
+      int? phoneIndex,
+      double? width,
+      }) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2059,18 +2061,23 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             children: [
               isExpandedText
                   ? Expanded(
-                      child: Text_Widget(
-                          text: valueTxt,
-                          fontSize: font12,
-                          maxLine: 2,
-                          fontweight: isBold ? wt700 : wt400,
-                          color: color ?? (isLink ? blue3F9D : black1111)))
-                  : Text_Widget(
-                      text: valueTxt,
-                      fontSize: font12,
-                      maxLine: 2,
-                      fontweight: isBold ? wt700 : wt400,
-                      color: color ?? (isLink ? blue3F9D : black1111)),
+                      child: SizedBox(width: width,
+                        child: Text_Widget(
+                            text: valueTxt,
+                            fontSize: font12,
+                            maxLine: 2,
+                            fontweight: isBold ? wt700 : wt400,
+                            color: color ?? (isLink ? blue3F9D : black1111)),
+                      ))
+                  : SizedBox(
+                width: width,
+                    child: Text_Widget(
+                        text: valueTxt,
+                        fontSize: font12,
+                        maxLine: 2,
+                        fontweight: isBold ? wt700 : wt400,
+                        color: color ?? (isLink ? blue3F9D : black1111)),
+                  ),
               sizedBoxWT5,
               if (valueTxt != "-" && valueTxt != "Loading...")
                 buildCopyIcon(textToCopy: valueTxt, context: context),
