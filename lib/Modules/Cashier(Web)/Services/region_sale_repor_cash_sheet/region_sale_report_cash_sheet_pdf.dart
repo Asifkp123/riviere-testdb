@@ -69,10 +69,26 @@ class RegionSalesReportCashSheetPdfService {
         ]),
         build: (context) {
           int globalSlNo = 1;
+          final List<pw.Widget> rows = [];
+
+          // 1. Add all route rows first
+          for (var row in dataRows) {
+            rows.add(_buildRouteRow(row, font, boldFont, globalSlNo++));
+          }
+
+          // 2. Add all executive name rows last
+          final Set<String> addedNames = {};
+          for (var row in dataRows) {
+            final String name = row['name']?.toString().trim() ?? '';
+            if (name.isNotEmpty && !addedNames.contains(name)) {
+              addedNames.add(name);
+              rows.add(_buildExecutiveRow(name, font, globalSlNo++));
+            }
+          }
+
           return [
             _buildTableHeader(font, boldFont),
-            ...dataRows.expand((row) =>
-                _buildDataRows(row, font, boldFont, () => globalSlNo++)),
+            ...rows,
             _buildTotalRow(columnTotals, boldFont),
           ];
         },
@@ -161,72 +177,72 @@ class RegionSalesReportCashSheetPdfService {
     );
   }
 
-  List<pw.Widget> _buildDataRows(Map<String, dynamic> row, pw.Font font,
-      pw.Font boldFont, Function() getNextSl) {
-    return [
-      pw.Row(
-        children: [
-          _cell('${getNextSl()}', columnWidths[0], font),
-          _cell("${row['route'] ?? ''}", columnWidths[1], boldFont,
-              alignment: pw.Alignment.center),
-          _cell(_format(row['CASH_SALE_QTY']), columnWidths[2], font),
-          _cell(_format(row['CARD_SALE_QTY']), columnWidths[3], font),
-          _cell(_format(row['CR_SALE_QTY']), columnWidths[4], font),
-          _cell(_format(row['FREE']), columnWidths[5], font),
-          _cell(_format(row['M_FOC']), columnWidths[6], font),
-          _cell(_format(row['COUPON_FOC']), columnWidths[7], font),
-          _cell(_format(row['COUPON_LEAF']), columnWidths[8], font),
-          _cell(_format(row['TOTAL_BOTTLE']), columnWidths[9], font),
-          _cell(_format(row['TOTAL_5GLN_CASH']), columnWidths[10], font),
-          _cell(_format(row['BOTTLE_DEPOSIT']), columnWidths[11], font),
-          _cell(_format(row['LOSS_CHARGE']), columnWidths[12], font),
-          _cell(_format(row['COOLER_SALE']), columnWidths[13], font),
-          _cell(_format(row['PUMP_AMNT']), columnWidths[14], font),
-          _cell(_format(row['DISPENSER_AMNT']), columnWidths[15], font),
-          _cell(_format(row['COUPON_BOOK_SALE']), columnWidths[16], font),
-          _cell(_format(row['PET_TISSUE_AMNT']), columnWidths[17], font),
-          _cell(_format(row['TOTAL_CASH_NO_VAT']), columnWidths[18], font),
-          _cell(_format(row['VAT_COLLECTED']), columnWidths[19], font),
-          _cell(_format(row['ROUND_OFF']), columnWidths[20], font),
-          _cell(_format(row['CARD_SALES']), columnWidths[21], font),
-          _cell(_format(row['TOTAL_CASH']), columnWidths[22], font),
-          _cell(_format(row['LIQUID_CASH']), columnWidths[23], font,
-              isBold: true),
-          _cell(_format(row['EXCESS_SHORT']), columnWidths[24], font),
-        ],
-      ),
-      if (row['name'] != null && row['name'].toString().trim().isNotEmpty)
-        pw.Row(
-          children: [
-            _cell('${getNextSl()}', columnWidths[0], font),
-            _cell("${row['name'] ?? ''}", columnWidths[1], font,
-                alignment: pw.Alignment.center),
-            _cell('', columnWidths[2], font),
-            _cell('', columnWidths[3], font),
-            _cell('', columnWidths[4], font),
-            _cell('', columnWidths[5], font),
-            _cell('', columnWidths[6], font),
-            _cell('', columnWidths[7], font),
-            _cell('', columnWidths[8], font),
-            _cell('', columnWidths[9], font),
-            _cell('', columnWidths[10], font),
-            _cell('', columnWidths[11], font),
-            _cell('', columnWidths[12], font),
-            _cell('', columnWidths[13], font),
-            _cell('', columnWidths[14], font),
-            _cell('', columnWidths[15], font),
-            _cell('', columnWidths[16], font),
-            _cell('', columnWidths[17], font),
-            _cell('', columnWidths[18], font),
-            _cell('', columnWidths[19], font),
-            _cell('', columnWidths[20], font),
-            _cell('', columnWidths[21], font),
-            _cell('', columnWidths[22], font),
-            _cell('', columnWidths[23], font),
-            _cell('', columnWidths[24], font),
-          ],
-        )
-    ];
+  pw.Widget _buildRouteRow(Map<String, dynamic> row, pw.Font font,
+      pw.Font boldFont, int slNo) {
+    return pw.Row(
+      children: [
+        _cell('$slNo', columnWidths[0], font),
+        _cell("${row['route'] ?? ''}", columnWidths[1], boldFont,
+            alignment: pw.Alignment.center),
+        _cell(_format(row['CASH_SALE_QTY']), columnWidths[2], font),
+        _cell(_format(row['CARD_SALE_QTY']), columnWidths[3], font),
+        _cell(_format(row['CR_SALE_QTY']), columnWidths[4], font),
+        _cell(_format(row['FREE']), columnWidths[5], font),
+        _cell(_format(row['M_FOC']), columnWidths[6], font),
+        _cell(_format(row['COUPON_FOC']), columnWidths[7], font),
+        _cell(_format(row['COUPON_LEAF']), columnWidths[8], font),
+        _cell(_format(row['TOTAL_BOTTLE']), columnWidths[9], font),
+        _cell(_format(row['TOTAL_5GLN_CASH']), columnWidths[10], font),
+        _cell(_format(row['BOTTLE_DEPOSIT']), columnWidths[11], font),
+        _cell(_format(row['LOSS_CHARGE']), columnWidths[12], font),
+        _cell(_format(row['COOLER_SALE']), columnWidths[13], font),
+        _cell(_format(row['PUMP_AMNT']), columnWidths[14], font),
+        _cell(_format(row['DISPENSER_AMNT']), columnWidths[15], font),
+        _cell(_format(row['COUPON_BOOK_SALE']), columnWidths[16], font),
+        _cell(_format(row['PET_TISSUE_AMNT']), columnWidths[17], font),
+        _cell(_format(row['TOTAL_CASH_NO_VAT']), columnWidths[18], font),
+        _cell(_format(row['VAT_COLLECTED']), columnWidths[19], font),
+        _cell(_format(row['ROUND_OFF']), columnWidths[20], font),
+        _cell(_format(row['CARD_SALES']), columnWidths[21], font),
+        _cell(_format(row['TOTAL_CASH']), columnWidths[22], font),
+        _cell(_format(row['LIQUID_CASH']), columnWidths[23], font,
+            isBold: true),
+        _cell(_format(row['EXCESS_SHORT']), columnWidths[24], font),
+      ],
+    );
+  }
+
+  pw.Widget _buildExecutiveRow(String name, pw.Font font, int slNo) {
+    return pw.Row(
+      children: [
+        _cell('$slNo', columnWidths[0], font),
+        _cell(name, columnWidths[1], font,
+            alignment: pw.Alignment.center),
+        _cell('', columnWidths[2], font),
+        _cell('', columnWidths[3], font),
+        _cell('', columnWidths[4], font),
+        _cell('', columnWidths[5], font),
+        _cell('', columnWidths[6], font),
+        _cell('', columnWidths[7], font),
+        _cell('', columnWidths[8], font),
+        _cell('', columnWidths[9], font),
+        _cell('', columnWidths[10], font),
+        _cell('', columnWidths[11], font),
+        _cell('', columnWidths[12], font),
+        _cell('', columnWidths[13], font),
+        _cell('', columnWidths[14], font),
+        _cell('', columnWidths[15], font),
+        _cell('', columnWidths[16], font),
+        _cell('', columnWidths[17], font),
+        _cell('', columnWidths[18], font),
+        _cell('', columnWidths[19], font),
+        _cell('', columnWidths[20], font),
+        _cell('', columnWidths[21], font),
+        _cell('', columnWidths[22], font),
+        _cell('', columnWidths[23], font),
+        _cell('', columnWidths[24], font),
+      ],
+    );
   }
 
   pw.Widget _buildTotalRow(Map<String, double> totals, pw.Font font) {

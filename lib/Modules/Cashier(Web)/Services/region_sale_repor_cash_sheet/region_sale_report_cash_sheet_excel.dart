@@ -203,10 +203,14 @@ class RegionSalesReportCashSheetExcelService {
           cell.cellStyle = dataStyle;
         }
       }
+    }
 
-      // Add Executive Staff Row conditionally
+    // Add Executive Staff Rows at the end of the table
+    final Set<String> addedStaffNames = {};
+    for (var row in dataRows) {
       final staffName = row['name']?.toString().trim() ?? '';
-      if (staffName.isNotEmpty) {
+      if (staffName.isNotEmpty && !addedStaffNames.contains(staffName)) {
+        addedStaffNames.add(staffName);
         List<dynamic> nameRowData = List.filled(25, '');
         nameRowData[0] = globalSlNo++;
         nameRowData[1] = staffName;
