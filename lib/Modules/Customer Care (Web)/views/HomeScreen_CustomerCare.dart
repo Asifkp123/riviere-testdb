@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -372,7 +374,52 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                           fontSize: font11,
                                           fontweight: wt600,
                                           color: blue3F9D,
-                                        )
+                                        ),
+                                        FutureBuilder<DocumentSnapshot>(
+                                          future: FirebaseFirestore.instance
+                                              .collection("VERSIONS")
+                                              .doc("CUSTOMER_CARE")
+                                              .get(),
+                                          builder: (context, snapshot) {
+                                            if (snapshot.connectionState ==
+                                                    ConnectionState.done &&
+                                                snapshot.hasData &&
+                                                snapshot.data != null &&
+                                                snapshot.data!.exists) {
+                                              final data = snapshot.data!
+                                                      .data()
+                                                  as Map<String, dynamic>;
+                                              final version = data['version']
+                                                      ?.toString() ??
+                                                  '1';
+                                              return Container(
+                                                margin: const EdgeInsets.only(
+                                                    top: 4),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      blueF3FF.withOpacity(0.8),
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  border: Border.all(
+                                                      color: blue3F9D
+                                                          .withOpacity(0.3),
+                                                      width: 1),
+                                                ),
+                                                child: Text_Widget(
+                                                  text: "Version: $version",
+                                                  fontSize: font9,
+                                                  fontweight: wt700,
+                                                  color: blue3F9D,
+                                                ),
+                                              );
+                                            }
+                                            return const SizedBox.shrink();
+                                          },
+                                        ),
                                       ],
                                     ),
                                     InkWell(
