@@ -86,34 +86,35 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
-    print("its working here 22222222222");
+    if (kIsWeb) {
+      getCustomerTypes();
+      getRegionsForAdmin();
+      getRouteDetails();
 
-    getCustomerTypes();
-    getRegionsForAdmin();
-    getRouteDetails();
+      /// asif commented
+      // getCustomerData();
+      // fetchInitialCustomers();
+      // getCustomerPhoneOrder();
+      // fetchData();
+      // getCustomerStatusCounts();
 
-    /// asif commented
-    // getCustomerData();
-    // fetchInitialCustomers();
-    // getCustomerPhoneOrder();
-    // fetchData();
-    // getCustomerStatusCounts();
-    getAllProducts("", "");
-    getGreetingMessage();
-    fetchAllProducts();
-    fetchRegions();
-    getOffersForCC();
-    getComplaintCategory();
-    fetchJobRoles();
-    _generateDateRangesForCurrentMonth();
-    fetchComplaintTypes();
-    getRegionsForAddNewCustomer();
-    fetchPhoneOrderJobRoles();
-    fetchReturnJobRoles();
-    fetchComplaintCategories();
-    getBuildingsByRegion('');
-    // fetchTicketImage();
-    initRecentSearches();
+      // getAllProducts("", "");
+      getGreetingMessage();
+      // fetchAllProducts();
+      fetchRegions();
+      getOffersForCC();
+      getComplaintCategory();
+      fetchJobRoles();
+      _generateDateRangesForCurrentMonth();
+      fetchComplaintTypes();
+      // getRegionsForAddNewCustomer();
+      // fetchPhoneOrderJobRoles();
+      fetchReturnJobRoles();
+      fetchComplaintCategories();
+      getBuildingsByRegion('');
+      // fetchTicketImage();
+      initRecentSearches();
+    }
   }
 
   // Helper function to safely parse int from dynamic values
@@ -26383,11 +26384,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     buildingList.clear();
     selectedBuilding = null;
 
+    if (regionId.isEmpty||regionId=='') {
+      notifyListeners();
+      return;
+    }
+
     Query query = FirebaseFirestore.instance.collection('BUILDINGS');
 
-    if (regionId.isNotEmpty) {
-      query = query.where('REGION', isEqualTo: regionId);
-    }
+    query = query.where('REGION', isEqualTo: regionId);
 
     final querySnapshot = await query.get();
 

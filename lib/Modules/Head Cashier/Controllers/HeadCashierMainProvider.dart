@@ -5537,10 +5537,18 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+          if (staffId != null && staffId!.isNotEmpty) {
+            q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+          } else {
+
+            q = q.where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
+          }
+        } else {
+          if (staffId != null && staffId!.isNotEmpty) {
+            q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+          }
         }
-        if (staffId != null && staffId.isNotEmpty) {
-          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
-        }
+
         return q;
       }
 
@@ -5554,10 +5562,18 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+          if (staffId != null && staffId!.isNotEmpty) {
+            q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+          } else {
+
+            q = q.where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
+          }
+        } else {
+          if (staffId != null && staffId!.isNotEmpty) {
+            q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+          }
         }
-        if (staffId != null && staffId.isNotEmpty) {
-          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
-        }
+
         return q;
       }
 

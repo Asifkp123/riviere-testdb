@@ -111,6 +111,7 @@ class _AdvancedCreatePhoneOrderScreenState
         floor: salesPro.floorSearchCt.text,
         buildingName: salesPro.buildingSearchCt.text,
         buildingNumber: salesPro.buildingNumberSearchCt.text,
+        fromWhere: widget.fromWhere,
       );
     });
   }
@@ -181,6 +182,7 @@ class _AdvancedCreatePhoneOrderScreenState
                       padding: const EdgeInsets.only(top: 12),
                       child: _buildFilterSection(
                         context,
+                        widget.fromWhere,
                         MediaQuery.of(context).size.width,
                         onSearch: () => setState(() => isFilterOpen = false),
                         onChanged: _debounceSearch,
@@ -310,7 +312,7 @@ class _AdvancedCreatePhoneOrderScreenState
 }
 
 // ⛳ MODIFY YOUR FILTER WIDGET → add onSearch callback
-Widget _buildFilterSection(BuildContext context, double width,
+Widget _buildFilterSection(BuildContext context, String fromWhere,double width,
     {required VoidCallback onSearch, required VoidCallback onChanged}) {
   return Consumer<SalesManProvider>(
     builder: (context, salesPro, child) {
@@ -468,6 +470,7 @@ Widget _buildFilterSection(BuildContext context, double width,
                       floor: salesPro.floorSearchCt.text,
                       buildingName: salesPro.buildingSearchCt.text,
                       buildingNumber: salesPro.buildingNumberSearchCt.text,
+                      fromWhere: fromWhere,
                     );
                   }),
                   const SizedBox(width: 30),

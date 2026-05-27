@@ -5759,6 +5759,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_CATEGORY": customerData.classification,
+      "CUSTOMER_CODE": customerData.customerCode,
       "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
@@ -7753,7 +7754,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     bool isExcluding =
         _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
-
+    print("📋 _customerVatType            : '$_customerVatType'");
+    print("📋 isExcluding (VAT applies?)  : $isExcluding");
     petBottleTotalAmount = isExcluding
         ? (petBottleTaxable * 1.05) + petBottleDeposit
         : petBottleTaxable + petBottleDeposit;
@@ -8876,17 +8878,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   double cashInBills = 0;
   double cardInBills = 0;
 
-  Future<void> getCouponWiseSaleDetails(String customerID) async {
+  Future<void> getCouponWiseSaleDetails(String customerID, {String enquiryId = ""}) async {
     try {
-      DateTime now = DateTime.now();
-      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-
       QuerySnapshot query = await FirebaseFirestore.instance
           .collection("BILLS")
           .where("CUSTOMER_ID", isEqualTo: customerID)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       if (query.docs.isEmpty) {
@@ -8897,26 +8893,47 @@ class SalesExecutiveProvider with ChangeNotifier {
         return;
       }
 
+      DocumentSnapshot? targetDoc;
+      if (enquiryId.isNotEmpty) {
+        for (var doc in query.docs) {
+          if (doc.id == enquiryId || doc.id.endsWith("_$enquiryId")) {
+            targetDoc = doc;
+            break;
+          }
+        }
+      }
+
+      if (targetDoc == null) {
+        List<QueryDocumentSnapshot> docs = List.from(query.docs);
+        docs.sort((a, b) {
+          var aDate = a.get('ADDED_BY_DATE');
+          var bDate = b.get('ADDED_BY_DATE');
+          if (aDate is Timestamp && bDate is Timestamp) {
+            return bDate.compareTo(aDate);
+          }
+          return 0;
+        });
+        targetDoc = docs.first;
+      }
+
       int totalCouponsUsed = 0;
       double totalCash = 0;
       double totalCard = 0;
 
-      for (var doc in query.docs) {
-        final data = doc.data() as Map<String, dynamic>;
+      final data = targetDoc.data() as Map<String, dynamic>;
 
-        // SAFELY READ CASH
-        var cashRaw = data['CASH'];
-        totalCash += _safeToDouble(cashRaw);
+      // SAFELY READ CASH
+      var cashRaw = data['CASH'];
+      totalCash = _safeToDouble(cashRaw);
 
-        // SAFELY READ CARD
-        var cardRaw = data['CARD'];
-        totalCard += _safeToDouble(cardRaw);
+      // SAFELY READ CARD
+      var cardRaw = data['CARD'];
+      totalCard = _safeToDouble(cardRaw);
 
-        // Coupon details
-        final List<dynamic> couponDetails = data["COUPON_DETAILS"] ?? [];
-        for (var item in couponDetails) {
-          totalCouponsUsed += (item["redeemed_count"] ?? 0) as int;
-        }
+      // Coupon details
+      final List<dynamic> couponDetails = data["COUPON_DETAILS"] ?? [];
+      for (var item in couponDetails) {
+        totalCouponsUsed += (item["redeemed_count"] ?? 0) as int;
       }
 
       noOfCouponsInBills = totalCouponsUsed;
@@ -8929,6 +8946,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       noOfCouponsInBills = 0;
       cashInBills = 0;
       cardInBills = 0;
+      notifyListeners();
     }
   }
 
@@ -9948,7 +9966,9 @@ class SalesExecutiveProvider with ChangeNotifier {
   int totalPetBottleCount = 0;
 
   Future<void> fetchSalesReportForSalesExecutive(
-      String userId, var startDate, var endDate) async {
+      String userId, var startDate, var endDate)
+  async {
+    print("sdfdsfdsfdsfsd");
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -10109,6 +10129,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0)
             .count()
             .get(),
+        billsBaseQuery
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(), // 17
       ]);
 
       // Process results
@@ -10154,8 +10177,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final totalBillAmount =
           (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
-      totalSalesAmount = totalBillAmount - saleByCouponAmount;
-
+      final approvedCreditSalesAmount =
+      (results[17].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+      // totalSalesAmount = totalBillAmount - saleByCouponAmount;
+      totalSalesAmount = totalBillAmount - saleByCouponAmount - approvedCreditSalesAmount;
       print(totalCouponBookSaleAmount.toString());
       print(totalCouponBookSaleCount.toString());
       print("totalCouponBookSaleCount.toString()");

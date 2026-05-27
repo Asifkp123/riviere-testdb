@@ -26,7 +26,7 @@ class ActivityLogsProvider with ChangeNotifier {
     _generateDateRangesForCurrentMonth();
     getRegionsForAdmin();
     fetchActivityRegions();
-    getAllProducts("");
+    // getAllProducts("");
   }
 
   // Text controller for remark dialog
@@ -2477,7 +2477,9 @@ class ActivityLogsProvider with ChangeNotifier {
           "Time Of Order",
           "Assigned To",
           "Date Of Delivery",
+          "Time Of Delivery",
           "Customer Message",
+          "Remarks",
           "Delivery Status"
         ],
         "fieldMapping": {
@@ -2491,7 +2493,9 @@ class ActivityLogsProvider with ChangeNotifier {
           "Time Of Order": "time",
           "Assigned To": "assignedTo",
           "Date Of Delivery": "phoneOrderDeliveryDate",
+          "Time Of Delivery": "deliveryTime",
           "Customer Message": "customerMessage",
+          "Remarks": "remarks",
           "Delivery Status": "phoneOrderDeliveryStatus"
         }
       },
@@ -2928,6 +2932,10 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.urgentOrder;
       case 'phoneOrderDeliveryStatus':
         return model.phoneOrderDeliveryStatus;
+      case 'deliveryTime':
+        return model.deliveryTime;
+      case 'remarks':
+        return model.remarks;
       // case "returnDate": return model.productReturnData?['returnDate'];
       case 'location':
         return convertToDMS(model.shiftedLocLat, model.shiftedLocLong);

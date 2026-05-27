@@ -218,7 +218,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                     ),
                     const Text(
                       "Cash sheet",
-                      style: TextStyle(fontSize: 9, color: Colors.black),
+                      style: TextStyle(fontSize: 10, color: Colors.black),
                     )
                   ],
                 ),
@@ -226,89 +226,98 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Row(
+                    Column(
                       children: [
-                        Consumer2<CashierProvider, HeadCashierMainProvider>(
-                            builder: (context, cashierPro, headMainPro, child) {
-                          return GestureDetector(
-                            onTap: () {
-                              cashierPro.downloadRegionSalesReportPDF(context,
-                                  regionId: widget.adminRegionId ?? "",
-                                  selectedRoute:
-                                      headMainPro.selectedSalesReportRoute);
-                            },
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 8,
-                                    spreadRadius: 0,
+                        Row(
+                          children: [
+                            Consumer2<CashierProvider, HeadCashierMainProvider>(
+                                builder: (context, cashierPro, headMainPro, child) {
+                              return GestureDetector(
+                                onTap: () {
+                                  cashierPro.downloadRegionSalesReportPDF(context,
+                                      regionId: widget.adminRegionId ?? "",
+                                      selectedRoute:
+                                          headMainPro.selectedSalesReportRoute);
+                                },
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 8,
+                                        spreadRadius: 0,
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              child: Center(
-                                  child: cashierPro.isLoading
-                                      ? const Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : Image.asset(
-                                          "assets/images/vscode-icons_file-type-pdf2.png",
-                                          scale: 4,
-                                        )),
+                                  child: Center(
+                                      child: cashierPro.isLoading
+                                          ? const Padding(
+                                              padding: EdgeInsets.all(8.0),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : Image.asset(
+                                              "assets/images/vscode-icons_file-type-pdf2.png",
+                                              scale: 4,
+                                            )),
+                                ),
+                              );
+                            }),
+                            SizedBox(
+                              width: 15,
                             ),
-                          );
-                        }),
-                        SizedBox(
-                          width: 15,
+                            Consumer2<CashierProvider, HeadCashierMainProvider>(
+                                builder: (context, cashierPro, headMainPro, child) {
+                              return GestureDetector(
+                                onTap: () {
+                                  cashierPro.downloadRegionSalesReportExcel(context,
+                                      regionId: widget.adminRegionId ?? "",
+                                      selectedRoute:
+                                          headMainPro.selectedSalesReportRoute);
+                                },
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 8,
+                                        spreadRadius: 0,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                      child: cashierPro.isExcelLoading
+                                          ? const Padding(
+                                              padding: EdgeInsets.all(8.0),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : Image.asset(
+                                              "assets/images/vscode-icons_file-type-excel.png",
+                                              scale: 4,
+                                            )),
+                                ),
+                              );
+                            }),
+                          ],
                         ),
-                        Consumer2<CashierProvider, HeadCashierMainProvider>(
-                            builder: (context, cashierPro, headMainPro, child) {
-                          return GestureDetector(
-                            onTap: () {
-                              cashierPro.downloadRegionSalesReportExcel(context,
-                                  regionId: widget.adminRegionId ?? "",
-                                  selectedRoute:
-                                      headMainPro.selectedSalesReportRoute);
-                            },
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 8,
-                                    spreadRadius: 0,
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                  child: cashierPro.isExcelLoading
-                                      ? const Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : Image.asset(
-                                          "assets/images/vscode-icons_file-type-excel.png",
-                                          scale: 4,
-                                        )),
-                            ),
-                          );
-                        }),
+                        SizedBox(height: 10),
+                        const Align(
+                            alignment: Alignment.topRight,
+                            child: Text("Total Sales"
+                              ,style: TextStyle(fontSize: 10, color: Colors.black),))
                       ],
                     ),
                     const SizedBox(
@@ -473,6 +482,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                           builder: (context1, headDashPro, headMainPro, _) {
                         return InkWell(
                           onTap: () async {
+                            CashierProvider cashierPro = Provider.of<CashierProvider>(context, listen: false);
+                             cashierPro.setSelectedSalesExecutiveId("");
                             ServiceAgreementProviderGM dateProvider =
                                 Provider.of<ServiceAgreementProviderGM>(context,
                                     listen: false);

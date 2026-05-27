@@ -1029,6 +1029,7 @@ final isWeb=width>600;
                       : 'loading.....',
                   packageImagePath: 'assets/icons/package-received.png',
                   bottleType: "FILLED",
+                  readOnly: true,
                   // productId: value.fiveGallonList.first.productId,
                 ),
                 sizedBoxHT10,
@@ -1042,6 +1043,7 @@ final isWeb=width>600;
                       : 'Loading...',
                   packageImagePath: 'assets/icons/package-received.png',
                   bottleType: "EMPTY",
+                  readOnly: true,
                   // productId: '',
                 ),
                 sizedBoxHT10,
@@ -1176,6 +1178,7 @@ final isWeb=width>600;
                                               showAdditionalTextField: item.productName == "Others",
                                               additionalController: item.additionalController,
                                               additionalHint: 'Type here',
+                                              readOnly: true,
                                               // productId: item.productId,
                                             ),
                                           );
@@ -1292,6 +1295,7 @@ final isWeb=width>600;
                                               showAdditionalTextField: item.productName == "Others",
                                               additionalController: item.additionalController,
                                               additionalHint: 'Type here',
+                                              readOnly: true,
                                               // productId: item.productId,
                                             ),
                                           );
@@ -2020,6 +2024,7 @@ final isWeb=width>600;
                                             bottleText: item.productName,
                                             packageImagePath: 'assets/icons/package-received.png',
                                             productId: item.productId,
+                                            readOnly: true,
                                           ),
                                         );
                                       },
@@ -2111,6 +2116,7 @@ final isWeb=width>600;
                                             bottleText: item.productName,
                                             packageImagePath: 'assets/icons/package-received.png',
                                             productId: item.productId,
+                                            readOnly: true,
                                           ),
                                         );
                                       },
@@ -3126,6 +3132,7 @@ class damageTextFiled extends StatelessWidget {
   final bool showAdditionalTextField;
   final TextEditingController? additionalController;
   final String? additionalHint;
+  final bool readOnly;
 
   const damageTextFiled({
     super.key,
@@ -3144,6 +3151,7 @@ class damageTextFiled extends StatelessWidget {
     this.showAdditionalTextField = false, // Default false
     this.additionalController,
     this.additionalHint = 'Type here',
+    this.readOnly = false,
   });
 
   @override
@@ -3244,6 +3252,7 @@ class damageTextFiled extends StatelessWidget {
                       maxHeight: 35,
                     ),
                     child: TextField(
+                      readOnly: readOnly,
                       controller: controller,
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
@@ -3327,7 +3336,7 @@ class BottleInputWidgetUnlo extends StatelessWidget {
   final double? imageScale;
   final String? productId;
   final String? bottleType;
-
+  final bool readOnly;
   const BottleInputWidgetUnlo({
     super.key,
     required this.backgroundColor,
@@ -3342,6 +3351,7 @@ class BottleInputWidgetUnlo extends StatelessWidget {
     this.bottleImgScale = 4.0,
     this.productId,
     this.bottleType,
+    this.readOnly = false,
   });
 
   @override
@@ -3408,6 +3418,7 @@ class BottleInputWidgetUnlo extends StatelessWidget {
                       maxHeight: 35,
                     ),
                     child: TextField(
+                      readOnly: readOnly,
                       controller: controller,
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(

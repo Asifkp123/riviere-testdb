@@ -51,7 +51,6 @@ class _PhoneOrderPageCustomerCareWebState
     print("📱 initState - isEdit=${widget.isEdit}");
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-
       context
           .read<CustomerCareWebMainProvider>()
           .ensureFilledFiveGallonSelected(region: widget.region);
@@ -81,7 +80,6 @@ class _PhoneOrderPageCustomerCareWebState
       },
       child: Consumer<CustomerCareWebMainProvider>(
         builder: (context1, value, child) {
-
           return Scaffold(
             backgroundColor: whiteF7F7,
             body: SingleChildScrollView(
@@ -590,47 +588,47 @@ class _PhoneOrderPageCustomerCareWebState
                                                     ),
                                                   ],
                                                 ),
-                                                // Container(
-                                                //   width: width / 6,
-                                                //   height: 46,
-                                                //   decoration: BoxDecoration(
-                                                //     border: Border.all(
-                                                //         width: 1,
-                                                //         color: Colors.black12),
-                                                //     color:
-                                                //         const Color(0xffF4F4F4),
-                                                //     borderRadius:
-                                                //         BorderRadius.circular(
-                                                //             12),
-                                                //   ),
-                                                //   child: TextFormField(
-                                                //       // controller: value.selectedProducts[index].proQuantity,
-                                                //       controller: value
-                                                //           .phoneOrderAmountController,
-                                                //       keyboardType:
-                                                //           TextInputType.number,
-                                                //       textAlign:
-                                                //           TextAlign.center,
-                                                //       style: TextStyle(
-                                                //         fontSize: font14,
-                                                //         fontWeight:
-                                                //             FontWeight.w500,
-                                                //         color: black1111,
-                                                //       ),
-                                                //       decoration:
-                                                //           const InputDecoration(
-                                                //         border:
-                                                //             InputBorder.none,
-                                                //         contentPadding:
-                                                //             EdgeInsets.zero,
-                                                //       ),
-                                                //       inputFormatters: [
-                                                //         FilteringTextInputFormatter
-                                                //             .digitsOnly,
-                                                //         // LengthLimitingTextInputFormatter(4), // Allow up to 9999
-                                                //       ],
-                                                //       onChanged: (newValue) {}),
-                                                // ),
+                                                Container(
+                                                  width: width / 6,
+                                                  height: 46,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        width: 1,
+                                                        color: Colors.black12),
+                                                    color:
+                                                        const Color(0xffF4F4F4),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
+                                                  child: TextFormField(
+                                                      // controller: value.selectedProducts[index].proQuantity,
+                                                      controller: value
+                                                          .phoneOrderAmountController,
+                                                      keyboardType:
+                                                          TextInputType.number,
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      style: TextStyle(
+                                                        fontSize: font14,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        color: black1111,
+                                                      ),
+                                                      decoration:
+                                                          const InputDecoration(
+                                                        border:
+                                                            InputBorder.none,
+                                                        contentPadding:
+                                                            EdgeInsets.zero,
+                                                      ),
+                                                      inputFormatters: [
+                                                        FilteringTextInputFormatter
+                                                            .digitsOnly,
+                                                        // LengthLimitingTextInputFormatter(4), // Allow up to 9999
+                                                      ],
+                                                      onChanged: (newValue) {}),
+                                                ),
                                               ],
                                             ),
                                           ],
