@@ -697,6 +697,7 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_BY_PHONE': userData["phoneNumber"] ?? "",
       'ADDED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
       'CANCELLED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
+      'CANCELLED_BY_NAME': (userData["userName"] ?? "").toUpperCase(),
       'PHONE_ORDER_STATUS': "CANCELLED",
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
@@ -924,6 +925,54 @@ class SalesManProvider extends ChangeNotifier {
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {
         print("Not in CUSTOMER_CARE_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_LOGS if it exists there
+      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_PENDING_TASKS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_LOGS if it exists there
+      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_PENDING_TASKS");
         // ignore: invalid_return_type_for_catch_error
         return Future.value();
       });
@@ -7442,6 +7491,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -7457,6 +7507,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -7474,6 +7525,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,

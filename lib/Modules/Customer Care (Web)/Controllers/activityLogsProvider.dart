@@ -1114,7 +1114,8 @@ class ActivityLogsProvider with ChangeNotifier {
       // Base query for the collection
       Query<Map<String, dynamic>> collectionRef =
           db.collection("CUSTOMER_LOGS");
-
+print('cancellleeeeeeed');
+print(callType);
       if (callType != "") {
         collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
       }
@@ -2467,8 +2468,10 @@ class ActivityLogsProvider with ChangeNotifier {
           "Date Of Order",
           "Time Of Order",
           "Assigned To",
+          "Accepted By",
           "Date Of Delivery",
           "Time Of Delivery",
+          "Delivered By",
           "Customer Message",
           "Remarks",
           "Delivery Status"
@@ -2483,8 +2486,10 @@ class ActivityLogsProvider with ChangeNotifier {
           "Date Of Order": "date",
           "Time Of Order": "time",
           "Assigned To": "assignedTo",
+          "Accepted By": "acknowledgedBy",
           "Date Of Delivery": "phoneOrderDeliveryDate",
           "Time Of Delivery": "deliveryTime",
+          "Delivered By": "completedBy",
           "Customer Message": "customerMessage",
           "Remarks": "remarks",
           "Delivery Status": "phoneOrderDeliveryStatus"
@@ -2517,6 +2522,30 @@ class ActivityLogsProvider with ChangeNotifier {
         }
       },
       "SERVICE_REQUEST": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Complaint",
+          "Complaint Brief",
+          "Requested Date",
+          "Requested Time",
+          "Assigned To",
+          "Customer Message",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Complaint": "mainIssue",
+          "Complaint Brief": "complaintBrief",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage",
+          "Status": "customerStatus"
+        }
+      },
+      "CANCELLED_ORDER": {
         "headers": [
           "Sl. No",
           "Agent Name",
@@ -2927,6 +2956,10 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.deliveryTime;
       case 'remarks':
         return model.remarks;
+      case 'acknowledgedBy':
+        return model.acknowledgedBy;
+      case 'completedBy':
+        return model.completedBy;
       // case "returnDate": return model.productReturnData?['returnDate'];
       case 'location':
         return convertToDMS(model.shiftedLocLat, model.shiftedLocLong);
