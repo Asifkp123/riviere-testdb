@@ -473,6 +473,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                           builder: (context1, headDashPro, headMainPro, _) {
                         return InkWell(
                           onTap: () async {
+                            CashierProvider cashierPro = Provider.of<CashierProvider>(context, listen: false);
+                             cashierPro.setSelectedSalesExecutiveId("");
                             ServiceAgreementProviderGM dateProvider =
                                 Provider.of<ServiceAgreementProviderGM>(context,
                                     listen: false);
