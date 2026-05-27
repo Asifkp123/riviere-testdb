@@ -107,11 +107,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       fetchJobRoles();
       _generateDateRangesForCurrentMonth();
       fetchComplaintTypes();
-      // getRegionsForAddNewCustomer();
+      getRegionsForAddNewCustomer();
       // fetchPhoneOrderJobRoles();
       fetchReturnJobRoles();
       fetchComplaintCategories();
-      getBuildingsByRegion('');
+      // getBuildingsByRegion('');
       // fetchTicketImage();
       initRecentSearches();
     }
@@ -6104,7 +6104,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final hits = result['hits'] as List;
 
-      print(hits);
       print("✅ CUSTOMER SEARCH SUCCESS");
 
       /// ✅ PAGINATION
@@ -7595,8 +7594,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedById: data['ADDED_BY_ID']?.toString() ?? '-',
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
           addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
-          addedByDate:
-              (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          addedByDate: data['ADDED_BY_DATE'] == null
+              ? DateTime.now()
+              : data['ADDED_BY_DATE'] is Timestamp
+              ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(
+              data['ADDED_BY_DATE'].toString()) ??
+              DateTime.now(),
           addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
           customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
         );
@@ -11382,6 +11386,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
         String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
+        String acknowledgedBy = map["ACKNOWLEDGED_BY"]?.toString() ?? "-";
+        String deliveryTime = "-";
+        if (map["COMPLETED_BY_DATE"] != null) {
+          if (map["COMPLETED_BY_DATE"] is Timestamp) {
+            try {
+              DateTime completedDateTime =
+                  (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
+              deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
+            } catch (e) {
+              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+            }
+          } else if (map["COMPLETED_BY_DATE"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
+              deliveryTime = DateFormat('hh:mm a').format(parsedDate);
+            } catch (e) {
+              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+            }
+          }
+        } else {
+          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+        }
+        String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
         // Add to activity list
         activityList.add(ActivityModel(
@@ -11528,9 +11555,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           completedBy,
           completedById,
           map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
-          map["DELIVERY_TIME"]?.toString() ?? "-",
+          rejectionRemark,
+          deliveryTime,
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
-          "", // Add missing 125th argument
+          map["CANCELLED_BY_NAME"]?.toString() ?? "-",
+          acknowledgedBy,
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data for document ID ${docs[i].id}: $e");

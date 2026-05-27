@@ -124,6 +124,7 @@ class ActivityTaskListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("Sl No.............: ${task.sl}, Call Type............: ${task.callType}");
     return Row(
       children: [
         // Task Icon

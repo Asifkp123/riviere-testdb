@@ -600,7 +600,7 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                     ),
                                     SizedBox(
                                       width: width / 5,
-                                      child: Text("Status",
+                                      child: Text("Cancelled By",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -733,57 +733,62 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                                           "N/A",
                                                       width,
                                                       height),
-                                                 TableCell(
-  child: Container(
-    alignment: Alignment.centerLeft,
-    height: height / 15,
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Status Badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8), // ✅ fixed width-ന് പകരം padding
-            height: height / 26,
-            decoration: BoxDecoration(
-              color: activity.calledStatus.trim().toLowerCase() == "completed"
-                  ? webFC7
-                  : activity.calledStatus.trim().toLowerCase() == "pending"
-                      ? Color(0XFFFFC471)
-                      : webBC8,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text_Widget(
-                text: activity.calledStatus,
-                fontSize: width / 135,
-                color: Colors.black,
-                fontweight: FontWeight.w500,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Status Change Button
-          Consumer<ActivityLogsProvider>(
-            builder: (context, activityProvider, child) {
-              return GestureDetector(
-                onTap: () {},
-                child: activityProvider.buildStatusChangeDialog(
-                  activity.calledStatus,
-                  activity.id,
-                  activity.callType,
-                  context,
-                  activity,
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    ),
-  ),
-),
+                                                  tableCellText(
+                                                      activity.cancelledByName ??
+                                                          "N/A",
+                                                      width,
+                                                      height),
+//                                                  TableCell(
+//   child: Container(
+//     alignment: Alignment.centerLeft,
+//     height: height / 15,
+//     child: SingleChildScrollView(
+//       scrollDirection: Axis.horizontal,
+//       child: Row(
+//         mainAxisSize: MainAxisSize.min,
+//         children: [
+//           // Status Badge
+//           Container(
+//             padding: const EdgeInsets.symmetric(horizontal: 8), // ✅ fixed width-ന് പകരം padding
+//             height: height / 26,
+//             decoration: BoxDecoration(
+//               color: activity.calledStatus.trim().toLowerCase() == "completed"
+//                   ? webFC7
+//                   : activity.calledStatus.trim().toLowerCase() == "pending"
+//                       ? Color(0XFFFFC471)
+//                       : webBC8,
+//               borderRadius: BorderRadius.circular(12),
+//             ),
+//             child: Center(
+//               child: Text_Widget(
+//                 text: activity.calledStatus,
+//                 fontSize: width / 135,
+//                 color: Colors.black,
+//                 fontweight: FontWeight.w500,
+//               ),
+//             ),
+//           ),
+//           const SizedBox(width: 8),
+//           // Status Change Button
+//           Consumer<ActivityLogsProvider>(
+//             builder: (context, activityProvider, child) {
+//               return GestureDetector(
+//                 onTap: () {},
+//                 child: activityProvider.buildStatusChangeDialog(
+//                   activity.calledStatus,
+//                   activity.id,
+//                   activity.callType,
+//                   context,
+//                   activity,
+//                 ),
+//               );
+//             },
+//           ),
+//         ],
+//       ),
+//     ),
+//   ),
+// ),
                                                 ],
                                               );
                                             }),

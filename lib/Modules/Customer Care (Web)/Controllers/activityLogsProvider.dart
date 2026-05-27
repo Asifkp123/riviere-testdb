@@ -1114,7 +1114,8 @@ class ActivityLogsProvider with ChangeNotifier {
       // Base query for the collection
       Query<Map<String, dynamic>> collectionRef =
           db.collection("CUSTOMER_LOGS");
-
+print('cancellleeeeeeed');
+print(callType);
       if (callType != "") {
         collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
       }
@@ -1802,16 +1803,10 @@ class ActivityLogsProvider with ChangeNotifier {
     filteractivityLogsList.clear();
 
     // Print all document IDs being fetched
-    print("📄 All document IDs being fetched:");
-    for (int i = 0; i < docs.length; i++) {
-      print("  [$i] ${docs[i].id}");
-    }
-
     int startSerialNumber =
         (activityLogsCurrentPageIndex - 1) * activityLogsPageSize + 1;
 
     for (int i = 0; i < docs.length; i++) {
-      print("Processing document ${i + 1}/${docs.length}, ID: ${docs[i].id}");
       var doc = docs[i];
       final data = doc.data() as Map<String, dynamic>?;
 
@@ -1821,14 +1816,11 @@ class ActivityLogsProvider with ChangeNotifier {
       }
 
       // Debug: Print all keys in the document
-      print("📋 Document ${doc.id} keys: ${data.keys.toList()}");
-      print("📋 ACKNOWLEDGMENT_STATUS value: ${data['ACKNOWLEDGMENT_STATUS']}");
-      print("📋 REJECTION_REMARK value: ${data['REJECTION_REMARK']}");
+
 
       // If this is the rejected document, print ALL data
       if (doc.id == '1777458991393000' || doc.id == '1777459497047000') {
         print("🔍🔍🔍 REJECTED DOCUMENT ${doc.id} FULL DATA:");
-        print(data);
         print("🔍🔍🔍 END FULL DATA");
       }
 
@@ -2476,8 +2468,10 @@ class ActivityLogsProvider with ChangeNotifier {
           "Date Of Order",
           "Time Of Order",
           "Assigned To",
+          "Accepted By",
           "Date Of Delivery",
           "Time Of Delivery",
+          "Delivered By",
           "Customer Message",
           "Remarks",
           "Delivery Status"
@@ -2492,8 +2486,10 @@ class ActivityLogsProvider with ChangeNotifier {
           "Date Of Order": "date",
           "Time Of Order": "time",
           "Assigned To": "assignedTo",
+          "Accepted By": "acknowledgedBy",
           "Date Of Delivery": "phoneOrderDeliveryDate",
           "Time Of Delivery": "deliveryTime",
+          "Delivered By": "completedBy",
           "Customer Message": "customerMessage",
           "Remarks": "remarks",
           "Delivery Status": "phoneOrderDeliveryStatus"
@@ -2526,6 +2522,30 @@ class ActivityLogsProvider with ChangeNotifier {
         }
       },
       "SERVICE_REQUEST": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Complaint",
+          "Complaint Brief",
+          "Requested Date",
+          "Requested Time",
+          "Assigned To",
+          "Customer Message",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Complaint": "mainIssue",
+          "Complaint Brief": "complaintBrief",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage",
+          "Status": "customerStatus"
+        }
+      },
+      "CANCELLED_ORDER": {
         "headers": [
           "Sl. No",
           "Agent Name",
@@ -2936,6 +2956,10 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.deliveryTime;
       case 'remarks':
         return model.remarks;
+      case 'acknowledgedBy':
+        return model.acknowledgedBy;
+      case 'completedBy':
+        return model.completedBy;
       // case "returnDate": return model.productReturnData?['returnDate'];
       case 'location':
         return convertToDMS(model.shiftedLocLat, model.shiftedLocLong);
