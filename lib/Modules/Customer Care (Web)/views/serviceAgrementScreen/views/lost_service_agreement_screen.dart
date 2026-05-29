@@ -807,6 +807,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
       "DSR",
       "Product",
       "Lost",
+      'Agreement Type',
       "SalesMan",
       "Sale Type",
       "Penalty Amount",
@@ -851,6 +852,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                     13: FixedColumnWidth(150),
                     14: FixedColumnWidth(150),
                     15: FixedColumnWidth(150),
+                    16: FixedColumnWidth(150),
 
                     // for (int i = 1; i < headings.length; i++)
                     //   i: i == 2? const FixedColumnWidth(200) :const FixedColumnWidth(150),
@@ -922,6 +924,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
                         agreement.dsrBottle.toString(),
                         productType,
                         productQty,
+                        agreement.agreementType,
                         agreement.addedByName,
                         prodSaleType,//saleType,
                         "${agreement.totalPrice} AED",

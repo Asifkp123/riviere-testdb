@@ -976,7 +976,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               width: 20,
                             ),
                             Text_Widget(
-                              text: 'Service Agreements',
+                              text: 'Service Agreements444',
                               fontSize: 11.66,
                               fontweight: wt400,
                               color: whiteFFFF,
