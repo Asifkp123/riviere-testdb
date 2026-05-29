@@ -1639,6 +1639,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  setCurrentSupplier(String value, String supplierId) {
+    currentSupplierController.text = value;
+    enquiryCustomerCurrentSupplierIdCt.text = supplierId;
+    notifyListeners();
+  }
+
   String _selectedRoute = '';
 
   // String get selectedRoute => _selectedRoute;
@@ -2324,6 +2330,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     whatsAppNumberController.clear();
     currentSupplierNewController.clear();
     currentSupplierController.clear();
+    enquiryCustomerCurrentSupplierIdCt.clear();
     tempRemarkController.clear();
     emailController.clear();
     floorController.clear();
@@ -5668,6 +5675,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (selectedIndex == 0) {
       // New customer
       currentSupplierController.clear();
+      enquiryCustomerCurrentSupplierIdCt.clear();
       currentWeeklyConsumptionAmountController.clear();
       weeklyConsumptionController.clear();
       previousAmountController.clear();
@@ -5682,6 +5690,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       previousAmountController.clear();
       currentSupplierNewController.clear();
       currentSupplierController.clear();
+      enquiryCustomerCurrentSupplierIdCt.clear();
       bottlePriceController.clear();
       miniDispenserSaleController.clear();
       miniDispenserFacilityController.clear();
