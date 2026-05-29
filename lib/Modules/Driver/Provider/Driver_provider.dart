@@ -1962,7 +1962,7 @@ class DriverProvider with ChangeNotifier {
   /// NEW FUNTIONS.................
   /// drivet to driver .. executive to driver , REGION TO DRIVER ...........
 
-  Future<void> incrementReceiverStockDriver(
+  Future<bool> incrementReceiverStockDriver(
       {String? senderRouteId,
       String? senderDriverId,
       String? transferToRouteId,
@@ -2024,11 +2024,18 @@ class DriverProvider with ChangeNotifier {
           .where('TYPE_ID', isEqualTo: routeId)
           .get();
 
+      // if (stockDoc.docs.isEmpty) {
+      //   print("No STOCK document found for route $routeId");
+      //   print("❌ No STOCK document found for routeId: '$routeId' — RETURNING");
+      //   return;
+      // }
       if (stockDoc.docs.isEmpty) {
         print("No STOCK document found for route $routeId");
         print("❌ No STOCK document found for routeId: '$routeId' — RETURNING");
 
-        return;
+        isApprovingDriverApp = false;
+        notifyListeners();
+        return false;
       }
 
       final stockDocId = stockDoc.docs.first.id;
@@ -2555,6 +2562,7 @@ class DriverProvider with ChangeNotifier {
 
       // BATCH WRITE OPERATIONS
       final batch = FirebaseFirestore.instance.batch();
+
       final mainDocUpdate = <String, dynamic>{};
 
       if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
@@ -2609,7 +2617,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // ✅ NEW: SERVICE_RETURN processing
+      // ✅ NEW: SERVICE_RETURN processing....
       final Map<String, int> serviceReturnProducts = {};
 
       for (final serviceReturnDoc in serviceReturnSnapshot.docs) {
@@ -2715,15 +2723,15 @@ class DriverProvider with ChangeNotifier {
       });
       isApprovingDriverApp = false;
       notifyListeners();
+      return true;
 
       print("Driver stock updated directly with LOADED - (UNLOADED + SENT).");
     } catch (e, stackTrace) {
-      print("Error in updateDriverDirectStock: $e");
-      print("╔══════════════════════════════════════════════════════════════╗");
-      print("║     ❌ ERROR in incrementReceiverStockDriver                 ║");
-      print("╚══════════════════════════════════════════════════════════════╝");
       print("Error: $e");
       print("StackTrace: $stackTrace");
+      isApprovingDriverApp = false;
+      notifyListeners();
+      return false; // ❌ FAILED
     }
   }
 
@@ -5946,6 +5954,66 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future ErorrTransfer(StockTransferClass item) async {
+    try {
+      setItemLoading(item.id ?? '', true);
+      approvingItems[item.transferId ?? ''] = true;
+      notifyListeners();
+
+      String approvedBy = currentStaffDetails?.staffId?.isNotEmpty == true
+          ? currentStaffDetails!.staffId
+          : currentStaffDetails?.staffId ?? "Staff";
+
+      var querySnapshot;
+      var querySnapshotString = await db
+          .collection("STOCK_TRANSFER")
+          .where('TRANSFER_ID', isEqualTo: item.transferId)
+          .where('TRANSFER_TO_ROUTE_NUMBER',
+              isEqualTo: item.transferToRouteNumber)
+          .get();
+
+      if (querySnapshotString.docs.isEmpty) {
+        var querySnapshotArray = await db
+            .collection("STOCK_TRANSFER")
+            .where('TRANSFER_ID', isEqualTo: item.transferId)
+            .where('TRANSFER_TO_ROUTE_NUMBER',
+                arrayContains: item.transferToRouteNumber)
+            .get();
+        querySnapshot = querySnapshotArray;
+      } else {
+        querySnapshot = querySnapshotString;
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          await db.collection("STOCK_TRANSFER").doc(doc.id).set({
+            // 'APPROVED_BY': approvedBy,
+            // 'APPROVED_DATE': DateTime.now(),
+            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Pending"
+          }, SetOptions(merge: true));
+        }
+
+        await updateStocksSubcollection(item, approvedBy);
+        item.transferStatus = "Pending";
+
+        // loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+        // unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
+        // loadedAndUnloadedList
+        //     .removeWhere((e) => e.transferId == item.transferId);
+        //
+        // await getStockTransferPending();
+        // await getStockTransferApproved();
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error in approveTransfer: $e");
+    } finally {
+      setItemLoading(item.id ?? '', false);
+      approvingItems[item.transferId ?? ''] = false;
+      notifyListeners();
+    }
+  }
 
   bool isRejected = false;
   Future rejectTransfer(StockTransferClass item) async {
@@ -6050,10 +6118,10 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in receiverTransferQuery.docs) {
           await doc.reference.set({
-            'APPROVED_BY': approvedBy,
-            'APPROVED_DATE': DateTime.now(),
-            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Approved",
+            // 'APPROVED_BY': approvedBy,
+            // 'APPROVED_DATE': DateTime.now(),
+            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Pending",
           }, SetOptions(merge: true));
         }
       }
@@ -6077,11 +6145,11 @@ class DriverProvider with ChangeNotifier {
 
           for (var doc in senderTransferQuery.docs) {
             await doc.reference.set({
-              'APPROVED_BY': approvedBy,
-              'APPROVED_DATE': DateTime.now(),
-              'APPROVED_USER_TYPE':
-                  currentStaffDetails?.staffJobRole ?? "Staff",
-              'TRANSFER_STATUS': "Approved",
+              // 'APPROVED_BY': approvedBy,
+              // 'APPROVED_DATE': DateTime.now(),
+              // 'APPROVED_USER_TYPE':
+              //     currentStaffDetails?.staffJobRole ?? "Staff",
+              'TRANSFER_STATUS': "Pending",
             }, SetOptions(merge: true));
           }
         }
@@ -6104,10 +6172,10 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in addedByTransferQuery.docs) {
           await doc.reference.set({
-            'APPROVED_BY': approvedBy,
-            'APPROVED_DATE': DateTime.now(),
-            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Approved",
+            // 'APPROVED_BY': approvedBy,
+            // 'APPROVED_DATE': DateTime.now(),
+            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Pending",
           }, SetOptions(merge: true));
         }
       }
