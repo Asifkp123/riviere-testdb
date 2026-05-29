@@ -444,8 +444,71 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   // Update local task state for optimistic UI
+  // Future<void> _updateLocalTaskState(ActivityModel task, String newStatus,
+  //     String callType, BuildContext context) async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   String userName = prefs.getString('user_name') ?? 'Unknown';
+  //
+  //   final now = DateTime.now().toLocal();
+  //   final dateFormatter = DateFormat('yyyy-MM-dd');
+  //   final timeFormatter = DateFormat('HH:mm:ss');
+  //
+  //   if (newStatus == "Attending") {
+  //     task.calledStatus = "ATTENDING";
+  //     task.attentingBy = userName;
+  //     task.calledBy = "";
+  //   } else if (newStatus == "Pending") {
+  //     task.calledStatus = "Pending";
+  //     task.calledBy = "";
+  //     task.attentingBy = "";
+  //     task.calledDate = "";
+  //     task.calledTime = "";
+  //   } else if (newStatus == "Completed") {
+  //     bool isPhoneOrderRescheduledOrCancelled =
+  //         callType.toUpperCase() == 'PHONEORDER' &&
+  //             (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+  //                 task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+  //
+  //     bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
+  //             !isPhoneOrderRescheduledOrCancelled) ||
+  //         callType.toUpperCase() == 'SHIFT_LOCATION' ||
+  //         callType.toUpperCase() == 'PRODUCT RETURN' ||
+  //         callType.toUpperCase() == 'NEW_CUSTOMER' ||
+  //         callType.toUpperCase() == 'SERVICE_REQUEST' ||
+  //         callType.toUpperCase() == 'NEW_CONNECTION' ||
+  //         callType.toUpperCase() == 'OTHERCALL';
+  //
+  //     if (!isRestrictedCallType) {
+  //       task.calledStatus = "Completed";
+  //       task.calledBy = userName;
+  //       task.calledDate = dateFormatter.format(now);
+  //       task.calledTime = timeFormatter.format(now);
+  //     }
+  //   }
+  //
+  //   // Notify ActivityLogsProvider
+  //   notifyListeners();
+  //
+  //   // Also notify PendingTasksProvider if task exists there
+  //   try {
+  //     final pendingTasksProvider =
+  //         Provider.of<PendingTasksProvider>(context, listen: false);
+  //     final pendingIndex = pendingTasksProvider.pendingTaskList
+  //         .indexWhere((t) => t.id == task.id);
+  //     if (pendingIndex != -1) {
+  //       pendingTasksProvider.notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     print("PendingTasksProvider sync error: $e");
+  //   }
+  // }
+
+  // Update server status in both CUSTOMER_LOGS and CUSTOMER_CARE_PENDING_TASKS
+
   Future<void> _updateLocalTaskState(ActivityModel task, String newStatus,
       String callType, BuildContext context) async {
+
+    // ✅ Get prefs async BEFORE mutating — but don't let it block notifyListeners
     final prefs = await SharedPreferences.getInstance();
     String userName = prefs.getString('user_name') ?? 'Unknown';
 
@@ -453,6 +516,7 @@ class ActivityLogsProvider with ChangeNotifier {
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
 
+    // ✅ Mutate the task fields
     if (newStatus == "Attending") {
       task.calledStatus = "ATTENDING";
       task.attentingBy = userName;
@@ -470,7 +534,7 @@ class ActivityLogsProvider with ChangeNotifier {
                   task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
 
       bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
-              !isPhoneOrderRescheduledOrCancelled) ||
+          !isPhoneOrderRescheduledOrCancelled) ||
           callType.toUpperCase() == 'SHIFT_LOCATION' ||
           callType.toUpperCase() == 'PRODUCT RETURN' ||
           callType.toUpperCase() == 'NEW_CUSTOMER' ||
@@ -486,24 +550,35 @@ class ActivityLogsProvider with ChangeNotifier {
       }
     }
 
-    // Notify ActivityLogsProvider
+    // ✅ Replace the object in BOTH lists so Flutter detects the change
+    final activityIndex = activityLogsList.indexWhere((t) => t.id == task.id);
+    if (activityIndex != -1) {
+      activityLogsList[activityIndex] = task;
+    }
+
+    final filteredIndex =
+    ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == task.id);
+    if (filteredIndex != -1) {
+      ThreeitemfilteractivityLogsList[filteredIndex] = task;
+    }
+
+    // ✅ Notify this provider immediately
     notifyListeners();
 
-    // Also notify PendingTasksProvider if task exists there
+    // ✅ Sync PendingTasksProvider — replace object there too
     try {
       final pendingTasksProvider =
-          Provider.of<PendingTasksProvider>(context, listen: false);
-      final pendingIndex = pendingTasksProvider.pendingTaskList
-          .indexWhere((t) => t.id == task.id);
+      Provider.of<PendingTasksProvider>(context, listen: false);
+      final pendingIndex =
+      pendingTasksProvider.pendingTaskList.indexWhere((t) => t.id == task.id);
       if (pendingIndex != -1) {
+        pendingTasksProvider.pendingTaskList[pendingIndex] = task; // ✅ replace, not just notify
         pendingTasksProvider.notifyListeners();
       }
     } catch (e) {
       print("PendingTasksProvider sync error: $e");
     }
   }
-
-  // Update server status in both CUSTOMER_LOGS and CUSTOMER_CARE_PENDING_TASKS
   Future<void> _updateServerStatus(
       String docId,
       String newStatus,
@@ -1114,8 +1189,6 @@ class ActivityLogsProvider with ChangeNotifier {
       // Base query for the collection
       Query<Map<String, dynamic>> collectionRef =
           db.collection("CUSTOMER_LOGS");
-print('cancellleeeeeeed');
-print(callType);
       if (callType != "") {
         collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
       }
@@ -2431,7 +2504,7 @@ print(callType);
           "Time",
           "Shifted Region",
           "Shifted Route",
-          "Address",
+          // "Address",
           "Location",
           "Shifted Building",
           "Shifted Floor",
@@ -2447,7 +2520,7 @@ print(callType);
           "Time": "time",
           "Shifted Region": "shiftedRegion",
           "Shifted Route": "shiftedRoute",
-          "Address": "address",
+          // "Address": "address",
           "Location": "location",
           "Shifted Building": "shiftedBuildingName",
           "Shifted Floor": "shiftedFloor",
@@ -2549,26 +2622,42 @@ print(callType);
         "headers": [
           "Sl. No",
           "Agent Name",
-          "Complaint",
-          "Complaint Brief",
-          "Requested Date",
-          "Requested Time",
-          "Assigned To",
-          "Customer Message",
-          "Status"
+          "Date",
+          "Time",
+          "Cancellation Reason",
+          "Customer Remark",
+          "Cancelled By",
         ],
         "fieldMapping": {
           "Sl. No": "sl",
           "Agent Name": "agentName",
-          "Complaint": "mainIssue",
-          "Complaint Brief": "complaintBrief",
-          "Requested Date": "date",
-          "Requested Time": "time",
-          "Assigned To": "assignedTo",
-          "Customer Message": "customerMessage",
-          "Status": "customerStatus"
+          "Date": "date",
+          "Time": "time",
+          "Cancellation Reason": "cancellationReason",
+          "Customer Remark": "remarks",
+          "Cancelled By": "cancelledByName"
         }
-      }
+      },
+      "CALL_BACK": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Call Back Date",
+          "Call Back Time",
+          "Assigned to",
+          "Customer Message",
+          "Status",
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Call Back Date": "date",
+          "Call Back Time": "time",
+          "Assigned to": "assignedTo",
+          "Customer Message": "customerMessage",
+          "Status": "calledStatus"
+        }
+      },
     };
 
     // Get configuration for the specific call type
@@ -2960,6 +3049,12 @@ print(callType);
         return model.acknowledgedBy;
       case 'completedBy':
         return model.completedBy;
+      case 'cancellationReason':
+        return model.cancellationReason;
+      case 'cancelledByName':
+        return model.cancelledByName;
+        case 'calledStatus':
+        return model.calledStatus.toLowerCase();
       // case "returnDate": return model.productReturnData?['returnDate'];
       case 'location':
         return convertToDMS(model.shiftedLocLat, model.shiftedLocLong);
@@ -3166,14 +3261,24 @@ print(callType);
     },
   ];
 
+  // void resetFilterActivityLogsFilters() {
+  //   isActivityLogsFilterActive = false;
+  //   DateTime day = DateTime.now();
+  //   DateTime firstDate = day.subtract(const Duration(days: 180));
+  //   // DateTime firstDate =
+  //   //     DateTime(day.year, day.month, day.day);
+  //   toDate = firstDate;
+  //   fromDate = day;
+  //   notifyListeners();
+  // }
+
   void resetFilterActivityLogsFilters() {
     isActivityLogsFilterActive = false;
     DateTime day = DateTime.now();
     DateTime firstDate = day.subtract(const Duration(days: 180));
-    // DateTime firstDate =
-    //     DateTime(day.year, day.month, day.day);
-    toDate = firstDate;
-    fromDate = day;
+
+    fromDate = firstDate;
+    toDate = day;
     notifyListeners();
   }
 

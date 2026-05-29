@@ -266,35 +266,69 @@ class RegionSalesReportPdfService {
                     pw.FixedColumnWidth(colWidthTotalSales),
               },
               children: [
-                ...dataRows.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final row = entry.value;
-                  return pw.TableRow(
-                    children: [
-                      _cell((index + 1).toString(), font,
-                          align: pw.TextAlign.center),
-                      _cell(row['routeNumber'].toString(), font,
-                          align: pw.TextAlign.center),
-                      ...priceHeaders
-                          .map((h) => _cell(_formatVal(row[h]), font)),
-                      ...couponHeaders
-                          .map((h) => _cell(_formatVal(row[h]), font)),
-                      ...focHeaders.map((h) => _cell(_formatVal(row[h]), font)),
-                      ...couponBookHeaders
-                          .map((h) => _cell(_formatVal(row[h]), font)),
-                      _cell(_formatVal(row['DEPOSIT_QTY']), font),
-                      _cell(_formatVal(row['DEPOSIT_AMNT']), font),
-                      _cell(_formatVal(row['LOSS_QTY']), font),
-                      _cell(_formatVal(row['LOSS_AMNT']), font),
-                      _cell(_formatVal(row['COOLER_QTY']), font),
-                      _cell(_formatVal(row['COOLER_AMNT']), font),
-                      _cell(_formatVal(row['PUMP_AMNT']), font),
-                      _cell(_formatVal(row['DISPENSER_AMNT']), font),
-                      _cell(_formatVal(row['PET_TISSUE_AMNT']), font),
-                      _cell(_formatVal(row['TOTAL_SALES']), font, isBold: true),
-                    ],
-                  );
-                }),
+                ...() {
+                  int globalSlNo = 1;
+                  final List<pw.TableRow> rows = [];
+
+                  // 1. Route Rows
+                  for (var row in dataRows) {
+                    rows.add(
+                      pw.TableRow(
+                        children: [
+                          _cell(globalSlNo.toString(), font,
+                              align: pw.TextAlign.center),
+                          _cell(row['routeNumber']?.toString() ?? '', font,
+                              align: pw.TextAlign.center),
+                          ...priceHeaders
+                              .map((h) => _cell(_formatVal(row[h]), font)),
+                          ...couponHeaders
+                              .map((h) => _cell(_formatVal(row[h]), font)),
+                          ...focHeaders.map((h) => _cell(_formatVal(row[h]), font)),
+                          ...couponBookHeaders
+                              .map((h) => _cell(_formatVal(row[h]), font)),
+                          _cell(_formatVal(row['DEPOSIT_QTY']), font),
+                          _cell(_formatVal(row['DEPOSIT_AMNT']), font),
+                          _cell(_formatVal(row['LOSS_QTY']), font),
+                          _cell(_formatVal(row['LOSS_AMNT']), font),
+                          _cell(_formatVal(row['COOLER_QTY']), font),
+                          _cell(_formatVal(row['COOLER_AMNT']), font),
+                          _cell(_formatVal(row['PUMP_AMNT']), font),
+                          _cell(_formatVal(row['DISPENSER_AMNT']), font),
+                          _cell(_formatVal(row['PET_TISSUE_AMNT']), font),
+                          _cell(_formatVal(row['TOTAL_SALES']), font, isBold: true),
+                        ],
+                      ),
+                    );
+                    globalSlNo++;
+                  }
+
+                  // 2. Executive Rows
+                  final Set<String> addedNames = {};
+                  for (var row in dataRows) {
+                    final String name = row['name']?.toString().trim() ?? '';
+                    if (name.isNotEmpty && !addedNames.contains(name)) {
+                      addedNames.add(name);
+                      rows.add(
+                        pw.TableRow(
+                          children: [
+                            _cell(globalSlNo.toString(), font,
+                                align: pw.TextAlign.center),
+                            _cell(name, font, align: pw.TextAlign.center),
+                            ...List.generate(
+                                priceHeaders.length +
+                                    couponHeaders.length +
+                                    focHeaders.length +
+                                    couponBookHeaders.length +
+                                    10,
+                                (_) => _cell('', font)),
+                          ],
+                        ),
+                      );
+                      globalSlNo++;
+                    }
+                  }
+                  return rows;
+                }(),
                 // Total Row
                 pw.TableRow(
                   decoration: const pw.BoxDecoration(color: PdfColors.grey200),

@@ -704,7 +704,7 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                         mainAxisAlignment:
                                             MainAxisAlignment.start,
                                         children: [
-                                          Text("Status",
+                                          Text("Service Status",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,

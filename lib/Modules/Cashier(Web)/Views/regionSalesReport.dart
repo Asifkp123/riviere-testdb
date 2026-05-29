@@ -906,7 +906,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 adminRegionId,
                 mainprovider.selectedSalesReportRoute ?? "",
                 firstDate,
-                endDate);
+                endDate,
+                staffId: cash.selectedSalesExecutiveId);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(SalesByCashForCashier(fromWhere: 'sale'), context);
           },
@@ -947,7 +948,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 adminRegionId,
                 mainprovider.selectedSalesReportRoute ?? "",
                 firstDate,
-                endDate);
+                endDate,
+                staffId: cash.selectedSalesExecutiveId);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(SalesByCardForCashier(fromWhere: 'sale'), context);
           },
@@ -1010,7 +1012,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 adminRegionId,
                 mainprovider.selectedSalesReportRoute ?? "",
                 firstDate,
-                endDate);
+                endDate,
+                staffId: cash.selectedSalesExecutiveId);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(BottleLossForCashier(fromWhere: 'sale'), context);
           },
@@ -1029,7 +1032,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 adminRegionId,
                 mainprovider.selectedSalesReportRoute ?? "",
                 'Shortage',
-                context);
+                context,
+                staffId: cash.selectedSalesExecutiveId);
             callNext(shortageExcess(fromWhere: 'sale', dataType: 'Shortage'),
                 context);
           },
@@ -1084,7 +1088,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
             );
 
             mainprovider.fetchCouponSalesForCashier(adminRegionId, firstDate,
-                endDate, mainprovider.selectedSalesReportRoute ?? "");
+                endDate, mainprovider.selectedSalesReportRoute ?? "",
+                staffId: cash.selectedSalesExecutiveId);
 
             print(dateProvider.startDateForRegionSalesReport.toString() +
                 ' FJRFNRJKFRNF ');

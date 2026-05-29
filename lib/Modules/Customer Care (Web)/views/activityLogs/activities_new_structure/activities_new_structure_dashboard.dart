@@ -2127,7 +2127,7 @@ class TaskListItem extends StatelessWidget {
       case 'CANCELLED_ORDER':
       case 'CANCELLED ORDER':
       case 'CANCEL ORDER':
-        return 'assets/icons/cancelledOrderBlkColor.png';
+        return 'assets/icons/canceldsricon.png';
       default:
         return '';
     }

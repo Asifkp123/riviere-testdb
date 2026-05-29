@@ -18881,15 +18881,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // SHIFTED_ROUTE_ID (get from route if available, otherwise empty)
     String? routeIdValue = "";
-    if (selectedPhoneOrderRouteId != null &&
-        selectedPhoneOrderRouteId!.isNotEmpty) {
+    final resolvedRouteNo = routeNo?.trim() ?? "";
+    if (resolvedRouteNo.isNotEmpty) {
       // Try to get ROUTE_ID from ROUTES collection
       try {
-        final routeDoc = await db
+        var routeDoc = await db
             .collection("ROUTES")
-            .where("ROUTE_NUMBER", isEqualTo: selectedPhoneOrderRouteId)
+            .where("ROUTE_NO", isEqualTo: resolvedRouteNo)
             .limit(1)
             .get();
+        if (routeDoc.docs.isEmpty) {
+          final parsedInt = int.tryParse(resolvedRouteNo);
+          if (parsedInt != null) {
+            routeDoc = await db
+                .collection("ROUTES")
+                .where("ROUTE_NO", isEqualTo: parsedInt)
+                .limit(1)
+                .get();
+          }
+        }
         if (routeDoc.docs.isNotEmpty) {
           routeIdValue = routeDoc.docs.first.id;
         }
@@ -18907,6 +18917,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // --- Firestore writes ---
+    print("--- SHIFT_LOCATION Details ---");
+    print("SHIFTED_ROUTE: ${ticketData['SHIFTED_ROUTE']}");
+    print("SHIFTED_ROUTE_ID: ${ticketData['SHIFTED_ROUTE_ID']}");
+    print("SHIFTED_REGION: ${ticketData['SHIFTED_REGION']}");
+    print("SHIFTED_REGION_ID: ${ticketData['SHIFTED_REGION_ID']}");
+    print("SHIFTING_LOCATION: ${ticketData['SHIFTING_LOCATION']}");
+    print("SHIFTED_BUILDING_NAME: ${ticketData['SHIFTED_BUILDING_NAME']}");
+    print("SHIFTED_BUILDING_NUMBER: ${ticketData['SHIFTED_BUILDING_NUMBER']}");
+    print("SHIFTED_BUILDING_ID: ${ticketData['SHIFTED_BUILDING_ID']}");
+    print("SHIFTED_FLOOR: ${ticketData['SHIFTED_FLOOR']}");
+    print("SHIFTED_ROOM_NUMBER: ${ticketData['SHIFTED_ROOM_NUMBER']}");
+    print("SHIFTED_STREET_NAME: ${ticketData['SHIFTED_STREET_NAME']}");
+    print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
+    print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
+    print("---------------------------------------");
     if (designationID == selectedJobRoll.jobRollID) {
       await db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -19462,6 +19487,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         debugPrint("⚠️ No route selected - saving empty SHIFTED_ROUTE");
       }
 
+      // SHIFTED_ROUTE_ID (get from route if available, otherwise empty)
+      String? routeIdValue = "";
+      if (selectedRoute.isNotEmpty) {
+        try {
+          var routeDoc = await db
+              .collection("ROUTES")
+              .where("ROUTE_NO", isEqualTo: selectedRoute)
+              .limit(1)
+              .get();
+          if (routeDoc.docs.isEmpty) {
+            final parsedInt = int.tryParse(selectedRoute);
+            if (parsedInt != null) {
+              routeDoc = await db
+                  .collection("ROUTES")
+                  .where("ROUTE_NO", isEqualTo: parsedInt)
+                  .limit(1)
+                  .get();
+            }
+          }
+          if (routeDoc.docs.isNotEmpty) {
+            routeIdValue = routeDoc.docs.first.id;
+          }
+        } catch (e) {
+          print("Error fetching ROUTE_ID: $e");
+        }
+      }
+      updatedData['SHIFTED_ROUTE_ID'] = routeIdValue;
+
       // Image
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
@@ -19479,6 +19532,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (updatedData.isEmpty) {
         return TicketResult(success: false, message: 'Nothing to update');
       }
+
+      print("--- EDIT SHIFT_LOCATION Updated Details ---");
+      updatedData.forEach((key, value) {
+        print("$key: $value");
+      });
+      print("-------------------------------------------");
 
       final logsRef = db.collection("CUSTOMER_CARE_LOGS").doc(taskDocId);
       await logsRef.set(updatedData, SetOptions(merge: true));

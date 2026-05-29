@@ -138,7 +138,7 @@ class LocationShiftCustomers extends StatelessWidget {
                                       SizedBox(
                                         width: context.width/2,
                                         child: Text_Widget(
-                                          text: items.shiftedLocation!,
+                                          text: items.shiftedLocation ?? '',
                                           fontSize: font13,
                                           color: clr818181,
                                         ),

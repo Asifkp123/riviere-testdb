@@ -362,6 +362,34 @@ class RegionSalesReportExcelService {
         rowIndex++;
       }
 
+      // Add Executive Staff Rows at the end of the table
+      int globalSlNo = dataRows.length + 1;
+      final Set<String> addedStaffNames = {};
+      for (var row in dataRows) {
+        final staffName = row['name']?.toString().trim() ?? '';
+        if (staffName.isNotEmpty && !addedStaffNames.contains(staffName)) {
+          addedStaffNames.add(staffName);
+
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: 0, rowIndex: rowIndex))
+              .value = globalSlNo++;
+
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: 1, rowIndex: rowIndex))
+              .value = staffName;
+
+          for (int col = 2; col < colIndex; col++) {
+            sheet
+                .cell(CellIndex.indexByColumnRow(
+                    columnIndex: col, rowIndex: rowIndex))
+                .value = '';
+          }
+          rowIndex++;
+        }
+      }
+
       // ================= FOOTER =================
       int footerCol = 1;
 
