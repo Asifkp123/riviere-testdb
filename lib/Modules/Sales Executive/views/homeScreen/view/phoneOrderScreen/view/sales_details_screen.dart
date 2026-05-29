@@ -5607,7 +5607,6 @@ print(widget.newfrom);
                                             "Please select a product or agreement");
                                         return;
                                       }
-
                                       // await handleSale(context);
                                       showDialog(
                                         context: context,
@@ -7079,7 +7078,7 @@ print(widget.newfrom);
                   builder: (context23, salesmanPro, child) {
                 return Text_Widget(
                   text:
-                      'Sale Bottle Count: ${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles} ',
+                      'Sale Bottle Count: ${salesmanPro.dsrSaleCount + double.parse(salesmanPro.focSelectedCountCT.text)+ double.parse(salesmanPro.mFocSelectedCountCT.text)} ',
                   fontSize: 13,
                   fontweight: FontWeight.w600,
                   color: black1111,
