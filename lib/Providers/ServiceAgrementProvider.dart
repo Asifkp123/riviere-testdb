@@ -7,11 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+import 'package:universal_html/html.dart' as html;
 
 import '../Modules/Admin(web)/models/adminModels.dart';
 import '../Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/backup.dart';
+import '../Modules/Customer Care (Web)/Controllers/home_screen_provider.dart';
 import '../Modules/Customer Care (Web)/modalClass/modals.dart';
 
 class ServiceAgreementProvider with ChangeNotifier {
@@ -1556,7 +1559,408 @@ class ServiceAgreementProvider with ChangeNotifier {
     serviceAgreements = agreements;
     notifyListeners();
   }
+  Future<void> exportServiceAgreementExcel(
+      String selectedLabel,
+      BuildContext context,
+      List<ServiceAgreementModel> agreements,
+      ) async {
+    final homeProvider =
+    Provider.of<HomeScreenProviderForCC>(context, listen: false);
 
+    final newProvider =
+    Provider.of<CustomerCareWebProvider>(context, listen: false);
+
+    // -----------------------------
+    // FILTER
+    // -----------------------------
+    var filteredAgreements = agreements.where((agreement) {
+      final agreementDate =
+      DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
+
+      return homeProvider.isDateInRange(agreementDate);
+    }).toList();
+
+    if (newProvider.searchQuery?.isNotEmpty ?? false) {
+      final query = newProvider.searchQuery!.toLowerCase();
+
+      filteredAgreements = filteredAgreements.where((agreement) {
+        return agreement.customerName.toLowerCase().contains(query) ||
+            agreement.customerId.toLowerCase().contains(query) ||
+            agreement.customerPhone.toLowerCase().contains(query) ||
+            agreement.addedByName.toLowerCase().contains(query) ||
+            agreement.customerType.toLowerCase().contains(query) ||
+            agreement.region.toLowerCase().contains(query) ||
+            agreement.route.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    // -----------------------------
+    // HEADERS
+    // -----------------------------
+    final headers = _getExcelHeaders(selectedLabel);
+
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = "Service Agreements";
+
+    // TITLE
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final title = sheet.getRangeByIndex(1, 1);
+    title.setText("Service Agreement Report - $selectedLabel");
+    title.cellStyle.bold = true;
+    title.cellStyle.fontSize = 18;
+    title.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // HEADER ROW
+    for (int i = 0; i < headers.length; i++) {
+      final cell = sheet.getRangeByIndex(2, i + 1);
+      cell.setText(headers[i]);
+      cell.cellStyle.bold = true;
+      cell.cellStyle.backColor = '#D9EAF7';
+      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+      sheet.setColumnWidthInPixels(i + 1, 160);
+    }
+
+    // -----------------------------
+    // DATA
+    // -----------------------------
+    int rowIndex = 3;
+    int serial = 1;
+
+    for (final agreement in filteredAgreements) {
+      final dateTime =
+      DateTime.fromMillisecondsSinceEpoch(agreement.addedByDateMillis);
+
+      final date = DateFormat('dd/MM/yyyy').format(dateTime);
+      final time = DateFormat('hh:mm a').format(dateTime);
+
+      // -----------------------------
+      // PRODUCTS (NO JOIN)
+      // -----------------------------
+      final List<Map<String, String>> products = [];
+
+      void addProduct(String name, String qty, String type) {
+        products.add({
+          "name": name,
+          "qty": qty,
+          "type": type,
+        });
+      }
+
+      if (agreement.fiveGallonBottle != null) {
+        final deposit = agreement.fiveGallonBottle!['DEPOSIT'];
+        final facility = agreement.fiveGallonBottle!['FACILITY'];
+
+        if ((double.tryParse(deposit?.toString() ?? "0") ?? 0) > 0) {
+          addProduct("Five Gallon (Deposit)", deposit.toString(), "Deposit");
+        }
+
+        if ((double.tryParse(facility?.toString() ?? "0") ?? 0) > 0) {
+          addProduct("Five Gallon (Facility)", facility.toString(), "Facility");
+        }
+      }
+
+      if (agreement.products != null) {
+        agreement.products!.forEach((_, p) {
+          final name = p['NAME'] ?? '';
+          final qty = p['QUANTITY']?.toString() ?? '0';
+          final type = p['PLAN'] ?? '';
+
+          if (name.isNotEmpty && qty != "0") {
+            addProduct(name, qty, type);
+          }
+        });
+      }
+
+      if (products.isEmpty) {
+        addProduct("", "", "");
+      }
+
+      // -----------------------------
+      // WRITE GROUPED ROWS
+      // -----------------------------
+      for (int p = 0; p < products.length; p++) {
+        final isFirst = p == 0;
+        final product = products[p];
+
+        final row = rowIndex++;
+
+        final rowData = _buildGroupedExcelRow(
+          selectedLabel,
+          agreement,
+          serial,
+          date,
+          time,
+          product["name"]!,
+          product["qty"]!,
+          product["type"]!,
+          isFirst,
+        );
+
+        for (int c = 0; c < headers.length; c++) {
+          final cell = sheet.getRangeByIndex(row, c + 1);
+          cell.setText(rowData[c]);
+          cell.cellStyle.hAlign = xlsio.HAlignType.center;
+          cell.cellStyle.vAlign = xlsio.VAlignType.center;
+          cell.cellStyle.wrapText = true;
+        }
+      }
+
+      serial++;
+    }
+
+    // -----------------------------
+    // DOWNLOAD
+    // -----------------------------
+    final bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    html.AnchorElement(href: url)
+      ..setAttribute('download', 'Service_Agreement_$selectedLabel.xlsx')
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
+  List<String> _getExcelHeaders(String type) {
+    switch (type) {
+
+      case "NEW":
+        return [
+          "SL.No",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Route",
+          "Region",
+          "Customer Type",
+          "Salesman",
+          "DSR",
+          "Product",
+          "Bottle Count",
+          "Sale Type",
+          "Amount",
+          'Agreement Type',
+          "Date of Agreement",
+          "Time of Agreement"
+        ];
+
+      case "EXTRA":
+        return [
+          "SL.No",
+          "Emirates",
+          "Route",
+          "Date",
+          "Time",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "DSR",
+          "Product",
+          'Agreement Type',
+          "Extra",
+          "SalesMan",
+          "Sale Type",
+          "Amount"
+        ];
+
+      case "RETURN":
+        return [
+          "SL.No",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Route",
+          "Region",
+          "DSR",
+          "Product",
+          "Return",
+          "SalesMan",
+          "Sale Type",
+          "Return Amount",
+          'Agreement Type',
+          "Date of Agreement",
+          "Time of Agreement"
+        ];
+
+      case "LOST":
+        return [
+          "SL.No",
+          "Emirates",
+          "Route",
+          "Date",
+          "Time",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "DSR",
+          "Product",
+          "Lost",
+          'Agreement Type',
+          "SalesMan",
+          "Sale Type",
+          "Penalty Amount"
+        ];
+
+      case "CANCEL":
+        return [
+          "SL.No",
+          "Emirates",
+          "Route",
+          "Date",
+          "Time",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "DSR",
+          "Product",
+          "Cancel",
+          'Agreement Type',
+          "SalesMan",
+          "Sale Type",
+          "Return Amount"
+        ];
+
+      default: // ALL
+        return [
+          "SL.No",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Route",
+          "Region",
+          "Customer Type",
+          "Salesman",
+          "DSR",
+          "Product",
+          "Bottle Count",
+          "Sale Type",
+          "Amount",
+          'Agreement Type',
+          "Date of Agreement",
+          "Time of Agreement"
+        ];
+    }
+  }
+  List<String> _buildGroupedExcelRow(
+      String type,
+      ServiceAgreementModel agreement,
+      int serial,
+      String date,
+      String time,
+      String product,
+      String qty,
+      String saleType,
+      bool isFirst,
+      ) {
+    switch (type) {
+
+      case "NEW":
+        return [
+          isFirst ? serial.toString() : "",
+          isFirst ? agreement.customerName : "",
+          isFirst ? agreement.customerId : "",
+          isFirst ? agreement.customerPhone : "",
+          isFirst ? agreement.route : "",
+          isFirst ? agreement.region : "",
+          isFirst ? agreement.customerType : "",
+          isFirst ? agreement.addedByName : "",
+          isFirst ? agreement.dsrBottle.toString() : "",
+          product,
+          qty,
+          saleType,
+          isFirst ? agreement.totalPrice.toString() : "",
+          isFirst?agreement.agreementType:"",
+          isFirst ? date : "",
+          isFirst ? time : ""
+        ];
+
+      case "EXTRA":
+        return [
+          isFirst ? serial.toString() : "",
+          isFirst ? agreement.region : "",
+          isFirst ? agreement.route : "",
+          isFirst ? date : "",
+          isFirst ? time : "",
+          isFirst ? agreement.customerType : "",
+          isFirst ? agreement.customerName : "",
+          isFirst ? agreement.customerId : "",
+          isFirst ? agreement.customerPhone : "",
+          isFirst ? agreement.dsrBottle.toString() : "",
+          product,
+          isFirst?agreement.agreementType:"",
+          qty,
+          isFirst ? agreement.addedByName : "",
+          saleType,
+          isFirst ? agreement.totalPrice.toString() : ""
+        ];
+
+      case "RETURN":
+        return [
+          isFirst ? serial.toString() : "",
+          isFirst ? agreement.customerName : "",
+          isFirst ? agreement.customerId : "",
+          isFirst ? agreement.customerPhone : "",
+          isFirst ? agreement.route : "",
+          isFirst ? agreement.region : "",
+          isFirst ? agreement.dsrBottle.toString() : "",
+          product,
+          qty,
+          isFirst ? agreement.addedByName : "",
+          saleType,
+          isFirst ? agreement.totalPrice.toString() : "",
+          isFirst?agreement.agreementType:"",
+          isFirst ? date : "",
+          isFirst ? time : ""
+        ];
+
+      case "LOST":
+      case "CANCEL":
+        return [
+          isFirst ? serial.toString() : "",
+          isFirst ? agreement.region : "",
+          isFirst ? agreement.route : "",
+          isFirst ? date : "",
+          isFirst ? time : "",
+          isFirst ? agreement.customerType : "",
+          isFirst ? agreement.customerName : "",
+          isFirst ? agreement.customerId : "",
+          isFirst ? agreement.customerPhone : "",
+          isFirst ? agreement.dsrBottle.toString() : "",
+          product,
+          qty,
+          isFirst?agreement.agreementType:"",
+          isFirst ? agreement.addedByName : "",
+          saleType,
+          isFirst ? agreement.totalPrice.toString() : ""
+        ];
+
+      default:
+        return [
+          isFirst ? serial.toString() : "",
+          isFirst ? agreement.customerName : "",
+          isFirst ? agreement.customerId : "",
+          isFirst ? agreement.customerPhone : "",
+          isFirst ? agreement.route : "",
+          isFirst ? agreement.region : "",
+          isFirst ? agreement.customerType : "",
+          isFirst ? agreement.addedByName : "",
+          isFirst ? agreement.dsrBottle.toString() : "",
+          product,
+          qty,
+          saleType,
+          isFirst ? agreement.totalPrice.toString() : "",
+          isFirst?agreement.agreementType:"",
+          isFirst ? date : "",
+          isFirst ? time : ""
+        ];
+    }
+  }
 }
 
 

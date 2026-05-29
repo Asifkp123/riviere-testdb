@@ -78,7 +78,7 @@ class _ServiceAgreementScreenForAdminState extends State<ServiceAgreementScreenF
               iconSize: width / 60,
             ),
             title: Text_Widget(
-              text: 'Service Agreements',
+              text: 'Service Agreements777',
               fontSize: width / 87,
               fontweight: wt500,
             ),

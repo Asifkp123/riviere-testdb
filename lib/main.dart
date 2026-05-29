@@ -31,6 +31,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/home_screen_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
@@ -539,10 +540,15 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+
     return ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
+            routes: {
+              '/advancedSearch': (context) =>
+              const AdvancedSearch(),
+            },
             navigatorKey: navigatorKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
@@ -578,7 +584,7 @@ class _MyAppState extends State<MyApp> {
             // home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            // home: const SplashScreen(),
+            home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
@@ -588,6 +594,8 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
+
+
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),

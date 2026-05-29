@@ -1178,20 +1178,25 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
   }
 
   void _handleFocusChange() {
-
     if (mounted) {
       print("focus changeddddddddddddddd ${_focusNode.hasFocus}");
-
-      setState(() {
-        _isDropdownOpen = _focusNode.hasFocus;
-        if(_focusNode.hasFocus) {
+      if (_focusNode.hasFocus) {
+        setState(() {
+          _isDropdownOpen = true;
           _filteredOptions.clear();
           Future.delayed(const Duration(milliseconds: 200), (){
             _filterOptions();
           });
-
-        }
-      });
+        });
+      } else {
+        Future.delayed(const Duration(milliseconds: 250), () {
+          if (mounted && !_focusNode.hasFocus) {
+            setState(() {
+              _isDropdownOpen = false;
+            });
+          }
+        });
+      }
     }
   }
 
@@ -1496,9 +1501,19 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
 
   void _handleFocusChange() {
     if (mounted) {
-      setState(() {
-        _isDropdownOpen = _focusNode.hasFocus;
-      });
+      if (_focusNode.hasFocus) {
+        setState(() {
+          _isDropdownOpen = true;
+        });
+      } else {
+        Future.delayed(const Duration(milliseconds: 250), () {
+          if (mounted && !_focusNode.hasFocus) {
+            setState(() {
+              _isDropdownOpen = false;
+            });
+          }
+        });
+      }
     }
   }
 
@@ -2508,12 +2523,20 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
 
   void _handleFocusChange() {
     if (mounted) {
-      setState(() {
-        _isDropdownOpen = _focusNode.hasFocus;
-        if(_focusNode.hasFocus){
+      if (_focusNode.hasFocus) {
+        setState(() {
+          _isDropdownOpen = true;
           _filterOptions();
-        }
-      });
+        });
+      } else {
+        Future.delayed(const Duration(milliseconds: 250), () {
+          if (mounted && !_focusNode.hasFocus) {
+            setState(() {
+              _isDropdownOpen = false;
+            });
+          }
+        });
+      }
     }
   }
 
@@ -2844,12 +2867,20 @@ class _KeyboardAutocompleteTextFieldNewForBuildingNumberState
 
   void _handleFocusChange() {
     if (mounted) {
-      setState(() {
-        _isDropdownOpen = _focusNode.hasFocus;
-        if(_focusNode.hasFocus){
+      if (_focusNode.hasFocus) {
+        setState(() {
+          _isDropdownOpen = true;
           _filterOptions();
-        }
-      });
+        });
+      } else {
+        Future.delayed(const Duration(milliseconds: 250), () {
+          if (mounted && !_focusNode.hasFocus) {
+            setState(() {
+              _isDropdownOpen = false;
+            });
+          }
+        });
+      }
     }
   }
 
@@ -3171,12 +3202,20 @@ class _KeyboardAutocompleteTextFieldSuppliersState
 
   void _handleFocusChange() {
     if (!mounted) return;
-    setState(() {
-      _isDropdownOpen = _focusNode.hasFocus;
-      if (_focusNode.hasFocus) {
+    if (_focusNode.hasFocus) {
+      setState(() {
+        _isDropdownOpen = true;
         _filterOptions();
-      }
-    });
+      });
+    } else {
+      Future.delayed(const Duration(milliseconds: 250), () {
+        if (mounted && !_focusNode.hasFocus) {
+          setState(() {
+            _isDropdownOpen = false;
+          });
+        }
+      });
+    }
   }
 
   void _filterOptions() {
