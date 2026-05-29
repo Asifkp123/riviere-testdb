@@ -2432,8 +2432,6 @@ class TasksListPanel extends StatelessWidget {
 
 // Helper function to get channel icon asset
 String _getChannelIcon(String channel) {
-  print(channel);
-  print("channelchannel");
   switch (channel.toLowerCase()) {
     case 'call':
       return 'assets/call_icon_customer_care.png';
