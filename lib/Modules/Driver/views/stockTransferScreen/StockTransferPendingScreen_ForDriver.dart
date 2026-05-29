@@ -920,137 +920,33 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                   ),
                 ),
                 sizedBoxWT10,
-                // Expanded(
-                //   child: PrimaryButton_Widget(
-                //     text: "Ok",
-                //     onPressed: () async {
-                //       if(driverProv.isApprovingDriverApp)return;
-                //       if (driverProv.isItemLoading(item.id ?? '')) return;
-                //       print("cliked.................");
-                //       if (item.addedByType == "Driver") {
-                //         print("cliked route..........................."+item.routeNumber!);
-                //         print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
-                //         await driverProv.approveTransfer(item);
-                //         await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber,regionId: item.regionId);
-                //       } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                //         await driverProv.approveTransfer(item);
-                //         print("cliked route..........................."+item.routeNumber!);
-                //         print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
-                //         await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
-                //       } else if (item.addedByType == "Sales Executive") {
-                //         await driverProv.approveTransfer(item);
-                //         await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
-                //       }
-                //       Navigator.pop(context);
-                //     },
-                //
-                //   ),
-                // ),
                 Expanded(
                   child: PrimaryButton_Widget(
                     text: "Ok",
                     onPressed: () async {
-                      if (driverProv.isApprovingDriverApp) return;
+                      if(driverProv.isApprovingDriverApp)return;
                       if (driverProv.isItemLoading(item.id ?? '')) return;
-                      print("clicked.................");
-
-                      try {
-                        if (item.addedByType == "Driver") {
-                          print("clicked route.................." + item.routeNumber!);
-                          print("clicked transfer to route....." + item.transferToRouteNumber!);
-
-                          // STEP 1: Approve
-                          await driverProv.approveTransfer(item);
-
-                          // STEP 2: Stock
-                          final stockSuccess = await driverProv
-                              .incrementReceiverStockDriver(
-                            senderDriverId: item.routeId,
-                            transferToRouteId: item.addedBy,
-                            routeNumber: item.routeNumber,
-                            from: "driver",
-                            transferToRouteNumber: item.transferToRouteNumber,
-                            regionId: item.regionId,
-                          );
-
-                          if (!stockSuccess) {
-                            await driverProv.ErorrTransfer(item);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Stock update failed! Please try again."),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-
-                        } else if (item.addedByType == "Store Operator" ||
-                            item.addedByType == "Store Manager") {
-                          print("clicked route.................." + item.routeNumber!);
-                          print("clicked transfer to route....." + item.transferToRouteNumber!);
-
-                          // STEP 1: Approve
-                          await driverProv.approveTransfer(item);
-
-                          final stockSuccess = await driverProv
-                              .incrementReceiverStockDriver(
-                            regionId: item.regionId,
-                            transferToRouteId: item.transferToRouteId,
-                            from: "region",
-                            routeNumber: item.transferToRouteNumber,
-                            transferToRouteNumber: item.transferToRouteNumber,
-                          );
-
-                          if (!stockSuccess) {
-                            await driverProv.ErorrTransfer(item);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Stock update failed! Please try again."),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-
-                        } else if (item.addedByType == "Sales Executive") {
-
-                          await driverProv.approveTransfer(item);
-
-                          final stockSuccess = await driverProv
-                              .incrementReceiverStockDriver(
-                            executiveId: item.addedBy,
-                            from: "executive",
-                            routeNumber: item.transferToRouteNumber,
-                            transferToRouteNumber: item.transferToRouteNumber,
-                          );
-
-                          if (!stockSuccess) {
-                            await driverProv.ErorrTransfer(item);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Stock update failed! Please try again."),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-                        }
-
-                        Navigator.pop(context);
-
-                      } catch (e) {
-                        print("onPressed error: $e");
-                        await driverProv.ErorrTransfer(item);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text("Something went wrong! Please try again."),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
+                      print("cliked.................");
+                      if (item.addedByType == "Driver") {
+                        print("cliked route..........................."+item.routeNumber!);
+                        print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
+                        await driverProv.approveTransfer(item);
+                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber,regionId: item.regionId);
+                      } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                        await driverProv.approveTransfer(item);
+                        print("cliked route..........................."+item.routeNumber!);
+                        print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
+                        await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
+                      } else if (item.addedByType == "Sales Executive") {
+                        await driverProv.approveTransfer(item);
+                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
                       }
+                      Navigator.pop(context);
                     },
+
                   ),
-                )
+                ),
+
               ],
             );
           },
