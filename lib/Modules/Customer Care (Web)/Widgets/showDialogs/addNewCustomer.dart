@@ -156,6 +156,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     await Future.wait([
       salesPro.fetchPetBottlesAndAccessories(firstRegion),
       carePro.getCoupenProducts(firstRegion),
+      carePro.fetchSuppliers(firstRegion),
     ]);
     print('✅ [Step 3] Products & Coupons loaded');
 
@@ -241,6 +242,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         rValue.addDefaultFiveGallonBottle(
                           region.regionName,
                         );
+                        rValue.fetchSuppliers(region.regionName);
                         salesProvider
                             .fetchPetBottlesAndAccessories(region.regionName);
                         rValue.getRoutesByRegionCCForRoute(
@@ -306,18 +308,20 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     required FocusNode focusNode,
     FocusNode? nextFocus,
     bool? isRequired,
-    TextInputType keyboardType = TextInputType.text, // Default: Text input
+    TextInputType keyboardType = TextInputType.text,
     Widget? suffix,
+    Widget? prefixIcon, // ADD THIS
     bool readOnly = false,
     VoidCallback? onTap,
     VoidCallback? onEditingComplete,
-    int? maxLength, // Optional: Limit input length
+    int? maxLength,
     bool isNumeric = false,
     Function(String)? onChanged,
     String? Function(String?)? validator,
-    InputDecoration? decoration, // NEW: Option to allow only numbers
+    InputDecoration? decoration,
   }) {
     final requiredFlag = isRequired ?? true;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -345,19 +349,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             ],
           ),
         ),
+
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            // boxShadow: [
-            //   BoxShadow(
-            //     color: Colors.black.withOpacity(0.1),
-            //     offset: const Offset(0, 4),
-            //     blurRadius: 8,
-            //     spreadRadius: -1,
-            //   ),
-            // ],
           ),
+
           child: TextFormField(
             onEditingComplete: onEditingComplete,
             controller: controller,
@@ -366,33 +364,47 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             readOnly: readOnly,
             onTap: onTap,
             onChanged: onChanged,
+
             inputFormatters: [
               if (maxLength != null)
-                LengthLimitingTextInputFormatter(maxLength), // Limit input
+                LengthLimitingTextInputFormatter(maxLength),
+
               if (isNumeric)
-                FilteringTextInputFormatter.digitsOnly, // Allow only numbers
+                FilteringTextInputFormatter.digitsOnly,
             ],
+
             style: const TextStyle(
               fontSize: 15,
               fontFamily: 'Google Poppins',
             ),
+
             decoration: InputDecoration(
               hintText: hint,
+
               hintStyle: TextStyle(
                 fontSize: 13,
                 color: Colors.grey[400],
                 fontFamily: 'Google Poppins',
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+
               border: InputBorder.none,
+
+              prefixIcon: prefixIcon, // ADD THIS
               suffixIcon: suffix,
             ),
-            validator: requiredFlag
-                ? (value) => (value == null || value.isEmpty)
+
+            validator: validator ??
+                (requiredFlag
+                    ? (value) => (value == null || value.isEmpty)
                     ? 'This field is required'
                     : null
-                : null,
+                    : null),
+
             onFieldSubmitted: (_) {
               if (nextFocus != null) {
                 nextFocus.requestFocus();
@@ -1416,147 +1428,147 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 const SizedBox(height: 16),
 
                                 // Including/Excluding Customer (VAT Type)
-                                Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, carePro, child) {
-                                    return Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Expanded(
-                                          child: InkWell(
-                                            onTap: () {
-                                              carePro!.setCustomerVatType(
-                                                  'INCLUDING');
-                                            },
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 8),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(17),
-                                                color: Colors.white,
-                                                border: Border.all(
-                                                  color: carePro!
-                                                              .customerVatType ==
-                                                          'INCLUDING'
-                                                      ? const Color(0xFF3F9DD1)
-                                                      : Colors.grey
-                                                          .withOpacity(0.3),
-                                                  width:
-                                                      carePro!.customerVatType ==
-                                                              'INCLUDING'
-                                                          ? 2
-                                                          : 1,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Radio<String>(
-                                                    value: 'INCLUDING',
-                                                    groupValue: carePro!
-                                                        .customerVatType,
-                                                    onChanged: (String? value) {
-                                                      if (value != null) {
-                                                        carePro!
-                                                            .setCustomerVatType(
-                                                                value);
-                                                      }
-                                                    },
-                                                    activeColor:
-                                                        const Color(0xFF3F9DD1),
-                                                    materialTapTargetSize:
-                                                        MaterialTapTargetSize
-                                                            .shrinkWrap,
-                                                    visualDensity:
-                                                        VisualDensity.compact,
-                                                  ),
-                                                  const Text(
-                                                    'Including',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: InkWell(
-                                            onTap: () {
-                                              carePro!.setCustomerVatType(
-                                                  'EXCLUDING');
-                                            },
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 8),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(17),
-                                                color: Colors.white,
-                                                border: Border.all(
-                                                  color: carePro!
-                                                              .customerVatType ==
-                                                          'EXCLUDING'
-                                                      ? const Color(0xFF3F9DD1)
-                                                      : Colors.grey
-                                                          .withOpacity(0.3),
-                                                  width:
-                                                      carePro!.customerVatType ==
-                                                              'EXCLUDING'
-                                                          ? 2
-                                                          : 1,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Radio<String>(
-                                                    value: 'EXCLUDING',
-                                                    groupValue: carePro!
-                                                        .customerVatType,
-                                                    onChanged: (String? value) {
-                                                      if (value != null) {
-                                                        carePro!
-                                                            .setCustomerVatType(
-                                                                value);
-                                                      }
-                                                    },
-                                                    activeColor:
-                                                        const Color(0xFF3F9DD1),
-                                                    materialTapTargetSize:
-                                                        MaterialTapTargetSize
-                                                            .shrinkWrap,
-                                                    visualDensity:
-                                                        VisualDensity.compact,
-                                                  ),
-                                                  const Text(
-                                                    'Excluding',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
+                                // Consumer<CustomerCareWebMainProvider>(
+                                //   builder: (context, carePro, child) {
+                                //     return Row(
+                                //       mainAxisAlignment:
+                                //           MainAxisAlignment.center,
+                                //       children: [
+                                //         Expanded(
+                                //           child: InkWell(
+                                //             onTap: () {
+                                //               carePro!.setCustomerVatType(
+                                //                   'INCLUDING');
+                                //             },
+                                //             child: Container(
+                                //               padding:
+                                //                   const EdgeInsets.symmetric(
+                                //                       horizontal: 8,
+                                //                       vertical: 8),
+                                //               decoration: BoxDecoration(
+                                //                 borderRadius:
+                                //                     BorderRadius.circular(17),
+                                //                 color: Colors.white,
+                                //                 border: Border.all(
+                                //                   color: carePro!
+                                //                               .customerVatType ==
+                                //                           'INCLUDING'
+                                //                       ? const Color(0xFF3F9DD1)
+                                //                       : Colors.grey
+                                //                           .withOpacity(0.3),
+                                //                   width:
+                                //                       carePro!.customerVatType ==
+                                //                               'INCLUDING'
+                                //                           ? 2
+                                //                           : 1,
+                                //                 ),
+                                //               ),
+                                //               child: Row(
+                                //                 mainAxisAlignment:
+                                //                     MainAxisAlignment.center,
+                                //                 children: [
+                                //                   Radio<String>(
+                                //                     value: 'INCLUDING',
+                                //                     groupValue: carePro!
+                                //                         .customerVatType,
+                                //                     onChanged: (String? value) {
+                                //                       if (value != null) {
+                                //                         carePro!
+                                //                             .setCustomerVatType(
+                                //                                 value);
+                                //                       }
+                                //                     },
+                                //                     activeColor:
+                                //                         const Color(0xFF3F9DD1),
+                                //                     materialTapTargetSize:
+                                //                         MaterialTapTargetSize
+                                //                             .shrinkWrap,
+                                //                     visualDensity:
+                                //                         VisualDensity.compact,
+                                //                   ),
+                                //                   const Text(
+                                //                     'Including',
+                                //                     style: TextStyle(
+                                //                       fontSize: 12,
+                                //                       fontWeight:
+                                //                           FontWeight.w500,
+                                //                     ),
+                                //                   ),
+                                //                 ],
+                                //               ),
+                                //             ),
+                                //           ),
+                                //         ),
+                                //         const SizedBox(width: 12),
+                                //         Expanded(
+                                //           child: InkWell(
+                                //             onTap: () {
+                                //               carePro!.setCustomerVatType(
+                                //                   'EXCLUDING');
+                                //             },
+                                //             child: Container(
+                                //               padding:
+                                //                   const EdgeInsets.symmetric(
+                                //                       horizontal: 8,
+                                //                       vertical: 8),
+                                //               decoration: BoxDecoration(
+                                //                 borderRadius:
+                                //                     BorderRadius.circular(17),
+                                //                 color: Colors.white,
+                                //                 border: Border.all(
+                                //                   color: carePro!
+                                //                               .customerVatType ==
+                                //                           'EXCLUDING'
+                                //                       ? const Color(0xFF3F9DD1)
+                                //                       : Colors.grey
+                                //                           .withOpacity(0.3),
+                                //                   width:
+                                //                       carePro!.customerVatType ==
+                                //                               'EXCLUDING'
+                                //                           ? 2
+                                //                           : 1,
+                                //                 ),
+                                //               ),
+                                //               child: Row(
+                                //                 mainAxisAlignment:
+                                //                     MainAxisAlignment.center,
+                                //                 children: [
+                                //                   Radio<String>(
+                                //                     value: 'EXCLUDING',
+                                //                     groupValue: carePro!
+                                //                         .customerVatType,
+                                //                     onChanged: (String? value) {
+                                //                       if (value != null) {
+                                //                         carePro!
+                                //                             .setCustomerVatType(
+                                //                                 value);
+                                //                       }
+                                //                     },
+                                //                     activeColor:
+                                //                         const Color(0xFF3F9DD1),
+                                //                     materialTapTargetSize:
+                                //                         MaterialTapTargetSize
+                                //                             .shrinkWrap,
+                                //                     visualDensity:
+                                //                         VisualDensity.compact,
+                                //                   ),
+                                //                   const Text(
+                                //                     'Excluding',
+                                //                     style: TextStyle(
+                                //                       fontSize: 12,
+                                //                       fontWeight:
+                                //                           FontWeight.w500,
+                                //                     ),
+                                //                   ),
+                                //                 ],
+                                //               ),
+                                //             ),
+                                //           ),
+                                //         ),
+                                //       ],
+                                //     );
+                                //   },
+                                // ),
 
                                 // Pet Bottle Product Selection - Only show when Pet Bottle Customer is enabled
                                 Consumer<CustomerCareWebMainProvider>(
@@ -1975,17 +1987,19 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   },
                                 ),
                                 const SizedBox(height: 16),
-                                // Current Supplier ID
+                                // Current Supplier
                                 Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, log, child) {
                                     return buildFormField(
-                                      controller: log
-                                          .enquiryCustomerCurrentSupplierIdCt,
-                                      label: "Current Supplier ID",
-                                      hint: "Enter supplier ID",
+                                      controller: log.currentSupplierController,
+                                      label: "Current Supplier",
+                                      hint: "Select Current Supplier",
                                       focusNode: FocusNode(),
                                       isRequired: false,
-                                      keyboardType: TextInputType.text,
+                                      readOnly: true,
+                                      onTap: () {
+                                        showCurrentSupplierBottomSheetForCC(context, log);
+                                      },
                                     );
                                   },
                                 ),
@@ -2319,6 +2333,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         ? const CircularProgressIndicator()
                                         : KeyboardAutocompleteTextFieldNewForRoute(
                                             hint: 'Select Route',
+                                            enabled: true,
                                             nextFocusNode:
                                                 _customerFormData.locationFocus,
                                             options: routeValue
@@ -2544,44 +2559,76 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     },
                                   ),
                                   const SizedBox(height: 14),
+                                  // Consumer<MapProvider>(
+                                  //     builder: (context12, mapPro, child) {
+                                  //   return buildFormField(
+                                  //     controller: log.customerBuildingLocation,
+                                  //     // controller: _customerFormData
+                                  //     //     .buildingLocationController,
+                                  //     label: "Building Location",
+                                  //     hint: "Enter Building Location",
+                                  //     focusNode: _customerFormData
+                                  //         .buildingLocationFocus,
+                                  //     nextFocus:
+                                  //         _customerFormData.streetNameFocus,
+                                  //     isRequired: false,
+                                  //     onTap: () async {
+                                  //       await mapPro.clearMapControllers();
+                                  //       callNext(
+                                  //         DetailedMapWebScreen(
+                                  //           onLocationPicked: (LatLng location,
+                                  //               String address) {
+                                  //             // Optionally, you can update your UI or state here with the picked location
+                                  //             log.customerBuildingLocation
+                                  //                     .text =
+                                  //                 mapPro.selectedLocation !=
+                                  //                         null
+                                  //                     ? ' ${mapPro.address}'
+                                  //                     : 'No location selected';
+                                  //             FocusScope.of(context)
+                                  //                 .requestFocus(
+                                  //                     _customerFormData
+                                  //                         .streetNameFocus);
+                                  //           },
+                                  //         ),
+                                  //         context,
+                                  //       );
+                                  //     },
+                                  //     readOnly: true,
+                                  //   );
+                                  // }),
                                   Consumer<MapProvider>(
-                                      builder: (context12, mapPro, child) {
-                                    return buildFormField(
-                                      controller: log.customerBuildingLocation,
-                                      // controller: _customerFormData
-                                      //     .buildingLocationController,
-                                      label: "Building Location",
-                                      hint: "Enter Building Location",
-                                      focusNode: _customerFormData
-                                          .buildingLocationFocus,
-                                      nextFocus:
-                                          _customerFormData.streetNameFocus,
-                                      isRequired: false,
-                                      onTap: () async {
-                                        await mapPro.clearMapControllers();
-                                        callNext(
-                                          DetailedMapWebScreen(
-                                            onLocationPicked: (LatLng location,
-                                                String address) {
-                                              // Optionally, you can update your UI or state here with the picked location
-                                              log.customerBuildingLocation
-                                                      .text =
-                                                  mapPro.selectedLocation !=
-                                                          null
-                                                      ? ' ${mapPro.address}'
-                                                      : 'No location selected';
-                                              FocusScope.of(context)
-                                                  .requestFocus(
-                                                      _customerFormData
-                                                          .streetNameFocus);
-                                            },
+                                    builder: (context12, mapPro, child) {
+                                      return buildFormField(
+                                        controller: log.customerBuildingLocation,
+                                        label: "Building Location",
+                                        hint: "Enter Building Location",
+                                        focusNode: _customerFormData.buildingLocationFocus,
+                                        nextFocus: _customerFormData.streetNameFocus,
+                                        readOnly: false,
+
+                                        prefixIcon: IconButton(
+                                          icon: const Icon(
+                                            Icons.location_on,
+                                            color: Colors.red,
                                           ),
-                                          context,
-                                        );
-                                      },
-                                      readOnly: true,
-                                    );
-                                  }),
+
+                                          onPressed: () async {
+                                            await mapPro.clearMapControllers();
+
+                                            callNext(
+                                              DetailedMapWebScreen(
+                                                onLocationPicked: (LatLng location, String address) {
+                                                  log.customerBuildingLocation.text = address;
+                                                },
+                                              ),
+                                              context,
+                                            );
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  ),
                                   const SizedBox(
                                     height: 17,
                                   ),
@@ -5272,10 +5319,10 @@ Map<String, dynamic> validateForm(
         'At least one service day is required';
   }
 
-  if (log.streetNameController.text.trim().isEmpty) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['streetName'] = 'Street name is required';
-  }
+  // if (log.streetNameController.text.trim().isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['streetName'] = 'Street name is required';
+  // }
 
   // Validate Previous Weekly Consumption - REMOVED: Not mandatory
   // if (previousWeeklyConception.isEmpty) {
@@ -5317,10 +5364,10 @@ Map<String, dynamic> validateForm(
       validationResult['errors']['designation'] = 'Designation is required';
     }
 
-    if (log.streetNameController.text.trim().isEmpty) {
-      validationResult['isValid'] = false;
-      validationResult['errors']['streetName'] = 'Street name is required';
-    }
+    // if (log.streetNameController.text.trim().isEmpty) {
+    //   validationResult['isValid'] = false;
+    //   validationResult['errors']['streetName'] = 'Street name is required';
+    // }
 
     if (log.isCreditCustomer) {
       if (log.creditLimitController.text.trim().isEmpty) {
@@ -5642,6 +5689,16 @@ Widget buildDeliveryDayDropdown(
     'Sunday',
   ];
 
+  final Map<String, String> dayShortCodes = {
+    'Monday': 'MON',
+    'Tuesday': 'TUE',
+    'Wednesday': 'WED',
+    'Thursday': 'THU',
+    'Friday': 'FRI',
+    'Saturday': 'SAT',
+    'Sunday': 'SUN',
+  };
+
   return Consumer<CustomerCareWebMainProvider>(
     builder: (context, provider, child) {
       return SizedBox(
@@ -5678,7 +5735,7 @@ Widget buildDeliveryDayDropdown(
                     children: provider.selectedDeliveryDays.map((day) {
                       return Chip(
                         label: Text(
-                          day,
+                          dayShortCodes[day] ?? day,
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -6041,6 +6098,382 @@ Widget _buildPetBottleProductSelectionDialog(
             ],
           );
         },
+      );
+    },
+  );
+}
+
+void showCurrentSupplierBottomSheetForCC(BuildContext context, CustomerCareWebMainProvider provider) {
+  TextEditingController searchController = TextEditingController();
+  searchController.text = provider.currentSupplierController.text;
+  int? selectedIndex;
+
+  // Set initial filtered list to all suppliers
+  provider.filteredCurrentSupplierList = List.from(provider.currentSupplierList);
+
+  showDialog(
+    context: context,
+    builder: (context88) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        child: StatefulBuilder(builder: (context56, setState) {
+          return Container(
+            width: 450,
+            height: 600,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 15,
+              ),
+              child: Column(
+                children: [
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 8.0),
+                        child: Text(
+                          "Select or Add Current Supplier",
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: searchController,
+                    style: const TextStyle(color: Colors.black),
+                    onChanged: (value) {
+                      setState(() {
+                        provider.filteredCurrentSupplierList = provider
+                            .currentSupplierList
+                            .where((supplier) => supplier.SupplierName
+                                .toLowerCase()
+                                .contains(value.toLowerCase()))
+                            .toList();
+                      });
+                    },
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                      hintText: "Select Current Supplier",
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.grey),
+                                ),
+                                child: const Icon(Icons.close, size: 17),
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  searchController.clear();
+                                  provider.setCurrentSupplier('', '');
+                                  provider.filteredCurrentSupplierList =
+                                      List.from(provider.currentSupplierList);
+                                });
+                              },
+                            )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 15,
+                      horizontal: 10,
+                    ),
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.pop(context88);
+                        showAddNewSupplierBottomSheetForCC(context, provider);
+                      },
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.add,
+                            size: 20,
+                            color: Color(0xFF3F9DD1),
+                          ),
+                          Text(
+                            " Add New Current Supplier",
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF3F9DD1)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: provider.filteredCurrentSupplierList.isNotEmpty
+                        ? ListView.separated(
+                            itemCount: provider.filteredCurrentSupplierList
+                                .where((supplier) =>
+                                    supplier.SupplierName.trim().isNotEmpty)
+                                .toList()
+                                .length,
+                            padding: const EdgeInsets.only(bottom: 15),
+                            separatorBuilder: (_, index) =>
+                                const Divider(height: 1),
+                            itemBuilder: (_, index) {
+                              var item = provider.filteredCurrentSupplierList
+                                  .where((supplier) =>
+                                      supplier.SupplierName.trim().isNotEmpty)
+                                  .toList()[index];
+                              bool isSelected = selectedIndex == index ||
+                                  provider.enquiryCustomerCurrentSupplierIdCt.text == item.supplierId;
+                              return InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedIndex = index;
+                                    provider.setCurrentSupplier(
+                                        item.SupplierName, item.supplierId);
+                                  });
+                                  Navigator.pop(context88);
+                                },
+                                child: Container(
+                                  color: isSelected
+                                      ? const Color(0xFFDBF3FF)
+                                      : Colors.transparent,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                      horizontal: 10,
+                                    ),
+                                    child: Text(
+                                      item.SupplierName,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          )
+                        : const Padding(
+                            padding: EdgeInsets.only(top: 80),
+                            child: Text(
+                              "No Data found !!!",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      );
+    },
+  );
+}
+
+void showAddNewSupplierBottomSheetForCC(BuildContext context, CustomerCareWebMainProvider provider) {
+  TextEditingController nameController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+
+  showDialog(
+    context: context,
+    builder: (context88) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        child: StatefulBuilder(builder: (context56, setState) {
+          return Container(
+            width: 400,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 15,
+              ),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(left: 8.0),
+                          child: Text(
+                            "Add New Current Supplier",
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 10.0),
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Current Supplier',
+                                  style: GoogleFonts.plusJakartaSans(
+                                      textStyle: const TextStyle(
+                                          color: Color(0xFF333333),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 2,
+                          ),
+                          TextFormField(
+                            controller: nameController,
+                            style: GoogleFonts.poppins(
+                                textStyle: const TextStyle(
+                                    color: Color(0xFF333333),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500)),
+                            maxLines: 1,
+                            keyboardType: TextInputType.name,
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 1, horizontal: 10),
+                              hintText: "Current Supplier",
+                              border: const OutlineInputBorder(
+                                borderSide: BorderSide(color: Color(0xFFB4B4B4)),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(10)),
+                              ),
+                              enabledBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(color: Color(0xFFB4B4B4)),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(10)),
+                              ),
+                              disabledBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(color: Color(0xFFB4B4B4)),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(10)),
+                              ),
+                              focusedBorder: const OutlineInputBorder(
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(10.0)),
+                              ),
+                              hintStyle: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.grey),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please add current supplier';
+                              } else {
+                                bool containsSupplierName =
+                                    provider.currentSupplierList.any(
+                                  (location) =>
+                                      location.SupplierName.toLowerCase() ==
+                                      value.toLowerCase(),
+                                );
+                                if (containsSupplierName) {
+                                  return 'Current supplier already exists';
+                                }
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => Navigator.pop(context88),
+                            child: Container(
+                              height: 45,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.black54),
+                                  borderRadius: BorderRadius.circular(30)),
+                              child: const Text(
+                                "Close",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              if (formKey.currentState!.validate()) {
+                                provider.setCurrentSupplier(
+                                    nameController.text, '');
+                                Navigator.pop(context88);
+                              }
+                            },
+                            child: Container(
+                              height: 45,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  color: const Color(0xFF3F9DD1),
+                                  borderRadius: BorderRadius.circular(30)),
+                              child: const Text(
+                                "Add",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
       );
     },
   );
