@@ -697,6 +697,7 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_BY_PHONE': userData["phoneNumber"] ?? "",
       'ADDED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
       'CANCELLED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
+      'CANCELLED_BY_NAME': (userData["userName"] ?? "").toUpperCase(),
       'PHONE_ORDER_STATUS': "CANCELLED",
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
@@ -924,6 +925,54 @@ class SalesManProvider extends ChangeNotifier {
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {
         print("Not in CUSTOMER_CARE_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_LOGS if it exists there
+      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_PENDING_TASKS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_LOGS if it exists there
+      await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_PENDING_TASKS");
         // ignore: invalid_return_type_for_catch_error
         return Future.value();
       });
@@ -7442,6 +7491,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -7457,6 +7507,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -7474,6 +7525,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -7956,6 +8008,23 @@ class SalesManProvider extends ChangeNotifier {
       String regionIdForBill = customerData.regionId;
       String regionNameForBill = customerData.region;
 
+      // ─── DEBUG: initial values from customerData ───
+      print("=== SHIFT_LOCATION BILL DEBUG START ===");
+      print("fromShiftLocation: $fromShiftLocation");
+      print("ticketData: $ticketData");
+      print("ticketData?.callType: ${ticketData?.callType}");
+      print("customerData.route (initial): ${customerData.route}");
+      print("customerData.regionId (initial): ${customerData.regionId}");
+      print("customerData.region (initial): ${customerData.region}");
+      print("ticketData?.shiftedRoute: ${ticketData?.shiftedRoute}");
+      print("ticketData?.shiftedRouteId: ${ticketData?.shiftedRouteId}");
+      print("ticketData?.shiftedRegion: ${ticketData?.shiftedRegion}");
+      print("ticketData?.shiftedRegionId: ${ticketData?.shiftedRegionId}");
+      print("ticketData?.shiftedBuildingName: ${ticketData?.shiftedBuildingName}");
+      print("ticketData?.shiftedLocation: ${ticketData?.shiftedLocation}");
+      print("ticketData?.shiftedDeliveryDay: ${ticketData?.shiftedDeliveryDay}");
+      // ──────────────────────────────────────────────
+
       if (callType == "PRODUCT RETURN" && ticketData != null) {
         routeNumberForBill = ticketData.assignedRoute;
         print(
@@ -7971,19 +8040,26 @@ class SalesManProvider extends ChangeNotifier {
         }
       } else if (ticketData != null) {
         if (ticketData.callType == "SHIFT_LOCATION") {
+          print("--- Entering SHIFT_LOCATION route override block ---");
           if (ticketData.shiftedRoute != null) {
             routeNumberForBill = ticketData.shiftedRoute!;
             print(
                 "Using SHIFT_LOCATION shifted route for bill: $routeNumberForBill");
+          } else {
+            print("⚠️ shiftedRoute is NULL — using customerData.route: $routeNumberForBill");
           }
           if (ticketData.shiftedRegionId != null) {
             regionIdForBill = ticketData.shiftedRegionId!;
             print("Using SHIFT_LOCATION shifted region ID: $regionIdForBill");
+          } else {
+            print("⚠️ shiftedRegionId is NULL — using customerData.regionId: $regionIdForBill");
           }
           if (ticketData.shiftedRegion != null) {
             regionNameForBill = ticketData.shiftedRegion!;
             print(
                 "Using SHIFT_LOCATION shifted region name: $regionNameForBill");
+          } else {
+            print("⚠️ shiftedRegion is NULL — using customerData.region: $regionNameForBill");
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
           routeNumberForBill = ticketData.routeNumber;
@@ -7993,7 +8069,18 @@ class SalesManProvider extends ChangeNotifier {
           regionNameForBill = ticketData.region;
           print("Using NEW_CONNECTION region name: $regionNameForBill");
         }
+      } else {
+        print("⚠️ ticketData is NULL — all bill fields taken from customerData");
       }
+
+      // ─── DEBUG: final values going into BILLS ───
+      print("--- Final values before BILLS write ---");
+      print("routeNumberForBill: $routeNumberForBill");
+      print("regionIdForBill: $regionIdForBill");
+      print("regionNameForBill: $regionNameForBill");
+      print("BILL docId will be: ${customerData.route}_$key");
+      print("=== SHIFT_LOCATION BILL DEBUG END ===");
+      // ────────────────────────────────────────────
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
       salesMap["REGION_ID"] = regionIdForBill;

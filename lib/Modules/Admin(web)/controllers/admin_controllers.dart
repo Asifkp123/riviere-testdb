@@ -17637,6 +17637,8 @@ class AdminProvider with ChangeNotifier {
     TextEditingController()
   ];
   String taxCategory = "INCLUDING";
+  Map<String, dynamic> editData = {};
+
   void loadCustomerPhones(CustomerReportModel customer) {
     phoneController.text = customer.customerPhone;
     whatsappController.text = customer.whatsappNumber;
@@ -17669,6 +17671,33 @@ class AdminProvider with ChangeNotifier {
     taxCategory = customer.taxCategory;
     customerStatus = customer.customerStatus;
 
+    editData["CUSTOMER_CODE"] = customer.customerCode;
+    editData["EMAIL_ID"] = customer.email;
+    editData["CUSTOMER_CATEGORY"] = customer.customerCategory;
+    editData["DND_STATUS"] = customer.dndStatus.isEmpty ? "INACTIVE" : customer.dndStatus;
+    editData["VACATION_STATUS"] = customer.vacationStatus.isEmpty ? "INACTIVE" : customer.vacationStatus;
+    editData["ROUTE_NUMBER"] = customer.route;
+    editData["REGION"] = customer.region;
+    editData["SECTION"] = customer.section;
+    editData["BUILDING_NAME"] = customer.buildingName;
+    editData["BUILDING_NUMBER"] = customer.buildingNumber;
+    editData["FLOOR"] = customer.floor;
+    editData["ROOM_NUMBER"] = customer.roomNumber;
+    editData["LAND_MARK"] = customer.landmark;
+    editData["STREET_NAME"] = customer.street;
+    editData["MAIN_ROAD"] = customer.road;
+    editData["LOCATION"] = customer.location;
+    editData["SERVICE_DAY"] = customer.serviceDay.join(", ");
+    editData["REQUIRED_BOTTLES"] = customer.requiredBottles.toString();
+    editData["DSR_BOTTLES"] = customer.dsrBottles.toString();
+    editData["VAT_AMOUNT"] = customer.vatAmount.toString();
+    editData["DEPOSIT"] = customer.depositCount.toString();
+    editData["FACILITY"] = customer.facilityCount.toString();
+    editData["HOT_AND_COOL_DISPENSOR"] = customer.hotAndCoolDispenserCount.toString();
+    editData["ADDED_BY_NAME"] = customer.salesman;
+    editData["ADDED_ADMIN_TYPE"] = customer.addedType;
+    editData["REMARKS"] = customer.remark;
+
     /// clear existing alternate controllers
     customerPhoneControllers.clear();
 
@@ -17694,6 +17723,22 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  final Set<String> activeEditFields = {};
+
+  bool isFieldEditing(String fieldKey) {
+    return activeEditFields.contains(fieldKey);
+  }
+
+  void startEditing(String fieldKey) {
+    activeEditFields.add(fieldKey);
+    notifyListeners();
+  }
+
+  void stopEditing(String fieldKey) {
+    activeEditFields.remove(fieldKey);
+    notifyListeners();
+  }
+
   void clearCustomerEdit() {
     nameController.clear();
     phoneController.clear();
@@ -17702,6 +17747,8 @@ class AdminProvider with ChangeNotifier {
     vatAmountController.clear();
     taxCategory = "INCLUDING";
     customerStatus = "ACTIVE";
+    editData.clear();
+    activeEditFields.clear();
     notifyListeners();
   }
 
@@ -17783,30 +17830,83 @@ class AdminProvider with ChangeNotifier {
   Future<void> updateCustomerDetails({
     required String customerId,
     required String customerName,
-    required String region,
-    required String location,
-    required String buildingName,
-    required String taxCategory,
+    required String customerPhone,
+    required String whatsappNumber,
+    required List<String> customerPhoneNumbers,
     required double? customerPrice,
+    required String taxCategory,
     required String customerStatus,
+    required String customerCode,
+    required String email,
+    required String customerCategory,
+    required String dndStatus,
+    required String vacationStatus,
+    required String route,
+    required String region,
+    required String section,
+    required String buildingName,
+    required String buildingNumber,
+    required String floor,
+    required String roomNumber,
+    required String landmark,
+    required String street,
+    required String road,
+    required int requiredBottles,
+    required int dsrBottles,
+    required double vatAmount,
+    required int depositCount,
+    required int facilityCount,
+    required int hotAndCoolDispenserCount,
+    required String salesman,
+    required String addedType,
+    required String remark,
+    required String location,
+    required List<String> serviceDay,
   }) async {
     try {
       isUpdatingCustomer = true;
       notifyListeners();
-
-      List<String> phones = getAllPhones();
-
+               print("wjhbfvjhwrbvjhr"+customerId);
       await db.collection("CUSTOMERS").doc(customerId).set({
         "CUSTOMER_NAME": customerName,
-        "CUSTOMER_PHONE": phoneController.text,
-        "WHATSAPP_NUMBER": whatsappController.text,
-        "CUSTOMER_PHONE_NUMBERS": phones,
+        "CUSTOMER_PHONE": customerPhone,
+        "WHATSAPP_NUMBER": whatsappNumber,
+        "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
         "CUSTOMER_PRICE": customerPrice,
         "CUSTOMER_TAX_CATEGORY": taxCategory,
         "CUSTOMER_STATUS": customerStatus,
+        "CUSTOMER_CODE": customerCode,
+        "EMAIL_ID": email,
+        "CUSTOMER_CATEGORY": customerCategory,
+        "DND_STATUS": dndStatus,
+        "VACATION_STATUS": vacationStatus,
+        "ROUTE_NUMBER": route,
+        "REGION": region,
+        "SECTION": section,
+        "BUILDING_NAME": buildingName,
+        "BUILDING_NUMBER": buildingNumber,
+        "FLOOR": floor,
+        "ROOM_NUMBER": roomNumber,
+        "LAND_MARK": landmark,
+        "STREET_NAME": street,
+        "MAIN_ROAD": road,
+        "REQUIRED_BOTTLES": requiredBottles,
+        "DSR_BOTTLES": dsrBottles,
+        "VAT_AMOUNT": vatAmount,
+        "ADDED_BY_NAME": salesman,
+        "ADDED_ADMIN_TYPE": addedType,
+        "REMARKS": remark,
+        "LOCATION": location,
+        "DELIVERY_DAY": serviceDay,
+        "FIVE_GALLON_BOTTLE": {
+          "DEPOSIT": depositCount,
+          "FACILITY": facilityCount,
+          "TOTAL_COUNT": (depositCount + facilityCount).toDouble(),
+          "HOT_AND_COOL_DISPENSOR": hotAndCoolDispenserCount,
+        },
         "SEARCHABLE_FIELD": generateTrigrams(
           customerName,
-          phoneController.text,
+          customerPhone,
           location,
           buildingName,
           region,

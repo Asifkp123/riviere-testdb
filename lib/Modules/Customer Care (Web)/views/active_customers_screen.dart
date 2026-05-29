@@ -1073,21 +1073,23 @@ class ActiveCustomersScreen extends StatelessWidget {
                         : _buildActiveCustomerTable(
                             provider.filterCustomersReportList, context),
               ),
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context, va, child) {
-                return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: va.isLoadingCustomers
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: blue0DED,
-                              // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                            ),
-                          )
-                        : PaginationCustomerCareWidget());
-              }),
+              Align(
+                child: Consumer<CustomerCareWebMainProvider>(
+                    builder: (context, va, child) {
+                  return Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: va.isLoadingCustomers
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                color: blue0DED,
+                                // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                              ),
+                            )
+                          : PaginationCustomerCareWidget());
+                }),
+              ),
               // Container(
               //   padding: EdgeInsets.symmetric(vertical: 8.0),
               //   color: Colors.blueGrey[50],

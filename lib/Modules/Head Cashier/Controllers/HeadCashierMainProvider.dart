@@ -5801,11 +5801,39 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchShortageOrExcessForCashier(String regionId,
-      String routeNumber, String type, BuildContext context) async {
+      String routeNumber, String type, BuildContext context, {String? staffId}) async {
     print("Fetching $type for region: $regionId");
     customersByPaymentTypeList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
+
+    Map<String, String> executiveNames = {};
+    Map<String, String> executiveIds = {};
+
+    try {
+      final executivesSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      for (var doc in executivesSnapshot.docs) {
+        final data = doc.data();
+        final name = data['STAFF_NAME']?.toString() ?? '';
+        final sid = data['STAFF_ID']?.toString() ?? '';
+        final routes = data['STAFF_ROUTE'] ?? [];
+
+        if (routes is List) {
+          for (var r in routes) {
+            executiveNames[r.toString().trim()] = name;
+            executiveIds[r.toString().trim()] = sid;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching executives for region: $e");
+    }
     final dateProvider =
         Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
     final start = dateProvider.startDateForRegionSalesReport;
@@ -5846,6 +5874,29 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
+
+        if (staffId != null && staffId.isNotEmpty) {
+          final docRoutes = data["ROUTE_NUMBER"] as List<dynamic>? ?? [];
+          final String originalId = (data["ADDED_BY"] ?? "").toString();
+          bool matchFound = false;
+
+          for (var r in docRoutes) {
+            final String trimmedRoute = r.toString().trim();
+            final String execId = executiveIds[trimmedRoute] ?? '';
+            final String sid = execId.isNotEmpty ? execId : originalId;
+
+            if (sid == staffId) {
+              matchFound = true;
+              break;
+            }
+          }
+
+          if (!matchFound) {
+            if (originalId != staffId) {
+              continue;
+            }
+          }
+        }
 
         // Route numbers
         String routeNumbers =
@@ -6007,9 +6058,36 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponSalesForCashier(String regionId, DateTime startDate,
-      DateTime endDate, String? routeNumber) async {
+      DateTime endDate, String? routeNumber, {String? staffId}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
+    Map<String, String> executiveNames = {};
+    Map<String, String> executiveIds = {};
+
+    try {
+      final executivesSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      for (var doc in executivesSnapshot.docs) {
+        final data = doc.data();
+        final name = data['STAFF_NAME']?.toString() ?? '';
+        final sid = data['STAFF_ID']?.toString() ?? '';
+        final routes = data['STAFF_ROUTE'] ?? [];
+
+        if (routes is List) {
+          for (var r in routes) {
+            executiveNames[r.toString().trim()] = name;
+            executiveIds[r.toString().trim()] = sid;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching executives for region: $e");
+    }
     try {
       couponReportListForHC.clear();
       totalSalesCouponCount = 0;
@@ -6043,6 +6121,15 @@ class HeadCashierMainProvider with ChangeNotifier {
         for (var element in snapshot.docs) {
           print('${element.id} JJKKKKDKDJ ');
           Map<String, dynamic> map = element.data();
+
+          final String route = (map['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+          final String originalId = (map['ADDED_BY_ID'] ?? 'Unknown').toString();
+          final String execId = executiveIds[route] ?? '';
+          final String sid = execId.isNotEmpty ? execId : originalId;
+
+          if (staffId != null && staffId.isNotEmpty && sid != staffId) {
+            continue;
+          }
           couponReportListForHC.add(SalesReportModelForSe.fromMap(map));
           final double couponAmount = (map['GRAND_TOTAL'] ?? 0.0).toDouble();
           totalCouponBookSaleAmount += couponAmount;
@@ -6863,11 +6950,40 @@ class HeadCashierMainProvider with ChangeNotifier {
       String regionId,
       String routeNumber,
       DateTime startDate,
-      DateTime endDate) async {
+      DateTime endDate,
+      {String? staffId}) async {
     print(fromWhere + ' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
+
+    Map<String, String> executiveNames = {};
+    Map<String, String> executiveIds = {};
+
+    try {
+      final executivesSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      for (var doc in executivesSnapshot.docs) {
+        final data = doc.data();
+        final name = data['STAFF_NAME']?.toString() ?? '';
+        final sid = data['STAFF_ID']?.toString() ?? '';
+        final routes = data['STAFF_ROUTE'] ?? [];
+
+        if (routes is List) {
+          for (var r in routes) {
+            executiveNames[r.toString().trim()] = name;
+            executiveIds[r.toString().trim()] = sid;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching executives for region: $e");
+    }
     // QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
     final startOfDay =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
@@ -6947,6 +7063,14 @@ class HeadCashierMainProvider with ChangeNotifier {
       print('${doc.id} Document ID');
 
       final data = doc.data();
+      final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+      final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+      final String execId = executiveIds[route] ?? '';
+      final String sid = execId.isNotEmpty ? execId : originalId;
+
+      if (staffId != null && staffId.isNotEmpty && sid != staffId) {
+        continue;
+      }
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
       final List<dynamic> agreements = data["AGREEMENTS"] != null
@@ -7322,6 +7446,14 @@ class HeadCashierMainProvider with ChangeNotifier {
     // cancelled with lost and cancel
     for (var doc in serviceSnapshot.docs) {
       final data = doc.data();
+      final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+      final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+      final String execId = executiveIds[route] ?? '';
+      final String sid = execId.isNotEmpty ? execId : originalId;
+
+      if (staffId != null && staffId.isNotEmpty && sid != staffId) {
+        continue;
+      }
 
       final List<dynamic> agreements = data["AGREEMENTS"] != null
           ? List<dynamic>.from(data["AGREEMENTS"])

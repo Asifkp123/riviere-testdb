@@ -133,7 +133,7 @@ class _SearchCustomerWidgetState extends State<Searchcustomerforcustomercaremana
           );
         }
       } catch (error) {
-        print("Error in handleSearch: $error");
+        print("Error in handleSearch for custcare: $error");
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: Colors.red,

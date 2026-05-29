@@ -731,6 +731,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         ),
                                         SizedBox(
                                           width: width / 10,
+                                          child: Text("Accepted By",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 10,
                                           child: Text("Date Of Delivery",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
@@ -740,6 +748,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Time Of Delivery",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text("Delivered By",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -851,15 +867,19 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     10), // Time Of Order
                                                 8: FixedColumnWidth(
                                                     width / 10), // Assigned To
-                                                9: FixedColumnWidth(width /
-                                                    10), // Date Of Delivery
+                                                9: FixedColumnWidth(
+                                                    width / 10), // Accepted By
                                                 10: FixedColumnWidth(width /
-                                                    10), // Time Of Delivery
+                                                    10), // Date Of Delivery
                                                 11: FixedColumnWidth(width /
-                                                    9), // Customer Message
+                                                    10), // Time Of Delivery
                                                 12: FixedColumnWidth(
-                                                    width / 9), // Remarks
+                                                    width / 10), // Delivered By
                                                 13: FixedColumnWidth(width /
+                                                    9), // Customer Message
+                                                14: FixedColumnWidth(
+                                                    width / 9), // Remarks
+                                                15: FixedColumnWidth(width /
                                                     9), // Delivery Status
                                               },
                                               children: List.generate(
@@ -1154,11 +1174,23 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         width,
                                                         height),
                                                     tableCellText(
+                                                        activity.acknowledgedBy.isEmpty || activity.acknowledgedBy == "-"
+                                                            ? "---"
+                                                            : activity.acknowledgedBy,
+                                                        width,
+                                                        height),
+                                                    tableCellText(
                                                         activity.deliveryDate,
                                                         width,
                                                         height),
                                                     tableCellText(
                                                         activity.deliveryTime,
+                                                        width,
+                                                        height),
+                                                    tableCellText(
+                                                        activity.completedBy.isEmpty || activity.completedBy == "-"
+                                                            ? "---"
+                                                            : activity.completedBy,
                                                         width,
                                                         height),
                                                     tableCellText(

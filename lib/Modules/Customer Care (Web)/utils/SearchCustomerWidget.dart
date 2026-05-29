@@ -204,7 +204,9 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
             customerPrice.isNotEmpty ? customerPrice : '0', // Simplified ternary
             (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),
           );
-
+          final regionName = carePro.regionList.isNotEmpty
+              ? carePro.regionList[0].regionName
+              : region;
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
           print("Customer ID set: ${activityLogPro.selectedCustomerRouteId}");
           // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
@@ -217,7 +219,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           activityLogPro.applyInitalActivityLogs("");
           activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
           activityLogPro.getUserName();
-          salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+          salesProvider.fetchPetBottlesAndAccessories(regionName);
           salesProvider.weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 
           await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
@@ -247,7 +249,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           );
         }
       } catch (error) {
-        print("Error in handleSearch: $error");
+        print("Error in handleSearch for homeScreen customer: $error");
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: Colors.red,

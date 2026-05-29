@@ -97,9 +97,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // getCustomerPhoneOrder();
       // fetchData();
       // getCustomerStatusCounts();
-      getAllProducts("", "");
+
+      // getAllProducts("", "");
       getGreetingMessage();
-      fetchAllProducts();
+      // fetchAllProducts();
       fetchRegions();
       getOffersForCC();
       getComplaintCategory();
@@ -107,10 +108,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _generateDateRangesForCurrentMonth();
       fetchComplaintTypes();
       getRegionsForAddNewCustomer();
-      fetchPhoneOrderJobRoles();
+      // fetchPhoneOrderJobRoles();
       fetchReturnJobRoles();
       fetchComplaintCategories();
-      getBuildingsByRegion('');
+      // getBuildingsByRegion('');
       // fetchTicketImage();
       initRecentSearches();
     }
@@ -6103,7 +6104,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final hits = result['hits'] as List;
 
-      print(hits);
       print("✅ CUSTOMER SEARCH SUCCESS");
 
       /// ✅ PAGINATION
@@ -7594,8 +7594,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedById: data['ADDED_BY_ID']?.toString() ?? '-',
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
           addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
-          addedByDate:
-              (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          addedByDate: data['ADDED_BY_DATE'] == null
+              ? DateTime.now()
+              : data['ADDED_BY_DATE'] is Timestamp
+              ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(
+              data['ADDED_BY_DATE'].toString()) ??
+              DateTime.now(),
           addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
           customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
         );
@@ -11381,6 +11386,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
         String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
+        String acknowledgedBy = map["ACKNOWLEDGED_BY"]?.toString() ?? "-";
+        String deliveryTime = "-";
+        if (map["COMPLETED_BY_DATE"] != null) {
+          if (map["COMPLETED_BY_DATE"] is Timestamp) {
+            try {
+              DateTime completedDateTime =
+                  (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
+              deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
+            } catch (e) {
+              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+            }
+          } else if (map["COMPLETED_BY_DATE"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
+              deliveryTime = DateFormat('hh:mm a').format(parsedDate);
+            } catch (e) {
+              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+            }
+          }
+        } else {
+          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+        }
+        String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
         // Add to activity list
         activityList.add(ActivityModel(
@@ -11527,9 +11555,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           completedBy,
           completedById,
           map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
-          map["DELIVERY_TIME"]?.toString() ?? "-",
+          rejectionRemark,
+          deliveryTime,
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
-          "", // Add missing 125th argument
+          map["CANCELLED_BY_NAME"]?.toString() ?? "-",
+          acknowledgedBy,
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data for document ID ${docs[i].id}: $e");
@@ -18851,15 +18881,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // SHIFTED_ROUTE_ID (get from route if available, otherwise empty)
     String? routeIdValue = "";
-    if (selectedPhoneOrderRouteId != null &&
-        selectedPhoneOrderRouteId!.isNotEmpty) {
+    final resolvedRouteNo = routeNo?.trim() ?? "";
+    if (resolvedRouteNo.isNotEmpty) {
       // Try to get ROUTE_ID from ROUTES collection
       try {
-        final routeDoc = await db
+        var routeDoc = await db
             .collection("ROUTES")
-            .where("ROUTE_NUMBER", isEqualTo: selectedPhoneOrderRouteId)
+            .where("ROUTE_NO", isEqualTo: resolvedRouteNo)
             .limit(1)
             .get();
+        if (routeDoc.docs.isEmpty) {
+          final parsedInt = int.tryParse(resolvedRouteNo);
+          if (parsedInt != null) {
+            routeDoc = await db
+                .collection("ROUTES")
+                .where("ROUTE_NO", isEqualTo: parsedInt)
+                .limit(1)
+                .get();
+          }
+        }
         if (routeDoc.docs.isNotEmpty) {
           routeIdValue = routeDoc.docs.first.id;
         }
@@ -18877,6 +18917,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // --- Firestore writes ---
+    print("--- SHIFT_LOCATION Details ---");
+    print("SHIFTED_ROUTE: ${ticketData['SHIFTED_ROUTE']}");
+    print("SHIFTED_ROUTE_ID: ${ticketData['SHIFTED_ROUTE_ID']}");
+    print("SHIFTED_REGION: ${ticketData['SHIFTED_REGION']}");
+    print("SHIFTED_REGION_ID: ${ticketData['SHIFTED_REGION_ID']}");
+    print("SHIFTING_LOCATION: ${ticketData['SHIFTING_LOCATION']}");
+    print("SHIFTED_BUILDING_NAME: ${ticketData['SHIFTED_BUILDING_NAME']}");
+    print("SHIFTED_BUILDING_NUMBER: ${ticketData['SHIFTED_BUILDING_NUMBER']}");
+    print("SHIFTED_BUILDING_ID: ${ticketData['SHIFTED_BUILDING_ID']}");
+    print("SHIFTED_FLOOR: ${ticketData['SHIFTED_FLOOR']}");
+    print("SHIFTED_ROOM_NUMBER: ${ticketData['SHIFTED_ROOM_NUMBER']}");
+    print("SHIFTED_STREET_NAME: ${ticketData['SHIFTED_STREET_NAME']}");
+    print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
+    print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
+    print("---------------------------------------");
     if (designationID == selectedJobRoll.jobRollID) {
       await db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -19432,6 +19487,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         debugPrint("⚠️ No route selected - saving empty SHIFTED_ROUTE");
       }
 
+      // SHIFTED_ROUTE_ID (get from route if available, otherwise empty)
+      String? routeIdValue = "";
+      if (selectedRoute.isNotEmpty) {
+        try {
+          var routeDoc = await db
+              .collection("ROUTES")
+              .where("ROUTE_NO", isEqualTo: selectedRoute)
+              .limit(1)
+              .get();
+          if (routeDoc.docs.isEmpty) {
+            final parsedInt = int.tryParse(selectedRoute);
+            if (parsedInt != null) {
+              routeDoc = await db
+                  .collection("ROUTES")
+                  .where("ROUTE_NO", isEqualTo: parsedInt)
+                  .limit(1)
+                  .get();
+            }
+          }
+          if (routeDoc.docs.isNotEmpty) {
+            routeIdValue = routeDoc.docs.first.id;
+          }
+        } catch (e) {
+          print("Error fetching ROUTE_ID: $e");
+        }
+      }
+      updatedData['SHIFTED_ROUTE_ID'] = routeIdValue;
+
       // Image
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
@@ -19449,6 +19532,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (updatedData.isEmpty) {
         return TicketResult(success: false, message: 'Nothing to update');
       }
+
+      print("--- EDIT SHIFT_LOCATION Updated Details ---");
+      updatedData.forEach((key, value) {
+        print("$key: $value");
+      });
+      print("-------------------------------------------");
 
       final logsRef = db.collection("CUSTOMER_CARE_LOGS").doc(taskDocId);
       await logsRef.set(updatedData, SetOptions(merge: true));
@@ -26383,7 +26472,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     buildingList.clear();
     selectedBuilding = null;
 
-    if (regionId.isEmpty) {
+    if (regionId.isEmpty||regionId=='') {
       notifyListeners();
       return;
     }
