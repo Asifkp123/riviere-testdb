@@ -1548,7 +1548,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   Map<String, int> get executiveClosedCount => _executiveClosedCount;
   Future<void> fetchDailyClosingCounts({
     required String regionId,
-  }) async {
+  })
+  async {
     try {
       final now = DateTime.now();
       final startTimestamp =
@@ -7592,7 +7593,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Optionally send to Crashlytics here
     }
   }
-
+  void resetStaffState() {
+    _isStaffLoaded = false;
+    currentStaffDetails = null;
+    print("🔄 Staff state reset done");
+  }
   // Load non-critical data asynchronously to prevent login blocking
   void _loadNonCriticalDataAsync() {
     print("🔄 Starting async loading of non-critical data...");
@@ -7606,8 +7611,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             "📊 Loading sales executives, routes, executives, warehouse & vendors in parallel...");
         await Future.wait([
           fetchSalesExecutives(),
-          getStoreManagerApprovalPendingRoute(),
-          getStoreManagerApprovalPendingExecutive(),
+          getStoreManagerApprovalPendingRoute(regionId: staffRegionId),
+          getStoreManagerApprovalPendingExecutive(regionId: staffRegionId),
            fetchDailyClosingCounts(regionId: staffRegionId??''),
           getWarehousePending(),
           fetchVendors(),
