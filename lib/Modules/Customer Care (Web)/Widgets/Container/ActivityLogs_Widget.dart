@@ -1218,8 +1218,7 @@ class ActivityLogs_Widget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SizedBox(
-                  width: width / 3.5,
+                Expanded(
                   child: Text_Widget(
                     text: title == "Shift - Location"
                         ? log.shiftingLocation
@@ -1248,25 +1247,12 @@ class ActivityLogs_Widget extends StatelessWidget {
                     color: black1111,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 0),
-                  child: SizedBox(
-                    width: width / 14,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Text_Widget(
-                        text: "By ${log.agentName}",
-                        fontSize: font11,
-                        fontweight: wt500,
-                        color: grey5454,
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
             sizedBoxHT5,
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text_Widget(
                   text: outputDateTimeFormat.format(log.createdDateTime),

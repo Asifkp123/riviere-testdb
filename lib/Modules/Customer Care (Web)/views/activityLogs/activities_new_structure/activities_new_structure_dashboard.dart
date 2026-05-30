@@ -3868,6 +3868,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                       'Assigned to', activity.assignedStaffName.join(''))),
+
             ],
           ),
           const SizedBox(height: 16),
@@ -4557,6 +4558,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               ),
             ],
           ),
+          activity.assignedTo == "Sales Executive"
+              ? _buildDetailItemList(
+              'Assigned to', activity.assignedStaffName)
+              : _buildDetailItem(
+              'Assigned to', activity.assignedRoute),
         ],
       ),
     );
