@@ -698,6 +698,7 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
       'CANCELLED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
       'CANCELLED_BY_NAME': (userData["userName"] ?? "").toUpperCase(),
+      'CANCELLED_BY_ID': userData["userId"] ?? "",
       'PHONE_ORDER_STATUS': "CANCELLED",
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
@@ -764,6 +765,8 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["CANCELLATION_TYPE"] = cancellationTye;
     cancelMap["RESPONSE_STATUS"] = "PENDING";
     cancelMap["CANCELLED_DATE"] = DateTime.now();
+    cancelMap["CANCELLED_BY_NAME"] = userData["userName"] ?? "";
+    cancelMap["CANCELLED_BY_ID"] = userData["userId"] ?? "";
 
     ///
     phoneOrderMap["CANCELLED_BY_ID"] = userData["userId"] ?? "";

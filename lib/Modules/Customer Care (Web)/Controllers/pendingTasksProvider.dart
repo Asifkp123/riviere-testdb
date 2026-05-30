@@ -2760,6 +2760,17 @@ print("processedDocIds");
       pendingTaskList.add(ActivityModel.fromMap(map, sl: serialNumber, docId: doc.id));
     }
 
+    const Map<String, int> statusOrder = {
+      'Pending': 0,
+      'Attending': 1,
+      'Completed': 2,
+    };
+    pendingTaskList.sort((a, b) {
+      final aOrder = statusOrder[a.calledStatus] ?? 3;
+      final bOrder = statusOrder[b.calledStatus] ?? 3;
+      return aOrder.compareTo(bOrder);
+    });
+
     filterpendingTaskList = List.from(pendingTaskList);
     notifyListeners();
   }
@@ -2848,6 +2859,8 @@ print("processedDocIds");
               'CANCELLED_ORDER_STATUS': newStatus,
               'ATTENDED_BY': userName,
               'ATTENDED_BY_ID': userId,
+              'CANCELLED_BY_NAME': userName,
+              'CANCELLED_BY_ID': userId,
               // Optional: clear caller info
               'CALLED_BY_NAME': FieldValue.delete(),
               'CALLED_BY_ID': FieldValue.delete(),
@@ -2864,6 +2877,8 @@ print("processedDocIds");
               // 'CANCELLED_ORDER_STATUS': newStatus,
               'CALLED_BY_NAME': userName,
               'CALLED_BY_ID': userId,
+              'CANCELLED_BY_NAME': userName,
+              'CANCELLED_BY_ID': userId,
               // Optional: clear attended info
               'ATTENDED_BY': FieldValue.delete(),
               'ATTENDED_BY_ID': FieldValue.delete(),
@@ -3089,6 +3104,15 @@ print("processedDocIds");
     }
     else if( callType=="On Vacation"){
       callType="MARK VACATION";
+    }
+    else if( callType=="Cancelled Orders" || callType=="Cancelled"){
+      callType="CANCELLED_ORDER";
+    }
+    else if (callType == "Rescheduled Orders") {
+      callType = "RESCHEDULED";
+    }
+    else if (callType == "Call Back") {
+      callType = "CALL_BACK";
     }
     // Define headers and field mappings for each call type
     Map<String, dynamic> callTypeConfigurations = {
@@ -3462,6 +3486,58 @@ print("processedDocIds");
           "Date of Delivery": "phoneOrderDeliveryDate",
         }
       },
+      "CANCELLED_ORDER": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Products",
+          "Quantity",
+          "Payment Type",
+          "Urgent Order",
+          "Date of Order",
+          "Time of Order",
+          "Customer Message",
+          "Assigned To",
+          "Cancelled By",
+          "Date of Delivery"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Products": "products",
+          "Quantity": "quantity",
+          "Payment Type": "paymentType",
+          "Urgent Order": "urgentOrder",
+          "Date of Order": "date",
+          "Time of Order": "time",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Cancelled By": "cancelledByName",
+          "Date of Delivery": "phoneOrderDeliveryDate",
+        }
+      },
       "PRODUCT RETURN": {
         "headers": [
           "Sl. No",
@@ -3616,8 +3692,8 @@ print("processedDocIds");
         ],
         "fieldMapping": {
           "Sl. No": "sl",
-          "Region": "customerRegion",
-          "Route": "customerRoute",
+          "Region": "region",
+          "Route": "route",
           "Customer Name": "customerName",
           "Customer ID": "customerId",
           "Mobile Number": "customerPhoneNumber",
@@ -3625,7 +3701,39 @@ print("processedDocIds");
           "Time": "time",
           "Status": "customerStatus"
         }
-      }
+      },
+      "RESCHEDULED": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name", "Customer Type",
+          "Customer Name", "Customer ID", "Mobile Number", "Service Day",
+          "Building Name", "Floor Number", "Room Number",
+          "Date", "Time", "Customer Message",
+          "Rescheduled By", "Rescheduled Date", "Rescheduled Remark",
+          "Follow Up By", "calledStatus"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage",
+          "Rescheduled By": "rescheduledByName",
+          "Rescheduled Date": "rescheduledDate",
+          "Rescheduled Remark": "rescheduledRemark",
+          "Follow Up By": "attentingBy",
+          "Status": "calledStatus",
+        }
+      },
     };
 
     // Get configuration for the specific call type
@@ -3922,6 +4030,12 @@ print("processedDocIds");
       case 'completedBy': return model.completedBy;
       case 'remarks': return model.remarks;
       case 'phoneOrderDeliveryStatus': return model.phoneOrderDeliveryStatus;
+      case 'cancelledByName': return model.cancelledByName;
+      case 'rescheduledByName': return model.rescheduledByName;
+      case 'rescheduledById': return model.rescheduledById;
+      case 'rescheduledDate': return model.rescheduledDate; // already formatted string
+      case 'rescheduledRemark':
+        return "-";
       default: return "";
     }
   }

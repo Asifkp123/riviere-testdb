@@ -2108,6 +2108,29 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
+                  String routeStr = task.customerRoute.isNotEmpty && task.customerRoute != "-"
+                      ? task.customerRoute
+                      : task.assignedRoute;
+
+                  String locationStr = task.location.isNotEmpty && task.location != "-"
+                      ? task.location
+                      : (task.customerRegion.isNotEmpty && task.customerRegion != "-"
+                      ? task.customerRegion
+                      : (task.shiftingLocation.isNotEmpty && task.shiftingLocation != "No Location selected"
+                      ? task.shiftingLocation
+                      : "-"));
+
+                  String buildingStr = "";
+                  if (task.customerBuildingName.isNotEmpty && task.customerBuildingName != "-") {
+                    buildingStr += task.customerBuildingName;
+                  }
+                  if (task.buildingNumber.isNotEmpty && task.buildingNumber != "-") {
+                    if (buildingStr.isNotEmpty) {
+                      buildingStr += " (${task.buildingNumber})";
+                    } else {
+                      buildingStr = task.buildingNumber;
+                    }
+                  }
 
                   return Consumer<PendingTaskProviderNew>(
                       builder: (context, taskProvider, child) {
@@ -2180,6 +2203,19 @@ class TasksListPanel extends StatelessWidget {
                                       fontWeight: FontWeight.w500,
                                       fontSize: 15,
                                     ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 16,
+                                    runSpacing: 4,
+                                    children: [
+                                      _buildInfoField(Icons.receipt_long_outlined, "Order ID", task.id),
+                                      _buildInfoField(Icons.alt_route, "Route", routeStr),
+                                      _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
+                                      _buildInfoField(Icons.apartment, "Building", buildingStr),
+                                      _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
+                                      _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
+                                    ],
                                   ),
                                   const SizedBox(height: 8),
 
@@ -2447,4 +2483,33 @@ String _getChannelIcon(String channel) {
     default:
       return 'assets/icons/laptop-phone-sync.png';
   }
+}
+
+Widget _buildInfoField(IconData icon, String label, String value) {
+  if (value.isEmpty || value == "-") {
+    return const SizedBox.shrink();
+  }
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 14, color: Colors.grey[500]),
+      const SizedBox(width: 4),
+      Text(
+        "$label: ",
+        style: GoogleFonts.poppins(
+          color: Colors.grey[500],
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+      ),
+      Text(
+        value,
+        style: GoogleFonts.poppins(
+          color: Colors.grey[700],
+          fontWeight: FontWeight.w400,
+          fontSize: 12,
+        ),
+      ),
+    ],
+  );
 }
