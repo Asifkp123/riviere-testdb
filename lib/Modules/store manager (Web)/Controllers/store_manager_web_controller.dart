@@ -1551,6 +1551,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   })
   async {
     try {
+      print("🚀 Fetching daily closing counts for region: $regionId");
       final now = DateTime.now();
       final startTimestamp =
           "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
@@ -1578,7 +1579,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       /// 🔁 Loop documents
       for (var doc in snapshot.docs) {
         final data = doc.data();
-
+        print("---- DOC ${doc.id} ALL FIELDS ----");
         String status = (data['STATUS'] ?? "").toString().trim();
 
         /// ✅ Route ID (safe)
