@@ -103,6 +103,7 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
       "Mobile Number",
       "DSR",
       "Product",
+      'Agreement Type',
       "Extra",
       "SalesMan",
       "Sale Type",
@@ -146,10 +147,11 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
                     9: FixedColumnWidth(100),
                     10: FixedColumnWidth(250),
                     11: FixedColumnWidth(100),
-                    12: FixedColumnWidth(150),
+                    12: FixedColumnWidth(100),
                     13: FixedColumnWidth(150),
                     14: FixedColumnWidth(150),
                     15: FixedColumnWidth(150),
+                    16: FixedColumnWidth(150),
                     // 16: FixedColumnWidth(150),
 
                     // for (int i = 1; i < headings.length; i++)
@@ -220,6 +222,7 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
                         agreement.customerPhone,
                         agreement.dsrBottle.toString(),
                         productType,
+                        agreement.agreementType,
                         productQty,
                         agreement.addedByName,
                         prodSaleType,//saleType,

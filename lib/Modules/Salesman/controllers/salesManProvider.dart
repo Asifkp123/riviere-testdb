@@ -4741,6 +4741,7 @@ class SalesManProvider extends ChangeNotifier {
       orderMap["CUSTOMER_PHONE"] = customerData.customerPhone;
       orderMap['ORDERED_PRODUCTS'] =
           productsMap; // Use the combined products map
+
       orderMap["ADDED_BY_ID"] = customerData.customerId;
       orderMap["ADDED_BY_NAME"] = customerData.customerName;
       orderMap["ADDED_BY_PHONE"] = customerData.customerPhone;
@@ -4805,6 +4806,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
     phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
     phoneMap["DELIVERY_DATE_MILLIES"] = phoneOrderSelectDatetime!;
+    phoneMap["DELIVERY_DAY"] = customerData.serviceDay;
     phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
     phoneMap["ORDER_BY_DATE_MILLI"] =
         phoneOrderSelectDatetime!.millisecondsSinceEpoch;

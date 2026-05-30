@@ -882,6 +882,7 @@ class _ReturnServiceAgreementScreenState
         "SalesMan",
         "Sale Type",
         "Return Amount",
+        'Agreement Type',
         "Date of Agreement",
         "Time of Agreement",
         "Pdf"
@@ -923,9 +924,10 @@ class _ReturnServiceAgreementScreenState
                       // SalesMan
                       10: FixedColumnWidth(120), // Sale Type
                       11: FixedColumnWidth(120), // Return Amount
-                      12: FixedColumnWidth(120), // Date of Agreement
-                      13: FixedColumnWidth(120), // Time of Agreement
-                      14: FixedColumnWidth(100), // Pdf
+                      12: FixedColumnWidth(120), // Return Amount
+                      13: FixedColumnWidth(120), // Date of Agreement
+                      14: FixedColumnWidth(120), // Time of Agreement
+                      15: FixedColumnWidth(100), // Pdf
                     },
                     children: [
                       _buildTableRow(headings, isHeading: true),
@@ -1003,6 +1005,7 @@ class _ReturnServiceAgreementScreenState
                           agreement.addedByName,
                           prodSaleType,//saleType,
                           "${agreement.totalPrice.abs()} AED",
+                          agreement.agreementType,
                           formattedDate,
                           formattedTime,
                           "Download",

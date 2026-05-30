@@ -138,9 +138,9 @@ class _AllServiceAgreementScreenState extends State<AllServiceAgreementScreen> {
       "DSR",
       "Product",
       "Bottle Count",
-
       "Sale Type",
       "Amount",
+      'Agreement Type',
       "Date of Agreement",
       "Time of Agreement",
       // "Remarks",
@@ -257,7 +257,8 @@ class _AllServiceAgreementScreenState extends State<AllServiceAgreementScreen> {
       productType,
       "", // Placeholder for quantities, handled by _buildQuantityCell
 
-      saleType, // General sale type (can be updated to match specific entries if needed)
+      saleType,
+      agreement.agreementType,// General sale type (can be updated to match specific entries if needed)
       "${agreement.totalAmountOFFiveGallonFacility}",
       formattedDate,
       formattedTime,
