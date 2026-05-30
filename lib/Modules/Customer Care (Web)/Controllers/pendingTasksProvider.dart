@@ -3686,12 +3686,12 @@ print("processedDocIds");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
     //
-    // final blob = html.Blob([bytes]);
-    // final url =   html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url =   html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
   dynamic _getValueByFieldName(ActivityModel model, String fieldName, BuildContext context) {
     CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);

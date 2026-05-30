@@ -415,6 +415,36 @@ class PendingTaskProviderNew extends ChangeNotifier {
         return callType;
     }
   }
+  String getDisplayCallTypeIcons(String callType) {
+    switch (callType.toUpperCase()) {
+      case 'TICKET':
+        return 'assets/icons/ticket.png';
+      case 'PHONEORDER':
+        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+      case 'SHIFT_LOCATION':
+        return 'assets/icons/locationShiftedBlbColor.jpg';
+      case 'OTHERCALL':
+        return 'assets/customer_care/otherIcon.png';
+      case 'NEW CUSTOMER':
+        return 'assets/icons/newCustomerBlkColor.png';
+      case 'PRODUCT RETURN':
+        return 'assets/icons/return_product_img.png';
+      case 'SERVICE_REQUEST':
+        return 'assets/icons/serviceBlKcOLORIcons.jpg';
+      case 'NEW_CONNECTION':
+        return 'assets/icons/newCusBlkColor.jpg';
+      case 'CALL_BACK':
+        return 'assets/icons/call.png';
+      case 'CANCELLED':
+        return 'assets/icons/canceldsricon.png';
+        case 'CANCELLED_ORDER':
+        return 'assets/icons/canceldsricon.png';
+      case 'RESCHEDULED':
+        return 'assets/icons/reschedule.pngs';
+      default:
+        return callType;
+    }
+  }
 
   // Build assignee chip
   Widget buildAssigneeChip(String assignee) {

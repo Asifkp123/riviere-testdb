@@ -679,7 +679,7 @@ class TopHeader extends StatelessWidget {
                             contentPadding: EdgeInsets.zero,
                             prefixIcon: Icon(Icons.search,
                                 color: Colors.grey, size: width / 70),
-                            hintText: "Search Customer Name, ID",
+                            hintText: "Search Customer Name, ID,Code",
                             hintStyle: const TextStyle(
                                 color: Colors.grey, fontSize: 14),
                             filled: true,
@@ -2188,8 +2188,8 @@ class TasksListPanel extends StatelessWidget {
                                       final totalWidth = constraints.maxWidth;
 
                                       final idWidth = totalWidth * 0.08;
-                                      final callTypeWidth = totalWidth * 0.22;
-                                      final channelWidth = totalWidth * 0.30;
+                                      final callTypeWidth = totalWidth * 0.15;
+                                      final channelWidth = totalWidth/45;
                                       final agentWidth = totalWidth * 0.35;
 
                                       return Row(
@@ -2208,15 +2208,48 @@ class TasksListPanel extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 16),
+                                          // SizedBox(
+                                          //   width: callTypeWidth,
+                                          //   child: Text(
+                                          //     taskProvider.getDisplayCallType(
+                                          //         task.callType),
+                                          //     style: GoogleFonts.poppins(
+                                          //       color: Colors.grey[600],
+                                          //       fontWeight: FontWeight.w400,
+                                          //       fontSize: 13,
+                                          //     ),
+                                          //   ),
+                                          // ),
                                           SizedBox(
-                                            width: callTypeWidth,
-                                            child: Text(
-                                              taskProvider.getDisplayCallType(
-                                                  task.callType),
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.grey[600],
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: 13,
+                                            // width: callTypeWidth,
+                                            child: ColorFiltered(
+                                              colorFilter: ColorFilter.mode(
+                                                Colors.grey[600]!,
+                                                BlendMode.srcIn,
+                                              ),
+                                              child: SizedBox(
+                                                width: 21,
+                                                height: 21,
+                                                child: Image.asset(
+                                                  taskProvider.getDisplayCallTypeIcons(task.callType),
+                                                  // width: 24,
+                                                  // height: 24,
+                                                  fit: BoxFit.fill,
+                                                  errorBuilder: (context, error, stackTrace) {
+                                                    // Fallback to text if image fails to load
+                                                    return SizedBox(
+                                                      width: callTypeWidth,
+                                                      child: Text(
+                                                        taskProvider.getDisplayCallType(task.callType),
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.grey[600],
+                                                          fontWeight: FontWeight.w400,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -2237,26 +2270,26 @@ class TasksListPanel extends StatelessWidget {
                                                   height: 16,
                                                   color: Colors.grey[600],
                                                 ),
-                                                const SizedBox(width: 4),
-                                                Flexible(
-                                                  child: Text(
-                                                    task.selectedChannel
-                                                            .isNotEmpty
-                                                        ? task.selectedChannel
-                                                                    .trim() ==
-                                                                "WhatsApp"
-                                                            ? "Wati"
-                                                            : task
-                                                                .selectedChannel
-                                                        : "Call",
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.grey[600],
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
+                                                // const SizedBox(width: 4),
+                                                // Flexible(
+                                                //   child: Text(
+                                                //     task.selectedChannel
+                                                //             .isNotEmpty
+                                                //         ? task.selectedChannel
+                                                //                     .trim() ==
+                                                //                 "WhatsApp"
+                                                //             ? "Wati"
+                                                //             : task
+                                                //                 .selectedChannel
+                                                //         : "Call",
+                                                //     style: GoogleFonts.poppins(
+                                                //       color: Colors.grey[600],
+                                                //       fontWeight:
+                                                //           FontWeight.w400,
+                                                //       fontSize: 13,
+                                                //     ),
+                                                //   ),
+                                                // ),
                                               ],
                                             ),
                                           ),
