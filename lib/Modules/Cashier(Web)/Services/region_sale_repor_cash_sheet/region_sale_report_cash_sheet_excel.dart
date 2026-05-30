@@ -205,24 +205,97 @@ class RegionSalesReportCashSheetExcelService {
       }
     }
 
-    // Add Executive Staff Rows at the end of the table
-    final Set<String> addedStaffNames = {};
+    // Add Executive Staff Rows at the end of the table with aggregated data
+    final Map<String, Map<String, dynamic>> executiveAggregates = {};
     for (var row in dataRows) {
-      final staffName = row['name']?.toString().trim() ?? '';
-      if (staffName.isNotEmpty && !addedStaffNames.contains(staffName)) {
-        addedStaffNames.add(staffName);
-        List<dynamic> nameRowData = List.filled(25, '');
-        nameRowData[0] = globalSlNo++;
-        nameRowData[1] = staffName;
+      final String name = row['name']?.toString().trim() ?? '';
+      if (name.isEmpty) continue;
+      if (!executiveAggregates.containsKey(name)) {
+        executiveAggregates[name] = {
+          'name': name,
+          'CASH_SALE_QTY': 0.0,
+          'CARD_SALE_QTY': 0.0,
+          'CR_SALE_QTY': 0.0,
+          'FREE': 0.0,
+          'M_FOC': 0.0,
+          'COUPON_FOC': 0.0,
+          'COUPON_LEAF': 0.0,
+          'TOTAL_BOTTLE': 0.0,
+          'TOTAL_5GLN_CASH': 0.0,
+          'BOTTLE_DEPOSIT': 0.0,
+          'LOSS_CHARGE': 0.0,
+          'COOLER_SALE': 0.0,
+          'PUMP_AMNT': 0.0,
+          'DISPENSER_AMNT': 0.0,
+          'COUPON_BOOK_SALE': 0.0,
+          'PET_TISSUE_AMNT': 0.0,
+          'TOTAL_CASH_NO_VAT': 0.0,
+          'VAT_COLLECTED': 0.0,
+          'ROUND_OFF': 0.0,
+          'CARD_SALES': 0.0,
+          'TOTAL_CASH': 0.0,
+          'LIQUID_CASH': 0.0,
+          'EXCESS_SHORT': 0.0,
+        };
+      }
+      final agg = executiveAggregates[name]!;
+      final keys = [
+        'CASH_SALE_QTY', 'CARD_SALE_QTY', 'CR_SALE_QTY', 'FREE', 'M_FOC',
+        'COUPON_FOC', 'COUPON_LEAF', 'TOTAL_BOTTLE', 'TOTAL_5GLN_CASH',
+        'BOTTLE_DEPOSIT', 'LOSS_CHARGE', 'COOLER_SALE', 'PUMP_AMNT',
+        'DISPENSER_AMNT', 'COUPON_BOOK_SALE', 'PET_TISSUE_AMNT',
+        'TOTAL_CASH_NO_VAT', 'VAT_COLLECTED', 'ROUND_OFF', 'CARD_SALES',
+        'TOTAL_CASH', 'LIQUID_CASH', 'EXCESS_SHORT'
+      ];
+      for (var key in keys) {
+        agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
+      }
+    }
 
-        sheetObject.appendRow(nameRowData);
-        var nameRowIdx = sheetObject.maxRows - 1;
+    final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
+    for (var name in sortedExecutiveNames) {
+      final agg = executiveAggregates[name]!;
+      List<dynamic> nameRowData = [
+        globalSlNo++,
+        name,
+        _format(agg['CASH_SALE_QTY']),
+        _format(agg['CARD_SALE_QTY']),
+        _format(agg['CR_SALE_QTY']),
+        _format(agg['FREE']),
+        _format(agg['M_FOC']),
+        _format(agg['COUPON_FOC']),
+        _format(agg['COUPON_LEAF']),
+        _format(agg['TOTAL_BOTTLE']),
+        _format(agg['TOTAL_5GLN_CASH']),
+        _format(agg['BOTTLE_DEPOSIT']),
+        _format(agg['LOSS_CHARGE']),
+        _format(agg['COOLER_SALE']),
+        _format(agg['PUMP_AMNT']),
+        _format(agg['DISPENSER_AMNT']),
+        _format(agg['COUPON_BOOK_SALE']),
+        _format(agg['PET_TISSUE_AMNT']),
+        _format(agg['TOTAL_CASH_NO_VAT']),
+        _format(agg['VAT_COLLECTED']),
+        _format(agg['ROUND_OFF']),
+        _format(agg['CARD_SALES']),
+        _format(agg['TOTAL_CASH']),
+        _format(agg['LIQUID_CASH']),
+        _format(agg['EXCESS_SHORT']),
+      ];
 
-        for (int i = 0; i < nameRowData.length; i++) {
-          var cell = sheetObject.cell(
-              CellIndex.indexByColumnRow(columnIndex: i, rowIndex: nameRowIdx));
+      sheetObject.appendRow(nameRowData);
+      var currentRowIdx = sheetObject.maxRows - 1;
+
+      for (int i = 0; i < nameRowData.length; i++) {
+        var cell = sheetObject.cell(CellIndex.indexByColumnRow(
+            columnIndex: i, rowIndex: currentRowIdx));
+        if (i == 1) {
           cell.cellStyle =
               dataStyle.copyWith(textWrappingVal: TextWrapping.WrapText);
+        } else if (i == 23) {
+          cell.cellStyle = boldDataStyle;
+        } else {
+          cell.cellStyle = dataStyle;
         }
       }
     }

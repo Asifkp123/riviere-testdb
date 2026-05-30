@@ -6842,6 +6842,11 @@ class CashierProvider with ChangeNotifier {
         lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
       }
 
+      if (selectedSalesExecutiveId.isNotEmpty) {
+        billsQuery = billsQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+        lostQuery = lostQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+      }
+
       final results = await Future.wait([
         billsQuery.get(),
         lostQuery.get(),
@@ -6952,8 +6957,15 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[route] ?? '';
         final String execName = executiveNames[route] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
+
+        if (selectedSalesExecutiveId.isNotEmpty) {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
 
         if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
           continue;
@@ -6987,8 +6999,15 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[route] ?? '';
         final String execName = executiveNames[route] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
+
+        if (selectedSalesExecutiveId.isNotEmpty) {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
 
         print("DEBUG Bill: route = $route, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
 
@@ -21458,6 +21477,11 @@ class CashierProvider with ChangeNotifier {
         lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
       }
 
+      if (selectedSalesExecutiveId.isNotEmpty) {
+        billsQuery = billsQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+        lostQuery = lostQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+      }
+
       final results = await Future.wait([billsQuery.get(), lostQuery.get()]);
 
       QuerySnapshot<Map<String, dynamic>> billsSnapshot =
@@ -21550,8 +21574,15 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[sroute] ?? '';
         final String execName = executiveNames[sroute] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
+
+        if (selectedSalesExecutiveId.isNotEmpty) {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
 
         print("DEBUG Cash Sheet Bill: sroute = $sroute, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
 
@@ -21685,8 +21716,15 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[sroute] ?? '';
         final String execName = executiveNames[sroute] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
+
+        if (selectedSalesExecutiveId.isNotEmpty) {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
 
         if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
           continue;

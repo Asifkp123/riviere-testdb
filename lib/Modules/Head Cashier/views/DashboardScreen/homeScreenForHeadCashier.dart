@@ -539,7 +539,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           child: Container(
                               width: context.width / 7,
                               color: clFFFFFF,
-                              child: routeSaleExecutiveDropdown("Executive",
+                              child: routeSaleExecutiveDropdown("Executives",
                                   context, adminRegionId, adminRegion)))
                       : SizedBox.shrink(),
                   sidebarProvider.selectedIndex == 0
@@ -1423,8 +1423,9 @@ Widget routeSaleExecutiveDropdown(
           child: DropdownButton<String>(
             isExpanded: true,
 
-            // ✅ Default value = ""
-            value: pro.selectedSalesExecutiveId,
+            value: pro.selectedSalesExecutiveId.isEmpty
+                ? null
+                : pro.selectedSalesExecutiveId,
 
             hint: Padding(
               padding: const EdgeInsets.only(left: 12),
