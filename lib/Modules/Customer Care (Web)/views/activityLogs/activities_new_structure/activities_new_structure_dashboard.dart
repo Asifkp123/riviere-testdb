@@ -2189,7 +2189,7 @@ class TaskListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     print("Sl No: ${task.sl}, Call Type: ${task.callType}");
-    DateTime createdDate = DateTime.parse(task.createdAt);
+    DateTime createdDate = DateTime.tryParse(task.createdAt) ?? task.createdDateTime;
 
     String routeStr = task.customerRoute.isNotEmpty && task.customerRoute != "-"
         ? task.customerRoute
@@ -2214,7 +2214,6 @@ class TaskListItem extends StatelessWidget {
         buildingStr = task.buildingNumber;
       }
     }
-
     return Row(
       children: [
         // Task Icon
@@ -3868,6 +3867,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                       'Assigned to', activity.assignedStaffName.join(''))),
+
             ],
           ),
           const SizedBox(height: 16),
@@ -4557,6 +4557,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               ),
             ],
           ),
+          activity.assignedTo == "Sales Executive"
+              ? _buildDetailItemList(
+              'Assigned to', activity.assignedStaffName)
+              : _buildDetailItem(
+              'Assigned to', activity.assignedRoute),
         ],
       ),
     );
@@ -5729,8 +5734,12 @@ Future<void> handleSearchForCustomerMaster(
         activityLogPro
             .fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
+        // Safely fetch pet bottles & accessories using customer's actual region
+        String activeRegion = (region != null && region != '-' && region.isNotEmpty)
+            ? region
+            : (carePro.regionList.isNotEmpty ? carePro.regionList.first.regionName : 'Dubai');
         salesProvider
-            .fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+            .fetchPetBottlesAndAccessories(activeRegion);
         salesProvider
             .weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 

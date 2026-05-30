@@ -63,6 +63,7 @@ class Sidebar extends StatelessWidget {
                       // Load data asynchronously to prevent blocking
                       Future.microtask(() async {
                         print("🚀 Route tab clicked - Starting data fetch...");
+                        print(regionId);
 
                         // First fetch sales executives (required for route operations)
                         print("👥 Fetching sales executives first...");

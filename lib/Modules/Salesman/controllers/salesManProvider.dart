@@ -15699,7 +15699,8 @@ class SalesManProvider extends ChangeNotifier {
               "LostAdjustment",
               "CancelAgreement",
               "LostAgreement",
-              "Quality"
+              "Quality",
+              "Other"
             ])
             .where("REGION_ID", isEqualTo: regionId)
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -15717,7 +15718,8 @@ class SalesManProvider extends ChangeNotifier {
               "LostAdjustment",
               "CancelAgreement",
               "LostAgreement",
-              "Quality"
+              "Quality",
+              "Other"
             ])
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
             .where("CALLED_STATUS", isEqualTo: status)
@@ -15736,7 +15738,8 @@ class SalesManProvider extends ChangeNotifier {
                 "LostAdjustment",
                 "CancelAgreement",
                 "LostAgreement",
-                "Quality"
+                "Quality",
+                "Other"
               ])
               .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
@@ -15763,7 +15766,8 @@ class SalesManProvider extends ChangeNotifier {
               "NEW CUSTOMER",
               "NEW_CONNECTION",
               "ENQUIRY",
-              "Quality"
+              "Quality",
+              "Other"
             ])
             .where("REGION_ID", isEqualTo: regionId)
             .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
@@ -15785,7 +15789,8 @@ class SalesManProvider extends ChangeNotifier {
                 "NEW CUSTOMER",
                 "NEW_CONNECTION",
                 "ENQUIRY",
-                "Quality"
+                "Quality",
+                "Other"
               ])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
@@ -15820,19 +15825,71 @@ class SalesManProvider extends ChangeNotifier {
 
         String? dateStr;
 
-        if (data['DATE'] != null) {
-          dateStr = data['DATE'];
-        } else if (data['ADDED_DATE'] != null) {
+        if (data['DATE'] != null && data['DATE'].toString() != 'null' && data['DATE'].toString().trim().isNotEmpty) {
+          dateStr = data['DATE'].toString().trim();
+        } else if (data['ADDED_DATE'] != null && data['ADDED_DATE'].toString() != 'null') {
           var addedDate = data['ADDED_DATE'];
 
           if (addedDate is Timestamp) {
             DateTime dt = addedDate.toDate();
             dateStr = DateFormat('yyyy-MM-dd').format(dt);
           } else if (addedDate is String) {
-            dateStr = addedDate;
+            dateStr = addedDate.trim();
+          }
+        } else if (data['CREATED_AT'] != null && data['CREATED_AT'].toString() != 'null') {
+          var createdAt = data['CREATED_AT'];
+
+          if (createdAt is Timestamp) {
+            DateTime dt = createdAt.toDate();
+            dateStr = DateFormat('yyyy-MM-dd').format(dt);
+          } else if (createdAt is String) {
+            dateStr = createdAt.trim();
           }
         }
-        if (dateStr == todayDate) {
+        bool shouldAdd = false;
+        if (status == "Pending") {
+          // Pending tasks should be shown regardless of date to ensure overdue/drifted tasks are never missed
+          shouldAdd = true;
+        } else {
+          // For Rescheduled or other statuses, filter by dateStr matching todayDate
+          // Support both dd-MM-yyyy and yyyy-MM-dd formats by parsing them safely
+          DateTime? docDate;
+          if (dateStr != null && dateStr.isNotEmpty && dateStr != 'null') {
+            try {
+              if (dateStr.contains('-')) {
+                List<String> parts = dateStr.split('-');
+                if (parts.length == 3) {
+                  if (parts[0].length == 4) {
+                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                  } else if (parts[2].length == 4) {
+                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                  }
+                }
+              } else if (dateStr.contains('/')) {
+                List<String> parts = dateStr.split('/');
+                if (parts.length == 3) {
+                  if (parts[0].length == 4) {
+                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                  } else if (parts[2].length == 4) {
+                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                  }
+                }
+              }
+              docDate ??= DateTime.tryParse(dateStr);
+            } catch (_) {}
+          }
+          
+          DateTime? today = DateTime.tryParse(todayDate);
+          if (docDate != null && today != null) {
+            if (docDate.year == today.year &&
+                docDate.month == today.month &&
+                docDate.day == today.day) {
+              shouldAdd = true;
+            }
+          }
+        }
+
+        if (shouldAdd) {
           tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
         }
       }
@@ -15972,6 +16029,7 @@ class SalesManProvider extends ChangeNotifier {
             "SHIFT_LOCATION",
             "OTHERCALL",
             "PRODUCT RETURN",
+            "Other",
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -15993,8 +16051,7 @@ class SalesManProvider extends ChangeNotifier {
             "NEW CUSTOMER",
             "NEW_CONNECTION",
             "ENQUIRY",
-
-            // "PRODUCT RETURN"
+            "Other",
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
@@ -17551,7 +17608,7 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaints,
+      "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
       "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
       "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
@@ -17561,7 +17618,9 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
-      "ASSIGNED_ROUTE": customerDataSalesMan?.route ?? '',
+      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null && customerDataSalesMan!.route.isNotEmpty)
+          ? customerDataSalesMan.route
+          : '',
       if (customerDataSalesMan != null) ...{
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
         'CUSTOMER_NAME': customerDataSalesMan.customerName,
@@ -17751,7 +17810,7 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_BY': "CUSTOMER",
       // "ADDED_BY": jobRole,
       "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaints,
+      "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
       "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
       "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
@@ -17761,7 +17820,9 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
-      "ASSIGNED_ROUTE": customerDataSalesMan?.route ?? '',
+      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null && customerDataSalesMan!.route.isNotEmpty)
+          ? customerDataSalesMan.route
+          : '',
       if (customerDataSalesMan != null) ...{
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
         'CUSTOMER_NAME': customerDataSalesMan.customerName,

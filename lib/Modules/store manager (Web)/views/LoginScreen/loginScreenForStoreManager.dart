@@ -272,7 +272,7 @@ class _LoginFormState extends State<_LoginForm> {
 
               if (loginSuccess) {
                 authProvider.setRouteListLoader(true);
-
+                value.resetStaffState();
                 await value.loadSavedStaffDetails();
                 authProvider.setRouteListLoader(false);
               } else {

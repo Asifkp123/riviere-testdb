@@ -76,14 +76,56 @@ class RegionSalesReportCashSheetPdfService {
             rows.add(_buildRouteRow(row, font, boldFont, globalSlNo++));
           }
 
-          // 2. Add all executive name rows last
-          final Set<String> addedNames = {};
+          // 2. Add all executive name rows last with aggregated data
+          final Map<String, Map<String, dynamic>> executiveAggregates = {};
           for (var row in dataRows) {
             final String name = row['name']?.toString().trim() ?? '';
-            if (name.isNotEmpty && !addedNames.contains(name)) {
-              addedNames.add(name);
-              rows.add(_buildExecutiveRow(name, font, globalSlNo++));
+            if (name.isEmpty) continue;
+            if (!executiveAggregates.containsKey(name)) {
+              executiveAggregates[name] = {
+                'name': name,
+                'CASH_SALE_QTY': 0.0,
+                'CARD_SALE_QTY': 0.0,
+                'CR_SALE_QTY': 0.0,
+                'FREE': 0.0,
+                'M_FOC': 0.0,
+                'COUPON_FOC': 0.0,
+                'COUPON_LEAF': 0.0,
+                'TOTAL_BOTTLE': 0.0,
+                'TOTAL_5GLN_CASH': 0.0,
+                'BOTTLE_DEPOSIT': 0.0,
+                'LOSS_CHARGE': 0.0,
+                'COOLER_SALE': 0.0,
+                'PUMP_AMNT': 0.0,
+                'DISPENSER_AMNT': 0.0,
+                'COUPON_BOOK_SALE': 0.0,
+                'PET_TISSUE_AMNT': 0.0,
+                'TOTAL_CASH_NO_VAT': 0.0,
+                'VAT_COLLECTED': 0.0,
+                'ROUND_OFF': 0.0,
+                'CARD_SALES': 0.0,
+                'TOTAL_CASH': 0.0,
+                'LIQUID_CASH': 0.0,
+                'EXCESS_SHORT': 0.0,
+              };
             }
+            final agg = executiveAggregates[name]!;
+            final keys = [
+              'CASH_SALE_QTY', 'CARD_SALE_QTY', 'CR_SALE_QTY', 'FREE', 'M_FOC',
+              'COUPON_FOC', 'COUPON_LEAF', 'TOTAL_BOTTLE', 'TOTAL_5GLN_CASH',
+              'BOTTLE_DEPOSIT', 'LOSS_CHARGE', 'COOLER_SALE', 'PUMP_AMNT',
+              'DISPENSER_AMNT', 'COUPON_BOOK_SALE', 'PET_TISSUE_AMNT',
+              'TOTAL_CASH_NO_VAT', 'VAT_COLLECTED', 'ROUND_OFF', 'CARD_SALES',
+              'TOTAL_CASH', 'LIQUID_CASH', 'EXCESS_SHORT'
+            ];
+            for (var key in keys) {
+              agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
+            }
+          }
+
+          final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
+          for (var name in sortedExecutiveNames) {
+            rows.add(_buildExecutiveRow(executiveAggregates[name]!, font, globalSlNo++));
           }
 
           return [
@@ -212,35 +254,36 @@ class RegionSalesReportCashSheetPdfService {
     );
   }
 
-  pw.Widget _buildExecutiveRow(String name, pw.Font font, int slNo) {
+  pw.Widget _buildExecutiveRow(Map<String, dynamic> row, pw.Font font, int slNo) {
     return pw.Row(
       children: [
         _cell('$slNo', columnWidths[0], font),
-        _cell(name, columnWidths[1], font,
+        _cell("${row['name'] ?? ''}", columnWidths[1], font,
             alignment: pw.Alignment.center),
-        _cell('', columnWidths[2], font),
-        _cell('', columnWidths[3], font),
-        _cell('', columnWidths[4], font),
-        _cell('', columnWidths[5], font),
-        _cell('', columnWidths[6], font),
-        _cell('', columnWidths[7], font),
-        _cell('', columnWidths[8], font),
-        _cell('', columnWidths[9], font),
-        _cell('', columnWidths[10], font),
-        _cell('', columnWidths[11], font),
-        _cell('', columnWidths[12], font),
-        _cell('', columnWidths[13], font),
-        _cell('', columnWidths[14], font),
-        _cell('', columnWidths[15], font),
-        _cell('', columnWidths[16], font),
-        _cell('', columnWidths[17], font),
-        _cell('', columnWidths[18], font),
-        _cell('', columnWidths[19], font),
-        _cell('', columnWidths[20], font),
-        _cell('', columnWidths[21], font),
-        _cell('', columnWidths[22], font),
-        _cell('', columnWidths[23], font),
-        _cell('', columnWidths[24], font),
+        _cell(_format(row['CASH_SALE_QTY']), columnWidths[2], font),
+        _cell(_format(row['CARD_SALE_QTY']), columnWidths[3], font),
+        _cell(_format(row['CR_SALE_QTY']), columnWidths[4], font),
+        _cell(_format(row['FREE']), columnWidths[5], font),
+        _cell(_format(row['M_FOC']), columnWidths[6], font),
+        _cell(_format(row['COUPON_FOC']), columnWidths[7], font),
+        _cell(_format(row['COUPON_LEAF']), columnWidths[8], font),
+        _cell(_format(row['TOTAL_BOTTLE']), columnWidths[9], font),
+        _cell(_format(row['TOTAL_5GLN_CASH']), columnWidths[10], font),
+        _cell(_format(row['BOTTLE_DEPOSIT']), columnWidths[11], font),
+        _cell(_format(row['LOSS_CHARGE']), columnWidths[12], font),
+        _cell(_format(row['COOLER_SALE']), columnWidths[13], font),
+        _cell(_format(row['PUMP_AMNT']), columnWidths[14], font),
+        _cell(_format(row['DISPENSER_AMNT']), columnWidths[15], font),
+        _cell(_format(row['COUPON_BOOK_SALE']), columnWidths[16], font),
+        _cell(_format(row['PET_TISSUE_AMNT']), columnWidths[17], font),
+        _cell(_format(row['TOTAL_CASH_NO_VAT']), columnWidths[18], font),
+        _cell(_format(row['VAT_COLLECTED']), columnWidths[19], font),
+        _cell(_format(row['ROUND_OFF']), columnWidths[20], font),
+        _cell(_format(row['CARD_SALES']), columnWidths[21], font),
+        _cell(_format(row['TOTAL_CASH']), columnWidths[22], font),
+        _cell(_format(row['LIQUID_CASH']), columnWidths[23], font,
+            isBold: true),
+        _cell(_format(row['EXCESS_SHORT']), columnWidths[24], font),
       ],
     );
   }
