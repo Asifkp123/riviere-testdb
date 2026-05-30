@@ -6854,9 +6854,14 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      if (selectedRoute != null && selectedRoute.isNotEmpty) {
+      if (selectedRoute != null && selectedRoute.isNotEmpty && selectedRoute != "All") {
         billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
         lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+      }
+
+      if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+        billsQuery = billsQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+        lostQuery = lostQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
       }
 
       final results = await Future.wait([
@@ -6941,14 +6946,14 @@ class CashierProvider with ChangeNotifier {
           String sname = executiveNames[r.trim()] ?? '';
           String sid = executiveIds[r.trim()] ?? '';
 
-          if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
             return;
           }
           getRouteEntry(sid, sname, r.trim());
         }
       }
 
-      if (selectedRoute == null || selectedRoute.isEmpty) {
+      if (selectedRoute == null || selectedRoute.isEmpty || selectedRoute == "All") {
         final List<String> availableRoutes = headDashPro.routeList.isNotEmpty
             ? headDashPro.routeList
             : executiveNames.keys.toList();
@@ -6969,10 +6974,17 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[route] ?? '';
         final String execName = executiveNames[route] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
 
-        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
+
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
           continue;
         }
 
@@ -7004,12 +7016,19 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[route] ?? '';
         final String execName = executiveNames[route] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
+
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
 
         print("DEBUG Bill: route = $route, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
 
-        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
           print("DEBUG Bill skipped: route = $route");
           continue;
         }
@@ -21472,9 +21491,14 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      if (selectedRoute != null && selectedRoute.isNotEmpty) {
+      if (selectedRoute != null && selectedRoute.isNotEmpty && selectedRoute != "All") {
         billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
         lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+      }
+
+      if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+        billsQuery = billsQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+        lostQuery = lostQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
       }
 
       final results = await Future.wait([billsQuery.get(), lostQuery.get()]);
@@ -21569,12 +21593,19 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[sroute] ?? '';
         final String execName = executiveNames[sroute] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
+
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
 
         print("DEBUG Cash Sheet Bill: sroute = $sroute, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
 
-        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
           print("DEBUG Cash Sheet Bill skipped: sroute = $sroute");
           continue;
         }
@@ -21704,10 +21735,17 @@ class CashierProvider with ChangeNotifier {
         final String execId = executiveIds[sroute] ?? '';
         final String execName = executiveNames[sroute] ?? '';
 
-        final String sid = execId.isNotEmpty ? execId : originalId;
-        final String sname = execName.isNotEmpty ? execName : originalName;
+        String sid = execId.isNotEmpty ? execId : originalId;
+        String sname = execName.isNotEmpty ? execName : originalName;
 
-        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+          if (originalId == selectedSalesExecutiveId) {
+            sid = originalId;
+            sname = originalName;
+          }
+        }
+
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
           continue;
         }
 
@@ -21723,7 +21761,7 @@ class CashierProvider with ChangeNotifier {
           String sname = executiveNames[r.trim()] ?? '';
           String sid = executiveIds[r.trim()] ?? '';
 
-          if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+          if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
             return;
           }
 
@@ -21731,7 +21769,7 @@ class CashierProvider with ChangeNotifier {
         }
       }
 
-      if (selectedRoute == null || selectedRoute.isEmpty) {
+      if (selectedRoute == null || selectedRoute.isEmpty || selectedRoute == "All") {
         final List<String> availableRoutes = headDashPro.routeList.isNotEmpty
             ? headDashPro.routeList
             : executiveNames.keys.toList();

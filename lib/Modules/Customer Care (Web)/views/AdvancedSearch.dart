@@ -39,6 +39,17 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   // Removed local searchResults and displayedResultsCount - using provider's state instead
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      if (provider.regionList.isEmpty) {
+        provider.getRegionsForAddNewCustomer();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _customerFormData.dispose();
     _customerMessageController.dispose();
@@ -1103,10 +1114,12 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                     activityLogPro
                                                         .selectedCustomerID);
                                             activityLogPro.getUserName();
+                                            // Safely fetch pet bottles & accessories using customer's actual region
+                                            String activeRegion = (region != null && region != '-' && region.isNotEmpty)
+                                                ? region
+                                                : (carePro.regionList.isNotEmpty ? carePro.regionList.first.regionName : 'Dubai');
                                             await salesExePro
-                                                .fetchPetBottlesAndAccessories(
-                                                    carePro.regionList[0]
-                                                        .regionName);
+                                                .fetchPetBottlesAndAccessories(activeRegion);
                                             await customerPro
                                                 .loadInHandProductData(
                                                     activityLogPro

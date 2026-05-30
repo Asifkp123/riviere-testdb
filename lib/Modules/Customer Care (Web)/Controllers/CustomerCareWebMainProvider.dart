@@ -85,6 +85,12 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 }
 
 class CustomerCareWebMainProvider with ChangeNotifier {
+  String generateShortOrderNumber() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random = Random();
+    return List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+  }
+
   CustomerCareWebMainProvider() {
     if (kIsWeb) {
       getCustomerTypes();
@@ -812,11 +818,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(phoneOrderId.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       final newProducts = convertProductsToMap(selectedProductsForCC);
 
       final Map<String, dynamic> phoneOrderData = {
+        'ORDER_NUMBER': isEdit 
+            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()) 
+            : generateShortOrderNumber(),
         'DELIVERY_DATE': formattedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
@@ -4272,6 +4283,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
       map["CUSTOMER_ID"] = id;
+      map["ORDER_NUMBER"] = generateShortOrderNumber();
       map["SELECTED_CHANNEL"] = selectedActionLabel;
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
@@ -4481,6 +4493,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SEARCHABLE_FIELD"] = generateTrigrams(
         map["CUSTOMER_NAME_LOWERCASE"] as String?,
         map["CUSTOMER_PHONE"] as String?,
+        map['CUSTOMER_CODE'] as String?,
+        map[id.toLowerCase()] as String?,
         map["BUILDING_NAME_LOWERCASE"] as String?,
         map["MAIN_ROAD_LOWERCASE"] as String?,
         whatsappNumbers?.isNotEmpty == true ? whatsappNumbers![0] : null,
@@ -5145,6 +5159,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SEARCHABLE_FIELD"] = generateTrigrams(
         map["CUSTOMER_NAME_LOWERCASE"] as String?,
         map["CUSTOMER_PHONE"] as String?,
+        map["CUSTOMER_CODE"] as String?,
+        id as String?,
         map["BUILDING_NAME_LOWERCASE"] as String?,
         map["MAIN_ROAD_LOWERCASE"] as String?,
         whatsappNumbers?.isNotEmpty == true ? whatsappNumbers![0] : null,
@@ -5599,6 +5615,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> generateTrigrams(
       String? name,
       String? phone,
+      String? custCode,
+      String? orderId,
       String? buildingName,
       String? mainRoad,
       String? whatsappNumber,
@@ -5629,6 +5647,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     addPrefixes(locationName);
     addPrefixes(phone);
     addPrefixes(whatsappNumber);
+    addPrefixes(custCode);
+    addPrefixes(orderId);
 
     print('Keywords: $keywords');
     print('keywords');
@@ -7500,7 +7520,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(customerId)
           .collection('COUPONS')
           .get();
-      log("Fetched ${couponSnapshot.docs.length} coupon docs for $collectionName: $customerId");
       if (couponSnapshot.docs.isNotEmpty) {
         Map<String, dynamic> couponsMap = {};
         for (var doc in couponSnapshot.docs) {
@@ -7957,7 +7976,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
             .get();
 
-        print("here11111111");
+        print("here111111111233333");
         if (querySnapshot.docs.isNotEmpty) {
           print("here2222222s - Found results by phone");
 
@@ -7992,7 +8011,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where("CUSTOMER_ID", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
-        print("here11111111");
+        print("here1111111144444");
         if (querySnapshot.docs.isNotEmpty) {
           print("here2222222s - Found results by customer ID");
 
@@ -8025,7 +8044,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where("CUSTOMER_CODE", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
-        print("here11111111");
+        print("here1111111155555");
         if (querySnapshot.docs.isNotEmpty) {
           print("here2222222s - Found results by customer code");
 
@@ -9338,6 +9357,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           activityPages = [value.docs];
           activityCurrentPageIndex = 0;
           activityLastDocument = value.docs.last;
+
           processFetchedActivities(value.docs);
           print("Fetched ${value.docs.length} documents");
         } else {
@@ -9542,6 +9562,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isActivityFilterActive = false;
 
   Future<void> applyInitialActivityFilter(String callType) async {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchActivity = true;
     notifyListeners();
@@ -9551,6 +9594,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (callType != "ALL") {
         if (callType == "Pending") {
           baseQuery = db.collection("CUSTOMER_CARE_LOGS");
+        } else if (callType == "MARK VACATION") {
+          baseQuery = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
         } else {
           baseQuery = db
               .collection("CUSTOMER_CARE_LOGS")
@@ -9582,7 +9630,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (fromDate != null) {
         baseQuery =
-            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
         isActivityFilterActive = true;
       }
 
@@ -9590,7 +9638,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         baseQuery =
-            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
         isActivityFilterActive = true;
       }
 
@@ -9993,6 +10041,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSpecificActivityPages(
       int pageIndex, String callType) async {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     try {
       print(
           "Fetching specific activity page: $pageIndex for callType: $callType");
@@ -10024,12 +10095,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Apply date filters
       if (fromDate != null) {
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
       }
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
       }
 
       // Apply region filter
@@ -10094,6 +10165,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool get isFetching => _isFetching;
 
   Future<void> fetchNextActivity(String callType) async {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     if (_isFetching) return; // Prevent multiple fetches
     _isFetching = true;
     print("Next activity fetch started");
@@ -11576,7 +11670,91 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
 
-    filterActivityList = List.from(activityList);
+    // Sort list: PENDING first, then ATTENDING, then others, then COMPLETED/RESOLVED/VERIFIED/ACTIVE/DELIVERED
+    int getStatusWeight(ActivityModel task) {
+      String ackStatus = (task.acknowledgmentStatus ?? "").toUpperCase().trim();
+      String mainStatus = "";
+      
+      String callType = task.callType.toUpperCase();
+      switch (callType) {
+        case 'PHONEORDER':
+        case 'PHONE ORDER':
+        case 'PHONE ORDERS':
+          mainStatus = task.phoneOrderDeliveryStatus;
+          break;
+        case 'TICKET':
+        case 'TICKETS RAISED':
+          mainStatus = task.customerStatus;
+          break;
+        case 'REGISTER COMPLAINT':
+          mainStatus = task.otherCallStatus;
+          break;
+        case 'SERVICE_REQUEST':
+        case 'SERVICE REQUEST':
+          mainStatus = task.customerStatus;
+          break;
+        case 'NEW CUSTOMER':
+        case 'NEW_CUSTOMER':
+          mainStatus = task.customerStatus;
+          break;
+        case 'SHIFT_LOCATION':
+        case 'SHIFT LOCATION':
+        case 'LOCATION SHIFTED':
+          mainStatus = task.shiftedStatus;
+          break;
+        case 'PRODUCT RETURN':
+        case 'RETURN PRODUCT':
+          mainStatus = task.returnStatus;
+          break;
+        case 'NEW_CONNECTION':
+        case 'NEW CONNECTION':
+          mainStatus = task.customerStatus;
+          break;
+        case 'OTHERCALL':
+        case 'OTHER':
+        case 'OTHER CALL':
+          mainStatus = task.otherCallStatus;
+          break;
+        case 'MARK VACATION':
+        case 'ON VACATION':
+        case 'VACATION':
+          mainStatus = task.vacationStatus;
+          break;
+        default:
+          mainStatus = task.customerStatus;
+      }
+      mainStatus = mainStatus.toUpperCase().trim();
+
+      if (ackStatus == 'PENDING' || mainStatus == 'PENDING') {
+        return 0;
+      }
+      
+      if (mainStatus == 'ATTENDING') {
+        return 1;
+      }
+      
+      if (mainStatus == 'COMPLETED' || 
+          mainStatus == 'RESOLVED' || 
+          mainStatus == 'VERIFIED' || 
+          mainStatus == 'ACTIVE' || 
+          mainStatus == 'DELIVERED') {
+        return 3;
+      }
+      
+      return 2;
+    }
+
+    List<ActivityModel> sortedList = List.from(activityList);
+    sortedList.sort((a, b) {
+      int weightA = getStatusWeight(a);
+      int weightB = getStatusWeight(b);
+      if (weightA != weightB) {
+        return weightA.compareTo(weightB);
+      }
+      return b.sl.compareTo(a.sl); // Secondary sort by serial number descending
+    });
+
+    filterActivityList = sortedList;
     print('${filterActivityList.length} filterActivityList LIST LENGTH');
     notifyListeners();
   }
@@ -13166,7 +13344,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
       print("id= $id");
 
+      DocumentSnapshot oldDoc = await db.collection("TICKETS").doc(id).get();
+      Map<String, dynamic>? oldDocData = oldDoc.data() as Map<String, dynamic>?;
+
       Map<String, dynamic> updatedData = {
+        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()),
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
         'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
@@ -13957,10 +14139,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
       // Ticket data
       final ticketData = {
+        'ORDER_NUMBER': generateShortOrderNumber(),
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
@@ -14073,6 +14257,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     try {
+      final oldDoc = await db.collection("MARK VACATION").doc(docId).get();
+      final oldDocData = oldDoc.data() as Map<String, dynamic>?;
+
       // Update customer vacation fields
       await db.collection('CUSTOMERS').doc(customerId).update({
         'VACATION_STATUS': 'YES',
@@ -14087,6 +14274,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Create updated ticket data for logs
       final ticketData = {
+        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()),
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14503,9 +14691,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerDataSalesMan?['REGION'] ?? customerData['REGION'] ?? '';
       String customerRegionId =
           customerDataSalesMan?['REGION_ID'] ?? customerData['REGION_ID'] ?? '';
-      String customerRoute = customerDataSalesMan?['ROUTE_NUMBER'] ??
+      String customerRoute = (customerDataSalesMan?['ROUTE_NUMBER'] ??
+          customerDataSalesMan?['ROUTE'] ??
           customerData['ROUTE_NUMBER'] ??
-          '';
+          customerData['ROUTE'] ??
+          '').toString();
 
       debugPrint('--- Step 3: Regional Data extracted ---');
       debugPrint('REGION: $customerRegion');
@@ -14543,7 +14733,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "ADDED_BY": staffRole,
         "ADDED_BY_NAME": staffName,
         "REGION_ID": customerRegionId, // THIS IS SAVED HERE
-        "CALL_TYPE": selectedComplaints,
+        "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
         "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
         "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
         "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
@@ -14583,6 +14773,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
+      customerData['CUSTOMER_CODE'].toString() ?? '',
+      complaintIdSale.toLowerCase(),
           userId.toLowerCase()
         ],
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -14595,7 +14787,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 ? additionalData.values.first.toString()
                 : '',
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'CALL_TYPE': isBottleRelated ? selectedComplaints : "TICKET",
+        'CALL_TYPE': isBottleRelated
+            ? (selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints)
+            : "TICKET",
         'CUSTOMER_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': staffRole,
       };
@@ -14678,9 +14872,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
+      String ticketOrderNum = generateShortOrderNumber();
+
       final ticketData = {
+        'ORDER_NUMBER': ticketOrderNum,
         'CUSTOMER_ID': pro.selectedCustomerID,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
@@ -14719,8 +14918,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
-        'ASSIGNED_ROUTE':
-            selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
+        'ASSIGNED_ROUTE': selectedRole == 'Route'
+            ? (selectedPhoneOrderRouteId != null && selectedPhoneOrderRouteId!.isNotEmpty
+                ? selectedPhoneOrderRouteId!
+                : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString())
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString(),
 
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -14750,6 +14952,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       String complaintId = 'Complaint${key}';
       Map<String, dynamic> complaintData = {
+        "ORDER_NUMBER": ticketOrderNum,
         "COMPLAINT_ID": complaintId,
         "COMPLAINT_TYPES": _mainComplaint,
         "MAIN_ISSUE": _mainComplaint,
@@ -14855,6 +15058,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     bool isEditing = docId != null && docId.isNotEmpty;
 
     try {
+      DocumentSnapshot? oldDoc;
+      if (isEditing) {
+        oldDoc = await db.collection("OTHERCALL").doc(key).get();
+        if (!oldDoc.exists) {
+          oldDoc = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
+        }
+        if (!oldDoc.exists) {
+          oldDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
+        }
+      }
+      Map<String, dynamic>? oldDocData = (oldDoc != null && oldDoc.exists)
+          ? (oldDoc.data() as Map<String, dynamic>?)
+          : null;
+
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
           await db.collection("CUSTOMERS").doc(customerId).get();
@@ -14885,9 +15102,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
+        'ORDER_NUMBER': isEditing
+            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber())
+            : generateShortOrderNumber(),
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
@@ -14940,11 +15162,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SELECTED_CHANNEL': selectedActionLabel,
       };
 
-      if (selectedPhoneOrderRouteId != null) {
+      if (selectedPhoneOrderRouteId != null && selectedPhoneOrderRouteId!.isNotEmpty) {
         ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
       } else {
-        ticketData['ASSIGNED_ROUTE'] =
-            selectedRole == "Route" ? routeNumber : '';
+        ticketData['ASSIGNED_ROUTE'] = (selectedRole == "Route" && routeNumber != null && routeNumber.isNotEmpty)
+            ? routeNumber
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString();
       }
 
       // Handle image upload to Firebase Storage
@@ -15211,9 +15434,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
+        'ORDER_NUMBER': generateShortOrderNumber(),
         'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? "",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
@@ -15404,8 +15630,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
 
     try {
+      final doc = await db.collection("SERVICE_REQUEST").doc(requestId).get();
+      final oldDocData = doc.data();
+
       final prefs = await SharedPreferences.getInstance();
       final ticketData = <String, Object?>{
+        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()),
         'CUSTOMER_ID': customerId,
         'EDITED_BY_NAME': prefs.getString('user_name') ?? 'Unknown',
         'EDITED_BY_DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -18756,6 +18986,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
     addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+    addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+    addPrefixes(key.toLowerCase());
     addPrefixes(customerId.toLowerCase());
 
     // Build products map
@@ -18772,6 +19004,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     final ticketData = <String, dynamic>{
+      'ORDER_NUMBER': generateShortOrderNumber(),
       'CUSTOMER_MESSAGE': messageController.text,
       'CUSTOMER_ID': pro.selectedCustomerID,
       'CUSTOMER_ADDED_BY_ID': customerData['ADDED_BY_ID'] ?? '',
@@ -19250,6 +19483,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "[DEBUG] Customer Data fetched successfully. Name: ${customerData['CUSTOMER_NAME']}");
 
+      DocumentSnapshot oldDoc = await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(docId)
+          .get();
+      if (!oldDoc.exists) {
+        oldDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+      }
+      Map<String, dynamic>? oldDocData =
+          oldDoc.data() as Map<String, dynamic>?;
+
       // ✅ updatedData with CUSTOMER_MESSAGE fix
       Map<String, dynamic> updatedData = {
         'SHIFTING_DATE': formattedDate,
@@ -19333,6 +19576,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final fullTicketData = {
         ...customerData,
         ...updatedData,
+        'ORDER_NUMBER': oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber(),
         'CUSTOMER_ID': customerId,
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
@@ -24882,11 +25126,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? statusField,
     String? statusValue,
   }) {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     firestore.Query q = collection;
 
     // ── CALL_TYPE filter ──
     if (callType != "ALL" && callType != "Pending") {
-      q = q.where("CALL_TYPE", isEqualTo: callType);
+      if (callType == "MARK VACATION") {
+        q = q.where("CALL_TYPE", isEqualTo: "MARK VACATION")
+             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      } else {
+        q = q.where("CALL_TYPE", isEqualTo: callType);
+      }
     }
 
     // ── Status filter (e.g. CALL_TYPE_STATUS, PHONE_ORDER_STATUS, etc.) ──
@@ -24915,12 +25187,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // ── Date range ──
     if (fromDate != null) {
-      q = q.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      q = q.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
     }
     if (toDate != null) {
       final endOfDay =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-      q = q.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      q = q.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
     // ── Region ──
@@ -25077,7 +25349,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         other_PendingCount;
 
     allActivities_RequestedCount = ticketRaised_RequestedCount;
-    allActivities_RescheduledCount = phoneOrders_RecheduledCount;
+    final rescheduledCountSnap = await _buildFilteredCountQuery(
+            collection: collection,
+            callType: "ALL",
+            statusField: "CALLED_STATUS",
+            statusValue: "Rescheduled")
+        .count()
+        .get();
+    allActivities_RescheduledCount = rescheduledCountSnap.count ?? 0;
     allActivities_ActiveCount = newCustomer_ActiveCount;
     allActivities_CancelledCount = phoneOrders_CancelledCount;
     allActivities_VacationCount = vacationCount;
@@ -25509,6 +25788,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerDoc.data() as Map<String, dynamic>;
       print("called3333");
       print(routeId);
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
+
+      Map<String, dynamic>? oldDocData;
+      if (docId != null) {
+        DocumentSnapshot oldDoc = await FirebaseFirestore.instance
+            .collection("PRODUCT RETURN")
+            .doc(docId)
+            .get();
+        if (oldDoc.exists) {
+          oldDocData = oldDoc.data() as Map<String, dynamic>?;
+        } else {
+          oldDoc = await FirebaseFirestore.instance
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(docId)
+              .get();
+          if (oldDoc.exists) {
+            oldDocData = oldDoc.data() as Map<String, dynamic>?;
+          } else {
+            oldDoc = await FirebaseFirestore.instance
+                .collection("CUSTOMER_CARE_LOGS")
+                .doc(docId)
+                .get();
+            if (oldDoc.exists) {
+              oldDocData = oldDoc.data() as Map<String, dynamic>?;
+            }
+          }
+        }
+      }
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -25521,10 +25828,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       // Prepare ticket data
       final ticketData = {
+        'ORDER_NUMBER': docId != null
+            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber())
+            : generateShortOrderNumber(),
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
@@ -25591,7 +25903,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             Blob(compressedImage!); // Adjust if Blob is required
       }
 
-      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
       final db = FirebaseFirestore.instance;
 
       // Create a Firestore batch

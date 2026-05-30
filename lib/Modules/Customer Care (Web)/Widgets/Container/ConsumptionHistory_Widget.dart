@@ -335,7 +335,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                     child: Padding(
                                       padding: EdgeInsets.symmetric(vertical: 3),
                                       child: Text(
-                                        'Filled Five Gallon Bottle',
+                                        'Water',
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,

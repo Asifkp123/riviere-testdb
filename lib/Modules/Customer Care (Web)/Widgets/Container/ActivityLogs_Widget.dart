@@ -114,32 +114,32 @@ class ActivityLogs_Widget extends StatelessWidget {
                                 context, log, index, height, width);
                           case "TICKET":
                             return _buildLogCard(
-                                context, log, "Ticket Raised", height, width);
+                                context, log, "Ticket Raised", height, width, index);
                           case "SHIFT_LOCATION":
                             return _buildLogCard(context, log,
-                                "Shift - Location", height, width);
+                                "Shift - Location", height, width, index);
                           case "MARK VACATION":
                             return _buildVacationCard(context, log,
                                 "Mark Vacation", height, width, index);
                           case "OTHERCALL":
                             return _buildLogCard(
-                                context, log, "Other Call", height, width);
+                                context, log, "Other Call", height, width, index);
 
                           case "CALL_BACK":
                             return _buildLogCard(
-                                context, log, "Call Back", height, width);
+                                context, log, "Call Back", height, width, index);
                           case "NEW_CONNECTION":
                             return _buildLogCard(
-                                context, log, "New Connection", height, width);
+                                context, log, "New Connection", height, width, index);
                           case "SERVICE_REQUEST":
                             return _buildLogCard(
-                                context, log, "Service Request", height, width);
+                                context, log, "Service Request", height, width, index);
                           case "PRODUCT RETURN":
                             return _buildReturnProductCard(
                                 context, log, index, height, width);
                           case "CANCELLED_ORDER":
                             return _buildLogCard(
-                                context, log, "Cancelled Order", height, width);
+                                context, log, "Cancelled Order", height, width, index);
                           default:
                             return const SizedBox
                                 .shrink(); // Handle unknown call types
@@ -805,6 +805,59 @@ class ActivityLogs_Widget extends StatelessWidget {
             ),
 
             sizedBoxHT5,
+            
+            if (log.returnStatus.toUpperCase() != "COMPLETED" &&
+                log.returnStatus.toUpperCase() != "CANCELLED" &&
+                log.returnStatus.toUpperCase() != "RESOLVED") ...[
+              sizedBoxHT10,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  InkWell(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) {
+                          String taskDate = (log.deliveryDate.isNotEmpty && log.deliveryDate != "-")
+                              ? log.deliveryDate
+                              : log.date;
+                          return Reschedule_ShowDialog(
+                            docID: log.id,
+                            date: taskDate,
+                            index: index,
+                          );
+                        },
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: blue3F9D),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_today,
+                            color: blue3F9D,
+                            size: 16,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Reschedule",
+                            fontSize: font11,
+                            fontweight: wt500,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              sizedBoxHT5,
+            ],
           ],
         ),
       ),
@@ -1039,7 +1092,7 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildLogCard(BuildContext context, ActivityModel log, String title,
-      double height, double width) {
+      double height, double width, int index) {
     print('========== ACTIVITY LOG CARD DETAILS ==========');
     print('Document ID: ${log.id}');
     print('Title: $title');
@@ -1067,6 +1120,22 @@ class ActivityLogs_Widget extends StatelessWidget {
     print('Completed By: ${log.completedBy}');
     print('Remarks: ${log.remarks}');
     print('================================================');
+
+    bool canReschedule = true;
+    String status = log.calledStatus.toUpperCase();
+    String typeStatus = log.otherCallStatus.toUpperCase();
+    String returnStatus = log.returnStatus.toUpperCase();
+    String customerStatus = log.customerStatus.toUpperCase();
+    String vacationStatus = log.vacationStatus.toUpperCase();
+    String callType = log.callType.toUpperCase();
+
+    if (status == "COMPLETED" || status == "CANCELLED" || status == "RESOLVED" ||
+        typeStatus == "COMPLETED" || typeStatus == "CANCELLED" || typeStatus == "RESOLVED" ||
+        returnStatus == "COMPLETED" || returnStatus == "CANCELLED" ||
+        customerStatus == "COMPLETED" || customerStatus == "CANCELLED" || customerStatus == "RESOLVED" ||
+        vacationStatus == "COMPLETED" || vacationStatus == "CANCELLED") {
+      canReschedule = false;
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
@@ -1218,8 +1287,7 @@ class ActivityLogs_Widget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SizedBox(
-                  width: width / 3.5,
+                Expanded(
                   child: Text_Widget(
                     text: title == "Shift - Location"
                         ? log.shiftingLocation
@@ -1248,25 +1316,12 @@ class ActivityLogs_Widget extends StatelessWidget {
                     color: black1111,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 0),
-                  child: SizedBox(
-                    width: width / 14,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Text_Widget(
-                        text: "By ${log.agentName}",
-                        fontSize: font11,
-                        fontweight: wt500,
-                        color: grey5454,
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
             sizedBoxHT5,
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text_Widget(
                   text: outputDateTimeFormat.format(log.createdDateTime),
@@ -1306,6 +1361,56 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                   ],
+                ],
+              ),
+            ],
+            
+            if (canReschedule) ...[
+              sizedBoxHT10,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  InkWell(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) {
+                          String taskDate = (log.deliveryDate.isNotEmpty && log.deliveryDate != "-")
+                              ? log.deliveryDate
+                              : log.date;
+                          return Reschedule_ShowDialog(
+                            docID: log.id,
+                            date: taskDate,
+                            index: index,
+                          );
+                        },
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: blue3F9D),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_today,
+                            color: blue3F9D,
+                            size: 16,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Reschedule",
+                            fontSize: font11,
+                            fontweight: wt500,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ],
