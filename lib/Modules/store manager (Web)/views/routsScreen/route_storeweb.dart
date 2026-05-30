@@ -41,7 +41,36 @@ class _RouteStorewebState extends State<RouteStoreweb> {
     final provider =
         Provider.of<StoreManagerWebProvider>(context, listen: false);
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadRouteData();
+    });
+  }
 
+  Future<void> _loadRouteData() async {
+    if (!mounted) return;
+    final authProvider = Provider.of<AuthProviderForStoreManager>(context, listen: false);
+    final webProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+    authProvider.setRouteListLoader(true);
+    try {
+      print("🚀 RouteStoreweb - Fetching sales executives...");
+      await webProvider.fetchSalesExecutives();
+
+      print("🚀 RouteStoreweb - Fetching pending routes...");
+      await webProvider.getStoreManagerApprovalPendingRoute(regionId: widget.regionId);
+
+      print("🚀 RouteStoreweb - Fetching pending executives...");
+      await webProvider.getStoreManagerApprovalPendingExecutive(regionId: widget.regionId);
+
+      print("🚀 RouteStoreweb - Fetching daily closing counts...");
+      await webProvider.fetchDailyClosingCounts(regionId: widget.regionId ?? '');
+    } catch (e) {
+      print("❌ Error loading route data in RouteStoreweb: $e");
+    } finally {
+      if (mounted) {
+        authProvider.setRouteListLoader(false);
+      }
+    }
   }
 
   void _startDateMonitoring() {
