@@ -9338,6 +9338,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           activityPages = [value.docs];
           activityCurrentPageIndex = 0;
           activityLastDocument = value.docs.last;
+
           processFetchedActivities(value.docs);
           print("Fetched ${value.docs.length} documents");
         } else {
@@ -9542,6 +9543,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isActivityFilterActive = false;
 
   Future<void> applyInitialActivityFilter(String callType) async {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     print("Applying initial pending filter for call type: $callType");
     isLoadingFetchActivity = true;
     notifyListeners();
@@ -9551,6 +9575,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (callType != "ALL") {
         if (callType == "Pending") {
           baseQuery = db.collection("CUSTOMER_CARE_LOGS");
+        } else if (callType == "MARK VACATION") {
+          baseQuery = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
         } else {
           baseQuery = db
               .collection("CUSTOMER_CARE_LOGS")
@@ -9582,7 +9611,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (fromDate != null) {
         baseQuery =
-            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
         isActivityFilterActive = true;
       }
 
@@ -9590,7 +9619,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         baseQuery =
-            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
         isActivityFilterActive = true;
       }
 
@@ -9993,6 +10022,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSpecificActivityPages(
       int pageIndex, String callType) async {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     try {
       print(
           "Fetching specific activity page: $pageIndex for callType: $callType");
@@ -10024,12 +10076,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Apply date filters
       if (fromDate != null) {
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
       }
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
       }
 
       // Apply region filter
@@ -10094,6 +10146,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool get isFetching => _isFetching;
 
   Future<void> fetchNextActivity(String callType) async {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     if (_isFetching) return; // Prevent multiple fetches
     _isFetching = true;
     print("Next activity fetch started");
@@ -11576,7 +11651,91 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     }
 
-    filterActivityList = List.from(activityList);
+    // Sort list: PENDING first, then ATTENDING, then others, then COMPLETED/RESOLVED/VERIFIED/ACTIVE/DELIVERED
+    int getStatusWeight(ActivityModel task) {
+      String ackStatus = (task.acknowledgmentStatus ?? "").toUpperCase().trim();
+      String mainStatus = "";
+      
+      String callType = task.callType.toUpperCase();
+      switch (callType) {
+        case 'PHONEORDER':
+        case 'PHONE ORDER':
+        case 'PHONE ORDERS':
+          mainStatus = task.phoneOrderDeliveryStatus;
+          break;
+        case 'TICKET':
+        case 'TICKETS RAISED':
+          mainStatus = task.customerStatus;
+          break;
+        case 'REGISTER COMPLAINT':
+          mainStatus = task.otherCallStatus;
+          break;
+        case 'SERVICE_REQUEST':
+        case 'SERVICE REQUEST':
+          mainStatus = task.customerStatus;
+          break;
+        case 'NEW CUSTOMER':
+        case 'NEW_CUSTOMER':
+          mainStatus = task.customerStatus;
+          break;
+        case 'SHIFT_LOCATION':
+        case 'SHIFT LOCATION':
+        case 'LOCATION SHIFTED':
+          mainStatus = task.shiftedStatus;
+          break;
+        case 'PRODUCT RETURN':
+        case 'RETURN PRODUCT':
+          mainStatus = task.returnStatus;
+          break;
+        case 'NEW_CONNECTION':
+        case 'NEW CONNECTION':
+          mainStatus = task.customerStatus;
+          break;
+        case 'OTHERCALL':
+        case 'OTHER':
+        case 'OTHER CALL':
+          mainStatus = task.otherCallStatus;
+          break;
+        case 'MARK VACATION':
+        case 'ON VACATION':
+        case 'VACATION':
+          mainStatus = task.vacationStatus;
+          break;
+        default:
+          mainStatus = task.customerStatus;
+      }
+      mainStatus = mainStatus.toUpperCase().trim();
+
+      if (ackStatus == 'PENDING' || mainStatus == 'PENDING') {
+        return 0;
+      }
+      
+      if (mainStatus == 'ATTENDING') {
+        return 1;
+      }
+      
+      if (mainStatus == 'COMPLETED' || 
+          mainStatus == 'RESOLVED' || 
+          mainStatus == 'VERIFIED' || 
+          mainStatus == 'ACTIVE' || 
+          mainStatus == 'DELIVERED') {
+        return 3;
+      }
+      
+      return 2;
+    }
+
+    List<ActivityModel> sortedList = List.from(activityList);
+    sortedList.sort((a, b) {
+      int weightA = getStatusWeight(a);
+      int weightB = getStatusWeight(b);
+      if (weightA != weightB) {
+        return weightA.compareTo(weightB);
+      }
+      return b.sl.compareTo(a.sl); // Secondary sort by serial number descending
+    });
+
+    filterActivityList = sortedList;
     print('${filterActivityList.length} filterActivityList LIST LENGTH');
     notifyListeners();
   }
@@ -24882,11 +25041,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? statusField,
     String? statusValue,
   }) {
+    // Normalize callType (mapped from UI category names to database call types)
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     firestore.Query q = collection;
 
     // ── CALL_TYPE filter ──
     if (callType != "ALL" && callType != "Pending") {
-      q = q.where("CALL_TYPE", isEqualTo: callType);
+      if (callType == "MARK VACATION") {
+        q = q.where("CALL_TYPE", isEqualTo: "MARK VACATION")
+             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      } else {
+        q = q.where("CALL_TYPE", isEqualTo: callType);
+      }
     }
 
     // ── Status filter (e.g. CALL_TYPE_STATUS, PHONE_ORDER_STATUS, etc.) ──
@@ -24915,12 +25102,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // ── Date range ──
     if (fromDate != null) {
-      q = q.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      q = q.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
     }
     if (toDate != null) {
       final endOfDay =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-      q = q.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      q = q.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
     // ── Region ──
