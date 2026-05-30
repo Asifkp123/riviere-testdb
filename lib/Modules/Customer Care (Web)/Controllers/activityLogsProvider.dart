@@ -2109,37 +2109,39 @@ class ActivityLogsProvider with ChangeNotifier {
         map["STATUS"] = "Rescheduled";
       }
 
-      await db
-          .collection('CUSTOMER_LOGS')
-          .doc(logId)
-          .set(map, SetOptions(merge: true));
-      await db
-          .collection('CUSTOMER_CARE_LOGS')
-          .doc(logId)
-          .set(map, SetOptions(merge: true));
-      await db
-          .collection('CUSTOMER_CARE_PENDING_TASKS')
-          .doc(logId)
-          .set(map, SetOptions(merge: true));
+      final List<Future<void>> futures = [
+        db
+            .collection('CUSTOMER_LOGS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)),
+        db
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)),
+        db
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)),
+      ];
 
       if (callType == "PHONEORDER") {
-        await db
+        futures.add(db
             .collection('PHONE_ORDERS')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
-        await addToCustomerOrders(logId, 'Rescheduled');
+            .set(map, SetOptions(merge: true)));
+        futures.add(addToCustomerOrders(logId, 'Rescheduled'));
       } else if (callType == "SHIFT_LOCATION") {
-        await db
+        futures.add(db
             .collection('SHIFT_LOCATION_REQUEST')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
+            .set(map, SetOptions(merge: true)));
       } else if (callType == "PRODUCT RETURN") {
-        await db
+        futures.add(db
             .collection('PRODUCT RETURN')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
+            .set(map, SetOptions(merge: true)));
       } else if (callType == "SERVICE_REQUEST") {
-        await db
+        futures.add(db
             .collection('SERVICE_REQUEST')
             .doc(logId)
             .set({
@@ -2147,13 +2149,15 @@ class ActivityLogsProvider with ChangeNotifier {
               'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
               'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
               ...map,
-            }, SetOptions(merge: true));
+            }, SetOptions(merge: true)));
       } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
-        await db
+        futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
+            .set(map, SetOptions(merge: true)));
       }
+
+      await Future.wait(futures);
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
@@ -2273,37 +2277,39 @@ class ActivityLogsProvider with ChangeNotifier {
         map["STATUS"] = "Rescheduled";
       }
 
-      await db
-          .collection('CUSTOMER_LOGS')
-          .doc(logId)
-          .set(map, SetOptions(merge: true));
-      await db
-          .collection('CUSTOMER_CARE_LOGS')
-          .doc(logId)
-          .set(map, SetOptions(merge: true));
-      await db
-          .collection('CUSTOMER_CARE_PENDING_TASKS')
-          .doc(logId)
-          .set(map, SetOptions(merge: true));
+      final List<Future<void>> futures = [
+        db
+            .collection('CUSTOMER_LOGS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)),
+        db
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)),
+        db
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(logId)
+            .set(map, SetOptions(merge: true)),
+      ];
 
       if (callType == "PHONEORDER") {
-        await db
+        futures.add(db
             .collection('PHONE_ORDERS')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
-        await addToCustomerOrders(logId, 'Rescheduled');
+            .set(map, SetOptions(merge: true)));
+        futures.add(addToCustomerOrders(logId, 'Rescheduled'));
       } else if (callType == "SHIFT_LOCATION") {
-        await db
+        futures.add(db
             .collection('SHIFT_LOCATION_REQUEST')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
+            .set(map, SetOptions(merge: true)));
       } else if (callType == "PRODUCT RETURN") {
-        await db
+        futures.add(db
             .collection('PRODUCT RETURN')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
+            .set(map, SetOptions(merge: true)));
       } else if (callType == "SERVICE_REQUEST") {
-        await db
+        futures.add(db
             .collection('SERVICE_REQUEST')
             .doc(logId)
             .set({
@@ -2311,13 +2317,15 @@ class ActivityLogsProvider with ChangeNotifier {
               'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
               'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
               ...map,
-            }, SetOptions(merge: true));
+            }, SetOptions(merge: true)));
       } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
-        await db
+        futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
             .doc(logId)
-            .set(map, SetOptions(merge: true));
+            .set(map, SetOptions(merge: true)));
       }
+
+      await Future.wait(futures);
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;

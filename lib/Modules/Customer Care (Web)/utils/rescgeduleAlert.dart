@@ -21,6 +21,7 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
   DateTime  parsedDate  = DateTime.now();
+  bool _isLoading = false;
   @override
   void initState() {
     super.initState();
@@ -134,11 +135,13 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop(); // Close the dialog
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              Navigator.of(context).pop(); // Close the dialog
+                            },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: blue3F9D),
+                        side: BorderSide(color: _isLoading ? Colors.grey : blue3F9D),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -147,28 +150,55 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
                         text: "Close",
                         fontSize: 14,
                         fontweight: wt500,
-                        color: blue3F9D,
+                        color: _isLoading ? Colors.grey : blue3F9D,
                       ),
                     ),
                     const SizedBox(width: 10),
                     ElevatedButton(
-                      onPressed: () {
-
-                        value1.rescheduleOrder(widget.docID, _dateController.text, _messageController.text, context,widget.index,parsedDate);
-                        // Implement reschedule logic here
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : () async {
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              try {
+                                await value1.rescheduleOrder(
+                                  widget.docID,
+                                  _dateController.text,
+                                  _messageController.text,
+                                  context,
+                                  widget.index,
+                                  parsedDate,
+                                );
+                              } catch (e) {
+                                if (mounted) {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                }
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
-                      child: Text_Widget(
-                        text: "Reschedule",
-                        fontSize: 14,
-                        fontweight: wt500,
-                        color: whiteFFFF,
-                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                              ),
+                            )
+                          : Text_Widget(
+                              text: "Reschedule",
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
                     ),
                   ],
                 ),
@@ -205,6 +235,7 @@ class Reschedule_ShowDialogForTableRechedule extends StatefulWidget {
 class _Reschedule_ShowDialogForTableRecheduleState extends State<Reschedule_ShowDialogForTableRechedule> {
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -317,11 +348,13 @@ class _Reschedule_ShowDialogForTableRecheduleState extends State<Reschedule_Show
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     OutlinedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop(); // Close the dialog
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              Navigator.of(context).pop(); // Close the dialog
+                            },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: blue3F9D),
+                        side: BorderSide(color: _isLoading ? Colors.grey : blue3F9D),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -330,27 +363,54 @@ class _Reschedule_ShowDialogForTableRecheduleState extends State<Reschedule_Show
                         text: "Close",
                         fontSize: 14,
                         fontweight: wt500,
-                        color: blue3F9D,
+                        color: _isLoading ? Colors.grey : blue3F9D,
                       ),
                     ),
                     const SizedBox(width: 10),
                     ElevatedButton(
-                      onPressed: () {
-                        value1.rescheduleOrderForTableRechedule(widget.docID, _dateController.text, _messageController.text, context,widget.index);
-                        // Implement reschedule logic here
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : () async {
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              try {
+                                await value1.rescheduleOrderForTableRechedule(
+                                  widget.docID,
+                                  _dateController.text,
+                                  _messageController.text,
+                                  context,
+                                  widget.index,
+                                );
+                              } catch (e) {
+                                if (mounted) {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                }
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
-                      child: Text_Widget(
-                        text: "Reschedule",
-                        fontSize: 14,
-                        fontweight: wt500,
-                        color: whiteFFFF,
-                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                              ),
+                            )
+                          : Text_Widget(
+                              text: "Reschedule",
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
                     ),
                   ],
                 ),
