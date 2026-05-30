@@ -2150,10 +2150,64 @@ class TaskListItem extends StatelessWidget {
     }
   }
 
+  Widget _buildInfoField(IconData icon, String label, String value) {
+    if (value.isEmpty || value == "-") {
+      return const SizedBox.shrink();
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: Colors.grey[500]),
+        const SizedBox(width: 4),
+        Text(
+          "$label: ",
+          style: GoogleFonts.poppins(
+            color: Colors.grey[500],
+            fontWeight: FontWeight.w500,
+            fontSize: 12,
+          ),
+        ),
+        Text(
+          value,
+          style: GoogleFonts.poppins(
+            color: Colors.grey[700],
+            fontWeight: FontWeight.w400,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     print("Sl No: ${task.sl}, Call Type: ${task.callType}");
     DateTime createdDate = DateTime.parse(task.createdAt);
+
+    String routeStr = task.customerRoute.isNotEmpty && task.customerRoute != "-"
+        ? task.customerRoute
+        : task.assignedRoute;
+
+    String locationStr = task.location.isNotEmpty && task.location != "-"
+        ? task.location
+        : (task.customerRegion.isNotEmpty && task.customerRegion != "-"
+            ? task.customerRegion
+            : (task.shiftingLocation.isNotEmpty && task.shiftingLocation != "No Location selected"
+                ? task.shiftingLocation
+                : "-"));
+
+    String buildingStr = "";
+    if (task.customerBuildingName.isNotEmpty && task.customerBuildingName != "-") {
+      buildingStr += task.customerBuildingName;
+    }
+    if (task.buildingNumber.isNotEmpty && task.buildingNumber != "-") {
+      if (buildingStr.isNotEmpty) {
+        buildingStr += " (${task.buildingNumber})";
+      } else {
+        buildingStr = task.buildingNumber;
+      }
+    }
+
     return Row(
       children: [
         // Task Icon
@@ -2211,6 +2265,21 @@ class TaskListItem extends StatelessWidget {
               ),
               const SizedBox(height: 8),
 
+              // Additional Info Wrap
+              Wrap(
+                spacing: 16,
+                runSpacing: 4,
+                children: [
+                  _buildInfoField(Icons.receipt_long_outlined, "Order ID", task.id),
+                  _buildInfoField(Icons.alt_route, "Route", routeStr),
+                  _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
+                  _buildInfoField(Icons.apartment, "Building", buildingStr),
+                  _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
+                  _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
+                ],
+              ),
+              const SizedBox(height: 8),
+
               // Task Details Row
               Row(
                 children: [
@@ -2250,18 +2319,6 @@ class TaskListItem extends StatelessWidget {
                   Image.asset(_getChannelIcon(task.selectedChannel),
                       width: 16, height: 16, color: Colors.grey[600]),
                   const SizedBox(width: 4),
-                  // Text(
-                  //   task.selectedChannel.isNotEmpty
-                  //       ? task.selectedChannel.trim() == "WhatsApp"
-                  //           ? "Wati"
-                  //           : task.selectedChannel
-                  //       : "Call",
-                  //   style: GoogleFonts.poppins(
-                  //     color: Colors.grey[600],
-                  //     fontWeight: FontWeight.w400,
-                  //     fontSize: 13,
-                  //   ),
-                  // ),
                   const SizedBox(width: 24),
 
                   // Customer Name
@@ -2275,95 +2332,88 @@ class TaskListItem extends StatelessWidget {
                       fontSize: 13,
                     ),
                   ),
-                  const SizedBox(width: 24),
-
-                  // Date
-                  // Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                  SvgPicture.asset(
-                    'assets/icons/calendarIcon.svg',
-                    width: 16,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    task.callType == 'NEW CUSTOMER' ||
-                            task.callType == 'NEW_CONNECTION'
-                        ? DateFormat('dd MMMM yyyy')
-                            .format(task.createdDateTime)
-                        : DateFormat('dd MMMM yyyy').format(createdDate),
-                    style: GoogleFonts.poppins(
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w400,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(width: 24),
-
-                  // Time
-                  // Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
-                  SvgPicture.asset(
-                    'assets/icons/timeHalfPassIcon.svg',
-                    width: 16,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    task.time,
-                    style: GoogleFonts.poppins(
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w400,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(width: 24),
-
-                  // Acknowledgment Status Badge
-                  _buildAcknowledgmentBadge(task.acknowledgmentStatus),
-
-                  if (task.deliveryTime != "-" &&
-                      task.deliveryTime.isNotEmpty) ...[
-                    const SizedBox(width: 24),
-                    Icon(Icons.access_time_outlined,
-                        size: 16, color: Colors.grey[600]),
-                    const SizedBox(width: 4),
-                    Text(
-                      task.deliveryTime,
-                      style: GoogleFonts.poppins(
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w400,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ],
           ),
         ),
 
-        // const SizedBox(width: 16),
-
-        // Assignee Chip
-        // _buildAssigneeChip(task.agentName.isNotEmpty ? task.agentName : task.assignedTo),
-
         const SizedBox(width: 12),
 
-        // Status Display (changeable)
-        // Consumer<PendingTaskProviderNew>(
-        //   builder: (context, pendingProNew, child) {
-        //     // Get current internal status for the dialog
-        //     String currentStatus = task.calledStatus ?? "";
-        //     ///
-        //     return pendingProNew.buildStatusChangeDialog(
-        //       currentStatus,
-        //       task.id,
-        //       task.callType,
-        //       context,
-        //       task,
-        //       child: _buildStatusDisplay(task)
-        //     );
-        //   },
-        // ),
-        // Status Display (not changeable)
-        _buildStatusDisplay(task),
+        // Date, Time and Status badges in a right-aligned Column
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Date
+                SvgPicture.asset(
+                  'assets/icons/calendarIcon.svg',
+                  width: 16,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  task.callType == 'NEW CUSTOMER' ||
+                          task.callType == 'NEW_CONNECTION'
+                      ? DateFormat('dd MMMM yyyy')
+                          .format(task.createdDateTime)
+                      : DateFormat('dd MMMM yyyy').format(createdDate),
+                  style: GoogleFonts.poppins(
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w400,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(width: 16),
+
+                // Time
+                SvgPicture.asset(
+                  'assets/icons/timeHalfPassIcon.svg',
+                  width: 16,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  task.time,
+                  style: GoogleFonts.poppins(
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w400,
+                    fontSize: 13,
+                  ),
+                ),
+
+                // Delivery Time if present
+                if (task.deliveryTime != "-" &&
+                    task.deliveryTime.isNotEmpty) ...[
+                  const SizedBox(width: 16),
+                  Icon(Icons.access_time_outlined,
+                      size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 4),
+                  Text(
+                    task.deliveryTime,
+                    style: GoogleFonts.poppins(
+                      color: Colors.grey[600],
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Acknowledgment Status Badge
+                _buildAcknowledgmentBadge(task.acknowledgmentStatus),
+                const SizedBox(width: 12),
+                // Status Display (not changeable)
+                _buildStatusDisplay(task),
+              ],
+            ),
+          ],
+        ),
       ],
     );
   }
