@@ -812,6 +812,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(phoneOrderId.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       final newProducts = convertProductsToMap(selectedProductsForCC);
@@ -4481,6 +4483,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SEARCHABLE_FIELD"] = generateTrigrams(
         map["CUSTOMER_NAME_LOWERCASE"] as String?,
         map["CUSTOMER_PHONE"] as String?,
+        map['CUSTOMER_CODE'] as String?,
+        map[id.toLowerCase()] as String?,
         map["BUILDING_NAME_LOWERCASE"] as String?,
         map["MAIN_ROAD_LOWERCASE"] as String?,
         whatsappNumbers?.isNotEmpty == true ? whatsappNumbers![0] : null,
@@ -5145,6 +5149,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SEARCHABLE_FIELD"] = generateTrigrams(
         map["CUSTOMER_NAME_LOWERCASE"] as String?,
         map["CUSTOMER_PHONE"] as String?,
+        map["CUSTOMER_CODE"] as String?,
+        id as String?,
         map["BUILDING_NAME_LOWERCASE"] as String?,
         map["MAIN_ROAD_LOWERCASE"] as String?,
         whatsappNumbers?.isNotEmpty == true ? whatsappNumbers![0] : null,
@@ -5599,6 +5605,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> generateTrigrams(
       String? name,
       String? phone,
+      String? custCode,
+      String? orderId,
       String? buildingName,
       String? mainRoad,
       String? whatsappNumber,
@@ -5629,6 +5637,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     addPrefixes(locationName);
     addPrefixes(phone);
     addPrefixes(whatsappNumber);
+    addPrefixes(custCode);
+    addPrefixes(orderId);
 
     print('Keywords: $keywords');
     print('keywords');
@@ -13957,6 +13967,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
       // Ticket data
@@ -14583,6 +14594,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
+      customerData['CUSTOMER_CODE'].toString() ?? '',
+      complaintIdSale.toLowerCase(),
           userId.toLowerCase()
         ],
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -14678,6 +14691,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
@@ -14885,6 +14900,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
@@ -15211,6 +15228,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
@@ -18756,6 +18775,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
     addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+    addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+    addPrefixes(key.toLowerCase());
     addPrefixes(customerId.toLowerCase());
 
     // Build products map
@@ -25509,6 +25530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerDoc.data() as Map<String, dynamic>;
       print("called3333");
       print(routeId);
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -25521,6 +25543,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes((customerData['CUSTOMER_CODE'] ?? '').toString());
+      addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
       // Prepare ticket data
@@ -25591,7 +25615,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             Blob(compressedImage!); // Adjust if Blob is required
       }
 
-      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
       final db = FirebaseFirestore.instance;
 
       // Create a Firestore batch
