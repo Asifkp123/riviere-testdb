@@ -1421,7 +1421,7 @@ Widget routeSaleExecutiveDropdown(
             // ✅ Add "All" option first
             items: [
               const DropdownMenuItem<String>(
-                value: "",
+                value: "All",
                 child: Padding(
                   padding: EdgeInsets.only(left: 12),
                   child: Text("All"),
@@ -1443,7 +1443,7 @@ Widget routeSaleExecutiveDropdown(
 
               pro.setSelectedSalesExecutiveId(value);
 
-              String staffId = value; // "" if All selected
+              String staffId = value == "All" ? "" : value; // "" if All selected
 
               headMainPro
                   .setSelectedRoute(headMainPro.selectedSalesReportRoute ?? "");
@@ -1549,7 +1549,7 @@ void showRouteSearchDialog(
   HeadCashierMainProvider headMainPro,
   CashierProvider pro,
 ) {
-  List<String> allRoutes = List.from(headMainPro.routeList);
+  List<String> allRoutes = ["All", ...headMainPro.routeList];
   List<String> filteredRoutes = List.from(allRoutes);
 
   TextEditingController searchController = TextEditingController();
@@ -1624,12 +1624,14 @@ void showRouteSearchDialog(
 
                                   headMainPro.setSelectedRoute(route);
 
+                                  final String targetRoute = route == "All" ? "" : route;
+
                                   await headMainPro
                                       .fetchSeOrRouteSalesReportForCashier(
                                     regionId,
                                     headDashPro.startDateForRegionSalesReport!,
                                     headDashPro.endDateForRegionSalesReport!,
-                                    route,
+                                    targetRoute,
                                   );
 
                                   headDashPro
@@ -1637,20 +1639,20 @@ void showRouteSearchDialog(
                                     headDashPro.startDateForRegionSalesReport!,
                                     headDashPro.endDateForRegionSalesReport!,
                                     regionId,
-                                    route,
+                                    targetRoute,
                                   );
 
                                   headMainPro.fetchCouponSalesForHeadCashier(
                                     regionId,
                                     headDashPro.startDateForRegionSalesReport!,
                                     headDashPro.endDateForRegionSalesReport!,
-                                    route,
+                                    targetRoute,
                                   );
                                   await pro.fetchSettlementDetailsForRegion(
                                     regionId,
                                     headDashPro.startDateForRegionSalesReport!,
                                     headDashPro.endDateForRegionSalesReport!,
-                                    selectedRoute: route,
+                                    selectedRoute: targetRoute,
                                     selectedStaffId: "",
                                   );
                                 },

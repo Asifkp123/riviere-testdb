@@ -1441,7 +1441,7 @@ Widget routeSaleExecutiveDropdown(
             // ✅ Add "All" option first
             items: [
               const DropdownMenuItem<String>(
-                value: "",
+                value: "All",
                 child: Padding(
                   padding: EdgeInsets.only(left: 12),
                   child: Text("All"),
@@ -1478,7 +1478,7 @@ Widget routeSaleExecutiveDropdown(
 
               pro.setSelectedSalesExecutiveId(value);
 
-              String staffId = value;
+              String staffId = value == "All" ? "" : value;
 
               headMainPro
                   .setSelectedRoute(headMainPro.selectedSalesReportRoute ?? "");
