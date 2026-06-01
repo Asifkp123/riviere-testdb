@@ -10,6 +10,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import '../../../../Widgets/showBottomSheerCustom.dart';
 import 'BuildingLocationMapScreen/BuildingMapScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
@@ -196,6 +197,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
               provider.selectRegion(i);
               // Fetch routes for the region
               await provider.getRoutesByRegionCCForRoute(context, shiftedRegion);
+              await provider.getBuildingsByRegion(shiftedRegion);
               regionFound = true;
               print("✅ Restored region: $shiftedRegion (index: $i, id: ${provider.regionList[i].regionId})");
               print("✅ Region isSelected: ${provider.regionList[i].isSelected}");
@@ -280,6 +282,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
               if (provider.regionList[i].regionName == shiftedRegion) {
                 provider.selectRegion(i);
                 provider.toggleRegion(shiftedRegion, provider.regionList[i].regionId);
+                provider.getBuildingsByRegion(shiftedRegion);
                 print("🔄 Re-selected region after UI build: $shiftedRegion (index: $i)");
                 if (mounted) {
                   setState(() {});
@@ -417,6 +420,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                         provider.updateRegionForProductPriceChange(region.regionName);
                                         provider.toggleRegion(region.regionName, region.regionId);
                                         provider.getRoutesByRegionCCForRoute(context, region.regionName);
+                                        provider.getBuildingsByRegion(region.regionName);
                                       },
                                       child: Container(
                                         width: 160,
@@ -587,27 +591,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                         ),
                                         sizedBoxHT20,
                                         // Building Number, Floor, Room Number - Stacked on mobile
-                                        Text_Widget(
-                                          text: "Building Number",
-                                          fontSize: font10 + 2,
-                                          fontweight: wt400,
-                                          color: grey9B9B,
-                                        ),
-                                        sizedBoxHT5,
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(vertical: 10),
-                                          height: height / 22,
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: TextFormField(
-                                            controller: provider.buildingNumberShiftCustomerController,
-                                            decoration: textFieldDecoration,
-                                            style: textFieldStyle,
-                                          ),
-                                        ),
+
                                         sizedBoxHT10,
                                         Row(
                                           children: [
@@ -857,6 +841,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             controller: provider.buildingNameShiftCustomerController,
                                             decoration: textFieldDecoration,
                                             style: textFieldStyle,
+                                            readOnly: true,
+                                            onTap: () => _showBuildingNameBottomSheet(context, provider),
                                             validator: (value) {
                                               if (value == null || value.isEmpty) {
                                                 return 'This cannot be empty';
@@ -865,6 +851,31 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             },
                                           ),
                                         ),
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                          text: "Building Number",
+                                          fontSize: font10 + 2,
+                                          fontweight: wt400,
+                                          color: grey9B9B,
+                                        ),
+                                        sizedBoxHT5,
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          height: height / 22,
+                                          width: double.infinity,
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.buildingNumberShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
+                                            readOnly: true,
+                                            onTap: () => _showBuildingNumberBottomSheet(context, provider),
+                                          ),
+                                        ),
+
                                         sizedBoxHT10,
                                         Text_Widget(
                                           text: "Delivery Days",
@@ -1104,6 +1115,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                         controller: provider.buildingNumberShiftCustomerController,
                                                         decoration: textFieldDecoration,
                                                         style: textFieldStyle,
+                                                        readOnly: true,
+                                                        onTap: () => _showBuildingNumberBottomSheet(context, provider),
                                                       ),
                                                     ),
                                                   ),
@@ -1342,6 +1355,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   controller: provider.buildingNameShiftCustomerController,
                                                   decoration: textFieldDecoration,
                                                   style: textFieldStyle,
+                                                  readOnly: true,
+                                                  onTap: () => _showBuildingNameBottomSheet(context, provider),
                                                 ),
                                               ),
                                               sizedBoxHT10,
@@ -1664,6 +1679,348 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                 ),
               ),
             ),
+    );
+  }
+
+  void _showBuildingNameBottomSheet(BuildContext context, CustomerCareWebMainProvider provider) {
+    TextEditingController searchController = TextEditingController();
+    searchController.text = provider.buildingNameShiftCustomerController.text;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final filteredList = provider.buildingList
+                .where((building) => building.buildingName
+                    .toLowerCase()
+                    .contains(searchController.text.toLowerCase()))
+                .toList();
+
+            return SafeArea(
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height * 0.8,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 16, top: 15),
+                  child: Column(
+                    children: [
+                      const Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(left: 8.0),
+                            child: Text(
+                              "Select or Add Building",
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.bold),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {});
+                        },
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                          hintText: "Search Buildings",
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: Container(
+                                    padding: const EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.grey),
+                                    ),
+                                    child: const Icon(Icons.close, size: 17),
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      searchController.clear();
+                                    });
+                                  },
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 15,
+                          horizontal: 10,
+                        ),
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                            addNewBuildingBottomSheet(
+                              context,
+                              provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
+                              provider.regionName ?? '',
+                              GlobalKey<FormState>(),
+                            );
+                          },
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.add,
+                                size: 20,
+                                color: blue3F9D,
+                              ),
+                              Text(
+                                " Add New Building",
+                                style: GoogleFonts.poppins(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                    color: blue3F9D),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: filteredList.isNotEmpty
+                            ? ListView.separated(
+                                itemCount: filteredList.length,
+                                padding: const EdgeInsets.only(bottom: 15),
+                                separatorBuilder: (_, index) =>
+                                    const Divider(height: 1),
+                                itemBuilder: (_, index) {
+                                  var item = filteredList[index];
+                                  bool isSelected = provider.buildingNameShiftCustomerController.text == item.buildingName;
+                                  return InkWell(
+                                    onTap: () {
+                                      provider.selectedBuilding = item;
+                                      provider.buildingNameShiftCustomerController.text = item.buildingName;
+                                      provider.buildingNumberShiftCustomerController.text = item.buildingNumber;
+                                      provider.buildingNameAutoController.text = item.buildingName;
+                                      provider.buildingNumberAutoController.text = item.buildingNumber;
+                                      Navigator.pop(context);
+                                    },
+                                    child: Container(
+                                      color: isSelected
+                                          ? blueDBF3
+                                          : Colors.transparent,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                          horizontal: 10,
+                                        ),
+                                        child: Text(
+                                          "${item.buildingName} - No:${item.buildingNumber}",
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontFamily: "Poppins",
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 80),
+                                child: Text_Widget(
+                                  text: "No Data found !!!",
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showBuildingNumberBottomSheet(BuildContext context, CustomerCareWebMainProvider provider) {
+    TextEditingController searchController = TextEditingController();
+    searchController.text = provider.buildingNumberShiftCustomerController.text;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final filteredList = provider.buildingList
+                .where((building) => building.buildingNumber
+                    .toLowerCase()
+                    .contains(searchController.text.toLowerCase()))
+                .toList();
+
+            return SafeArea(
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height * 0.8,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 16, top: 15),
+                  child: Column(
+                    children: [
+                      const Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.only(left: 8.0),
+                            child: Text(
+                              "Select or Add Building Number",
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.bold),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {});
+                        },
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                          hintText: "Search Building Numbers",
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: Container(
+                                    padding: const EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.grey),
+                                    ),
+                                    child: const Icon(Icons.close, size: 17),
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      searchController.clear();
+                                    });
+                                  },
+                                )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 15,
+                          horizontal: 10,
+                        ),
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                            addNewBuildingBottomSheet(
+                              context,
+                              provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
+                              provider.regionName ?? '',
+                              GlobalKey<FormState>(),
+                            );
+                          },
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.add,
+                                size: 20,
+                                color: blue3F9D,
+                              ),
+                              Text(
+                                " Add New Building",
+                                style: GoogleFonts.poppins(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                    color: blue3F9D),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: filteredList.isNotEmpty
+                            ? ListView.separated(
+                                itemCount: filteredList.length,
+                                padding: const EdgeInsets.only(bottom: 15),
+                                separatorBuilder: (_, index) =>
+                                    const Divider(height: 1),
+                                itemBuilder: (_, index) {
+                                  var item = filteredList[index];
+                                  bool isSelected = provider.buildingNumberShiftCustomerController.text == item.buildingNumber;
+                                  return InkWell(
+                                    onTap: () {
+                                      provider.selectedBuilding = item;
+                                      provider.buildingNameShiftCustomerController.text = item.buildingName;
+                                      provider.buildingNumberShiftCustomerController.text = item.buildingNumber;
+                                      provider.buildingNameAutoController.text = item.buildingName;
+                                      provider.buildingNumberAutoController.text = item.buildingNumber;
+                                      Navigator.pop(context);
+                                    },
+                                    child: Container(
+                                      color: isSelected
+                                          ? blueDBF3
+                                          : Colors.transparent,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                          horizontal: 10,
+                                        ),
+                                        child: Text(
+                                          "${item.buildingName} - No:${item.buildingNumber}",
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontFamily: "Poppins",
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 80),
+                                child: Text_Widget(
+                                  text: "No Data found !!!",
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
