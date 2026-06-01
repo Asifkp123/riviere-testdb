@@ -1962,6 +1962,933 @@ class DriverProvider with ChangeNotifier {
   /// NEW FUNTIONS.................
   /// drivet to driver .. executive to driver , REGION TO DRIVER ...........
 
+  // Future<void> incrementReceiverStockDriver(
+  //     {String? senderRouteId,
+  //       String? senderDriverId,
+  //       String? transferToRouteId,
+  //       String? transferToExecutiveId,
+  //       String? executiveId,
+  //       String? regionId,
+  //       String? routeNumber,
+  //       String? transferToRouteNumber,
+  //       String? from})
+  // async {
+  //   print("╔══════════════════════════════════════════════════════════════╗");
+  //   print("║         incrementReceiverStockDriver STARTED                 ║");
+  //   print("╚══════════════════════════════════════════════════════════════╝");
+  //   print("📌 PARAMS:");
+  //   print("   senderRouteId       : $senderRouteId");
+  //   print("   senderDriverId      : $senderDriverId");
+  //   print("   transferToRouteId   : $transferToRouteId");
+  //   print("   transferToExecutiveId: $transferToExecutiveId");
+  //   print("   executiveId         : $executiveId");
+  //   print("   regionId            : $regionId");
+  //   print("   routeNumber         : $routeNumber");
+  //   print("   transferToRouteNumber: $transferToRouteNumber");
+  //   print("   from                : $from");
+  //
+  //   final String logId = DateTime.now().millisecondsSinceEpoch.toString();
+  //   final List<Map<String, dynamic>> loggedLoadedData = [];
+  //   final List<Map<String, dynamic>> loggedUnloadedData = [];
+  //   final List<Map<String, dynamic>> loggedSentData = [];
+  //   final List<Map<String, dynamic>> loggedDamageData = [];
+  //   final List<Map<String, dynamic>> loggedSalesData = [];
+  //   final List<Map<String, dynamic>> loggedServiceReturnData = [];
+  //   Map<String, Map<String, int>> basicStockBreakdown = {};
+  //
+  //   Map<String, dynamic> auditLog = {
+  //     "LOG_ID": logId,
+  //     "TIMESTAMP": FieldValue.serverTimestamp(),
+  //     "STATUS": "STARTED",
+  //     "STEP": "incrementReceiverStockDriver",
+  //     "ROUTE_NUMBER": routeNumber ?? transferToRouteNumber ?? "",
+  //     "REGION_ID": regionId ?? "",
+  //     "STAFF_ID": executiveId ?? senderDriverId ?? transferToExecutiveId ?? "",
+  //     "PARAMS": {
+  //       "senderRouteId": senderRouteId,
+  //       "senderDriverId": senderDriverId,
+  //       "transferToRouteId": transferToRouteId,
+  //       "transferToExecutiveId": transferToExecutiveId,
+  //       "executiveId": executiveId,
+  //       "regionId": regionId,
+  //       "routeNumber": routeNumber,
+  //       "transferToRouteNumber": transferToRouteNumber,
+  //       "from": from
+  //     }
+  //   };
+  //
+  //   try {
+  //     isApprovingDriverApp = true;
+  //     notifyListeners();
+  //
+  //     final prefs = await SharedPreferences.getInstance();
+  //     final List<String>? routeIds = prefs.getStringList('routeId');
+  //     final String routeId = routeIds?.join(",") ?? "";
+  //     final String? userId = prefs.getString('userId');
+  //
+  //     auditLog["USER_ID"] = userId;
+  //     auditLog["ROUTE_ID"] = routeId;
+  //
+  //     try {
+  //       await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog);
+  //     } catch (logError) {
+  //       print("Error creating initial audit log in DB: $logError");
+  //     }
+  //
+  //     print("────────────────────────────────────────────────────────────────");
+  //     print("📦 SHARED PREFS:");
+  //     print("   routeIds  : $routeIds");
+  //     print("   routeId   : $routeId");
+  //     print("   userId    : $userId");
+  //
+  //     print("stock transger ......................");
+  //     print("Route ID: $routeId, User ID: $userId, Routenumber$routeNumber");
+  //
+  //     final now = DateTime.now();
+  //     final startDate =
+  //         "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+  //     final endDate =
+  //         "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+  //
+  //     print("────────────────────────────────────────────────────────────────");
+  //     print("📅 DATE RANGE:");
+  //     print("   startDate : $startDate");
+  //     print("   endDate   : $endDate");
+  //
+  //     // ─── STOCKS DOC LOOKUP ───────────────────────────────────────────────
+  //     print("────────────────────────────────────────────────────────────────");
+  //     print("🔍 Querying STOCKS where TYPE_ID == '$routeId'...");
+  //
+  //     final stockDoc = await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .where('TYPE_ID', isEqualTo: routeId)
+  //         .get();
+  //
+  //     if (stockDoc.docs.isEmpty) {
+  //       print("No STOCK document found for route $routeId");
+  //       print("❌ No STOCK document found for routeId: '$routeId' — RETURNING");
+  //
+  //       try {
+  //         auditLog["STATUS"] = "FAILED";
+  //         auditLog["ERROR_MESSAGE"] = "No STOCK document found for routeId: '$routeId'";
+  //         await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
+  //       } catch (logError) {
+  //         print("Error updating failure log: $logError");
+  //       }
+  //       return;
+  //     }
+  //
+  //     final stockDocId = stockDoc.docs.first.id;
+  //     print("✅ STOCKS doc found — stockDocId: $stockDocId");
+  //
+  //     final Map<String, int> loadedStock = {};
+  //     final Map<String, int> unloadedStock = {};
+  //     final Map<String, int> sentStock = {};
+  //     final Map<String, int> damageStock = {};
+  //
+  //     String? filledBottleId;
+  //     String? emptyBottleId;
+  //
+  //     // ─── PARALLEL FIRESTORE QUERIES ──────────────────────────────────────
+  //     print("────────────────────────────────────────────────────────────────");
+  //     print("🚀 Firing parallel Firestore queries...");
+  //     print(
+  //         "   [0] LOADED   : STOCK_TRANSFER where TRANSFER_TYPE=LOADED, TRANSFER_TO_ROUTE_ID=$routeId");
+  //     print(
+  //         "   [1] UNLOADED : STOCK_TRANSFER where TRANSFER_TYPE=UNLOADED, TRANSFER_TO_ROUTE_ID=$routeId");
+  //     print("   [2] SENT     : STOCK_TRANSFER where ADDED_BY=$userId");
+  //     print(
+  //         "   [3] DAMAGE   : MARK_DAMAGE where ROUTE_ID arrayContains $transferToRouteId");
+  //     print(
+  //         "   [4] SALES    : STOCK_TRANSFER where ADDED_BY_DESIGNATION in [SALESMAN,DRIVER], ROUTE_NUMBER=$transferToRouteNumber, REGION_ID=$regionId");
+  //     print(
+  //         "   [5] SVC_RET  : BILLS where TRANSFER_TYPE=SERVICE_RETURN, ROUTE_NUMBER=$transferToRouteNumber, REGION_ID=$regionId");
+  //
+  //     // PARALLEL FIRESTORE QUERIES -
+  //     final List<Future<QuerySnapshot>> futures = [
+  //       // LOADED stock query
+  //       FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('STOCK_TRANSFER')
+  //           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+  //           .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //
+  //       // UNLOADED stock query
+  //       FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('STOCK_TRANSFER')
+  //           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+  //           .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //
+  //       // SENT stock query
+  //       FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('STOCK_TRANSFER')
+  //           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //           .where('ADDED_BY', isEqualTo: userId)
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //
+  //       // DAMAGE stock query
+  //       FirebaseFirestore.instance
+  //           .collection('MARK_DAMAGE')
+  //           .where('ROUTE_ID', arrayContains: transferToRouteId)
+  //           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //
+  //       // SALES data query
+  //       FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('STOCK_TRANSFER')
+  //           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+  //           .where('ROUTE_NUMBER', isEqualTo: transferToRouteNumber)
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //       FirebaseFirestore.instance
+  //           .collection('BILLS')
+  //           .where('TRANSFER_TYPE', isEqualTo: 'SERVICE_RETURN')
+  //           .where('ROUTE_NUMBER', isEqualTo: transferToRouteNumber)
+  //           .where('REGION_ID', isEqualTo: regionId)
+  //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //           .get(),
+  //     ];
+  //
+  //     final results = await Future.wait(futures);
+  //     final loadedSnapshot = results[0];
+  //     final unloadedSnapshot = results[1];
+  //     final sentSnapshot = results[2];
+  //     final damageSnapshot = results[3];
+  //     final salesSnapshot = results[4];
+  //     final serviceReturnSnapshot = results[5];
+  //     // LOADED stock processing
+  //
+  //     print("✅ All queries complete:");
+  //     print("   [0] LOADED docs      : ${loadedSnapshot.docs.length}");
+  //     print("   [1] UNLOADED docs    : ${unloadedSnapshot.docs.length}");
+  //     print("   [2] SENT docs        : ${sentSnapshot.docs.length}");
+  //     print("   [3] DAMAGE docs      : ${damageSnapshot.docs.length}");
+  //     print("   [4] SALES docs       : ${salesSnapshot.docs.length}");
+  //     print("   [5] SVC_RETURN docs  : ${serviceReturnSnapshot.docs.length}");
+  //
+  //     // ─── LOADED STOCK PROCESSING ─────────────────────────────────────────
+  //     print("────────────────────────────────────────────────────────────────");
+  //     print("📥 LOADED STOCK PROCESSING (${loadedSnapshot.docs.length} docs)");
+  //
+  //     for (final d in loadedSnapshot.docs) {
+  //       final data = d.data() as Map<String, dynamic>;
+  //
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId =
+  //       (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       print("  FILLED_BOTTLE_ID: '$currentFilledBottleId', qty: $filledQty");
+  //
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         loadedStock[currentFilledBottleId] =
+  //             (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId =
+  //       (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         loadedStock[currentEmptyBottleId] =
+  //             (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       final otherProdsList = <Map<String, dynamic>>[];
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             loadedStock[pid] = (loadedStock[pid] ?? 0) + qty;
+  //             otherProdsList.add({"productId": pid, "quantity": qty});
+  //           }
+  //         }
+  //       }
+  //
+  //       loggedLoadedData.add({
+  //         "DOC_ID": d.id,
+  //         "FILLED_FIVE_GALLON_BOTTLE": filledQty,
+  //         "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
+  //         "OTHER_PRODUCTS": otherProdsList
+  //       });
+  //     }
+  //
+  //     // UNLOADED stock processing
+  //     for (final d in unloadedSnapshot.docs) {
+  //       final data = d.data() as Map<String, dynamic>;
+  //       final transferId = data['TRANSFER_ID'];
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId =
+  //       (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         unloadedStock[currentFilledBottleId] =
+  //             (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId =
+  //       (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         unloadedStock[currentEmptyBottleId] =
+  //             (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       final otherProdsList = <Map<String, dynamic>>[];
+  //       if (other != null) {
+  //         bool hasDamageInThisUnload = false;
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           final productCategory = (m['productCategory'] ?? '') as String;
+  //           if (pid.isNotEmpty) {
+  //             unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
+  //             otherProdsList.add({"productId": pid, "quantity": qty});
+  //           }
+  //           if (productCategory.contains('Damage')) {
+  //             hasDamageInThisUnload = true;
+  //           }
+  //         }
+  //         print(
+  //             "💥 DAMAGE STOCK PROCESSING (${damageSnapshot.docs.length} docs)");
+  //
+  //         if (hasDamageInThisUnload && transferId.isNotEmpty) {
+  //           print("Marking damage as UNLOADED for TRANSFER_ID: $transferId");
+  //
+  //           for (final damageDoc in damageSnapshot.docs) {
+  //             final damageData = damageDoc.data() as Map<String, dynamic>;
+  //             final damageTransferId =
+  //             (damageData['TRANSFER_ID'] ?? '') as String;
+  //
+  //             if (damageTransferId == transferId &&
+  //                 damageTransferId.isNotEmpty) {
+  //               print("Updating damage doc ${damageDoc.id} to UNLOADED: YES");
+  //               await damageDoc.reference.set(
+  //                 {'UNLOADED': 'YES'},
+  //                 SetOptions(merge: true),
+  //               );
+  //             } else {
+  //               print(
+  //                   "Skipping damage doc ${damageDoc.id} - TRANSFER_ID doesn't match");
+  //             }
+  //           }
+  //         }
+  //       }
+  //       print("════ UNLOAD DOC: ${d.id} ════");
+  //       print("   TRANSFER_ID          : $transferId");
+  //       print(
+  //           "   FILLED_FIVE_GALLON   : ${data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0}");
+  //       print(
+  //           "   EMPTY_FIVE_GALLON    : ${data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0}");
+  //       print("   ADDED_DATE           : ${data['ADDED_DATE']}");
+  //       print(
+  //           "  UNLOAD - EMPTY_BOTTLE_ID: '$currentEmptyBottleId', qty: $emptyQty");
+  //       print(
+  //           "  unloadedStock[emptyBottle] running: ${unloadedStock[currentEmptyBottleId]}");
+  //
+  //       loggedUnloadedData.add({
+  //         "DOC_ID": d.id,
+  //         "FILLED_FIVE_GALLON_BOTTLE": filledQty,
+  //         "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
+  //         "OTHER_PRODUCTS": otherProdsList
+  //       });
+  //     }
+  //
+  //     // SENT stock processing
+  //     for (final d in sentSnapshot.docs) {
+  //       final data = d.data() as Map<String, dynamic>;
+  //
+  //       final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentFilledBottleId =
+  //       (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (currentFilledBottleId.isNotEmpty) {
+  //         sentStock[currentFilledBottleId] =
+  //             (sentStock[currentFilledBottleId] ?? 0) + filledQty;
+  //         if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+  //       }
+  //
+  //       final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       final currentEmptyBottleId =
+  //       (data['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (currentEmptyBottleId.isNotEmpty) {
+  //         sentStock[currentEmptyBottleId] =
+  //             (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
+  //         if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+  //       }
+  //
+  //       final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       final otherProdsList = <Map<String, dynamic>>[];
+  //       if (other != null) {
+  //         for (final p in other) {
+  //           final m = p as Map<String, dynamic>;
+  //           final pid = (m['productId'] ?? '') as String;
+  //           final qty = (m['quantity'] ?? 0) as int;
+  //           if (pid.isNotEmpty) {
+  //             sentStock[pid] = (sentStock[pid] ?? 0) + qty;
+  //             otherProdsList.add({"productId": pid, "quantity": qty});
+  //           }
+  //         }
+  //       }
+  //
+  //       loggedSentData.add({
+  //         "DOC_ID": d.id,
+  //         "FILLED_FIVE_GALLON_BOTTLE": filledQty,
+  //         "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
+  //         "OTHER_PRODUCTS": otherProdsList
+  //       });
+  //     }
+  //
+  //     // DAMAGE stock processing
+  //     int totalDamagedFilled = 0;
+  //     int totalDamagedEmpty = 0;
+  //
+  //     for (final damageDoc in damageSnapshot.docs) {
+  //       final damageData = damageDoc.data() as Map<String, dynamic>;
+  //       print("Processing damage document: ${damageDoc.id}");
+  //
+  //       final damagedFilledQty =
+  //       (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedFilled += damagedFilledQty;
+  //
+  //       final damagedEmptyQty =
+  //       (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       totalDamagedEmpty += damagedEmptyQty;
+  //
+  //       print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
+  //
+  //       final filledBottleId =
+  //       (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //       final emptyBottleId =
+  //       (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+  //
+  //       if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
+  //         damageStock[filledBottleId] =
+  //             (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+  //       }
+  //       if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
+  //         damageStock[emptyBottleId] =
+  //             (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+  //       }
+  //       // await damageDoc.reference.set(
+  //       //   {'UNLOADED': 'YES'},
+  //       //   SetOptions(merge: true),
+  //       // );
+  //
+  //       loggedDamageData.add({
+  //         "DOC_ID": damageDoc.id,
+  //         "FILLED_FIVE_GALLON_BOTTLE": damagedFilledQty,
+  //         "EMPTY_FIVE_GALLON_BOTTLE": damagedEmptyQty
+  //       });
+  //     }
+  //
+  //     print(
+  //         "Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
+  //
+  //     // BASIC FINAL STOCK CALCULATION
+  //     final Map<String, int> finalStock = {};
+  //     final Set<String> allIds = {
+  //       ...loadedStock.keys,
+  //       ...unloadedStock.keys,
+  //       ...sentStock.keys,
+  //       ...damageStock.keys,
+  //     };
+  //
+  //     for (final productId in allIds) {
+  //       final loaded = loadedStock[productId] ?? 0;
+  //       final unloaded = unloadedStock[productId] ?? 0;
+  //       final sent = sentStock[productId] ?? 0;
+  //       final damaged = damageStock[productId] ?? 0;
+  //
+  //       final initialBalance = loaded - (unloaded + sent + damaged);
+  //       finalStock[productId] = initialBalance;
+  //
+  //       String keyName = productId;
+  //       if (productId == filledBottleId) {
+  //         keyName = "filled_gallon_bottle";
+  //       } else if (productId == emptyBottleId) {
+  //         keyName = "empty_gallon_bottle";
+  //       }
+  //
+  //       basicStockBreakdown[keyName] = {
+  //         "LOADED": loaded,
+  //         "UNLOADED": unloaded,
+  //         "SENT": sent,
+  //         "DAMAGE": damaged,
+  //         "INITIAL_BALANCE": initialBalance
+  //       };
+  //
+  //       if (productId == emptyBottleId) {
+  //         print("🔴 EMPTY BOTTLE BREAKDOWN:");
+  //         print("   loaded   : $loaded");
+  //         print("   unloaded : $unloaded");
+  //         print("   sent     : $sent");
+  //         print("   damaged  : $damaged");
+  //         print(
+  //             "   loaded - (unloaded+sent+damaged) = $loaded - ${unloaded + sent + damaged} = ${loaded - (unloaded + sent + damaged)}");
+  //       }
+  //     }
+  //
+  //     print(
+  //         "Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
+  //
+  //     ///SALES DATA INTEGRATION =====
+  //     print("Fetching sales data for stock calculation...");
+  //
+  //     int salesFilledBottles = 0;
+  //     int salesReturnBottles = 0;
+  //     int totalFocDeduction = 0;
+  //     int focBottles = 0;
+  //     int mfocNoReturn = 0;
+  //     final Map<String, int> salesProducts = {};
+  //
+  //     for (final salesDoc in salesSnapshot.docs) {
+  //       final salesData = salesDoc.data() as Map<String, dynamic>;
+  //       print("route number sale ........." + transferToRouteNumber!);
+  //       print("Processing sales document: ${salesDoc.id}");
+  //
+  //       /// FILLED bottles -decrement
+  //       final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+  //       salesFilledBottles += filledQty;
+  //       print("Sales filled bottles: $filledQty");
+  //
+  //       final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
+  //       final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+  //       focBottles += (focQty + marketingFocQty);
+  //
+  //       /// RETURN bottles - increment
+  //       final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
+  //       salesReturnBottles += returnQty;
+  //
+  //       print("Sales return bottles: $returnQty");
+  //       print("--- Sales Doc Debug ---");
+  //       print("Doc ID: ${salesDoc.id}");
+  //       print("Filled Qty: $filledQty");
+  //       print("Return Qty: $returnQty");
+  //       print("FOC: $focQty, Marketing FOC: $marketingFocQty");
+  //       print(
+  //           "Extra Approved FOC (Deduction): ${(salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0)}");
+  //       // ═══════════════════════════════════════════════════════════
+  //       // 🔍 EMPTY BOTTLE RUNNING TOTAL DEBUG (after each sales doc)
+  //       // ═══════════════════════════════════════════════════════════
+  //       print("┌─── EMPTY BOTTLE RUNNING TOTAL (after doc ${salesDoc.id}) ───");
+  //       print("│  FOC_BOTTLES        (this doc) : $focQty");
+  //       print("│  M_FOC_BOTTLES      (this doc) : $marketingFocQty");
+  //       print("│  focBottles RUNNING TOTAL      : $focBottles");
+  //       print("│  RETURN_BOTTLES     (this doc) : $returnQty");
+  //       print("│  salesReturnBottles RUNNING    : $salesReturnBottles");
+  //       print("└──────────────────────────────────────────────────────");
+  //
+  //       /// Extra Approved FOC
+  //       final extraFoc = (salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0) as int;
+  //       totalFocDeduction += extraFoc;
+  //
+  //       // ═══════════════════════════════════════════════════════════
+  //       // 🔍 FOC DEDUCTION RUNNING TOTAL DEBUG
+  //       // ═══════════════════════════════════════════════════════════
+  //       print("┌─── FOC DEDUCTION DEBUG (after doc ${salesDoc.id}) ──────────");
+  //       print("│  EXTRA_APPROVED_FOC_COUNT (this doc) : $extraFoc");
+  //       print("│  totalFocDeduction RUNNING TOTAL     : $totalFocDeduction");
+  //       print("└──────────────────────────────────────────────────────");
+  //
+  //       final prodsList = <Map<String, dynamic>>[];
+  //       final couponsList = <Map<String, dynamic>>[];
+  //
+  //       /// PRODUCTS - AGREEMENT_TYPE calculation
+  //       final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
+  //       if (products != null) {
+  //         print("Found ${products.length} product types in sales");
+  //
+  //         for (final productEntry in products.entries) {
+  //           final productName = productEntry.key;
+  //           final productData = productEntry.value as Map<String, dynamic>;
+  //           final productId = (productData['PRODUCT_ID'] ?? '') as String;
+  //           final quantity = (productData['QUANTITY'] ?? 0) as int;
+  //           final focCount = (productData['FOC'] ?? 0) as int;
+  //           final totalQty = quantity + focCount;
+  //           final agreementType =
+  //           (productData['AGREEMENT_TYPE'] ?? '') as String;
+  //           final returnProductId =
+  //           (productData['RETURN_PRODUCT_ID'] ?? '') as String;
+  //
+  //           if (productId.isNotEmpty) {
+  //             String targetProductId = productId;
+  //             print(
+  //                 "Product: $productName, ID: $productId, Qty: $totalQty, Agreement: $agreementType");
+  //
+  //             if ((agreementType.toUpperCase() == 'RETURN' ||
+  //                 agreementType.toUpperCase() == 'CANCEL') &&
+  //                 returnProductId.isNotEmpty) {
+  //               targetProductId = returnProductId;
+  //             }
+  //             switch (agreementType.toUpperCase()) {
+  //               case 'NEW':
+  //               case 'NIL':
+  //               case 'EXTRA':
+  //               // decrement
+  //                 salesProducts[targetProductId] =
+  //                     (salesProducts[targetProductId] ?? 0) - totalQty;
+  //                 print(
+  //                     "$agreementType - Decremented $totalQty for $targetProductId");
+  //                 break;
+  //
+  //               case 'CANCEL':
+  //               case 'RETURN':
+  //               // increment (return/cancel adds back to stock)
+  //                 salesProducts[targetProductId] =
+  //                     (salesProducts[targetProductId] ?? 0) + totalQty;
+  //                 print(
+  //                     "$agreementType - Incremented $totalQty for $targetProductId");
+  //                 break;
+  //             }
+  //
+  //             prodsList.add({
+  //               "productId": targetProductId,
+  //               "quantity": totalQty,
+  //               "agreementType": agreementType
+  //             });
+  //           }
+  //         }
+  //       }
+  //
+  //       final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
+  //       if (couponData != null) {
+  //         for (final couponEntry in couponData.entries) {
+  //           final couponName = couponEntry.key;
+  //           final couponInfo = couponEntry.value as Map<String, dynamic>;
+  //           final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
+  //
+  //           if (couponName.contains('J Coupon- 28+Cooler') ||
+  //               couponName.contains('U Coupon Cooler - 11')) {
+  //             const targetProductId = "1747819277742";
+  //             salesProducts[targetProductId] =
+  //                 (salesProducts[targetProductId] ?? 0) - couponQuantity;
+  //             print("COUPON SALE - $couponName matched");
+  //             print(
+  //                 "Reduced $couponQuantity from stock of ProductID: $targetProductId");
+  //
+  //             couponsList.add({
+  //               "couponName": couponName,
+  //               "quantity": couponQuantity
+  //             });
+  //           }
+  //         }
+  //       }
+  //
+  //       loggedSalesData.add({
+  //         "DOC_ID": salesDoc.id,
+  //         "FILLED_FIVE_GALLON_BOTTLE": filledQty,
+  //         "RETURN_BOTTLES": returnQty,
+  //         "FOC_BOTTLES": focQty,
+  //         "M_FOC_BOTTLES": marketingFocQty,
+  //         "EXTRA_APPROVED_FOC_COUNT": extraFoc,
+  //         "PRODUCTS": prodsList,
+  //         "COUPONS": couponsList
+  //       });
+  //     }
+  //
+  //     ///FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
+  //     // FILLED bottles: decrement
+  //     if (filledBottleId != null) {
+  //       finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
+  //       print(
+  //           "Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
+  //     }
+  //
+  //     // EMPTY bottles: increment
+  //     if (emptyBottleId != null) {
+  //       print("════════════════ EMPTY BOTTLE CALCULATION ════════════════");
+  //       int initialEmptyStock = finalStock[emptyBottleId] ?? 0;
+  //       // ═══════════════════════════════════════════════════════════
+  //       // 🔍 PRE-CALCULATION EMPTY BOTTLE FINAL DEBUG
+  //       // ═══════════════════════════════════════════════════════════
+  //       print("📌 ALL SALES DOCS PROCESSED — FINAL TOTALS:");
+  //       print(
+  //           "   salesReturnBottles (total RETURN_BOTTLES)   : $salesReturnBottles");
+  //       print("   focBottles         (total FOC + M_FOC)      : $focBottles");
+  //       print(
+  //           "   totalFocDeduction  (EXTRA_APPROVED_FOC sum) : $totalFocDeduction");
+  //       print(
+  //           "   initialEmptyStock  (loaded-unloaded-sent)   : $initialEmptyStock");
+  //       print(
+  //           "   FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
+  //       print(
+  //           "   EXPECTED RESULT: ${initialEmptyStock + salesReturnBottles - totalFocDeduction}");
+  //       finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) +
+  //           salesReturnBottles -
+  //           totalFocDeduction;
+  //       print(
+  //           "1. Initial Stock (Loaded - Unloaded - Sent - Damage): $initialEmptyStock");
+  //       print("2. Total Return Bottles from Sales (+): $salesReturnBottles");
+  //
+  //       print("4. Extra Approved FOC Deduction (-): $totalFocDeduction");
+  //       print("----------------------------------------------------------");
+  //       print(
+  //           "FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
+  //       print("FINAL EMPTY BOTTLE STOCK: ${finalStock[emptyBottleId]}");
+  //       print("══════════════════════════════════════════════════════════");
+  //       print(
+  //           "Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns) $totalFocDeduction FOC REDUCTION");
+  //     }
+  //
+  //     // PRODUCTS: AGREEMENT_TYPE based
+  //     for (final entry in salesProducts.entries) {
+  //       final productId = entry.key;
+  //       final calculatedQuantity = entry.value;
+  //       finalStock[productId] =
+  //           (finalStock[productId] ?? 0) + calculatedQuantity;
+  //       print(
+  //           "Final stock for product $productId: ${finalStock[productId]} (adjustment: $calculatedQuantity)");
+  //     }
+  //     print(
+  //         "Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
+  //
+  //     // BATCH WRITE OPERATIONS
+  //     final batch = FirebaseFirestore.instance.batch();
+  //     final mainDocUpdate = <String, dynamic>{};
+  //
+  //     if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
+  //       mainDocUpdate['FILLED_FIVE_GALLON_BOTTLE_STOCK'] =
+  //       finalStock[filledBottleId];
+  //     }
+  //
+  //     if (emptyBottleId != null && finalStock.containsKey(emptyBottleId)) {
+  //       mainDocUpdate['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] =
+  //       finalStock[emptyBottleId];
+  //     }
+  //
+  //     if (mainDocUpdate.isNotEmpty) {
+  //       batch.update(
+  //           FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId),
+  //           mainDocUpdate);
+  //     }
+  //
+  //     // ─── PRODUCT SUBCOLLECTION QUERIES ───────────────────────────────────
+  //     print("────────────────────────────────────────────────────────────────");
+  //     print(
+  //         "🔍 QUERYING PRODUCTS SUBCOLLECTION for ${finalStock.length} products");
+  //     print("   Product IDs to update: ${finalStock.keys.toList()}");
+  //
+  //     final productIds = finalStock.keys.toList();
+  //     final productQueries = <Future<QuerySnapshot>>[];
+  //
+  //     for (final productId in productIds) {
+  //       productQueries.add(FirebaseFirestore.instance
+  //           .collection('STOCKS')
+  //           .doc(stockDocId)
+  //           .collection('PRODUCTS')
+  //           .where('PRODUCT_ID', isEqualTo: productId)
+  //           .get());
+  //     }
+  //
+  //     if (productQueries.isNotEmpty) {
+  //       final productResults = await Future.wait(productQueries);
+  //       print("✅ Product queries complete");
+  //
+  //       for (int i = 0; i < productResults.length; i++) {
+  //         final productQuery = productResults[i];
+  //         final productId = productIds[i];
+  //         final stockValue = finalStock[productId]!;
+  //
+  //         if (productQuery.docs.isNotEmpty) {
+  //           batch.update(productQuery.docs.first.reference, {
+  //             'STOCK': stockValue,
+  //             'LAST_UPDATE': Timestamp.now(),
+  //           });
+  //         }
+  //       }
+  //     }
+  //
+  //     // ✅ NEW: SERVICE_RETURN processing
+  //     final Map<String, int> serviceReturnProducts = {};
+  //
+  //     for (final serviceReturnDoc in serviceReturnSnapshot.docs) {
+  //       final serviceReturnData =
+  //       serviceReturnDoc.data() as Map<String, dynamic>;
+  //       print("Processing service return document: ${serviceReturnDoc.id}");
+  //
+  //       final otherProducts =
+  //       serviceReturnData['OTHER_PRODUCTS'] as List<dynamic>?;
+  //       final otherProdsList = <Map<String, dynamic>>[];
+  //       if (otherProducts != null) {
+  //         for (final productData in otherProducts) {
+  //           final productMap = productData as Map<String, dynamic>;
+  //           final String productId = productMap['productId'] ?? '';
+  //           final int quantity = productMap['quantity'] ?? 0;
+  //
+  //           if (productId.isNotEmpty) {
+  //             serviceReturnProducts[productId] =
+  //                 (serviceReturnProducts[productId] ?? 0) + quantity;
+  //             print("SERVICE_RETURN - product: $productId, qty: $quantity");
+  //             otherProdsList.add({"productId": productId, "quantity": quantity});
+  //           }
+  //         }
+  //       }
+  //       loggedServiceReturnData.add({
+  //         "DOC_ID": serviceReturnDoc.id,
+  //         "OTHER_PRODUCTS": otherProdsList
+  //       });
+  //     }
+  //     print(
+  //         "Service return products processed: ${serviceReturnProducts.length}");
+  //
+  //     // ✅ NEW: SERVICE_RETURN final calculation
+  //     for (final entry in serviceReturnProducts.entries) {
+  //       final productId = entry.key;
+  //       final returnQuantity = entry.value;
+  //
+  //       if (loadedStock.containsKey(productId)) {
+  //         finalStock[productId] = (finalStock[productId] ?? 0) + returnQuantity;
+  //         print(
+  //             "SERVICE_RETURN (loaded exists): $productId → ${finalStock[productId]}");
+  //       } else {
+  //         finalStock[productId] = (finalStock[productId] ?? 0) + returnQuantity;
+  //         print(
+  //             "SERVICE_RETURN (not loaded): $productId → ${finalStock[productId]}");
+  //       }
+  //     }
+  //
+  //     // ✅ NEW: SERVICE_RETURN stock batch update
+  //     if (serviceReturnProducts.isNotEmpty) {
+  //       final serviceReturnProductIds = serviceReturnProducts.keys.toList();
+  //       final serviceReturnQueries = <Future<QuerySnapshot>>[];
+  //
+  //       for (final productId in serviceReturnProductIds) {
+  //         serviceReturnQueries.add(FirebaseFirestore.instance
+  //             .collection('STOCKS')
+  //             .doc(stockDocId)
+  //             .collection('PRODUCTS')
+  //             .where('PRODUCT_ID', isEqualTo: productId)
+  //             .get());
+  //       }
+  //
+  //       final serviceReturnResults = await Future.wait(serviceReturnQueries);
+  //
+  //       for (int i = 0; i < serviceReturnResults.length; i++) {
+  //         final productQuery = serviceReturnResults[i];
+  //         final productId = serviceReturnProductIds[i];
+  //
+  //         // final int stockValue = loadedStock.containsKey(productId)
+  //         //     ? (finalStock[productId] ?? 0)
+  //         //     : 0;
+  //         final int stockValue = finalStock[productId] ?? 0;
+  //         print("SERVICE_RETURN stock update: $productId → $stockValue");
+  //
+  //         if (productQuery.docs.isNotEmpty) {
+  //           batch.update(productQuery.docs.first.reference, {
+  //             'STOCK': stockValue,
+  //             'LAST_UPDATE': Timestamp.now(),
+  //           });
+  //         }
+  //       }
+  //     }
+  //
+  //     await batch.commit();
+  //
+  //     if (from == "driver") {
+  //       print(
+  //           "  → calling decrementSenderStockDriver(senderDriverId: $senderDriverId, transferToRouteId: $transferToRouteId, routeNumber: $routeNumber, regionId: $regionId)");
+  //
+  //       await decrementSenderStockDriver(senderDriverId ?? '',
+  //           transferToRouteId ?? '', routeNumber ?? '', regionId ?? '');
+  //     } else if (from == "executive") {
+  //       print(
+  //           "  → calling decrementSenderStockExecutive(executiveId: $executiveId)");
+  //
+  //       await decrementSenderStockExecutive(executiveId ?? '');
+  //     } else if (from == "region") {
+  //       print("  → calling decrementSenderStockRegion(regionId: $regionId)");
+  //
+  //       await decrementSenderStockRegion(regionId ?? '');
+  //     }
+  //
+  //     print("╔══════════════════════════════════════════════════════════════╗");
+  //     print("║     incrementReceiverStockDriver COMPLETED SUCCESSFULLY      ║");
+  //     print("╚══════════════════════════════════════════════════════════════╝");
+  //     print("📊 FINAL STOCK SUMMARY:");
+  //     finalStock.forEach((productId, stock) {
+  //       print("   $productId → $stock");
+  //     });
+  //
+  //     // Write transaction SUCCESS details to audit log in Firestore
+  //     try {
+  //       auditLog["QUERY_DATA"] = {
+  //         "LOADED_STOCK": loggedLoadedData,
+  //         "UNLOADED_STOCK": loggedUnloadedData,
+  //         "SENT_STOCK": loggedSentData,
+  //         "DAMAGE_STOCK": loggedDamageData,
+  //         "SALES": loggedSalesData,
+  //         "SERVICE_RETURN": loggedServiceReturnData
+  //       };
+  //       auditLog["BASIC_STOCK_BREAKDOWN"] = basicStockBreakdown;
+  //       auditLog["STATUS"] = "SUCCESS";
+  //       auditLog["CALCULATION_RESULT"] = {
+  //         "FILLED_FIVE_GALLON_STOCK": filledBottleId != null ? (finalStock[filledBottleId] ?? 0) : 0,
+  //         "EMPTY_FIVE_GALLON_STOCK": emptyBottleId != null ? (finalStock[emptyBottleId] ?? 0) : 0,
+  //         "PRODUCT_STOCKS": finalStock
+  //       };
+  //
+  //       await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
+  //     } catch (logError) {
+  //       print("Error writing success audit log to DB: $logError");
+  //     }
+  //
+  //     isApprovingDriverApp = false;
+  //     notifyListeners();
+  //
+  //     print("Driver stock updated directly with LOADED - (UNLOADED + SENT).");
+  //   } catch (e, stackTrace) {
+  //     print("Error in updateDriverDirectStock: $e");
+  //     print("╔══════════════════════════════════════════════════════════════╗");
+  //     print("║     ❌ ERROR in incrementReceiverStockDriver                 ║");
+  //     print("╚══════════════════════════════════════════════════════════════╝");
+  //     print("Error: $e");
+  //     print("StackTrace: $stackTrace");
+  //
+  //     try {
+  //       auditLog["STATUS"] = "FAILED";
+  //       auditLog["ERROR_MESSAGE"] = e.toString();
+  //       auditLog["STACK_TRACE"] = stackTrace.toString();
+  //       await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
+  //     } catch (logError) {
+  //       print("Error saving failure log to DB: $logError");
+  //     }
+  //   }
+  // }
+
+  ///asif added///
   Future<void> incrementReceiverStockDriver(
       {String? senderRouteId,
         String? senderDriverId,
@@ -1986,37 +2913,6 @@ class DriverProvider with ChangeNotifier {
     print("   routeNumber         : $routeNumber");
     print("   transferToRouteNumber: $transferToRouteNumber");
     print("   from                : $from");
-
-    final String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    final List<Map<String, dynamic>> loggedLoadedData = [];
-    final List<Map<String, dynamic>> loggedUnloadedData = [];
-    final List<Map<String, dynamic>> loggedSentData = [];
-    final List<Map<String, dynamic>> loggedDamageData = [];
-    final List<Map<String, dynamic>> loggedSalesData = [];
-    final List<Map<String, dynamic>> loggedServiceReturnData = [];
-    Map<String, Map<String, int>> basicStockBreakdown = {};
-
-    Map<String, dynamic> auditLog = {
-      "LOG_ID": logId,
-      "TIMESTAMP": FieldValue.serverTimestamp(),
-      "STATUS": "STARTED",
-      "STEP": "incrementReceiverStockDriver",
-      "ROUTE_NUMBER": routeNumber ?? transferToRouteNumber ?? "",
-      "REGION_ID": regionId ?? "",
-      "STAFF_ID": executiveId ?? senderDriverId ?? transferToExecutiveId ?? "",
-      "PARAMS": {
-        "senderRouteId": senderRouteId,
-        "senderDriverId": senderDriverId,
-        "transferToRouteId": transferToRouteId,
-        "transferToExecutiveId": transferToExecutiveId,
-        "executiveId": executiveId,
-        "regionId": regionId,
-        "routeNumber": routeNumber,
-        "transferToRouteNumber": transferToRouteNumber,
-        "from": from
-      }
-    };
-
     try {
       isApprovingDriverApp = true;
       notifyListeners();
@@ -2025,15 +2921,6 @@ class DriverProvider with ChangeNotifier {
       final List<String>? routeIds = prefs.getStringList('routeId');
       final String routeId = routeIds?.join(",") ?? "";
       final String? userId = prefs.getString('userId');
-
-      auditLog["USER_ID"] = userId;
-      auditLog["ROUTE_ID"] = routeId;
-
-      try {
-        await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog);
-      } catch (logError) {
-        print("Error creating initial audit log in DB: $logError");
-      }
 
       print("────────────────────────────────────────────────────────────────");
       print("📦 SHARED PREFS:");
@@ -2068,13 +2955,6 @@ class DriverProvider with ChangeNotifier {
         print("No STOCK document found for route $routeId");
         print("❌ No STOCK document found for routeId: '$routeId' — RETURNING");
 
-        try {
-          auditLog["STATUS"] = "FAILED";
-          auditLog["ERROR_MESSAGE"] = "No STOCK document found for routeId: '$routeId'";
-          await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
-        } catch (logError) {
-          print("Error updating failure log: $logError");
-        }
         return;
       }
 
@@ -2218,7 +3098,6 @@ class DriverProvider with ChangeNotifier {
         }
 
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (other != null) {
           for (final p in other) {
             final m = p as Map<String, dynamic>;
@@ -2226,17 +3105,9 @@ class DriverProvider with ChangeNotifier {
             final qty = (m['quantity'] ?? 0) as int;
             if (pid.isNotEmpty) {
               loadedStock[pid] = (loadedStock[pid] ?? 0) + qty;
-              otherProdsList.add({"productId": pid, "quantity": qty});
             }
           }
         }
-
-        loggedLoadedData.add({
-          "DOC_ID": d.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
 
       // UNLOADED stock processing
@@ -2264,7 +3135,6 @@ class DriverProvider with ChangeNotifier {
         }
 
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (other != null) {
           bool hasDamageInThisUnload = false;
           for (final p in other) {
@@ -2274,7 +3144,6 @@ class DriverProvider with ChangeNotifier {
             final productCategory = (m['productCategory'] ?? '') as String;
             if (pid.isNotEmpty) {
               unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
-              otherProdsList.add({"productId": pid, "quantity": qty});
             }
             if (productCategory.contains('Damage')) {
               hasDamageInThisUnload = true;
@@ -2316,13 +3185,6 @@ class DriverProvider with ChangeNotifier {
             "  UNLOAD - EMPTY_BOTTLE_ID: '$currentEmptyBottleId', qty: $emptyQty");
         print(
             "  unloadedStock[emptyBottle] running: ${unloadedStock[currentEmptyBottleId]}");
-
-        loggedUnloadedData.add({
-          "DOC_ID": d.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
 
       // SENT stock processing
@@ -2350,7 +3212,6 @@ class DriverProvider with ChangeNotifier {
         }
 
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (other != null) {
           for (final p in other) {
             final m = p as Map<String, dynamic>;
@@ -2358,17 +3219,9 @@ class DriverProvider with ChangeNotifier {
             final qty = (m['quantity'] ?? 0) as int;
             if (pid.isNotEmpty) {
               sentStock[pid] = (sentStock[pid] ?? 0) + qty;
-              otherProdsList.add({"productId": pid, "quantity": qty});
             }
           }
         }
-
-        loggedSentData.add({
-          "DOC_ID": d.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
 
       // DAMAGE stock processing
@@ -2406,12 +3259,6 @@ class DriverProvider with ChangeNotifier {
         //   {'UNLOADED': 'YES'},
         //   SetOptions(merge: true),
         // );
-
-        loggedDamageData.add({
-          "DOC_ID": damageDoc.id,
-          "FILLED_FIVE_GALLON_BOTTLE": damagedFilledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": damagedEmptyQty
-        });
       }
 
       print(
@@ -2432,24 +3279,7 @@ class DriverProvider with ChangeNotifier {
         final sent = sentStock[productId] ?? 0;
         final damaged = damageStock[productId] ?? 0;
 
-        final initialBalance = loaded - (unloaded + sent + damaged);
-        finalStock[productId] = initialBalance;
-
-        String keyName = productId;
-        if (productId == filledBottleId) {
-          keyName = "filled_gallon_bottle";
-        } else if (productId == emptyBottleId) {
-          keyName = "empty_gallon_bottle";
-        }
-
-        basicStockBreakdown[keyName] = {
-          "LOADED": loaded,
-          "UNLOADED": unloaded,
-          "SENT": sent,
-          "DAMAGE": damaged,
-          "INITIAL_BALANCE": initialBalance
-        };
-
+        finalStock[productId] = loaded - (unloaded + sent + damaged);
         if (productId == emptyBottleId) {
           print("🔴 EMPTY BOTTLE BREAKDOWN:");
           print("   loaded   : $loaded");
@@ -2523,9 +3353,6 @@ class DriverProvider with ChangeNotifier {
         print("│  totalFocDeduction RUNNING TOTAL     : $totalFocDeduction");
         print("└──────────────────────────────────────────────────────");
 
-        final prodsList = <Map<String, dynamic>>[];
-        final couponsList = <Map<String, dynamic>>[];
-
         /// PRODUCTS - AGREEMENT_TYPE calculation
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
@@ -2573,12 +3400,6 @@ class DriverProvider with ChangeNotifier {
                       "$agreementType - Incremented $totalQty for $targetProductId");
                   break;
               }
-
-              prodsList.add({
-                "productId": targetProductId,
-                "quantity": totalQty,
-                "agreementType": agreementType
-              });
             }
           }
         }
@@ -2598,25 +3419,9 @@ class DriverProvider with ChangeNotifier {
               print("COUPON SALE - $couponName matched");
               print(
                   "Reduced $couponQuantity from stock of ProductID: $targetProductId");
-
-              couponsList.add({
-                "couponName": couponName,
-                "quantity": couponQuantity
-              });
             }
           }
         }
-
-        loggedSalesData.add({
-          "DOC_ID": salesDoc.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "RETURN_BOTTLES": returnQty,
-          "FOC_BOTTLES": focQty,
-          "M_FOC_BOTTLES": marketingFocQty,
-          "EXTRA_APPROVED_FOC_COUNT": extraFoc,
-          "PRODUCTS": prodsList,
-          "COUPONS": couponsList
-        });
       }
 
       ///FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
@@ -2741,7 +3546,6 @@ class DriverProvider with ChangeNotifier {
 
         final otherProducts =
         serviceReturnData['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (otherProducts != null) {
           for (final productData in otherProducts) {
             final productMap = productData as Map<String, dynamic>;
@@ -2752,14 +3556,9 @@ class DriverProvider with ChangeNotifier {
               serviceReturnProducts[productId] =
                   (serviceReturnProducts[productId] ?? 0) + quantity;
               print("SERVICE_RETURN - product: $productId, qty: $quantity");
-              otherProdsList.add({"productId": productId, "quantity": quantity});
             }
           }
         }
-        loggedServiceReturnData.add({
-          "DOC_ID": serviceReturnDoc.id,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
       print(
           "Service return products processed: ${serviceReturnProducts.length}");
@@ -2841,30 +3640,6 @@ class DriverProvider with ChangeNotifier {
       finalStock.forEach((productId, stock) {
         print("   $productId → $stock");
       });
-
-      // Write transaction SUCCESS details to audit log in Firestore
-      try {
-        auditLog["QUERY_DATA"] = {
-          "LOADED_STOCK": loggedLoadedData,
-          "UNLOADED_STOCK": loggedUnloadedData,
-          "SENT_STOCK": loggedSentData,
-          "DAMAGE_STOCK": loggedDamageData,
-          "SALES": loggedSalesData,
-          "SERVICE_RETURN": loggedServiceReturnData
-        };
-        auditLog["BASIC_STOCK_BREAKDOWN"] = basicStockBreakdown;
-        auditLog["STATUS"] = "SUCCESS";
-        auditLog["CALCULATION_RESULT"] = {
-          "FILLED_FIVE_GALLON_STOCK": filledBottleId != null ? (finalStock[filledBottleId] ?? 0) : 0,
-          "EMPTY_FIVE_GALLON_STOCK": emptyBottleId != null ? (finalStock[emptyBottleId] ?? 0) : 0,
-          "PRODUCT_STOCKS": finalStock
-        };
-
-        await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
-      } catch (logError) {
-        print("Error writing success audit log to DB: $logError");
-      }
-
       isApprovingDriverApp = false;
       notifyListeners();
 
@@ -2876,15 +3651,6 @@ class DriverProvider with ChangeNotifier {
       print("╚══════════════════════════════════════════════════════════════╝");
       print("Error: $e");
       print("StackTrace: $stackTrace");
-
-      try {
-        auditLog["STATUS"] = "FAILED";
-        auditLog["ERROR_MESSAGE"] = e.toString();
-        auditLog["STACK_TRACE"] = stackTrace.toString();
-        await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
-      } catch (logError) {
-        print("Error saving failure log to DB: $logError");
-      }
     }
   }
 
@@ -6140,10 +6906,10 @@ class DriverProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         for (var doc in querySnapshot.docs) {
           await db.collection("STOCK_TRANSFER").doc(doc.id).set({
-            // 'APPROVED_BY': approvedBy,
-            // 'APPROVED_DATE': DateTime.now(),
-            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Pending"
+            'APPROVED_BY': approvedBy,
+            'APPROVED_DATE': DateTime.now(),
+            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
         }
 
@@ -6271,10 +7037,10 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in receiverTransferQuery.docs) {
           await doc.reference.set({
-            // 'APPROVED_BY': approvedBy,
-            // 'APPROVED_DATE': DateTime.now(),
-            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Pending",
+            'APPROVED_BY': approvedBy,
+            'APPROVED_DATE': DateTime.now(),
+            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
         }
       }
@@ -6298,11 +7064,10 @@ class DriverProvider with ChangeNotifier {
 
           for (var doc in senderTransferQuery.docs) {
             await doc.reference.set({
-              // 'APPROVED_BY': approvedBy,
-              // 'APPROVED_DATE': DateTime.now(),
-              // 'APPROVED_USER_TYPE':
-              //     currentStaffDetails?.staffJobRole ?? "Staff",
-              'TRANSFER_STATUS': "Pending",
+              'APPROVED_BY': approvedBy,
+              'APPROVED_DATE': DateTime.now(),
+              'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+              'TRANSFER_STATUS': "Approved",
             }, SetOptions(merge: true));
           }
         }
@@ -6325,10 +7090,10 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in addedByTransferQuery.docs) {
           await doc.reference.set({
-            // 'APPROVED_BY': approvedBy,
-            // 'APPROVED_DATE': DateTime.now(),
-            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Pending",
+            'APPROVED_BY': approvedBy,
+            'APPROVED_DATE': DateTime.now(),
+            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
         }
       }

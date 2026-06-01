@@ -3228,7 +3228,7 @@ print(widget.newfrom);
                                     context);
                               }),
                               child: PrimaryButtonWithIcon_Widget(
-                                  text: 'Service Agreements222',
+                                  text: 'Service Agreements',
                                   image: 'assets/icons/serviceAgreement_Icon.png',
                                   backgroundColor: blue8ED0,
                                   fontSize: font12,
