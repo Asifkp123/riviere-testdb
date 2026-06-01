@@ -152,8 +152,10 @@ class AddStaffPage extends StatelessWidget {
                                 "salesman",
                                 "sales executive"
                               ].contains(role);
-                              final isPasswordRequired =
-                                  role == "customer care";
+                              final isPasswordRequired = [
+                                "customer care",
+                                "customer care manager",
+                              ].contains(role.toLowerCase());
                               final isSectionRequired =
                                   staffValue.showSectionDropdown;
 
@@ -881,7 +883,10 @@ class AddStaffPage extends StatelessWidget {
                                   ),
                                 ],
                               );
-
+                              final isCustomerCare = [
+                                "customer care",
+                                "customer care manager",
+                              ].contains(staffValue.selectedJobRole.toLowerCase());
                               // 8. Phone Number
                               final phoneField = Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -896,6 +901,7 @@ class AddStaffPage extends StatelessWidget {
                                               style: TextStyle(
                                                   fontSize: 12,
                                                   color: Colors.grey[600])),
+                                          if (!isCustomerCare)
                                           const TextSpan(
                                               text: ' *',
                                               style: TextStyle(
@@ -932,9 +938,10 @@ class AddStaffPage extends StatelessWidget {
                                       autovalidateMode:
                                       AutovalidateMode.onUserInteraction,
                                       validator: (value) {
-                                        if (value == null || value.isEmpty)
+                                        if (!isCustomerCare && (value == null || value.isEmpty)) {
                                           return 'Please enter mobile number';
-                                        if (value.length < 7)
+                                        }
+                                        if (value!.length < 7)
                                           return 'Mobile number must be at least 7 digits';
                                         if (value.length > 15)
                                           return 'Mobile number cannot exceed 15 digits';
@@ -1037,78 +1044,88 @@ class AddStaffPage extends StatelessWidget {
                             },
                           ),
                           const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                                text: "Whatsapp Number",
-                                                style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: Colors.grey[600])),
-                                            const TextSpan(
-                                                text: ' *',
-                                                style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: Colors.red)),
-                                          ],
+                          Builder(
+                            builder: (context) {
+                              final isCustomerCare = [
+                                "customer care",
+                                "customer care manager",
+                              ].contains(staffValue.selectedJobRole.toLowerCase());
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                    text: "Whatsapp Number",
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.grey[600])),
+                                                if(!isCustomerCare)
+                                                const TextSpan(
+                                                    text: ' *',
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.red)),
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Container(
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 4),
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      child: TextFormField(
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter
-                                              .digitsOnly,
-                                          LengthLimitingTextInputFormatter(15)
-                                        ],
-                                        controller:
-                                        staffValue.staffWhatsappController,
-                                        keyboardType: TextInputType.number,
-                                        decoration: const InputDecoration(
-                                          contentPadding:
-                                          EdgeInsets.only(left: 0),
-                                          hintText: "Enter whatsapp number",
-                                          border: OutlineInputBorder(
-                                              borderSide: BorderSide.none),
+                                        const SizedBox(height: 4),
+                                        Container(
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 4),
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                          child: TextFormField(
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter
+                                                  .digitsOnly,
+                                              LengthLimitingTextInputFormatter(15)
+                                            ],
+                                            controller:
+                                            staffValue.staffWhatsappController,
+                                            keyboardType: TextInputType.number,
+                                            decoration: const InputDecoration(
+                                              contentPadding:
+                                              EdgeInsets.only(left: 0),
+                                              hintText: "Enter whatsapp number",
+                                              border: OutlineInputBorder(
+                                                  borderSide: BorderSide.none),
+                                            ),
+                                            autovalidateMode:
+                                            AutovalidateMode.onUserInteraction,
+                                            validator: (value) {
+                                              if (!isCustomerCare && (value == null || value.isEmpty)) {
+                                                return 'Please enter mobile number';
+                                              }
+                                              if (value!.length < 7)
+                                                return 'Mobile number must be at least 7 digits';
+                                              if (value.length > 15)
+                                                return 'Mobile number cannot exceed 15 digits';
+                                              if (!RegExp(r'^[0-9]+$')
+                                                  .hasMatch(value))
+                                                return 'Please enter a valid number';
+                                              return null;
+                                            },
+                                          ),
                                         ),
-                                        autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty)
-                                            return 'Please enter mobile number';
-                                          if (value.length < 7)
-                                            return 'Mobile number must be at least 7 digits';
-                                          if (value.length > 15)
-                                            return 'Mobile number cannot exceed 15 digits';
-                                          if (!RegExp(r'^[0-9]+$')
-                                              .hasMatch(value))
-                                            return 'Please enter a valid number';
-                                          return null;
-                                        },
-                                      ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              const Expanded(child: SizedBox()),
-                            ],
+                                  ),
+                                  const SizedBox(width: 16),
+                                  const Expanded(child: SizedBox()),
+                                ],
+                              );
+                            }
                           ),
                           const SizedBox(height: 24),
                           Row(
@@ -1262,7 +1279,10 @@ class AddStaffPage extends StatelessWidget {
                                       "admin",
                                     ].contains(staffValue.selectedJobRole
                                         .toLowerCase());
-
+                                    final isCustomerCare = [
+                                      "customer care",
+                                      "customer care manager",
+                                    ].contains(staffValue.selectedJobRole.toLowerCase());
                                     // ✅ Removed photo mandatory check
                                     final isAnyFieldEmpty = staffValue
                                         .staffEmployeeIdController
@@ -1279,12 +1299,12 @@ class AddStaffPage extends StatelessWidget {
                                                 .isEmpty) ||
                                         staffValue.staffNameController
                                             .text.isEmpty ||
-                                        staffValue
-                                            .staffPhoneNumberController
-                                            .text
-                                            .isEmpty ||
-                                        staffValue.staffWhatsappController
-                                            .text.isEmpty ||
+                                        (isCustomerCare &&
+                                            staffValue.staffPasswordController.text.isEmpty) ||
+                                        (!isCustomerCare &&
+                                            staffValue.staffPhoneNumberController.text.isEmpty) ||
+                                        (!isCustomerCare &&
+                                            staffValue.staffWhatsappController.text.isEmpty) ||
                                         (!isRegionNotRequired &&
                                             staffValue.selectedRegion
                                                 .isEmpty) ||
@@ -1332,16 +1352,28 @@ class AddStaffPage extends StatelessWidget {
                                         );
                                         return;
                                       }
-
-                                      if (phoneCheck != null) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(phoneCheck),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
+                                      //
+                                      // if (phoneCheck != null) {
+                                      //   ScaffoldMessenger.of(context)
+                                      //       .showSnackBar(
+                                      //     SnackBar(
+                                      //       content: Text(phoneCheck),
+                                      //       backgroundColor: Colors.red,
+                                      //     ),
+                                      //   );
+                                      //   return;
+                                      // }
+                                      if (!isCustomerCare &&
+                                          staffValue.staffPhoneNumberController.text.isNotEmpty) {
+                                        if (phoneCheck != null) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(phoneCheck),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
                                       }
 
                                       // ✅ Allow adding even if image is not selected

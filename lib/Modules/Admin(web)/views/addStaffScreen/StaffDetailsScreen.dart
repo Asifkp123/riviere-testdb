@@ -63,7 +63,12 @@ class StaffDetailsPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Consumer<AdminProvider>(
-                    builder: (context, staffValue, child) => Column(
+                    builder: (context, staffValue, child) {
+                      final isCustomerCare = [
+                        "customer care",
+                        "customer care manager",
+                      ].contains(staffValue.selectedJobRole.toLowerCase());
+                      return Column(
                       children: [
                         Container(
                           decoration: BoxDecoration(
@@ -300,6 +305,7 @@ class StaffDetailsPage extends StatelessWidget {
                             SizedBox(width: 16),
                             Consumer<AdminProvider>(
                                 builder: (context1, value1, child) {
+
                                 return Visibility(
                                   visible: value1.selectedRoutes.isNotEmpty,
                                   child: Expanded(
@@ -430,6 +436,7 @@ class StaffDetailsPage extends StatelessWidget {
                           children: [
                             Expanded(
                               child: buildTextFieldAddStaff(
+                                isRequired: !isCustomerCare,
                                 readOnly: true,
                                 'Phone Number',
                                 'Enter phone number',
@@ -626,6 +633,7 @@ class StaffDetailsPage extends StatelessWidget {
                           children: [
                             Expanded(
                               child: buildTextFieldAddStaff(
+                                isRequired: !isCustomerCare,
                                 readOnly: true,
                                 'Whatsapp Number',
                                 'Enter whatsapp number',
@@ -659,7 +667,8 @@ class StaffDetailsPage extends StatelessWidget {
                         //   ],
                         // ),
                       ],
-                    ),
+                    );
+                    },
                   ),
                 ],
               ),

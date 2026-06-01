@@ -59,6 +59,10 @@ class StaffEditPage extends StatelessWidget {
                 children: [
                   Consumer<AdminProvider>(
                       builder: (context, staffValue, child) {
+                        final isCustomerCare = [
+                          "customer care",
+                          "customer care manager",
+                        ].contains(staffValue.selectedJobRole.toLowerCase());
                     // Initialize routes  page loads........
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       final adminProvider =
@@ -865,6 +869,7 @@ class StaffEditPage extends StatelessWidget {
                                               color: Colors.grey[600],
                                             ),
                                           ),
+                                          if(!isCustomerCare)
                                           TextSpan(
                                             text: '*',
                                             style: TextStyle(
@@ -898,10 +903,10 @@ class StaffEditPage extends StatelessWidget {
                                       ),
                                       autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
                                       validator: (value) {
-                                        if (value == null || value.isEmpty) {
+                                        if (!isCustomerCare && (value == null || value.isEmpty)) {
                                           return 'Please enter mobile number';
                                         }
-                                        if (value.length < 7) {
+                                        if (value!.length < 7) {
                                           return 'Mobile number must be at least 7 digits';
                                         }
                                         if (value.length > 15) {
@@ -1039,6 +1044,7 @@ class StaffEditPage extends StatelessWidget {
                                               color: Colors.grey[600],
                                             ),
                                           ),
+                                          if(!isCustomerCare)
                                           TextSpan(
                                             text: '*',
                                             style: TextStyle(
@@ -1072,10 +1078,10 @@ class StaffEditPage extends StatelessWidget {
                                       ),
                                       autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
                                       validator: (value) {
-                                        if (value == null || value.isEmpty) {
+                                        if (!isCustomerCare && (value == null || value.isEmpty)) {
                                           return 'Please enter mobile number';
                                         }
-                                        if (value.length < 7) {
+                                        if (value!.length < 7) {
                                           return 'Mobile number must be at least 7 digits';
                                         }
                                         if (value.length > 15) {
@@ -1208,8 +1214,8 @@ class StaffEditPage extends StatelessWidget {
                                           // staffValue.staffEmiratesIdController.text.isEmpty ||
                                           staffValue.selectedJobRole == "Select JobRole" ||
                                           staffValue.staffNameController.text.isEmpty ||
-                                          staffValue.staffPhoneNumberController.text.isEmpty ||
-                                          staffValue.staffWhatsappController.text.isEmpty ||
+                                          (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
+                                          (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
                                           staffValue.selectedEmployeeType.isEmpty ||
                                           (isRouteRequired && staffValue.selectedRoutes.isEmpty);

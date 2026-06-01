@@ -6140,10 +6140,10 @@ class DriverProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         for (var doc in querySnapshot.docs) {
           await db.collection("STOCK_TRANSFER").doc(doc.id).set({
-            // 'APPROVED_BY': approvedBy,
-            // 'APPROVED_DATE': DateTime.now(),
-            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Pending"
+            'APPROVED_BY': approvedBy,
+            'APPROVED_DATE': DateTime.now(),
+            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
         }
 
@@ -6271,10 +6271,10 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in receiverTransferQuery.docs) {
           await doc.reference.set({
-            // 'APPROVED_BY': approvedBy,
-            // 'APPROVED_DATE': DateTime.now(),
-            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Pending",
+            'APPROVED_BY': approvedBy,
+            'APPROVED_DATE': DateTime.now(),
+            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
         }
       }
@@ -6298,11 +6298,10 @@ class DriverProvider with ChangeNotifier {
 
           for (var doc in senderTransferQuery.docs) {
             await doc.reference.set({
-              // 'APPROVED_BY': approvedBy,
-              // 'APPROVED_DATE': DateTime.now(),
-              // 'APPROVED_USER_TYPE':
-              //     currentStaffDetails?.staffJobRole ?? "Staff",
-              'TRANSFER_STATUS': "Pending",
+              'APPROVED_BY': approvedBy,
+              'APPROVED_DATE': DateTime.now(),
+              'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+              'TRANSFER_STATUS': "Approved",
             }, SetOptions(merge: true));
           }
         }
@@ -6325,10 +6324,10 @@ class DriverProvider with ChangeNotifier {
 
         for (var doc in addedByTransferQuery.docs) {
           await doc.reference.set({
-            // 'APPROVED_BY': approvedBy,
-            // 'APPROVED_DATE': DateTime.now(),
-            // 'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Pending",
+            'APPROVED_BY': approvedBy,
+            'APPROVED_DATE': DateTime.now(),
+            'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+            'TRANSFER_STATUS': "Approved",
           }, SetOptions(merge: true));
         }
       }
