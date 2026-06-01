@@ -495,7 +495,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
 
     pushAndRemoveUntil(
-      NavBarScreenForSaleMan(
+        NavBarScreenForSaleMan(
         userId: staffId,
         userName: staffName,
         userPhone: staffPhone,
