@@ -2209,7 +2209,7 @@ class TasksListPanel extends StatelessWidget {
                                     spacing: 16,
                                     runSpacing: 4,
                                     children: [
-                                      _buildInfoField(Icons.receipt_long_outlined, "Order ID", task.id),
+                                      // _buildInfoField(Icons.receipt_long_outlined, "Order ID", task.id),
                                       _buildInfoField(Icons.alt_route, "Route", routeStr),
                                       _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
                                       _buildInfoField(Icons.apartment, "Building", buildingStr),
@@ -2494,14 +2494,14 @@ Widget _buildInfoField(IconData icon, String label, String value) {
     children: [
       Icon(icon, size: 14, color: Colors.grey[500]),
       const SizedBox(width: 4),
-      Text(
-        "$label: ",
-        style: GoogleFonts.poppins(
-          color: Colors.grey[500],
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ),
-      ),
+      // Text(
+      //   "$label: ",
+      //   style: GoogleFonts.poppins(
+      //     color: Colors.grey[500],
+      //     fontWeight: FontWeight.w500,
+      //     fontSize: 12,
+      //   ),
+      // ),
       Text(
         value,
         style: GoogleFonts.poppins(
