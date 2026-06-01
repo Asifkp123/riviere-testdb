@@ -609,30 +609,7 @@ class StatsGrid extends StatelessWidget {
                           payment: provider.totalCouponsFromData.toString(),
                         ),
                       ),
-                      // InkWell(
-                      //   onTap: () {
-                      //     value2.showMaintenanceChargeScreen();
-                      //   },
-                      //   child: StatCard(
-                      //       color: Color(0xFFFDf8FE),
-                      //       icon: "assets/finantialManager/maintenancecharge.png",
-                      //       themeColor: greenA500,
-                      //       title: 'Maintenance Charge',
-                      //       count: provider.maintenanceChargeCount?.toString() ?? '0',
-                      //       amount: provider.maintenanceChargeAmount?.toStringAsFixed(1) ?? '0'),
-                      // ),
-                      // InkWell(
-                      //   onTap: () {
-                      //     value2.showCouponBookSaleScreen();
-                      //   },
-                      //   child: StatCard(
-                      //       color: Color(0xFFFDFAFE),
-                      //       icon: 'assets/icons/coupan.png',
-                      //       themeColor: Color(0xFF9913A2),
-                      //       title: 'Coupon Book Sale',
-                      //       count: provider.couponBookSaleCount?.toString() ?? '0',
-                      //       amount: '${provider.couponBookSaleAmount?.toStringAsFixed(1) ?? '0'} AED'),
-                      // ),
+
                     ],
                   ),
                 ],

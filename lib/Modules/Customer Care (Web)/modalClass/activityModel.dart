@@ -136,6 +136,9 @@ class ActivityModel {
   String? rejectionRemark;
   String customerCareCompletionRemark;
   String cancelledByName;
+  String cancelledById;
+  String rescheduledByName;
+  String rescheduledById;
 
   ActivityModel(
     this.sl,
@@ -264,7 +267,7 @@ class ActivityModel {
     this.deliveryTime,
     this.customerCareCompletionRemark,
     this.cancelledByName,
-    [this.acknowledgedBy = "-"]
+    [this.acknowledgedBy = "-", this.cancelledById = "-", this.rescheduledByName = "-", this.rescheduledById = "-"]
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -870,6 +873,9 @@ class ActivityModel {
       map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
       map["CANCELLED_BY_NAME"]?.toString() ?? "-",
       acknowledgedBy,
+      map["CANCELLED_BY_ID"]?.toString() ?? "-",
+      map["RESCHEDULED_BY_NAME"]?.toString() ?? "-",
+      (map["RESCHEDULED_BY_ID"] ?? map["RESCHEDULED_BY"])?.toString() ?? "-",
     );
   }
 

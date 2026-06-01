@@ -175,6 +175,7 @@ class _SplashScreenForStoreManagerState
       // Load staff details to restore staffId and other cached data
 
       try {
+        _storeManagerProvider?.resetStaffState();
         await _storeManagerProvider?.loadSavedStaffDetails();
 
       } catch (e) {

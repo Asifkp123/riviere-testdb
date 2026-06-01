@@ -4374,6 +4374,8 @@ class CustomerProvider extends ChangeNotifier {
         "ADDED_BY_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
         "ORDER_TYPE": 'DSR',
         "CANCELLED_USER_TYPE": "Customer",
+        "CANCELLED_BY_NAME": customerData.customerName,
+        "CANCELLED_BY_ID": customerData.customerId,
       };
 
       final cancelMapForCustomerCare = {
@@ -4397,6 +4399,8 @@ class CustomerProvider extends ChangeNotifier {
         'ADDED_BY_PHONE': customerData.customerPhone,
         'ADDED_BY_DESIGNATION': "CUSTOMER",
         'CANCELLED_BY_DESIGNATION': "CUSTOMER",
+        'CANCELLED_BY_NAME': customerData.customerName,
+        'CANCELLED_BY_ID': customerData.customerId,
         'PHONE_ORDER_STATUS': "CANCELLED",
         'SEARCHABLE_FIELD': [
           customerData.customerName.toLowerCase(),

@@ -5016,7 +5016,7 @@ class AdminProvider with ChangeNotifier {
       };
 
       // password only for Customer Care Agent
-      if (_selectedJobRole == "Customer Care") {
+      if (_selectedJobRole == "Customer Care"|| _selectedJobRole == "Customer Care Manager") {
         staffDetails["STAFF_PASSWORD"] = staffPasswordController.text;
       }
 
