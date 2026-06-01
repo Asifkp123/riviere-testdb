@@ -14290,6 +14290,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("hwew1111");
       // Update log collections if docId is provided
       if (docId.isNotEmpty) {
+        await db.collection("MARK VACATION").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_LOGS").doc(docId).update(ticketData);
 
@@ -19633,6 +19634,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(docId) // ✅ existing docId
             .set(fullTicketData, SetOptions(merge: true));
       }
+
+      await db
+          .collection("CUSTOMER_LOGS")
+          .doc(docId)
+          .set(fullTicketData, SetOptions(merge: true));
 
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
