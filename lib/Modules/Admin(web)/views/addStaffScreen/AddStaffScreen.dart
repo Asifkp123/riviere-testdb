@@ -883,9 +883,10 @@ class AddStaffPage extends StatelessWidget {
                                   ),
                                 ],
                               );
-                              final isCustomerCare = staffValue.selectedJobRole
-                                  .toLowerCase()
-                                  .startsWith("customer care");
+                              final isCustomerCare = [
+                                "customer care",
+                                "customer care manager",
+                              ].contains(staffValue.selectedJobRole.toLowerCase());
                               // 8. Phone Number
                               final phoneField = Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -937,13 +938,10 @@ class AddStaffPage extends StatelessWidget {
                                       autovalidateMode:
                                       AutovalidateMode.onUserInteraction,
                                       validator: (value) {
-                                        if (isCustomerCare && (value == null || value.isEmpty)) {
-                                          return null;
-                                        }
-                                        if (value == null || value.isEmpty) {
+                                        if (!isCustomerCare && (value == null || value.isEmpty)) {
                                           return 'Please enter mobile number';
                                         }
-                                        if (value.length < 7)
+                                        if (value!.length < 7)
                                           return 'Mobile number must be at least 7 digits';
                                         if (value.length > 15)
                                           return 'Mobile number cannot exceed 15 digits';
@@ -1048,9 +1046,10 @@ class AddStaffPage extends StatelessWidget {
                           const SizedBox(height: 14),
                           Builder(
                             builder: (context) {
-                              final isCustomerCare = staffValue.selectedJobRole
-                                  .toLowerCase()
-                                  .startsWith("customer care");
+                              final isCustomerCare = [
+                                "customer care",
+                                "customer care manager",
+                              ].contains(staffValue.selectedJobRole.toLowerCase());
                               return Row(
                                 children: [
                                   Expanded(
@@ -1105,13 +1104,10 @@ class AddStaffPage extends StatelessWidget {
                                             autovalidateMode:
                                             AutovalidateMode.onUserInteraction,
                                             validator: (value) {
-                                              if (isCustomerCare && (value == null || value.isEmpty)) {
-                                                return null;
-                                              }
-                                              if (value == null || value.isEmpty) {
+                                              if (!isCustomerCare && (value == null || value.isEmpty)) {
                                                 return 'Please enter mobile number';
                                               }
-                                              if (value.length < 7)
+                                              if (value!.length < 7)
                                                 return 'Mobile number must be at least 7 digits';
                                               if (value.length > 15)
                                                 return 'Mobile number cannot exceed 15 digits';
@@ -1303,6 +1299,8 @@ class AddStaffPage extends StatelessWidget {
                                                 .isEmpty) ||
                                         staffValue.staffNameController
                                             .text.isEmpty ||
+                                        (isCustomerCare &&
+                                            staffValue.staffPasswordController.text.isEmpty) ||
                                         (!isCustomerCare &&
                                             staffValue.staffPhoneNumberController.text.isEmpty) ||
                                         (!isCustomerCare &&

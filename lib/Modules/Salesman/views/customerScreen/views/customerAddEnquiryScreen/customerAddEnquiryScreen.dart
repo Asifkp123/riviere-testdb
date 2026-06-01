@@ -51,12 +51,13 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
   @override
   void initState() {
     super.initState();
+    print(widget.regionId +"fjbjsbkjhb "+widget.region);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+
       final provider = context.read<SalesExecutiveProvider>();
-
       provider.fetchPetBottlesAndAccessories(widget.region);
-      provider.fetchLocation(provider.selectedRoute, "${widget.regionId}|${widget.region}");
+      await provider.fetchLocation(provider.selectedRoute, "${widget.regionId}|${widget.region}");
       provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);
       provider.fetchSuppliers();
       provider.fetchWaterPriceByRegion();
@@ -73,6 +74,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Add Enquiry',
+        
         onBackPressed: () {
           Navigator.pop(context);
         },
