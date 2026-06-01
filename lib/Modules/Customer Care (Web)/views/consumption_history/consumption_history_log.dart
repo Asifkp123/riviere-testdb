@@ -729,10 +729,7 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                     'quantity': activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? "0",
                                                     'price': ((double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0) *
                                                              (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0)),
-                                                    'saleType': 'Deposit' +","+
-                                                        (activity.paymentType.toUpperCase().contains('COUPON')
-                                                            ? ' Coupon'
-                                                            : ''),
+                                                    'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Deposit',
                                                   };
                                                 }
 
@@ -757,7 +754,7 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                     'name': 'Water',
                                                     'quantity': filledFiveGallonCount.toStringAsFixed(0),
                                                     'price': (customerPrice * totalCount).toStringAsFixed(0),
-                                                    'saleType': 'Sale',
+                                                    'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Sale',
                                                   };
                                                 }
                                               } else {
@@ -769,13 +766,11 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                   if (calculatedPrice > 0) {
                                                     // Has price = Deposit
                                                     filledFiveGallonDeposit = {
-                                                      'name': 'Five Gallon (Deposit)',
+                                                      'name': 'Water',
                                                       'quantity': activity.filledFiveGallonCount.toString(),
                                                       'price': calculatedPrice,
-                                                      'saleType': 'Deposit' +","+
-                                                          (activity.paymentType.toUpperCase().contains('COUPON')
-                                                              ? ' Coupon'
-                                                              : ''),                                                           };
+                                                      'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Deposit',
+                                                    };
                                                   } else {
                                                     // No price = Facility
                                                     filledFiveGallonFacility = {
@@ -802,7 +797,9 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                     'price': product.productPlan == 'Facility'
                                                         ? '0'
                                                         : '${(product.quantity * product.productPrice).toStringAsFixed(0)}',
-                                                    'saleType': product.productPlan ?? 'Facility',
+                                                    'saleType': product.productPlan == 'Facility'
+                                                        ? 'Facility'
+                                                        : (activity.paymentType.isNotEmpty ? activity.paymentType : (product.productPlan ?? 'Deposit')),
                                                   });
                                                 }
                                               }
@@ -814,7 +811,7 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                     'name': coupon.name,
                                                     'quantity': coupon.quantity.toString(),
                                                     'price': (coupon.quantity * coupon.price).toString(),
-                                                    'saleType': 'Sale', // Coupons are typically deposit
+                                                    'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Sale', // Coupons are typically deposit
                                                   });
                                                 }
                                               }
