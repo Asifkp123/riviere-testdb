@@ -429,6 +429,8 @@ class ForTestProvider with ChangeNotifier {
               "SEARCHABLE_FIELD": customerCarePro.generateTrigrams(
                   customerName,
                   correctedPhone,
+                  '',
+                  '',
                   buildingName,
                   'Dubai',
                   location!,

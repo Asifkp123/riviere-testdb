@@ -136,6 +136,9 @@ class ActivityModel {
   String? rejectionRemark;
   String customerCareCompletionRemark;
   String cancelledByName;
+  String cancelledById;
+  String rescheduledByName;
+  String rescheduledById;
 
   ActivityModel(
     this.sl,
@@ -264,7 +267,7 @@ class ActivityModel {
     this.deliveryTime,
     this.customerCareCompletionRemark,
     this.cancelledByName,
-    [this.acknowledgedBy = "-"]
+    [this.acknowledgedBy = "-", this.cancelledById = "-", this.rescheduledByName = "-", this.rescheduledById = "-"]
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -335,12 +338,32 @@ class ActivityModel {
         "🟡 RAW ACKNOWLEDGMENT_STATUS from map: ${map["ACKNOWLEDGMENT_STATUS"]}");
     print("🟡 RAW REJECTION_REMARK from map: ${map["REJECTION_REMARK"]}");
 
-    // Handle CREATED_AT
+    // Handle CREATED_AT (with ADDED_DATE / DATE fallback)
     String createdAt = "-";
     DateTime createdAtDateTime = DateTime.now();
-    if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-      createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
-      createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+    dynamic rawCreatedAt = map["CREATED_AT"] ?? map["ADDED_DATE"] ?? map["DATE"] ?? map["ADDED_BY_DATE"];
+    if (rawCreatedAt != null) {
+      if (rawCreatedAt is Timestamp) {
+        createdAt = rawCreatedAt.toDate().toString();
+        createdAtDateTime = rawCreatedAt.toDate();
+      } else if (rawCreatedAt is DateTime) {
+        createdAt = rawCreatedAt.toString();
+        createdAtDateTime = rawCreatedAt;
+      } else if (rawCreatedAt is String && rawCreatedAt.trim().isNotEmpty && rawCreatedAt != 'null' && rawCreatedAt != '-') {
+        DateTime? parsed = DateTime.tryParse(rawCreatedAt);
+        if (parsed != null) {
+          createdAt = parsed.toString();
+          createdAtDateTime = parsed;
+        } else {
+          try {
+            DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(rawCreatedAt);
+            createdAt = parsedDMY.toString();
+            createdAtDateTime = parsedDMY;
+          } catch (_) {
+            createdAt = rawCreatedAt;
+          }
+        }
+      }
     }
 
     // Handle TIME
@@ -850,6 +873,9 @@ class ActivityModel {
       map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
       map["CANCELLED_BY_NAME"]?.toString() ?? "-",
       acknowledgedBy,
+      map["CANCELLED_BY_ID"]?.toString() ?? "-",
+      map["RESCHEDULED_BY_NAME"]?.toString() ?? "-",
+      (map["RESCHEDULED_BY_ID"] ?? map["RESCHEDULED_BY"])?.toString() ?? "-",
     );
   }
 

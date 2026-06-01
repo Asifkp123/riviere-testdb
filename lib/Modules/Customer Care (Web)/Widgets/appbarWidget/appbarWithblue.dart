@@ -187,7 +187,11 @@ class appbarWithblue extends StatelessWidget {
                                         activityLogPro.applyInitalActivityLogs("");
                                         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                                         activityLogPro.getUserName();
-                                        salesExePro.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+                                        // Safely fetch pet bottles & accessories using customer's actual region
+                                        String activeRegion = (region != null && region != '-' && region.isNotEmpty)
+                                            ? region
+                                            : (carePro.regionList.isNotEmpty ? carePro.regionList.first.regionName : 'Dubai');
+                                        salesExePro.fetchPetBottlesAndAccessories(activeRegion);
 
                                         await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
                                         print("Navigating to ExistingCustomer_Details");

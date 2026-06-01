@@ -3174,6 +3174,12 @@ class CustomerProvider extends ChangeNotifier {
 
     String? imageUrl = await uploadComplaintImage(complaintId);
 
+    DocumentSnapshot customerDoc =
+        await db.collection("CUSTOMERS").doc(userId).get();
+    Map<String, dynamic> customerData = customerDoc.exists && customerDoc.data() != null
+        ? customerDoc.data() as Map<String, dynamic>
+        : {};
+
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
@@ -3198,7 +3204,7 @@ class CustomerProvider extends ChangeNotifier {
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": 'CUSTOMER',
       "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaints,
+      "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
       "BOTTLE_TYPE": selectedComplaints == 'Replacement' ? bottleType : '',
       "BOTTLE_COUNT": selectedComplaints == 'Replacement' ? bottleCount : '',
       "MAIN_ISSUE": selectedComplaints != 'Replacement' ? bottleType : '',
@@ -3208,7 +3214,9 @@ class CustomerProvider extends ChangeNotifier {
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
-      "ASSIGNED_ROUTE": customerDataSalesMan?.route ?? '',
+      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null && customerDataSalesMan!.route.isNotEmpty)
+          ? customerDataSalesMan.route
+          : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString(),
       'COMPLAINT_IMAGE': imageUrl,
       if (customerDataSalesMan != null) ...{
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
@@ -3273,19 +3281,12 @@ class CustomerProvider extends ChangeNotifier {
           additionalData?['bottleDispenserIssue'] ?? [];
     }
 
-    DocumentSnapshot customerDoc =
-        await db.collection("CUSTOMERS").doc(userId).get();
-
-    if (!customerDoc.exists) {}
-
-    Map<String, dynamic> customerData =
-        customerDoc.data() as Map<String, dynamic>;
-
     String forwardedById = prefs.getString('customerId') ?? 'Unknown';
     String forwardedByName = prefs.getString('customerName') ?? 'Unknown';
 
     final ticketData = {
       'CUSTOMER_ID': userId,
+      'ASSIGNED_ROUTE': (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString(),
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
@@ -4373,6 +4374,8 @@ class CustomerProvider extends ChangeNotifier {
         "ADDED_BY_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
         "ORDER_TYPE": 'DSR',
         "CANCELLED_USER_TYPE": "Customer",
+        "CANCELLED_BY_NAME": customerData.customerName,
+        "CANCELLED_BY_ID": customerData.customerId,
       };
 
       final cancelMapForCustomerCare = {
@@ -4396,6 +4399,8 @@ class CustomerProvider extends ChangeNotifier {
         'ADDED_BY_PHONE': customerData.customerPhone,
         'ADDED_BY_DESIGNATION': "CUSTOMER",
         'CANCELLED_BY_DESIGNATION': "CUSTOMER",
+        'CANCELLED_BY_NAME': customerData.customerName,
+        'CANCELLED_BY_ID': customerData.customerId,
         'PHONE_ORDER_STATUS': "CANCELLED",
         'SEARCHABLE_FIELD': [
           customerData.customerName.toLowerCase(),

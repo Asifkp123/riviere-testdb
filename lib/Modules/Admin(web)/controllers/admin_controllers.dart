@@ -13420,7 +13420,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY_ID": userIdSalesMn,
         "ADDED_BY": jobRole,
         "REGION_ID": regionId,
-        "CALL_TYPE": selectedComplaintsStr,
+        "CALL_TYPE": selectedComplaintsStr == "Other" ? "OTHERCALL" : selectedComplaintsStr,
         "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement' ? bottleType : '',
         "BOTTLE_COUNT":
             selectedComplaintsStr == 'Replacement' ? bottleCount : '',
@@ -13810,9 +13810,9 @@ class AdminProvider with ChangeNotifier {
               customerData['CUSTOMER_CATEGORY'] ?? '';
         }
         if (complaintDataSalesMan['ASSIGNED_ROUTE'] == null ||
-            complaintDataSalesMan['ASSIGNED_ROUTE'] == '') {
+            complaintDataSalesMan['ASSIGNED_ROUTE'].toString().trim().isEmpty) {
           complaintDataSalesMan['ASSIGNED_ROUTE'] =
-              customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '';
+              (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString();
         }
       }
 
@@ -13835,6 +13835,7 @@ class AdminProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ASSIGNED_ROUTE': (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '').toString(),
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',

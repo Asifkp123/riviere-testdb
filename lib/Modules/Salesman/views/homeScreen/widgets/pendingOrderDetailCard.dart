@@ -1025,6 +1025,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   alignment: Alignment.topLeft,
                   child: customerData.customerMessage != ''
                       ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
                               text: "Customer message",
@@ -1038,11 +1039,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                               fontweight: wt500,
                               color: Colors.blueAccent,
                             ),
-                            Text_Widget(
-                              text: customerData.customerMessage,
-                              fontSize: font14,
-                              fontweight: wt500,
-                              color: Colors.blueAccent,
+                            SizedBox(
+                              width: width/2.4,
+                              child: Text_Widget(
+                                text: customerData.customerMessage,
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: Colors.blueAccent,
+                              ),
                             ),
                           ],
                         )

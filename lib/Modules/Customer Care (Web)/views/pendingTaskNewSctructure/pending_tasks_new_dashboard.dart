@@ -207,7 +207,6 @@ class LeftSidebar extends StatelessWidget {
                       duration: const Duration(milliseconds: 300),
                       width: provider.isCollapsed ? 0 : 12,
                     ),
-
                     // Title text with fade transition
                     Expanded(
                       child: AnimatedOpacity(
@@ -228,7 +227,6 @@ class LeftSidebar extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     // Collapse button
                     ValueListenableBuilder<String>(
                       valueListenable: provider.thisPage,
@@ -681,7 +679,7 @@ class TopHeader extends StatelessWidget {
                             contentPadding: EdgeInsets.zero,
                             prefixIcon: Icon(Icons.search,
                                 color: Colors.grey, size: width / 70),
-                            hintText: "Search Customer Name, ID",
+                            hintText: "Search Customer Name, ID,Code",
                             hintStyle: const TextStyle(
                                 color: Colors.grey, fontSize: 14),
                             filled: true,
@@ -2110,6 +2108,29 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
+                  String routeStr = task.customerRoute.isNotEmpty && task.customerRoute != "-"
+                      ? task.customerRoute
+                      : task.assignedRoute;
+
+                  String locationStr = task.location.isNotEmpty && task.location != "-"
+                      ? task.location
+                      : (task.customerRegion.isNotEmpty && task.customerRegion != "-"
+                      ? task.customerRegion
+                      : (task.shiftingLocation.isNotEmpty && task.shiftingLocation != "No Location selected"
+                      ? task.shiftingLocation
+                      : "-"));
+
+                  String buildingStr = "";
+                  if (task.customerBuildingName.isNotEmpty && task.customerBuildingName != "-") {
+                    buildingStr += task.customerBuildingName;
+                  }
+                  if (task.buildingNumber.isNotEmpty && task.buildingNumber != "-") {
+                    if (buildingStr.isNotEmpty) {
+                      buildingStr += " (${task.buildingNumber})";
+                    } else {
+                      buildingStr = task.buildingNumber;
+                    }
+                  }
 
                   return Consumer<PendingTaskProviderNew>(
                       builder: (context, taskProvider, child) {
@@ -2184,17 +2205,28 @@ class TasksListPanel extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 16,
+                                    runSpacing: 4,
+                                    children: [
+                                      _buildInfoField(Icons.receipt_long_outlined, "Order ID", task.id),
+                                      _buildInfoField(Icons.alt_route, "Route", routeStr),
+                                      _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
+                                      _buildInfoField(Icons.apartment, "Building", buildingStr),
+                                      _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
+                                      _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
 
                                   LayoutBuilder(
                                     builder: (context, constraints) {
                                       final totalWidth = constraints.maxWidth;
 
-                                      final idWidth = totalWidth * 0.05;
-                                      final callTypeWidth = totalWidth * 0.12;
-                                      final channelWidth = totalWidth * 0.14;
-                                      final agentWidth = totalWidth * 0.16;
-                                      final dateWidth = totalWidth * 0.14;
-                                      final timeWidth = totalWidth * 0.3;
+                                      final idWidth = totalWidth * 0.08;
+                                      final callTypeWidth = totalWidth * 0.15;
+                                      final channelWidth = totalWidth/45;
+                                      final agentWidth = totalWidth * 0.35;
 
                                       return Row(
                                         crossAxisAlignment:
@@ -2212,15 +2244,48 @@ class TasksListPanel extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 16),
+                                          // SizedBox(
+                                          //   width: callTypeWidth,
+                                          //   child: Text(
+                                          //     taskProvider.getDisplayCallType(
+                                          //         task.callType),
+                                          //     style: GoogleFonts.poppins(
+                                          //       color: Colors.grey[600],
+                                          //       fontWeight: FontWeight.w400,
+                                          //       fontSize: 13,
+                                          //     ),
+                                          //   ),
+                                          // ),
                                           SizedBox(
-                                            width: callTypeWidth,
-                                            child: Text(
-                                              taskProvider.getDisplayCallType(
-                                                  task.callType),
-                                              style: GoogleFonts.poppins(
-                                                color: Colors.grey[600],
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: 13,
+                                            // width: callTypeWidth,
+                                            child: ColorFiltered(
+                                              colorFilter: ColorFilter.mode(
+                                                Colors.grey[600]!,
+                                                BlendMode.srcIn,
+                                              ),
+                                              child: SizedBox(
+                                                width: 21,
+                                                height: 21,
+                                                child: Image.asset(
+                                                  taskProvider.getDisplayCallTypeIcons(task.callType),
+                                                  // width: 24,
+                                                  // height: 24,
+                                                  fit: BoxFit.fill,
+                                                  errorBuilder: (context, error, stackTrace) {
+                                                    // Fallback to text if image fails to load
+                                                    return SizedBox(
+                                                      width: callTypeWidth,
+                                                      child: Text(
+                                                        taskProvider.getDisplayCallType(task.callType),
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.grey[600],
+                                                          fontWeight: FontWeight.w400,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -2241,27 +2306,26 @@ class TasksListPanel extends StatelessWidget {
                                                   height: 16,
                                                   color: Colors.grey[600],
                                                 ),
-                                                const SizedBox(width: 4),
-                                                Flexible(
-                                                  child: Text(
-                                                    task.selectedChannel
-                                                            .isNotEmpty
-                                                        ? task.selectedChannel
-                                                                    .trim() ==
-                                                                "WhatsApp"
-                                                            ? "Wati"
-                                                            : task
-                                                                .selectedChannel
-                                                        : "Call",
-                                                    // overflow: TextOverflow.ellipsis,
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.grey[600],
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
+                                                // const SizedBox(width: 4),
+                                                // Flexible(
+                                                //   child: Text(
+                                                //     task.selectedChannel
+                                                //             .isNotEmpty
+                                                //         ? task.selectedChannel
+                                                //                     .trim() ==
+                                                //                 "WhatsApp"
+                                                //             ? "Wati"
+                                                //             : task
+                                                //                 .selectedChannel
+                                                //         : "Call",
+                                                //     style: GoogleFonts.poppins(
+                                                //       color: Colors.grey[600],
+                                                //       fontWeight:
+                                                //           FontWeight.w400,
+                                                //       fontSize: 13,
+                                                //     ),
+                                                //   ),
+                                                // ),
                                               ],
                                             ),
                                           ),
@@ -2286,66 +2350,6 @@ class TasksListPanel extends StatelessWidget {
                                                             true)
                                                         ? task.customerName!
                                                         : "N/A",
-                                                    // overflow: TextOverflow.ellipsis,
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.grey[600],
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 16),
-                                          Container(
-                                            alignment: Alignment.centerLeft,
-                                            width: dateWidth,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              children: [
-                                                // Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                                                SvgPicture.asset(
-                                                  'assets/icons/calendarIcon.svg',
-                                                  width: 16,
-                                                ),
-                                                const SizedBox(width: 4),
-                                                Flexible(
-                                                  child: Text(
-                                                    task.date,
-                                                    // overflow: TextOverflow.ellipsis,
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.grey[600],
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 16),
-                                          Container(
-                                            alignment: Alignment.centerLeft,
-                                            width: timeWidth,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              children: [
-                                                // Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
-                                                SvgPicture.asset(
-                                                  'assets/icons/timeHalfPassIcon.svg',
-                                                  width: 16,
-                                                ),
-                                                const SizedBox(width: 4),
-                                                Flexible(
-                                                  child: Text(
-                                                    task.time,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.grey[600],
                                                       fontWeight:
@@ -2364,44 +2368,77 @@ class TasksListPanel extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            // const SizedBox(width: 16),
-                            // Assignee
-                            task.attentingBy!.isNotEmpty
-                                ? taskProvider.buildAssigneeChip(
-                                    (task.attentingBy?.isNotEmpty == true)
-                                        ? task.attentingBy!
-                                        : "")
-                                : SizedBox(),
-                            const SizedBox(width: 5),
-                            // Status Button - wrapped to prevent InkWell interference
-                            GestureDetector(
-                              onTap: () {
-                                // print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
-                              },
-                              child: taskProvider.buildStatusChangeDialog(
-                                  task.calledStatus,
-                                  task.id,
-                                  task.callType,
-                                  context,
-                                  task),
-                            ),
-                            const SizedBox(width: 12),
-                            task.calledStatus != "Completed"
-                                ?
-
-                                // Edit Button - wrapped to prevent InkWell interference
-                                (task.phoneOrderDeliveryStatus ==
-                                            "Rescheduled" ||
-                                        task.phoneOrderDeliveryStatus ==
-                                            "CANCELLED")
-                                    ? const SizedBox()
-                                    : GestureDetector(
-                                        onTap:
-                                            () {}, // Empty onTap to prevent parent InkWell from handling
+                            const SizedBox(width: 16),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/icons/calendarIcon.svg',
+                                      width: 16,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      task.date,
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.grey[600],
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    SvgPicture.asset(
+                                      'assets/icons/timeHalfPassIcon.svg',
+                                      width: 16,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      task.time,
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.grey[600],
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (task.attentingBy!.isNotEmpty) ...[
+                                      taskProvider.buildAssigneeChip(
+                                          (task.attentingBy?.isNotEmpty == true)
+                                              ? task.attentingBy!
+                                              : ""),
+                                      const SizedBox(width: 5),
+                                    ],
+                                    GestureDetector(
+                                      onTap: () {},
+                                      child: taskProvider.buildStatusChangeDialog(
+                                          task.calledStatus,
+                                          task.id,
+                                          task.callType,
+                                          context,
+                                          task),
+                                    ),
+                                    if (task.calledStatus != "Completed" &&
+                                        task.phoneOrderDeliveryStatus != "Rescheduled" &&
+                                        task.phoneOrderDeliveryStatus != "CANCELLED") ...[
+                                      const SizedBox(width: 12),
+                                      GestureDetector(
+                                        onTap: () {},
                                         child: taskProvider.buildEditButton(
                                             task, false, context),
-                                      )
-                                : SizedBox(),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
@@ -2446,4 +2483,33 @@ String _getChannelIcon(String channel) {
     default:
       return 'assets/icons/laptop-phone-sync.png';
   }
+}
+
+Widget _buildInfoField(IconData icon, String label, String value) {
+  if (value.isEmpty || value == "-") {
+    return const SizedBox.shrink();
+  }
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 14, color: Colors.grey[500]),
+      const SizedBox(width: 4),
+      Text(
+        "$label: ",
+        style: GoogleFonts.poppins(
+          color: Colors.grey[500],
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+      ),
+      Text(
+        value,
+        style: GoogleFonts.poppins(
+          color: Colors.grey[700],
+          fontWeight: FontWeight.w400,
+          fontSize: 12,
+        ),
+      ),
+    ],
+  );
 }

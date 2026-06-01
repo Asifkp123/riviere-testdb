@@ -362,32 +362,162 @@ class RegionSalesReportExcelService {
         rowIndex++;
       }
 
-      // Add Executive Staff Rows at the end of the table
-      int globalSlNo = dataRows.length + 1;
-      final Set<String> addedStaffNames = {};
+      // Add Executive Staff Rows at the end of the table with aggregated data
+      final Map<String, Map<String, dynamic>> executiveAggregates = {};
       for (var row in dataRows) {
-        final staffName = row['name']?.toString().trim() ?? '';
-        if (staffName.isNotEmpty && !addedStaffNames.contains(staffName)) {
-          addedStaffNames.add(staffName);
-
-          sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: 0, rowIndex: rowIndex))
-              .value = globalSlNo++;
-
-          sheet
-              .cell(CellIndex.indexByColumnRow(
-                  columnIndex: 1, rowIndex: rowIndex))
-              .value = staffName;
-
-          for (int col = 2; col < colIndex; col++) {
-            sheet
-                .cell(CellIndex.indexByColumnRow(
-                    columnIndex: col, rowIndex: rowIndex))
-                .value = '';
-          }
-          rowIndex++;
+        final String name = row['name']?.toString().trim() ?? '';
+        if (name.isEmpty) continue;
+        if (!executiveAggregates.containsKey(name)) {
+          executiveAggregates[name] = {
+            'name': name,
+            'DEPOSIT_QTY': 0.0,
+            'DEPOSIT_AMNT': 0.0,
+            'LOSS_QTY': 0.0,
+            'LOSS_AMNT': 0.0,
+            'COOLER_QTY': 0.0,
+            'COOLER_AMNT': 0.0,
+            'PUMP_AMNT': 0.0,
+            'DISPENSER_AMNT': 0.0,
+            'PET_TISSUE_AMNT': 0.0,
+            'TOTAL_SALES': 0.0,
+          };
+          for (var h in priceHeaders) executiveAggregates[name]![h] = 0.0;
+          for (var h in couponHeaders) executiveAggregates[name]![h] = 0.0;
+          for (var h in focHeaders) executiveAggregates[name]![h] = 0.0;
+          for (var h in couponBookHeaders) executiveAggregates[name]![h] = 0.0;
         }
+        final agg = executiveAggregates[name]!;
+        for (var h in priceHeaders) {
+          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+        }
+        for (var h in couponHeaders) {
+          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+        }
+        for (var h in focHeaders) {
+          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+        }
+        for (var h in couponBookHeaders) {
+          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+        }
+        final fixedKeys = [
+          'DEPOSIT_QTY', 'DEPOSIT_AMNT', 'LOSS_QTY', 'LOSS_AMNT',
+          'COOLER_QTY', 'COOLER_AMNT', 'PUMP_AMNT', 'DISPENSER_AMNT',
+          'PET_TISSUE_AMNT', 'TOTAL_SALES'
+        ];
+        for (var key in fixedKeys) {
+          agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
+        }
+      }
+
+      int globalSlNo = dataRows.length + 1;
+      final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
+      for (var name in sortedExecutiveNames) {
+        final agg = executiveAggregates[name]!;
+        int currentCol = 0;
+
+        // SL NO
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = globalSlNo++;
+
+        // ROUTE NUMBER (shows Executive name here)
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = name;
+
+        // 5 GALLON
+        for (var h in priceHeaders) {
+          var val = agg[h] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = val == 0 ? '' : val;
+        }
+
+        // COUPON LEAVES
+        for (var h in couponHeaders) {
+          var val = agg[h] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = val == 0 ? '' : val;
+        }
+
+        // FOC
+        for (var h in focHeaders) {
+          var val = agg[h] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = val == 0 ? '' : val;
+        }
+
+        // COUPON BOOKS
+        for (var h in couponBookHeaders) {
+          var val = agg[h] ?? 0;
+          sheet
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: currentCol++, rowIndex: rowIndex))
+              .value = val == 0 ? '' : val;
+        }
+
+        // DEPOSIT
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['DEPOSIT_QTY'] ?? 0) == 0 ? '' : agg['DEPOSIT_QTY'];
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['DEPOSIT_AMNT'] ?? 0) == 0 ? '' : agg['DEPOSIT_AMNT'];
+
+        // LOSS CHARGES
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['LOSS_QTY'] ?? 0) == 0 ? '' : agg['LOSS_QTY'];
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['LOSS_AMNT'] ?? 0) == 0 ? '' : agg['LOSS_AMNT'];
+
+        // COOLER
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['COOLER_QTY'] ?? 0) == 0 ? '' : agg['COOLER_QTY'];
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['COOLER_AMNT'] ?? 0) == 0 ? '' : agg['COOLER_AMNT'];
+
+        // PUMP
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['PUMP_AMNT'] ?? 0) == 0 ? '' : agg['PUMP_AMNT'];
+
+        // DISPENSER
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['DISPENSER_AMNT'] ?? 0) == 0 ? '' : agg['DISPENSER_AMNT'];
+
+        // PET & TISSUE
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['PET_TISSUE_AMNT'] ?? 0) == 0 ? '' : agg['PET_TISSUE_AMNT'];
+
+        // TOTAL SALES
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: currentCol++, rowIndex: rowIndex))
+            .value = (agg['TOTAL_SALES'] ?? 0) == 0 ? '' : agg['TOTAL_SALES'];
+
+        rowIndex++;
       }
 
       // ================= FOOTER =================

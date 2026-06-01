@@ -117,18 +117,7 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
 
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, provider, child) {
-                        // if (provider.dateRanges.isNotEmpty &&
-                        //     !provider.dateRanges.contains(provider.selectedWeek)) {
-                        //   WidgetsBinding.instance.addPostFrameCallback((_) {
-                        //     provider.selectCusWeekDate(provider.dateRanges.first);
-                        //   });
-                        // }
-                        // if (!["Select Month", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-                        //     .contains(provider.selectedMonth)) {
-                        //   WidgetsBinding.instance.addPostFrameCallback((_) {
-                        //     provider.selectMonth("Select Month");
-                        //   });
-                        // }
+
 
                         return Row(
                           children: [
@@ -740,7 +729,10 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                     'quantity': activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? "0",
                                                     'price': ((double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0) *
                                                              (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0)),
-                                                    'saleType': 'Deposit',
+                                                    'saleType': 'Deposit' +","+
+                                                        (activity.paymentType.toUpperCase().contains('COUPON')
+                                                            ? ' Coupon'
+                                                            : ''),
                                                   };
                                                 }
 
@@ -760,9 +752,10 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                     (double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0) > 0) {
                                                   double totalCount = double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
                                                   double customerPrice = double.tryParse(activity.customerPrice) ?? 0;
+                                                  double filledFiveGallonCount = double.tryParse(activity.filledFiveGallonCount) ?? 0;
                                                   waterProduct = {
                                                     'name': 'Water',
-                                                    'quantity': totalCount.toStringAsFixed(0),
+                                                    'quantity': filledFiveGallonCount.toStringAsFixed(0),
                                                     'price': (customerPrice * totalCount).toStringAsFixed(0),
                                                     'saleType': 'Sale',
                                                   };
@@ -779,8 +772,10 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                       'name': 'Five Gallon (Deposit)',
                                                       'quantity': activity.filledFiveGallonCount.toString(),
                                                       'price': calculatedPrice,
-                                                      'saleType': 'Deposit',
-                                                    };
+                                                      'saleType': 'Deposit' +","+
+                                                          (activity.paymentType.toUpperCase().contains('COUPON')
+                                                              ? ' Coupon'
+                                                              : ''),                                                           };
                                                   } else {
                                                     // No price = Facility
                                                     filledFiveGallonFacility = {

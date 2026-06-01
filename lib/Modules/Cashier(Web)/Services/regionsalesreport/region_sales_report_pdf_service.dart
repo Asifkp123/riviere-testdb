@@ -302,30 +302,87 @@ class RegionSalesReportPdfService {
                     globalSlNo++;
                   }
 
-                  // 2. Executive Rows
-                  final Set<String> addedNames = {};
+                  // 2. Executive Rows with aggregated data
+                  final Map<String, Map<String, dynamic>> executiveAggregates = {};
                   for (var row in dataRows) {
                     final String name = row['name']?.toString().trim() ?? '';
-                    if (name.isNotEmpty && !addedNames.contains(name)) {
-                      addedNames.add(name);
-                      rows.add(
-                        pw.TableRow(
-                          children: [
-                            _cell(globalSlNo.toString(), font,
-                                align: pw.TextAlign.center),
-                            _cell(name, font, align: pw.TextAlign.center),
-                            ...List.generate(
-                                priceHeaders.length +
-                                    couponHeaders.length +
-                                    focHeaders.length +
-                                    couponBookHeaders.length +
-                                    10,
-                                (_) => _cell('', font)),
-                          ],
-                        ),
-                      );
-                      globalSlNo++;
+                    if (name.isEmpty) continue;
+                    if (!executiveAggregates.containsKey(name)) {
+                      executiveAggregates[name] = {
+                        'name': name,
+                        'DEPOSIT_QTY': 0.0,
+                        'DEPOSIT_AMNT': 0.0,
+                        'LOSS_QTY': 0.0,
+                        'LOSS_AMNT': 0.0,
+                        'COOLER_QTY': 0.0,
+                        'COOLER_AMNT': 0.0,
+                        'PUMP_AMNT': 0.0,
+                        'DISPENSER_AMNT': 0.0,
+                        'PET_TISSUE_AMNT': 0.0,
+                        'TOTAL_SALES': 0.0,
+                      };
+                      for (var h in priceHeaders) executiveAggregates[name]![h] = 0.0;
+                      for (var h in couponHeaders) executiveAggregates[name]![h] = 0.0;
+                      for (var h in focHeaders) executiveAggregates[name]![h] = 0.0;
+                      for (var h in couponBookHeaders) executiveAggregates[name]![h] = 0.0;
                     }
+                    final agg = executiveAggregates[name]!;
+
+                    // Aggregate dynamic header values
+                    for (var h in priceHeaders) {
+                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+                    }
+                    for (var h in couponHeaders) {
+                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+                    }
+                    for (var h in focHeaders) {
+                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+                    }
+                    for (var h in couponBookHeaders) {
+                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
+                    }
+
+                    // Aggregate fixed keys
+                    final fixedKeys = [
+                      'DEPOSIT_QTY', 'DEPOSIT_AMNT', 'LOSS_QTY', 'LOSS_AMNT',
+                      'COOLER_QTY', 'COOLER_AMNT', 'PUMP_AMNT', 'DISPENSER_AMNT',
+                      'PET_TISSUE_AMNT', 'TOTAL_SALES'
+                    ];
+                    for (var key in fixedKeys) {
+                      agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
+                    }
+                  }
+
+                  final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
+                  for (var name in sortedExecutiveNames) {
+                    final agg = executiveAggregates[name]!;
+                    rows.add(
+                      pw.TableRow(
+                        children: [
+                          _cell(globalSlNo.toString(), font,
+                              align: pw.TextAlign.center),
+                          _cell(name, font, align: pw.TextAlign.center),
+                          ...priceHeaders
+                              .map((h) => _cell(_formatVal(agg[h]), font)),
+                          ...couponHeaders
+                              .map((h) => _cell(_formatVal(agg[h]), font)),
+                          ...focHeaders.map((h) => _cell(_formatVal(agg[h]), font)),
+                          ...couponBookHeaders
+                              .map((h) => _cell(_formatVal(agg[h]), font)),
+                          _cell(_formatVal(agg['DEPOSIT_QTY']), font),
+                          _cell(_formatVal(agg['DEPOSIT_AMNT']), font),
+                          _cell(_formatVal(agg['LOSS_QTY']), font),
+                          _cell(_formatVal(agg['LOSS_AMNT']), font),
+                          _cell(_formatVal(agg['COOLER_QTY']), font),
+                          _cell(_formatVal(agg['COOLER_AMNT']), font),
+                          _cell(_formatVal(agg['PUMP_AMNT']), font),
+                          _cell(_formatVal(agg['DISPENSER_AMNT']), font),
+                          _cell(_formatVal(agg['PET_TISSUE_AMNT']), font),
+                          _cell(_formatVal(agg['TOTAL_SALES']), font, isBold: true),
+                        ],
+                      ),
+                    );
+                    globalSlNo++;
                   }
                   return rows;
                 }(),
