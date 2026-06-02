@@ -18979,6 +18979,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     print(regionsList.map(
       (e) => e.regionName,
@@ -19091,7 +19092,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CALLED_STATUS': "Pending",
       'PRODUCTS': productsMap,
       'SELECTED_CHANNEL': selectedActionLabel,
-      'DELIVERY_DAY': selectedShiftDeliveryDays,
+      'DELIVERY_DAY': salesExPro.selectedDeliveryDays,
+      'SHIFTING_DELIVERY': salesExPro.selectedDeliveryDays,
     };
 
     Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -19125,7 +19127,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     ticketData['SHIFTING_LOCATION'] = mapPro.address.trim();
-    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
     ticketData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
     ticketData['SHIFTED_LAND_MARK'] =
         landmarkShiftCustomerController.text.trim();
@@ -19467,6 +19468,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("=========================================================");
 
     final mapPro = Provider.of<MapProvider>(context, listen: false);
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     try {
       PendingTasksProvider pendingTaskPro =
@@ -19539,7 +19541,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       updatedData['SHIFTING_LOCATION'] = mapPro.address.trim();
-      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
       updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
       updatedData['SHIFTED_STREET_NAME'] =
           streetNameForShiftCustomerController.text.trim();
@@ -19581,9 +19582,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['image'] = Blob(compressedImage!);
       }
 
-      if (selectedShiftDeliveryDays.isNotEmpty) {
-        updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
-      }
+      updatedData['DELIVERY_DAY'] = salesExPro.selectedDeliveryDays;
+      updatedData['SHIFTING_DELIVERY'] = salesExPro.selectedDeliveryDays;
 
       Map<String, Map<String, dynamic>> convertProductsToMap(
           List<SelectedProduct> products) {
@@ -19998,18 +19998,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedShiftedRegion => _selectedShiftedRegion;
 
   void updateShiftLocation(ActivityModel item, [BuildContext? context]) {
-    if (context != null && item.shiftedLocation != null && item.shiftedLocation != "-") {
+    if (context != null) {
       try {
         final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-        salesExPro.enquiryCustomerLocationCt.text = item.shiftedLocation;
-        
-        final resolvedRegion = item.shiftedRegion?.isNotEmpty == true ? item.shiftedRegion! : item.customerRegion ?? '';
-        final resolvedRoute = item.shiftedRoute?.isNotEmpty == true ? item.shiftedRoute! : item.customerRoute ?? '';
-        if (resolvedRegion.isNotEmpty && resolvedRoute.isNotEmpty) {
-          salesExPro.fetchLocation(resolvedRoute, resolvedRegion);
+        if (item.shiftingDelivery != null) {
+          salesExPro.selectedDeliveryDays = List<String>.from(item.shiftingDelivery!);
+          salesExPro.enquiryCustomerDeliveryDayCt.text = salesExPro.selectedDeliveryDays.join(", ");
+        } else {
+          salesExPro.selectedDeliveryDays = [];
+          salesExPro.enquiryCustomerDeliveryDayCt.clear();
         }
-        
-        getBuildingsByRegion(resolvedRegion, item.shiftedLocation);
+
+        if (item.shiftedLocation != null && item.shiftedLocation != "-") {
+          salesExPro.enquiryCustomerLocationCt.text = item.shiftedLocation;
+          
+          final resolvedRegion = item.shiftedRegion?.isNotEmpty == true ? item.shiftedRegion! : item.customerRegion ?? '';
+          final resolvedRoute = item.shiftedRoute?.isNotEmpty == true ? item.shiftedRoute! : item.customerRoute ?? '';
+          if (resolvedRegion.isNotEmpty && resolvedRoute.isNotEmpty) {
+            salesExPro.fetchLocation(resolvedRoute, resolvedRegion);
+          }
+          
+          getBuildingsByRegion(resolvedRegion, item.shiftedLocation);
+        }
       } catch (e) {
         print("Error updating shifted location in provider: $e");
       }
@@ -20164,8 +20174,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       final String profileLocation = customerDetails['LOCATION']?.toString() ?? '';
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
       if (profileLocation.isNotEmpty) {
-        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
         salesExPro.enquiryCustomerLocationCt.text = profileLocation;
         
         if (customerRegionName.isNotEmpty && routeNum.isNotEmpty) {
@@ -20173,6 +20183,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         
         getBuildingsByRegion(customerRegionName, profileLocation);
+      }
+
+      final dynamic rawDeliveryDay = customerDetails['DELIVERY_DAY'] ?? customerDetails['DELIVARY_DAY'] ?? customerDetails['SERVICE_DAY'];
+      if (rawDeliveryDay != null) {
+        if (rawDeliveryDay is List) {
+          salesExPro.selectedDeliveryDays = List<String>.from(rawDeliveryDay.map((e) => e.toString()));
+        } else if (rawDeliveryDay is String && rawDeliveryDay.trim().isNotEmpty) {
+          salesExPro.selectedDeliveryDays = [rawDeliveryDay.trim()];
+        } else {
+          salesExPro.selectedDeliveryDays = [];
+        }
+        salesExPro.enquiryCustomerDeliveryDayCt.text = salesExPro.selectedDeliveryDays.join(", ");
       }
     } else if (value == false) {
       clearSameBuildingData(mapPro, context);
@@ -20184,6 +20206,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       try {
         final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
         salesExPro.enquiryCustomerLocationCt.clear();
+        salesExPro.selectedDeliveryDays = [];
+        salesExPro.enquiryCustomerDeliveryDayCt.clear();
       } catch (e) {
         print("Error clearing shifted location: $e");
       }

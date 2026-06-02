@@ -30,6 +30,7 @@ import '../AddotherProduct_DropDown.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../route_dropdown_widget.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
 class ShiftCustomer_showDialogue extends StatelessWidget {
   String cusID;
@@ -116,6 +117,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             try {
                               final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                               salesExPro.enquiryCustomerLocationCt.clear();
+                              salesExPro.selectedDeliveryDays = [];
+                              salesExPro.enquiryCustomerDeliveryDayCt.clear();
                             } catch (e) {
                               print("Error clearing salesExPro shiftedLocation: $e");
                             }
@@ -375,7 +378,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
                                                 final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
                                                 
-                                                await salesExPro.fetchLocation(selectedRoute, selectedRegion);
+                                                salesExPro.fetchLocation(selectedRoute, selectedRegion);
                                                 salesExPro.setSelectedLocation();
                                                 await showLocationBottomSheet(
                                                     context,
@@ -725,36 +728,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     padding: EdgeInsets.zero,
                                                     shrinkWrap: true,
                                                     children: [
-                                                      // ✅ Add Building Option at Top
-                                                      ListTile(
-                                                        leading: const Icon(
-                                                            Icons
-                                                                .add_circle_outline,
-                                                            color: Colors.blue),
-                                                        title: const Text(
-                                                          'Add Building',
-                                                          style: TextStyle(
-                                                            color: Colors.blue,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                        onTap: () {
-                                                          // Close the autocomplete dropdown
-                                                          FocusScope.of(context)
-                                                              .unfocus();
-
-                                                          addNewBuildingBottomSheet(
-                                                            context,
-                                                            provider.routeNo ??
-                                                                '',
-                                                            '',
-                                                            GlobalKey<
-                                                                FormState>(),
-                                                          );
-                                                        },
-                                                      ),
-                                                      const Divider(height: 1),
                                                       // ✅ Existing Building List
                                                       ...options.map(
                                                           (BuildingNewModel
@@ -1261,6 +1234,18 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             ),
                                           ),
                                         ],
+                                      ),
+                                      sizedBoxHT10,
+                                      Consumer<SalesExecutiveProvider>(
+                                        builder: (context, salesExPro, child) {
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              DeliveryDaySelectionButton_Widget(provider: salesExPro),
+                                              SelectedDeliveryDaysChips_Widget(provider: salesExPro),
+                                            ],
+                                          );
+                                        },
                                       ),
                                       sizedBoxHT10,
                                     ],
@@ -1962,6 +1947,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         try {
                                           final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                           salesExPro.enquiryCustomerLocationCt.clear();
+                                          salesExPro.selectedDeliveryDays = [];
+                                          salesExPro.enquiryCustomerDeliveryDayCt.clear();
                                         } catch (e) {
                                           print("Error clearing salesExPro shiftedLocation: $e");
                                         }
@@ -2122,6 +2109,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               try {
                                                 final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                                 salesExPro.enquiryCustomerLocationCt.clear();
+                                                salesExPro.selectedDeliveryDays = [];
+                                                salesExPro.enquiryCustomerDeliveryDayCt.clear();
                                               } catch (e) {
                                                 print("Error clearing salesExPro shiftedLocation: $e");
                                               }
