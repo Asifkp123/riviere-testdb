@@ -94,7 +94,7 @@ class _SalesDetailsScreen_AddEnquirySEState
       }
        salesexe.calculateOrderTotal(context);
 
-      loadCoupons();
+      // loadCoupons();
     });
   }
 

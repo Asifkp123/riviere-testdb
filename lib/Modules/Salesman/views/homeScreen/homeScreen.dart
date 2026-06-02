@@ -68,7 +68,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
                                               case "Pending":
-
                                                 await salesManPro.fetchSaleBuildings('pending',firstDate, endDate,routeId,route,regionId,section);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
                                                   if (homeProvider.selectedMode != "Expand"){

@@ -367,6 +367,7 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
   // date Picker for sales Report DashBoard
 
   final TextEditingController datePickerDashBoardController = TextEditingController();
+  final TextEditingController cashReportDateController = TextEditingController();
 
   DateTime _selectedDate = DateTime.now();
 

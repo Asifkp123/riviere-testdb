@@ -3354,6 +3354,7 @@ class AdminProvider with ChangeNotifier {
   void setSelectedRegionReport(String value) {
     _selectedRegions = value;
     selectedBuildRoute = ''; // reset route
+    selectedBuildLocation = ''; // reset route
     notifyListeners();
   }
 
@@ -3502,6 +3503,7 @@ class AdminProvider with ChangeNotifier {
 
   // String selectedRoute = "";
   String selectedBuildRoute = "";
+  String selectedBuildLocation = "";
   List<String> filteredRoutes = [];
 
 // This will store the temporary list while not searching
@@ -3540,6 +3542,7 @@ class AdminProvider with ChangeNotifier {
   void resetSelection() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
+    selectedBuildLocation = '';
     notifyListeners();
     // searchLocations();
     // fetchInitialLocations(region: '', route: selectedBuildRoute);
@@ -3608,6 +3611,43 @@ class AdminProvider with ChangeNotifier {
           .where((route) => route.region == selectedRegion)
           .map((route) => route.routeNo)
           .toList();
+    }
+  }
+
+  List<String> availableLoc = [];
+  Future<List<String>> getLocationByRegionAdmin(
+      BuildContext context, String region) async {
+    if (region.isEmpty) {
+      print("No region selected, no Location to display");
+      availableLoc = [];
+      notifyListeners();
+      return [];
+    } else {
+      try {
+        // Query Firestore for locations matching the region
+        final querySnapshot = await db
+            .collection("LOCATIONS")
+            .where("LOCATION_REGION", isEqualTo: region)
+            .get();
+
+        // Process the results
+        List<String> locationList = [];
+
+        for (var doc in querySnapshot.docs) {
+          String location = doc.data()["LOCATION_NAME"] ?? "-";
+          if (location != "-") {
+            locationList.add(location);
+          }
+        }
+
+        print("Location for Region $region: $locationList");
+        availableLoc = locationList;
+        notifyListeners();
+        return locationList;
+      } catch (e) {
+        print("Error fetching Location for Region $region: $e");
+        return [];
+      }
     }
   }
 
@@ -4192,6 +4232,7 @@ class AdminProvider with ChangeNotifier {
     _selectedRegions = region;
     filteredRoutes = getRouteNumbers(context, region);
     selectedBuildRoute = ""; // Reset selected route when region changes
+    selectedBuildLocation = ""; // Reset selected location when region changes
     print(_selectedRegions + "region name");
     print(filteredBuildingDetailsList.length.toString() + "countddd name");
     notifyListeners();
@@ -4207,6 +4248,11 @@ class AdminProvider with ChangeNotifier {
     searchBuilding();
     notifyListeners();
   }
+  void setSelectedBuildLocation(String route) {
+    selectedBuildLocation = route;
+    searchBuilding();
+    notifyListeners();
+  }
 
   void setSelectedLocationRoute(String route) {
     selectedBuildRoute = route;
@@ -4219,23 +4265,81 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Update searchLocations to maintain proper filtering
-  void searchBuilding() {
-    filteredBuildingDetailsList = buildingDetailsList.where((building) {
-      bool matchesRegion = _selectedRegions == "All" ||
-          building.buldingRegion == _selectedRegions;
-      bool matchesRoute =
-          selectedBuildRoute.isEmpty || building.route == selectedBuildRoute;
-      return matchesRegion && matchesRoute;
-    }).toList();
-    updateRegionCounts();
+  // void searchBuilding() {
+  //   filteredBuildingDetailsList = buildingDetailsList.where((building) {
+  //     bool matchesRegion = _selectedRegions == "All" ||
+  //         building.buldingRegion == _selectedRegions;
+  //     bool matchesRoute =
+  //         selectedBuildRoute.isEmpty || building.route == selectedBuildRoute;
+  //     bool matchesLocation =
+  //         selectedBuildLocation.isEmpty || building.location == selectedBuildLocation;
+  //     return matchesRegion && matchesRoute && matchesLocation;
+  //   }).toList();
+  //   updateRegionCounts();
+  //   notifyListeners();
+  // }
+// State variables
+
+  Future<void> searchBuilding() async {
+    // Don't fetch if no filter is active
+    if (_selectedRegions == 'All' && selectedBuildRoute.isEmpty && selectedBuildLocation.isEmpty) {
+      filteredBuildingDetailsList = [];
+      notifyListeners();
+      return;
+    }
+
+    listBuildingDetailsLoader = true;
+    notifyListeners();
+
+    try {
+      Query query = db.collection("BUILDINGS");
+
+      if (_selectedRegions != 'All') {
+        query = query.where("REGION", isEqualTo: _selectedRegions);
+      }
+      if (selectedBuildRoute.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedBuildRoute);
+      }
+      if (selectedBuildLocation.isNotEmpty) {
+        query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
+      }
+
+      var datas = await query.orderBy("ADDED_DATE", descending: true).get();
+
+      filteredBuildingDetailsList = datas.docs.map((element) {
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        return BuildingsDetails(
+          map["BUILDING_ID"] ?? '',
+          map["REGION"] ?? '',
+          map["REGION_ID"] ?? '',
+          map["BUILDING_NAME"] ?? '',
+          map["BUILDING_NUMBER"] ?? '',
+          double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+          double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+          map["STREET_NAME"] ?? '',
+          map["ROUTE_NUMBER"] ?? '',
+          map["LOCATION"] ?? '',
+          map["SECTION"] ?? '',
+        );
+      }).toList();
+
+    } catch (e) {
+      print('error in listing buildings :$e');
+      filteredBuildingDetailsList = [];
+    }
+
+    listBuildingDetailsLoader = false;
     notifyListeners();
   }
 
   void clearBuildingScreen() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
+    selectedBuildLocation = '';
     filteredRoutes = [];
-    searchBuilding();
+    availableLoc = [];
+    filteredBuildingDetailsList = [];
+    // searchBuilding();
     notifyListeners();
   }
 
@@ -4251,9 +4355,11 @@ class AdminProvider with ChangeNotifier {
     //     .toList();
     _selectedRegions = 'All';
     selectedBuildRoute = '';
+    selectedBuildLocation = '';
+    availableLoc = [];
     filteredRoutes = [];
-    searchBuilding();
-    getBuildingDetails();
+    // searchBuilding();
+    // getBuildingDetails();
     notifyListeners();
   }
 
@@ -4306,48 +4412,54 @@ class AdminProvider with ChangeNotifier {
   Map<String, int> buildingRegionCounts = {};
 
   bool listBuildingDetailsLoader = false;
-  Future<void> getBuildingDetails() async {
-    listBuildingDetailsLoader = true;
+  // Future<void> getBuildingDetails() async {
+  //   listBuildingDetailsLoader = true;
+  //   notifyListeners();
+  //   try {
+  //     var datas = await db
+  //         .collection("BUILDINGS")
+  //         .orderBy("ADDED_DATE", descending: true)
+  //         .get();
+  //
+  //     if (datas.docs.isNotEmpty) {
+  //       buildingDetailsList.clear();
+  //
+  //       for (var element in datas.docs) {
+  //         Map<String, dynamic> map = element.data();
+  //
+  //         buildingId = map["BUILDING_ID"];
+  //
+  //         buildingDetailsList.add(BuildingsDetails(
+  //           map["BUILDING_ID"] ?? '',
+  //           map["REGION"] ?? '',
+  //           map["REGION_ID"] ?? '',
+  //           map["BUILDING_NAME"] ?? '',
+  //           map["BUILDING_NUMBER"] ?? '',
+  //           double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+  //           double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+  //           map["STREET_NAME"] ?? '',
+  //           map["ROUTE_NUMBER"] ?? '',
+  //           map["LOCATION"] ?? '',
+  //           map["SECTION"] ?? '',
+  //         ));
+  //       }
+  //       // filteredBuildingDetailsList = List.from(buildingDetailsList);
+  //       filteredBuildingDetailsList = [];
+  //       updateRegionCounts();
+  //       listBuildingDetailsLoader = false;
+  //       notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     listBuildingDetailsLoader = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+    Future<void> getBuildingDetails() async {
+    filteredBuildingDetailsList = [];
+    // await getRegions();
     notifyListeners();
-    try {
-      var datas = await db
-          .collection("BUILDINGS")
-          .orderBy("ADDED_DATE", descending: true)
-          .get();
-
-      if (datas.docs.isNotEmpty) {
-        buildingDetailsList.clear();
-
-        for (var element in datas.docs) {
-          Map<String, dynamic> map = element.data();
-
-          buildingId = map["BUILDING_ID"];
-
-          buildingDetailsList.add(BuildingsDetails(
-            map["BUILDING_ID"] ?? '',
-            map["REGION"] ?? '',
-            map["REGION_ID"] ?? '',
-            map["BUILDING_NAME"] ?? '',
-            map["BUILDING_NUMBER"] ?? '',
-            double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
-            double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
-            map["STREET_NAME"] ?? '',
-            map["ROUTE_NUMBER"] ?? '',
-            map["LOCATION"] ?? '',
-            map["SECTION"] ?? '',
-          ));
-        }
-        filteredBuildingDetailsList = List.from(buildingDetailsList);
-        updateRegionCounts();
-        listBuildingDetailsLoader = false;
-        notifyListeners();
-      }
-    } catch (e) {
-      listBuildingDetailsLoader = false;
-      notifyListeners();
-    }
   }
-
 // Edit Buildign Details..................
 
   Future<void> editBuilding(String buildingId) async {

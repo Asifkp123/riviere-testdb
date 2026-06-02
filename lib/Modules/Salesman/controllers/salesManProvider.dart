@@ -859,6 +859,7 @@ class SalesManProvider extends ChangeNotifier {
       if (customerData.lastServiceDate != null) {
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
         if (inactive) {
+        print("hereeeeee123400");
           await db.collection("CUSTOMERS").doc(customerData.customerId).set(
               {"CUSTOMER_STATUS": "INACTIVE", "INACTIVE_DATE": DateTime.now()},
               SetOptions(merge: true));
@@ -1557,10 +1558,6 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print(regionId);
     print(section);
-    isBuildingLoad = true;
-    filterSalesBuildingsData = null;
-    salesBuildingsData = null;
-    notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
     print(today);
@@ -1689,9 +1686,6 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('❌ Error: $e');
       rethrow;
-    } finally {
-      isBuildingLoad = false;
-      notifyListeners();
     }
   } // ✅ Updated version - removes problematic Firestore filter
 
@@ -1829,11 +1823,6 @@ class SalesManProvider extends ChangeNotifier {
       String routeNumber,
       String regionId,
       String section) async {
-    isBuildingLoad = true;
-    filterSalesBuildingsData = null;
-    salesBuildingsData = null;
-    notifyListeners();
-
     String today = DateFormat('EEEE').format(startDate);
 
     // ✅ String format
@@ -1939,9 +1928,6 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error fetching completed sale customers: $e');
       rethrow;
-    } finally {
-      isBuildingLoad = false;
-      notifyListeners();
     }
   }
 
@@ -2013,10 +1999,6 @@ class SalesManProvider extends ChangeNotifier {
     String regionId,
     String section,
   ) async {
-    isBuildingLoad = true;
-    filterSalesBuildingsData = null;
-    salesBuildingsData = null;
-    notifyListeners();
     String startDateStr =
         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     String endDateStr =
@@ -2086,9 +2068,6 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error fetching cancelled sale customers: $e');
       rethrow;
-    } finally {
-      isBuildingLoad = false;
-      notifyListeners();
     }
   }
 
@@ -16982,11 +16961,6 @@ class SalesManProvider extends ChangeNotifier {
     String regionId,
     String section,
   ) async {
-    isBuildingLoad = true;
-    filterSalesBuildingsData = null;
-    salesBuildingsData = null;
-    notifyListeners();
-
     try {
       // 🗓️ Step 1: Generate list of weekdays between startDate and endDate
       List<String> deliveryDays = [];
@@ -17084,9 +17058,6 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error fetching completed sale customers: $e');
       rethrow;
-    } finally {
-      isBuildingLoad = false;
-      notifyListeners();
     }
   }
 
@@ -17098,11 +17069,6 @@ class SalesManProvider extends ChangeNotifier {
     String regionId,
     String section,
   ) async {
-    isBuildingLoad = true;
-    filterSalesBuildingsData = null;
-    salesBuildingsData = null;
-    notifyListeners();
-
     try {
       // 🗓️ Step 1: Generate all weekdays between startDate and endDate
       List<String> deliveryDays = [];
@@ -17195,9 +17161,6 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error fetching cancelled sale customers: $e');
       rethrow;
-    } finally {
-      isBuildingLoad = false;
-      notifyListeners();
     }
   }
 
@@ -17209,11 +17172,6 @@ class SalesManProvider extends ChangeNotifier {
     String regionId,
     String section,
   ) async {
-    isBuildingLoad = true;
-    filterSalesBuildingsData = null;
-    salesBuildingsData = null;
-    notifyListeners();
-
     try {
       // Step 1: Generate all weekdays between startDate and endDate
       List<String> deliveryDays = [];
@@ -17294,9 +17252,6 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error fetching pending sale customers: $e');
       rethrow;
-    } finally {
-      isBuildingLoad = false;
-      notifyListeners();
     }
   }
 

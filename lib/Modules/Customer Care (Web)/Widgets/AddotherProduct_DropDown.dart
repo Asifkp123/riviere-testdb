@@ -35,44 +35,55 @@ class AddOtherProductDropDown extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     sizedBoxHT10,
-                    Text_Widget(
-                      text: "Products",
-                      fontSize: 12,
-                      fontweight: wt500,
-                      color: blue3F9D,
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: InkWell(
-                        onTap: () {
-                          provider.toggleAddOtherProducts();
-                        },
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text_Widget(
-                              text: provider.showAddOtherProducts
-                                  ? "View Less"
-                                  : "View More",
-                              fontSize: 12,
-                              fontweight: wt500,
-                              color: blue3F9D,
-                            ),
-                            Icon(
-                              provider.showAddOtherProducts
-                                  ? Icons.keyboard_arrow_up
-                                  : Icons.keyboard_arrow_down,
-                              size: 16,
-                              color: blue3F9D,
-                            ),
-                          ],
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: "Products",
+                          fontSize: 12,
+                          fontweight: wt500,
+                          color: blue3F9D,
                         ),
-                      ),
+                       const  SizedBox(width: 250,),
+                        InkWell(
+                          onTap: () {
+                            provider.toggleAddOtherProducts();
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text_Widget(
+                                text: provider.showAddOtherProducts
+                                    ? "View Less"
+                                    : "View More",
+                                fontSize: 12,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                              Icon(
+                                provider.showAddOtherProducts
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                size: 16,
+                                color: blue3F9D,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+
                     if (provider.showAddOtherProducts)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          sizedBoxHT10,
+                          _buildCategory(
+                              'five gallon bottle',
+                              provider.fiveGallonListNew,
+                              width,
+                              height,
+                              context),
+                          sizedBoxHT10,
                           _buildCategoryForPhoneOrder(
                               "Coupons",
                               provider.couponsListNewForPhoneOrder,
@@ -242,7 +253,11 @@ class AddOtherProductDropDown extends StatelessWidget {
             Wrap(
               spacing: 10,
               runSpacing: 10,
-              children: items.map((item) {
+              children: items
+                  .where((item) =>
+              !(title == "Accessories" &&
+                  item.productName.toLowerCase() == 'filled five gallon bottle'))
+                  .map((item) {
                 bool isSelected = provider.isProductSelected(item.productId);
 
                 // Get price based on region

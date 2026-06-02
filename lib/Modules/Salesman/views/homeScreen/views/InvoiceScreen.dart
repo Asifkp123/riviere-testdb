@@ -174,7 +174,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
           final String appBarTitle;
           if (salesmanPro.isAgreementGenerated) {
             // Has agreement → Show Service Agreements
-            appBarTitle = 'Service Agreements666';
+            appBarTitle = 'Service Agreements';
           } else {
             // No agreement → Always show Tax Invoice/Delivery Note (even if shouldShowInvoice is false)
             appBarTitle =

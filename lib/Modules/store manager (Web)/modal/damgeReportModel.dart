@@ -209,8 +209,13 @@ class CustomerDamageModel {
       id: json['ID'] ?? '',
       addedBy: json['ADDED_BY'] ?? '',
       addedByType: json['ADDED_BY_TYPE'] ?? '',
+      // addedDate: json['ADDED_DATE'] != null
+      //     ? (json['ADDED_DATE'] as Timestamp).toDate()
+      //     : DateTime.now(),
       addedDate: json['ADDED_DATE'] != null
+          ? json['ADDED_DATE'] is Timestamp
           ? (json['ADDED_DATE'] as Timestamp).toDate()
+          : DateTime.tryParse(json['ADDED_DATE'].toString()) ?? DateTime.now()
           : DateTime.now(),
       filledFiveGallonBottle: json['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
       from: json['FROM'] ?? '',

@@ -1083,9 +1083,9 @@ class _CustomerSalesDetailsScreenState
                               final int maxApproved = focEntry != null
                                   ? (focEntry['FOC_QUANTITY'] as num).toInt()
                                   : 0;
-                              print("🟡 maxApproved: $maxApproved");
-                              print(
-                                  "🟡 item.focCount before: ${item.focCount}");
+                              // print("🟡 maxApproved: $maxApproved");
+                              // print(
+                              //     "🟡 item.focCount before: ${item.focCount}");
 
                               if (maxApproved > 0 &&
                                   item.focCount > maxApproved) {
@@ -1094,7 +1094,7 @@ class _CustomerSalesDetailsScreenState
                                 item.focCount = maxApproved;
                               }
 
-                              print("🟡 item.focCount after: ${item.focCount}");
+                              // print("🟡 item.focCount after: ${item.focCount}");
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16.0),
                                 child: Container(

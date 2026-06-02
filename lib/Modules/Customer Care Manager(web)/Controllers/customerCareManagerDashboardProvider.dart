@@ -76,17 +76,19 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
 
   Future<void> fetchTicketRaisedCounts() async {
     try {
-      final collection = db.collection("TICKETS");
+      final collection = db.collection("CUSTOMER_CARE_LOGS");
 
       // Fetch from TICKETS collection using CALL_TYPE_STATUS field
       // COMPLETED = Resolved, PENDING = Pending, Total = sum of both
       final results = await Future.wait([
         collection
-            .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+            .where("CALL_TYPE", isEqualTo: 'TICKET')
+            .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
             .count()
             .get(),
         collection
-            .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+            .where("CALL_TYPE", isEqualTo: 'TICKET')
+            .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
             .count()
             .get(),
       ]);
@@ -116,17 +118,17 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
       final results = await Future.wait([
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-            .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
             .count()
             .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-            .where("CALL_TYPE_STATUS", isEqualTo: 'DELIVERED')
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
             .count()
             .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-            .where("CALL_TYPE_STATUS", isEqualTo: 'CANCELLED')
+            .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
             .count()
             .get(),
         baseQuery
@@ -158,12 +160,14 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
       final results = await Future.wait([
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-            .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+            // .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+            .where("SHIFTED_STATUS", isEqualTo: 'PENDING')
             .count()
             .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-            .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+            // .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+            .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED')
             .count()
             .get(),
         baseQuery
@@ -187,7 +191,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   Future<void> fetchNewCustomersCountsToday() async {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
-      final baseQuery = db.collection("CUSTOMER_LOGS")
+      final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
           .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
           .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
 
@@ -223,7 +227,7 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   Future<void> fetchOtherCallCountsToday() async {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
-      final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+      final baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
           .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
 
@@ -315,14 +319,14 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
   Future<void> fetchVacationCountsToday() async {
     try {
       final (startOfDay, endOfDay) = _getTodayDateRange();
-      final baseQuery = db.collection("CUSTOMER_LOGS")
+      final baseQuery = db.collection("CUSTOMER_CARE_LOGS")
           .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
           .where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
 
       final results = await Future.wait([
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'MARK VACATION')
-            .where("VACATION_STATUS", isEqualTo: 'ON_VACATION')
+            // .where("VACATION_STATUS", isEqualTo: 'ON_VACATION')
             .count()
             .get(), // Total
       ]);
