@@ -42,7 +42,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
 }
 
 class _PhoneOrderPageCustomerCareWebState
-    extends State<PhoneOrderPage_CustomerCareWeb> {
+    extends State<PhoneOrderPage_CustomerCareWeb> {phone order
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -314,11 +314,27 @@ class _PhoneOrderPageCustomerCareWebState
                                                     color: blue3F9D,
                                                   ),
                                                 ),
-                                                Text_Widget(
-                                                  text: product.displayPrice,
-                                                  fontSize: 14,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
+                                                Row(
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: product.displayPrice,
+                                                      fontSize: 14,
+                                                      fontweight: wt500,
+                                                      color: blue3F9D,
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    InkWell(
+                                                      onTap: () {
+                                                        value.removeProduct(
+                                                            index);
+                                                      },
+                                                      child: const Icon(
+                                                        Icons.close,
+                                                        color: Colors.red,
+                                                        size: 18,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ],
                                             ),
