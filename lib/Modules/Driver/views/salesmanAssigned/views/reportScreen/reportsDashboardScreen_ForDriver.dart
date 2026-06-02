@@ -249,9 +249,11 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   return InkWell(
                     onTap: (){
                       DateTime day = DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      reportPro.setSalesByCashDefault(day);
+                      reportPro.salesByCardDateCt.text = reportPro.dashboardDateCt.text;
+                      reportPro.setSalesByCashDefault(parsedDate);
                       reportPro.paymentByCashListCollapse();
                       reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
                       callNext(SalesByCashScreen(userId: userId,), context);
@@ -270,9 +272,10 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   return InkWell(
                     onTap: (){
                       DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      reportPro.setDepositReturnDateDefault(day);
+                      reportPro.setDepositReturnDateDefault(parsedDate);
                       reportPro.paymentByDepositCollapse();
                       reportPro.fetchDepositCustomers(userId,firstDate,endDate);
                       callNext(DepositReturnedScreen(userId: userId,), context);
@@ -291,10 +294,11 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   return InkWell(
                     onTap:(){
                       DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       reportPro.fetchCreditCustomerReportForSalesman(userId,firstDate,endDate);
-                      reportPro.setReportDate(day);
+                      reportPro.setReportDate(parsedDate);
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) =>SalesByCreditScreen(userId: userId,)),);},
@@ -316,7 +320,9 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                       // DateTime firstDate = DateTime(day.year, day.month, day.day);
                       // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       DateTime day = sa.selectedDashboardDate ?? DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      sa.salesByCardDateCt.text = sa.dashboardDateCt.text;
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(sa.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       // sa.setSalesByCardDefault(day);
                       // sa.paymentByCardListCollapse();
@@ -340,9 +346,10 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   return InkWell(
                     onTap: (){
                       DateTime day = DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      reportPro.setSalesByCardDefault(day);
+                      reportPro.setSalesByCardDefault(parsedDate);
                       reportPro.paymentByCardListCollapse();
                       reportPro.showSalesByCashProductList = false;
                       reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
@@ -364,9 +371,10 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                 if (reportPro.couponBookSaleReportList.isEmpty && reportPro.totalCouponBookSaleCount > 0) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                    DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    reportPro.setCouponBookSaleDefault(day);
+                    reportPro.setCouponBookSaleDefault(parsedDate);
                     reportPro.fetchCouponBookSalesData(userId, firstDate, endDate);
                   });
                 }
@@ -406,9 +414,10 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                    DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    reportPro.setCouponBookSaleDefault(day);
+                    reportPro.setCouponBookSaleDefault(parsedDate);
                     reportPro.fetchCouponBookSalesData(userId, firstDate, endDate);
                     callNext(CouponBookSaleScreen(userId: userId), context);
                   },
@@ -466,9 +475,10 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   return InkWell(
                     onTap:(){
                       DateTime day = DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      reportPro.setSalesCorporateDateDefault(day);
+                      reportPro.setSalesCorporateDateDefault(parsedDate);
                       reportPro.paymentCorporateCollapse();
                       reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
                       callNext(CorporateCustomersScreenSM(userId: userId,), context);
@@ -566,10 +576,11 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   return InkWell(
                     onTap:(){
                       DateTime day = DateTime.now();
-                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(reportPro.dashboardDateCt.text);
+                      DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       reportPro.paymentPenaltyCollapse();
-                      reportPro.setSalesPenaltyDateDefault(day);
+                      reportPro.setSalesPenaltyDateDefault(parsedDate);
                       reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
                       callNext(PenaltyScreen(userId:userId,), context);
                     },

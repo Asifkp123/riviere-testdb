@@ -9,6 +9,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/salesByCashReportProductScreen.dart';
 
@@ -49,43 +50,48 @@ class salesByCardScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
                 child: SizedBox(
                   height: 46,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                       Expanded(
-                        flex: 2,
-                        child: Consumer<SalesExecutiveProvider>(
-                            builder: (context23,salesExPro,child) {
-                            return SearchBar_Widget_SalseReport(
-                              label: "Search ",
-                              onChanged: (String query){
-                                salesExPro.searchSaleReport(query);
-                              },
-                            );
-                          }
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      StatefulBuilder(
-                          builder: (BuildContext context55, StateSetter setState) {
-                            final TextEditingController dateController = TextEditingController(
-                              text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                            );
-                            return Consumer<SalesExecutiveProvider>(
-                                builder: (context57,saleExPro,child) {
-                                  return CalenderBoxWithDateSalesReport(
-                                    iconColor: blue3F9D,
-                                    onDateSelected: (DateTime selectedDate) {
-                                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                      saleExPro.fetchSalesByCashOrCard(userId,"CARD",firstDate,endDate);
-                                    },
-                                    controller: dateController,);
-                                }
-                            );
-                          }
-                      ),
-                    ],
+                  child: Consumer<SalesExecutiveHomeScreenProvider>(
+                    builder: (context,salesEXHomePro,_) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                           Expanded(
+                            flex: 2,
+                            child: Consumer<SalesExecutiveProvider>(
+                                builder: (context23,salesExPro,child) {
+                                return SearchBar_Widget_SalseReport(
+                                  label: "Search ",
+                                  onChanged: (String query){
+                                    salesExPro.searchSaleReport(query);
+                                  },
+                                );
+                              }
+                            ),
+                          ),
+                          sizedBoxWT5,
+                          StatefulBuilder(
+                              builder: (BuildContext context55, StateSetter setState) {
+                                DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(salesEXHomePro.datePickerDashBoardController.text);
+                                final TextEditingController dateController = TextEditingController(
+                                  text: DateFormat('dd-MM-yyyy').format(parsedDate),
+                                );
+                                return Consumer<SalesExecutiveProvider>(
+                                    builder: (context57,saleExPro,child) {
+                                      return CalenderBoxWithDateSalesReport(
+                                        iconColor: blue3F9D,
+                                        onDateSelected: (DateTime selectedDate) {
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                          saleExPro.fetchSalesByCashOrCard(userId,"CARD",firstDate,endDate);
+                                        },
+                                        controller: dateController,);
+                                    }
+                                );
+                              }
+                          ),
+                        ],
+                      );
+                    }
                   ),
                 ),
               ),
