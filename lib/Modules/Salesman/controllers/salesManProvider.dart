@@ -8412,6 +8412,7 @@ class SalesManProvider extends ChangeNotifier {
           "${customerData.route}_$key",
           userData["userId"] ?? "",
           customerData,
+          DateTime.now().toIso8601String(),
         );
       }
 
@@ -14317,6 +14318,7 @@ class SalesManProvider extends ChangeNotifier {
     String billId,
     String userId,
     CustomerDetailsModel? customerData,
+        String billDate,
   ) async {
     try {
       final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
@@ -14327,6 +14329,7 @@ class SalesManProvider extends ChangeNotifier {
         "routeNumber": routeNumber,
         "billId": billId,
         "userId": userId,
+        "billDate": DateTime.now().toIso8601String(),
         "customerData": customerData != null
             ? {
                 "extraRequestedCount": customerData.extraRequestedCount ?? 0,
@@ -16506,6 +16509,7 @@ class SalesManProvider extends ChangeNotifier {
         "${customerData.route}_$key",
         userData["userId"] ?? "",
         customerData,
+        DateTime.now().toIso8601String(),
       );
     } else {
       await db
@@ -16521,6 +16525,7 @@ class SalesManProvider extends ChangeNotifier {
         "${customerData.route}_$key",
         userData["userId"] ?? "",
         customerData,
+        DateTime.now().toIso8601String(),
       );
     }
   }
@@ -16651,6 +16656,7 @@ class SalesManProvider extends ChangeNotifier {
         "${customerData.route}_$key",
         userData["userId"] ?? "",
         customerData,
+        DateTime.now().toIso8601String(),
       );
     } else {
       await db

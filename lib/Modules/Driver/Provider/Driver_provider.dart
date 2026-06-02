@@ -1961,7 +1961,7 @@ class DriverProvider with ChangeNotifier {
 
   /// NEW FUNTIONS.................
   /// drivet to driver .. executive to driver , REGION TO DRIVER ...........
-
+  bool transferCancelled = false;
   Future<void> incrementReceiverStockDriver(
       {String? senderRouteId,
         String? senderDriverId,
@@ -1986,38 +1986,8 @@ class DriverProvider with ChangeNotifier {
     print("   routeNumber         : $routeNumber");
     print("   transferToRouteNumber: $transferToRouteNumber");
     print("   from                : $from");
-
-    final String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    final List<Map<String, dynamic>> loggedLoadedData = [];
-    final List<Map<String, dynamic>> loggedUnloadedData = [];
-    final List<Map<String, dynamic>> loggedSentData = [];
-    final List<Map<String, dynamic>> loggedDamageData = [];
-    final List<Map<String, dynamic>> loggedSalesData = [];
-    final List<Map<String, dynamic>> loggedServiceReturnData = [];
-    Map<String, Map<String, int>> basicStockBreakdown = {};
-
-    Map<String, dynamic> auditLog = {
-      "LOG_ID": logId,
-      "TIMESTAMP": FieldValue.serverTimestamp(),
-      "STATUS": "STARTED",
-      "STEP": "incrementReceiverStockDriver",
-      "ROUTE_NUMBER": routeNumber ?? transferToRouteNumber ?? "",
-      "REGION_ID": regionId ?? "",
-      "STAFF_ID": executiveId ?? senderDriverId ?? transferToExecutiveId ?? "",
-      "PARAMS": {
-        "senderRouteId": senderRouteId,
-        "senderDriverId": senderDriverId,
-        "transferToRouteId": transferToRouteId,
-        "transferToExecutiveId": transferToExecutiveId,
-        "executiveId": executiveId,
-        "regionId": regionId,
-        "routeNumber": routeNumber,
-        "transferToRouteNumber": transferToRouteNumber,
-        "from": from
-      }
-    };
-
     try {
+
       isApprovingDriverApp = true;
       notifyListeners();
 
@@ -2025,15 +1995,6 @@ class DriverProvider with ChangeNotifier {
       final List<String>? routeIds = prefs.getStringList('routeId');
       final String routeId = routeIds?.join(",") ?? "";
       final String? userId = prefs.getString('userId');
-
-      auditLog["USER_ID"] = userId;
-      auditLog["ROUTE_ID"] = routeId;
-
-      try {
-        await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog);
-      } catch (logError) {
-        print("Error creating initial audit log in DB: $logError");
-      }
 
       print("────────────────────────────────────────────────────────────────");
       print("📦 SHARED PREFS:");
@@ -2068,13 +2029,6 @@ class DriverProvider with ChangeNotifier {
         print("No STOCK document found for route $routeId");
         print("❌ No STOCK document found for routeId: '$routeId' — RETURNING");
 
-        try {
-          auditLog["STATUS"] = "FAILED";
-          auditLog["ERROR_MESSAGE"] = "No STOCK document found for routeId: '$routeId'";
-          await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
-        } catch (logError) {
-          print("Error updating failure log: $logError");
-        }
         return;
       }
 
@@ -2218,7 +2172,6 @@ class DriverProvider with ChangeNotifier {
         }
 
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (other != null) {
           for (final p in other) {
             final m = p as Map<String, dynamic>;
@@ -2226,17 +2179,9 @@ class DriverProvider with ChangeNotifier {
             final qty = (m['quantity'] ?? 0) as int;
             if (pid.isNotEmpty) {
               loadedStock[pid] = (loadedStock[pid] ?? 0) + qty;
-              otherProdsList.add({"productId": pid, "quantity": qty});
             }
           }
         }
-
-        loggedLoadedData.add({
-          "DOC_ID": d.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
 
       // UNLOADED stock processing
@@ -2264,7 +2209,6 @@ class DriverProvider with ChangeNotifier {
         }
 
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (other != null) {
           bool hasDamageInThisUnload = false;
           for (final p in other) {
@@ -2274,7 +2218,6 @@ class DriverProvider with ChangeNotifier {
             final productCategory = (m['productCategory'] ?? '') as String;
             if (pid.isNotEmpty) {
               unloadedStock[pid] = (unloadedStock[pid] ?? 0) + qty;
-              otherProdsList.add({"productId": pid, "quantity": qty});
             }
             if (productCategory.contains('Damage')) {
               hasDamageInThisUnload = true;
@@ -2316,13 +2259,6 @@ class DriverProvider with ChangeNotifier {
             "  UNLOAD - EMPTY_BOTTLE_ID: '$currentEmptyBottleId', qty: $emptyQty");
         print(
             "  unloadedStock[emptyBottle] running: ${unloadedStock[currentEmptyBottleId]}");
-
-        loggedUnloadedData.add({
-          "DOC_ID": d.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
 
       // SENT stock processing
@@ -2350,7 +2286,6 @@ class DriverProvider with ChangeNotifier {
         }
 
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (other != null) {
           for (final p in other) {
             final m = p as Map<String, dynamic>;
@@ -2358,17 +2293,9 @@ class DriverProvider with ChangeNotifier {
             final qty = (m['quantity'] ?? 0) as int;
             if (pid.isNotEmpty) {
               sentStock[pid] = (sentStock[pid] ?? 0) + qty;
-              otherProdsList.add({"productId": pid, "quantity": qty});
             }
           }
         }
-
-        loggedSentData.add({
-          "DOC_ID": d.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyQty,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
 
       // DAMAGE stock processing
@@ -2406,12 +2333,6 @@ class DriverProvider with ChangeNotifier {
         //   {'UNLOADED': 'YES'},
         //   SetOptions(merge: true),
         // );
-
-        loggedDamageData.add({
-          "DOC_ID": damageDoc.id,
-          "FILLED_FIVE_GALLON_BOTTLE": damagedFilledQty,
-          "EMPTY_FIVE_GALLON_BOTTLE": damagedEmptyQty
-        });
       }
 
       print(
@@ -2432,24 +2353,7 @@ class DriverProvider with ChangeNotifier {
         final sent = sentStock[productId] ?? 0;
         final damaged = damageStock[productId] ?? 0;
 
-        final initialBalance = loaded - (unloaded + sent + damaged);
-        finalStock[productId] = initialBalance;
-
-        String keyName = productId;
-        if (productId == filledBottleId) {
-          keyName = "filled_gallon_bottle";
-        } else if (productId == emptyBottleId) {
-          keyName = "empty_gallon_bottle";
-        }
-
-        basicStockBreakdown[keyName] = {
-          "LOADED": loaded,
-          "UNLOADED": unloaded,
-          "SENT": sent,
-          "DAMAGE": damaged,
-          "INITIAL_BALANCE": initialBalance
-        };
-
+        finalStock[productId] = loaded - (unloaded + sent + damaged);
         if (productId == emptyBottleId) {
           print("🔴 EMPTY BOTTLE BREAKDOWN:");
           print("   loaded   : $loaded");
@@ -2523,9 +2427,6 @@ class DriverProvider with ChangeNotifier {
         print("│  totalFocDeduction RUNNING TOTAL     : $totalFocDeduction");
         print("└──────────────────────────────────────────────────────");
 
-        final prodsList = <Map<String, dynamic>>[];
-        final couponsList = <Map<String, dynamic>>[];
-
         /// PRODUCTS - AGREEMENT_TYPE calculation
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
@@ -2573,12 +2474,6 @@ class DriverProvider with ChangeNotifier {
                       "$agreementType - Incremented $totalQty for $targetProductId");
                   break;
               }
-
-              prodsList.add({
-                "productId": targetProductId,
-                "quantity": totalQty,
-                "agreementType": agreementType
-              });
             }
           }
         }
@@ -2598,25 +2493,9 @@ class DriverProvider with ChangeNotifier {
               print("COUPON SALE - $couponName matched");
               print(
                   "Reduced $couponQuantity from stock of ProductID: $targetProductId");
-
-              couponsList.add({
-                "couponName": couponName,
-                "quantity": couponQuantity
-              });
             }
           }
         }
-
-        loggedSalesData.add({
-          "DOC_ID": salesDoc.id,
-          "FILLED_FIVE_GALLON_BOTTLE": filledQty,
-          "RETURN_BOTTLES": returnQty,
-          "FOC_BOTTLES": focQty,
-          "M_FOC_BOTTLES": marketingFocQty,
-          "EXTRA_APPROVED_FOC_COUNT": extraFoc,
-          "PRODUCTS": prodsList,
-          "COUPONS": couponsList
-        });
       }
 
       ///FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
@@ -2741,7 +2620,6 @@ class DriverProvider with ChangeNotifier {
 
         final otherProducts =
         serviceReturnData['OTHER_PRODUCTS'] as List<dynamic>?;
-        final otherProdsList = <Map<String, dynamic>>[];
         if (otherProducts != null) {
           for (final productData in otherProducts) {
             final productMap = productData as Map<String, dynamic>;
@@ -2752,14 +2630,9 @@ class DriverProvider with ChangeNotifier {
               serviceReturnProducts[productId] =
                   (serviceReturnProducts[productId] ?? 0) + quantity;
               print("SERVICE_RETURN - product: $productId, qty: $quantity");
-              otherProdsList.add({"productId": productId, "quantity": quantity});
             }
           }
         }
-        loggedServiceReturnData.add({
-          "DOC_ID": serviceReturnDoc.id,
-          "OTHER_PRODUCTS": otherProdsList
-        });
       }
       print(
           "Service return products processed: ${serviceReturnProducts.length}");
@@ -2814,9 +2687,19 @@ class DriverProvider with ChangeNotifier {
           }
         }
       }
-
+      print("🔍 [DEBUG] About to commit — transferCancelled: $transferCancelled");
+      if (transferCancelled) {
+        print("🚫 [DEBUG] BLOCKED — transferCancelled is true, skipping commit");
+        transferCancelled = false;
+        return;
+      }
+      print("✅ [DEBUG] COMMIT PROCEEDING — transferCancelled is false");
       await batch.commit();
-
+      if (transferCancelled) {
+        print("🚫 [DEBUG] BLOCKED after commit — skipping decrement");
+        transferCancelled = false;
+        return;
+      }
       if (from == "driver") {
         print(
             "  → calling decrementSenderStockDriver(senderDriverId: $senderDriverId, transferToRouteId: $transferToRouteId, routeNumber: $routeNumber, regionId: $regionId)");
@@ -2841,31 +2724,9 @@ class DriverProvider with ChangeNotifier {
       finalStock.forEach((productId, stock) {
         print("   $productId → $stock");
       });
-
-      // Write transaction SUCCESS details to audit log in Firestore
-      try {
-        auditLog["QUERY_DATA"] = {
-          "LOADED_STOCK": loggedLoadedData,
-          "UNLOADED_STOCK": loggedUnloadedData,
-          "SENT_STOCK": loggedSentData,
-          "DAMAGE_STOCK": loggedDamageData,
-          "SALES": loggedSalesData,
-          "SERVICE_RETURN": loggedServiceReturnData
-        };
-        auditLog["BASIC_STOCK_BREAKDOWN"] = basicStockBreakdown;
-        auditLog["STATUS"] = "SUCCESS";
-        auditLog["CALCULATION_RESULT"] = {
-          "FILLED_FIVE_GALLON_STOCK": filledBottleId != null ? (finalStock[filledBottleId] ?? 0) : 0,
-          "EMPTY_FIVE_GALLON_STOCK": emptyBottleId != null ? (finalStock[emptyBottleId] ?? 0) : 0,
-          "PRODUCT_STOCKS": finalStock
-        };
-
-        await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
-      } catch (logError) {
-        print("Error writing success audit log to DB: $logError");
-      }
-
       isApprovingDriverApp = false;
+      transferCancelled = false;
+      print("✅ [DEBUG] incrementReceiverStockDriver SUCCESS — transferCancelled reset to false");
       notifyListeners();
 
       print("Driver stock updated directly with LOADED - (UNLOADED + SENT).");
@@ -2876,15 +2737,6 @@ class DriverProvider with ChangeNotifier {
       print("╚══════════════════════════════════════════════════════════════╝");
       print("Error: $e");
       print("StackTrace: $stackTrace");
-
-      try {
-        auditLog["STATUS"] = "FAILED";
-        auditLog["ERROR_MESSAGE"] = e.toString();
-        auditLog["STACK_TRACE"] = stackTrace.toString();
-        await FirebaseFirestore.instance.collection("STOCK_CALCULATION_LOGS").doc(logId).set(auditLog, SetOptions(merge: true));
-      } catch (logError) {
-        print("Error saving failure log to DB: $logError");
-      }
     }
   }
 
@@ -6049,6 +5901,8 @@ class DriverProvider with ChangeNotifier {
 
   Future approveTransfer(StockTransferClass item) async {
     try {
+      print(
+          "STOCKS staringgggggggggggggggggggggggggg errrroprororo: ${item.transferId}");
       setItemLoading(item.id ?? '', true);
       approvingItems[item.transferId ?? ''] = true;
       notifyListeners();
@@ -6109,6 +5963,8 @@ class DriverProvider with ChangeNotifier {
   }
   Future ErorrTransfer(StockTransferClass item) async {
     try {
+      print(
+          "STOCKS staringgggggggggggggggggggggggggg errrroprororo: ${item.transferId}");
       setItemLoading(item.id ?? '', true);
       approvingItems[item.transferId ?? ''] = true;
       notifyListeners();
@@ -6143,20 +5999,16 @@ class DriverProvider with ChangeNotifier {
             'APPROVED_BY': approvedBy,
             'APPROVED_DATE': DateTime.now(),
             'APPROVED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-            'TRANSFER_STATUS': "Approved",
+            'TRANSFER_STATUS': "Pending",
           }, SetOptions(merge: true));
         }
-
-        await updateStocksSubcollection(item, approvedBy);
+        await Future.wait([
+          _updateReceiverStock(item),
+          _updateSenderStock(item),
+          _updateAddedByStock(item),
+        ]);
         item.transferStatus = "Pending";
-
-        // loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        // unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
-        // loadedAndUnloadedList
-        //     .removeWhere((e) => e.transferId == item.transferId);
-        //
-        // await getStockTransferPending();
-        // await getStockTransferApproved();
+        await getStockTransferPending();
         notifyListeners();
       }
     } catch (e) {
@@ -6167,7 +6019,60 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> _updateReceiverStock(StockTransferClass item) async {
+    final receiverStockDoc = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: item.transferToRouteId)
+        .get();
+    if (receiverStockDoc.docs.isNotEmpty) {
+      final receiverTransferQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(receiverStockDoc.docs.first.id)
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_ID', isEqualTo: item.transferId)
+          .get();
+      for (var doc in receiverTransferQuery.docs) {
+        await doc.reference.set({'TRANSFER_STATUS': "Pending"}, SetOptions(merge: true));
+      }
+    }
+  }
 
+  Future<void> _updateSenderStock(StockTransferClass item) async {
+    if (item.routeId == item.transferToRouteId) return;
+    final senderStockDoc = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: item.routeId)
+        .get();
+    if (senderStockDoc.docs.isNotEmpty) {
+      final senderTransferQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(senderStockDoc.docs.first.id)
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_ID', isEqualTo: item.transferId)
+          .get();
+      for (var doc in senderTransferQuery.docs) {
+        await doc.reference.set({'TRANSFER_STATUS': "Pending"}, SetOptions(merge: true));
+      }
+    }
+  }
+
+  Future<void> _updateAddedByStock(StockTransferClass item) async {
+    final addedByStockDoc = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: item.addedBy)
+        .get();
+    if (addedByStockDoc.docs.isNotEmpty) {
+      final addedByTransferQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(addedByStockDoc.docs.first.id)
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_ID', isEqualTo: item.transferId)
+          .get();
+      for (var doc in addedByTransferQuery.docs) {
+        await doc.reference.set({'TRANSFER_STATUS': "Pending"}, SetOptions(merge: true));
+      }
+    }
+  }
   bool isRejected = false;
   Future rejectTransfer(StockTransferClass item) async {
     isRejected = true;
@@ -6251,7 +6156,8 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> updateStocksSubcollection(
-      StockTransferClass item, String approvedBy) async {
+      StockTransferClass item, String approvedBy)
+  async {
     try {
       // ===== Receiver STOCK update =====
       final receiverStockDoc = await FirebaseFirestore.instance
@@ -6334,6 +6240,89 @@ class DriverProvider with ChangeNotifier {
 
       print(
           "STOCKS subcollection updated successfully for transfer ID: ${item.transferId}");
+    } catch (e) {
+      print("Error updating STOCKS subcollection: $e");
+    }
+  }
+  Future<void> updateStocksSubcollectionErorr(
+      StockTransferClass item, String approvedBy)
+  async {
+    try {
+      print(
+          "STOCKS subcollection startedddddddddddddddddddddddd: ${item.transferId}");
+      // ===== Receiver STOCK update =====
+      final receiverStockDoc = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: item.transferToRouteId)
+          .get();
+
+      if (receiverStockDoc.docs.isNotEmpty) {
+        final receiverStockDocId = receiverStockDoc.docs.first.id;
+
+        final receiverTransferQuery = await FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(receiverStockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_ID', isEqualTo: item.transferId)
+            .get();
+
+        for (var doc in receiverTransferQuery.docs) {
+          await doc.reference.set({
+
+            'TRANSFER_STATUS': "Pending",
+          }, SetOptions(merge: true));
+        }
+      }
+
+      // ===== Sender STOCK update =====
+      if (item.routeId != item.transferToRouteId) {
+        final senderStockDoc = await FirebaseFirestore.instance
+            .collection('STOCKS')
+            .where('TYPE_ID', isEqualTo: item.routeId)
+            .get();
+
+        if (senderStockDoc.docs.isNotEmpty) {
+          final senderStockDocId = senderStockDoc.docs.first.id;
+
+          final senderTransferQuery = await FirebaseFirestore.instance
+              .collection('STOCKS')
+              .doc(senderStockDocId)
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_ID', isEqualTo: item.transferId)
+              .get();
+
+          for (var doc in senderTransferQuery.docs) {
+            await doc.reference.set({
+              'TRANSFER_STATUS': "Pending",
+            }, SetOptions(merge: true));
+          }
+        }
+      }
+
+      final addedByStockDoc = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: item.addedBy)
+          .get();
+
+      if (addedByStockDoc.docs.isNotEmpty) {
+        final addedByStockDocId = addedByStockDoc.docs.first.id;
+
+        final addedByTransferQuery = await FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(addedByStockDocId)
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_ID', isEqualTo: item.transferId)
+            .get();
+
+        for (var doc in addedByTransferQuery.docs) {
+          await doc.reference.set({
+            'TRANSFER_STATUS': "Pending",
+          }, SetOptions(merge: true));
+        }
+      }
+
+      print(
+          "STOCKS subcollection updated successfully for transfer ID erererereoooo: ${item.transferId}");
     } catch (e) {
       print("Error updating STOCKS subcollection: $e");
     }

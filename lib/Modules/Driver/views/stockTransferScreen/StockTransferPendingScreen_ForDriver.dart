@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,6 +8,7 @@ import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Widgets/StockTransferContainerSeparate_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/connectivity_service.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -923,27 +926,113 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                 Expanded(
                   child: PrimaryButton_Widget(
                     text: "Ok",
+                    // onPressed: () async {
+                    //   if(driverProv.isApprovingDriverApp)return;
+                    //   if (driverProv.isItemLoading(item.id ?? '')) return;
+                    //   print("cliked.................");
+                    //   if (item.addedByType == "Driver") {
+                    //     print("cliked route..........................."+item.routeNumber!);
+                    //     print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
+                    //     await driverProv.approveTransfer(item);
+                    //     await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber,regionId: item.regionId);
+                    //   } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                    //     await driverProv.approveTransfer(item);
+                    //     print("cliked route..........................."+item.routeNumber!);
+                    //     print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
+                    //     await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
+                    //   } else if (item.addedByType == "Sales Executive") {
+                    //     await driverProv.approveTransfer(item);
+                    //     await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
+                    //   }
+                    //   Navigator.pop(context);
+                    // },
                     onPressed: () async {
-                      if(driverProv.isApprovingDriverApp)return;
+                      if (driverProv.isApprovingDriverApp) return;
                       if (driverProv.isItemLoading(item.id ?? '')) return;
-                      print("cliked.................");
-                      if (item.addedByType == "Driver") {
-                        print("cliked route..........................."+item.routeNumber!);
-                        print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
-                        await driverProv.approveTransfer(item);
-                        await driverProv.incrementReceiverStockDriver(senderDriverId: item.routeId,transferToRouteId: item.addedBy,routeNumber:item.routeNumber,from:"driver",transferToRouteNumber: item.transferToRouteNumber,regionId: item.regionId);
-                      } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
-                        await driverProv.approveTransfer(item);
-                        print("cliked route..........................."+item.routeNumber!);
-                        print("cliked trnasfer to route..........................."+item.transferToRouteNumber!);
-                        await driverProv.incrementReceiverStockDriver(regionId: item.regionId,transferToRouteId: item.transferToRouteId,from:"region",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
-                      } else if (item.addedByType == "Sales Executive") {
-                        await driverProv.approveTransfer(item);
-                        await driverProv.incrementReceiverStockDriver(executiveId: item.addedBy,from:"executive",routeNumber: item.transferToRouteNumber,transferToRouteNumber: item.transferToRouteNumber);
-                      }
-                      Navigator.pop(context);
-                    },
 
+                      bool hasNetwork = await checkNetworkBeforeAction(context);
+                      if (!hasNetwork) {
+                        return;
+                      }
+
+                      try {
+                        print("🔵 [DEBUG] Button clicked - Starting approval process");
+
+                        driverProv.isApprovingDriverApp = true;
+                        driverProv.notifyListeners();
+
+                            if (item.addedByType == "Driver") {
+                              print("🔵 [DEBUG] Driver Type - Calling approveTransfer");
+                              await driverProv.approveTransfer(item);
+                              await driverProv.incrementReceiverStockDriver(
+                                senderDriverId: item.routeId,
+                                transferToRouteId: item.addedBy,
+                                routeNumber: item.routeNumber,
+                                from: "driver",
+                                transferToRouteNumber: item.transferToRouteNumber,
+                                regionId: item.regionId,
+                              );
+                            }
+                            else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                              print("🔵 [DEBUG] Region Type");
+                              await driverProv.approveTransfer(item);
+                              await driverProv.incrementReceiverStockDriver(
+                                regionId: item.regionId,
+                                transferToRouteId: item.transferToRouteId,
+                                from: "region",
+                                routeNumber: item.transferToRouteNumber,
+                                transferToRouteNumber: item.transferToRouteNumber,
+                              );
+                            }
+                            else if (item.addedByType == "Sales Executive") {
+                              print("🔵 [DEBUG] Executive Type");
+                              await driverProv.approveTransfer(item);
+                              await driverProv.incrementReceiverStockDriver(
+                                executiveId: item.addedBy,
+                                from: "executive",
+                                routeNumber: item.transferToRouteNumber,
+                                transferToRouteNumber: item.transferToRouteNumber,
+                              );
+                            }
+
+
+
+
+                        print("🟢 [DEBUG] All operations completed successfully");
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+
+                      } catch (e, stackTrace) {
+                        print("🔴 [DEBUG] ERROR CAUGHT IN onPressed: $e");
+                        print("🔴 [DEBUG] StackTrace: $stackTrace");
+                        driverProv.isApprovingDriverApp = false;
+                        driverProv.transferCancelled = true;
+                        driverProv.notifyListeners();
+                        if (Navigator.of(context, rootNavigator: true).canPop()) {
+                          Navigator.of(context, rootNavigator: true).pop();
+                        }
+                        HoverSnackbar.show(
+                          "Transfer Failed",
+                          "Something went wrong or network lost. Please try again.",
+                          icon: Icons.error_outline_rounded,
+                          backgroundColor: Colors.red.shade700,
+                          duration: const Duration(seconds: 4),
+                        );
+
+                        await Future.delayed(const Duration(milliseconds: 500));
+                        await driverProv.ErorrTransfer(item);
+
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+
+                      } finally {
+                        print("🟡 [DEBUG] Finally block executed - Resetting loading state");
+                        driverProv.isApprovingDriverApp = false;
+                        driverProv.notifyListeners();
+                      }
+                    },
                   ),
                 ),
 
