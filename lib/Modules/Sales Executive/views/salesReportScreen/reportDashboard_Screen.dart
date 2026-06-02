@@ -302,12 +302,13 @@ class ReportDashboard_Screen extends StatelessWidget {
             ],
           ),
         ),
-        Consumer<SalesExecutiveProvider>(
-            builder: (context23, saleExPro, child) {
+        Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+            builder: (context23, saleExPro,salesEXHomePro, child) {
           return InkWell(
             onTap: () {
               DateTime day = DateTime.now();
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(salesEXHomePro.datePickerDashBoardController.text);
+              DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
               DateTime endDate = firstDate
                   .add(const Duration(hours: 23, seconds: 59, minutes: 59));
               saleExPro.showSalesByCashOrCardProductList = false;
@@ -335,8 +336,11 @@ class ReportDashboard_Screen extends StatelessWidget {
           onTap: () {
             SalesExecutiveProvider saleExPro =
                 Provider.of<SalesExecutiveProvider>(context, listen: false);
+            SalesExecutiveHomeScreenProvider salesEXHomePro =
+                Provider.of<SalesExecutiveHomeScreenProvider>(context, listen: false);
             DateTime day = DateTime.now();
-            DateTime firstDate = DateTime(day.year, day.month, day.day);
+            DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(salesEXHomePro.datePickerDashBoardController.text);
+            DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
             DateTime endDate = firstDate
                 .add(const Duration(hours: 23, seconds: 59, minutes: 59));
             saleExPro.showCouponsList = false;
@@ -369,14 +373,16 @@ class ReportDashboard_Screen extends StatelessWidget {
               // DateTime day = DateFormat('dd-MM-yyyy').parse(dateText);
               DateTime day = DateTime.now();
               print('${day}Ffffffffffffffffffffffff');
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(homePro.datePickerDashBoardController.text);
+
+              DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
               DateTime endDate = firstDate
                   .add(const Duration(hours: 23, seconds: 59, minutes: 59));
               salesExPro.showSalesByCashOrCardProductList = false;
               salesExPro.fetchSalesByCashOrCard(
                   userId, "CASH", firstDate, endDate);
-              homePro.datePickerDashBoardController.text =
-                  DateFormat('dd-MM-yyyy').format(day);
+              // homePro.datePickerDashBoardController.text =
+              //     DateFormat('dd-MM-yyyy').format(parsedDate);
               callNext(
                   SalesByCashScreen(
                     userId: userId,
@@ -475,10 +481,11 @@ class ReportDashboard_Screen extends StatelessWidget {
                 } else {
                   day = DateTime.now();
                 }
-                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(homePro.datePickerDashBoardController.text);
+                DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
                 DateTime endDate = firstDate
                     .add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                reportPro.setCouponBookSaleDefault(day);
+                reportPro.setCouponBookSaleDefault(parsedDate);
                 reportPro.fetchCouponBookSalesData(userId, firstDate, endDate);
                 callNext(CouponBookSaleScreen(userId: userId), context);
               },
@@ -492,15 +499,16 @@ class ReportDashboard_Screen extends StatelessWidget {
             );
           },
         ),
-        Consumer<SalesExecutiveProvider>(
-            builder: (context58, salesExPro, child) {
+        Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+            builder: (context58, salesExPro,homePro, child) {
           return InkWell(
             onTap: () {
               DateTime day = DateTime.now();
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(homePro.datePickerDashBoardController.text);
+              DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
               DateTime endDate = firstDate
                   .add(const Duration(hours: 23, seconds: 59, minutes: 59));
-              salesExPro.setReportDate(day);
+              salesExPro.setReportDate(parsedDate);
               callNext(
                   CreditCustomerDetailedScreen(
                     userId: userId,
@@ -519,15 +527,16 @@ class ReportDashboard_Screen extends StatelessWidget {
           );
         }),
 
-        Consumer<SaleReportScreenProvider>(
-            builder: (context22, reportPro, child) {
+        Consumer2<SaleReportScreenProvider,SalesExecutiveHomeScreenProvider>(
+            builder: (context22, reportPro,homePro, child) {
           return InkWell(
             onTap: () {
               DateTime day = DateTime.now();
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(homePro.datePickerDashBoardController.text);
+              DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
               DateTime endDate = firstDate
                   .add(const Duration(hours: 23, seconds: 59, minutes: 59));
-              reportPro.setSalesCorporateDateDefault(day);
+              reportPro.setSalesCorporateDateDefault(parsedDate);
               reportPro.paymentCorporateCollapse();
               reportPro.fetchCorporateReportForSalesman(
                   userId, firstDate, endDate);
@@ -549,8 +558,8 @@ class ReportDashboard_Screen extends StatelessWidget {
             }),
           );
         }),
-        Consumer<SalesExecutiveProvider>(
-            builder: (context22, saleExPro, child) {
+        Consumer2<SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+            builder: (context22, saleExPro,homePro, child) {
           return InkWell(
             onTap: () {
               DateTime day;
@@ -567,12 +576,14 @@ class ReportDashboard_Screen extends StatelessWidget {
               } else {
                 day = DateTime.now();
               }
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              final reportPro = Provider.of<SaleReportScreenProvider>(context, listen: false);
+              DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(homePro.datePickerDashBoardController.text);
+              reportPro.salesByCardDateCt.text = homePro.datePickerDashBoardController.text;
+              DateTime firstDate = DateTime(parsedDate.year, parsedDate.month, parsedDate.day);
               DateTime endDate = firstDate
                   .add(const Duration(hours: 23, seconds: 59, minutes: 59));
               
               // Still trigger the detail fetch for the next screen
-              final reportPro = Provider.of<SaleReportScreenProvider>(context, listen: false);
               reportPro.paymentByPetBottleListCollapse();
               reportPro.fetchPetBottleSalesForSalesman(
                   userId, firstDate, endDate);

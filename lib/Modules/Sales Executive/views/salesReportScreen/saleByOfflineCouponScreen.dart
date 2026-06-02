@@ -16,6 +16,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../Dialogs/calenderDialogue.dart';
+import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../controller/salesExecutiveProvider.dart';
 
 class saleByOfflineCouponScreen extends StatelessWidget {
@@ -47,44 +48,49 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
                 child: SizedBox(
                   height: 46,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: Consumer<SalesExecutiveProvider>(
-                            builder: (context23,salesExPro,child) {
-                              return SearchBar_Widget_SalseReport(
-                                label: "Search ",
-                                onChanged: (String query){
-                                  salesExPro.searchCoupenSaleReport(query);
-                                },
-                              );
-                            }
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      StatefulBuilder(
-                          builder: (BuildContext context55, StateSetter setState) {
-                            final TextEditingController dateController = TextEditingController(
-                              text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                            );
-                            return Consumer<SalesExecutiveProvider>(
-                                builder: (context57,saleExPro,child) {
-                                  return CalenderBoxWithDateSalesReport(
-                                    iconColor: blue3F9D,
-                                    onDateSelected: (DateTime selectedDate) {
-                                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                      saleExPro.fetchSalesByCoupon(userId,firstDate,endDate);
+                  child: Consumer<SalesExecutiveHomeScreenProvider>(
+                      builder: (context,salesEXHomePro,_) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: Consumer<SalesExecutiveProvider>(
+                                builder: (context23,salesExPro,child) {
+                                  return SearchBar_Widget_SalseReport(
+                                    label: "Search ",
+                                    onChanged: (String query){
+                                      salesExPro.searchCoupenSaleReport(query);
                                     },
-                                    controller: dateController,);
+                                  );
                                 }
-                            );
-                          }
-                      ),
-        
-                    ],
+                            ),
+                          ),
+                          sizedBoxWT5,
+                          StatefulBuilder(
+                              builder: (BuildContext context55, StateSetter setState) {
+                                DateTime parsedDate = DateFormat('dd-MM-yyyy').parse(salesEXHomePro.datePickerDashBoardController.text);
+                                final TextEditingController dateController = TextEditingController(
+                                  text: DateFormat('dd-MM-yyyy').format(parsedDate),
+                                );
+                                return Consumer<SalesExecutiveProvider>(
+                                    builder: (context57,saleExPro,child) {
+                                      return CalenderBoxWithDateSalesReport(
+                                        iconColor: blue3F9D,
+                                        onDateSelected: (DateTime selectedDate) {
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                          saleExPro.fetchSalesByCoupon(userId,firstDate,endDate);
+                                        },
+                                        controller: dateController,);
+                                    }
+                                );
+                              }
+                          ),
+
+                        ],
+                      );
+                    }
                   ),
                 ),
               ),

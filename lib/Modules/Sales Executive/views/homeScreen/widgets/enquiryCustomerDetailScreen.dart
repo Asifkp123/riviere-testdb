@@ -1971,8 +1971,8 @@ class _EnquiryCustomerDetailsScreenState
           visible: widget.fromWhere != 'BRANCH_MANAGER',
           child: Consumer2<SalesExecutiveProvider, SalesManProvider>(
               builder: (context223, provider, salesManPro, child) {
-            print(
-                "💰 CustomerPrice: ${widget.customerData.customerPrice} | RegionPrice: ${provider.regionWaterPrice} ");
+            // print(
+            //     "💰 CustomerPrice: ${widget.customerData.customerPrice} | RegionPrice: ${provider.regionWaterPrice} ");
             bool isPriceReduced =
                 widget.customerData.customerPrice < provider.regionWaterPrice;
             bool isRejectedOrEmpty = (isPriceReduced &&
