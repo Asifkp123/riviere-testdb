@@ -2086,6 +2086,42 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  Future<List<String>> getLocationByRegionCC(
+      BuildContext context, String region) async {
+    if (region.isEmpty) {
+      print("No region selected, no Location to display");
+      availableLoc = [];
+      notifyListeners();
+      return [];
+    } else {
+      try {
+        // Query Firestore for locations matching the region
+        final querySnapshot = await db
+            .collection("LOCATIONS")
+            .where("LOCATION_REGION", isEqualTo: region)
+            .get();
+
+        // Process the results
+        List<String> locationList = [];
+
+        for (var doc in querySnapshot.docs) {
+          String location = doc.data()["LOCATION_NAME"] ?? "-";
+          if (location != "-") {
+            locationList.add(location);
+          }
+        }
+
+        print("Location for Region $region: $locationList");
+        availableLoc = locationList;
+        notifyListeners();
+        return locationList;
+      } catch (e) {
+        print("Error fetching Location for Region $region: $e");
+        return [];
+      }
+    }
+  }
+
   Map<String, String> _buildingIdMap = {};
   String _buildingId = "";
 
@@ -2355,8 +2391,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fiveGallonFacilityController.clear();
     customerBuildingLocation.clear();
     streetNameController.clear();
+    landMarkController.clear();
     whatsappNumbers.clear(); // Use clear() instead of reassigning
-    _regionName = 'Dubai'; // Reses='Dubai';
+    _regionName = '';
+    _regionId = '';
     notifyListeners(); // Notify widgets of the state change
   }
 
@@ -4304,11 +4342,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String mainNumber = customerMobileNumbers.isNotEmpty
           ? customerMobileNumbers[0]
           : mobileNumberController.text.trim();
-      print("main number......... $mainNumber");
-      print("customerMobileNumbers: $customerMobileNumbers");
-      print("whatsappNumbers: $whatsappNumbers");
-      print("isSameAsMobile: $isSameAsMobile");
-      print("previousAmountController: ${previousAmountController.text}");
 
       // Ensure we always have at least one phone number
       if (customerMobileNumbers.isEmpty &&

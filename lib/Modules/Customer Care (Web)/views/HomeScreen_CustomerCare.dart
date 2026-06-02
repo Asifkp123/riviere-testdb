@@ -48,7 +48,7 @@ import 'activityLogs/activities_new_structure/activities_new_structure_dashboard
 // Current local app version (increment this to e.g. "2" before building and deploying)
 const String localCCVersion = "6";
 
-class HomeScreen_CustomerCare extends StatefulWidget {
+  class HomeScreen_CustomerCare extends StatefulWidget {
   HomeScreen_CustomerCare({super.key});
 
   @override
