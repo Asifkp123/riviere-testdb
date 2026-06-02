@@ -83,12 +83,12 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
       final results = await Future.wait([
         collection
             .where("CALL_TYPE", isEqualTo: 'TICKET')
-            .where("COMPLAINT_STATUS", isEqualTo: "PENDING")
+            .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
             .count()
             .get(),
         collection
             .where("CALL_TYPE", isEqualTo: 'TICKET')
-            .where("COMPLAINT_STATUS", isEqualTo: "COMPLETED")
+            .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
             .count()
             .get(),
       ]);
@@ -234,12 +234,12 @@ class CustomerCareManagerDashboardProvider with ChangeNotifier {
       final results = await Future.wait([
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-            .where("CALLED_STATUS", isEqualTo: ['Pending','Attending'])
+            .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
             .count()
             .get(),
         baseQuery
             .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-            .where("CALLED_STATUS", isEqualTo: 'Completed')
+            .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
             .count()
             .get(),
         baseQuery

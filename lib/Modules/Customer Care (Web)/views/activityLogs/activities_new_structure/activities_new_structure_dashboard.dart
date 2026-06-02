@@ -1589,7 +1589,8 @@ class StatusSummaryBar extends StatelessWidget {
                   ),
                 if (selectedCategory == 'All') sizedBoxWT5,
 
-                (selectedCategory == 'Tickets Raised' ||
+                (
+                    // selectedCategory == 'Tickets Raised' ||
                     selectedCategory == 'All')
                     ? Container(
                   height: height / 16.5,

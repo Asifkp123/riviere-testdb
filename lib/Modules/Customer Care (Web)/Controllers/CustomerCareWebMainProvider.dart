@@ -26663,7 +26663,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
-        restrictSearchableAttributes: ['CUSTOMER_NAME', 'CUSTOMER_ID'],
+        restrictSearchableAttributes: ['CUSTOMER_NAME', 'CUSTOMER_ID','CUSTOMER_CODE','CUSTOMER_PHONE'],
       );
 
       final response = await _client.search(
@@ -26750,7 +26750,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (baseFilters != null) baseFilters,
         'CUSTOMER_STATUS:"$status"',
       ].join(' AND ');
-
       return _client.search(
         searchMethodParams: SearchMethodParams(
           requests: [
@@ -26759,6 +26758,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               query: queryText?.trim() ?? "",
               hitsPerPage: 0,
               filters: filter,
+                restrictSearchableAttributes: ['CUSTOMER_NAME', 'CUSTOMER_ID','CUSTOMER_CODE','CUSTOMER_PHONE']
             )
           ],
         ),
@@ -26772,6 +26772,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (int i = 0; i < statuses.length; i++) {
       final result = responses[i].results.first;
       counts[statuses[i]] = result['nbHits'] ?? 0;
+
     }
 
     customerCounts = counts;
@@ -26921,5 +26922,115 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void setLoading(bool value) {
     addTicketToloader = value;
     notifyListeners();
+  }
+  Future<void> exportCustomerReportExcel(
+      BuildContext context,
+      List<CustomerReportModel> customers,
+      ) async {
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+
+    sheet.name = "Customer Report";
+
+    final headers = [
+      "SL.No",
+      "Region",
+      "Route",
+      "Customer Name",
+      "Customer ID",
+      "Joined Date",
+      "Mobile Number",
+      "Service Day",
+      "DSR Bottles",
+      "Address",
+      "Building Name",
+      "Floor Number",
+      "Room Number",
+      "Date Of Enquiry",
+      "Follow Up Date",
+      "Customer Status",
+    ];
+
+    // Title
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+
+    final title = sheet.getRangeByIndex(1, 1);
+    title.setText("Customer Report");
+    title.cellStyle.bold = true;
+    title.cellStyle.fontSize = 18;
+    title.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Headers
+    for (int i = 0; i < headers.length; i++) {
+      final cell = sheet.getRangeByIndex(2, i + 1);
+
+      cell.setText(headers[i]);
+      cell.cellStyle.bold = true;
+      cell.cellStyle.backColor = '#D9EAF7';
+      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+
+      sheet.setColumnWidthInPixels(i + 1, 180);
+    }
+
+    // Data
+    int row = 3;
+
+    for (final customer in customers) {
+      final joinedDate = customer.addedDate != null
+          ? DateFormat('dd/MM/yyyy').format(customer.addedDate!)
+          : '';
+
+      final enquiryDate = customer.enquiryDate != null
+          ? DateFormat('dd/MM/yyyy').format(customer.enquiryDate!)
+          : '';
+
+      final followUpDate = customer.followUpDate != null
+          ? DateFormat('dd/MM/yyyy').format(customer.followUpDate!)
+          : '';
+
+      final rowData = [
+        customer.serialNo.toString(),
+        customer.region,
+        customer.route,
+        customer.customerName,
+        customer.customerCode.isNotEmpty
+            ? customer.customerCode
+            : customer.customerId,
+        joinedDate,
+        customer.customerPhone,
+        customer.serviceDay.join(', '),
+        customer.dsrBottles.toString(),
+        customer.location,
+        customer.buildingName,
+        customer.floor,
+        customer.roomNumber,
+        enquiryDate,
+        followUpDate,
+        customer.customerStatus,
+      ];
+
+      for (int col = 0; col < rowData.length; col++) {
+        final cell = sheet.getRangeByIndex(row, col + 1);
+
+        cell.setText(rowData[col]);
+        cell.cellStyle.hAlign = xlsio.HAlignType.center;
+        cell.cellStyle.vAlign = xlsio.VAlignType.center;
+        cell.cellStyle.wrapText = true;
+      }
+
+      row++;
+    }
+
+    final bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    html.AnchorElement(href: url)
+      ..setAttribute('download', 'Customer_Report.xlsx')
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
   }
 }
