@@ -20842,7 +20842,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Set flag to indicate we're editing a phone order
     _isEditingPhoneOrder = true;
 
-    _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
+    if (item.phoneOrderDeliveryDate.isNotEmpty && item.phoneOrderDeliveryDate != '-') {
+      try {
+        _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
+      } catch (e) {
+        try {
+          final parts = item.phoneOrderDeliveryDate.split('-');
+          if (parts.length == 3) {
+            int day = int.parse(parts[0]);
+            int month = int.parse(parts[1]);
+            int year = int.parse(parts[2]);
+            _selectedDate = DateTime(year, month, day);
+          } else {
+            _selectedDate = DateTime.now();
+          }
+        } catch (_) {
+          _selectedDate = DateTime.now();
+        }
+      }
+    } else {
+      _selectedDate = DateTime.now();
+    }
 
     // Set selectedProductsForCC from the activity model
     selectedProductsForCC = item.productModel;
@@ -20934,12 +20954,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       try {
         _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
       } catch (e) {
-        print("Error parsing date: $e");
-        // If parsing fails, you could set a default date or keep it null
-        _selectedDate = DateTime.now(); // Default to current date
+        try {
+          final parts = item.phoneOrderDeliveryDate.split('-');
+          if (parts.length == 3) {
+            int day = int.parse(parts[0]);
+            int month = int.parse(parts[1]);
+            int year = int.parse(parts[2]);
+            _selectedDate = DateTime(year, month, day);
+          } else {
+            _selectedDate = DateTime.now();
+          }
+        } catch (_) {
+          _selectedDate = DateTime.now();
+        }
       }
     } else {
-      _selectedDate = null; // Or set to default value
+      _selectedDate = null;
     }
 
     print("date parsed successfully");
