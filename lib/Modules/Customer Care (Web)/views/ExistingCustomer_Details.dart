@@ -1087,26 +1087,16 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                           value.selectedAgents
                                                               .clear();
                                                           value.selectedAll = false;
-                                                          value.regionName =
-                                                              'Dubai'; // Reses='Dubai';
+                                                          value.regionName = 'Dubai'; // Reses='Dubai';
                                                           value.selectRegion(0);
-                                                          value.getCoupenProducts(
-                                                              region);
+                                                          value.getCoupenProducts(region);
         
-                                                          value
-                                                              .getRoutesByRegionCCForRoute(
-                                                                  context, region);
-                                                          value
-                                                              .updateProductPricesForRegion(
-                                                                  region);
-                                                          value.getBuildingsByRegion(
-                                                            value.regionName,
-                                                          );
+                                                          value.getRoutesByRegionCCForRoute(context, region);
+                                                          value.updateProductPricesForRegion(region);
+                                                          value.getBuildingsByRegion(value.regionName,);
         
-                                                          value.fetchDSRbottle(
-                                                              customer);
-                                                          value
-                                                              .fetchShiftLocationJobRoles();
+                                                          value.fetchDSRbottle(customer);
+                                                          value.fetchShiftLocationJobRoles();
         
                                                           showDialog(
                                                             context: context,

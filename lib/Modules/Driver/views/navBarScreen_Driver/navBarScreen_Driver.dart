@@ -479,7 +479,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                               scale:4,
                               'assets/icons/serviceAgreementNew.png'),
                         ),
-                        label: 'Service Agreements333',
+                        label: 'Service Agreements',
                       ),
                       BottomNavigationBarItem(
                         icon: Container(
