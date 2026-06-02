@@ -29,6 +29,7 @@ import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart
 import '../AddotherProduct_DropDown.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../route_dropdown_widget.dart';
+import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
 class ShiftCustomer_showDialogue extends StatelessWidget {
   String cusID;
@@ -112,6 +113,12 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                         padding: const EdgeInsets.only(right: 20.0),
                         child: InkWell(
                           onTap: () {
+                            try {
+                              final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                              salesExPro.enquiryCustomerLocationCt.clear();
+                            } catch (e) {
+                              print("Error clearing salesExPro shiftedLocation: $e");
+                            }
                             finish(context);
                           },
                           child: const Icon(
@@ -252,10 +259,15 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           provider.toggleRegion(
                                               region.regionName,
                                               region.regionId);
-                                          provider.getBuildingsByRegion(
-                                              region.regionName);
                                           provider.getRoutesByRegionCCForRoute(
                                               context, region.regionName);
+                                          try {
+                                            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                            final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
+                                            salesExPro.fetchLocation(selectedRoute, region.regionName);
+                                          } catch (e) {
+                                            print("Error fetching location on region select: $e");
+                                          }
                                         },
                                         child: Container(
                                           width: 210,
@@ -332,6 +344,74 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: "Location",
+                                            fontSize: font10,
+                                            fontweight: wt400,
+                                            color: grey9B9B,
+                                          ),
+                                          const Text(
+                                            ' *',
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT5,
+                                      Consumer<SalesExecutiveProvider>(
+                                        builder: (context, salesExPro, child) {
+                                          return Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 10),
+                                            height: height / 22,
+                                            width: MediaQuery.of(context).size.width * 0.8,
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: TextFormField(
+                                              controller: salesExPro.enquiryCustomerLocationCt,
+                                              readOnly: true,
+                                              onTap: () async {
+                                                final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
+                                                final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
+                                                
+                                                await salesExPro.fetchLocation(selectedRoute, selectedRegion);
+                                                salesExPro.setSelectedLocation();
+                                                await showLocationBottomSheet(
+                                                    context,
+                                                    salesExPro.enquiryCustomerLocationCt.text,
+                                                    selectedRoute,
+                                                    selectedRegion,
+                                                    _formKey);
+                                                final loc = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                if (loc.isNotEmpty) {
+                                                  provider.getBuildingsByRegion(selectedRegion, loc);
+                                                }
+                                              },
+                                              decoration: textFieldDecoration.copyWith(
+                                                hintText: "Select Location",
+                                                hintStyle: TextStyle(
+                                                  fontSize: font10,
+                                                  fontWeight: wt400,
+                                                  color: Colors.grey,
+                                                ),
+                                              ),
+                                              style: textFieldStyle,
+                                              validator: (value) {
+                                                if (value == null || value.isEmpty) {
+                                                  return 'Please select Location';
+                                                }
+                                                return null;
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      sizedBoxHT20,
+                                      Row(
+                                        children: [
+                                          Text_Widget(
+                                            text: "Building Location",
                                             fontSize: font10,
                                             fontweight: wt400,
                                             color: grey9B9B,
@@ -729,14 +809,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     .buildingNameShiftCustomerController
                                                     .text = value;
 
-                                                provider
-                                                    .buildingNumberAutoController
-                                                    .clear();
-                                                provider
-                                                    .buildingNumberShiftCustomerController
-                                                    .clear();
-                                                provider.routeController
-                                                    .clear();
                                                 provider.selectedBuilding =
                                                     null;
                                               },
@@ -875,14 +947,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                           .buildingNumberShiftCustomerController
                                                           .text = value;
 
-                                                      provider
-                                                          .buildingNameAutoController
-                                                          .clear();
-                                                      provider
-                                                          .buildingNameShiftCustomerController
-                                                          .clear();
-                                                      provider.routeController
-                                                          .clear();
                                                       provider.selectedBuilding =
                                                           null;
                                                     },
@@ -1895,6 +1959,12 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
+                                        try {
+                                          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                          salesExPro.enquiryCustomerLocationCt.clear();
+                                        } catch (e) {
+                                          print("Error clearing salesExPro shiftedLocation: $e");
+                                        }
                                         finish(context);
                                       },
                                       child: Container(
@@ -2049,6 +2119,12 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
 
                                             if (result.success) {
                                               value10.clearShiftCustomer();
+                                              try {
+                                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                salesExPro.enquiryCustomerLocationCt.clear();
+                                              } catch (e) {
+                                                print("Error clearing salesExPro shiftedLocation: $e");
+                                              }
                                               Navigator.of(context).pop();
                                             }
                                           },

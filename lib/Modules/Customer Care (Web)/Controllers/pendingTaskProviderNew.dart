@@ -1475,7 +1475,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
     // 2. Map existing data to controllers/variables
     print("2. Calling updateShiftLocation()...");
-    provider.updateShiftLocation(activity);
+    provider.updateShiftLocation(activity, context);
 
     // 3. Set editing mode flag
     provider.isEditing = true;

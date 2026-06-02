@@ -19125,6 +19125,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     ticketData['SHIFTING_LOCATION'] = mapPro.address.trim();
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    ticketData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
     ticketData['SHIFTED_LAND_MARK'] =
         landmarkShiftCustomerController.text.trim();
     ticketData['SHIFTED_BUILDING_NAME'] =
@@ -19537,6 +19539,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       updatedData['SHIFTING_LOCATION'] = mapPro.address.trim();
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
       updatedData['SHIFTED_STREET_NAME'] =
           streetNameForShiftCustomerController.text.trim();
       updatedData['SHIFTED_LAND_MARK'] =
@@ -19993,7 +19997,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String? get selectedShiftedRegion => _selectedShiftedRegion;
 
-  void updateShiftLocation(ActivityModel item) {
+  void updateShiftLocation(ActivityModel item, [BuildContext? context]) {
+    if (context != null && item.shiftedLocation != null && item.shiftedLocation != "-") {
+      try {
+        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+        salesExPro.enquiryCustomerLocationCt.text = item.shiftedLocation;
+        
+        final resolvedRegion = item.shiftedRegion?.isNotEmpty == true ? item.shiftedRegion! : item.customerRegion ?? '';
+        final resolvedRoute = item.shiftedRoute?.isNotEmpty == true ? item.shiftedRoute! : item.customerRoute ?? '';
+        if (resolvedRegion.isNotEmpty && resolvedRoute.isNotEmpty) {
+          salesExPro.fetchLocation(resolvedRoute, resolvedRegion);
+        }
+        
+        getBuildingsByRegion(resolvedRegion, item.shiftedLocation);
+      } catch (e) {
+        print("Error updating shifted location in provider: $e");
+      }
+    }
     // Fix 1: Fall back to customerRegion/customerRoute when shifted fields are empty
     _selectedShiftedRegion = (item.shiftedRegion?.isNotEmpty == true)
         ? item.shiftedRegion
@@ -20096,7 +20116,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectRegion(regionIndex);
           updateRegionForProductPriceChange(region.regionName);
           toggleRegion(region.regionName, region.regionId);
-          getBuildingsByRegion(region.regionName);
           getRoutesByRegionCCForRoute(context, region.regionName);
         }
       }
@@ -20143,12 +20162,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else if (address.isNotEmpty) {
         mapPro.setSelectedAddress(address);
       }
+
+      final String profileLocation = customerDetails['LOCATION']?.toString() ?? '';
+      if (profileLocation.isNotEmpty) {
+        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+        salesExPro.enquiryCustomerLocationCt.text = profileLocation;
+        
+        if (customerRegionName.isNotEmpty && routeNum.isNotEmpty) {
+          salesExPro.fetchLocation(routeNum, customerRegionName);
+        }
+        
+        getBuildingsByRegion(customerRegionName, profileLocation);
+      }
     } else if (value == false) {
-      clearSameBuildingData(mapPro);
+      clearSameBuildingData(mapPro, context);
     }
   }
 
-  void clearSameBuildingData(MapProvider mapPro) {
+  void clearSameBuildingData(MapProvider mapPro, [BuildContext? context]) {
+    if (context != null) {
+      try {
+        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+        salesExPro.enquiryCustomerLocationCt.clear();
+      } catch (e) {
+        print("Error clearing shifted location: $e");
+      }
+    }
     routeController.clear();
     routeNo = '';
     buildingNumberShiftCustomerController.clear();
@@ -26859,7 +26898,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getBuildingsByRegion(String regionId) async {
+  Future<void> getBuildingsByRegion(String regionId, [String? locationName]) async {
+    print(locationName);
+    print("locationName123");
     buildingList.clear();
     selectedBuilding = null;
 
@@ -26871,6 +26912,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     Query query = FirebaseFirestore.instance.collection('BUILDINGS');
 
     query = query.where('REGION', isEqualTo: regionId);
+    if (locationName != null && locationName.isNotEmpty && locationName != '-') {
+      query = query.where('LOCATION', isEqualTo: locationName);
+    }
 
     final querySnapshot = await query.get();
 

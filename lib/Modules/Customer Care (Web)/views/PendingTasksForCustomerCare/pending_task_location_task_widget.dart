@@ -845,7 +845,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                                                                             print("dddddd+${activity.id}");
                                                                             print("agfsgshgjshassigned to+${activity.assignedTo}");
                                                                             print("dddddd-----------+${activity.customerId}");
-                                                                            value100.updateShiftLocation(activity);
+                                                                            value100.updateShiftLocation(activity, context);
                                                                             value100.isEditing = true;
                                                                             value100.fetchShiftLocationJobRoles();
 

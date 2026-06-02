@@ -14,12 +14,12 @@ import 'TextFormField_Widget.dart';
 import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-void showLocationBottomSheet(BuildContext context, String locationController,
-    String route, String region, GlobalKey<FormState> formKey) {
+Future<void> showLocationBottomSheet(BuildContext context, String locationController,
+    String route, String region, GlobalKey<FormState> formKey) async {
   TextEditingController searchController = TextEditingController();
   searchController.text = locationController;
   int? selectedIndex;
-  showModalBottomSheet(
+  await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
