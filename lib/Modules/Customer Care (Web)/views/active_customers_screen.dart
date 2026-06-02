@@ -18,6 +18,7 @@ import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import '../Controllers/pendingTasksProvider.dart';
 import '../Widgets/appbarWidget/navigation_row_widget.dart';
 
 class ActiveCustomersScreen extends StatelessWidget {
@@ -103,107 +104,110 @@ class ActiveCustomersScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Container(
-                          height: 40,
-                          width: width / 5,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(26.0),
-                            border: Border.all(color: grey9B9B),
+                        Tooltip(
+                          message: 'Search by name, phone number, code, or ID',
+                          child: Container(
+                            height: 40,
+                            width: width / 5,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(26.0),
+                              border: Border.all(color: grey9B9B),
 
-                            color: whiteFFFF,
-                            // boxShadow: [
-                            //   BoxShadow(
-                            //     color: Colors.black.withOpacity(0.1),
-                            //     blurRadius: 10,
-                            //     spreadRadius: 2,
-                            //     offset: Offset(0, 1),
-                            //   ),
-                            // ],
-                          ),
-                          // alignment: Alignment.center,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: width / 6,
-                                child: TextField(
-                                  controller: provider.searchCustomerCtrl,
-                                  // onChanged: (value) {
-                                  //   provider.setSearchQuery(value);
-                                  // },
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 27, vertical: 12),
-                                    // suffix: InkWell(
-                                    //   onTap: (){
-                                    //
-                                    //     provider.fetchInitialCustomers();
-                                    //   },
-                                    //   child: Container(
-                                    //     margin: EdgeInsets.only(top: 10),
-                                    //     width: 35,
-                                    //     height: 35,
-                                    //     // padding: EdgeInsets.all(5),
-                                    //     decoration: BoxDecoration(
-                                    //       shape: BoxShape.circle,
-                                    //       color: blue3F9D,
-                                    //     ),
-                                    //     alignment: Alignment.center,
-                                    //     child: const Icon(
-                                    //       Icons.search,
-                                    //       color: Colors.white,
-                                    //     ),
-                                    //   ),
-                                    // ),
-                                    hintText: 'Search by Name and ID',
-                                    hintStyle: const TextStyle(
-                                        color: grey9B9B,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w400),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderSide:
-                                          const BorderSide(color: Colors.white),
-                                      borderRadius: BorderRadius.circular(26.0),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderSide:
-                                          const BorderSide(color: Colors.white),
-                                      borderRadius: BorderRadius.circular(26.0),
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderSide:
-                                          const BorderSide(color: Colors.white),
-                                      borderRadius: BorderRadius.circular(26.0),
+                              color: whiteFFFF,
+                              // boxShadow: [
+                              //   BoxShadow(
+                              //     color: Colors.black.withOpacity(0.1),
+                              //     blurRadius: 10,
+                              //     spreadRadius: 2,
+                              //     offset: Offset(0, 1),
+                              //   ),
+                              // ],
+                            ),
+                            // alignment: Alignment.center,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: width / 6,
+                                  child: TextField(
+                                    controller: provider.searchCustomerCtrl,
+                                    // onChanged: (value) {
+                                    //   provider.setSearchQuery(value);
+                                    // },
+                                    decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.symmetric(
+                                          horizontal: 27, vertical: 12),
+                                      // suffix: InkWell(
+                                      //   onTap: (){
+                                      //
+                                      //     provider.fetchInitialCustomers();
+                                      //   },
+                                      //   child: Container(
+                                      //     margin: EdgeInsets.only(top: 10),
+                                      //     width: 35,
+                                      //     height: 35,
+                                      //     // padding: EdgeInsets.all(5),
+                                      //     decoration: BoxDecoration(
+                                      //       shape: BoxShape.circle,
+                                      //       color: blue3F9D,
+                                      //     ),
+                                      //     alignment: Alignment.center,
+                                      //     child: const Icon(
+                                      //       Icons.search,
+                                      //       color: Colors.white,
+                                      //     ),
+                                      //   ),
+                                      // ),
+                                      hintText: 'Search by name, phone number, code, or ID',
+                                      hintStyle: const TextStyle(
+                                          color: grey9B9B,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w400),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide:
+                                            const BorderSide(color: Colors.white),
+                                        borderRadius: BorderRadius.circular(26.0),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide:
+                                            const BorderSide(color: Colors.white),
+                                        borderRadius: BorderRadius.circular(26.0),
+                                      ),
+                                      border: OutlineInputBorder(
+                                        borderSide:
+                                            const BorderSide(color: Colors.white),
+                                        borderRadius: BorderRadius.circular(26.0),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
 
-                              ///commented on 28/10/2025
-                              // InkWell(
-                              //   onTap: (){
-                              //     if(provider.searchCustomerCtrl.text.isNotEmpty) {
-                              //       provider.setSearchQuery(provider.searchCustomerCtrl.text);
-                              //       provider.fetchInitialCustomers();
-                              //     }
-                              //   },
-                              //   child: Container(
-                              //     // margin: EdgeInsets.only(top: 10),
-                              //     width: 35,
-                              //     height: 35,
-                              //     // padding: EdgeInsets.all(5),
-                              //     decoration: const BoxDecoration(
-                              //       shape: BoxShape.circle,
-                              //       color: blue3F9D,
-                              //     ),
-                              //     alignment: Alignment.center,
-                              //     child: const Icon(
-                              //       Icons.search,
-                              //       color: Colors.white,
-                              //     ),
-                              //   ),
-                              // )
-                            ],
+                                ///commented on 28/10/2025
+                                // InkWell(
+                                //   onTap: (){
+                                //     if(provider.searchCustomerCtrl.text.isNotEmpty) {
+                                //       provider.setSearchQuery(provider.searchCustomerCtrl.text);
+                                //       provider.fetchInitialCustomers();
+                                //     }
+                                //   },
+                                //   child: Container(
+                                //     // margin: EdgeInsets.only(top: 10),
+                                //     width: 35,
+                                //     height: 35,
+                                //     // padding: EdgeInsets.all(5),
+                                //     decoration: const BoxDecoration(
+                                //       shape: BoxShape.circle,
+                                //       color: blue3F9D,
+                                //     ),
+                                //     alignment: Alignment.center,
+                                //     child: const Icon(
+                                //       Icons.search,
+                                //       color: Colors.white,
+                                //     ),
+                                //   ),
+                                // )
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10.0),
@@ -1054,6 +1058,56 @@ class ActiveCustomersScreen extends StatelessWidget {
                         backgroundColor: blueF3FF,
                         textColor: blue3F9D,
                       ),
+                      const Spacer(),
+                      Consumer2<PendingTasksProvider,
+                          CustomerCareWebMainProvider>(
+                          builder:
+                              (context, pendingPro, customerPro, child) {
+                            return InkWell(
+                              onTap: () {
+                                print("Downloading...");
+                                customerPro.exportCustomerReportExcel(context,customerPro.filterCustomersReportList);
+                              },
+                              child: Container(
+                                height: height / 16.5,
+                                width: width / 10,
+                                decoration: BoxDecoration(
+                                  color: clFFFFFF,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      blurRadius: 6,
+                                      spreadRadius: -0.25,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/excel icon.png",
+                                      scale: 4.5,
+                                      color: const Color(0xff238D3E),
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: "Download",
+                                      fontSize: width / 108,
+                                      fontweight: wt500,
+                                      color: const Color(0xff238D3E),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
                     ],
                   ),
                 );
