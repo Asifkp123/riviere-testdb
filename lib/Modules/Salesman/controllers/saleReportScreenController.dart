@@ -106,6 +106,12 @@ for(var element in filterSalesByCardList){
   }
   setDashboardDate(DateTime date){
     dashboardDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    reportDateController.text=DateFormat('dd-MM-yyyy').format(date);
+    salesByCashDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    salesByCardDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    couponBookSaleDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    salesCorporateDateCt.text=DateFormat('dd-MM-yyyy').format(date);
+    salesPenaltyDateCt.text=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
   Future<void> fetchDashboardReportForSalesman(

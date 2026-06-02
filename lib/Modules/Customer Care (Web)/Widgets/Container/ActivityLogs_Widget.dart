@@ -326,11 +326,18 @@ class ActivityLogs_Widget extends StatelessWidget {
             ),
             sizedBoxHT5,
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
                   text: outputDateTimeFormat.format(log.createdDateTime),
                   fontSize: font10,
                   fontweight: wt400,
+                  color: grey5454,
+                ),
+                Text_Widget(
+                  text: "Order No: ${log.orderNumber}",
+                  fontSize: font10,
+                  fontweight: wt500,
                   color: grey5454,
                 ),
               ],
@@ -794,11 +801,18 @@ class ActivityLogs_Widget extends StatelessWidget {
 
             /// 🔹 Created Date
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
                   text: outputDateTimeFormat.format(log.createdDateTime),
                   fontSize: font10,
                   fontweight: wt400,
+                  color: grey5454,
+                ),
+                Text_Widget(
+                  text: "Order No: ${log.orderNumber}",
+                  fontSize: font10,
+                  fontweight: wt500,
                   color: grey5454,
                 ),
               ],
@@ -1024,11 +1038,18 @@ class ActivityLogs_Widget extends StatelessWidget {
             ),
             sizedBoxHT5,
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(
                   text: outputDateTimeFormat.format(log.createdDateTime),
                   fontSize: font10,
                   fontweight: wt400,
+                  color: grey5454,
+                ),
+                Text_Widget(
+                  text: "Order No: ${log.orderNumber}",
+                  fontSize: font10,
+                  fontweight: wt500,
                   color: grey5454,
                 ),
               ],
@@ -1327,6 +1348,12 @@ class ActivityLogs_Widget extends StatelessWidget {
                   text: outputDateTimeFormat.format(log.createdDateTime),
                   fontSize: font10,
                   fontweight: wt400,
+                  color: grey5454,
+                ),
+                Text_Widget(
+                  text: "Order No: ${log.orderNumber}",
+                  fontSize: font10,
+                  fontweight: wt500,
                   color: grey5454,
                 ),
               ],

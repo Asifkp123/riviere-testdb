@@ -33,7 +33,7 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
         return Scaffold(
           backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(
-            title: 'Service Agreements555',
+            title: 'Service Agreements',
             onBackPressed: () => Navigator.pop(context),
             height: height / 12.7,
           ),

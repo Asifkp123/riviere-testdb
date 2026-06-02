@@ -2166,14 +2166,14 @@ class TaskListItem extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: Colors.grey[500]),
         const SizedBox(width: 4),
-        Text(
-          "$label: ",
-          style: GoogleFonts.poppins(
-            color: Colors.grey[500],
-            fontWeight: FontWeight.w500,
-            fontSize: 12,
-          ),
-        ),
+        // Text(
+        //   "$label: ",
+        //   style: GoogleFonts.poppins(
+        //     color: Colors.grey[500],
+        //     fontWeight: FontWeight.w500,
+        //     fontSize: 12,
+        //   ),
+        // ),
         Text(
           value,
           style: GoogleFonts.poppins(
@@ -2276,7 +2276,7 @@ class TaskListItem extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 4,
                 children: [
-                  _buildInfoField(Icons.receipt_long_outlined, "Order ID", task.id),
+                  _buildInfoField(Icons.receipt_long_outlined, "Order No", task.orderNumber),
                   _buildInfoField(Icons.alt_route, "Route", routeStr),
                   _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
                   _buildInfoField(Icons.apartment, "Building", buildingStr),
@@ -2761,7 +2761,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                           MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
-                                              "#${task.sl}",
+                                              "#${task.sl} (${task.orderNumber})",
                                               style: GoogleFonts.poppins(
                                                 color: black5454,
                                                 fontWeight: FontWeight.w400,

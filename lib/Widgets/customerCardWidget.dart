@@ -318,48 +318,42 @@ class CustomerCardWidget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT5,
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 4, horizontal: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: const Color.fromARGB(125, 244, 244, 245),
-                    ),
-                  // width: width/2.5,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: 'Service Day : ',
-                          fontSize: font13,
-                          fontweight: wt500,
-                        ),
-                        SizedBox(
-                          width: width/3,
-                          child: Text_Widget(
-                            text: enquiry.serviceDay.isNotEmpty
-                                ? enquiry.serviceDay
-                                .map((day) {
-                              final d = day.toString().toUpperCase();
-                              const map = {
-                                'MONDAY': 'Mon',
-                                'TUESDAY': 'Tue',
-                                'WEDNESDAY': 'Wed',
-                                'THURSDAY': 'Thu',
-                                'FRIDAY': 'Fri',
-                                'SATURDAY': 'Sat',
-                                'SUNDAY': 'Sun',
-                              };
-                              return map[d] ?? d;
-                            })
-                                .join(', ')
-                                : '',
-                            fontSize: font13,
-                            fontweight: wt500,
+                  Align(
+                    alignment: AlignmentGeometry.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: const Color.fromARGB(125, 244, 244, 245),
+                      ),
+                    // width: width/2.5,
+                      child:
+                          SizedBox(
+                            width: width/1.8,
+                            child: Text_Widget(
+                              text: enquiry.serviceDay.isNotEmpty
+                                  ? enquiry.serviceDay
+                                  .map((day) {
+                                final d = day.toString().toUpperCase();
+                                const map = {
+                                  'MONDAY': 'Mon',
+                                  'TUESDAY': 'Tue',
+                                  'WEDNESDAY': 'Wed',
+                                  'THURSDAY': 'Thu',
+                                  'FRIDAY': 'Fri',
+                                  'SATURDAY': 'Sat',
+                                  'SUNDAY': 'Sun',
+                                };
+                                return map[d] ?? d;
+                              })
+                                  .join(', ')
+                                  : '',
+                              fontSize: font12,
+                              fontweight: wt500,
+                            ),
                           ),
-                        ),
-                      ],
+
                     ),
                   ),
                 ],

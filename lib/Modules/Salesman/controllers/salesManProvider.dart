@@ -859,6 +859,7 @@ class SalesManProvider extends ChangeNotifier {
       if (customerData.lastServiceDate != null) {
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
         if (inactive) {
+        print("hereeeeee123400");
           await db.collection("CUSTOMERS").doc(customerData.customerId).set(
               {"CUSTOMER_STATUS": "INACTIVE", "INACTIVE_DATE": DateTime.now()},
               SetOptions(merge: true));

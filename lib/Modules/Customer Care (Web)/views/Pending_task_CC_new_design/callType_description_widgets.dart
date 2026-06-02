@@ -201,7 +201,7 @@ print(" task.selectedChannel");
                                                         mainAxisAlignment: MainAxisAlignment
                                                             .start,
                                                         children: [
-                                                          Text("#${index+1}",
+                                                          Text("#${index+1} (${task.orderNumber})",
                                                             style: GoogleFonts.poppins(
                                                               color: black5454,
                                                               fontWeight: FontWeight

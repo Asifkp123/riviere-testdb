@@ -3462,6 +3462,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       addEnquiryToPendingTasks(enquiryId, enquiryMap);
+      List<String> deliveryDays = selectedDeliveryDays
+          .map((e) => e.toString())
+          .toList();
+
       EnquiryModel newEnquiry = EnquiryModel(
           enquiryId,
           selectedCustomerCategory,
@@ -3493,7 +3497,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryFollowUpDate,
           DateTime.now().add(const Duration(days: 7)),
           enquiryCustomerWhatsappCt.text,
-          selectedDeliveryDays,
+          deliveryDays,
           enquiryCustomerEmailCt.text,
           enquiryCustomerBuildingLocationCt.text,
           enquiryCustomerStreetCt.text,
@@ -4608,6 +4612,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
     isPetBottleCustomer = customerDetails.isPetBottleCustomer == "YES";
     isCreditCustomer = customerDetails.isCreditCustomer == "YES";
+    _customerVatType = customerDetails.customerTaxCategory!;
     enquiryCustomerDeliveryDayCt.text = customerDetails.serviceDay.join(', ');
     if (customerDetails.serviceDay.isNotEmpty) {
       selectedDeliveryDays = List<String>.from(customerDetails.serviceDay);

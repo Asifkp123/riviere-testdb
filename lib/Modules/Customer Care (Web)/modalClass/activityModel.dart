@@ -139,6 +139,7 @@ class ActivityModel {
   String cancelledById;
   String rescheduledByName;
   String rescheduledById;
+  String orderNumber;
 
   ActivityModel(
     this.sl,
@@ -267,11 +268,12 @@ class ActivityModel {
     this.deliveryTime,
     this.customerCareCompletionRemark,
     this.cancelledByName,
-    [this.acknowledgedBy = "-", this.cancelledById = "-", this.rescheduledByName = "-", this.rescheduledById = "-"]
+    [this.acknowledgedBy = "-", this.cancelledById = "-", this.rescheduledByName = "-", this.rescheduledById = "-", this.orderNumber = "-"]
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
       {int sl = 1, String? docId}) {
+    String orderNumber = map["ORDER_NUMBER"]?.toString() ?? "-";
     // Debug logging for all fields
     print("Firestore document data: $map");
     print("ID: ${map["ID"]}");
@@ -876,6 +878,7 @@ class ActivityModel {
       map["CANCELLED_BY_ID"]?.toString() ?? "-",
       map["RESCHEDULED_BY_NAME"]?.toString() ?? "-",
       (map["RESCHEDULED_BY_ID"] ?? map["RESCHEDULED_BY"])?.toString() ?? "-",
+      orderNumber,
     );
   }
 

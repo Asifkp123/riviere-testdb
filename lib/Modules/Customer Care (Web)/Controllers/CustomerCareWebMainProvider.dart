@@ -85,10 +85,11 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 }
 
 class CustomerCareWebMainProvider with ChangeNotifier {
-  String generateShortOrderNumber() {
+  String generateShortOrderNumber([String prefix = '']) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = Random();
-    return List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+    final suffix = List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+    return "$prefix$suffix";
   }
 
   CustomerCareWebMainProvider() {
@@ -826,8 +827,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final Map<String, dynamic> phoneOrderData = {
         'ORDER_NUMBER': isEdit 
-            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()) 
-            : generateShortOrderNumber(),
+            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('PH')) 
+            : generateShortOrderNumber('PH'),
         'DELIVERY_DATE': formattedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
@@ -4283,7 +4284,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
       map["CUSTOMER_ID"] = id;
-      map["ORDER_NUMBER"] = generateShortOrderNumber();
+      map["ORDER_NUMBER"] = generateShortOrderNumber('NC');
       map["SELECTED_CHANNEL"] = selectedActionLabel;
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
@@ -13348,7 +13349,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       Map<String, dynamic>? oldDocData = oldDoc.data() as Map<String, dynamic>?;
 
       Map<String, dynamic> updatedData = {
-        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()),
+        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
         'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
@@ -14144,7 +14145,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Ticket data
       final ticketData = {
-        'ORDER_NUMBER': generateShortOrderNumber(),
+        'ORDER_NUMBER': generateShortOrderNumber('VC'),
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
@@ -14274,7 +14275,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Create updated ticket data for logs
       final ticketData = {
-        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()),
+        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('VC')),
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14290,6 +14291,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("hwew1111");
       // Update log collections if docId is provided
       if (docId.isNotEmpty) {
+        await db.collection("MARK VACATION").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_LOGS").doc(docId).update(ticketData);
 
@@ -14876,7 +14878,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(key.toLowerCase());
       addPrefixes(customerId.toLowerCase());
 
-      String ticketOrderNum = generateShortOrderNumber();
+      String ticketOrderNum = generateShortOrderNumber('TK');
 
       final ticketData = {
         'ORDER_NUMBER': ticketOrderNum,
@@ -15108,8 +15110,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final ticketData = {
         'ORDER_NUMBER': isEditing
-            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber())
-            : generateShortOrderNumber(),
+            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('OT'))
+            : generateShortOrderNumber('OT'),
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
@@ -15439,7 +15441,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(customerId.toLowerCase());
 
       final ticketData = {
-        'ORDER_NUMBER': generateShortOrderNumber(),
+        'ORDER_NUMBER': generateShortOrderNumber('SR'),
         'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? "",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
@@ -15635,7 +15637,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       final ticketData = <String, Object?>{
-        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber()),
+        'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SR')),
         'CUSTOMER_ID': customerId,
         'EDITED_BY_NAME': prefs.getString('user_name') ?? 'Unknown',
         'EDITED_BY_DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -19004,7 +19006,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     final ticketData = <String, dynamic>{
-      'ORDER_NUMBER': generateShortOrderNumber(),
+      'ORDER_NUMBER': generateShortOrderNumber('SL'),
       'CUSTOMER_MESSAGE': messageController.text,
       'CUSTOMER_ID': pro.selectedCustomerID,
       'CUSTOMER_ADDED_BY_ID': customerData['ADDED_BY_ID'] ?? '',
@@ -19576,7 +19578,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final fullTicketData = {
         ...customerData,
         ...updatedData,
-        'ORDER_NUMBER': oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber(),
+        'ORDER_NUMBER': oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SL'),
         'CUSTOMER_ID': customerId,
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
@@ -19633,6 +19635,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(docId) // ✅ existing docId
             .set(fullTicketData, SetOptions(merge: true));
       }
+
+      await db
+          .collection("CUSTOMER_LOGS")
+          .doc(docId)
+          .set(fullTicketData, SetOptions(merge: true));
 
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
@@ -20835,7 +20842,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Set flag to indicate we're editing a phone order
     _isEditingPhoneOrder = true;
 
-    _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
+    if (item.phoneOrderDeliveryDate.isNotEmpty && item.phoneOrderDeliveryDate != '-') {
+      try {
+        _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
+      } catch (e) {
+        try {
+          final parts = item.phoneOrderDeliveryDate.split('-');
+          if (parts.length == 3) {
+            int day = int.parse(parts[0]);
+            int month = int.parse(parts[1]);
+            int year = int.parse(parts[2]);
+            _selectedDate = DateTime(year, month, day);
+          } else {
+            _selectedDate = DateTime.now();
+          }
+        } catch (_) {
+          _selectedDate = DateTime.now();
+        }
+      }
+    } else {
+      _selectedDate = DateTime.now();
+    }
 
     // Set selectedProductsForCC from the activity model
     selectedProductsForCC = item.productModel;
@@ -20927,12 +20954,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       try {
         _selectedDate = DateTime.parse(item.phoneOrderDeliveryDate);
       } catch (e) {
-        print("Error parsing date: $e");
-        // If parsing fails, you could set a default date or keep it null
-        _selectedDate = DateTime.now(); // Default to current date
+        try {
+          final parts = item.phoneOrderDeliveryDate.split('-');
+          if (parts.length == 3) {
+            int day = int.parse(parts[0]);
+            int month = int.parse(parts[1]);
+            int year = int.parse(parts[2]);
+            _selectedDate = DateTime(year, month, day);
+          } else {
+            _selectedDate = DateTime.now();
+          }
+        } catch (_) {
+          _selectedDate = DateTime.now();
+        }
       }
     } else {
-      _selectedDate = null; // Or set to default value
+      _selectedDate = null;
     }
 
     print("date parsed successfully");
@@ -25835,8 +25872,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Prepare ticket data
       final ticketData = {
         'ORDER_NUMBER': docId != null
-            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber())
-            : generateShortOrderNumber(),
+            ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('RP'))
+            : generateShortOrderNumber('RP'),
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
@@ -26808,6 +26845,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             doc as QueryDocumentSnapshot<Map<String, dynamic>>))
         .toList();
 
+    print(buildingList.length);
+    print("buildingList.length");
     notifyListeners();
   }
 
