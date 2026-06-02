@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_creditCustomers.dart
 import 'package:riviere/Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:universal_html/js.dart' as js;
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -1789,11 +1790,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                     },
                   ),
                   sizedBoxWT10,
-                  Row(
-                    children: [
 
-                    ],
-                  ),
                   Consumer<CashierProvider>(
                     builder: (context32, cashierPro, child) {
                       final isExpanded = cashierPro.isExpanded;
@@ -1803,165 +1800,229 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       final Color foregroundColor =
                           isExpanded ? Colors.black87 : Colors.white;
 
-                      return Container(
-                        // Optional: Add a slight margin around the button for better spacing
-                        margin: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            // 1. Color: Use state-based colors
-                            foregroundColor: foregroundColor,
-                            backgroundColor: backgroundColor,
+                      final mainButton = ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          // 1. Color: Use state-based colors
+                          foregroundColor: foregroundColor,
+                          backgroundColor: backgroundColor,
 
-                            // 2. Shape: Rounded corners for a modern look
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-
-                            // 3. Padding: Ensure ample space
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 24, vertical: 14),
-
-                            // 4. Elevation/Shadow: Give it a nice lift
-                            elevation: 5,
-                            shadowColor: Colors.black45,
+                          // 2. Shape: Rounded corners for a modern look
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.0),
                           ),
-                          onPressed: () async {
-                            cashierPro.toggleExpand();
 
-                            if (widget.fromWhere != 'SALES_EXECUTIVE') {
-                              String? currentlySelectedStaffId;
+                          // 3. Padding: Ensure ample space
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 14),
 
-                              if (cashierPro.searchedSalesMansList.isNotEmpty) {
-                                try {
-                                  // Ensure we are accessing the correct CashierProvider instance (cashierPro)
-                                  var selectedSalesman = cashierPro
-                                      .searchedSalesMansList
-                                      .firstWhere((item) => item.isSelected);
-                                  currentlySelectedStaffId =
-                                      selectedSalesman.staffId;
-                                } catch (e) {
-                                  // If no item is selected, staffId remains null
-                                  currentlySelectedStaffId = null;
-                                }
+                          // 4. Elevation/Shadow: Give it a nice lift
+                          elevation: 5,
+                          shadowColor: Colors.black45,
+                        ),
+                        onPressed: () async {
+                          cashierPro.toggleExpand();
+
+                          if (widget.fromWhere != 'SALES_EXECUTIVE') {
+                            String? currentlySelectedStaffId;
+
+                            if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                              try {
+                                // Ensure we are accessing the correct CashierProvider instance (cashierPro)
+                                var selectedSalesman = cashierPro
+                                    .searchedSalesMansList
+                                    .firstWhere((item) => item.isSelected);
+                                currentlySelectedStaffId =
+                                    selectedSalesman.staffId;
+                              } catch (e) {
+                                // If no item is selected, staffId remains null
+                                currentlySelectedStaffId = null;
                               }
+                            }
 
-                              final startOfDay = DateTime(
-                                  cashierPro
-                                      .cashierModeOfsaleDateFilterTime.year,
-                                  cashierPro
-                                      .cashierModeOfsaleDateFilterTime.month,
-                                  cashierPro
-                                      .cashierModeOfsaleDateFilterTime.day);
-                              final endOfDay =
-                                  startOfDay.add(const Duration(days: 1));
+                            final startOfDay = DateTime(
+                                cashierPro
+                                    .cashierModeOfsaleDateFilterTime.year,
+                                cashierPro
+                                    .cashierModeOfsaleDateFilterTime.month,
+                                cashierPro
+                                    .cashierModeOfsaleDateFilterTime.day);
+                            final endOfDay =
+                                startOfDay.add(const Duration(days: 1));
 
-                              // IMPORTANT: Check if route-wise report is selected
-                              if (cashierPro.isRouteReportSelected) {
-                                print("objectssssssssssssssss");
-                                // Route-wise fetching
-                                await cashierPro
-                                    .fetchTodayBillsToGlobalMapByRoute(
-                                        widget.routeNumber,
-                                        widget.regionId,
-                                        startOfDay,
-                                        endOfDay);
-                              } else if (currentlySelectedStaffId != null) {
-                                await cashierPro.fetchTodayBillsToGlobalMap(
-                                    currentlySelectedStaffId,
-                                    startOfDay,
-                                    endOfDay);
-                              } else {
-                                // Handle the case where no StaffId is selected
-                                try {
-                                  await cashierPro.fetchTodayBillsToGlobalMap(
-                                      currentlySelectedStaffId!,
+                            // IMPORTANT: Check if route-wise report is selected
+                            if (cashierPro.isRouteReportSelected) {
+                              print("objectssssssssssssssss");
+                              // Route-wise fetching
+                              await cashierPro
+                                  .fetchTodayBillsToGlobalMapByRoute(
+                                      widget.routeNumber,
+                                      widget.regionId,
                                       startOfDay,
                                       endOfDay);
-                                } catch (e) {
-                                  // Handle the exception if the forced non-null fails
-                                  print(
-                                      "Error: currentlySelectedStaffId is null.");
-                                }
-                              }
+                            } else if (currentlySelectedStaffId != null) {
+                              await cashierPro.fetchTodayBillsToGlobalMap(
+                                  currentlySelectedStaffId,
+                                  startOfDay,
+                                  endOfDay);
                             } else {
-                              final startOfDay = DateTime(
-                                  cashierPro
-                                      .cashierModeOfsaleDateFilterTime.year,
-                                  cashierPro
-                                      .cashierModeOfsaleDateFilterTime.month,
-                                  cashierPro
-                                      .cashierModeOfsaleDateFilterTime.day);
-                              final endOfDay =
-                                  startOfDay.add(const Duration(days: 1));
-
-                              // IMPORTANT: Check if route-wise report is selected
-                              if (cashierPro.isRouteReportSelected) {
-                                // Route-wise fetching
-                                await cashierPro
-                                    .fetchTodayBillsToGlobalMapByRoute(
-                                        widget.routeNumber,
-                                        widget.regionId,
-                                        startOfDay,
-                                        endOfDay);
-                              } else if (widget.docId != '') {
+                              // Handle the case where no StaffId is selected
+                              try {
                                 await cashierPro.fetchTodayBillsToGlobalMap(
-                                    widget.docId, startOfDay, endOfDay);
+                                    currentlySelectedStaffId!,
+                                    startOfDay,
+                                    endOfDay);
+                              } catch (e) {
+                                // Handle the exception if the forced non-null fails
+                                print(
+                                    "Error: currentlySelectedStaffId is null.");
                               }
                             }
+                          } else {
+                            final startOfDay = DateTime(
+                                cashierPro
+                                    .cashierModeOfsaleDateFilterTime.year,
+                                cashierPro
+                                    .cashierModeOfsaleDateFilterTime.month,
+                                cashierPro
+                                    .cashierModeOfsaleDateFilterTime.day);
+                            final endOfDay =
+                                startOfDay.add(const Duration(days: 1));
 
-                            // Fetch summary data for the 25-column report
-                            String? sName;
-                            List<String>? sRoutes;
-                            String? sId;
-                            try {
-                              final selectedSalesman = cashierPro
-                                  .searchedSalesMansList
-                                  .firstWhere((item) => item.isSelected);
-                              sName = selectedSalesman.staffName;
-                              sRoutes = selectedSalesman.routeNumber
-                                  .map((e) => e.toString())
-                                  .toList();
-                              sId = selectedSalesman.staffId;
-                            } catch (e) {
-                              // Fallback if no specific salesman selected
-                              sName = widget.staffName;
-                              sRoutes = [widget.routeNumber];
-                              sId = widget.docId;
+                            // IMPORTANT: Check if route-wise report is selected
+                            if (cashierPro.isRouteReportSelected) {
+                              // Route-wise fetching
+                              await cashierPro
+                                  .fetchTodayBillsToGlobalMapByRoute(
+                                      widget.routeNumber,
+                                      widget.regionId,
+                                      startOfDay,
+                                      endOfDay);
+                            } else if (widget.docId != '') {
+                              await cashierPro.fetchTodayBillsToGlobalMap(
+                                  widget.docId, startOfDay, endOfDay);
                             }
+                          }
 
-                            await cashierPro.prepareSalesByCashSummaryForScreen(
-                              staffName: sName,
-                              staffRoutes: sRoutes,
-                              // staffId: sId,
-                              // context: context
-                            );
+                          // Fetch summary data for the 25-column report
+                          String? sName;
+                          List<String>? sRoutes;
+                          String? sId;
+                          try {
+                            final selectedSalesman = cashierPro
+                                .searchedSalesMansList
+                                .firstWhere((item) => item.isSelected);
+                            sName = selectedSalesman.staffName;
+                            sRoutes = selectedSalesman.routeNumber
+                                .map((e) => e.toString())
+                                .toList();
+                            sId = selectedSalesman.staffId;
+                          } catch (e) {
+                            // Fallback if no specific salesman selected
+                            sName = widget.staffName;
+                            sRoutes = [widget.routeNumber];
+                            sId = widget.docId;
+                          }
 
-                            // Toggle the expansion using the correct provider instance
-                            // cashierPro.toggleExpand();
-                            print(cashierPro.isExpanded);
-                            print(cashierPro.loaderBool);
-                            print("sssssssssssss");
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                buttonText,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                          await cashierPro.prepareSalesByCashSummaryForScreen(
+                            staffName: sName,
+                            staffRoutes: sRoutes,
+                            // staffId: sId,
+                            // context: context
+                          );
+
+                          // Toggle the expansion using the correct provider instance
+                          // cashierPro.toggleExpand();
+                          print(cashierPro.isExpanded);
+                          print(cashierPro.loaderBool);
+                          print("sssssssssssss");
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              buttonText,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              isExpanded
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              size: 20,
+                              color: isExpanded ? Colors.black : Colors.white,
+                            ),
+                          ],
+                        ),
+                      );
+
+                      if (!isExpanded) {
+                        return Container(
+                          margin: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: mainButton,
+                        );
+                      }
+
+                      return Container(
+                        margin: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            mainButton,
+                            const SizedBox(width: 15),
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                try {
+                                  final tableData = prepareTableData(
+                                      cashierPro.todayBillsMap,
+                                      cashierPro.todayLostAdjustmentMap);
+                                  final itemDetails = List<Map<String, dynamic>>.from(tableData['itemDetails'] ?? []);
+                                  final totalNetAmount = (tableData['totalNetAmount'] ?? 0.0).toDouble();
+
+                                  if (itemDetails.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('No report data available to copy.'),
+                                        backgroundColor: Colors.orange,
+                                      ),
+                                    );
+                                    return;
+                                  }
+
+                                  _copyTableToClipboard(itemDetails, totalNetAmount);
+
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Table copied to clipboard with design! Ready to paste into Excel.'),
+                                      backgroundColor: Colors.green,
+                                    ),
+                                  );
+                                } catch (e) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Failed to copy table: $e'),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.copy, size: 18),
+                              label: const Text("Copy"),
+                              style: ElevatedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                backgroundColor: Colors.green.shade700,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10.0),
                                 ),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 14),
+                                elevation: 5,
+                                shadowColor: Colors.black45,
                               ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                isExpanded
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                                size: 20,
-                                color: isExpanded ? Colors.black : Colors.white,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -4490,7 +4551,7 @@ Widget _buildSettlementRow(String label, String value, Color valueColor) {
   );
 }
 
-Widget _buildItemsTable(
+Map<String, dynamic> prepareTableData(
     Map<String, dynamic> todayBillsMap,
     Map<String, dynamic> todayLostMap,
     ) {
@@ -4551,17 +4612,6 @@ Widget _buildItemsTable(
     List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
     print('   Payment List: $paymentList');
 
-    // if (paymentList.isEmpty) {
-    //   // RETURN bills have empty PAYMENT_TYPE — treat as CASH so delivered bottles still appear
-    //   List<dynamic> agreementsCheck = billData['AGREEMENTS'] ?? [];
-    //   if (agreementsCheck.contains('RETURN')) {
-    //     print('   ℹ️ RETURN bill with empty PAYMENT_TYPE — defaulting to CASH');
-    //     paymentList = ['CASH'];
-    //   } else {
-    //     print('   ⚠️ Skipping - No payment type (FOC/M_FOC already captured above)');
-    //     return;
-    //   }
-    // }
     if (paymentList.isEmpty) {
       List<dynamic> agreementsCheck = billData['AGREEMENTS'] ?? [];
       if (agreementsCheck.contains('RETURN')) {
@@ -4864,7 +4914,6 @@ Widget _buildItemsTable(
         final item = entry.value;
         if (item is Map && item['NAME'] != null) {
           final itemName = item['NAME'].toString();
-          // final double qty = (item['QUANTITY'] ?? 0).toDouble();
           final double productFoc = (item['FOC'] ?? 0).toDouble();
           final double qty = (item['QUANTITY'] ?? 0).toDouble();
           final double price = (item['PRICE'] ?? 0).toDouble();
@@ -5215,12 +5264,6 @@ Widget _buildItemsTable(
 
   print('\n📈 Final grouped data: ${groupedData.length} entries');
 
-  if (groupedData.isEmpty) {
-    return const Center(
-      child: Text("No sold items found for today."),
-    );
-  }
-
   // final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
   final List<Map<String, dynamic>> itemDetails = groupedData.values
       .where((item) {
@@ -5280,9 +5323,29 @@ Widget _buildItemsTable(
     totalNetAmount += (item['net'] ?? 0);
   }
 
+  return {
+    'itemDetails': itemDetails,
+    'totalNetAmount': totalNetAmount,
+  };
+}
+
+Widget _buildItemsTable(
+    Map<String, dynamic> todayBillsMap,
+    Map<String, dynamic> todayLostMap,
+    ) {
+  final Map<String, dynamic> tableData = prepareTableData(todayBillsMap, todayLostMap);
+  final List<Map<String, dynamic>> itemDetails = List<Map<String, dynamic>>.from(tableData['itemDetails'] ?? []);
+  final double totalNetAmount = (tableData['totalNetAmount'] ?? 0.0).toDouble();
+
+  if (itemDetails.isEmpty) {
+    return const Center(
+      child: Text("No sold items found for today."),
+    );
+  }
+
   return DataTable(
     headingRowColor: WidgetStateProperty.all(Colors.blue.shade100),
-    columnSpacing: 20,
+    columnSpacing: 35,
     columns: const [
       DataColumn(
           label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold))),
@@ -5309,7 +5372,15 @@ Widget _buildItemsTable(
         final data = itemDetails[index];
         return DataRow(cells: [
           DataCell(Text('${index + 1}')),
-          DataCell(Text(data['item'] ?? '')),
+          DataCell(
+            SizedBox(
+              width: 320,
+              child: Text(
+                data['item'] ?? '',
+                style: const TextStyle(fontSize: 14),
+              ),
+            ),
+          ),
           DataCell(Text(data['mode'] ?? '')),
           DataCell(Text(data['qty'].toString())),
           DataCell(Text(
@@ -5341,4 +5412,131 @@ Widget _buildItemsTable(
       ),
     ],
   );
+}
+
+void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalNetAmount) {
+  // Generate HTML table string with matching styles (light blue header, borders, fonts)
+  final sb = StringBuffer();
+  sb.write('''
+<table style="border-collapse: collapse; border: 1px solid #e0e0e0; font-family: sans-serif; font-size: 13px; color: #333333; width: 100%;">
+  <thead>
+    <tr style="background-color: #bbdefb; color: #1e3a8a; border-bottom: 2px solid #90caf9;">
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">S.No</th>
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Item Name</th>
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Mode of Sale</th>
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Qty</th>
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Price</th>
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Taxable Amount</th>
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">VAT</th>
+      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Net</th>
+    </tr>
+  </thead>
+  <tbody>
+''');
+
+  for (int i = 0; i < itemDetails.length; i++) {
+    final data = itemDetails[i];
+    final String priceStr = data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
+    final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
+    final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
+    final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
+    
+    // Alternating rows styling
+    final String bg = (i % 2 == 1) ? 'background-color: #f9fafb;' : 'background-color: #ffffff;';
+
+    sb.write('''
+    <tr style="$bg border-bottom: 1px solid #e0e0e0;">
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${i + 1}</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${data['item'] ?? ''}</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${data['mode'] ?? ''}</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">${data['qty']}</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$priceStr</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$taxableStr</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$vatStr</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$netStr</td>
+    </tr>
+''');
+  }
+
+  sb.write('''
+    <tr style="background-color: #ffffff; font-weight: bold; border-top: 2px solid #90caf9;">
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right; color: #1e3a8a;">TOTAL:</td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right; color: #1e3a8a;">${totalNetAmount.toStringAsFixed(2)}</td>
+    </tr>
+  </tbody>
+</table>
+''');
+
+  final String htmlText = sb.toString();
+
+  final tsvSb = StringBuffer();
+  tsvSb.writeln('S.No\tItem Name\tMode of Sale\tQty\tPrice\tTaxable Amount\tVAT\tNet');
+  for (int i = 0; i < itemDetails.length; i++) {
+    final data = itemDetails[i];
+    final String priceStr = data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
+    final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
+    final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
+    final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
+    tsvSb.writeln('${i + 1}\t${data['item'] ?? ''}\t${data['mode'] ?? ''}\t${data['qty']}\t$priceStr\t$taxableStr\t$vatStr\t$netStr');
+  }
+  tsvSb.writeln('\t\t\t\t\t\tTOTAL:\t${totalNetAmount.toStringAsFixed(2)}');
+  final String plainText = tsvSb.toString();
+
+  const jsCode = r'''
+    window.copyHtmlToClipboard = function(htmlText, plainText) {
+      if (navigator.clipboard && window.ClipboardItem) {
+        const htmlBlob = new Blob([htmlText], { type: 'text/html' });
+        const textBlob = new Blob([plainText], { type: 'text/plain' });
+        const item = new ClipboardItem({
+          'text/html': htmlBlob,
+          'text/plain': textBlob
+        });
+        navigator.clipboard.write([item]).then(function() {
+          console.log('HTML copy successful');
+        }).catch(function(err) {
+          console.error('navigator.clipboard failed', err);
+          fallback(htmlText);
+        });
+      } else {
+        fallback(htmlText);
+      }
+
+      function fallback(html) {
+        const container = document.createElement('div');
+        container.innerHTML = html;
+        container.style.position = 'fixed';
+        container.style.pointerEvents = 'none';
+        container.style.opacity = '0';
+        document.body.appendChild(container);
+
+        const range = document.createRange();
+        range.selectNode(container);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        try {
+          document.execCommand('copy');
+          console.log('Fallback copy successful');
+        } catch (e) {
+          console.error('Fallback copy failed', e);
+        }
+        selection.removeAllRanges();
+        document.body.removeChild(container);
+      }
+    };
+  ''';
+
+  try {
+    js.context.callMethod('eval', [jsCode]);
+    js.context.callMethod('copyHtmlToClipboard', [htmlText, plainText]);
+  } catch (e) {
+    Clipboard.setData(ClipboardData(text: plainText));
+  }
 }
