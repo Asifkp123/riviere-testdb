@@ -1995,7 +1995,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('Table copied to clipboard with design! Ready to paste into Excel.'),
+                                      content: Text('Table copied successfully'),
                                       backgroundColor: Colors.green,
                                     ),
                                   );
