@@ -43,6 +43,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
             child:salesHomePro.selectedStatusCategory=="Pending"? Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
+
               children: [
                 CircleAvatar(
                   backgroundColor: Colors.white,
