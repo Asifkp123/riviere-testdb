@@ -56,6 +56,28 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController depositTextController = TextEditingController();
   TextEditingController facilityTextController = TextEditingController();
   TextEditingController lostTextController = TextEditingController();
+  List<String> generateSearchKeywords(
+      String name,
+      String phone,
+      String employeId,
+      ) {
+    List<String> keywords = [];
+
+    String lowerCaseName = name.toLowerCase();
+    for (int i = 1; i <= lowerCaseName.length; i++) {
+      keywords.add(lowerCaseName.substring(0, i));
+    }
+
+    String lowerCasePlace = employeId.toLowerCase();
+    for (int i = 1; i <= lowerCasePlace.length; i++) {
+      keywords.add(lowerCasePlace.substring(0, i));
+    }
+
+    for (int i = 1; i <= phone.length; i++) {
+      keywords.add(phone.substring(0, i));
+    }
+    return keywords;
+  }
 
   Future<void> updateCustomersByRegion() async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
@@ -8391,6 +8413,7 @@ class SalesManProvider extends ChangeNotifier {
           "${customerData.route}_$key",
           userData["userId"] ?? "",
           customerData,
+          DateTime.now().toIso8601String(),
         );
       }
 
@@ -9036,11 +9059,11 @@ class SalesManProvider extends ChangeNotifier {
       // "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
       "TOTAL_BILL_AMOUNT": finalTotalBillAmount,
       "CANCELLED_REMARKS": cancelRemarkController.text,
-      'SEARCHABLE_FIELD': [
+      'SEARCHABLE_FIELD': generateSearchKeywords(
         customerData.customerName.toLowerCase() ?? '',
         customerData.customerPhone,
         customerData.customerId.toLowerCase(),
-      ],
+      ),
     });
     print("cancel total amount $cancelAgreementGrandTotal");
     await db.collection("CUSTOMERS").doc(customerData.customerId).update({
@@ -9189,11 +9212,11 @@ class SalesManProvider extends ChangeNotifier {
         "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
         "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
         "CANCELLED_REMARKS": cancelRemarkController.text,
-        'SEARCHABLE_FIELD': [
+        'SEARCHABLE_FIELD': generateSearchKeywords(
           customerData.customerName.toLowerCase() ?? '',
           customerData.customerPhone,
           customerData.customerId.toLowerCase(),
-        ],
+        ),
       });
 
       await db.collection("CUSTOMERS").doc(customerData.customerId).update({
@@ -10081,11 +10104,11 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_DATE": addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-      'SEARCHABLE_FIELD': [
+      'SEARCHABLE_FIELD': generateSearchKeywords(
         customerData.customerName.toLowerCase() ?? '',
         customerData.customerPhone,
         customerData.customerId.toLowerCase(),
-      ],
+      ),
       "TOTAL_PRICE": totalPrice,
       "TOTAL_BILL_AMOUNT": totalBillAmount,
       if (extraFields != null) ...extraFields,
@@ -10210,11 +10233,11 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_DATE": addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-      'SEARCHABLE_FIELD': [
+      'SEARCHABLE_FIELD': generateSearchKeywords(
         customerData.customerName.toLowerCase() ?? '',
         customerData.customerPhone,
         customerData.customerId.toLowerCase(),
-      ],
+      ),
       // "TOTAL_PRICE": 0,
       // "TOTAL_BILL_AMOUNT": 0,
       // "GRAND_TOTAL": 0,
@@ -14296,9 +14319,12 @@ class SalesManProvider extends ChangeNotifier {
     String billId,
     String userId,
     CustomerDetailsModel? customerData,
+      String billDate,
+      // String billDate,
   ) async {
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
 
       final requestBody = {
         "routeId": routeId,
@@ -14306,6 +14332,7 @@ class SalesManProvider extends ChangeNotifier {
         "routeNumber": routeNumber,
         "billId": billId,
         "userId": userId,
+        "billDate": DateTime.now().toIso8601String(),
         "customerData": customerData != null
             ? {
                 "extraRequestedCount": customerData.extraRequestedCount ?? 0,
@@ -16485,6 +16512,7 @@ class SalesManProvider extends ChangeNotifier {
         "${customerData.route}_$key",
         userData["userId"] ?? "",
         customerData,
+        DateTime.now().toIso8601String(),
       );
     } else {
       await db
@@ -16500,6 +16528,7 @@ class SalesManProvider extends ChangeNotifier {
         "${customerData.route}_$key",
         userData["userId"] ?? "",
         customerData,
+        DateTime.now().toIso8601String(),
       );
     }
   }
@@ -16630,6 +16659,7 @@ class SalesManProvider extends ChangeNotifier {
         "${customerData.route}_$key",
         userData["userId"] ?? "",
         customerData,
+        DateTime.now().toIso8601String(),
       );
     } else {
       await db

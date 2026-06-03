@@ -176,6 +176,7 @@ class AddBuildingScreen extends StatelessWidget {
                                   values.updateBuildingregion(
                                    val,
                                   );
+                                  values.getLocationByRegionAdmin(context,val);
                                   values
                                       .searchBuilding(); // Re-filter after updating selected regions
                       },
@@ -217,6 +218,45 @@ class AddBuildingScreen extends StatelessWidget {
                                 if (selection != null) {
                                   adminProvider
                                       .setSelectedBuildRoutes(
+                                      selection);
+                                }
+                              },
+                            );
+                          },
+                        ),
+                      );
+                    }),
+                  ),
+
+                  sizedBoxWT10,
+
+                  SizedBox(
+                    width: width/7.5,
+                    child: Consumer<AdminProvider>(
+                        builder: (context1, rValue, child) {
+                      return SizedBox(
+                        width: width/7.5,
+                        child: Consumer<AdminProvider>(
+                          builder: (context1, adminProvider, child) {
+                            // final routes = rValue
+                            //     .getRouteNumbers(
+                            //         context1, rValue.selectedRegions)
+                            //     .toSet()
+                            //     .toList();
+                            return  CustomDropdownButton(
+                              width: width/7.5,
+                              key: ValueKey(adminProvider
+                                  .selectedRegions),
+                              initialValue: adminProvider.selectedBuildLocation,
+                              onChanged: (v) => adminProvider
+                                  .setSelectedBuildLocation(
+                                  v ?? 'Location'),
+                              hintText:"Select Location",
+                              options: adminProvider.availableLoc,
+                              onSelected: (String? selection) {
+                                if (selection != null) {
+                                  adminProvider
+                                      .setSelectedBuildLocation(
                                       selection);
                                 }
                               },

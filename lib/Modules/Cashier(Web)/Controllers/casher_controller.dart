@@ -13387,6 +13387,10 @@ class CashierProvider with ChangeNotifier {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
+    String startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    String endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     try {
       final countSnapshot = await db
@@ -13394,8 +13398,8 @@ class CashierProvider with ChangeNotifier {
           .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .count()
           .get();
 
@@ -13406,8 +13410,8 @@ class CashierProvider with ChangeNotifier {
           .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 

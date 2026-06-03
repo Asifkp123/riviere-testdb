@@ -229,7 +229,7 @@ class ConnectivityService {
   bool _isOffline = false;
   bool _isCheckingSpeed = false;
   Timer? _speedTimer;
-
+  bool get isOffline => _isOffline;
   void listen() {
     if (!kIsWeb) {
       _checkInternetSpeed();
@@ -479,4 +479,19 @@ class HoverSnackbar {
     _overlayEntry?.remove();
     _overlayEntry = null;
   }
+}
+Future<bool> checkNetworkBeforeAction(BuildContext context) async {
+  final connectivityResult = await Connectivity().checkConnectivity();
+
+  if (connectivityResult.every((result) => result == ConnectivityResult.none)) {
+    HoverSnackbar.show(
+      "No Internet",
+      "Please check your connection and try again.",
+      icon: Icons.wifi_off_rounded,
+      backgroundColor: Colors.red.shade700,
+      duration: const Duration(seconds: 4),
+    );
+    return false;
+  }
+  return true;
 }

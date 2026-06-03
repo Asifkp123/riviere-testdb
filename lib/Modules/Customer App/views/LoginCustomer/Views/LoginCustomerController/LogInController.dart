@@ -854,7 +854,7 @@ class LoginProvider extends ChangeNotifier {
         );
 
         if (!isResend) {
-          callNextReplacement(
+          callNext(
             OtpScreenCA(
               phoneNumber: phone,
               from: '',
@@ -1583,10 +1583,10 @@ print("########################################${querySnapshot.docs.length}#####
             CustomerCareWebMainProvider custWebMainPro =
                 Provider.of<CustomerCareWebMainProvider>(context, listen: false);
             custPro.photoUrlController.text = imageUrl;
-            print("######$id################################");
+            debugPrint("######$id################################");
             custPro.fetchCustDetails(id);
             // await custPro.getCurrentLocationDetails();
-            String salesManName=await custWebMainPro.fetchSalesManName(routeNo, region, section);
+            // String salesManName=await custWebMainPro.fetchSalesManName(routeNo, region, section);
             custPro.calculateNextDay(days:custPro.customer.serviceDay);
             custPro.fetchBanners();
             custPro.fetchCoupons();

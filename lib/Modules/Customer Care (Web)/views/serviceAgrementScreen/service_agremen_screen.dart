@@ -139,6 +139,43 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                 const SizedBox(width: 10),
                 IconDropDown(fromWhere: widget.fromWhere),
                 sizedBoxWT5,
+                SizedBox(
+                  height: 40,
+                  width: 210,
+                  child: TextFormField(
+                    controller: servicePro.pendingSearchController,
+                    // onChanged: (value) {
+                    //   // carePro.activitySearchController.text = value;
+                    // },
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search,
+                          color: Colors.grey, size: 20),
+                      hintText: "Search Customer Name , Id",
+                      hintStyle: GoogleFonts.poppins(
+                        color: const Color(0xFF545454),
+                        fontWeight: FontWeight.w500,
+                        fontSize: width / 125,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide:
+                        BorderSide(color: Colors.grey.shade400),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide:
+                        BorderSide(color: Colors.grey.shade400),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: BorderSide(color: Colors.grey.shade400),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
                 Selector<ServiceAgreementProvider,
                     Tuple2<DateTime?, DateTime?>>(
                   selector: (context, provider) =>

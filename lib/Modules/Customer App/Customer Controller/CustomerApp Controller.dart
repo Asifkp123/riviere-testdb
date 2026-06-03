@@ -3543,10 +3543,8 @@ class CustomerProvider extends ChangeNotifier {
   double regionWaterPrice = 0.0;
   Future<void> fetchWaterPriceByRegion() async {
     try {
-      print("Fetching water price for region...");
       final prefs = await SharedPreferences.getInstance();
       String? regionName = prefs.getString('region');
-      print("Region from prefs: $regionName");
       DocumentSnapshot regionPriceDoc =
           await db.collection("FIVE_GALLON_BOTTLE").doc(regionName).get();
 
@@ -3561,11 +3559,9 @@ class CustomerProvider extends ChangeNotifier {
       } else {
         enquiryCustomerWaterPriceCt.clear();
       }
-      print("Fetched water price for region $regionName: $regionWaterPrice");
-      print(
-          "Fetched water price for region controller .... $regionName: $enquiryCustomerWaterPriceCt");
+
     } catch (e) {
-      print("Error fetching water price: $e");
+      debugPrint("Error fetching water price: $e");
       enquiryCustomerWaterPriceCt.clear();
     }
   }
