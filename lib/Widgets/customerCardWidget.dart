@@ -319,7 +319,7 @@ class CustomerCardWidget extends StatelessWidget {
                   ),
                   sizedBoxHT5,
                   Align(
-                    // alignment: AlignmentGeometry.centerLeft,
+                    // alignment: Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           vertical: 8, horizontal: 12),

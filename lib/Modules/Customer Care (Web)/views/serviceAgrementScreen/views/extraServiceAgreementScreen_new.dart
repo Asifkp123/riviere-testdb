@@ -105,7 +105,7 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
       "Product",
       'Agreement Type',
       "Extra",
-      "SalesMan",
+      "Staff",
       "Sale Type",
       "Amount",
 
