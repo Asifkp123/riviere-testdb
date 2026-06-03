@@ -3912,11 +3912,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           .toList();
       customerMap["CUSTOMER_PHONE"] = phoneNumbers.first.toString();
       customerMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
-      customerMap['SEARCHABLE_FIELD'] = [
+      customerMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
         enquiryCustomerNameCt.text.toLowerCase(),
         phoneNumbers.first,
-        customerId.toLowerCase(),
-      ];
+        customerId!.toLowerCase(),
+      );
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
@@ -5793,11 +5793,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
       "AGREEMENT_ID": "Nw$documentId",
-      'SEARCHABLE_FIELD': [
-        customerData.customerName.toLowerCase() ?? '',
-        customerData.customerPhone,
-        customerData.customerId.toLowerCase(),
-      ],
+      'SEARCHABLE_FIELD': generateSearchKeywords(
+      customerData.customerName?? '',
+      customerData.customerPhone,
+      customerData.customerId,
+      ),
       "STATUS": "COMPLETED",
       "BILL_TYPE": "SALE",
       "TAX_CATEGORY": customerData.customerTaxCategory ?? "EXCLUDING",

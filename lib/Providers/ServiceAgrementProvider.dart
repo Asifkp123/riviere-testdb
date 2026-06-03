@@ -183,6 +183,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     toDate = DateTime.now();
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
+    pendingSearchController.clear();
     notifyListeners();
   }
 
@@ -701,6 +702,12 @@ class ServiceAgreementProvider with ChangeNotifier {
       isAgreementFilterBool = true;
       print("Applied toDate filter...............: $endOfDay");
     }
+    if (pendingSearchController.text.isNotEmpty) {
+      isAgreementFilterBool = true;
+      query = query.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
+      print("Applied search filter: ${pendingSearchController.text}");
+    }
 
     // Apply region filter
     if (selectedPendingTaskRegion.value != null &&
@@ -787,11 +794,11 @@ class ServiceAgreementProvider with ChangeNotifier {
         );
       }
       // Apply search filter
-      // if (pendingSearchController.text.isNotEmpty) {
-      //   query = query.where("SEARCHABLE_FIELD",
-      //       arrayContainsAny: [pendingSearchController.text]);
-      //   print("Applied search filter: ${pendingSearchController.text}");
-      // }
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD",
+            arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
+        print("Applied search filter: ${pendingSearchController.text}");
+      }
 
       // Apply date range filters
 
