@@ -1066,6 +1066,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       depositCountCt.text = value.toString();
     }
 
+
     // 🔹 Step 4: Recalculate total
     fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
 
