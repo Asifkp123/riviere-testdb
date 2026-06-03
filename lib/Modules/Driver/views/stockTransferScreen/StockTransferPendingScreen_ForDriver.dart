@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -956,11 +957,26 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                       }
 
                       try {
-                        print("🔵 [DEBUG] Button clicked - Starting approval process");
-
                         driverProv.isApprovingDriverApp = true;
                         driverProv.notifyListeners();
 
+                        // ADD: connectivity stream watch
+                        bool networkLost = false;
+                        final connectSub = Connectivity().onConnectivityChanged.listen((results) {
+                          if (results.every((r) => r == ConnectivityResult.none)) {
+                            networkLost = true;
+                          }
+                        });
+
+                        Future<void> networkWatcher() async {
+                          while (!networkLost) {
+                            await Future.delayed(const Duration(milliseconds: 500));
+                          }
+                          throw Exception("Network lost during transfer.");
+                        }
+
+                        await Future.any([
+                          Future(() async {
                             if (item.addedByType == "Driver") {
                               print("🔵 [DEBUG] Driver Type - Calling approveTransfer");
                               await driverProv.approveTransfer(item);
@@ -994,9 +1010,11 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 transferToRouteNumber: item.transferToRouteNumber,
                               );
                             }
+                          }),
+                          networkWatcher(), // fires immediately when net cuts
+                        ]);
 
-
-
+                        await connectSub.cancel();
 
                         print("🟢 [DEBUG] All operations completed successfully");
                         if (Navigator.canPop(context)) {

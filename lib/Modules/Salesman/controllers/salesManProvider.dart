@@ -14297,10 +14297,12 @@ class SalesManProvider extends ChangeNotifier {
     String billId,
     String userId,
     CustomerDetailsModel? customerData,
-        String billDate,
+      String billDate,
+      // String billDate,
   ) async {
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
 
       final requestBody = {
         "routeId": routeId,
