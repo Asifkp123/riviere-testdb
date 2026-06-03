@@ -2204,19 +2204,7 @@ class TasksListPanel extends StatelessWidget {
                                       fontSize: 15,
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Wrap(
-                                    spacing: 16,
-                                    runSpacing: 4,
-                                    children: [
-                                      // _buildInfoField(Icons.receipt_long_outlined, "Order No", task.orderNumber),
-                                      _buildInfoField(Icons.alt_route, "Route", routeStr),
-                                      _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
-                                      _buildInfoField(Icons.apartment, "Building", buildingStr),
-                                      _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
-                                      _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
-                                    ],
-                                  ),
+
                                   const SizedBox(height: 8),
 
                                   LayoutBuilder(
@@ -2364,6 +2352,19 @@ class TasksListPanel extends StatelessWidget {
                                         ],
                                       );
                                     },
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 16,
+                                    runSpacing: 4,
+                                    children: [
+                                      // _buildInfoField(Icons.receipt_long_outlined, "Order No", task.orderNumber),
+                                      _buildInfoField(Icons.alt_route, "Route", routeStr),
+                                      _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
+                                      _buildInfoField(Icons.apartment, "Building", buildingStr),
+                                      _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
+                                      _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
+                                    ],
                                   ),
                                 ],
                               ),
