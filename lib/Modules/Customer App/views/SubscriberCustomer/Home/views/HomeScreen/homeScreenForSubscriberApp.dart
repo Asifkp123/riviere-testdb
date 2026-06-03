@@ -901,27 +901,28 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           ],
                         ),
                       ),
-                      InkWell(
-                        onTap: () {
-                          callNext(NotificationScreenSubscribed_CA(), context);
-                        },
-                        child: const Stack(
-                          children: [
-                            Icon(Icons.notifications_none, size: 30),
-                            Positioned(
-                              left: 0,
-                              top: 0,
-                              child: CircleAvatar(
-                                radius: 8,
-                                backgroundColor: Colors.red,
-                                child: Text("3",
-                                    style: TextStyle(
-                                        fontSize: 10, color: Colors.white)),
-                              ),
-                            )
-                          ],
-                        ),
-                      )
+                      // InkWell(
+                      //   onTap: () {
+                      //     callNext(NotificationScreenSubscribed_CA(), context);
+                      //   },
+                      //   child: const Stack(
+                      //     children: [
+                      //       Icon(Icons.notifications_none, size: 30),
+                      //       Positioned(
+                      //         left: 0,
+                      //         top: 0,
+                      //         child: CircleAvatar(
+                      //           radius: 8,
+                      //           backgroundColor: Colors.red,
+                      //           child: Text("3",
+                      //               style: TextStyle(
+                      //                   fontSize: 10, color: Colors.white)),
+                      //         ),
+                      //       )
+                      //     ],
+                      //   ),
+                      // )
+                      Spacer(),
                     ],
                   ),
                   // Text(custPro.subLocality, style: GoogleFonts.poppins(fontSize: 12, color: cl000000)),
