@@ -60,6 +60,7 @@ class ChangeScreen extends StatelessWidget {
                         children: [
                           field("Region",
                               child: CustomPopupDropdown(
+                                isSearchable: true,
                                   width: 200,
                                   innerWidth: 133,
                                   title: "Region",
@@ -71,6 +72,7 @@ class ChangeScreen extends StatelessWidget {
                                   })),
                           field("Route",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 200,
                                   innerWidth: 133,
                                   title: "Route",
@@ -82,6 +84,7 @@ class ChangeScreen extends StatelessWidget {
                                       provider.selectValue('routeFrom', v))),
                           field("Location",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 200,
                                   innerWidth: 133,
                                   title: "Location",
@@ -96,6 +99,7 @@ class ChangeScreen extends StatelessWidget {
                             child: Consumer<AdminProvider>(
                               builder: (context, provider, child) {
                                 return CustomPopupDropdown2(
+                                  isSearchable:true,
                                   title: "Sales Executive",
                                   width: 260,
                                   innerWidth: 240,
@@ -117,6 +121,7 @@ class ChangeScreen extends StatelessWidget {
                             child: Consumer<AdminProvider>(
                               builder: (context, provider, child) {
                                 return CustomPopupDropdown2(
+                                  isSearchable:true,
                                   title: "Salesman",
                                   width: 260,
                                   innerWidth: 240,
@@ -132,19 +137,34 @@ class ChangeScreen extends StatelessWidget {
                             ),
                           ),
                           field(
-                            "Building",
+                            "Building Name",
                             child: CustomPopupDropdown(
+                              isSearchable: true,
                               width: 200,
                               innerWidth: 133,
-                              title: "Building",
+                              title: "Building Name",
                               items: provider.buildingList,
                               selectedValue: provider.selectedBuildingFrom,
                               onSelect: (v) =>
                                   provider.selectValue('buildingFrom', v),
                             ),
                           ),
+                          field(
+                            "Building Number",
+                            child: CustomPopupDropdown(
+                              isSearchable: true,
+                              width: 200,
+                              innerWidth: 133,
+                              title: "Building Number",
+                              items: provider.buildingNumberList,
+                              selectedValue: provider.selectedBuildingNumberFrom,
+                              onSelect: (v) =>
+                                  provider.selectValue('buildingNumberFrom', v),
+                            ),
+                          ),
                           field("Service Day",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 210,
                                   innerWidth: 133,
                                   title: "Service Day",
@@ -166,6 +186,7 @@ class ChangeScreen extends StatelessWidget {
                           ),
                           field("Customer Status",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 210,
                                   innerWidth: 133,
                                   title: "Status",
@@ -176,6 +197,7 @@ class ChangeScreen extends StatelessWidget {
                                       'fromCustomerStatus', v))),
                           field("Customer Category",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 210,
                                   innerWidth: 200,
                                   title: "Customer Category",
@@ -191,6 +213,7 @@ class ChangeScreen extends StatelessWidget {
                                       'fromCustomerCategory', v))),
                           field("VAT Category",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 210,
                                   innerWidth: 133,
                                   title: "VAT Category",
@@ -223,6 +246,7 @@ class ChangeScreen extends StatelessWidget {
                                     provider.selectedServiceDayFrom,
                                 routeNumber: provider.selectedRouteNoForReport,
                                 building: provider.selectedBuildingFrom,
+                                buildingNumber: provider.selectedBuildingNumberFrom,
                                 location: provider.selectedLocationFrom,
                                 customerPrice:provider.bulkFromPriceCtlr.text.trim(),
                                 customerStatus: provider.selectedCustomerStatusFrom,
@@ -272,6 +296,7 @@ class ChangeScreen extends StatelessWidget {
                         children: [
                           field("Region",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 200,
                                   innerWidth: 133,
                                   title: "Region",
@@ -282,6 +307,7 @@ class ChangeScreen extends StatelessWidget {
                                   })),
                           field("Route",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 200,
                                   innerWidth: 133,
                                   title: "Route",
@@ -292,6 +318,7 @@ class ChangeScreen extends StatelessWidget {
                                       provider.selectValue('routeTo', v))),
                           field("Location",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 200,
                                   innerWidth: 133,
                                   title: "Location",
@@ -304,6 +331,7 @@ class ChangeScreen extends StatelessWidget {
                           field(
                             "Sales Executive",
                             child: CustomPopupDropdown2(
+                              isSearchable:true,
                               title: "Sales Executive",
                               width: 260,
                               innerWidth: 240,
@@ -319,6 +347,7 @@ class ChangeScreen extends StatelessWidget {
                           field(
                             "Salesman",
                             child: CustomPopupDropdown2(
+                              isSearchable:true,
                               title: "Salesman",
                               width: 260,
                               innerWidth: 240,
@@ -332,19 +361,34 @@ class ChangeScreen extends StatelessWidget {
                             ),
                           ),
                           field(
-                            "Building",
+                            "Building Name",
                             child: CustomPopupDropdown(
+                              isSearchable: true,
                               width: 200,
                               innerWidth: 133,
-                              title: "Building",
+                              title: "Building Name",
                               items: provider.buildingListTo,
                               selectedValue: provider.selectedBuildingTo,
                               onSelect: (v) =>
                                   provider.selectValue('buildingTo', v),
                             ),
                           ),
+                          field(
+                            "Building Number",
+                            child: CustomPopupDropdown(
+                              isSearchable: true,
+                              width: 200,
+                              innerWidth: 133,
+                              title: "Building Number",
+                              items: provider.buildingNumberListTo,
+                              selectedValue: provider.selectedBuildingNumberTo,
+                              onSelect: (v) =>
+                                  provider.selectValue('buildingNumberTo', v),
+                            ),
+                          ),
                           field("Service Day",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 200,
                                   innerWidth: 133,
                                   title: "Service Day",
@@ -365,6 +409,7 @@ class ChangeScreen extends StatelessWidget {
                           ),
                           field("Customer Status",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 210,
                                   innerWidth: 133,
                                   title: "Status",
@@ -375,6 +420,7 @@ class ChangeScreen extends StatelessWidget {
                                       'toCustomerStatus', v))),
                           field("Customer Category",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 210,
                                   innerWidth: 133,
                                   title: "Customer Category",
@@ -390,6 +436,7 @@ class ChangeScreen extends StatelessWidget {
                                       'toCustomerCategory', v))),
                           field("VAT Category",
                               child: CustomPopupDropdown(
+                                  isSearchable: true,
                                   width: 210,
                                   innerWidth: 200,
                                   title: "VAT Category",
@@ -403,7 +450,113 @@ class ChangeScreen extends StatelessWidget {
                       const SizedBox(height: 20),
 
                       const SizedBox(height: 20),
+                      if (
+                      (((!provider.isEnableBulkCustomerSelection) ||
+                          provider.selectedBulkCustomerListIndex.isNotEmpty)) &&
+                          (((provider.selectedRegionForCustomerReport.isNotEmpty &&
+                              provider.selectedRegionForCustomerReport != 'Region')) ||
+                              provider.bulkFromPriceCtlr.text.trim().isNotEmpty ||
+                              provider.selectedCustomerStatusFrom.isNotEmpty ||
+                              provider.selectedRouteNoForReport.isNotEmpty ||
+                              provider.selectedLocationFrom.isNotEmpty ||
+                              provider.selectedSalesExecutive != null ||
+                              provider.selectedSalesMans != null ||
+                              provider.selectedBuildingFrom.isNotEmpty ||
+                              provider.selectedBuildingNumberFrom.isNotEmpty ||
+                              provider.selectedServiceDayFrom.isNotEmpty  ||
+                              provider.selectedVatCategoryFrom.isNotEmpty ||
+                              provider.selectedCustomerCategoryFrom.isNotEmpty) &&
+                          (((provider.selectedRegionTo.isNotEmpty &&
+                              provider.selectedRegionTo != 'Region')) ||
+                              provider.selectedRouteTo.isNotEmpty ||
+                              provider.selectedLocationTo.isNotEmpty ||
+                              provider.selectedSalesExecutiveTo != null ||
+                              provider.selectedSalesMansTo != null ||
+                              provider.selectedBuildingTo.isNotEmpty ||
+                              provider.selectedBuildingNumberTo.isNotEmpty ||
+                              provider.selectedServiceDayTo.isNotEmpty  ||
+                              provider.bulkToPriceCtlr.text.trim().isNotEmpty ||
+                              provider.selectedCustomerStatusTo.isNotEmpty ||
+                              provider.selectedVatCategoryTo.isNotEmpty ||
+                              provider.selectedCustomerCategoryTo.isNotEmpty))
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xff2C3F9D),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(25)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 30, vertical: 12),
+                            ),
+                            onPressed: provider.isUpdatingBulkChange
+                                ? null
+                                : () async {
+                              showConfirmationDialog(
+                                context: context,
+                                title: "Change Customer Data",
+                                message: "Are you sure you want to change the customer data?",
+                                confirmText: "Change",
+                                confirmColor: const Color(0xff2C3F9D),
+                                onConfirm: () async {
+                                  await provider.changeCustomers(
+                                    addedByName: "Admin",
+                                    addedByPhone: '',
+                                    fromRegion: provider
+                                        .selectedRegionForCustomerReport,
+                                    fromRoute:
+                                    provider.selectedRouteNoForReport,
+                                    fromLocation:
+                                    provider.selectedLocationFrom,
+                                    fromBuilding:
+                                    provider.selectedBuildingFrom,
+                                    fromBuildingNumber:
+                                    provider.selectedBuildingNumberFrom,
+                                    fromSalesExecutive: provider
+                                        .selectedSalesExecutive?['name'],
+                                    fromSalesMan:
+                                    provider.selectedSalesMans?['name'],
+                                    fromServiceDay:
+                                    provider.selectedServiceDayFrom,
+                                    fromCustomerStatus: provider.selectedCustomerStatusFrom,
+                                    fromCustomerPrice:provider.bulkFromPriceCtlr.text.trim(),
+                                    fromCustomerCategory: provider.selectedCustomerCategoryFrom,
+                                    fromVatCategory: provider.selectedVatCategoryFrom,
+                                    toRegion: provider.selectedRegionTo,
+                                    toRoute: provider.selectedRouteTo,
+                                    toLocation: provider.selectedLocationTo,
+                                    toBuilding: provider.selectedBuildingTo,
+                                    toBuildingNumber: provider.selectedBuildingNumberTo,
+                                    toSalesExecutive: provider
+                                        .selectedSalesExecutiveTo?['name'],
+                                    toSalesMan: provider
+                                        .selectedSalesMansTo?['name'],
+                                    toServiceDay:
+                                    provider.selectedServiceDayTo,context: context,
+                                    toCustomerPrice:provider.bulkToPriceCtlr.text.trim(),
+                                    toCustomerStatus: provider.selectedCustomerStatusTo,
+                                    toCustomerCategory: provider.selectedCustomerCategoryTo,
+                                    toVatCategory: provider.selectedVatCategoryTo,
+                                  );
+                                },
+                              );
 
+                            },
+                            child: provider.isUpdatingBulkChange
+                                ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                                : Text("Change",
+                                style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600)),
+                          ),
+                        ),
                       // 🔹 Table & Loading Area
                       Stack(
                         alignment: Alignment.center,
@@ -435,101 +588,6 @@ class ChangeScreen extends StatelessWidget {
                       // _buildDataTable( convertCustomerReportToRows(provider.filterCustomersReportList),),
                       const SizedBox(height: 30),
 
-                      if (
-                      (((!provider.isEnableBulkCustomerSelection) ||
-                          provider.selectedBulkCustomerListIndex.isNotEmpty)) &&
-                      (((provider.selectedRegionForCustomerReport.isNotEmpty &&
-                          provider.selectedRegionForCustomerReport != 'Region')) ||
-                          provider.bulkFromPriceCtlr.text.trim().isNotEmpty ||
-                          provider.selectedCustomerStatusFrom.isNotEmpty ||
-                          provider.selectedRouteNoForReport.isNotEmpty ||
-                          provider.selectedLocationFrom.isNotEmpty ||
-                          provider.selectedSalesExecutive != null ||
-                          provider.selectedSalesMans != null ||
-                          provider.selectedBuildingFrom.isNotEmpty ||
-                          (provider.selectedServiceDayFrom.isNotEmpty &&
-                              provider.selectedServiceDayFrom != 'Monday') ||
-                          provider.selectedVatCategoryFrom.isNotEmpty ||
-                          provider.selectedCustomerCategoryFrom.isNotEmpty) &&
-                          (((provider.selectedRegionTo.isNotEmpty &&
-                              provider.selectedRegionTo != 'Region')) ||
-                              provider.selectedRouteTo.isNotEmpty ||
-                              provider.selectedLocationTo.isNotEmpty ||
-                              provider.selectedSalesExecutiveTo != null ||
-                              provider.selectedSalesMansTo != null ||
-                              provider.selectedBuildingTo.isNotEmpty ||
-                              (provider.selectedServiceDayTo.isNotEmpty &&
-                                  provider.selectedServiceDayTo != 'Monday') ||
-                              provider.bulkToPriceCtlr.text.trim().isNotEmpty ||
-                              provider.selectedCustomerStatusTo.isNotEmpty ||
-                              provider.selectedVatCategoryTo.isNotEmpty ||
-                              provider.selectedCustomerCategoryTo.isNotEmpty))
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xff2C3F9D),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25)),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 30, vertical: 12),
-                            ),
-                            onPressed: provider.isUpdatingBulkChange
-                                ? null
-                                : () async {
-                                    await provider.changeCustomers(
-                                        addedByName: "Admin",
-                                        addedByPhone: '',
-                                        fromRegion: provider
-                                            .selectedRegionForCustomerReport,
-                                        fromRoute:
-                                            provider.selectedRouteNoForReport,
-                                        fromLocation:
-                                            provider.selectedLocationFrom,
-                                        fromBuilding:
-                                            provider.selectedBuildingFrom,
-                                        fromSalesExecutive: provider
-                                            .selectedSalesExecutive?['name'],
-                                        fromSalesMan:
-                                            provider.selectedSalesMans?['name'],
-                                        fromServiceDay:
-                                            provider.selectedServiceDayFrom,
-                                        fromCustomerStatus: provider.selectedCustomerStatusFrom,
-                                      fromCustomerPrice:provider.bulkFromPriceCtlr.text.trim(),
-                                      fromCustomerCategory: provider.selectedCustomerCategoryFrom,
-                                      fromVatCategory: provider.selectedVatCategoryFrom,
-                                        toRegion: provider.selectedRegionTo,
-                                        toRoute: provider.selectedRouteTo,
-                                        toLocation: provider.selectedLocationTo,
-                                        toBuilding: provider.selectedBuildingTo,
-                                        toSalesExecutive: provider
-                                            .selectedSalesExecutiveTo?['name'],
-                                        toSalesMan: provider
-                                            .selectedSalesMansTo?['name'],
-                                        toServiceDay:
-                                            provider.selectedServiceDayTo,context: context,
-                                        toCustomerPrice:provider.bulkToPriceCtlr.text.trim(),
-                                      toCustomerStatus: provider.selectedCustomerStatusTo,
-                                      toCustomerCategory: provider.selectedCustomerCategoryTo,
-                                      toVatCategory: provider.selectedVatCategoryTo,
-                                    );
-
-                                  },
-                            child: provider.isUpdatingBulkChange
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text("Change",
-                                    style: GoogleFonts.poppins(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600)),
-                          ),
-                        ),
                     ],
                   ),
                 ),
@@ -602,13 +660,29 @@ class ChangeScreen extends StatelessWidget {
         report.serialNo?.toString() ?? '-',
         report.region,
         report.route,
+        report.buildingName,
+        report.buildingNumber,
+        report.floor,
+        report.roomNumber,
         report.customerCategory,
         report.customerName,
         report.customerId,
         report.customerPhone,
-        report.serviceDay.join(', '),
+        report.serviceDay
+            .map((day) => {
+          'Monday': 'Mon',
+          'Tuesday': 'Tue',
+          'Wednesday': 'Wed',
+          'Thursday': 'Thu',
+          'Friday': 'Fri',
+          'Saturday': 'Sat',
+          'Sunday': 'Sun',
+        }[day] ?? day)
+            .join(', '),
         report.dsrBottles.toString(),
         report.customerPrice.toString(),
+        report.taxCategory,
+        report.customerStatus
       ];
     }).toList();
   }
@@ -620,13 +694,19 @@ class ChangeScreen extends StatelessWidget {
       "SL",
       "Region",
       "Routes",
+      'Building Name',
+      'Number',
+      'Floor',
+      'Room',
       "Customer Type",
       "Customer Name",
       "Customer ID",
       "Phone Number",
       "Service Day",
       "DSR Bottles",
-      "Price"
+      "Price",
+      'VAT Category',
+      'Status',
     ];
 
     if (rows.isEmpty) {
@@ -735,7 +815,8 @@ class ChangeScreen extends StatelessWidget {
                   inside: BorderSide(color: Colors.grey.shade300),
                 ),
                 columnWidths: const {
-                  0: FixedColumnWidth(60), // checkbox column
+                  0: FixedColumnWidth(50), // checkbox column
+                  1: FixedColumnWidth(50),
                 },
                 children: [
 
@@ -894,4 +975,42 @@ class PaginationCustomerWidget extends StatelessWidget {
       },
     );
   }
+}
+Future<void> showConfirmationDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required String confirmText,
+  required Color confirmColor,
+  required VoidCallback onConfirm,
+}) async {
+  return showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: confirmColor,
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+              onConfirm();
+            },
+            child: Text(confirmText,style: const TextStyle(color: Colors.white),),
+          ),
+        ],
+      );
+    },
+  );
 }
