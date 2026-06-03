@@ -16691,11 +16691,20 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> buildingList = [];
+  List<String> buildingNumberList = [];
   Future<void> fetchBuildingList(String region, String route) async {
     final result = await getbuildingList(region, route);
 
     // Safely cast the result to List<String>
     buildingList = result.map((e) => e['name'].toString()).toList();
+
+    notifyListeners();
+  }
+  Future<void> fetchBuildingNumberList(String region, String route) async {
+    final result = await getbuildingNumberList(region, route);
+
+    // Safely cast the result to List<String>
+    buildingNumberList = result.map((e) => e['name'].toString()).toList();
 
     notifyListeners();
   }
@@ -16705,6 +16714,14 @@ class AdminProvider with ChangeNotifier {
 
     // Safely cast the result to List<String>
     buildingListTo = result.map((e) => e['name'].toString()).toList();
+
+    notifyListeners();
+  }
+  Future<void> fetchBuildingNumberListTo(String region, String route) async {
+    final result = await getbuildingNumberList(region, route);
+
+    // Safely cast the result to List<String>
+    buildingNumberListTo = result.map((e) => e['name'].toString()).toList();
 
     notifyListeners();
   }
@@ -16722,6 +16739,22 @@ class AdminProvider with ChangeNotifier {
       return {
         'id': doc.id,
         'name': data['BUILDING_NAME'] ?? '',
+      };
+    }).toList();
+  }
+  Future<List<dynamic>> getbuildingNumberList(String regionId, String routeno) async {
+    final buildingSnapshot = await db
+        .collection('BUILDINGS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo: routeno)
+        .get();
+    return buildingSnapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      Uint8List? imageBytes;
+
+      return {
+        'id': doc.id,
+        'name': data['BUILDING_NUMBER'] ?? '',
       };
     }).toList();
   }
@@ -18259,6 +18292,7 @@ class AdminProvider with ChangeNotifier {
     String? routeNumber,
     String? dsrBottlesQuery,
     String? building,
+    String? buildingNumber,
     String? location,
     String? salesManQuery,
     DateTime? fromDate,
@@ -18346,6 +18380,12 @@ class AdminProvider with ChangeNotifier {
       }
       if (customerStatus?.isNotEmpty ?? false) {
         filtersList.add('CUSTOMER_STATUS:"$customerStatus"');
+      }
+      if (building?.isNotEmpty ?? false) {
+        filtersList.add('BUILDING_NAME:"$building"');
+      }
+      if (buildingNumber?.isNotEmpty ?? false) {
+        filtersList.add('BUILDING_NUMBER:"$buildingNumber"');
       }
       if (customerCategory?.isNotEmpty ?? false) {
 
@@ -19662,7 +19702,8 @@ class AdminProvider with ChangeNotifier {
   String selectedLocationFrom = '';
   String selectedSalesmanFrom = 'Rashid';
   String selectedBuildingFrom = '';
-  String selectedServiceDayFrom = 'Monday';
+  String selectedBuildingNumberFrom = '';
+  String selectedServiceDayFrom = '';
   String selectedCustomerStatusFrom = '';
   String selectedCustomerCategoryFrom = '';
   String selectedVatCategoryFrom = '';
@@ -19673,13 +19714,15 @@ class AdminProvider with ChangeNotifier {
   Map<String, String>? selectedSalesExecutiveTo;
   Map<String, String>? selectedSalesMansTo;
   String selectedBuildingTo = '';
-  String selectedServiceDayTo = 'Monday';
+  String selectedBuildingNumberTo = '';
+  String selectedServiceDayTo = '';
   String selectedCustomerStatusTo = '';
   String selectedCustomerCategoryTo = '';
   String selectedVatCategoryTo = '';
 
   List<LocationsModel> locationDetailsListTo = [];
   List<String> buildingListTo = [];
+  List<String> buildingNumberListTo = [];
   List<Map<String, String>> salesExecutivesTo = [];
   List<Map<String, String>> salesManTo = [];
 
@@ -19704,6 +19747,7 @@ class AdminProvider with ChangeNotifier {
         _selectedRouteNoForReport = value;
         selectedLocationFrom = '';
         selectedBuildingFrom = '';
+        selectedBuildingNumberFrom = '';
         selectedSalesExecutive = null;
         selectedSalesMans = null;
         String regId = '';
@@ -19714,6 +19758,7 @@ class AdminProvider with ChangeNotifier {
               .regionID;
         } catch (_) {}
         fetchBuildingList(regId, _selectedRouteNoForReport);
+        fetchBuildingNumberList(regId, _selectedRouteNoForReport);
         loadLocationsForRoute(_selectedRouteNoForReport);
         fetchAndAddSalesExecutiveNames();
         fetchAndAddSalesManNames();
@@ -19724,6 +19769,9 @@ class AdminProvider with ChangeNotifier {
 
       case 'buildingFrom':
         selectedBuildingFrom = value;
+        break;
+        case 'buildingNumberFrom':
+        selectedBuildingNumberFrom = value;
         break;
       case 'locationFrom':
         selectedLocationFrom = value;
@@ -19739,6 +19787,7 @@ class AdminProvider with ChangeNotifier {
         selectedRouteTo = '';
         selectedLocationTo = '';
         selectedBuildingTo = '';
+        selectedBuildingNumberTo = '';
         selectedSalesExecutiveTo = null;
         selectedSalesMansTo = null;
         fetchAndAddSalesExecutiveNamesTo();
@@ -19748,6 +19797,7 @@ class AdminProvider with ChangeNotifier {
         selectedRouteTo = value;
         selectedLocationTo = '';
         selectedBuildingTo = '';
+        selectedBuildingNumberTo = '';
         selectedSalesExecutiveTo = null;
         selectedSalesMansTo = null;
         String regId = '';
@@ -19757,6 +19807,7 @@ class AdminProvider with ChangeNotifier {
               .regionID;
         } catch (_) {}
         fetchBuildingListTo(regId, selectedRouteTo);
+        fetchBuildingNumberListTo(regId, selectedRouteTo);
         loadLocationsForRouteTo(selectedRouteTo);
         fetchAndAddSalesExecutiveNamesTo();
         fetchAndAddSalesManNamesTo();
@@ -19769,6 +19820,9 @@ class AdminProvider with ChangeNotifier {
         break;
       case 'buildingTo':
         selectedBuildingTo = value;
+        break;
+        case 'buildingNumberTo':
+        selectedBuildingNumberTo = value;
         break;
       case 'salesExecutiveTo':
         // Handle Map if value is passed as JSON string or handle via setSelectedSalesExecutiveTo
@@ -19793,9 +19847,10 @@ class AdminProvider with ChangeNotifier {
     selectedSalesExecutive = null;
     selectedSalesMans = null;
     selectedBuildingFrom = '';
+    selectedBuildingNumberFrom = '';
     selectedVatCategoryFrom='';
     selectedCustomerCategoryFrom='';
-    selectedServiceDayFrom = 'Monday';
+    selectedServiceDayFrom = '';
     selectedCustomerStatusFrom='';
     bulkFromPriceCtlr.clear();
     buildingList.clear();
@@ -19817,7 +19872,8 @@ class AdminProvider with ChangeNotifier {
     selectedSalesExecutive = null;
     selectedSalesMans = null;
     selectedBuildingFrom = '';
-    selectedServiceDayFrom = 'Monday';
+    selectedBuildingNumberFrom = '';
+    selectedServiceDayFrom = '';
     selectedCustomerStatusFrom='';
     selectedCustomerStatusTo='';
     selectedVatCategoryFrom='';
@@ -19831,7 +19887,8 @@ class AdminProvider with ChangeNotifier {
     selectedSalesExecutiveTo = null;
     selectedSalesMansTo = null;
     selectedBuildingTo = '';
-    selectedServiceDayTo = 'Monday';
+    selectedBuildingNumberTo = '';
+    selectedServiceDayTo = '';
     selectedVatCategoryTo='';
     selectedCustomerCategoryTo='';
 
@@ -19841,6 +19898,7 @@ class AdminProvider with ChangeNotifier {
     salesMan.clear();
 
     buildingListTo.clear();
+    buildingNumberListTo.clear();
     locationDetailsListTo.clear();
     salesExecutivesTo.clear();
     salesManTo.clear();
@@ -19858,6 +19916,7 @@ class AdminProvider with ChangeNotifier {
     String? fromRoute,
     String? fromLocation,
     String? fromBuilding,
+    String? fromBuildingNumber,
     String? fromServiceDay,
     String? fromSalesExecutive,
     String? fromSalesMan,
@@ -19869,6 +19928,7 @@ class AdminProvider with ChangeNotifier {
     String? toRoute,
     String? toLocation,
     String? toBuilding,
+    String? toBuildingNumber,
     String? toServiceDay,
     String? toSalesExecutive,
     String? toSalesMan,
@@ -19918,6 +19978,7 @@ class AdminProvider with ChangeNotifier {
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
+          'BUILDING_NUMBER': fromBuildingNumber ?? '',
           'DELIVERY_DAY': [fromServiceDay ?? ''],
           'SALES_EXECUTIVE': fromSalesExecutive ?? '',
           'SALES_MAN': fromSalesMan ?? '',
@@ -19933,6 +19994,7 @@ class AdminProvider with ChangeNotifier {
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
+          'BUILDING_NUMBER': toBuildingNumber ?? '',
           'DELIVERY_DAY': [toServiceDay ?? ''],
           'SALES_EXECUTIVE': toSalesExecutive ?? '',
           'SALES_MAN': toSalesMan ?? '',
@@ -19991,6 +20053,10 @@ class AdminProvider with ChangeNotifier {
           updateData['BUILDING_NAME'] = toBuilding;
           customer.buildingName = toBuilding!;
         }
+        if (toBuildingNumber?.isNotEmpty ?? false) {
+          updateData['BUILDING_NUMBER'] = toBuildingNumber;
+          customer.buildingNumber = toBuildingNumber!;
+        }
         if (toServiceDay?.isNotEmpty ?? false) {
           updateData['DELIVERY_DAY'] = [toServiceDay];
           customer.serviceDay = [toServiceDay!];
@@ -20034,6 +20100,7 @@ class AdminProvider with ChangeNotifier {
             'ROUTE': fromRoute ?? '',
             'LOCATION': fromLocation ?? '',
             'BUILDING': fromBuilding ?? '',
+            'BUILDING_NUMBER': fromBuildingNumber ?? '',
             'DELIVERY_DAY': [fromServiceDay ?? ''],
             'SALES_EXECUTIVE': fromSalesExecutive ?? '',
             'SALES_MAN': fromSalesMan ?? '',
@@ -20047,6 +20114,7 @@ class AdminProvider with ChangeNotifier {
             'ROUTE': toRoute ?? '',
             'LOCATION': toLocation ?? '',
             'BUILDING': toBuilding ?? '',
+            'BUILDING_NUMBER': toBuildingNumber ?? '',
             'DELIVERY_DAY': [toServiceDay ?? ''],
             'SALES_EXECUTIVE': toSalesExecutive ?? '',
             'SALES_MAN': toSalesMan ?? '',
@@ -20067,7 +20135,12 @@ class AdminProvider with ChangeNotifier {
       bulkChangeList.insert(0, newBulkChange);
 
       print("✅ Bulk change completed & recorded successfully.");
-
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Customer data updated successfully!"),
+          backgroundColor: Colors.green,
+        ),
+      );
       notifyListeners();
       await fetchInitialCustomersReport();
       isEnableBulkCustomerSelection=false;
@@ -20075,6 +20148,12 @@ class AdminProvider with ChangeNotifier {
       clearAllChangeScreenFilters();
       back(context);
     } catch (e, st) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Customer data updating failed!"),
+            backgroundColor: Colors.red,
+          ),
+      );
       print("❌ Error while changing customers: $e\n$st");
     } finally {
       isUpdatingBulkChange = false;
@@ -20097,6 +20176,7 @@ class AdminProvider with ChangeNotifier {
     String? serviceDayQuery,
     String? routeNumber,
     String? building,
+    String? buildingNumber,
     String? location,
     String? customerPrice,
     String? customerStatus,
@@ -20110,6 +20190,7 @@ class AdminProvider with ChangeNotifier {
       serviceDayQuery,
       routeNumber,
       building,
+      buildingNumber,
       location,
       customerPrice,
       customerStatus,
@@ -20132,6 +20213,7 @@ class AdminProvider with ChangeNotifier {
     String? serviceDayQuery,
     String? routeNumber,
     String? building,
+    String? buildingNumber,
     String? location,
     String? customerPrice,
     String? customerStatus,
@@ -20148,6 +20230,7 @@ class AdminProvider with ChangeNotifier {
           serviceDayQuery: serviceDayQuery,
           routeNumber: routeNumber,
           building: building,
+          buildingNumber: buildingNumber,
           location: location,
           salesManQuery: salesManQuery,
         customerPrice:customerPrice,
@@ -20172,6 +20255,7 @@ class AdminProvider with ChangeNotifier {
           serviceDayQuery: serviceDayQuery,
           routeNumber: routeNumber,
           building: building,
+          buildingNumber: buildingNumber,
           location: location,
           salesManQuery: salesManQuery,
           customerPrice:customerPrice,
@@ -20200,6 +20284,7 @@ class AdminProvider with ChangeNotifier {
     String? serviceDayQuery,
     String? routeNumber,
     String? building,
+    String? buildingNumber,
     String? location,
     String? customerPrice,
     String? customerStatus,
@@ -20219,6 +20304,7 @@ class AdminProvider with ChangeNotifier {
         serviceDayQuery: serviceDayQuery,
         routeNumber: routeNumber,
         building: building,
+        buildingNumber: buildingNumber,
         location: location,
         salesManQuery: salesManQuery,
         page: pageIndex,
@@ -21117,6 +21203,7 @@ class AdminProvider with ChangeNotifier {
     _selectedRouteNoForReport = '';
     selectedLocationFrom = '';
     selectedBuildingFrom = '';
+    selectedBuildingNumberFrom = '';
     selectedSalesExecutive = null;
     selectedSalesMans = null;
 
@@ -30951,6 +31038,7 @@ class AdminProvider with ChangeNotifier {
         serviceDayQuery: selectedServiceDayFrom,
         routeNumber: selectedRouteNoForReport,
         building: selectedBuildingFrom,
+        buildingNumber: selectedBuildingNumberFrom,
         location: selectedLocationFrom,
         customerPrice:bulkFromPriceCtlr.text.trim(),
         customerStatus:selectedCustomerStatusFrom,
