@@ -826,7 +826,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
 
 
                               callNext(
-                                  AssignedToMeScreen(
+                                    AssignedToMeScreen(
                                     addedById: addedById,
                                     addedByName: addedByName,
                                     addedByPhone: addedByPhone,

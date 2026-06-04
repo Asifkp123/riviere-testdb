@@ -38,7 +38,10 @@ class DeliveryDaySelectionButton_Widget extends StatelessWidget {
         ),
         const SizedBox(height: 5),
         InkWell(
-          onTap: () {
+          onTap: () async {
+            if (provider.deliveryDayList.isEmpty) {
+              await provider.fetchDeliveryDays();
+            }
             provider.setSelectedDeliveryDays();
             showWeekBottomSheet(context, provider.enquiryCustomerDeliveryDayCt.text);
           },

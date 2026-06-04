@@ -915,7 +915,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
         phoneOrderData['DATE'] = now.toLocal().toString().split(' ')[0];
         phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
-        phoneOrderData['ADDED_DATE'] = now;
+        phoneOrderData['ADDED_DATE'] = selectedDate ?? now;
         phoneOrderData['CALLED_STATUS'] = "Pending";
       } else {
         // When editing, preserve CREATED_AT, DATE, TIME, and ADDED_DATE from original document
@@ -18979,6 +18979,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     print(regionsList.map(
       (e) => e.regionName,
@@ -19091,7 +19092,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CALLED_STATUS': "Pending",
       'PRODUCTS': productsMap,
       'SELECTED_CHANNEL': selectedActionLabel,
-      'DELIVERY_DAY': selectedShiftDeliveryDays,
+      'DELIVERY_DAY': salesExPro.selectedDeliveryDays,
+      'SHIFTING_DELIVERY': salesExPro.selectedDeliveryDays,
     };
 
     Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -19125,6 +19127,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     ticketData['SHIFTING_LOCATION'] = mapPro.address.trim();
+    ticketData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
     ticketData['SHIFTED_LAND_MARK'] =
         landmarkShiftCustomerController.text.trim();
     ticketData['SHIFTED_BUILDING_NAME'] =
@@ -19465,6 +19468,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("=========================================================");
 
     final mapPro = Provider.of<MapProvider>(context, listen: false);
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     try {
       PendingTasksProvider pendingTaskPro =
@@ -19537,6 +19541,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       updatedData['SHIFTING_LOCATION'] = mapPro.address.trim();
+      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
       updatedData['SHIFTED_STREET_NAME'] =
           streetNameForShiftCustomerController.text.trim();
       updatedData['SHIFTED_LAND_MARK'] =
@@ -19577,9 +19582,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['image'] = Blob(compressedImage!);
       }
 
-      if (selectedShiftDeliveryDays.isNotEmpty) {
-        updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
-      }
+      updatedData['DELIVERY_DAY'] = salesExPro.selectedDeliveryDays;
+      updatedData['SHIFTING_DELIVERY'] = salesExPro.selectedDeliveryDays;
 
       Map<String, Map<String, dynamic>> convertProductsToMap(
           List<SelectedProduct> products) {
@@ -19993,7 +19997,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String? get selectedShiftedRegion => _selectedShiftedRegion;
 
-  void updateShiftLocation(ActivityModel item) {
+  void updateShiftLocation(ActivityModel item, [BuildContext? context]) {
+    if (context != null) {
+      try {
+        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+        if (item.shiftingDelivery != null) {
+          salesExPro.selectedDeliveryDays = List<String>.from(item.shiftingDelivery!);
+          salesExPro.enquiryCustomerDeliveryDayCt.text = salesExPro.selectedDeliveryDays.join(", ");
+        } else {
+          salesExPro.selectedDeliveryDays = [];
+          salesExPro.enquiryCustomerDeliveryDayCt.clear();
+        }
+
+        if (item.shiftedLocation != null && item.shiftedLocation != "-") {
+          salesExPro.enquiryCustomerLocationCt.text = item.shiftedLocation;
+          
+          final resolvedRegion = item.shiftedRegion?.isNotEmpty == true ? item.shiftedRegion! : item.customerRegion ?? '';
+          final resolvedRoute = item.shiftedRoute?.isNotEmpty == true ? item.shiftedRoute! : item.customerRoute ?? '';
+          if (resolvedRegion.isNotEmpty && resolvedRoute.isNotEmpty) {
+            salesExPro.fetchLocation(resolvedRoute, resolvedRegion);
+          }
+          
+          getBuildingsByRegion(resolvedRegion, item.shiftedLocation);
+        }
+      } catch (e) {
+        print("Error updating shifted location in provider: $e");
+      }
+    }
     // Fix 1: Fall back to customerRegion/customerRoute when shifted fields are empty
     _selectedShiftedRegion = (item.shiftedRegion?.isNotEmpty == true)
         ? item.shiftedRegion
@@ -20096,7 +20126,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectRegion(regionIndex);
           updateRegionForProductPriceChange(region.regionName);
           toggleRegion(region.regionName, region.regionId);
-          getBuildingsByRegion(region.regionName);
           getRoutesByRegionCCForRoute(context, region.regionName);
         }
       }
@@ -20143,12 +20172,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else if (address.isNotEmpty) {
         mapPro.setSelectedAddress(address);
       }
+
+      final String profileLocation = customerDetails['LOCATION']?.toString() ?? '';
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      if (profileLocation.isNotEmpty) {
+        salesExPro.enquiryCustomerLocationCt.text = profileLocation;
+        
+        if (customerRegionName.isNotEmpty && routeNum.isNotEmpty) {
+          salesExPro.fetchLocation(routeNum, customerRegionName);
+        }
+        
+        getBuildingsByRegion(customerRegionName, profileLocation);
+      }
+
+      final dynamic rawDeliveryDay = customerDetails['DELIVERY_DAY'] ?? customerDetails['DELIVARY_DAY'] ?? customerDetails['SERVICE_DAY'];
+      if (rawDeliveryDay != null) {
+        if (rawDeliveryDay is List) {
+          salesExPro.selectedDeliveryDays = List<String>.from(rawDeliveryDay.map((e) => e.toString()));
+        } else if (rawDeliveryDay is String && rawDeliveryDay.trim().isNotEmpty) {
+          salesExPro.selectedDeliveryDays = [rawDeliveryDay.trim()];
+        } else {
+          salesExPro.selectedDeliveryDays = [];
+        }
+        salesExPro.enquiryCustomerDeliveryDayCt.text = salesExPro.selectedDeliveryDays.join(", ");
+      }
     } else if (value == false) {
-      clearSameBuildingData(mapPro);
+      clearSameBuildingData(mapPro, context);
     }
   }
 
-  void clearSameBuildingData(MapProvider mapPro) {
+  void clearSameBuildingData(MapProvider mapPro, [BuildContext? context]) {
+    if (context != null) {
+      try {
+        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+        salesExPro.enquiryCustomerLocationCt.clear();
+        salesExPro.selectedDeliveryDays = [];
+        salesExPro.enquiryCustomerDeliveryDayCt.clear();
+      } catch (e) {
+        print("Error clearing shifted location: $e");
+      }
+    }
     routeController.clear();
     routeNo = '';
     buildingNumberShiftCustomerController.clear();
@@ -26859,7 +26922,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getBuildingsByRegion(String regionId) async {
+  Future<void> getBuildingsByRegion(String regionId, [String? locationName]) async {
+    print(locationName);
+    print("locationName123");
     buildingList.clear();
     selectedBuilding = null;
 
@@ -26871,6 +26936,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     Query query = FirebaseFirestore.instance.collection('BUILDINGS');
 
     query = query.where('REGION', isEqualTo: regionId);
+    if (locationName != null && locationName.isNotEmpty && locationName != '-') {
+      query = query.where('LOCATION', isEqualTo: locationName);
+    }
 
     final querySnapshot = await query.get();
 

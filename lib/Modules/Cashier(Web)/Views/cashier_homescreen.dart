@@ -2436,7 +2436,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 SalesByCreditCutomersForCashier(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          } else if (index == 7) {
+                                        } else if (index == 7) {
                                             print("DKEMKLMLRF");
                                             await Future.wait([
                                               cashierPro.fetchCustomersByRoute(
