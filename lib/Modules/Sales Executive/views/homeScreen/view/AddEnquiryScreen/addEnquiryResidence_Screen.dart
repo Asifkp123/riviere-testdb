@@ -212,11 +212,11 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                       //   return null;
                       // },
                       validator: (value) {
-                        if (!provider.isOneTimeCustomer) {
+                        // if (!provider.isOneTimeCustomer) {
                           if (value == null || value.isEmpty) {
                             return "Please enter Primary Mobile Number";
                           }
-                        }
+                        // }
                         return null;
                       },
                       controller: provider.customerPhoneControllers[0],
@@ -264,7 +264,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         child: TextFormField_Widget(
                           controller:
                               provider.customerPhoneControllers[realIndex],
-                          showMandatoryIcon: !provider.isOneTimeCustomer,
+                          showMandatoryIcon: true,
                           // title: realIndex==1?"Primary number":"Alternative Number",
                           title: "Alternate Mobile Number($realIndex)",
                           keyboardType: TextInputType.phone,
@@ -285,11 +285,11 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                           //   return null;
                           // },
                           validator: (value) {
-                            if (!provider.isOneTimeCustomer) {
+                            // if (!provider.isOneTimeCustomer) {
                               if (value == null || value.isEmpty) {
                                 return 'Please enter your phone number';
                               }
-                            }
+                            // }
                             return null;
                           },
                         ),
@@ -318,7 +318,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
                     title: "WhatsApp Number",
-                    showMandatoryIcon: !provider.isOneTimeCustomer,
+                    showMandatoryIcon: true,
                     keyboardType: TextInputType.phone,
                     enabled: !provider
                         .isSameAsMobile, // Disable when checkbox is checked
@@ -339,11 +339,11 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     //   return null;
                     // },
                     validator: (value) {
-                      if (!provider.isOneTimeCustomer) {
+                      // if (!provider.isOneTimeCustomer) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your phone number';
                         }
-                      }
+                      // }
                       return null;
                     },
                   ),
@@ -356,11 +356,14 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               builder: (context12, provider, child) {
             return TextFormField_Widget(
                 controller: provider.enquiryCustomerEmailCt,
-                showMandatoryIcon: false,
+                showMandatoryIcon: !provider.isOneTimeCustomer,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
-                  if (value != null && value.isNotEmpty) {
+                  if (!provider.isOneTimeCustomer &&(value == null || value.isEmpty)) {
+                    return 'Please enter email';
+                  }
+                 else if (value != null && value.isNotEmpty) {
                     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
                       return 'Please enter a valid email';
                     }
