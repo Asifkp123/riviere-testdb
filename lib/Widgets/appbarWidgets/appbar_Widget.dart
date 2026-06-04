@@ -54,11 +54,14 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
       )
           : null,
       centerTitle: true,
-      title: Text_Widget(
-        text: title,
-        fontSize: fontSize ?? font15,
-        fontweight: fontWeight ?? wt600,
-        color: black0000,
+      title: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Text_Widget(
+          text: title,
+          fontSize: fontSize ?? font15,
+          fontweight: fontWeight ?? wt600,
+          color: black0000,
+        ),
       ),
 
       actions: [

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -9,25 +8,24 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Accessories/Accessories Page.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import '../../../../GuestCustomer/Views/Home Screen/View/OtherCategory/otherCategoryScreen.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Widget/LastList Widget.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/smallBottle/smallBottleScreen.dart';
-import '../../../../GuestCustomer/Views/Home Screen/View/OtherCategory/otherCategoryScreen.dart';
 import '../../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../../Login Screen/registrationScreen.dart';
-import '../notificationScreen/notificationScreenSubsc_CA.dart';
 import 'Widget/CustomerSupportContainerSubApp.dart';
 import 'Widget/LocationSelectionWidgetSubApp.dart';
 import 'Widget/NotificationWidgetSubApp.dart';
-import 'Widget/PhoneOrderContainerSubApp.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreenForSubscriberApp extends StatelessWidget {
   String customerId;
@@ -126,7 +124,9 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     //     );
                     //   }
                     // ),
-                    NotificationBellWidgetSubApp(customerId: customerId,),
+                    NotificationBellWidgetSubApp(
+                      customerId: customerId,
+                    ),
                   ],
                 ),
                 elevation: 0,
@@ -508,11 +508,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT32,
-                        Consumer<LoginProvider>(
-                          builder: (context,logPro,_) {
-                            return logPro.permanentCustomer == false?const ServiceInfoCard():const SizedBox();
-                          }
-                        ),
+                        Consumer<LoginProvider>(builder: (context, logPro, _) {
+                          return logPro.permanentCustomer == false
+                              ? const ServiceInfoCard()
+                              : const SizedBox();
+                        }),
                         //Coupons Divaider
                         // SizedBox(
                         //   height: height / 44.78,
@@ -1073,13 +1073,12 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 custPro.fetchPetBottles();
                 callNext(const SmallBottleScreen(), context);
               }, width),
-              _buildCategoryCard("Others",
-                  "assets/CustomerApp/otherCategoryIcon.jpeg", () {
+              _buildCategoryCard(
+                  "Others", "assets/CustomerApp/otherCategoryIcon.jpeg", () {
                 if (custPro.otherProductsLoader) return;
                 custPro.fetchCartProducts();
                 custPro.fetchOtherProducts();
-                callNext(
-                    const OtherCategoryScreen(), context);
+                callNext(const OtherCategoryScreen(), context);
               }, width),
             ],
           ),
@@ -1755,7 +1754,10 @@ class ServiceInfoCard extends StatelessWidget {
                     child: _buildInfoTile(
                       icon: "assets/CustomerApp/img.png",
                       label: 'Service Day',
-                      value: customerPro.customer.serviceDay,
+                      value: customerPro.customer.serviceDay
+                          .split(',')
+                          .map((day) => day.trim().substring(0, 3))
+                          .join(', '),
                     ),
                   ),
                   Container(

@@ -119,10 +119,15 @@ class RoutePendingScreen extends StatelessWidget {
                                           : "assets/icons/storeOperators.png",
                                       scale: 4,
                                     ),
-                                    Text_Widget(
-                                      text: staff.name,
-                                      fontSize: font14,
-                                      fontweight: wt600,
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Text_Widget(
+                                          text: staff.name,
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),

@@ -8,6 +8,7 @@ import '../../Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../views/AdvancedSearch.dart';
+import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
 class RouteSelector extends StatelessWidget {
   // final CustomerFormData customerFormData; // Pass focus nodes via this object
@@ -58,6 +59,14 @@ class RouteSelector extends StatelessWidget {
                 print("Selected route: $selection");
                 List<String> routesLocation = await routeValue.getLocationByRoutesCC(context, selection);
                 print("Selected route: $selection, Available Locations: $routesLocation");
+                try {
+                  final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                  if (selectedRegion.isNotEmpty) {
+                    salesExPro.fetchLocation(selection, selectedRegion);
+                  }
+                } catch (e) {
+                  print("Error fetching location on route selection: $e");
+                }
               },
             );
           },
