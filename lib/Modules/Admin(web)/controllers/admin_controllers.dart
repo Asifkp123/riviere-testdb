@@ -18312,6 +18312,29 @@ class AdminProvider with ChangeNotifier {
 
       print(queryText);
       print("queryText");
+
+      String? mappedStatusQuery = statusQuery;
+      if (statusQuery != null) {
+        final trimmed = statusQuery.trim();
+        if (trimmed.toLowerCase() == 'active') {
+          mappedStatusQuery = 'ACTIVE';
+        } else if (trimmed.toLowerCase() == 'inactive') {
+          mappedStatusQuery = 'INACTIVE';
+        } else if (trimmed.toLowerCase() == 'onvacation' || trimmed.toLowerCase() == 'vacation') {
+          mappedStatusQuery = 'VACATION';
+        }
+      }
+
+      String? mappedCustomerTypeQuery = customerTypeQuery;
+      if (customerTypeQuery != null) {
+        final trimmed = customerTypeQuery.trim();
+        if (trimmed.toLowerCase() == 'corporate customer') {
+          mappedCustomerTypeQuery = 'Corporate Customer';
+        } else if (trimmed.toLowerCase() == 'watch man' || trimmed.toLowerCase() == 'watchman') {
+          mappedCustomerTypeQuery = 'Watchman';
+        }
+      }
+
       // Step 1: Build filters
       final filterableFields = {
         'ROUTE_NUMBER': (routeNumber == null ||
@@ -18338,21 +18361,21 @@ class AdminProvider with ChangeNotifier {
           }
           return null;
         })(),
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-                customerTypeQuery == "Customer Type" ||
-                customerTypeQuery.trim().isEmpty)
+        'CUSTOMER_CATEGORY': (mappedCustomerTypeQuery == null ||
+                mappedCustomerTypeQuery == "Customer Type" ||
+                mappedCustomerTypeQuery.trim().isEmpty)
             ? null
-            : customerTypeQuery,
+            : mappedCustomerTypeQuery,
         'DELIVERY_DAY': (serviceDayQuery == null ||
                 serviceDayQuery == "Service Day" ||
                 serviceDayQuery.trim().isEmpty)
             ? null
             : serviceDayQuery,
-        'CUSTOMER_STATUS': (statusQuery == null ||
-                statusQuery == "Status" ||
-                statusQuery.trim().isEmpty)
+        'CUSTOMER_STATUS': (mappedStatusQuery == null ||
+                mappedStatusQuery == "Status" ||
+                mappedStatusQuery.trim().isEmpty)
             ? null
-            : statusQuery,
+            : mappedStatusQuery,
         'DSR_BOTTLES':
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
@@ -18437,12 +18460,20 @@ class AdminProvider with ChangeNotifier {
       /// ✅ COMBINED FOC & MFOC FILTER (OR LOGIC)
       List<String> subFilters = [];
 
-      if (foc == "FOC") {
-        subFilters.add('EXTRA_APPROVED_FOC_COUNT > 0');
+      if (foc != null && foc.trim().isNotEmpty) {
+        if (foc == "FOC") {
+          subFilters.add('EXTRA_APPROVED_FOC_COUNT > 0');
+        } else if (foc != "All") {
+          subFilters.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+        }
       }
 
-      if (mFoc == "MFOC") {
-        subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        if (mFoc == "MFOC") {
+          subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+        } else if (mFoc != "All") {
+          subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+        }
       }
 
       if (subFilters.isNotEmpty) {
@@ -21301,7 +21332,6 @@ class AdminProvider with ChangeNotifier {
   void setSelectedRouteForCustomerReport(String route) {
     routeNumberController.clear();
     _selectedRouteNoForReport = route;
-    onFilterChanged(newRegionId: selectedRegionName, route: route);
     notifyListeners();
   }
 
@@ -21386,7 +21416,8 @@ class AdminProvider with ChangeNotifier {
 
       // Region filter
       if (selectedRegionForCustomerReport != 'Region' &&
-          selectedRegionForCustomerReport != 'All') {
+          selectedRegionForCustomerReport != 'All' &&
+          selectedRegionForCustomerReport.isNotEmpty) {
         query = query.where(
           'STAFF_REGION',
           isEqualTo: selectedRegionForCustomerReport,
@@ -21449,7 +21480,8 @@ class AdminProvider with ChangeNotifier {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
       if (selectedRegionForCustomerReport != 'Region' &&
-          selectedRegionForCustomerReport != 'All') {
+          selectedRegionForCustomerReport != 'All' &&
+          selectedRegionForCustomerReport.isNotEmpty) {
         String regId = '';
         try {
           regId = allRegionsList
@@ -21461,7 +21493,8 @@ class AdminProvider with ChangeNotifier {
       }
 
       if (_selectedRouteNoForReport.isNotEmpty &&
-          _selectedRouteNoForReport != 'All') {
+          _selectedRouteNoForReport != 'All' &&
+          _selectedRouteNoForReport != 'Route') {
         query = query.where('STAFF_ROUTE',
             arrayContains: _selectedRouteNoForReport);
       }
@@ -21579,7 +21612,8 @@ class AdminProvider with ChangeNotifier {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
       if (selectedRegionForCustomerReport != 'Region' &&
-          selectedRegionForCustomerReport != 'All') {
+          selectedRegionForCustomerReport != 'All' &&
+          selectedRegionForCustomerReport.isNotEmpty) {
         query = query.where('STAFF_REGION',
             isEqualTo: selectedRegionForCustomerReport);
       }
@@ -21620,7 +21654,8 @@ class AdminProvider with ChangeNotifier {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
       if (selectedRegionForCustomerReport != 'Region' &&
-          selectedRegionForCustomerReport != 'All') {
+          selectedRegionForCustomerReport != 'All' &&
+          selectedRegionForCustomerReport.isNotEmpty) {
         String regId = '';
         try {
           regId = allRegionsList
@@ -21632,7 +21667,8 @@ class AdminProvider with ChangeNotifier {
       }
 
       if (_selectedRouteNoForReport.isNotEmpty &&
-          _selectedRouteNoForReport != 'All') {
+          _selectedRouteNoForReport != 'All' &&
+          _selectedRouteNoForReport != 'Route') {
         query = query.where('STAFF_ROUTE',
             arrayContains: _selectedRouteNoForReport);
       }
@@ -22041,6 +22077,8 @@ class AdminProvider with ChangeNotifier {
     isUsingAlgolia = false;
     isEnableMFoc = false;
     isEnableFoc = false;
+
+    fetchAndAddSalesExecutiveNames();
 
     notifyListeners();
   }
