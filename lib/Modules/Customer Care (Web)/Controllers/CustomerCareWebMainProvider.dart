@@ -915,7 +915,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
         phoneOrderData['DATE'] = now.toLocal().toString().split(' ')[0];
         phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
-        phoneOrderData['ADDED_DATE'] = now;
+        phoneOrderData['ADDED_DATE'] = selectedDate ?? now;
         phoneOrderData['CALLED_STATUS'] = "Pending";
       } else {
         // When editing, preserve CREATED_AT, DATE, TIME, and ADDED_DATE from original document

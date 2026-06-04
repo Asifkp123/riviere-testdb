@@ -728,6 +728,27 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     padding: EdgeInsets.zero,
                                                     shrinkWrap: true,
                                                     children: [
+                                                      ListTile(
+                                                        leading: const Icon(
+                                                          Icons.add,
+                                                          color: blue3F9D,
+                                                        ),
+                                                        title: Text(
+                                                          "Add New Building",
+                                                          style: GoogleFonts.poppins(
+                                                            color: blue3F9D,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                        onTap: () {
+                                                          addNewBuildingBottomSheet(
+                                                            context,
+                                                            routeId,
+                                                            region,
+                                                            GlobalKey<FormState>(),
+                                                          );
+                                                        },
+                                                      ),
                                                       // ✅ Existing Building List
                                                       ...options.map(
                                                           (BuildingNewModel
