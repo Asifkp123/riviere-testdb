@@ -20448,6 +20448,8 @@ class AdminProvider with ChangeNotifier {
         mFoc: mFoc,
         foc: foc,
         status: status,
+        customerPrice: searchPriceController.text,
+        dsrBottlesQuery: dsrbottlecontroller.text,
       );
 
       // if (!hasFilters) {
@@ -20470,6 +20472,8 @@ class AdminProvider with ChangeNotifier {
         mFoc: mFoc,
         foc: foc,
         statusQuery: status,
+        customerPrice: searchPriceController.text,
+        dsrBottlesQuery: dsrbottlecontroller.text,
         page: 0,
       );
       print(results);
@@ -20531,6 +20535,8 @@ class AdminProvider with ChangeNotifier {
         mFoc: mFoc,
         foc: foc,
         statusQuery: status,
+        customerPrice: searchPriceController.text,
+        dsrBottlesQuery: dsrbottlecontroller.text,
       );
       assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
       customersCurrentPageIndex = pageIndex;
@@ -20553,6 +20559,8 @@ class AdminProvider with ChangeNotifier {
     String? foc,
     String? mFoc,
     String? status,
+    String? customerPrice,
+    String? dsrBottlesQuery,
   }) {
     return [
       regionQuery,
@@ -20561,7 +20569,9 @@ class AdminProvider with ChangeNotifier {
       customerTypeQuery,
       foc,
       mFoc,
-      status
+      status,
+      customerPrice,
+      dsrBottlesQuery
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -21006,6 +21016,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   TextEditingController dsrbottlecontroller = TextEditingController();
+  TextEditingController searchPriceController = TextEditingController();
 
   Map<String, int> _calculateBillCounts(List<Map<String, dynamic>> bills) {
     int depositCount = 0;
@@ -22015,6 +22026,7 @@ class AdminProvider with ChangeNotifier {
     searchControllerforCustomerReport.clear();
     searchCustomerController.clear();
     dsrbottlecontroller.clear();
+    searchPriceController.clear();
 
     clearStaffFilter();
     selectedProductFilter = 'Product';
