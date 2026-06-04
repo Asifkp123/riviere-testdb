@@ -33,7 +33,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
             children: [
               HomeScreenForGuestCustomerApp(),
               SubscriptionScreen(),
-              CouponPageGuestApp(from: '',),
+              CouponAndProductsPageGuestApp(from: '',),
               customerValue.cartModelList.isEmpty
                   ? const addToCartGuestApp()
                   : const CartpageSubscriber(

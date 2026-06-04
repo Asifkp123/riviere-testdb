@@ -1093,7 +1093,7 @@ class ExistingCustomer_Details extends StatelessWidget {
         
                                                           value.getRoutesByRegionCCForRoute(context, region);
                                                           value.updateProductPricesForRegion(region);
-                                                          value.getBuildingsByRegion(value.regionName,);
+                                                          // value.getBuildingsByRegion(value.regionName,);
         
                                                           value.fetchDSRbottle(customer);
                                                           value.fetchShiftLocationJobRoles();

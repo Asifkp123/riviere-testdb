@@ -615,7 +615,26 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
             // Time (only once)
             _buildCell(
               i: 0,
-              text: row['time'] ?? '',
+              text: () {
+                final timeVal = row['time'];
+                if (timeVal == null) return '';
+                if (timeVal is DateTime) {
+                  return outputTimeFormat.format(timeVal);
+                }
+                if (timeVal.runtimeType.toString() == 'Timestamp') {
+                  try {
+                    return outputTimeFormat.format((timeVal as dynamic).toDate());
+                  } catch (_) {}
+                }
+                if (timeVal is String) {
+                  final parsed = DateTime.tryParse(timeVal);
+                  if (parsed != null) {
+                    return outputTimeFormat.format(parsed);
+                  }
+                  return timeVal;
+                }
+                return timeVal.toString();
+              }(),
               flex: flexMap['Time']!,
               align: Alignment.center,
             ),

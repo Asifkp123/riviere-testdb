@@ -1468,6 +1468,8 @@ class LoginProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool permanentCustomer = false;
+
   Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
     if (phoneNumber == null || phoneNumber.isEmpty) {
       throw Exception("Phone number is null or empty");
@@ -1513,6 +1515,7 @@ print("########################################${querySnapshot.docs.length}#####
           // prefs.setString('vacationStatus', vacationStatus);
           prefs.setString('buildingLocation', buildingLocation);
           prefs.setString('routeNo', routeNo);
+
 
           String routeId = '';
           try {
@@ -1576,7 +1579,7 @@ print("########################################${querySnapshot.docs.length}#####
                 Provider.of<AuthProviderForSE>(context, listen: false);
 
             await pref.setString("CUSTOMER_PHONE", phone);
-
+            registerType == 'TRUE'? permanentCustomer = true:permanentCustomer = false;
             // if (type == "CUSTOMER") {
             CustomerProvider custPro =
                 Provider.of<CustomerProvider>(context, listen: false);

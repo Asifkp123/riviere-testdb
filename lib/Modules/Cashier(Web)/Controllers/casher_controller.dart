@@ -13582,8 +13582,21 @@ class CashierProvider with ChangeNotifier {
           'by cash': data["CASH"] ?? 0,
           'by card': data["CARD"] ?? 0,
           'totalAmount': grandTotalAmount,
+
+          // // 'time': data["ADDED_BY_DATE"] != null
+          // //     ? data["ADDED_BY_DATE"].toDate()
+          // //     : DateTime.now(),
+          // 'time': data["ADDED_BY_DATE"] != null
+          //     ? data["ADDED_BY_DATE"] is DateTime
+          //     ? data["ADDED_BY_DATE"]
+          //     : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
+          //     : DateTime.now(),
           'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"] is Timestamp
               ? data["ADDED_BY_DATE"].toDate()
+              : data["ADDED_BY_DATE"] is DateTime
+              ? data["ADDED_BY_DATE"]
+              : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
               : DateTime.now(),
           'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
