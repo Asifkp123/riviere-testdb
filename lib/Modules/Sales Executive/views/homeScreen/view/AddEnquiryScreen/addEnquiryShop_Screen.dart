@@ -1909,13 +1909,21 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                           builder: (ctx, provider, child) {
                                             bool hasFoc = provider.enquiryCustomerFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerFOCBottleCt.text != '0';
                                             bool hasMfoc = provider.enquiryCustomerMarketingFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerMarketingFOCBottleCt.text != '0';
-                                            bool showContinueButton =
-                                                provider.isPriceValid() &&
-                                                    !provider.roomExists &&
-                                                    !provider.hasAnyPhoneConflict &&
-                                                    !hasFoc &&
-                                                    !hasMfoc;
-                                        return showContinueButton
+                                        //     bool showContinueButton =
+                                        //         provider.isPriceValid() &&
+                                        //             !provider.roomExists &&
+                                        //             !provider.hasAnyPhoneConflict &&
+                                        //             !hasFoc &&
+                                        //             !hasMfoc;
+                                        // return showContinueButton
+                                            bool originalRules = provider.isPriceValid() &&
+                                                !provider.roomExists &&
+                                                !provider.hasAnyPhoneConflict &&
+                                                !hasFoc &&
+                                                !hasMfoc;
+                                            bool showContinueButton = value3.isOneTimeCustomer || originalRules;
+
+                                            return showContinueButton
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {
