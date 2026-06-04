@@ -168,6 +168,7 @@ class LoginProvider extends ChangeNotifier {
   ///registerCustomer
 
   final customerNameController = TextEditingController();
+  final customerEmailController = TextEditingController();
   final mobileNumberController = TextEditingController();
   final secondaryNumberController = TextEditingController();
   List<TextEditingController> additionalPhoneControllers = [];
@@ -453,6 +454,7 @@ class LoginProvider extends ChangeNotifier {
   void clearCARegistration(BuildContext context) {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
     customerNameController.clear();
+    customerEmailController.clear();
     mobileNumberController.clear();
     secondaryNumberController.clear();
     for (var controller in additionalPhoneControllers) {
@@ -490,6 +492,7 @@ class LoginProvider extends ChangeNotifier {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
 
     String customerName = customerNameController.text.trim();
+    String customerEmail = customerEmailController.text.trim();
     String mobileNumber = mobileNumberController.text.trim();
     String secondaryNumber = secondaryNumberController.text.trim();
     String whatsappNumber = whatsappNumberController.text.trim();
@@ -554,6 +557,7 @@ class LoginProvider extends ChangeNotifier {
         // User info
         "CUSTOMER_NAME": customerName,
         "NAME_SEARCH": customerName.toLowerCase(),
+        "CUSTOMER_EMAIL": customerEmail,
         "CUSTOMER_PHONE": mobileNumber,
         "SAME_AS_MOBILE": isSameAsMobileCA,
         "WHATSAPP_NUMBER": whatsappNumber,
@@ -642,6 +646,7 @@ class LoginProvider extends ChangeNotifier {
 
   void fetchToEditCustomer(SubscribedCustomerModel c) {
     customerNameController.text = c.name != '_' ? c.name : '';
+    customerEmailController.text = c.email != '_' ? c.email : '';
     mobileNumberController.text = c.phone != '_' ? c.phone : '';
 
     // Secondary phone number
@@ -737,6 +742,7 @@ class LoginProvider extends ChangeNotifier {
       Map<String, dynamic> updatedMap = {
         "CUSTOMER_NAME": customerName,
         "NAME_SEARCH": customerName.toLowerCase(),
+        "CUSTOMER_EMAIL": customerEmailController.text.trim(),
         "CUSTOMER_PHONE": mobileNumberController.text.trim(),
         "WHATSAPP_NUMBER": whatsappNumberController.text.trim(),
         "COUNTRY_CODE": primaryCountryCode,

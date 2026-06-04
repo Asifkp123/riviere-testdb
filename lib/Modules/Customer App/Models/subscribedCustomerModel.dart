@@ -4,6 +4,7 @@ class SubscribedCustomerModel {
   final String name;
   final String phone;
   final String whatsApp;
+  final String email;
   final String countryCode;
   final String whatsAppCountryCode;
   final String customerId;
@@ -33,6 +34,7 @@ class SubscribedCustomerModel {
     this.name = '_',
     this.phone = '_',
     this.whatsApp = '_',
+    this.email = '_',
     this.countryCode = '_',
     this.whatsAppCountryCode = '_',
     this.customerId = '_',
@@ -74,6 +76,7 @@ class SubscribedCustomerModel {
       name: map['CUSTOMER_NAME'] ?? '_',
       phone: map['CUSTOMER_PHONE'] ?? '_',
       whatsApp: map['WHATSAPP_NUMBER'] ?? '_',
+      email: map['CUSTOMER_EMAIL'] ?? '_',
       countryCode: map['COUNTRY_CODE'] ?? '_',
       whatsAppCountryCode: map['WHATSAPP_COUNTRY_CODE'] ?? '_',
       customerId: map['CUSTOMER_ID'] ?? '_',
@@ -110,6 +113,7 @@ class SubscribedCustomerModel {
     String? name,
     String? phone,
     String? whatsApp,
+    String? email,
     String? countryCode,
     String? whatsAppCountryCode,
     String? customerId,
@@ -139,6 +143,7 @@ class SubscribedCustomerModel {
       name: name ?? this.name,
       phone: phone ?? this.phone,
       whatsApp: whatsApp ?? this.whatsApp,
+      email: email ?? this.email,
       countryCode: countryCode ?? this.countryCode,
       whatsAppCountryCode: whatsAppCountryCode ?? this.whatsAppCountryCode,
       customerId: customerId ?? this.customerId,
