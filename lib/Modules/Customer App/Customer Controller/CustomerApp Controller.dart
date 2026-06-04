@@ -983,8 +983,6 @@ class CustomerProvider extends ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString("regionId");
 
-    print(regionId);
-    print('fhvggdasvgvghsgv');
     final query = await db
         .collection("COUPONS")
         .where("REGION_ID", isEqualTo: regionId)

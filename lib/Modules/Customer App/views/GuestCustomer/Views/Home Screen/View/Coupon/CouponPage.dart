@@ -695,13 +695,14 @@ class CouponAndProductsPageGuestApp extends StatelessWidget {
                                 crossAxisCount: 2,
                                 mainAxisSpacing: 16,
                                 crossAxisSpacing: 16,
-                                childAspectRatio: 0.90,
+                                childAspectRatio: 0.65,
                               ),
                               delegate: SliverChildBuilderDelegate(
                                     (context, index) {
                                   final item = allCoupons[index];
                                   double saveAmount = (item.couponPrice - item.couponOfferPrice).toDouble();
                                   if (saveAmount < 0) saveAmount = 0;
+                                  final isInCart = custPro.cartProductIds.contains(item.couponId);
 
                                   return InkWell(
                                     onTap: () {
@@ -755,6 +756,68 @@ class CouponAndProductsPageGuestApp extends StatelessWidget {
                                                         fontSize: 8,
                                                         fontWeight: FontWeight.w600,
                                                         color: const Color(0xFF2C59A4),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                // Add to Cart icon (top-right)
+                                                Positioned(
+                                                  top: 8,
+                                                  right: 8,
+                                                  child: GestureDetector(
+                                                    onTap: () async {
+                                                      if (custPro.addToCartLoader) return;
+                                                      final added = await custPro.addToCart(
+                                                        context: context,
+                                                        productId: item.couponId,
+                                                        productName: item.couponName,
+                                                        productImage: item.couponImage,
+                                                        price: item.couponPrice,
+                                                        offerPrice: item.couponPrice,
+                                                        offerPercentage: 0,
+                                                        productCategory: "coupons",
+                                                      );
+                                                      if (added && context.mounted) {
+                                                        showDialog(
+                                                          context: context,
+                                                          barrierDismissible: false,
+                                                          builder: (_) {
+                                                            return Center(
+                                                              child: Image.asset("assets/gif/cartLoading.gif"),
+                                                            );
+                                                          },
+                                                        );
+                                                        await Future.delayed(const Duration(seconds: 3));
+                                                        if (context.mounted) Navigator.of(context).pop();
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: Colors.white,
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: Colors.black.withOpacity(0.10),
+                                                            spreadRadius: 2,
+                                                            blurRadius: 5,
+                                                            offset: const Offset(2, 2),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      child: CircleAvatar(
+                                                        radius: width / 19.45,
+                                                        backgroundColor: Colors.transparent,
+                                                        child: isInCart
+                                                            ? Image.asset(
+                                                                "assets/cartImageGreen.png",
+                                                                fit: BoxFit.contain,
+                                                                height: width / 16,
+                                                              )
+                                                            : Icon(
+                                                                Icons.shopping_cart_outlined,
+                                                                color: Colors.black,
+                                                                size: width / 18.45,
+                                                              ),
                                                       ),
                                                     ),
                                                   ),
@@ -837,6 +900,48 @@ class CouponAndProductsPageGuestApp extends StatelessWidget {
                                                     ],
                                                   ),
                                                 ],
+                                              ),
+                                            ),
+                                          ),
+                                          // Buy Now button
+                                          Padding(
+                                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                                            child: SizedBox(
+                                              width: double.infinity,
+                                              child: Consumer<CustomerProvider>(
+                                                builder: (context, buyPro, _) {
+                                                  return OutlinedButton(
+                                                    onPressed: () async {
+                                                     if (custPro.similarCouponLoader) return;
+                                                     custPro.fetchSimilarCoupons(item.couponId);
+                                                     callNext(BestOfferScreenForCoupons(couponData: item), context);
+                                                    },
+                                                    style: OutlinedButton.styleFrom(
+                                                      backgroundColor: Colors.white,
+                                                      side: BorderSide(color: Colors.grey.withOpacity(0.20)),
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius: BorderRadius.circular(28),
+                                                      ),
+                                                    ),
+                                                    child: buyPro.isCouponLoading(item.couponId)
+                                                        ? const SizedBox(
+                                                            height: 20,
+                                                            width: 20,
+                                                            child: CircularProgressIndicator(
+                                                              strokeWidth: 2,
+                                                              color: blue3F9D,
+                                                            ),
+                                                          )
+                                                        : Text(
+                                                            "Buy Now",
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: width / 30.45,
+                                                              fontWeight: wt600,
+                                                              color: blue3F9D,
+                                                            ),
+                                                          ),
+                                                  );
+                                                },
                                               ),
                                             ),
                                           ),

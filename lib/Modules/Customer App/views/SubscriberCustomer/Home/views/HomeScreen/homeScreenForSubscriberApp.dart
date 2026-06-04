@@ -508,7 +508,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT32,
-                        ServiceInfoCard(),
+                        Consumer<LoginProvider>(
+                          builder: (context,logPro,_) {
+                            return logPro.permanentCustomer == false?const ServiceInfoCard():const SizedBox();
+                          }
+                        ),
                         //Coupons Divaider
                         // SizedBox(
                         //   height: height / 44.78,
