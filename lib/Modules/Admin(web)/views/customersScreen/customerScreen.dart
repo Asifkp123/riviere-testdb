@@ -920,7 +920,14 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 ),
               );
             }),
-            const SizedBox(width: 15),
+            SizedBox(
+              width: 50,
+              height: 50,
+              child: ExcelDownloadButton(
+                  onTap: dbProvider
+                      .downloadCustomerDetailsListAsExcel),
+            ),
+            const SizedBox(width: 10),
             RefreshButton(onTap: dbProvider.refreshCustomerReport),
           ],
         ),
