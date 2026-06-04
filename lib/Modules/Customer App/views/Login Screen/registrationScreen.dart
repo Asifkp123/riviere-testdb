@@ -838,27 +838,6 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Email
-                const _FieldLabel(label: 'Email', required: true),
-                const SizedBox(height: 6),
-                _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
-                  controller: provider.customerEmailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    final emailRegex =
-                        RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-                    if (!emailRegex.hasMatch(value.trim())) {
-                      return 'Please enter a valid email address';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
                 // Primary Phone Number
                 const _FieldLabel(
                     label: 'Primary Phone Number', required: true),
@@ -1060,6 +1039,9 @@ class EditSubscribedCustomer extends StatelessWidget {
                             '+${country.dialCode}', country.code);
                       },
                       validator: (phone) {
+                        if (phone == null || phone.number.isEmpty) {
+                          return 'Please enter your Secondary phone number';
+                        }
                         return null;
                       },
                     );
@@ -1141,6 +1123,28 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
+                // Email
+                const _FieldLabel(label: 'Email', required: true),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  readOnly: isNewRegistered == 'FALSE',
+                  controller: provider.customerEmailController,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter your email';
+                    }
+                    final emailRegex = RegExp(
+                      r'^[\w\.-]+@[\w\.-]+\.\w+$',
+                    );
+                    if (!emailRegex.hasMatch(value.trim())) {
+                      return 'Please enter a valid email address';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
                 // Region
                 const _FieldLabel(label: 'Emirate', required: true),
                 const SizedBox(height: 6),
@@ -1173,21 +1177,13 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                const _FieldLabel(label: 'Location', required: false),
+                const _FieldLabel(label: 'Location', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
                   controller: provider.customerLocationCt,
-                ),
-                const SizedBox(height: 16),
-
-                //building number
-                const _FieldLabel(label: 'Building Number', required: true),
-                const SizedBox(height: 6),
-                _OutlinedTextField(
-                  controller: provider.buildingNumberController,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Building Number';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter your Location';
                     }
                     return null;
                   },
@@ -1195,13 +1191,33 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Building Name
-                const _FieldLabel(label: 'Building Name', required: true),
+                const _FieldLabel(
+                  label: 'Building Name',
+                ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
                   controller: provider.buildingNameController,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Building Name';
+                    if ((value == null || value.trim().isEmpty) &&
+                        provider.buildingNumberController.text.trim().isEmpty) {
+                      return 'Enter Building Name or Building Number';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                //building number
+                const _FieldLabel(
+                  label: 'Building Number',
+                ),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.buildingNumberController,
+                  validator: (value) {
+                    if ((value == null || value.trim().isEmpty) &&
+                        provider.buildingNameController.text.trim().isEmpty) {
+                      return 'Enter Building Name or Building Number';
                     }
                     return null;
                   },
