@@ -147,8 +147,12 @@ class LoginProvider extends ChangeNotifier {
 
   void toggleSameAsMobileNumber(bool value) {
     isSameAsMobileCA = value;
-    if (isSameAsMobileCA && mobileNumberController.text.isNotEmpty) {
-      whatsappNumberController.text = mobileNumberController.text;
+    if (isSameAsMobileCA) {
+      if (mobileNumberController.text.isNotEmpty) {
+        whatsappNumberController.text = mobileNumberController.text;
+      }
+      whatsAppCountryCode = primaryCountryCode;
+      whatsAppCountryCodeISO = primaryCountryCodeISO;
     } else {
       whatsappNumberController.clear();
     }
@@ -186,6 +190,8 @@ class LoginProvider extends ChangeNotifier {
 
     if (additionalPhoneControllers.length < 4) {
       additionalPhoneControllers.add(TextEditingController());
+      additionalCountryCodes.add('+971');
+      additionalCountryCodesISO.add('AE');
       notifyListeners();
       return true;
     }
@@ -196,6 +202,12 @@ class LoginProvider extends ChangeNotifier {
     if (index >= 0 && index < additionalPhoneControllers.length) {
       additionalPhoneControllers[index].dispose();
       additionalPhoneControllers.removeAt(index);
+      if (index < additionalCountryCodes.length) {
+        additionalCountryCodes.removeAt(index);
+      }
+      if (index < additionalCountryCodesISO.length) {
+        additionalCountryCodesISO.removeAt(index);
+      }
       notifyListeners();
     }
   }
@@ -374,10 +386,67 @@ class LoginProvider extends ChangeNotifier {
   //   notifyListeners();
   // }
 
-  String whatsAppCountryCode = '+91';
+  String primaryCountryCode = '+971';
+  String primaryCountryCodeISO = 'AE';
+  String whatsAppCountryCode = '+971';
+  String whatsAppCountryCodeISO = 'AE';
 
-  void setWhatsAppCountryCode(String code) {
+  String secondaryCountryCode = '+971';
+  String secondaryCountryCodeISO = 'AE';
+
+  List<String> additionalCountryCodes = [];
+  List<String> additionalCountryCodesISO = [];
+
+  String getIsoFromDialCode(String dialCode) {
+    String cleanCode = dialCode.replaceAll('+', '').trim();
+    if (cleanCode == '971') return 'AE';
+    if (cleanCode == '91') return 'IN';
+    return 'AE';
+  }
+
+  Map<String, String> parsePhoneAndDialCode(String fullPhone) {
+    String clean = fullPhone.trim();
+    if (clean.startsWith('+971')) {
+      return {'dialCode': '+971', 'number': clean.substring(4)};
+    } else if (clean.startsWith('971')) {
+      return {'dialCode': '+971', 'number': clean.substring(3)};
+    } else if (clean.startsWith('+91')) {
+      return {'dialCode': '+91', 'number': clean.substring(3)};
+    } else if (clean.startsWith('91')) {
+      return {'dialCode': '+91', 'number': clean.substring(2)};
+    }
+    return {'dialCode': '+971', 'number': clean};
+  }
+
+  void setPrimaryCountryCode(String code, String iso) {
+    primaryCountryCode = code;
+    primaryCountryCodeISO = iso;
+    if (isSameAsMobileCA) {
+      whatsAppCountryCode = code;
+      whatsAppCountryCodeISO = iso;
+    }
+    notifyListeners();
+  }
+
+  void setWhatsAppCountryCode(String code, String iso) {
     whatsAppCountryCode = code;
+    whatsAppCountryCodeISO = iso;
+    notifyListeners();
+  }
+
+  void setSecondaryCountryCode(String code, String iso) {
+    secondaryCountryCode = code;
+    secondaryCountryCodeISO = iso;
+    notifyListeners();
+  }
+
+  void setAdditionalCountryCode(int index, String code, String iso) {
+    if (index >= 0 && index < additionalCountryCodes.length) {
+      additionalCountryCodes[index] = code;
+    }
+    if (index >= 0 && index < additionalCountryCodesISO.length) {
+      additionalCountryCodesISO[index] = iso;
+    }
     notifyListeners();
   }
 
@@ -390,6 +459,8 @@ class LoginProvider extends ChangeNotifier {
       controller.dispose();
     }
     additionalPhoneControllers.clear();
+    additionalCountryCodes.clear();
+    additionalCountryCodesISO.clear();
     whatsappNumberController.clear();
     regionController.clear();
     buildingNameController.clear();
@@ -406,7 +477,12 @@ class LoginProvider extends ChangeNotifier {
     buildingLocationLongitude = 0.0;
     streetNameController.clear();
     landmarkController.clear();
-    whatsAppCountryCode = '+91';
+    whatsAppCountryCode = '+971';
+    whatsAppCountryCodeISO = 'AE';
+    primaryCountryCode = '+971';
+    primaryCountryCodeISO = 'AE';
+    secondaryCountryCode = '+971';
+    secondaryCountryCodeISO = 'AE';
     notifyListeners();
   }
 
@@ -420,14 +496,17 @@ class LoginProvider extends ChangeNotifier {
     // String whatsappNumber =
     //     isSameAsMobileCA ? mobileNumber : whatsappNumberController.text.trim();
 
-    String countryCode = whatsAppCountryCode;
+    String countryCode = primaryCountryCode;
+    String whatsAppCode = whatsAppCountryCode;
     List<String> customerPhoneNumbers = [];
     if (secondaryNumber.isNotEmpty) {
-      customerPhoneNumbers.add(secondaryNumber);
+      customerPhoneNumbers.add("$secondaryCountryCode$secondaryNumber");
     }
-    for (var controller in additionalPhoneControllers) {
-      if (controller.text.trim().isNotEmpty) {
-        customerPhoneNumbers.add(controller.text.trim());
+    for (int i = 0; i < additionalPhoneControllers.length; i++) {
+      String num = additionalPhoneControllers[i].text.trim();
+      if (num.isNotEmpty) {
+        String code = i < additionalCountryCodes.length ? additionalCountryCodes[i] : '+971';
+        customerPhoneNumbers.add("$code$num");
       }
     }
 
@@ -479,6 +558,7 @@ class LoginProvider extends ChangeNotifier {
         "SAME_AS_MOBILE": isSameAsMobileCA,
         "WHATSAPP_NUMBER": whatsappNumber,
         "COUNTRY_CODE": countryCode,
+        "WHATSAPP_COUNTRY_CODE": whatsAppCode,
         "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
        "DELIVERY_DAY" :selectedDeliveryDays,
         // Location info
@@ -563,26 +643,43 @@ class LoginProvider extends ChangeNotifier {
   void fetchToEditCustomer(SubscribedCustomerModel c) {
     customerNameController.text = c.name != '_' ? c.name : '';
     mobileNumberController.text = c.phone != '_' ? c.phone : '';
-    secondaryNumberController.text =
-        c.phoneNumbers.isNotEmpty ? c.phoneNumbers[0].toString() : '';
+
+    // Secondary phone number
+    if (c.phoneNumbers.isNotEmpty) {
+      var parsed = parsePhoneAndDialCode(c.phoneNumbers[0].toString());
+      secondaryCountryCode = parsed['dialCode']!;
+      secondaryCountryCodeISO = getIsoFromDialCode(secondaryCountryCode);
+      secondaryNumberController.text = parsed['number']!;
+    } else {
+      secondaryCountryCode = '+971';
+      secondaryCountryCodeISO = 'AE';
+      secondaryNumberController.clear();
+    }
 
     // Clear existing additional controllers
     for (var controller in additionalPhoneControllers) {
       controller.dispose();
     }
     additionalPhoneControllers.clear();
+    additionalCountryCodes.clear();
+    additionalCountryCodesISO.clear();
 
     // Add additional controllers for phone numbers beyond secondary
     if (c.phoneNumbers.length > 1) {
       for (int i = 1; i < c.phoneNumbers.length; i++) {
-        var controller =
-            TextEditingController(text: c.phoneNumbers[i].toString());
+        var parsed = parsePhoneAndDialCode(c.phoneNumbers[i].toString());
+        var controller = TextEditingController(text: parsed['number']!);
         additionalPhoneControllers.add(controller);
+        additionalCountryCodes.add(parsed['dialCode']!);
+        additionalCountryCodesISO.add(getIsoFromDialCode(parsed['dialCode']!));
       }
     }
 
     whatsappNumberController.text = c.whatsApp != '_' ? c.whatsApp : '';
-    whatsAppCountryCode = c.countryCode != '_' ? c.countryCode : '+91';
+    primaryCountryCode = c.countryCode != '_' ? c.countryCode : '+971';
+    primaryCountryCodeISO = getIsoFromDialCode(primaryCountryCode);
+    whatsAppCountryCode = c.whatsAppCountryCode != '_' && c.whatsAppCountryCode != 'null' ? c.whatsAppCountryCode : (c.countryCode != '_' ? c.countryCode : '+971');
+    whatsAppCountryCodeISO = getIsoFromDialCode(whatsAppCountryCode);
     buildingNameController.text = c.buildingName != '_' ? c.buildingName : '';
     buildingNumberController.text =
         c.buildingNumber != '_' ? c.buildingNumber : '';
@@ -627,11 +724,13 @@ class LoginProvider extends ChangeNotifier {
     try {
       List<String> customerPhoneNumbers = [];
       if (secondaryNumberController.text.trim().isNotEmpty) {
-        customerPhoneNumbers.add(secondaryNumberController.text.trim());
+        customerPhoneNumbers.add("$secondaryCountryCode${secondaryNumberController.text.trim()}");
       }
-      for (var controller in additionalPhoneControllers) {
-        if (controller.text.trim().isNotEmpty) {
-          customerPhoneNumbers.add(controller.text.trim());
+      for (int i = 0; i < additionalPhoneControllers.length; i++) {
+        String num = additionalPhoneControllers[i].text.trim();
+        if (num.isNotEmpty) {
+          String code = i < additionalCountryCodes.length ? additionalCountryCodes[i] : '+971';
+          customerPhoneNumbers.add("$code$num");
         }
       }
 
@@ -640,7 +739,8 @@ class LoginProvider extends ChangeNotifier {
         "NAME_SEARCH": customerName.toLowerCase(),
         "CUSTOMER_PHONE": mobileNumberController.text.trim(),
         "WHATSAPP_NUMBER": whatsappNumberController.text.trim(),
-        "COUNTRY_CODE": whatsAppCountryCode,
+        "COUNTRY_CODE": primaryCountryCode,
+        "WHATSAPP_COUNTRY_CODE": whatsAppCountryCode,
         "SAME_AS_MOBILE": isSameAsMobileCA,
         "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
         "REGION": region,
@@ -832,7 +932,7 @@ class LoginProvider extends ChangeNotifier {
         return false;
       }
       final customerData = querySnapshot.docs.first.data();
-      final String countryCode = customerData['COUNTRY_CODE'] ?? '+91';
+      final String countryCode = customerData['COUNTRY_CODE'] ?? '+971';
 
       if (isFixedNumber(phone)) {
         randomOtp = getFixedOtp(phone);

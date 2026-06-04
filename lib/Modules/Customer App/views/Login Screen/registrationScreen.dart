@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -10,19 +10,13 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/GoogleMapLocation/locationPicker.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
-import 'package:intl_phone_field/intl_phone_field.dart';
+
 import '../../../../Constants/fontSize.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/DeliveryDaySelection_Widget.dart';
-import '../../../../Widgets/showBottomSheerCustom.dart';
-import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'getOtpScreen.dart';
-import 'otpScreen.dart';
 
 class RegistrationscreenForCA extends StatelessWidget {
   RegistrationscreenForCA({super.key});
@@ -115,22 +109,44 @@ class RegistrationscreenForCA extends StatelessWidget {
                 const _FieldLabel(
                     label: 'Primary Phone Number', required: true),
                 const SizedBox(height: 6),
-                Consumer<MainProvider>(
-                  builder: (context, mainPro, _) {
-                    return _OutlinedTextField(
-                      controller: provider.mobileNumberController,
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, _) {
+                    return IntlPhoneField(
+                      key: Key(logPro.primaryCountryCodeISO),
+                      controller: logPro.mobileNumberController,
+                      initialCountryCode: logPro.primaryCountryCodeISO,
+                      languageCode: 'en',
                       keyboardType: TextInputType.phone,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(12),
-                      ],
-                      onChanged: (value) {
-                        if (provider.isSameAsMobileCA) {
-                          provider.updateWhatsAppNumber(value);
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                          fontSize: font14, color: black3333),
+                      onCountryChanged: (country) {
+                        logPro.setPrimaryCountryCode(
+                            '+${country.dialCode}', country.code);
+                      },
+                      onChanged: (phone) {
+                        if (logPro.isSameAsMobileCA) {
+                          logPro.updateWhatsAppNumber(phone.number);
                         }
                       },
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
+                      validator: (phone) {
+                        if (phone == null || phone.number.isEmpty) {
                           return 'Please enter your primary phone number';
                         }
                         return null;
@@ -179,35 +195,41 @@ class RegistrationscreenForCA extends StatelessWidget {
 // WhatsApp Number
                 const _FieldLabel(label: 'WhatsApp Number', required: true),
                 const SizedBox(height: 6),
-                IntlPhoneField(
-                  controller: provider.whatsappNumberController,
-                  initialCountryCode: 'IN',
-                  languageCode: 'en',
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: greyDEDEDE, width: 1),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: greyDEDEDE, width: 1),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: greyDEDEDE, width: 1),
-                    ),
-                  ),
-                  style:
-                  GoogleFonts.poppins(fontSize: font14, color: black3333),
-                  onCountryChanged: (country) {
-                    provider.setWhatsAppCountryCode('+${country.dialCode}');
-                  },
-                  validator: (phone) {
-                    if (phone == null || phone.number.isEmpty) {
-                      return 'Please enter your WhatsApp number';
-                    }
-                    return null;
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, _) {
+                    return IntlPhoneField(
+                      key: Key(logPro.whatsAppCountryCodeISO),
+                      controller: logPro.whatsappNumberController,
+                      initialCountryCode: logPro.whatsAppCountryCodeISO,
+                      languageCode: 'en',
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: greyDEDEDE, width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: greyDEDEDE, width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: greyDEDEDE, width: 1),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                          fontSize: font14, color: black3333),
+                      onCountryChanged: (country) {
+                        logPro.setWhatsAppCountryCode(
+                            '+${country.dialCode}', country.code);
+                      },
+                      validator: (phone) {
+                        if (phone == null || phone.number.isEmpty) {
+                          return 'Please enter your WhatsApp number';
+                        }
+                        return null;
+                      },
+                    );
                   },
                 ),
                 const SizedBox(height: 16),
@@ -246,18 +268,44 @@ class RegistrationscreenForCA extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                _OutlinedTextField(
-                  controller: provider.secondaryNumberController,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(12),
-                  ],
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Secondary phone number';
-                    }
-                    return null;
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, _) {
+                    return IntlPhoneField(
+                      key: Key(logPro.secondaryCountryCodeISO),
+                      controller: logPro.secondaryNumberController,
+                      initialCountryCode: logPro.secondaryCountryCodeISO,
+                      languageCode: 'en',
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                          fontSize: font14, color: black3333),
+                      onCountryChanged: (country) {
+                        logPro.setSecondaryCountryCode(
+                            '+${country.dialCode}', country.code);
+                      },
+                      validator: (phone) {
+                        if (phone == null || phone.number.isEmpty) {
+                          return 'Please enter your Secondary phone number';
+                        }
+                        return null;
+                      },
+                    );
                   },
                 ),
                 const SizedBox(height: 5),
@@ -280,7 +328,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                               children: [
                                 _FieldLabel(
                                     label:
-                                    'Additional Phone Number ${index + 1}',
+                                        'Additional Phone Number ${index + 1}',
                                     required: false),
                                 IconButton(
                                   padding: EdgeInsets.zero,
@@ -293,15 +341,40 @@ class RegistrationscreenForCA extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            _OutlinedTextField(
+                            IntlPhoneField(
+                              key: Key(
+                                  '${index}_${provider.additionalCountryCodesISO[index]}'),
                               controller:
-                              provider.additionalPhoneControllers[index],
+                                  provider.additionalPhoneControllers[index],
+                              initialCountryCode:
+                                  provider.additionalCountryCodesISO[index],
+                              languageCode: 'en',
                               keyboardType: TextInputType.phone,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(12),
-                              ],
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xffE7E7E7), width: 1),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xffE7E7E7), width: 1),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xffE7E7E7), width: 1),
+                                ),
+                              ),
+                              style: GoogleFonts.poppins(
+                                  fontSize: font14, color: black3333),
+                              onCountryChanged: (country) {
+                                provider.setAdditionalCountryCode(index,
+                                    '+${country.dialCode}', country.code);
+                              },
                             ),
+                            const SizedBox(height: 10),
                           ],
                         );
                       },
@@ -401,13 +474,14 @@ class RegistrationscreenForCA extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 16),
-                Consumer<LoginProvider>(
-                    builder: (context12, provider, child) {
-                      return DeliveryDaySelectionButton_WidgetForCustomer(provider: provider);
-                    }),
+                Consumer<LoginProvider>(builder: (context12, provider, child) {
+                  return DeliveryDaySelectionButton_WidgetForCustomer(
+                      provider: provider);
+                }),
                 Consumer<LoginProvider>(
                   builder: (context, provider, child) {
-                    return SelectedDeliveryDaysChips_WidgetForCustomer(provider: provider);
+                    return SelectedDeliveryDaysChips_WidgetForCustomer(
+                        provider: provider);
                   },
                 ),
                 const SizedBox(height: 10),
@@ -554,47 +628,48 @@ class RegistrationscreenForCA extends StatelessWidget {
                   builder: (context1, logPro, _) {
                     return logPro.registerLoad
                         ? const Center(
-                        child: CircularProgressIndicator(color: blue2C3F))
+                            child: CircularProgressIndicator(color: blue2C3F))
                         : SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (logPro.registerLoad) return;
-                          if (formKey.currentState!.validate()) {
-                            if (logPro.selectedDeliveryDays.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  backgroundColor: Colors.red,
-                                  content: Text("Please select at least one delivery day."),
-                                  duration: Duration(milliseconds: 2000),
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (logPro.registerLoad) return;
+                                if (formKey.currentState!.validate()) {
+                                  if (logPro.selectedDeliveryDays.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        backgroundColor: Colors.red,
+                                        content: Text(
+                                            "Please select at least one delivery day."),
+                                        duration: Duration(milliseconds: 2000),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  logPro.otpController.clear();
+                                  logPro.registerCustomer(context);
+                                  callNext(Getotpscreen(), context);
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: blue2C3F,
+                                foregroundColor: whiteFFFF,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                              );
-                              return;
-                            }
-                            logPro.otpController.clear();
-                            logPro.registerCustomer(context);
-                            callNext(Getotpscreen(), context);
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: blue2C3F,
-                          foregroundColor: whiteFFFF,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: Text(
-                          'Get OTP',
-                          style: GoogleFonts.poppins(
-                            fontSize: font16,
-                            fontWeight: wt600,
-                            color: whiteFFFF,
-                          ),
-                        ),
-                      ),
-                    );
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                'Get OTP',
+                                style: GoogleFonts.poppins(
+                                  fontSize: font16,
+                                  fontWeight: wt600,
+                                  color: whiteFFFF,
+                                ),
+                              ),
+                            ),
+                          );
                   },
                 ),
                 const SizedBox(height: 20),
@@ -643,7 +718,7 @@ class RegistrationscreenForCA extends StatelessWidget {
 
 class EditSubscribedCustomer extends StatelessWidget {
   String isNewRegistered;
-  EditSubscribedCustomer({super.key,required this.isNewRegistered});
+  EditSubscribedCustomer({super.key, required this.isNewRegistered});
 
   final formKey = GlobalKey<FormState>();
 
@@ -656,11 +731,12 @@ class EditSubscribedCustomer extends StatelessWidget {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
 
     // Initial load if not already set
-    if (provider.enquiryCustomerDeliveryDayCt.text.isEmpty && custPro.customer.serviceDay != '_') {
+    if (provider.enquiryCustomerDeliveryDayCt.text.isEmpty &&
+        custPro.customer.serviceDay != '_') {
       provider.enquiryCustomerDeliveryDayCt.text = custPro.customer.serviceDay;
       provider.setSelectedDeliveryDays();
     }
-    
+
     if (provider.deliveryDayList.isEmpty) {
       provider.fetchDeliveryDays();
     }
@@ -732,25 +808,48 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Primary Phone Number
-                const _FieldLabel(label: 'Primary Phone Number', required: true),
+                const _FieldLabel(
+                    label: 'Primary Phone Number', required: true),
                 const SizedBox(height: 6),
                 Consumer<LoginProvider>(
                   builder: (context, logPro, _) {
-                    return _OutlinedTextField(
+                    return IntlPhoneField(
+                      key: Key(logPro.primaryCountryCodeISO),
                       readOnly: isNewRegistered == 'FALSE',
                       controller: logPro.mobileNumberController,
+                      initialCountryCode: logPro.primaryCountryCodeISO,
+                      languageCode: 'en',
                       keyboardType: TextInputType.phone,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(12),
-                      ],
-                      onChanged: (value) {
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                          fontSize: font14, color: black3333),
+                      onCountryChanged: (country) {
+                        logPro.setPrimaryCountryCode(
+                            '+${country.dialCode}', country.code);
+                      },
+                      onChanged: (phone) {
                         if (logPro.isSameAsMobileCA) {
-                          logPro.updateWhatsAppNumber(value);
+                          logPro.updateWhatsAppNumber(phone.number);
                         }
                       },
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
+                      validator: (phone) {
+                        if (phone == null || phone.number.isEmpty) {
                           return 'Please enter your primary phone number';
                         }
                         return null;
@@ -802,28 +901,34 @@ class EditSubscribedCustomer extends StatelessWidget {
                 Consumer<LoginProvider>(
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
+                      key: Key(logPro.whatsAppCountryCodeISO),
                       readOnly: isNewRegistered == 'FALSE',
                       controller: logPro.whatsappNumberController,
-                      initialCountryCode: 'IN',
+                      initialCountryCode: logPro.whatsAppCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
                         ),
                       ),
-                      style: GoogleFonts.poppins(fontSize: font14, color: black3333),
+                      style: GoogleFonts.poppins(
+                          fontSize: font14, color: black3333),
                       onCountryChanged: (country) {
-                        logPro.setWhatsAppCountryCode('+${country.dialCode}');
+                        logPro.setWhatsAppCountryCode(
+                            '+${country.dialCode}', country.code);
                       },
                       validator: (phone) {
                         if (phone == null || phone.number.isEmpty) {
@@ -840,7 +945,8 @@ class EditSubscribedCustomer extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const _FieldLabel(label: 'Secondary Phone Number', required: false),
+                    const _FieldLabel(
+                        label: 'Secondary Phone Number', required: false),
                     Consumer<LoginProvider>(
                       builder: (context, logPro, child) {
                         if (logPro.additionalPhoneControllers.length >= 4) {
@@ -849,13 +955,16 @@ class EditSubscribedCustomer extends StatelessWidget {
                         return IconButton(
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
-                          icon: const Icon(Icons.add_circle, color: blue2C3F, size: 24),
+                          icon: const Icon(Icons.add_circle,
+                              color: blue2C3F, size: 24),
                           onPressed: () {
                             bool added = logPro.addPhoneField();
                             if (!added) {
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(const SnackBar(
                                 backgroundColor: Colors.red,
-                                content: Text("Please fill the current phone number before adding a new one."),
+                                content: Text(
+                                    "Please fill the current phone number before adding a new one."),
                                 duration: Duration(milliseconds: 2000),
                               ));
                             }
@@ -866,15 +975,42 @@ class EditSubscribedCustomer extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                _OutlinedTextField(
-                  controller: provider.secondaryNumberController,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(12),
-                  ],
-                  validator: (value) {
-                    return null;
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, _) {
+                    return IntlPhoneField(
+                      key: Key(logPro.secondaryCountryCodeISO),
+                      readOnly: isNewRegistered == 'FALSE',
+                      controller: logPro.secondaryNumberController,
+                      initialCountryCode: logPro.secondaryCountryCodeISO,
+                      languageCode: 'en',
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                          fontSize: font14, color: black3333),
+                      onCountryChanged: (country) {
+                        logPro.setSecondaryCountryCode(
+                            '+${country.dialCode}', country.code);
+                      },
+                      validator: (phone) {
+                        return null;
+                      },
+                    );
                   },
                 ),
                 const SizedBox(height: 5),
@@ -895,24 +1031,54 @@ class EditSubscribedCustomer extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                _FieldLabel(label: 'Additional Phone Number ${index + 1}', required: false),
+                                _FieldLabel(
+                                    label:
+                                        'Additional Phone Number ${index + 1}',
+                                    required: false),
                                 IconButton(
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
-                                  icon: const Icon(Icons.remove_circle, color: Colors.red, size: 24),
+                                  icon: const Icon(Icons.remove_circle,
+                                      color: Colors.red, size: 24),
                                   onPressed: () {
                                     logPro.removePhoneField(index);
                                   },
                                 ),
                               ],
                             ),
-                            _OutlinedTextField(
-                              controller: logPro.additionalPhoneControllers[index],
+                            IntlPhoneField(
+                              key: Key(
+                                  '${index}_${logPro.additionalCountryCodesISO[index]}'),
+                              readOnly: isNewRegistered == 'FALSE',
+                              controller:
+                                  logPro.additionalPhoneControllers[index],
+                              initialCountryCode:
+                                  logPro.additionalCountryCodesISO[index],
+                              languageCode: 'en',
                               keyboardType: TextInputType.phone,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(12),
-                              ],
+                              decoration: InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xffE7E7E7), width: 1),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xffE7E7E7), width: 1),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xffE7E7E7), width: 1),
+                                ),
+                              ),
+                              style: GoogleFonts.poppins(
+                                  fontSize: font14, color: black3333),
+                              onCountryChanged: (country) {
+                                logPro.setAdditionalCountryCode(index,
+                                    '+${country.dialCode}', country.code);
+                              },
                             ),
                             const SizedBox(height: 10),
                           ],
@@ -990,13 +1156,14 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                Consumer<LoginProvider>(
-                    builder: (context12, provider, child) {
-                      return DeliveryDaySelectionButton_WidgetForCustomer(provider: provider);
-                    }),
+                Consumer<LoginProvider>(builder: (context12, provider, child) {
+                  return DeliveryDaySelectionButton_WidgetForCustomer(
+                      provider: provider);
+                }),
                 Consumer<LoginProvider>(
                   builder: (context, provider, child) {
-                    return SelectedDeliveryDaysChips_WidgetForCustomer(provider: provider);
+                    return SelectedDeliveryDaysChips_WidgetForCustomer(
+                        provider: provider);
                   },
                 ),
                 const SizedBox(height: 10),
@@ -1012,7 +1179,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                           const SizedBox(height: 6),
                           _OutlinedTextField(
                             readOnly: isNewRegistered == 'FALSE',
-controller: provider.floorController,
+                            controller: provider.floorController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -1034,7 +1201,7 @@ controller: provider.floorController,
                           const SizedBox(height: 6),
                           _OutlinedTextField(
                             readOnly: isNewRegistered == 'FALSE',
-controller: provider.roomNumberController,
+                            controller: provider.roomNumberController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -1065,22 +1232,24 @@ controller: provider.roomNumberController,
                       child: LocationTextfield_Widget(
                         controller: logPro.buildingLocationController,
                         readOnly: true,
-                        onPressed: isNewRegistered == 'FALSE' ? null : () {
-                          callNext(
-                            DetailedMapScreen(
-                              onLocationPicked: (LatLng location,
-                                  String address, String streetName) {
-                                logPro.pickBuildingLocation(
-                                  location.latitude,
-                                  location.longitude,
-                                  address,
+                        onPressed: isNewRegistered == 'FALSE'
+                            ? null
+                            : () {
+                                callNext(
+                                  DetailedMapScreen(
+                                    onLocationPicked: (LatLng location,
+                                        String address, String streetName) {
+                                      logPro.pickBuildingLocation(
+                                        location.latitude,
+                                        location.longitude,
+                                        address,
+                                      );
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+                                  context,
                                 );
-                                Navigator.pop(context);
                               },
-                            ),
-                            context,
-                          );
-                        },
                         validator: (_) => null,
                       ),
                     );
@@ -1093,7 +1262,7 @@ controller: provider.roomNumberController,
                 const SizedBox(height: 6),
                 _OutlinedTextField(
                   readOnly: isNewRegistered == 'FALSE',
-controller: provider.streetNameController,
+                  controller: provider.streetNameController,
                   validator: (_) => null,
                 ),
                 const SizedBox(height: 16),
@@ -1103,7 +1272,7 @@ controller: provider.streetNameController,
                 const SizedBox(height: 6),
                 _OutlinedTextField(
                   readOnly: isNewRegistered == 'FALSE',
-controller: provider.landmarkController,
+                  controller: provider.landmarkController,
                   validator: (_) => null,
                 ),
                 const SizedBox(height: 16),
@@ -1158,7 +1327,8 @@ controller: provider.landmarkController,
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         backgroundColor: Colors.red,
-                                        content: Text("Please select at least one delivery day."),
+                                        content: Text(
+                                            "Please select at least one delivery day."),
                                         duration: Duration(milliseconds: 2000),
                                       ),
                                     );
@@ -1468,10 +1638,13 @@ class CustomDropdownFormField extends StatelessWidget {
     );
   }
 }
+
 class DeliveryDaySelectionButton_WidgetForCustomer extends StatelessWidget {
   final LoginProvider provider;
 
-  const DeliveryDaySelectionButton_WidgetForCustomer({Key? key, required this.provider}) : super(key: key);
+  const DeliveryDaySelectionButton_WidgetForCustomer(
+      {Key? key, required this.provider})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -1503,13 +1676,12 @@ class DeliveryDaySelectionButton_WidgetForCustomer extends StatelessWidget {
         InkWell(
           onTap: () {
             provider.setSelectedDeliveryDays();
-            showWeekBottomSheet(context, provider.enquiryCustomerDeliveryDayCt.text);
+            showWeekBottomSheet(
+                context, provider.enquiryCustomerDeliveryDayCt.text);
           },
           child: Container(
             height: 48,
             width: double.infinity,
-
-
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               border: Border.all(color: Color(0xffE7E7E7), width: 1),
@@ -1525,13 +1697,16 @@ class DeliveryDaySelectionButton_WidgetForCustomer extends StatelessWidget {
                         ? "Select Days"
                         : "Selected (${provider.selectedDeliveryDays.length})",
                     style: GoogleFonts.poppins(
-                      color: provider.selectedDeliveryDays.isEmpty ? greyB2B2 : black0000,
+                      color: provider.selectedDeliveryDays.isEmpty
+                          ? greyB2B2
+                          : black0000,
                       fontSize: 13,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Icon(Icons.calendar_month_rounded, color: grey9B9B, size: 20),
+                const Icon(Icons.calendar_month_rounded,
+                    color: grey9B9B, size: 20),
               ],
             ),
           ),
@@ -1540,6 +1715,7 @@ class DeliveryDaySelectionButton_WidgetForCustomer extends StatelessWidget {
     );
   }
 }
+
 void showWeekBottomSheet(BuildContext context, String weekController) {
   TextEditingController searchController = TextEditingController();
   searchController.text = weekController;
@@ -1641,7 +1817,7 @@ void showWeekBottomSheet(BuildContext context, String weekController) {
                           String day = provider.deliveryDayList[index].day;
 
                           bool isSelected =
-                          provider.selectedDeliveryDays.contains(day);
+                              provider.selectedDeliveryDays.contains(day);
 
                           return InkWell(
                             borderRadius: BorderRadius.circular(10),
@@ -1670,7 +1846,7 @@ void showWeekBottomSheet(BuildContext context, String weekController) {
                                             ? FontWeight.w600
                                             : FontWeight.w400,
                                         color:
-                                        isSelected ? violet3F9D : black3333,
+                                            isSelected ? violet3F9D : black3333,
                                       ),
                                     ),
                                   ),
@@ -1725,10 +1901,13 @@ void showWeekBottomSheet(BuildContext context, String weekController) {
     },
   );
 }
+
 class SelectedDeliveryDaysChips_WidgetForCustomer extends StatelessWidget {
   final LoginProvider provider;
 
-  const SelectedDeliveryDaysChips_WidgetForCustomer({Key? key, required this.provider}) : super(key: key);
+  const SelectedDeliveryDaysChips_WidgetForCustomer(
+      {Key? key, required this.provider})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -1752,7 +1931,7 @@ class SelectedDeliveryDaysChips_WidgetForCustomer extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                day,
+                day.length >= 3 ? day.substring(0, 3) : day,
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: violet3F9D,
