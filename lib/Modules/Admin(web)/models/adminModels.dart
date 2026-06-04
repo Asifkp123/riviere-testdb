@@ -910,6 +910,9 @@ class CustomerReportModel {
   String section;
   String customerStatus;
   String taxCategory;
+  String petBottleCustomer;
+  String oneTimeCustomer;
+  String creditCustomer;
 
   final int depositCount;
   final int facilityCount;
@@ -970,6 +973,9 @@ class CustomerReportModel {
       this.couponData,
       this.inHandProducts,
       this.customerPhoneNumbers,
+      this.petBottleCustomer,
+      this.oneTimeCustomer,
+      this.creditCustomer,
       this.foc,
       this.mFoc,
       {this.serialNo});
@@ -1033,6 +1039,9 @@ class CustomerReportModel {
         serialNo: serialNo,
         inHandProducts,
         customerPhoneNumbers ?? this.customerPhoneNumbers,
+        petBottleCustomer,
+        oneTimeCustomer,
+        creditCustomer,
         foc,
         mFoc);
   }
@@ -1095,6 +1104,9 @@ class CustomerReportModel {
             ? Map<String, dynamic>.from(map["inHandProducts"] as Map)
             : null,
         _parseStringList(map["CUSTOMER_PHONE_NUMBERS"]),
+        _parseString(map["PET_BOTTLE_CUSTOMER"]),
+        _parseString(map["ONE_TIME_CUSTOMER"]),
+        _parseString(map["CREDIT_CUSTOMER"]),
         _parseString(map["EXTRA_APPROVED_FOC_COUNT"]),
         _parseString(map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
       );
@@ -1151,6 +1163,9 @@ class CustomerReportModel {
           null,
           null,
           [],
+          '',
+          '',
+          '',
           '',
           '');
     }
