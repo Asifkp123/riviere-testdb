@@ -245,14 +245,14 @@ class CustomerCardWidget extends StatelessWidget {
                               const Icon(
                                 Icons.corporate_fare_outlined,
                                 color: black0000,
-                                size: 14,
+                                size: 12,
                               ),
                               const SizedBox(
                                 width: 2,
                               ),
                               Text_Widget(
                                 text: enquiry.buildingNumber,
-                                fontSize: font14,
+                                fontSize: font12,
                                 fontweight: wt500,
                               ),
                             ],
@@ -272,14 +272,14 @@ class CustomerCardWidget extends StatelessWidget {
                                   children: [
                                     Image.asset(
                                       "assets/icons/stacks.png",
-                                      scale: 4,
+                                      scale: 4.2,
                                     ),
                                     const SizedBox(
                                       width: 2,
                                     ),
                                     Text_Widget(
                                       text: enquiry.floor.toString(),
-                                      fontSize: font14,
+                                      fontSize: font12,
                                       fontweight: wt500,
                                     ),
                                   ],
@@ -300,7 +300,7 @@ class CustomerCardWidget extends StatelessWidget {
                             children: [
                               Text_Widget(
                                 text: 'Route',
-                                fontSize: font14,
+                                fontSize: font12,
                                 fontweight: wt500,
                               ),
                               const SizedBox(
@@ -308,7 +308,7 @@ class CustomerCardWidget extends StatelessWidget {
                               ),
                               Text_Widget(
                                 text: enquiry.route,
-                                fontSize: font14,
+                                fontSize: font12,
                                 fontweight: wt500,
                               ),
                             ],
@@ -351,6 +351,38 @@ class CustomerCardWidget extends StatelessWidget {
                                   : '',
                               fontSize: font12,
                               fontweight: wt500,
+                            ),
+                          ),
+
+                    ),
+                  ),
+                  sizedBoxHT5,
+                  Align(
+                    // alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: const Color.fromARGB(125, 244, 244, 245),
+                      ),
+                    // width: width/2.5,
+                      child:
+                          SizedBox(
+                            width: width/1.8,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  height: 14,width:  14,
+                                    child: Image.asset('assets/adminImages/locations.png')),
+                                sizedBoxWT3,
+                                Text_Widget(
+                                  text: enquiry.location,
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
+                              ],
                             ),
                           ),
 

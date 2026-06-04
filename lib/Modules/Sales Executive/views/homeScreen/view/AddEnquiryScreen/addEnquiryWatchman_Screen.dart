@@ -223,7 +223,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                   Expanded(
                     child: TextFormField_Widget(
                       controller: provider.customerPhoneControllers[0],
-                      showMandatoryIcon: !provider.isOneTimeCustomer,
+                      showMandatoryIcon: true,
                       title: "Primary Mobile Number",
                       keyboardType: TextInputType.phone,
                       inputFormatters: [
@@ -240,11 +240,11 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       //   return null;
                       // },
                       validator: (value) {
-                        if (!provider.isOneTimeCustomer) {
+                        // if (!provider.isOneTimeCustomer) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your phone number';
                           }
-                        }
+                        // }
                         return null;
                       },
 
@@ -283,7 +283,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         child: TextFormField_Widget(
                           controller:
                               provider.customerPhoneControllers[realIndex],
-                          showMandatoryIcon: !provider.isOneTimeCustomer,
+                          showMandatoryIcon: true,
                           title: "Alternate Mobile Number $realIndex",
                           keyboardType: TextInputType.phone,
                           inputFormatters: [
@@ -303,11 +303,11 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                           //   return null;
                           // },
                           validator: (value) {
-                            if (!provider.isOneTimeCustomer) {
+                            // if (!provider.isOneTimeCustomer) {
                               if (value == null || value.isEmpty) {
                                 return 'Please enter your phone number';
                               }
-                            }
+                            // }
                             return null;
                           },
                         ),
@@ -336,7 +336,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
                     title: "WhatsApp Number",
-                    showMandatoryIcon: !provider.isOneTimeCustomer,
+                    showMandatoryIcon: true,
                     keyboardType: TextInputType.phone,
                     enabled: !provider
                         .isSameAsMobile, // Disable when checkbox is checked
@@ -357,11 +357,11 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                     //   return null;
                     // },
                     validator: (value) {
-                      if (!provider.isOneTimeCustomer) {
+                      // if (!provider.isOneTimeCustomer) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your phone number';
                         }
-                      }
+                      // }
                       return null;
                     },
                   ),
@@ -375,11 +375,14 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               builder: (context12, provider, child) {
             return TextFormField_Widget(
                 controller: provider.enquiryCustomerEmailCt,
-                showMandatoryIcon: false,
+                showMandatoryIcon: !provider.isOneTimeCustomer,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
-                  if (value != null && value.isNotEmpty) {
+                  if (!provider.isOneTimeCustomer &&(value == null || value.isEmpty)) {
+                    return 'Please enter email';
+                  }
+                  else if (value != null && value.isNotEmpty) {
                     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
                       return 'Please enter a valid email';
                     }
@@ -1784,13 +1787,21 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                           builder: (ctx, provider, child) {
                                             bool hasFoc = provider.enquiryCustomerFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerFOCBottleCt.text != '0';
                                             bool hasMfoc = provider.enquiryCustomerMarketingFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerMarketingFOCBottleCt.text != '0';
-                                            bool showContinueButton =
-                                                provider.isPriceValid() &&
-                                                    !provider.roomExists &&
-                                                    !provider.hasAnyPhoneConflict &&
-                                                    !hasFoc &&
-                                                    !hasMfoc;
-                                        return showContinueButton
+                                        //     bool showContinueButton =
+                                        //         provider.isPriceValid() &&
+                                        //             !provider.roomExists &&
+                                        //             !provider.hasAnyPhoneConflict &&
+                                        //             !hasFoc &&
+                                        //             !hasMfoc;
+                                        // return showContinueButton
+                                            bool originalRules = provider.isPriceValid() &&
+                                                !provider.roomExists &&
+                                                !provider.hasAnyPhoneConflict &&
+                                                !hasFoc &&
+                                                !hasMfoc;
+                                            bool showContinueButton = value3.isOneTimeCustomer || originalRules;
+
+                                            return showContinueButton
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {

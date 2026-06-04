@@ -465,8 +465,8 @@ class ExistingCustomersScreen extends StatelessWidget {
                                       CustomDropdownButton(
                                         options: const [
                                           'Residence Customer',
-                                          'Corporate customer',
-                                          'Watch Man',
+                                          'Corporate Customer',
+                                          'Watchman',
                                           'Shop',
                                         ],
                                         initialValue: adminPro
@@ -489,6 +489,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                           'Tuesday',
                                           'Wednesday',
                                           'Thursday',
+                                          'Friday',
                                           'Saturday',
                                           'Sunday',
                                         ],
@@ -840,7 +841,9 @@ class ExistingCustomersScreen extends StatelessWidget {
                                             adminPro.setPetBottle();
                                             adminPro
                                                 .fetchInitialCustomersReport(
-                                              fromPetBottle: "Yes",
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked
+                                                  ? "Yes"
+                                                  : null,
                                               fromWhere: "Existing",
                                               fromPetBottleFoc: adminPro
                                                       .isPetBottleFocFilterClicked
@@ -917,14 +920,16 @@ class ExistingCustomersScreen extends StatelessWidget {
                                           builder: (context, adminPro, child) {
                                         return GestureDetector(
                                           onTap: () {
-                                            adminPro.setPetBottle();
+                                            adminPro.setPetBottleFoc();
                                             adminPro
                                                 .fetchInitialCustomersReport(
                                               fromPetBottle: adminPro
                                                       .isPetBottleFilterClicked
                                                   ? "Yes"
                                                   : null,
-                                              fromPetBottleFoc: 'All',
+                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked
+                                                  ? "All"
+                                                  : null,
                                               fromWhere: "Existing",
                                               foc:
                                                   adminPro.selectedFocForReport,

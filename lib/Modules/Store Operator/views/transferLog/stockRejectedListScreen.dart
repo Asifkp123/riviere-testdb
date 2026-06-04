@@ -65,10 +65,13 @@ class Stockrejectedlistscreen extends StatelessWidget {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         if (transfer.executiveName != null && transfer.executiveName!.isNotEmpty)
-                                          Text_Widget(
-                                            text: "Executive Name: ${transfer.executiveName}",
-                                            fontSize: font16,
-                                            fontweight: wt500,
+                                          SizedBox(
+                                            width: 240,
+                                            child: Text_Widget(
+                                              text: "Executive Name: ${transfer.executiveName}",
+                                              fontSize: font16,
+                                              fontweight: wt500,
+                                            ),
                                           )
                                         else
                                           Text_Widget(
