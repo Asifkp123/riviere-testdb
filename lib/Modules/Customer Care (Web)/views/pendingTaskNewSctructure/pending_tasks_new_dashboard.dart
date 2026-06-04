@@ -2252,13 +2252,15 @@ class TasksListPanel extends StatelessWidget {
                                                 BlendMode.srcIn,
                                               ),
                                               child: SizedBox(
-                                                width: 21,
-                                                height: 21,
+                                                // width: 21,
+                                                // height: 21,
                                                 child: Image.asset(
                                                   taskProvider.getDisplayCallTypeIcons(task.callType),
+                                                  width: 16,
+                                                  height: 16,
+                                                  color: Colors.grey[600],
                                                   // width: 24,
                                                   // height: 24,
-                                                  fit: BoxFit.fill,
                                                   errorBuilder: (context, error, stackTrace) {
                                                     // Fallback to text if image fails to load
                                                     return SizedBox(

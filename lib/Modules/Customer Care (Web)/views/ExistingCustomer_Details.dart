@@ -1783,6 +1783,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           color: blue3F9D,
                                         ),
                                         TextField(
+                                          enabled: value.isEnableRemarkFeild,
                                           keyboardType: TextInputType.text,
                                           controller: value.tempRemarkController,
                                           decoration: InputDecoration(
@@ -1812,11 +1813,13 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   ? InkWell(
                                                       onTap: () async {
                                                         if (ccMainPro
-                                                            .remarkSavedBool) {
+                                                            .remarkSavedBool&&!ccMainPro.isAddRemark) {
                                                           ccMainPro
                                                               .setRemarkSavedBool(
                                                                   false);
-                                                        } else {
+                                                          ccMainPro.disableRemarkFeild(true);
+                                                        } else if(!ccMainPro.isAddRemark) {
+                                                          ccMainPro.disableRemarkFeild(false);
                                                           await ccMainPro.addRemark(
                                                               context,
                                                               value123
@@ -1836,11 +1839,52 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               : blue3F9D,
                                                         ),
                                                         child: Center(
-                                                            child: Text_Widget(
+                                                            child:ccMainPro
+                                                                .isAddRemark
+                                                                ?const Padding(
+                                                                  padding: EdgeInsets.all(2.0),
+                                                                  child: CircularProgressIndicator(color: Colors.white,strokeWidth: 0.5,),
+                                                                ): Text_Widget(
                                                           text: ccMainPro
                                                                   .remarkSavedBool
                                                               ? "Edit"
                                                               : "Submit",
+                                                          fontSize: font10,
+                                                          fontweight: wt500,
+                                                          color: whiteFFFF,
+                                                        )),
+                                                      ),
+                                                    )
+                                                  : const SizedBox.shrink();
+                                            }),
+                                            const SizedBox(
+                                              width: 10,
+                                            ),
+                                            Consumer<CustomerCareWebMainProvider>(
+                                                builder:
+                                                    (context244, ccMainPro, child) {
+                                              return value.tempRemarkController.text
+                                                      .isNotEmpty
+                                                  ? InkWell(
+                                                      onTap: () async {
+                                                        value.clearRemarkController();
+                                                        ccMainPro
+                                                            .setRemarkSavedBool(
+                                                            false);
+                                                        ccMainPro.disableRemarkFeild(true);
+                                                      },
+                                                      child: Container(
+                                                        width: 100,
+                                                        height: height / 27,
+                                                        decoration: BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                  20),
+                                                          color:  blue3F9D,
+                                                        ),
+                                                        child: Center(
+                                                            child: Text_Widget(
+                                                          text:"Clear",
                                                           fontSize: font10,
                                                           fontweight: wt500,
                                                           color: whiteFFFF,

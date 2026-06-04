@@ -1378,7 +1378,7 @@ print("hrer reachedddddd calltype= $type");
           selectedChannelFilter != "Channel") {
         baseQuery = baseQuery.where(
           "SELECTED_CHANNEL",
-          isEqualTo: selectedChannelFilter,
+          isEqualTo: selectedChannelFilter=='Wati'?'WhatsApp':selectedChannelFilter,
         );
         isPendingTskFilterActive = true;
       }

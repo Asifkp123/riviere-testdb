@@ -1904,33 +1904,32 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell(hasCode ? "code" : "Customer id",
-              hasCode ? data['code'] : data['custIdFull'], context, value),
+          _buildDetailCell("route", data['route'], context, value),
           _buildDetailCell("Phone Number 3", data['phone3'], context, value),
           _buildDetailCell("Phone Number 4", data['phone4'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("route", data['route'], context, value),
+          _buildDetailCell("room", data['room'], context, value),
           _buildDetailCell("Street Name", data['street'], context, value),
           _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("room", data['room'], context, value),
+          _buildDetailCell("floor", data['floor'], context, value),
           _buildDetailCell("Emirates", data['region'], context, value),
           _buildDetailCell("Email", data['email'], context, value,
               color: blue8ED0),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("floor", data['floor'], context, value),
+          _buildDetailCell("building no", data['bldgNum'], context, value),
           _buildDetailCell("Main Road", data['mainRoad'], context, value),
           _buildDetailCell("Customer Type", data['category'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("building no", data['bldgNum'], context, value),
+          _buildDetailCell("building name", data['bldgName'], context, value),
           _buildDetailCell(
               width: 200, "building location", data['bldgLoc'], context, value),
           _buildDetailCell("Weekly Average Consumption",
@@ -1939,15 +1938,15 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("building name", data['bldgName'], context, value),
+          _buildDetailCell("location", data['location'], context, value,
+              isLink: true, isExpandedText: true),
           _buildDetailCell("Customer Price", data['price'], context, value,
               isBold: true, color: blue3F9D),
           _buildDetailCell("Joined Date", data['joined'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("location", data['location'], context, value,
-              isLink: true, isExpandedText: true),
+          _buildDetailCell("land mark", data['landmark'], context, value),
           _buildDetailCell(
               "Previous Supplier", data['prevSupplier'], context, value),
           _buildDetailCell("Next Service Date",
@@ -1955,32 +1954,20 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("land mark", data['landmark'], context, value),
-          _buildDetailCell("Remarks", data['remarks'], context, value),
-          const Expanded(child: SizedBox.shrink()),
-        ]),
-        sizedBoxHT10,
-        Row(children: [
           _buildServiceDayCell(context, value),
-          _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
-          const Expanded(child: SizedBox.shrink()),
+          _buildDetailCell("Remarks", data['remarks'], context, value),
+          _buildDetailCell( "Customer id", data['custIdFull'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("salesman", salesManName, context, value,
               isExpandedText: true),
-          const Expanded(child: SizedBox.shrink()),
-          const Expanded(child: SizedBox.shrink()),
-        ]),
-        sizedBoxHT10,
-        Row(children: [
+          _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
           _buildConditionalDetailCell(
-              "executive", salesExecutiveName, context, value,
+              "executive", salesExecutiveName, context, value,200,
               isVisible: salesExecutiveName != "No Name" &&
                   salesExecutiveName != "NIL" &&
                   salesExecutiveName != "Error"),
-          const Expanded(child: SizedBox.shrink()),
-          const Expanded(child: SizedBox.shrink()),
         ]),
       ],
     );
@@ -2118,10 +2105,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   Widget _buildConditionalDetailCell(String label, String valueTxt,
-      BuildContext context, CustomerCareWebMainProvider provider,
+      BuildContext context, CustomerCareWebMainProvider provider,double width,
       {required bool isVisible}) {
     return isVisible
-        ? _buildDetailCell(label, valueTxt, context, provider)
+        ? _buildDetailCell(label, valueTxt, context, provider,width:width)
         : const Expanded(child: SizedBox.shrink());
   }
 

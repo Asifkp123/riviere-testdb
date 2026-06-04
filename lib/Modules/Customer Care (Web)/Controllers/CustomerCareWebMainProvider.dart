@@ -3015,7 +3015,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         productName: selectedProduct.name,
         productCategory: category,
         price: '${price.toStringAsFixed(2)} AED',
-        quantity: 1.0,
+        quantity: 0.0,
         offerPrice: hasOffer ? '${offerPrice.toStringAsFixed(2)} AED' : null,
         offerPercentage: hasOffer
             ? '${(((price - offerPrice) / price) * 100).toStringAsFixed(0)}%'
@@ -7591,7 +7591,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerDetailsForExistingCustomer = data;
         tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
         remarkSavedBool = tempRemarkController.text.isNotEmpty;
-
+        isEnableRemarkFeild=!remarkSavedBool;
         print(
             "Customer found in $collectionName with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
 
@@ -8855,10 +8855,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     subtitleController.clear();
     notifyListeners();
   }
-
+bool isAddRemark=false;
   Future<void> addRemark(BuildContext context, String customerId) async {
+
     print("Add remark started for ID: $customerId");
     try {
+      isAddRemark=true;
+      notifyListeners();
       remarkController.text = tempRemarkController.text;
 
       String remark = remarkController.text.trim();
@@ -8897,7 +8900,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         print("Error: customerId is empty");
       }
+      isAddRemark=false;
+      notifyListeners();
     } catch (e) {
+      isAddRemark=false;
+      notifyListeners();
       print("Error adding remark: $e");
     }
   }
@@ -27100,5 +27107,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       ..click();
 
     html.Url.revokeObjectUrl(url);
+  }
+  void clearRemarkController(){
+    tempRemarkController.clear();
+    notifyListeners();
+  }
+  bool isEnableRemarkFeild=true;
+  void disableRemarkFeild(bool value){
+    isEnableRemarkFeild=value;
+    notifyListeners();
   }
 }
