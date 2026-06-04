@@ -508,7 +508,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT32,
-                        ServiceInfoCard(),
+                        Consumer<LoginProvider>(
+                          builder: (context,logPro,_) {
+                            return logPro.permanentCustomer == false?const ServiceInfoCard():const SizedBox();
+                          }
+                        ),
                         //Coupons Divaider
                         // SizedBox(
                         //   height: height / 44.78,
@@ -1069,6 +1073,14 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 custPro.fetchPetBottles();
                 callNext(const SmallBottleScreen(), context);
               }, width),
+              _buildCategoryCard("Others",
+                  "assets/CustomerApp/otherCategoryIcon.jpeg", () {
+                if (custPro.otherProductsLoader) return;
+                custPro.fetchCartProducts();
+                custPro.fetchOtherProducts();
+                callNext(
+                    const OtherCategoryScreen(), context);
+              }, width),
             ],
           ),
         ),
@@ -1179,7 +1191,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        width: width * 0.28,
+        width: width * 0.22,
         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(

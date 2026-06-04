@@ -1046,108 +1046,458 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       const SizedBox(height: 20),
                       // Form fields in two columns
 
-                      Row(
+                      // Row-wise structured form fields grid
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Left column
-                          Expanded(
-                            child: Column(
-                              children: [
-                                buildFormField(
-                                    controller: log.customerNameController,
-                                    label: log.selectedCustomerType ==
-                                            "Corporate Customer"
-                                        ? "Company Name"
-                                        : "Customer Name",
-                                    hint: log.selectedCustomerType ==
-                                            "Corporate Customer"
-                                        ? "Enter company name"
-                                        : "Enter customer name",
-                                    focusNode: log.selectedCustomerType ==
-                                            "Corporate Customer"
-                                        ? _customerFormData.companyNameFocus
-                                        : _customerFormData.customerNameFocus,
-                                    nextFocus: log.selectedCustomerType ==
-                                            "Corporate Customer"
-                                        ? _customerFormData.authorityNameFocus
-                                        : _customerFormData.mobileNumberFocus,
-                                    isRequired: true,
-                                    keyboardType: TextInputType.number),
-                                Consumer<MobileNumberProvider>(
-                                  builder: (context, value, child) {
-                                    if (!value.mobilenumer1 &&
-                                        value.mobileNumbers.isEmpty) {
-                                      return const SizedBox(
-                                        height: 35,
-                                      );
-                                    } else if (!value.mobilenumer1 &&
-                                        value.mobileNumbers.isNotEmpty) {
-                                      return const SizedBox(
-                                        height: 35,
-                                      );
-                                    } else {
-                                      return value.mobilenumer1 &&
-                                              !value.mobilenumer2
-                                          ? Column(
-                                              children: [
-                                                const SizedBox(
-                                                  height: 33,
-                                                ),
-                                                buildFormField(
-                                                    isNumeric: true,
-                                                    maxLength: 13,
-                                                    controller: log
-                                                        .whatsAppNumberController,
-                                                    label: 'WhatsApp Number',
-                                                    hint:
-                                                        'Enter WhatsApp number',
-                                                    focusNode: _customerFormData
-                                                        .whatsappNumberFocus,
-                                                    isRequired: true,
-                                                    onChanged: (number) =>
-                                                        value.setManualWhatsApp(
-                                                            number)
-                                                    // onAddPressed: _addWhatsappNumber,
-                                                    ),
-                                                const SizedBox(
-                                                  height: 14,
-                                                ),
-                                              ],
-                                            )
-                                          : Column(
-                                              children: [
-                                                sizedBoxHT35,
-                                                mobileNumber(
-                                                  // number: "1234567891",
-                                                  number:
-                                                      value.mobileNumbers[1],
-                                                  lable: "Mobile Number 2",
-                                                  index: '1',
-                                                ),
-                                              ],
-                                            );
-                                    }
+                          // Row 1: Customer Details (Customer Name, Phone input, WhatsApp number)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    buildFormField(
+                                      controller: log.customerNameController,
+                                      label: isCorporate ? "Company Name" : "Customer Name",
+                                      hint: isCorporate ? "Enter company name" : "Enter customer name",
+                                      focusNode: isCorporate
+                                          ? _customerFormData.companyNameFocus
+                                          : _customerFormData.customerNameFocus,
+                                      nextFocus: isCorporate
+                                          ? _customerFormData.authorityNameFocus
+                                          : _customerFormData.mobileNumberFocus,
+                                      isRequired: true,
+                                      keyboardType: TextInputType.text,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Checkbox(
+                                              value: _isBachelor,
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  _isBachelor = value ?? false;
+                                                  context
+                                                      .read<CustomerCareWebMainProvider>()
+                                                      .toggleBachelor(value ?? false);
+                                                });
+                                              },
+                                              activeColor: const Color(0xFF3F9DD1),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            const Text(
+                                              "Bachelor",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Checkbox(
+                                              value: _isPetBottleCustomer,
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  _isPetBottleCustomer = value ?? false;
+                                                  context
+                                                      .read<CustomerCareWebMainProvider>()
+                                                      .togglePetBottleCustomer(value ?? false);
+                                                });
+                                              },
+                                              activeColor: const Color(0xFF3F9DD1),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            const Text(
+                                              "Pet Bottle",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: MobileNumberForm(
+                                  onNumbersChanged: (List<String> mobileNumbers,
+                                      Set<int> whatsappIndexes,
+                                      [List<String> manualWhatsappNumbers = const []]) {
+                                    print("📲 Mobile numbers changed: $mobileNumbers, whatsapp: $whatsappIndexes");
+                                    final mainLog = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                    mainLog.updateMobileNumbers(
+                                      mobileNumbers,
+                                      whatsappIndexes,
+                                      manualWhatsappNumbers,
+                                    );
                                   },
                                 ),
-                                // Consumer<MobileNumberProvider>(
-                                //   builder: (context, provider, _) {
-                                //     return provider.mobilenumer1
-                                //         ? const mobileNumber(
-                                //             number: "1234567891",
-                                //             lable: "Mobile Number 1",
-                                //           )
-                                //         : const SizedBox();
-                                //   },
-                                // ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Consumer<MobileNumberProvider>(
+                                  builder: (context, value, child) {
+                                    return buildFormField(
+                                      isNumeric: true,
+                                      maxLength: 13,
+                                      controller: log.whatsAppNumberController,
+                                      label: 'WhatsApp Number',
+                                      hint: 'Enter WhatsApp number',
+                                      focusNode: _customerFormData.whatsappNumberFocus,
+                                      isRequired: true,
+                                      onChanged: (number) => value.setManualWhatsApp(number),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
 
-                                Column(
-                                  children: [
-                                    SizedBox(
-                                      height: 10,
+                          // Row 1.5: Dynamic Mobile Numbers (added 1, 2, 3)
+                          Consumer<MobileNumberProvider>(
+                            builder: (context, value, child) {
+                              if (value.mobileNumbers.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return Column(
+                                children: [
+                                  const SizedBox(height: 16),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (value.mobileNumbers.isNotEmpty)
+                                        Expanded(
+                                          child: mobileNumber(
+                                            number: value.mobileNumbers[0],
+                                            lable: "Mobile Number 1",
+                                            index: '0',
+                                          ),
+                                        ),
+                                      if (value.mobileNumbers.length > 1) ...[
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: mobileNumber(
+                                            number: value.mobileNumbers[1],
+                                            lable: "Mobile Number 2",
+                                            index: '1',
+                                          ),
+                                        ),
+                                      ],
+                                      if (value.mobileNumbers.length > 2) ...[
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: mobileNumber(
+                                            number: value.mobileNumbers[2],
+                                            lable: "Mobile Number 3",
+                                            index: '2',
+                                          ),
+                                        ),
+                                      ],
+                                      // Alignment padding
+                                      if (value.mobileNumbers.length == 1) ...[
+                                        const SizedBox(width: 16),
+                                        const Expanded(child: SizedBox()),
+                                        const SizedBox(width: 16),
+                                        const Expanded(child: SizedBox()),
+                                      ],
+                                      if (value.mobileNumbers.length == 2) ...[
+                                        const SizedBox(width: 16),
+                                        const Expanded(child: SizedBox()),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+
+                          // Row 1.9: Dynamic Pet Bottle Product Selection (if Pet Bottle enabled)
+                          Consumer<CustomerCareWebMainProvider>(
+                            builder: (context, pro, child) {
+                              if (!pro.isPetBottleCustomer) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 16),
+                                  const Text(
+                                    "Select Products",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black,
                                     ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  // Add Product Button
+                                  InkWell(
+                                    onTap: () {
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Dialog(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(20.0),
+                                            ),
+                                            child: Container(
+                                              width: width * 0.6,
+                                              constraints: BoxConstraints(
+                                                maxHeight: height * 0.7,
+                                              ),
+                                              child: _buildPetBottleProductSelectionDialog(pro),
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF3F9DD1),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.add,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Text(
+                                            "Add Product",
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // Selected Products Display
+                                  Consumer<SalesExecutiveProvider>(
+                                    builder: (context, salesProvider, child) {
+                                      final selectedProducts = salesProvider.petBottleList
+                                          .where((e) => e.isSelected && e.salesCount > 0)
+                                          .toList();
+
+                                      if (selectedProducts.isEmpty) {
+                                        return Container(
+                                          padding: const EdgeInsets.all(16),
+                                          decoration: BoxDecoration(
+                                            color: Colors.grey[100],
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: const Center(
+                                            child: Text(
+                                              "No products selected yet",
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }
+
+                                      return ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemCount: selectedProducts.length,
+                                        itemBuilder: (context, index) {
+                                          final product = selectedProducts[index];
+                                          return Container(
+                                            margin: const EdgeInsets.only(bottom: 12),
+                                            padding: const EdgeInsets.all(12),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: const Color(0xFF3F9DD1),
+                                                width: 1,
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.1),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 3,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        product.productName,
+                                                        style: const TextStyle(
+                                                          fontSize: 14,
+                                                          fontWeight: FontWeight.w600,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "${product.price.toStringAsFixed(2)} AED",
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: Color(0xFF3F9DD1),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 12),
+                                                Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          const Text(
+                                                            "Quantity",
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(height: 4),
+                                                          TextFormField(
+                                                            controller: product.salesCountController,
+                                                            keyboardType: TextInputType.number,
+                                                            inputFormatters: [
+                                                              FilteringTextInputFormatter.digitsOnly,
+                                                            ],
+                                                            decoration: InputDecoration(
+                                                              hintText: "Enter quantity",
+                                                              contentPadding: const EdgeInsets.symmetric(
+                                                                horizontal: 12,
+                                                                vertical: 8,
+                                                              ),
+                                                              border: OutlineInputBorder(
+                                                                borderRadius: BorderRadius.circular(8),
+                                                                borderSide: const BorderSide(color: Color(0xFF3F9DD1)),
+                                                              ),
+                                                              focusedBorder: OutlineInputBorder(
+                                                                borderRadius: BorderRadius.circular(8),
+                                                                borderSide: const BorderSide(color: Color(0xFF3F9DD1), width: 2),
+                                                              ),
+                                                            ),
+                                                            onChanged: (value) {
+                                                              final qty = int.tryParse(value) ?? 0;
+                                                              product.salesCount = qty;
+                                                              salesProvider.notifyListeners();
+                                                            },
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 12),
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          const Text(
+                                                            "FOC Count",
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(height: 4),
+                                                          TextFormField(
+                                                            controller: product.focController,
+                                                            keyboardType: TextInputType.number,
+                                                            inputFormatters: [
+                                                              FilteringTextInputFormatter.digitsOnly,
+                                                            ],
+                                                            decoration: InputDecoration(
+                                                              hintText: "Enter FOC",
+                                                              contentPadding: const EdgeInsets.symmetric(
+                                                                horizontal: 12,
+                                                                vertical: 8,
+                                                              ),
+                                                              border: OutlineInputBorder(
+                                                                borderRadius: BorderRadius.circular(8),
+                                                                borderSide: const BorderSide(color: Color(0xFF3F9DD1)),
+                                                              ),
+                                                              focusedBorder: OutlineInputBorder(
+                                                                borderRadius: BorderRadius.circular(8),
+                                                                borderSide: const BorderSide(color: Color(0xFF3F9DD1), width: 2),
+                                                              ),
+                                                            ),
+                                                            onChanged: (value) {
+                                                              final foc = int.tryParse(value) ?? 0;
+                                                              product.focCount = foc;
+                                                              salesProvider.notifyListeners();
+                                                            },
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 12),
+                                                    IconButton(
+                                                      icon: const Icon(
+                                                        Icons.delete_outline,
+                                                        color: Colors.red,
+                                                      ),
+                                                      onPressed: () {
+                                                        salesProvider.unselectPetBottles(product.productName);
+                                                        salesProvider.notifyListeners();
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          // Row 2: Customer Type, Route, Location
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                     const Padding(
-                                      padding:
-                                          EdgeInsets.only(left: 4, bottom: 3),
+                                      padding: EdgeInsets.only(left: 4, bottom: 3),
                                       child: Row(
                                         children: [
                                           Text(
@@ -1170,1487 +1520,451 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       ),
                                     ),
                                     Consumer<CustomerCareWebMainProvider>(
-                                        builder:
-                                            (context, databaseProvider, child) {
-                                      return CustomDropdownForAddCustomer(
-                                        showShadow: false,
-                                        width: double.infinity,
-                                        borderColor: whiteFFFF,
-                                        borderRadius: 12,
-                                        title: 'Customer Type',
-                                        showTitle: false,
-                                        hintText: 'Customer Type',
-                                        hintTextWeight: FontWeight.w400,
-                                        hintTextSize: 13,
-                                        hintTextColor: Colors.grey[400],
-                                        titleStyle: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w400,
-                                            fontFamily: 'Google Poppins'),
-                                        focusNode: _customerFormData
-                                            .customerTypeFocusNode,
-                                        // nextFocusNode:
-                                        //     _customerFormData.customerNameFocus,
-                                        options: databaseProvider
-                                            .customerTypeNames, // Changed this line
-                                        onSelected: (String? selected) {
-                                          if (selected != null) {
-                                            if (selected !=
-                                                "Corporate Customer") {
-                                              log.toggleCreditCustomer(false);
+                                      builder: (context, databaseProvider, child) {
+                                        return CustomDropdownForAddCustomer(
+                                          showShadow: false,
+                                          width: double.infinity,
+                                          borderColor: whiteFFFF,
+                                          borderRadius: 12,
+                                          title: 'Customer Type',
+                                          showTitle: false,
+                                          hintText: 'Customer Type',
+                                          hintTextWeight: FontWeight.w400,
+                                          hintTextSize: 13,
+                                          hintTextColor: Colors.grey[400],
+                                          titleStyle: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w400,
+                                              fontFamily: 'Google Poppins'),
+                                          focusNode: _customerFormData.customerTypeFocusNode,
+                                          options: databaseProvider.customerTypeNames,
+                                          onSelected: (String? selected) {
+                                            if (selected != null) {
+                                              if (selected != "Corporate Customer") {
+                                                log.toggleCreditCustomer(false);
+                                              }
+                                              databaseProvider.updateCustomerType(selected);
                                             }
-                                            databaseProvider
-                                                .updateCustomerType(selected);
-                                          }
-                                        },
-                                      );
-                                    }),
-                                    Consumer<CustomerCareWebMainProvider>(
-                                        builder: (context, pro, child) {
-                                      print(pro.selectedCustomerType);
-                                      print("pro.selectedCustomerType");
-
-                                      return isCorporate
-                                          ? Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                const SizedBox(height: 30),
-                                                Container(
-                                                  height: 50,
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 16),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      const Text(
-                                                        "Credit Customer",
-                                                        style: TextStyle(
-                                                            fontSize: 13,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w500),
-                                                      ),
-                                                      Switch(
-                                                        value: pro
-                                                            .isCreditCustomer,
-                                                        onChanged: (v) => pro
-                                                            .toggleCreditCustomer(
-                                                                v),
-                                                        activeColor:
-                                                            Color(0xFF3F9DD1),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 14),
-                                                buildFormField(
-                                                  controller:
-                                                      pro.designationController,
-                                                  label: "Designation",
-                                                  hint: "Enter designation",
-                                                  focusNode: _customerFormData
-                                                      .designationFocus,
-                                                  nextFocus: pro
-                                                          .isCreditCustomer
-                                                      ? _customerFormData
-                                                          .creditLimitFocus
-                                                      : _customerFormData
-                                                          .numberofDispenserFocus,
-                                                  isRequired: true,
-                                                ),
-                                                const SizedBox(height: 14),
-                                                buildFormField(
-                                                  controller:
-                                                      pro.trnNumberController,
-                                                  label: "TRN Number",
-                                                  hint: "Enter TRN number",
-                                                  focusNode: FocusNode(),
-                                                  isRequired: false,
-                                                  keyboardType:
-                                                      TextInputType.text,
-                                                ),
-                                                if (pro.isCreditCustomer) ...[
-                                                  const SizedBox(height: 14),
-                                                  buildFormField(
-                                                    controller: pro
-                                                        .creditLimitController,
-                                                    label: "Credit Limit",
-                                                    hint: "Enter credit limit",
-                                                    focusNode: _customerFormData
-                                                        .creditLimitFocus,
-                                                    isRequired: true,
-                                                    keyboardType:
-                                                        TextInputType.number,
-                                                    isNumeric: true,
-                                                  ),
-                                                  const SizedBox(height: 14),
-                                                  buildDropdown(
-                                                    label: 'Payment Mode',
-                                                    options:
-                                                        pro.paymentModeOptions,
-                                                    value: pro
-                                                            .selectedPaymentMode ??
-                                                        pro.paymentModeOptions
-                                                            .first,
-                                                    onChanged: (v) {
-                                                      if (v != null)
-                                                        pro.setPaymentMode(v);
-                                                    },
-                                                    isRequired: true,
-                                                  ),
-                                                  buildDropdown(
-                                                    label: 'Payment Term',
-                                                    options:
-                                                        pro.paymentTermOptions,
-                                                    value: pro
-                                                            .selectedPaymentTerm ??
-                                                        pro.paymentTermOptions
-                                                            .first,
-                                                    onChanged: (v) {
-                                                      if (v != null)
-                                                        pro.setPaymentTerm(v);
-                                                    },
-                                                    isRequired: true,
-                                                  ),
-                                                ],
-                                              ],
-                                            )
-                                          : const SizedBox();
-                                    })
+                                          },
+                                        );
+                                      },
+                                    ),
                                   ],
                                 ),
-                                // SizedBox(
-                                //   height: log.selectedCustomerType == "Watchman"
-                                //       ? 12
-                                //       : 0,
-                                // ),
-                                // Consumer<CustomerCareWebMainProvider>(
-                                //     builder: (context, log, child) {
-                                //   return log.selectedCustomerType == "Watchman"
-                                //       ? buildFormField(
-                                //           controller: log.customerfocController,
-                                //           label: "Enter FOC",
-                                //           hint: "Enter FOC",
-                                //           focusNode: _customerFormData
-                                //               .customerfocFocus,
-                                //           nextFocus: _customerFormData.focFocus,
-                                //           isRequired: true,
-                                //           keyboardType: TextInputType.number)
-                                //       : const SizedBox();
-                                // }),
-                                const SizedBox(height: 16),
-                                // Bachelor and Pet Bottle Customer - Single Row with Checkboxes
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceEvenly,
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // Bachelor
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Checkbox(
-                                            value: _isBachelor,
-                                            onChanged: (value) {
-                                              setState(() {
-                                                _isBachelor = value ?? false;
-                                                context
-                                                    .read<
-                                                        CustomerCareWebMainProvider>()
-                                                    .toggleBachelor(
-                                                        value ?? false);
-                                              });
-                                            },
-                                            activeColor:
-                                                const Color(0xFF3F9DD1),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          const Text(
-                                            "Bachelor",
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    // Pet Bottle Customer
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Checkbox(
-                                            value: _isPetBottleCustomer,
-                                            onChanged: (value) {
-                                              setState(() {
-                                                _isPetBottleCustomer =
-                                                    value ?? false;
-                                                context
-                                                    .read<
-                                                        CustomerCareWebMainProvider>()
-                                                    .togglePetBottleCustomer(
-                                                        value ?? false);
-                                              });
-                                            },
-                                            activeColor:
-                                                const Color(0xFF3F9DD1),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          const Text(
-                                            "Pet Bottle",
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 16),
-
-                                // Including/Excluding Customer (VAT Type)
-                                // Consumer<CustomerCareWebMainProvider>(
-                                //   builder: (context, carePro, child) {
-                                //     return Row(
-                                //       mainAxisAlignment:
-                                //           MainAxisAlignment.center,
-                                //       children: [
-                                //         Expanded(
-                                //           child: InkWell(
-                                //             onTap: () {
-                                //               carePro!.setCustomerVatType(
-                                //                   'INCLUDING');
-                                //             },
-                                //             child: Container(
-                                //               padding:
-                                //                   const EdgeInsets.symmetric(
-                                //                       horizontal: 8,
-                                //                       vertical: 8),
-                                //               decoration: BoxDecoration(
-                                //                 borderRadius:
-                                //                     BorderRadius.circular(17),
-                                //                 color: Colors.white,
-                                //                 border: Border.all(
-                                //                   color: carePro!
-                                //                               .customerVatType ==
-                                //                           'INCLUDING'
-                                //                       ? const Color(0xFF3F9DD1)
-                                //                       : Colors.grey
-                                //                           .withOpacity(0.3),
-                                //                   width:
-                                //                       carePro!.customerVatType ==
-                                //                               'INCLUDING'
-                                //                           ? 2
-                                //                           : 1,
-                                //                 ),
-                                //               ),
-                                //               child: Row(
-                                //                 mainAxisAlignment:
-                                //                     MainAxisAlignment.center,
-                                //                 children: [
-                                //                   Radio<String>(
-                                //                     value: 'INCLUDING',
-                                //                     groupValue: carePro!
-                                //                         .customerVatType,
-                                //                     onChanged: (String? value) {
-                                //                       if (value != null) {
-                                //                         carePro!
-                                //                             .setCustomerVatType(
-                                //                                 value);
-                                //                       }
-                                //                     },
-                                //                     activeColor:
-                                //                         const Color(0xFF3F9DD1),
-                                //                     materialTapTargetSize:
-                                //                         MaterialTapTargetSize
-                                //                             .shrinkWrap,
-                                //                     visualDensity:
-                                //                         VisualDensity.compact,
-                                //                   ),
-                                //                   const Text(
-                                //                     'Including',
-                                //                     style: TextStyle(
-                                //                       fontSize: 12,
-                                //                       fontWeight:
-                                //                           FontWeight.w500,
-                                //                     ),
-                                //                   ),
-                                //                 ],
-                                //               ),
-                                //             ),
-                                //           ),
-                                //         ),
-                                //         const SizedBox(width: 12),
-                                //         Expanded(
-                                //           child: InkWell(
-                                //             onTap: () {
-                                //               carePro!.setCustomerVatType(
-                                //                   'EXCLUDING');
-                                //             },
-                                //             child: Container(
-                                //               padding:
-                                //                   const EdgeInsets.symmetric(
-                                //                       horizontal: 8,
-                                //                       vertical: 8),
-                                //               decoration: BoxDecoration(
-                                //                 borderRadius:
-                                //                     BorderRadius.circular(17),
-                                //                 color: Colors.white,
-                                //                 border: Border.all(
-                                //                   color: carePro!
-                                //                               .customerVatType ==
-                                //                           'EXCLUDING'
-                                //                       ? const Color(0xFF3F9DD1)
-                                //                       : Colors.grey
-                                //                           .withOpacity(0.3),
-                                //                   width:
-                                //                       carePro!.customerVatType ==
-                                //                               'EXCLUDING'
-                                //                           ? 2
-                                //                           : 1,
-                                //                 ),
-                                //               ),
-                                //               child: Row(
-                                //                 mainAxisAlignment:
-                                //                     MainAxisAlignment.center,
-                                //                 children: [
-                                //                   Radio<String>(
-                                //                     value: 'EXCLUDING',
-                                //                     groupValue: carePro!
-                                //                         .customerVatType,
-                                //                     onChanged: (String? value) {
-                                //                       if (value != null) {
-                                //                         carePro!
-                                //                             .setCustomerVatType(
-                                //                                 value);
-                                //                       }
-                                //                     },
-                                //                     activeColor:
-                                //                         const Color(0xFF3F9DD1),
-                                //                     materialTapTargetSize:
-                                //                         MaterialTapTargetSize
-                                //                             .shrinkWrap,
-                                //                     visualDensity:
-                                //                         VisualDensity.compact,
-                                //                   ),
-                                //                   const Text(
-                                //                     'Excluding',
-                                //                     style: TextStyle(
-                                //                       fontSize: 12,
-                                //                       fontWeight:
-                                //                           FontWeight.w500,
-                                //                     ),
-                                //                   ),
-                                //                 ],
-                                //               ),
-                                //             ),
-                                //           ),
-                                //         ),
-                                //       ],
-                                //     );
-                                //   },
-                                // ),
-
-                                // Pet Bottle Product Selection - Only show when Pet Bottle Customer is enabled
-                                Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, pro, child) {
-                                    if (!pro.isPetBottleCustomer) {
-                                      return const SizedBox.shrink();
-                                    }
-
-                                    return Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                    const Row(
                                       children: [
-                                        const Text(
-                                          "Select Products",
+                                        Text(
+                                          "Route",
                                           style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.black,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0xFF545454),
                                           ),
                                         ),
-                                        const SizedBox(height: 12),
-                                        // Add Product Button
-                                        InkWell(
+                                      ],
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, routeValue, child) {
+                                        return routeValue.routesLoading
+                                            ? const CircularProgressIndicator()
+                                            : KeyboardAutocompleteTextFieldNewForRoute(
+                                                hint: 'Select Route',
+                                                enabled: true,
+                                                nextFocusNode: _customerFormData.locationFocus,
+                                                options: routeValue.availableRoutes,
+                                                controller: routeValue.routeController,
+                                                focusNode: _customerFormData.routeFocus,
+                                                onOptionSelected: (RouteModel selection) async {
+                                                  routeValue.setRoute(selection.routeNo, selection.routeId);
+                                                  routeValue.setRouteSelection(selection.routeNo);
+                                                  await routeValue.getLocationByRoutesCC(context, selection.routeNo);
+                                                },
+                                              );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Text(
+                                          "Location",
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0xFF545454),
+                                          ),
+                                        ),
+                                        Text(
+                                          ' *',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.red,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, locValue, child) {
+                                        return KeyboardAutocompleteTextFieldNew(
+                                          hint: 'Select Location',
+                                          nextFocusNode: _customerFormData.buildingLocationFocus,
+                                          options: locValue.availableLoc,
+                                          controller: locValue.locationController,
+                                          focusNode: _customerFormData.locationFocus,
                                           onTap: () {
-                                            showDialog(
-                                              context: context,
-                                              barrierDismissible: false,
-                                              builder: (BuildContext context) {
-                                                return Dialog(
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            20.0),
-                                                  ),
-                                                  child: Container(
-                                                    width: width * 0.6,
-                                                    constraints: BoxConstraints(
-                                                      maxHeight: height * 0.7,
-                                                    ),
-                                                    child:
-                                                        _buildPetBottleProductSelectionDialog(
-                                                            pro),
-                                                  ),
-                                                );
+                                            _customerFormData.locationFocus.requestFocus();
+                                          },
+                                          onOptionSelected: (String selection) async {
+                                            locValue.setLocationSelection(selection);
+                                            final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                            bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
+
+                                            if (isRouteSelected) {
+                                              try {
+                                                await locValue.getBuldingNameByLocationCCForNew(
+                                                    locValue.regionName,
+                                                    locValue.routeNo,
+                                                    selection);
+                                              } catch (e) {}
+                                            }
+
+                                            if (!locValue.isCreditCustomer) {
+                                              Future.delayed(const Duration(milliseconds: 100), () {
+                                                if (mounted) {
+                                                  _customerFormData.numberofDispenserFocus.requestFocus();
+                                                }
+                                              });
+                                            }
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          // Row 3: Building Name, Building Number, Building Location
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Text(
+                                          "Building Name",
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0xFF545454),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, nValue, child) {
+                                        bool isLocationSelected = nValue.locationController.text.isNotEmpty;
+
+                                        return KeyboardAutocompleteTextFieldNewForBuildingLocation(
+                                          hint: nValue.buildingsList.isEmpty && isLocationSelected
+                                              ? 'Type Building Name (no buildings found)'
+                                              : 'Select or type Building Name',
+                                          nextFocusNode: _customerFormData.buildingNumberFocus,
+                                          options: nValue.buildingsList,
+                                          controller: nValue.buildingNameController,
+                                          focusNode: _customerFormData.buildingNameFocus,
+                                          enabled: true,
+                                          onOptionSelected: (BuildingModel selection) async {
+                                            nValue.setBuildingNAme(selection);
+                                            nValue.setBuildingNameSelection(selection.buildingName);
+                                            nValue.setSectionNo(selection.section);
+                                            nValue.setBuildingRoute(selection.buildingRoute);
+                                            nValue.setRouteByRouteNumber(selection.buildingRoute, selection.regionId);
+                                            await nValue.getLocationByRoutesCC(context, selection.buildingRoute);
+                                            String buildingId = selection.buildingId.isNotEmpty
+                                                ? selection.buildingId
+                                                : (nValue.buildingIdMap[selection.buildingName] ?? "");
+                                            nValue.setBuildingId(buildingId);
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Text(
+                                          "Building Number",
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0xFF545454),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, nValue, child) {
+                                        return KeyboardAutocompleteTextFieldNewForBuildingNumber(
+                                          hint: 'Building Number',
+                                          nextFocusNode: _customerFormData.floorFocus,
+                                          options: nValue.buildingsList,
+                                          controller: nValue.buildingNumberController,
+                                          focusNode: _customerFormData.buildingNumberFocus,
+                                          enabled: true,
+                                          onOptionSelected: (BuildingModel selection) async {
+                                            nValue.setBuildingNAme(selection);
+                                            nValue.setBuildingNumberSelection(selection.buildingNumber);
+                                            nValue.setSectionNo(selection.section);
+                                            nValue.setBuildingRoute(selection.buildingRoute);
+                                            nValue.setRouteByRouteNumber(selection.buildingRoute, selection.regionId);
+                                            await nValue.getLocationByRoutesCC(context, selection.buildingRoute);
+                                            String buildingId = selection.buildingId.isNotEmpty
+                                                ? selection.buildingId
+                                                : (nValue.buildingIdMap[selection.buildingNumber] ?? "");
+                                            nValue.setBuildingId(buildingId);
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Consumer<MapProvider>(
+                                  builder: (context12, mapPro, child) {
+                                    return buildFormField(
+                                      controller: log.customerBuildingLocation,
+                                      label: "Building Location",
+                                      hint: "Enter Building Location",
+                                      focusNode: _customerFormData.buildingLocationFocus,
+                                      nextFocus: _customerFormData.floorFocus,
+                                      readOnly: false,
+                                      prefixIcon: IconButton(
+                                        icon: const Icon(
+                                          Icons.location_on,
+                                          color: Colors.red,
+                                        ),
+                                        onPressed: () async {
+                                          await mapPro.clearMapControllers();
+                                          callNext(
+                                            DetailedMapWebScreen(
+                                              onLocationPicked: (LatLng location, String address) {
+                                                log.customerBuildingLocation.text = address;
                                               },
+                                            ),
+                                            context,
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          if (!isCorporate) ...[
+                            // Row 4: Floor/Room, Email, Street Name
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: buildFormField(
+                                          isRequired: true,
+                                          controller: log.floorController,
+                                          label: "Floor Number",
+                                          hint: "Floor",
+                                          focusNode: _customerFormData.floorFocus,
+                                          nextFocus: _customerFormData.roomNumberFocus,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, pro, child) {
+                                            return buildFormField(
+                                              isRequired: true,
+                                              controller: log.roomController,
+                                              label: "Room Number",
+                                              hint: "Room",
+                                              focusNode: _customerFormData.roomNumberFocus,
+                                              nextFocus: _customerFormData.emailFocus,
                                             );
                                           },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 16,
-                                              vertical: 10,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFF3F9DD1),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(
-                                                  Icons.add,
-                                                  color: Colors.white,
-                                                  size: 20,
-                                                ),
-                                                const SizedBox(width: 8),
-                                                const Text(
-                                                  "Add Product",
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
                                         ),
-                                        const SizedBox(height: 16),
-                                        // Selected Products Display
-                                        Consumer<SalesExecutiveProvider>(
-                                          builder:
-                                              (context, salesProvider, child) {
-                                            final selectedProducts =
-                                                salesProvider.petBottleList
-                                                    .where((e) =>
-                                                        e.isSelected &&
-                                                        e.salesCount > 0)
-                                                    .toList();
-
-                                            if (selectedProducts.isEmpty) {
-                                              return Container(
-                                                padding:
-                                                    const EdgeInsets.all(16),
-                                                decoration: BoxDecoration(
-                                                  color: Colors.grey[100],
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                ),
-                                                child: const Center(
-                                                  child: Text(
-                                                    "No products selected yet",
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: Colors.grey,
-                                                    ),
-                                                  ),
-                                                ),
-                                              );
-                                            }
-
-                                            return ListView.builder(
-                                              shrinkWrap: true,
-                                              physics:
-                                                  const NeverScrollableScrollPhysics(),
-                                              itemCount:
-                                                  selectedProducts.length,
-                                              itemBuilder: (context, index) {
-                                                final product =
-                                                    selectedProducts[index];
-                                                return Container(
-                                                  margin: const EdgeInsets.only(
-                                                      bottom: 12),
-                                                  padding:
-                                                      const EdgeInsets.all(12),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                    border: Border.all(
-                                                      color: const Color(
-                                                          0xFF3F9DD1),
-                                                      width: 1,
-                                                    ),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.grey
-                                                            .withOpacity(0.1),
-                                                        spreadRadius: 1,
-                                                        blurRadius: 3,
-                                                        offset:
-                                                            const Offset(0, 1),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      // Product Name and Price
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Expanded(
-                                                            child: Text(
-                                                              product
-                                                                  .productName,
-                                                              style:
-                                                                  const TextStyle(
-                                                                fontSize: 14,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                color: Colors
-                                                                    .black,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          Text(
-                                                            "${product.price.toStringAsFixed(2)} AED",
-                                                            style:
-                                                                const TextStyle(
-                                                              fontSize: 14,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              color: Color(
-                                                                  0xFF3F9DD1),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      const SizedBox(
-                                                          height: 12),
-                                                      // Quantity and FOC
-                                                      Row(
-                                                        children: [
-                                                          // Quantity
-                                                          Expanded(
-                                                            child: Column(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                const Text(
-                                                                  "Quantity",
-                                                                  style:
-                                                                      TextStyle(
-                                                                    fontSize:
-                                                                        12,
-                                                                    color: Colors
-                                                                        .grey,
-                                                                  ),
-                                                                ),
-                                                                const SizedBox(
-                                                                    height: 4),
-                                                                TextFormField(
-                                                                  controller:
-                                                                      product
-                                                                          .salesCountController,
-                                                                  keyboardType:
-                                                                      TextInputType
-                                                                          .number,
-                                                                  inputFormatters: [
-                                                                    FilteringTextInputFormatter
-                                                                        .digitsOnly,
-                                                                  ],
-                                                                  decoration:
-                                                                      InputDecoration(
-                                                                    hintText:
-                                                                        "Enter quantity",
-                                                                    contentPadding:
-                                                                        const EdgeInsets
-                                                                            .symmetric(
-                                                                      horizontal:
-                                                                          12,
-                                                                      vertical:
-                                                                          8,
-                                                                    ),
-                                                                    border:
-                                                                        OutlineInputBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              8),
-                                                                      borderSide:
-                                                                          const BorderSide(
-                                                                        color: Color(
-                                                                            0xFF3F9DD1),
-                                                                      ),
-                                                                    ),
-                                                                    focusedBorder:
-                                                                        OutlineInputBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              8),
-                                                                      borderSide:
-                                                                          const BorderSide(
-                                                                        color: Color(
-                                                                            0xFF3F9DD1),
-                                                                        width:
-                                                                            2,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  onChanged:
-                                                                      (value) {
-                                                                    final qty =
-                                                                        int.tryParse(value) ??
-                                                                            0;
-                                                                    product.salesCount =
-                                                                        qty;
-                                                                    salesProvider
-                                                                        .notifyListeners();
-                                                                  },
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                              width: 12),
-                                                          // FOC Count
-                                                          Expanded(
-                                                            child: Column(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: [
-                                                                const Text(
-                                                                  "FOC Count",
-                                                                  style:
-                                                                      TextStyle(
-                                                                    fontSize:
-                                                                        12,
-                                                                    color: Colors
-                                                                        .grey,
-                                                                  ),
-                                                                ),
-                                                                const SizedBox(
-                                                                    height: 4),
-                                                                TextFormField(
-                                                                  controller:
-                                                                      product
-                                                                          .focController,
-                                                                  keyboardType:
-                                                                      TextInputType
-                                                                          .number,
-                                                                  inputFormatters: [
-                                                                    FilteringTextInputFormatter
-                                                                        .digitsOnly,
-                                                                  ],
-                                                                  decoration:
-                                                                      InputDecoration(
-                                                                    hintText:
-                                                                        "Enter FOC",
-                                                                    contentPadding:
-                                                                        const EdgeInsets
-                                                                            .symmetric(
-                                                                      horizontal:
-                                                                          12,
-                                                                      vertical:
-                                                                          8,
-                                                                    ),
-                                                                    border:
-                                                                        OutlineInputBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              8),
-                                                                      borderSide:
-                                                                          const BorderSide(
-                                                                        color: Color(
-                                                                            0xFF3F9DD1),
-                                                                      ),
-                                                                    ),
-                                                                    focusedBorder:
-                                                                        OutlineInputBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                              8),
-                                                                      borderSide:
-                                                                          const BorderSide(
-                                                                        color: Color(
-                                                                            0xFF3F9DD1),
-                                                                        width:
-                                                                            2,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  onChanged:
-                                                                      (value) {
-                                                                    final foc =
-                                                                        int.tryParse(value) ??
-                                                                            0;
-                                                                    product.focCount =
-                                                                        foc;
-                                                                    salesProvider
-                                                                        .notifyListeners();
-                                                                  },
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                              width: 12),
-                                                          // Remove Button
-                                                          IconButton(
-                                                            icon: const Icon(
-                                                              Icons
-                                                                  .delete_outline,
-                                                              color: Colors.red,
-                                                            ),
-                                                            onPressed: () {
-                                                              salesProvider
-                                                                  .unselectPetBottles(
-                                                                      product
-                                                                          .productName);
-                                                              salesProvider
-                                                                  .notifyListeners();
-                                                            },
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.emailController,
+                                    label: "Email",
+                                    hint: "Enter email",
+                                    focusNode: _customerFormData.emailFocus,
+                                    nextFocus: _customerFormData.streetNameFocus,
+                                    keyboardType: TextInputType.emailAddress,
+                                    isRequired: false,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.streetNameController,
+                                    label: "Street Name",
+                                    hint: "Enter street name",
+                                    focusNode: _customerFormData.streetNameFocus,
+                                    nextFocus: _customerFormData.landmarkFocus,
+                                    isRequired: false,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            // Row 5: Landmark, Service Day, Required Bottle
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.landMarkController,
+                                    label: "Landmark",
+                                    hint: "Enter landmark",
+                                    isRequired: false,
+                                    focusNode: _customerFormData.landmarkFocus,
+                                    nextFocus: _customerFormData.numberofDispenserFocus,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildDeliveryDayDropdown(
+                                    context,
+                                    _customerFormData.serviceDayController,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.noOfDispenserController,
+                                    label: "Required Bottle",
+                                    hint: "Enter number of bottles",
+                                    focusNode: _customerFormData.numberofDispenserFocus,
+                                    nextFocus: _customerFormData.weeklyConsumptionFocus,
+                                    keyboardType: TextInputType.number,
+                                    isNumeric: true,
+                                    isRequired: false,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            // Row 6: DND, Consumption/Price, Current Supplier
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                    height: 50,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.remove_circle,
+                                              color: Color(0xFFFF3030),
+                                              size: 18,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              "Do Not Disturb",
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, val, child) {
+                                            return Switch(
+                                              value: val.isDoNotDisturb == "yes",
+                                              onChanged: (value) {
+                                                val.toggleDND(value ? "yes" : "no");
                                               },
+                                              activeColor: const Color(0xFF3F9DD1),
                                             );
                                           },
                                         ),
                                       ],
-                                    );
-                                  },
+                                    ),
+                                  ),
                                 ),
-
-                                // Consumer<CustomerCareWebMainProvider>(
-                                //   builder: (context, log, child) {
-                                //     return buildFormField(
-                                //       controller:
-                                //           log.enquiryCustomerFOCBottleCt,
-                                //       label: "FOC Bottles",
-                                //       hint: "Enter FOC bottles count",
-                                //       focusNode: FocusNode(),
-                                //       isRequired: false,
-                                //       keyboardType: TextInputType.number,
-                                //       isNumeric: true,
-                                //     );
-                                //   },
-                                // ),
-                                // const SizedBox(height: 16),
-                                // // Staff Phone for Corporate/Shop
-                                // Consumer<CustomerCareWebMainProvider>(
-                                //   builder: (context, log, child) {
-                                //     return buildFormField(
-                                //       controller:
-                                //           log.enquiryCustomerStaffPhoneCt,
-                                //       label: "Staff Phone",
-                                //       hint: "Enter staff phone number",
-                                //       focusNode: FocusNode(),
-                                //       isRequired: false,
-                                //       keyboardType: TextInputType.phone,
-                                //       isNumeric: true,
-                                //     );
-                                //   },
-                                // ),
-                                const SizedBox(height: 16),
-                                // Current Supplier
-                                Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, log, child) {
-                                    return buildFormField(
-                                      controller: log.currentSupplierController,
-                                      label: "Current Supplier",
-                                      hint: "Select Current Supplier",
-                                      focusNode: FocusNode(),
-                                      isRequired: false,
-                                      readOnly: true,
-                                      onTap: () {
-                                        showCurrentSupplierBottomSheetForCC(context, log);
-                                      },
-                                    );
-                                  },
-                                ),
-
-                                sizedBoxHT10,
-
-                                // buildFormField(
-                                //   controller: log.mobileNumberController,
-                                //   // _customerFormData.mobileNumberController,
-                                //   label: "Mobile Number",
-                                //   hint: "Enter mobile number",
-                                //   focusNode: _customerFormData.mobileNumberFocus,
-                                //   nextFocus:
-                                //       _customerFormData.whatsappNumberFocus,
-                                //   keyboardType: TextInputType.phone,
-                                //   maxLength: 10,
-                                //   isRequired: true,
-                                // ),
-                                //  MobileNumberForm(onNumbersChanged: (number) {
-                                // log.updateMobileNumbers(number);
-                                //  },),
-                                ///
-
-                                // MobileNumberForm(
-                                //   onNumbersChanged: (numbers, whatsappIndexes) {
-                                //     log.updateMobileNumbers(numbers, whatsappIndexes);
-                                //   },
-                                // ),
-                                // if (log.whatsappNumbers.isNotEmpty)
-                                //   Column(
-                                //     crossAxisAlignment: CrossAxisAlignment.start,
-                                //     children: [
-                                //       const SizedBox(height: 12),
-                                //       Text(
-                                //         'Selected WhatsApp Numbers',
-                                //         style: TextStyle(
-                                //           fontSize: 12,
-                                //           fontWeight: FontWeight.w500,
-                                //           color: Color(0xFF545454),
-                                //         ),
-                                //       ),
-                                //       const SizedBox(height: 4),
-                                //       ListView.builder(
-                                //         shrinkWrap: true,
-                                //         physics: NeverScrollableScrollPhysics(),
-                                //         itemCount: log.whatsappNumbers.length,
-                                //         itemBuilder: (context, index) {
-                                //           return Container(
-                                //             margin: EdgeInsets.only(bottom: 8),
-                                //             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                //             decoration: BoxDecoration(
-                                //               color: Colors.green.withOpacity(0.1),
-                                //               borderRadius: BorderRadius.circular(10),
-                                //               border: Border.all(color: Colors.green.shade300),
-                                //             ),
-                                //             child: Row(
-                                //               children: [
-                                //                 Icon(Icons.call, color: Colors.green),
-                                //                 SizedBox(width: 8),
-                                //                 Expanded(child: Text(log.whatsappNumbers[index])),
-                                //               ],
-                                //             ),
-                                //           );
-                                //         },
-                                //       ),
-                                //     ],
-                                //   ),
-
-                                // MobileNumberForm(
-                                //   onNumbersChanged: (mobileNumbers, whatsappNumbers) {
-                                //     log.updateMobileNumbers(mobileNumbers, whatsappNumbers);
-                                //   },
-                                // ),
-
-// Display the WhatsApp numbers from the view model
-//                               if (log.whatsappNumbers.isNotEmpty)
-//                                 Column(
-//                                   crossAxisAlignment: CrossAxisAlignment.start,
-//                                   children: [
-//                                     const SizedBox(height: 12),
-//                                     const Text(
-//                                       'Selected WhatsApp Numbers',
-//                                       style: TextStyle(
-//                                         fontSize: 12,
-//                                         fontWeight: FontWeight.w500,
-//                                         color: Color(0xFF545454),
-//                                       ),
-//                                     ),
-//                                     const SizedBox(height: 4),
-//                                     ListView.builder(
-//                                       shrinkWrap: true,
-//                                       physics: const NeverScrollableScrollPhysics(),
-//                                       itemCount: log.whatsappNumbers.length,
-//                                       itemBuilder: (context, index) {
-//                                         return Container(
-//                                           margin: const EdgeInsets.only(bottom: 8),
-//                                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-//                                           decoration: BoxDecoration(
-//                                             color: Colors.green.withOpacity(0.1),
-//                                             borderRadius: BorderRadius.circular(10),
-//                                             border: Border.all(color: Colors.green.shade300),
-//                                           ),
-//                                           child: Text(log.whatsappNumbers[index]),
-//                                         );
-//                                       },
-//                                     ),
-//                                   ],
-//                                 ),
-
-                                // Secondary WhatsApp input field (for manual entry if needed)
-                                ///dont delete
-                                // buildFormField(
-                                //   controller: log.whatsAppNumberController,
-                                //   label: "WhatsApp Number",
-                                //   hint: "Enter WhatsApp number",
-                                //   focusNode:
-                                //       _customerFormData.whatsappNumberFocus,
-                                //   nextFocus: _customerFormData.emailFocus,
-                                //   keyboardType: TextInputType.phone,
-                                //   maxLength: 10,
-                                // ),
-                                Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context345, tabProvider, child) {
-                                  return log.isCreditCustomer
-                                      ? SizedBox.shrink()
-                                      : buildFormField(
-                                          controller:
-                                              log.noOfDispenserController,
-                                          // _customerFormData  .numberOfDispenseController,
-                                          label: "Required Bottle",
-                                          hint: "Enter number of bottles",
-                                          focusNode: _customerFormData
-                                              .numberofDispenserFocus,
-                                          nextFocus:
-                                              _customerFormData.remarkFocus,
-                                          keyboardType: TextInputType.number,
-                                          isNumeric: true,
-                                          isRequired: false);
-                                }),
-                                log.isCreditCustomer
-                                    ? SizedBox.shrink()
-                                    : sizedBoxHT15,
-                                log.isCreditCustomer
-                                    ? SizedBox.shrink()
-                                    : Row(
-                                        children: [
-                                          Expanded(
-                                            child: buildFormField(
-                                              isRequired: true,
-                                              controller: log.floorController,
-                                              // _customerFormData.floorController,
-                                              label: "Floor Number",
-                                              hint: "Floor",
-                                              // isRequired: true,
-                                              focusNode:
-                                                  _customerFormData.floorFocus,
-                                              nextFocus: _customerFormData
-                                                  .roomNumberFocus,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Consumer<
-                                                    CustomerCareWebMainProvider>(
-                                                builder: (context, pro, child) {
-                                              return buildFormField(
-                                                isRequired: true,
-                                                controller: log.roomController,
-                                                // _customerFormData.roomNumberController,
-                                                label: "Room Number",
-                                                hint: "Room",
-                                                // isRequired: true,
-                                                focusNode: _customerFormData
-                                                    .roomNumberFocus,
-                                                nextFocus: pro.selectedIndex ==
-                                                        0
-                                                    ? _customerFormData
-                                                        .currentSupplierFocus
-                                                    : _customerFormData
-                                                        .weeklyConsumptionFocus,
-                                              );
-                                            }),
-                                          ),
-                                        ],
-                                      ),
-                                buildFormField(
-                                    controller: log.emailController,
-                                    // controller: _customerFormData.emailController,
-                                    label: "Email",
-                                    hint: "Enter email",
-                                    focusNode: _customerFormData.emailFocus,
-                                    nextFocus: _customerFormData.routeFocus,
-                                    keyboardType: TextInputType.emailAddress,
-                                    isRequired: false),
-                                const SizedBox(height: 16),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          //middle column
-                          Expanded(
-                            child: Consumer<CustomerCareWebMainProvider>(
-                                builder: (context, pro, child) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  MobileNumberForm(
-                                    onNumbersChanged: (List<String>
-                                            mobileNumbers,
-                                        Set<int> whatsappIndexes,
-                                        [List<String> manualWhatsappNumbers =
-                                            const []]) {
-                                      print(
-                                          "kkkkkkkkkkkkkkkkkk mobileNumbers=$mobileNumbers  whatsappIndexes=$whatsappIndexes");
-                                      final log = Provider.of<
-                                              CustomerCareWebMainProvider>(
-                                          context,
-                                          listen: false);
-                                      log.updateMobileNumbers(
-                                          mobileNumbers,
-                                          whatsappIndexes,
-                                          manualWhatsappNumbers);
-                                    },
-                                  ),
-                                  Consumer<MobileNumberProvider>(
-                                    builder: (context, value, child) {
-                                      // If all mobile flags are false and list is not empty, return empty space
-                                      if (!value.mobilenumer1 &&
-                                          !value.mobilenumer2 &&
-                                          !value.mobilenumer3 &&
-                                          value.mobileNumbers.isNotEmpty) {
-                                        return const SizedBox();
-                                      }
-                                      if (value.mobilenumer1 &&
-                                          !value.mobilenumer2) {
-                                        return const SizedBox(
-                                          height: 30,
-                                        );
-                                      }
-
-                                      // Show WhatsApp field if 1 and 2 are true and 3 is false
-                                      if (value.mobilenumer1 &&
-                                          value.mobilenumer2 &&
-                                          !value.mobilenumer3) {
-                                        return Column(
-                                          children: [
-                                            sizedBoxHT30,
-                                            buildFormField(
-                                                maxLength: 13,
-                                                isNumeric: true,
-                                                controller: log
-                                                    .whatsAppNumberController,
-                                                label: 'WhatsApp Number',
-                                                hint: 'Enter WhatsApp number',
-                                                focusNode: _customerFormData
-                                                    .whatsappNumberFocus,
-                                                isRequired: true,
-                                                onChanged: (number) => value
-                                                    .setManualWhatsApp(number)),
-                                            sizedBoxHT35,
-                                          ],
-                                        );
-                                      }
-
-                                      // Show mobile number 3 if mobilenumer3 is true
-                                      if (value.mobilenumer3) {
-                                        return Column(
-                                          children: [
-                                            sizedBoxHT32,
-                                            mobileNumber(
-                                              // number: "1234567891",
-                                              number: value.mobileNumbers[2],
-                                              lable: "Mobile Number 3",
-                                              index: '2',
-                                            ),
-                                          ],
-                                        );
-                                      }
-
-                                      return const SizedBox(); // Fallback
-                                    },
-                                  ),
-
-                                  // Consumer<MobileNumberProvider>(
-                                  //   builder: (context, provider, _) {
-                                  //     return provider.mobilenumer2
-                                  //         ? const mobileNumber(
-                                  //             number: "1234567891",
-                                  //             lable: "Mobile Number 2",
-                                  //           )
-                                  //         : const SizedBox();
-                                  //   },
-                                  // ),
-                                  // Consumer<MobileNumberProvider>(
-                                  //   builder: (context, value, child) {
-                                  //     if (value.mobilenumer1 &&
-                                  //         value.mobilenumer2 &&
-                                  //         !value.mobilenumer3) {
-                                  //       return buildFormField(
-                                  //         controller: log.whatsAppNumberController,
-                                  //         label: 'WhatsApp Number',
-                                  //         hint: 'Enter WhatsApp number',
-                                  //         focusNode:
-                                  //             _customerFormData.whatsappNumberFocus,
-                                  //         isRequired: true,
-                                  //       );
-                                  //     } else {
-                                  //       return sizedBoxHT10; // Just a placeholder when condition is not met
-                                  //     }
-                                  //   },
-                                  // ),
-
-                                  const Row(
-                                    children: [
-                                      Text(
-                                        "Route ",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: Color(0xFF545454),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(
-                                    height: 3,
-                                  ),
-                                  Consumer<CustomerCareWebMainProvider>(
-                                      builder: (context, routeValue, child) {
-                                    return routeValue.routesLoading
-                                        ? const CircularProgressIndicator()
-                                        : KeyboardAutocompleteTextFieldNewForRoute(
-                                            hint: 'Select Route',
-                                            enabled: true,
-                                            nextFocusNode:
-                                                _customerFormData.locationFocus,
-                                            options: routeValue
-                                                .availableRoutes, // Use provider's availableRoutes
-                                            controller:
-                                                routeValue.routeController,
-                                            focusNode:
-                                                _customerFormData.routeFocus,
-                                            onOptionSelected:
-                                                (RouteModel selection) async {
-                                              routeValue.setRoute(
-                                                  selection.routeNo,
-                                                  selection.routeId);
-                                              routeValue.setRouteSelection(
-                                                  selection.routeNo);
-                                              await routeValue
-                                                  .getLocationByRoutesCC(
-                                                      context,
-                                                      selection.routeNo);
-
-                                              // try {
-                                              //
-                                              //   // await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
-                                              //
-                                              // } catch (e) {
-                                              //   print("Error fetching locations: $e");
-                                              // }
-                                            },
-                                          );
-                                  }),
-
-                                  const SizedBox(
-                                    height: 14,
-                                  ),
-                                  // Consumer<CustomerCareWebMainProvider>(
-                                  //     builder: (context, nValue, child) {
-                                  //       final selectedBuildingNAme =
-                                  //           nValue.buildingName;
-                                  //       return FutureBuilder<List<BuildingModel>>(
-                                  //           future: nValue.getBuldingNameByLocationCCForNew(_selectedRegion,
-                                  //           nValue.routeNo,
-                                  //                selectedBuildingNAme),
-                                  //           builder: (context, snapshot) {
-                                  //             print(
-                                  //                 "buildingname dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
-                                  //             List<BuildingModel> availablenames = [];
-                                  //             // When data is available, use it
-                                  //             if (snapshot.hasData &&
-                                  //                 snapshot.data != null) {
-                                  //               availablenames = snapshot.data!;
-                                  //             }
-                                  //             print(
-                                  //                 "Locations for dropdown: $availablenames");
-                                  //             return Column(
-                                  //               crossAxisAlignment:
-                                  //               CrossAxisAlignment.start,
-                                  //               children: [
-                                  //                 const Text(
-                                  //                   'Building Name',
-                                  //                   style: TextStyle(
-                                  //                     color: grey5454,
-                                  //                     fontSize: 12,
-                                  //                   ),
-                                  //                 ),
-                                  //                 const SizedBox(height: 5),
-                                  //                 Consumer<CustomerCareWebMainProvider>(
-                                  //                   builder: (context, nValue, child) {
-                                  //                     bool isLocationSelected = nValue.locationController.text.isNotEmpty;
-                                  //
-                                  //                     return KeyboardAutocompleteTextFieldNewForBuildingLocation(
-                                  //                       hint: 'Select Building Name',
-                                  //                       nextFocusNode: _customerFormData.buildingNumberFocus,
-                                  //                       options: availablenames,
-                                  //                       controller: nValue.buildingNameController,
-                                  //                       focusNode: _customerFormData.buildingNameFocus,
-                                  //                       onTap: () {
-                                  //                         if (!isLocationSelected) {
-                                  //                           // Show SnackBar and prevent interaction if no location is selected
-                                  //                           ScaffoldMessenger.of(context).showSnackBar(
-                                  //                             const SnackBar(
-                                  //                               backgroundColor: Colors.red,
-                                  //                               content: Text('Please select a location first.'),
-                                  //                               duration: Duration(seconds: 2),
-                                  //                             ),
-                                  //                           );
-                                  //                           // Prevent the field from gaining focus
-                                  //                           _customerFormData.buildingNameFocus.unfocus();
-                                  //                           return;
-                                  //                         }
-                                  //                         // Allow interaction if a location is selected
-                                  //                         _customerFormData.buildingNameFocus.requestFocus();
-                                  //                       },
-                                  //                       onOptionSelected: ( selection) {
-                                  //                         if (!isLocationSelected) {
-                                  //                           // Prevent selection if no location is selected
-                                  //                           ScaffoldMessenger.of(context).showSnackBar(
-                                  //                             const SnackBar(
-                                  //                               backgroundColor: Colors.red,
-                                  //                               content: Text('Please select a location first.'),
-                                  //                               duration: Duration(seconds: 2),
-                                  //                             ),
-                                  //                           );
-                                  //                           return;
-                                  //                         }
-                                  //
-                                  //                         // Proceed with the selection logic if a location is selected
-                                  //                         nValue.setBuildingNAme(selection);
-                                  //                         nValue.setBuildingNameSelection(selection.buildingName);
-                                  //                         // Set the building ID when a name is selected
-                                  //                         String buildingId = nValue.buildingIdMap[selection] ?? "";
-                                  //                         nValue.setBuildingId(buildingId);
-                                  //                         print("Selected buildingname-----: $selection");
-                                  //                         print("Selected building ID: $buildingId");
-                                  //                       },
-                                  //                     );
-                                  //                   },
-                                  //                 ),
-                                  //               ],
-                                  //             );
-                                  //           });
-                                  //     }),
-                                  const Row(
-                                    children: [
-                                      Text(
-                                        "Building Name",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: Color(0xFF545454),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(
-                                    height: 3,
-                                  ),
-                                  Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context, nValue, child) {
-                                      bool isLocationSelected = nValue
-                                          .locationController.text.isNotEmpty;
-
-                                      return KeyboardAutocompleteTextFieldNewForBuildingLocation(
-                                        hint: nValue.buildingsList.isEmpty &&
-                                                isLocationSelected
-                                            ? 'Type Building Name (no buildings found)'
-                                            : 'Select or type Building Name',
-                                        nextFocusNode: _customerFormData
-                                            .buildingNumberFocus,
-                                        options: nValue.buildingsList,
-                                        controller:
-                                            nValue.buildingNameController,
-                                        focusNode:
-                                            _customerFormData.buildingNameFocus,
-                                        enabled:
-                                            true, // Enable when location is selected, even if no buildings listed
-                                        onTap: () {
-                                          // if (!isLocationSelected) {
-                                          //   // Show SnackBar if no location is selected
-                                          //   ScaffoldMessenger.of(context)
-                                          //       .showSnackBar(
-                                          //     const SnackBar(
-                                          //       backgroundColor: Colors.red,
-                                          //       content: Text(
-                                          //           'Please select a location first.'),
-                                          //       duration: Duration(seconds: 2),
-                                          //     ),
-                                          //   );
-                                          //   return; // Prevent further action
-                                          // }
-                                          // // Allow typing even if no buildings are listed
-                                          // The widget will handle the dropdown display
-                                          print(
-                                              '✅ Building name field tapped - should allow typing');
-                                        },
-                                        onOptionSelected:
-                                            (BuildingModel selection) async {
-                                          // if (!isLocationSelected) {
-                                          //   // Prevent selection if no location is selected
-                                          //   ScaffoldMessenger.of(context)
-                                          //       .showSnackBar(
-                                          //     const SnackBar(
-                                          //       backgroundColor: Colors.red,
-                                          //       content: Text(
-                                          //           'Please select a location first.'),
-                                          //       duration: Duration(seconds: 2),
-                                          //     ),
-                                          //   );
-                                          //   return;
-                                          // }
-
-                                          // Proceed with the selection logic
-                                          nValue.setBuildingNAme(selection);
-                                          nValue.setBuildingNameSelection(
-                                              selection.buildingName);
-                                          nValue
-                                              .setSectionNo(selection.section);
-                                          nValue.setBuildingRoute(
-                                              selection.buildingRoute);
-                                          nValue.setRouteByRouteNumber(
-                                              selection.buildingRoute,
-                                              selection.regionId);
-                                          await nValue.getLocationByRoutesCC(
-                                              context, selection.buildingRoute);
-                                          // Use buildingId directly from BuildingModel, fallback to map lookup by name
-                                          String buildingId = selection
-                                                  .buildingId.isNotEmpty
-                                              ? selection.buildingId
-                                              : (nValue.buildingIdMap[
-                                                      selection.buildingName] ??
-                                                  "");
-                                          nValue.setBuildingId(buildingId);
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(height: 14),
-                                  // Consumer<MapProvider>(
-                                  //     builder: (context12, mapPro, child) {
-                                  //   return buildFormField(
-                                  //     controller: log.customerBuildingLocation,
-                                  //     // controller: _customerFormData
-                                  //     //     .buildingLocationController,
-                                  //     label: "Building Location",
-                                  //     hint: "Enter Building Location",
-                                  //     focusNode: _customerFormData
-                                  //         .buildingLocationFocus,
-                                  //     nextFocus:
-                                  //         _customerFormData.streetNameFocus,
-                                  //     isRequired: false,
-                                  //     onTap: () async {
-                                  //       await mapPro.clearMapControllers();
-                                  //       callNext(
-                                  //         DetailedMapWebScreen(
-                                  //           onLocationPicked: (LatLng location,
-                                  //               String address) {
-                                  //             // Optionally, you can update your UI or state here with the picked location
-                                  //             log.customerBuildingLocation
-                                  //                     .text =
-                                  //                 mapPro.selectedLocation !=
-                                  //                         null
-                                  //                     ? ' ${mapPro.address}'
-                                  //                     : 'No location selected';
-                                  //             FocusScope.of(context)
-                                  //                 .requestFocus(
-                                  //                     _customerFormData
-                                  //                         .streetNameFocus);
-                                  //           },
-                                  //         ),
-                                  //         context,
-                                  //       );
-                                  //     },
-                                  //     readOnly: true,
-                                  //   );
-                                  // }),
-                                  Consumer<MapProvider>(
-                                    builder: (context12, mapPro, child) {
-                                      return buildFormField(
-                                        controller: log.customerBuildingLocation,
-                                        label: "Building Location",
-                                        hint: "Enter Building Location",
-                                        focusNode: _customerFormData.buildingLocationFocus,
-                                        nextFocus: _customerFormData.streetNameFocus,
-                                        readOnly: false,
-
-                                        prefixIcon: IconButton(
-                                          icon: const Icon(
-                                            Icons.location_on,
-                                            color: Colors.red,
-                                          ),
-
-                                          onPressed: () async {
-                                            await mapPro.clearMapControllers();
-
-                                            callNext(
-                                              DetailedMapWebScreen(
-                                                onLocationPicked: (LatLng location, String address) {
-                                                  log.customerBuildingLocation.text = address;
-                                                },
-                                              ),
-                                              context,
-                                            );
-                                          },
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(
-                                    height: 17,
-                                  ),
-                                  Row(
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Row(
                                     children: [
                                       Expanded(
-                                        child: Consumer<
-                                            CustomerCareWebMainProvider>(
+                                        child: Consumer<CustomerCareWebMainProvider>(
                                           builder: (context, pro, child) {
-                                            // Ensure controller is initialized
-                                            if (log.weeklyConsumptionController ==
-                                                null) {
-                                              log.weeklyConsumptionController =
-                                                  TextEditingController();
+                                            if (log.weeklyConsumptionController == null) {
+                                              log.weeklyConsumptionController = TextEditingController();
                                             }
                                             return Padding(
-                                              padding: const EdgeInsets.only(
-                                                  bottom: 12),
+                                              padding: const EdgeInsets.only(bottom: 12),
                                               child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   const Padding(
-                                                    padding: EdgeInsets.only(
-                                                        left: 4, bottom: 4),
+                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
                                                     child: Row(
                                                       children: [
                                                         Text(
                                                           'Previous Weekly Consumption',
                                                           style: TextStyle(
                                                             fontSize: 12,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            color: Color(
-                                                                0xFF545454),
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Color(0xFF545454),
                                                           ),
                                                         ),
                                                       ],
@@ -2659,72 +1973,42 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   Container(
                                                     decoration: BoxDecoration(
                                                       color: Colors.white,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
+                                                      borderRadius: BorderRadius.circular(12),
                                                     ),
                                                     child: TextFormField(
-                                                      controller: log
-                                                          .weeklyConsumptionController,
-                                                      focusNode: _customerFormData
-                                                          .weeklyConsumptionFocus,
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      inputFormatters: [
-                                                        FilteringTextInputFormatter
-                                                            .digitsOnly
-                                                      ],
+                                                      controller: log.weeklyConsumptionController,
+                                                      focusNode: _customerFormData.weeklyConsumptionFocus,
+                                                      keyboardType: TextInputType.number,
+                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                                                       enabled: true,
-                                                      decoration:
-                                                          InputDecoration(
-                                                        hintText:
-                                                            'Enter amount',
+                                                      decoration: InputDecoration(
+                                                        hintText: 'Enter amount',
                                                         hintStyle: TextStyle(
                                                           fontSize: 13,
-                                                          color:
-                                                              Colors.grey[400],
-                                                          fontFamily:
-                                                              'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
+                                                          color: Colors.grey[400],
+                                                          fontFamily: 'Google Poppins',
                                                         ),
-                                                        contentPadding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 16,
-                                                                vertical: 14),
-                                                        border:
-                                                            InputBorder.none,
+                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                        border: InputBorder.none,
                                                       ),
-                                                      onChanged:
-                                                          (String value) {
-                                                        pro.fetchBottlePriceCalculation(
-                                                            value);
+                                                      onChanged: (String value) {
+                                                        pro.fetchBottlePriceCalculation(value);
                                                       },
                                                       validator: (value) {
-                                                        // Previous Weekly Consumption is now optional
-                                                        if (value == null ||
-                                                            value.isEmpty) {
-                                                          return null; // Allow empty value
+                                                        if (value == null || value.isEmpty) {
+                                                          return null;
                                                         }
-                                                        int? bottleCount =
-                                                            int.tryParse(value);
-                                                        if (bottleCount !=
-                                                                null &&
-                                                            bottleCount <= 0) {
+                                                        int? bottleCount = int.tryParse(value);
+                                                        if (bottleCount != null && bottleCount <= 0) {
                                                           return 'Please enter a valid number greater than zero';
                                                         }
                                                         return null;
                                                       },
                                                       onFieldSubmitted: (_) {
-                                                        if (_customerFormData
-                                                                .bottlePrizeFocus !=
-                                                            null) {
-                                                          FocusScope.of(context)
-                                                              .requestFocus(
-                                                                  _customerFormData
-                                                                      .bottlePrizeFocus);
+                                                        if (_customerFormData.previousPrizeFocus != null) {
+                                                          FocusScope.of(context).requestFocus(_customerFormData.previousPrizeFocus);
                                                         }
                                                       },
-                                                      onTap: () {},
                                                     ),
                                                   ),
                                                 ],
@@ -2733,37 +2017,28 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           },
                                         ),
                                       ),
-                                      sizedBoxWT14,
+                                      const SizedBox(width: 8),
                                       Expanded(
-                                        child: Consumer<
-                                            CustomerCareWebMainProvider>(
+                                        child: Consumer<CustomerCareWebMainProvider>(
                                           builder: (context, pro, child) {
-                                            // Ensure controller is initialized
-                                            if (log.previousAmountController ==
-                                                null) {
-                                              log.previousAmountController =
-                                                  TextEditingController();
+                                            if (log.previousAmountController == null) {
+                                              log.previousAmountController = TextEditingController();
                                             }
                                             return Padding(
-                                              padding: const EdgeInsets.only(
-                                                  bottom: 12),
+                                              padding: const EdgeInsets.only(bottom: 12),
                                               child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   const Padding(
-                                                    padding: EdgeInsets.only(
-                                                        left: 4, bottom: 4),
+                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
                                                     child: Row(
                                                       children: [
                                                         Text(
                                                           'Current Price',
                                                           style: TextStyle(
                                                             fontSize: 12,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            color: Color(
-                                                                0xFF545454),
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Color(0xFF545454),
                                                           ),
                                                         ),
                                                       ],
@@ -2772,72 +2047,38 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   Container(
                                                     decoration: BoxDecoration(
                                                       color: Colors.white,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
+                                                      borderRadius: BorderRadius.circular(12),
                                                     ),
                                                     child: TextFormField(
-                                                      controller: log
-                                                          .previousAmountController,
-                                                      focusNode: _customerFormData
-                                                          .previousPrizeFocus,
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      inputFormatters: [
-                                                        FilteringTextInputFormatter
-                                                            .digitsOnly
-                                                      ],
+                                                      controller: log.previousAmountController,
+                                                      focusNode: _customerFormData.previousPrizeFocus,
+                                                      keyboardType: TextInputType.number,
+                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                                                       enabled: true,
-                                                      decoration:
-                                                          InputDecoration(
-                                                        hintText:
-                                                            'Enter amount',
+                                                      decoration: InputDecoration(
+                                                        hintText: 'Enter amount',
                                                         hintStyle: TextStyle(
                                                           fontSize: 13,
-                                                          color:
-                                                              Colors.grey[400],
-                                                          fontFamily:
-                                                              'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
+                                                          color: Colors.grey[400],
+                                                          fontFamily: 'Google Poppins',
                                                         ),
-                                                        contentPadding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal: 16,
-                                                                vertical: 14),
-                                                        border:
-                                                            InputBorder.none,
+                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                        border: InputBorder.none,
                                                       ),
-                                                      onChanged:
-                                                          (String value) {
-                                                        // pro.fetchBottlePriceCalculation(
-                                                        //     value);
-                                                      },
+                                                      onChanged: (String value) {},
                                                       validator: (value) {
-                                                        // Current Price is now optional
-                                                        if (value == null ||
-                                                            value.isEmpty) {
-                                                          return null; // Allow empty value
+                                                        if (value == null || value.isEmpty) {
+                                                          return null;
                                                         }
-                                                        int? bottleCount =
-                                                            int.tryParse(value);
-                                                        if (bottleCount !=
-                                                                null &&
-                                                            bottleCount <= 0) {
+                                                        int? bottleCount = int.tryParse(value);
+                                                        if (bottleCount != null && bottleCount <= 0) {
                                                           return 'Please enter a valid number greater than zero';
                                                         }
                                                         return null;
                                                       },
                                                       onFieldSubmitted: (_) {
-                                                        if (_customerFormData
-                                                                .bottlePrizeFocus !=
-                                                            null) {
-                                                          FocusScope.of(context)
-                                                              .requestFocus(
-                                                                  _customerFormData
-                                                                      .bottlePrizeFocus);
-                                                        }
+                                                        _customerFormData.remarkFocus.requestFocus();
                                                       },
-                                                      onTap: () {},
                                                     ),
                                                   ),
                                                 ],
@@ -2846,568 +2087,497 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           },
                                         ),
                                       ),
-                                      // Expanded(
-                                      //   child: Padding(
-                                      //     padding:
-                                      //         const EdgeInsets.only(left: 20.0),
-                                      //     child: Column(
-                                      //       crossAxisAlignment:
-                                      //           CrossAxisAlignment.start,
-                                      //       children: [
-                                      //         const SizedBox(height: 1),
-                                      //         Consumer<CustomerCareWebMainProvider>(
-                                      //           builder: (context, pro, child) {
-                                      //             return Text(
-                                      //               "Bottle Price ",
-                                      //               style: GoogleFonts.poppins(
-                                      //                 textStyle: const TextStyle(
-                                      //                   color: Color(
-                                      //                       0xFF545454), // grey5454
-                                      //                   fontSize: 12, // font13
-                                      //                   fontWeight: FontWeight
-                                      //                       .w400, // wt400
-                                      //                 ),
-                                      //               ),
-                                      //             );
-                                      //           },
-                                      //         ),
-                                      //         sizedBoxHT8,
-                                      //         Consumer<CustomerCareWebMainProvider>(
-                                      //           builder: (context, pro, child) {
-                                      //             return Text(
-                                      //               '${pro.enquiryBottlePrice == 0 ? pro.waterPrice : pro.bottlePriceController.text.toString()} AEDfhfbhfs',
-                                      //               style: GoogleFonts.poppins(
-                                      //                 textStyle: const TextStyle(
-                                      //                   color: Color(
-                                      //                       0xFF000000), // black0000
-                                      //                   fontSize: 14.5, // font13
-                                      //                   fontWeight: FontWeight
-                                      //                       .w400, // wt400
-                                      //                 ),
-                                      //               ),
-                                      //             );
-                                      //           },
-                                      //         ),
-                                      //       ],
-                                      //     ),
-                                      //   ),
-                                      // ),
                                     ],
                                   ),
-                                  isCorporate
-                                      ? buildFormField(
-                                          controller:
-                                              pro.authorityNameController,
-                                          label: "Authority Name",
-                                          hint: "Enter authority name",
-                                          focusNode: _customerFormData
-                                              .authorityNameFocus,
-                                          nextFocus: _customerFormData
-                                              .authorityNumberFocus,
-                                          isRequired: true,
-                                        )
-                                      : SizedBox.shrink(),
-                                  const SizedBox(height: 14),
-                                  Consumer<CustomerCareWebMainProvider>(builder:
-                                      (context345, tabProvider, child) {
-                                    return !log.isCreditCustomer
-                                        ? SizedBox.shrink()
-                                        : buildFormField(
-                                            controller:
-                                                log.noOfDispenserController,
-                                            // _customerFormData  .numberOfDispenseController,
-                                            label: "Required Bottle",
-                                            hint: "Enter number of bottles",
-                                            focusNode: _customerFormData
-                                                .numberofDispenserFocus,
-                                            nextFocus:
-                                                _customerFormData.remarkFocus,
-                                            keyboardType: TextInputType.number,
-                                            isNumeric: true,
-                                            isRequired: false);
-                                  }),
-                                  const SizedBox(height: 20),
-                                  buildDeliveryDayDropdown(
-                                    context,
-                                    _customerFormData.serviceDayController,
-                                  ),
-                                  // Consumer<CustomerCareWebMainProvider>(
-                                  //     builder: (context12,provider,child) {
-                                  //       return   LocationTextfield_Widget(
-                                  //         controller: provider.buildingLocationController,
-                                  //         readOnly: true,
-                                  //         onPressed:() {
-                                  //           callNext(  DetailedMapScreen (
-                                  //             onLocationPicked: (LatLng location, String address) {
-                                  //               provider.pickLocationLatAndLongForCC(location,address);
-                                  //               Navigator.pop(context);
-                                  //             },
-                                  //           ), context);
-                                  //
-                                  //         }, validator: (value) {
-                                  //         if (value == null || value.isEmpty) {
-                                  //           return 'Please select Building Location';
-                                  //         }
-                                  //         return null;
-                                  //       },
-                                  //       );
-                                  //     }
-                                  // ),
-
-                                  // WhatsApp checkbox
-
-                                  // buildFormField(
-                                  //   controller: log.mainRoadController,
-                                  //   // _customerFormData.mainRoadController,
-                                  //   label: "Main Road",
-                                  //   hint: "Enter Main Road",
-                                  //   focusNode: _customerFormData.mainRoadFocus,
-                                  //   nextFocus: _customerFormData.landmarkFocus,
-                                  // ),
-                                ],
-                              );
-                            }),
-                          ),
-                          const SizedBox(width: 16),
-                          // Right column
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 4),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Consumer<MobileNumberProvider>(
-                                        builder: (context, value, child) {
-                                          return !value.mobilenumer1
-
-                                              ///value.mobileNumbers.isEmpty
-                                              ? Column(
-                                                  children: [
-                                                    buildFormField(
-                                                        maxLength: 13,
-                                                        isNumeric: true,
-                                                        controller: log
-                                                            .whatsAppNumberController,
-                                                        label:
-                                                            'WhatsApp Number',
-                                                        hint:
-                                                            'Enter WhatsApp number',
-                                                        focusNode: _customerFormData
-                                                            .whatsappNumberFocus,
-                                                        isRequired: true,
-                                                        onChanged: (number) =>
-                                                            value
-                                                                .setManualWhatsApp(
-                                                                    number)
-                                                        // onAddPressed: _addWhatsappNumber,
-                                                        ),
-                                                    const SizedBox(
-                                                      height: 35,
-                                                    )
-                                                  ],
-                                                )
-                                              : mobileNumber(
-                                                  // number: "1234567891",
-                                                  number:
-                                                      value.mobileNumbers[0],
-                                                  lable: "Mobile Number 1",
-                                                  index: '0',
-                                                );
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context, log, child) {
+                                      return buildFormField(
+                                        controller: log.currentSupplierController,
+                                        label: "Current Supplier",
+                                        hint: "Select Current Supplier",
+                                        focusNode: _customerFormData.currentSupplierFocus,
+                                        isRequired: false,
+                                        readOnly: true,
+                                        onTap: () {
+                                          showCurrentSupplierBottomSheetForCC(context, log);
                                         },
-                                      ),
-                                    ],
+                                      );
+                                    },
                                   ),
-                                ),
-                                Consumer<MobileNumberProvider>(
-                                  builder: (context, value, child) {
-                                    bool showWhatsApp = value.mobilenumer1 &&
-                                        value.mobilenumer2 &&
-                                        value.mobilenumer3;
-
-                                    return showWhatsApp
-                                        ? Column(
-                                            children: [
-                                              SizedBox(
-                                                height: 5,
-                                              ),
-                                              buildFormField(
-                                                  isNumeric: true,
-                                                  maxLength: 13,
-                                                  controller: log
-                                                      .whatsAppNumberController,
-                                                  label: 'WhatsApp Number',
-                                                  hint: 'Enter WhatsApp number',
-                                                  focusNode: _customerFormData
-                                                      .whatsappNumberFocus,
-                                                  isRequired: true,
-                                                  onChanged: (number) =>
-                                                      value.setManualWhatsApp(
-                                                          number)),
-                                              const SizedBox(
-                                                height: 33,
-                                              )
-                                            ],
-                                          )
-                                        : const SizedBox(
-                                            height: 4,
-                                          ); // Or your placeholder
-                                  },
-                                ),
-                                const SizedBox(
-                                  height: 6,
-                                ),
-                                Row(
-                                  children: [
-                                    const Text(
-                                      "Location",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF545454),
-                                      ),
-                                    ),
-                                    const Text(
-                                      ' *',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.red,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 2,
-                                ),
-                                Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, locValue, child) {
-                                    return KeyboardAutocompleteTextFieldNew(
-                                      hint: 'Select Location',
-                                      nextFocusNode: _customerFormData
-                                          .buildingLocationFocus,
-                                      options: locValue.availableLoc,
-                                      controller: locValue.locationController,
-                                      focusNode:
-                                          _customerFormData.locationFocus,
-                                      onTap: () {
-                                        // Allow interaction - route selection is not required
-                                        _customerFormData.locationFocus
-                                            .requestFocus();
-                                      },
-                                      onOptionSelected:
-                                          (String selection) async {
-                                        // Proceed with the selection logic
-                                        locValue
-                                            .setLocationSelection(selection);
-
-                                        // Try to fetch buildings if route is selected, otherwise skip
-                                        final routeValue = Provider.of<
-                                                CustomerCareWebMainProvider>(
-                                            context,
-                                            listen: false);
-                                        bool isRouteSelected = routeValue
-                                            .routeController.text.isNotEmpty;
-
-                                        if (isRouteSelected) {
-                                          try {
-                                            await locValue
-                                                .getBuldingNameByLocationCCForNew(
-                                                    locValue.regionName,
-                                                    locValue.routeNo,
-                                                    selection);
-                                          } catch (e) {
-                                            // Silently handle error if building fetch fails
-                                          }
-                                        }
-
-                                        // Navigate focus to DSR Bottles field after location selection
-                                        // Only if not a credit customer (DSR Bottles is hidden for credit customers)
-                                        if (!locValue.isCreditCustomer) {
-                                          Future.delayed(
-                                              const Duration(milliseconds: 100),
-                                              () {
-                                            if (mounted) {
-                                              _customerFormData
-                                                  .numberofDispenserFocus
-                                                  .requestFocus();
-                                            }
-                                          });
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
-
-                                Consumer<MobileNumberProvider>(
-                                    builder: (context, value, child) {
-                                  if (value.mobilenumer1 &&
-                                      value.mobilenumer2 &&
-                                      !value.mobilenumer3) {
-                                    return const SizedBox(
-                                      height: 35,
-                                    );
-                                  }
-                                  return const SizedBox(
-                                    height: 12,
-                                  );
-                                }),
-                                const Row(
-                                  children: [
-                                    Text(
-                                      "Building Number",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF545454),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: 3,
-                                ),
-
-                                Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, nValue, child) {
-                                    return KeyboardAutocompleteTextFieldNewForBuildingNumber(
-                                      hint: 'Building Number',
-                                      nextFocusNode:
-                                          _customerFormData.floorFocus,
-                                      options: nValue.buildingsList,
-                                      controller:
-                                          nValue.buildingNumberController,
-                                      focusNode:
-                                          _customerFormData.buildingNumberFocus,
-                                      enabled:
-                                          true, // Use enabled property to control interaction
-                                      // onTap: () {
-                                      //   if (!isLocationSelected) {
-                                      //     // Show SnackBar if no location is selected
-                                      //     ScaffoldMessenger.of(context)
-                                      //         .showSnackBar(
-                                      //       const SnackBar(
-                                      //         backgroundColor: Colors.red,
-                                      //         content: Text(
-                                      //             'Please select a location first.'),
-                                      //         duration: Duration(seconds: 2),
-                                      //       ),
-                                      //     );
-                                      //     return; // Prevent further action
-                                      //   }
-                                      //   // No need to manually request focus here; the widget handles it
-                                      // },
-                                      onOptionSelected:
-                                          (BuildingModel selection) async {
-                                        // if (!isLocationSelected) {
-                                        //   // Prevent selection if no location is selected
-                                        //   ScaffoldMessenger.of(context)
-                                        //       .showSnackBar(
-                                        //     const SnackBar(
-                                        //       backgroundColor: Colors.red,
-                                        //       content: Text(
-                                        //           'Please select a location first.'),
-                                        //       duration: Duration(seconds: 2),
-                                        //     ),
-                                        //   );
-                                        //   return;
-                                        // }
-
-                                        // Proceed with the selection logic
-                                        nValue.setBuildingNAme(selection);
-                                        nValue.setBuildingNumberSelection(
-                                            selection.buildingNumber);
-                                        nValue.setSectionNo(selection.section);
-                                        nValue.setBuildingRoute(
-                                            selection.buildingRoute);
-
-                                        nValue.setRouteByRouteNumber(
-                                            selection.buildingRoute,
-                                            selection.regionId);
-                                        await nValue.getLocationByRoutesCC(
-                                            context, selection.buildingRoute);
-
-                                        // Use buildingId directly from BuildingModel, fallback to map lookup by name
-                                        String buildingId = selection
-                                                .buildingId.isNotEmpty
-                                            ? selection.buildingId
-                                            : (nValue.buildingIdMap[
-                                                    selection.buildingNumber] ??
-                                                "");
-                                        nValue.setBuildingId(buildingId);
-                                        print(
-                                            "Selected buildingname-----: ${selection.buildingName}");
-                                        print(
-                                            "Selected building ID: $buildingId");
-                                      },
-                                    );
-                                  },
-                                ),
-                                // buildFormField(
-                                //   controller: log.buildingNumberController,
-                                //   // _customerFormData
-                                //   //     .buildingNumberController,
-                                //   label: "Building Number",
-                                //   hint: "Number",
-                                //   isRequired: false,
-                                //   focusNode:
-                                //       _customerFormData.buildingNumberFocus,
-                                //   nextFocus: _customerFormData.floorFocus,
-                                // ),
-                                const SizedBox(
-                                  height: 14,
-                                ),
-                                buildFormField(
-                                  controller: log.streetNameController,
-                                  label: "Street Name",
-                                  hint: "Enter street name",
-                                  focusNode: _customerFormData.streetNameFocus,
-                                  nextFocus: _customerFormData.landmarkFocus,
-                                  isRequired: false,
-                                ),
-                                const SizedBox(
-                                  height: 14,
-                                ),
-                                buildFormField(
-                                  controller: log.landMarkController,
-                                  label: "Landmark",
-                                  hint: "Enter landmark",
-                                  isRequired: false,
-                                  focusNode: _customerFormData.landmarkFocus,
-                                  nextFocus: _customerFormData.buildingNameFocus,
-                                ),
-                                const SizedBox(
-                                  height: 20,
-                                ),
-                                Column(
-                                  children: [
-                                    Container(
-                                      height: 50,
-                                      margin: const EdgeInsets.symmetric(
-                                          vertical: 16),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(12),
-                                        // boxShadow: [
-                                        //   BoxShadow(
-                                        //     color: Colors.black.withOpacity(0.04),
-                                        //     blurRadius: 4,
-                                        //     offset: const Offset(0, 2),
-                                        //   ),
-                                        // ],
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          const Row(
-                                            children: [
-                                              Icon(
-                                                Icons.remove_circle,
-                                                color: Color(0xFFFF3030),
-                                                size: 18,
-                                              ),
-                                              SizedBox(width: 8),
-                                              Text(
-                                                "Do Not Disturb",
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          Consumer<CustomerCareWebMainProvider>(
-                                              builder: (context, val, child) {
-                                            return Switch(
-                                              value:
-                                                  val.isDoNotDisturb == "yes",
-                                              onChanged: (value) {
-                                                val.toggleDND(
-                                                    value ? "yes" : "no");
-                                              },
-                                              activeColor:
-                                                  const Color(0xFF3F9DD1),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                    isCorporate
-                                        ? buildFormField(
-                                            controller:
-                                                log.authorityNumberController,
-                                            label: "Authority Number",
-                                            hint: "Enter authority number",
-                                            focusNode: _customerFormData
-                                                .authorityNumberFocus,
-                                            nextFocus: _customerFormData
-                                                .designationFocus,
-                                            isRequired: true,
-                                            keyboardType: TextInputType.number,
-                                            isNumeric: true,
-                                          )
-                                        : SizedBox.shrink(),
-                                    const SizedBox(height: 16),
-                                    !log.isCreditCustomer
-                                        ? SizedBox.shrink()
-                                        : Row(
-                                            children: [
-                                              Expanded(
-                                                child: buildFormField(
-                                                  isRequired: true,
-                                                  controller:
-                                                      log.floorController,
-                                                  // _customerFormData.floorController,
-                                                  label: "Floor Number",
-                                                  hint: "Floor",
-                                                  // isRequired: true,
-                                                  focusNode: _customerFormData
-                                                      .floorFocus,
-                                                  nextFocus: _customerFormData
-                                                      .roomNumberFocus,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: Consumer<
-                                                        CustomerCareWebMainProvider>(
-                                                    builder:
-                                                        (context, pro, child) {
-                                                  return buildFormField(
-                                                    isRequired: true,
-                                                    controller:
-                                                        log.roomController,
-                                                    // _customerFormData.roomNumberController,
-                                                    label: "Room Number",
-                                                    hint: "Room",
-                                                    // isRequired: true,
-                                                    focusNode: _customerFormData
-                                                        .roomNumberFocus,
-                                                    nextFocus: pro
-                                                                .selectedIndex ==
-                                                            0
-                                                        ? _customerFormData
-                                                            .currentSupplierFocus
-                                                        : _customerFormData
-                                                            .weeklyConsumptionFocus,
-                                                  );
-                                                }),
-                                              ),
-                                            ],
-                                          ),
-                                  ],
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
+                          ] else ...[
+                            // Corporate Customer selected:
+                            // Row 4: Floor/Room, Email, Authority Name
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: buildFormField(
+                                          isRequired: true,
+                                          controller: log.floorController,
+                                          label: "Floor Number",
+                                          hint: "Floor",
+                                          focusNode: _customerFormData.floorFocus,
+                                          nextFocus: _customerFormData.roomNumberFocus,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, pro, child) {
+                                            return buildFormField(
+                                              isRequired: true,
+                                              controller: log.roomController,
+                                              label: "Room Number",
+                                              hint: "Room",
+                                              focusNode: _customerFormData.roomNumberFocus,
+                                              nextFocus: _customerFormData.emailFocus,
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.emailController,
+                                    label: "Email",
+                                    hint: "Enter email",
+                                    focusNode: _customerFormData.emailFocus,
+                                    nextFocus: _customerFormData.authorityNameFocus,
+                                    keyboardType: TextInputType.emailAddress,
+                                    isRequired: false,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.authorityNameController,
+                                    label: "Authority Name",
+                                    hint: "Enter authority name",
+                                    focusNode: _customerFormData.authorityNameFocus,
+                                    nextFocus: _customerFormData.authorityNumberFocus,
+                                    isRequired: true,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            // Row 5: Authority Number, Designation, TRN
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.authorityNumberController,
+                                    label: "Authority Number",
+                                    hint: "Enter authority number",
+                                    focusNode: _customerFormData.authorityNumberFocus,
+                                    nextFocus: _customerFormData.designationFocus,
+                                    isRequired: true,
+                                    keyboardType: TextInputType.number,
+                                    isNumeric: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.designationController,
+                                    label: "Designation",
+                                    hint: "Enter designation",
+                                    focusNode: _customerFormData.designationFocus,
+                                    nextFocus: log.isCreditCustomer
+                                        ? _customerFormData.creditLimitFocus
+                                        : _customerFormData.streetNameFocus,
+                                    isRequired: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.trnNumberController,
+                                    label: "TRN Number",
+                                    hint: "Enter TRN number",
+                                    focusNode: FocusNode(),
+                                    isRequired: false,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            // Row 6: Credit Customer Switch, Credit Limit (if Credit), Payment Mode (if Credit)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                    height: 50,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Text(
+                                          "Credit Customer",
+                                          style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500),
+                                        ),
+                                        Switch(
+                                          value: log.isCreditCustomer,
+                                          onChanged: (v) => log.toggleCreditCustomer(v),
+                                          activeColor: const Color(0xFF3F9DD1),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: log.isCreditCustomer
+                                      ? buildFormField(
+                                          controller: log.creditLimitController,
+                                          label: "Credit Limit",
+                                          hint: "Enter credit limit",
+                                          focusNode: _customerFormData.creditLimitFocus,
+                                          nextFocus: _customerFormData.streetNameFocus,
+                                          isRequired: true,
+                                          keyboardType: TextInputType.number,
+                                          isNumeric: true,
+                                        )
+                                      : const SizedBox(),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: log.isCreditCustomer
+                                      ? buildDropdown(
+                                          label: 'Payment Mode',
+                                          options: log.paymentModeOptions,
+                                          value: log.selectedPaymentMode ?? log.paymentModeOptions.first,
+                                          onChanged: (v) {
+                                            if (v != null) log.setPaymentMode(v);
+                                          },
+                                          isRequired: true,
+                                        )
+                                      : const SizedBox(),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            // Row 7: Payment Term (if Credit)
+                            if (log.isCreditCustomer) ...[
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: buildDropdown(
+                                      label: 'Payment Term',
+                                      options: log.paymentTermOptions,
+                                      value: log.selectedPaymentTerm ?? log.paymentTermOptions.first,
+                                      onChanged: (v) {
+                                        if (v != null) log.setPaymentTerm(v);
+                                      },
+                                      isRequired: true,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  const Expanded(child: SizedBox()),
+                                  const SizedBox(width: 16),
+                                  const Expanded(child: SizedBox()),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            // Row 8: Street Name, Landmark, Service Day
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.streetNameController,
+                                    label: "Street Name",
+                                    hint: "Enter street name",
+                                    focusNode: _customerFormData.streetNameFocus,
+                                    nextFocus: _customerFormData.landmarkFocus,
+                                    isRequired: false,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.landMarkController,
+                                    label: "Landmark",
+                                    hint: "Enter landmark",
+                                    isRequired: false,
+                                    focusNode: _customerFormData.landmarkFocus,
+                                    nextFocus: _customerFormData.numberofDispenserFocus,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildDeliveryDayDropdown(
+                                    context,
+                                    _customerFormData.serviceDayController,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            // Row 9: Required Bottle, DND, Consumption/Price
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: buildFormField(
+                                    controller: log.noOfDispenserController,
+                                    label: "Required Bottle",
+                                    hint: "Enter number of bottles",
+                                    focusNode: _customerFormData.numberofDispenserFocus,
+                                    nextFocus: _customerFormData.weeklyConsumptionFocus,
+                                    keyboardType: TextInputType.number,
+                                    isNumeric: true,
+                                    isRequired: false,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Container(
+                                    height: 50,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.remove_circle,
+                                              color: Color(0xFFFF3030),
+                                              size: 18,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              "Do Not Disturb",
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, val, child) {
+                                            return Switch(
+                                              value: val.isDoNotDisturb == "yes",
+                                              onChanged: (value) {
+                                                val.toggleDND(value ? "yes" : "no");
+                                              },
+                                              activeColor: const Color(0xFF3F9DD1),
+                                            );
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, pro, child) {
+                                            if (log.weeklyConsumptionController == null) {
+                                              log.weeklyConsumptionController = TextEditingController();
+                                            }
+                                            return Padding(
+                                              padding: const EdgeInsets.only(bottom: 12),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  const Padding(
+                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
+                                                    child: Row(
+                                                      children: [
+                                                        Text(
+                                                          'Previous Weekly Consumption',
+                                                          style: TextStyle(
+                                                            fontSize: 12,
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Color(0xFF545454),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius: BorderRadius.circular(12),
+                                                    ),
+                                                    child: TextFormField(
+                                                      controller: log.weeklyConsumptionController,
+                                                      focusNode: _customerFormData.weeklyConsumptionFocus,
+                                                      keyboardType: TextInputType.number,
+                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                      enabled: true,
+                                                      decoration: InputDecoration(
+                                                        hintText: 'Enter amount',
+                                                        hintStyle: TextStyle(
+                                                          fontSize: 13,
+                                                          color: Colors.grey[400],
+                                                          fontFamily: 'Google Poppins',
+                                                        ),
+                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                        border: InputBorder.none,
+                                                      ),
+                                                      onChanged: (String value) {
+                                                        pro.fetchBottlePriceCalculation(value);
+                                                      },
+                                                      validator: (value) {
+                                                        if (value == null || value.isEmpty) {
+                                                          return null;
+                                                        }
+                                                        int? bottleCount = int.tryParse(value);
+                                                        if (bottleCount != null && bottleCount <= 0) {
+                                                          return 'Please enter a valid number greater than zero';
+                                                        }
+                                                        return null;
+                                                      },
+                                                      onFieldSubmitted: (_) {
+                                                        if (_customerFormData.previousPrizeFocus != null) {
+                                                          FocusScope.of(context).requestFocus(_customerFormData.previousPrizeFocus);
+                                                        }
+                                                      },
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, pro, child) {
+                                            if (log.previousAmountController == null) {
+                                              log.previousAmountController = TextEditingController();
+                                            }
+                                            return Padding(
+                                              padding: const EdgeInsets.only(bottom: 12),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  const Padding(
+                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
+                                                    child: Row(
+                                                      children: [
+                                                        Text(
+                                                          'Current Price',
+                                                          style: TextStyle(
+                                                            fontSize: 12,
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Color(0xFF545454),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius: BorderRadius.circular(12),
+                                                    ),
+                                                    child: TextFormField(
+                                                      controller: log.previousAmountController,
+                                                      focusNode: _customerFormData.previousPrizeFocus,
+                                                      keyboardType: TextInputType.number,
+                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                      enabled: true,
+                                                      decoration: InputDecoration(
+                                                        hintText: 'Enter amount',
+                                                        hintStyle: TextStyle(
+                                                          fontSize: 13,
+                                                          color: Colors.grey[400],
+                                                          fontFamily: 'Google Poppins',
+                                                        ),
+                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                        border: InputBorder.none,
+                                                      ),
+                                                      onChanged: (String value) {},
+                                                      validator: (value) {
+                                                        if (value == null || value.isEmpty) {
+                                                          return null;
+                                                        }
+                                                        int? bottleCount = int.tryParse(value);
+                                                        if (bottleCount != null && bottleCount <= 0) {
+                                                          return 'Please enter a valid number greater than zero';
+                                                        }
+                                                        return null;
+                                                      },
+                                                      onFieldSubmitted: (_) {
+                                                        _customerFormData.remarkFocus.requestFocus();
+                                                      },
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            // Row 10: Current Supplier
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context, log, child) {
+                                      return buildFormField(
+                                        controller: log.currentSupplierController,
+                                        label: "Current Supplier",
+                                        hint: "Select Current Supplier",
+                                        focusNode: _customerFormData.currentSupplierFocus,
+                                        isRequired: false,
+                                        readOnly: true,
+                                        onTap: () {
+                                          showCurrentSupplierBottomSheetForCC(context, log);
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                const Expanded(child: SizedBox()),
+                                const SizedBox(width: 16),
+                                const Expanded(child: SizedBox()),
+                              ],
+                            ),
+                          ],
+                          const SizedBox(height: 16),
 
                       Consumer<CustomerCareWebMainProvider>(
                           builder: (context123, pro, child) {
@@ -4257,7 +3427,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         ),
                       ),
                     ],
-                  );
+                  )]);
                 }),
               ),
             ),
@@ -4301,6 +3471,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   void _focusNextField() {
     CustomerCareWebMainProvider log =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final bool isCorporate =
+        log.selectedCustomerType == "Corporate Customer" ||
+            log.selectedCustomerType == "Corporate" ||
+            log.selectedCustomerType == "CORPORATE";
+
     if (_customerFormData.customerTypeFocusNode.hasFocus) {
       _customerFormData.customerNameFocus.requestFocus();
     } else if (_customerFormData.customerNameFocus.hasFocus) {
@@ -4308,36 +3483,50 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     } else if (_customerFormData.mobileNumberFocus.hasFocus) {
       _customerFormData.whatsappNumberFocus.requestFocus();
     } else if (_customerFormData.whatsappNumberFocus.hasFocus) {
-      _customerFormData.emailFocus.requestFocus();
-    } else if (_customerFormData.emailFocus.hasFocus) {
       _customerFormData.routeFocus.requestFocus();
     } else if (_customerFormData.routeFocus.hasFocus) {
       _customerFormData.locationFocus.requestFocus();
     } else if (_customerFormData.locationFocus.hasFocus) {
-      _customerFormData.buildingLocationFocus.requestFocus();
-    } else if (_customerFormData.buildingLocationFocus.hasFocus) {
-      _customerFormData.streetNameFocus.requestFocus();
-    } else if (_customerFormData.streetNameFocus.hasFocus) {
-      _customerFormData.landmarkFocus.requestFocus();
-    } else if (_customerFormData.landmarkFocus.hasFocus) {
       _customerFormData.buildingNameFocus.requestFocus();
     } else if (_customerFormData.buildingNameFocus.hasFocus) {
       _customerFormData.buildingNumberFocus.requestFocus();
     } else if (_customerFormData.buildingNumberFocus.hasFocus) {
+      _customerFormData.buildingLocationFocus.requestFocus();
+    } else if (_customerFormData.buildingLocationFocus.hasFocus) {
       _customerFormData.floorFocus.requestFocus();
     } else if (_customerFormData.floorFocus.hasFocus) {
       _customerFormData.roomNumberFocus.requestFocus();
     } else if (_customerFormData.roomNumberFocus.hasFocus) {
-      _customerFormData.currentSupplierFocus.requestFocus();
-    } else if (_customerFormData.currentSupplierFocus.hasFocus) {
-      _customerFormData.currentWeeklyConsumptionFocus.requestFocus();
-    } else if (_customerFormData.currentWeeklyConsumptionFocus.hasFocus) {
+      _customerFormData.emailFocus.requestFocus();
+    } else if (_customerFormData.emailFocus.hasFocus) {
+      if (isCorporate) {
+        _customerFormData.authorityNameFocus.requestFocus();
+      } else {
+        _customerFormData.streetNameFocus.requestFocus();
+      }
+    } else if (_customerFormData.authorityNameFocus.hasFocus) {
+      _customerFormData.authorityNumberFocus.requestFocus();
+    } else if (_customerFormData.authorityNumberFocus.hasFocus) {
+      _customerFormData.designationFocus.requestFocus();
+    } else if (_customerFormData.designationFocus.hasFocus) {
+      if (log.isCreditCustomer) {
+        _customerFormData.creditLimitFocus.requestFocus();
+      } else {
+        _customerFormData.streetNameFocus.requestFocus();
+      }
+    } else if (_customerFormData.creditLimitFocus.hasFocus) {
+      _customerFormData.streetNameFocus.requestFocus();
+    } else if (_customerFormData.streetNameFocus.hasFocus) {
+      _customerFormData.landmarkFocus.requestFocus();
+    } else if (_customerFormData.landmarkFocus.hasFocus) {
+      _customerFormData.numberofDispenserFocus.requestFocus();
+    } else if (_customerFormData.numberofDispenserFocus.hasFocus) {
       _customerFormData.weeklyConsumptionFocus.requestFocus();
     } else if (_customerFormData.weeklyConsumptionFocus.hasFocus) {
-      _customerFormData.bottlePrizeFocus.requestFocus();
-    } else if (_customerFormData.bottlePrizeFocus.hasFocus) {
+      _customerFormData.previousPrizeFocus.requestFocus();
+    } else if (_customerFormData.previousPrizeFocus.hasFocus) {
       log.selectedIndex == 0
-          ? _customerFormData.numberofDispenserFocus.requestFocus()
+          ? _customerFormData.remarkFocus.requestFocus()
           : _customerFormData.fiveGalloneDepositFocusNode.requestFocus();
     } else if (_customerFormData.fiveGalloneDepositFocusNode.hasFocus) {
       _customerFormData.fiveGallonFacilityFocusNode.requestFocus();
@@ -4359,18 +3548,20 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       _customerFormData.bottleRackFacilityFocusNode.requestFocus();
     } else if (_customerFormData.bottleRackFacilityFocusNode.hasFocus) {
       _customerFormData.remarkFocus.requestFocus();
-    } else if (_customerFormData.numberofDispenserFocus.hasFocus) {
-      _customerFormData.remarkFocus.requestFocus();
     }
   }
 
   void _focusPreviousField() {
     CustomerCareWebMainProvider log =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final bool isCorporate =
+        log.selectedCustomerType == "Corporate Customer" ||
+            log.selectedCustomerType == "Corporate" ||
+            log.selectedCustomerType == "CORPORATE";
 
     if (_customerFormData.remarkFocus.hasFocus) {
       if (log.selectedIndex == 0) {
-        _customerFormData.numberofDispenserFocus.requestFocus();
+        _customerFormData.previousPrizeFocus.requestFocus();
       } else {
         _customerFormData.bottleRackFacilityFocusNode.requestFocus();
       }
@@ -4393,36 +3584,48 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     } else if (_customerFormData.fiveGallonFacilityFocusNode.hasFocus) {
       _customerFormData.fiveGalloneDepositFocusNode.requestFocus();
     } else if (_customerFormData.fiveGalloneDepositFocusNode.hasFocus) {
-      _customerFormData.bottlePrizeFocus.requestFocus();
-    } else if (_customerFormData.numberofDispenserFocus.hasFocus) {
-      _customerFormData.bottlePrizeFocus.requestFocus();
-    } else if (_customerFormData.bottlePrizeFocus.hasFocus) {
+      _customerFormData.previousPrizeFocus.requestFocus();
+    } else if (_customerFormData.previousPrizeFocus.hasFocus) {
       _customerFormData.weeklyConsumptionFocus.requestFocus();
     } else if (_customerFormData.weeklyConsumptionFocus.hasFocus) {
-      _customerFormData.currentWeeklyConsumptionFocus.requestFocus();
-    } else if (_customerFormData.currentWeeklyConsumptionFocus.hasFocus) {
-      _customerFormData.currentSupplierFocus.requestFocus();
-    } else if (_customerFormData.currentSupplierFocus.hasFocus) {
-      _customerFormData.roomNumberFocus.requestFocus();
-    } else if (_customerFormData.roomNumberFocus.hasFocus) {
-      _customerFormData.floorFocus.requestFocus();
-    } else if (_customerFormData.floorFocus.hasFocus) {
-      _customerFormData.buildingNumberFocus.requestFocus();
-    } else if (_customerFormData.buildingNumberFocus.hasFocus) {
-      _customerFormData.buildingNameFocus.requestFocus();
-    } else if (_customerFormData.buildingNameFocus.hasFocus) {
+      _customerFormData.numberofDispenserFocus.requestFocus();
+    } else if (_customerFormData.numberofDispenserFocus.hasFocus) {
       _customerFormData.landmarkFocus.requestFocus();
     } else if (_customerFormData.landmarkFocus.hasFocus) {
       _customerFormData.streetNameFocus.requestFocus();
     } else if (_customerFormData.streetNameFocus.hasFocus) {
+      if (isCorporate) {
+        if (log.isCreditCustomer) {
+          _customerFormData.creditLimitFocus.requestFocus();
+        } else {
+          _customerFormData.designationFocus.requestFocus();
+        }
+      } else {
+        _customerFormData.emailFocus.requestFocus();
+      }
+    } else if (_customerFormData.creditLimitFocus.hasFocus) {
+      _customerFormData.designationFocus.requestFocus();
+    } else if (_customerFormData.designationFocus.hasFocus) {
+      _customerFormData.authorityNumberFocus.requestFocus();
+    } else if (_customerFormData.authorityNumberFocus.hasFocus) {
+      _customerFormData.authorityNameFocus.requestFocus();
+    } else if (_customerFormData.authorityNameFocus.hasFocus) {
+      _customerFormData.emailFocus.requestFocus();
+    } else if (_customerFormData.emailFocus.hasFocus) {
+      _customerFormData.roomNumberFocus.requestFocus();
+    } else if (_customerFormData.roomNumberFocus.hasFocus) {
+      _customerFormData.floorFocus.requestFocus();
+    } else if (_customerFormData.floorFocus.hasFocus) {
       _customerFormData.buildingLocationFocus.requestFocus();
     } else if (_customerFormData.buildingLocationFocus.hasFocus) {
+      _customerFormData.buildingNumberFocus.requestFocus();
+    } else if (_customerFormData.buildingNumberFocus.hasFocus) {
+      _customerFormData.buildingNameFocus.requestFocus();
+    } else if (_customerFormData.buildingNameFocus.hasFocus) {
       _customerFormData.locationFocus.requestFocus();
     } else if (_customerFormData.locationFocus.hasFocus) {
       _customerFormData.routeFocus.requestFocus();
     } else if (_customerFormData.routeFocus.hasFocus) {
-      _customerFormData.emailFocus.requestFocus();
-    } else if (_customerFormData.emailFocus.hasFocus) {
       _customerFormData.whatsappNumberFocus.requestFocus();
     } else if (_customerFormData.whatsappNumberFocus.hasFocus) {
       _customerFormData.mobileNumberFocus.requestFocus();
