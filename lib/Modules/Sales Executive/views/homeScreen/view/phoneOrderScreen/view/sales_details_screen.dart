@@ -7357,11 +7357,13 @@ print(widget.newfrom);
                                   leafCount: selectedCoupon!.leafCount,
                                   // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
                                   // leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
-                                  leafPrice: selectedCoupon!.isCustomerCoupon
-                                      ? (selectedCoupon!.leafCount > 0
-                                      ? selectedCoupon!.price / selectedCoupon!.leafCount
-                                      : 0.0)
-                                      : salesManProvider.calculateLeafPrice(
+                                  // leafPrice: selectedCoupon!.isCustomerCoupon
+                                  //     ? (selectedCoupon!.leafCount > 0
+                                  //     ? selectedCoupon!.price / selectedCoupon!.leafCount
+                                  //     : 0.0)
+                                  //     : salesManProvider.calculateLeafPrice(
+                                  //     selectedCoupon!, customerTaxCategory),
+                                  leafPrice: salesManProvider.calculateLeafPrice(
                                       selectedCoupon!, customerTaxCategory),
                                   redeemedCount: qty,
                                   isCustomerCoupon:
