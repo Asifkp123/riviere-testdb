@@ -14,12 +14,14 @@ class BulkChangeModel {
   final String fromRoute;
   final String fromLocation;
   final String fromBuilding;
+  final String fromBuildingNumber;
   final List<dynamic> fromServiceDay;
   final String fromSalesExecutive;
   final String fromSalesMan;
   final String fromCustomerPrice;
   final String fromCustomerStatus;
   final String fromCustomerCategory;
+  final String fromCustomerType;
   final String fromVatCategory;
 
   // TO
@@ -27,12 +29,14 @@ class BulkChangeModel {
   final String toRoute;
   final String toLocation;
   final String toBuilding;
+  final String toBuildingNumber;
   final List<dynamic> toServiceDay;
   final String toSalesExecutive;
   final String toSalesMan;
   final String toCustomerPrice;
   final String toCustomerStatus;
   final String toCustomerCategory;
+  final String toCustomerType;
   final String toVatCategory;
 
   BulkChangeModel({
@@ -53,6 +57,8 @@ class BulkChangeModel {
     required this.fromCustomerStatus,
     required this.fromCustomerCategory,
     required this.fromVatCategory,
+    required this.fromBuildingNumber,
+    required this.fromCustomerType,
     required this.toRegion,
     required this.toRoute,
     required this.toLocation,
@@ -64,6 +70,8 @@ class BulkChangeModel {
     required this.toCustomerStatus,
     required this.toCustomerCategory,
     required this.toVatCategory,
+    required this.toBuildingNumber,
+    required this.toCustomerType,
   });
 
   /// Factory to create from Firestore map
@@ -80,24 +88,28 @@ class BulkChangeModel {
       fromRoute: _s(map['from']?['ROUTE']),
       fromLocation: _s(map['from']?['LOCATION']),
       fromBuilding: _s(map['from']?['BUILDING']),
+      fromBuildingNumber: _s(map['from']?['BUILDING_NUMBER']),
       fromServiceDay: _parseList(map['from']?['DELIVERY_DAY']),
       fromSalesExecutive: _s(map['from']?['SALES_EXECUTIVE']),
       fromSalesMan: _s(map['from']?['SALES_MAN']),
       fromCustomerPrice: _s(map['from']?['CUSTOMER_PRICE']),
       fromCustomerStatus: _s(map['from']?['CUSTOMER_STATUS']),
       fromCustomerCategory: _s(map['from']?['CUSTOMER_CATEGORY']),
+      fromCustomerType: _s(map['from']?['CUSTOMER_TYPE']),
       fromVatCategory: _s(map['from']?['CUSTOMER_VAT_CATEGORY']),
 
       toRegion: _s(map['to']?['REGION']),
       toRoute: _s(map['to']?['ROUTE']),
       toLocation: _s(map['to']?['LOCATION']),
       toBuilding: _s(map['to']?['BUILDING']),
+      toBuildingNumber: _s(map['to']?['BUILDING_NUMBER']),
       toServiceDay: _parseList(map['to']?['DELIVERY_DAY']),
       toSalesExecutive: _s(map['to']?['SALES_EXECUTIVE']),
       toSalesMan: _s(map['to']?['SALES_MAN']),
       toCustomerPrice: _s(map['to']?['CUSTOMER_PRICE']),
       toCustomerStatus: _s(map['to']?['CUSTOMER_STATUS']),
       toCustomerCategory: _s(map['to']?['CUSTOMER_CATEGORY']),
+      toCustomerType: _s(map['to']?['CUSTOMER_TYPE']),
       toVatCategory: _s(map['to']?['CUSTOMER_VAT_CATEGORY']),
     );
   }

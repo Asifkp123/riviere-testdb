@@ -18305,6 +18305,7 @@ class AdminProvider with ChangeNotifier {
     String? customerStatus,
     String? customerVatCategory,
     String? customerCategory,
+    String? customerType,
     int page = 0,
   }) async {
     try {
@@ -18386,6 +18387,15 @@ class AdminProvider with ChangeNotifier {
       }
       if (buildingNumber?.isNotEmpty ?? false) {
         filtersList.add('BUILDING_NUMBER:"$buildingNumber"');
+      }
+      if (customerType=='Pet Bottle Customer'?? false) {
+        filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+      }
+      if (customerType=='Credit Customer'?? false) {
+        filtersList.add('CREDIT_CUSTOMER:"YES"');
+      }
+      if (customerType=='One Time Customer'?? false) {
+        filtersList.add('ONE_TIME_CUSTOMER:"YES"');
       }
       if (customerCategory?.isNotEmpty ?? false) {
 
@@ -19706,6 +19716,7 @@ class AdminProvider with ChangeNotifier {
   String selectedServiceDayFrom = '';
   String selectedCustomerStatusFrom = '';
   String selectedCustomerCategoryFrom = '';
+  String selectedCustomerTypeFrom = '';
   String selectedVatCategoryFrom = '';
 
   String selectedRegionTo = '';
@@ -19718,6 +19729,7 @@ class AdminProvider with ChangeNotifier {
   String selectedServiceDayTo = '';
   String selectedCustomerStatusTo = '';
   String selectedCustomerCategoryTo = '';
+  String selectedCustomerTypeTo = '';
   String selectedVatCategoryTo = '';
 
   List<LocationsModel> locationDetailsListTo = [];
@@ -19780,6 +19792,8 @@ class AdminProvider with ChangeNotifier {
         selectedCustomerStatusFrom=value;
       case 'fromCustomerCategory':
         selectedCustomerCategoryFrom=value;
+        case 'fromCustomerType':
+        selectedCustomerTypeFrom=value;
       case 'fromVatCategory':
         selectedVatCategoryFrom=value;
       case 'regionTo':
@@ -19834,6 +19848,8 @@ class AdminProvider with ChangeNotifier {
         selectedCustomerStatusTo=value;
       case 'toCustomerCategory':
         selectedCustomerCategoryTo=value;
+        case 'toCustomerType':
+        selectedCustomerTypeTo=value;
       case 'toVatCategory':
         selectedVatCategoryTo=value;
     }
@@ -19850,6 +19866,7 @@ class AdminProvider with ChangeNotifier {
     selectedBuildingNumberFrom = '';
     selectedVatCategoryFrom='';
     selectedCustomerCategoryFrom='';
+    selectedCustomerTypeFrom='';
     selectedServiceDayFrom = '';
     selectedCustomerStatusFrom='';
     bulkFromPriceCtlr.clear();
@@ -19878,6 +19895,7 @@ class AdminProvider with ChangeNotifier {
     selectedCustomerStatusTo='';
     selectedVatCategoryFrom='';
     selectedCustomerCategoryFrom='';
+    selectedCustomerTypeFrom='';
     bulkFromPriceCtlr.clear();
     bulkToPriceCtlr.clear();
 
@@ -19891,6 +19909,7 @@ class AdminProvider with ChangeNotifier {
     selectedServiceDayTo = '';
     selectedVatCategoryTo='';
     selectedCustomerCategoryTo='';
+    selectedCustomerTypeTo='';
 
     buildingList.clear();
     locationDetailsList.clear();
@@ -19923,6 +19942,7 @@ class AdminProvider with ChangeNotifier {
     String? fromCustomerStatus,
     String? fromCustomerPrice,
     String? fromCustomerCategory,
+    String? fromCustomerType,
     String? fromVatCategory,
     String? toRegion,
     String? toRoute,
@@ -19935,6 +19955,7 @@ class AdminProvider with ChangeNotifier {
     String? toCustomerPrice,
     String? toCustomerStatus,
     String? toCustomerCategory,
+    String? toCustomerType,
     String? toVatCategory,
     required String addedByName,
     required String addedByPhone,
@@ -19986,6 +20007,7 @@ class AdminProvider with ChangeNotifier {
           'CUSTOMER_STATUS':fromCustomerStatus??"",
           'CUSTOMER_VAT_CATEGORY':fromVatCategory??'',
           'CUSTOMER_CATEGORY':fromCustomerCategory??"",
+          'CUSTOMER_TYPE':fromCustomerType??"",
         },
 
         // TO
@@ -20002,6 +20024,7 @@ class AdminProvider with ChangeNotifier {
           'CUSTOMER_STATUS':toCustomerStatus??"",
           'CUSTOMER_VAT_CATEGORY':toVatCategory??'',
           'CUSTOMER_CATEGORY':toCustomerCategory??"",
+          'CUSTOMER_TYPE':toCustomerType??"",
         },
 
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
@@ -20061,6 +20084,30 @@ class AdminProvider with ChangeNotifier {
           updateData['DELIVERY_DAY'] = [toServiceDay];
           customer.serviceDay = [toServiceDay!];
         }
+        if (toCustomerType=="Pet Bottle Customer" ?? false) {
+          updateData['PET_BOTTLE_CUSTOMER'] = "YES";
+          updateData['CREDIT_CUSTOMER'] = "NO";
+          updateData['ONE_TIME_CUSTOMER'] = "NO";
+          customer.petBottleCustomer = "YES";
+          customer.creditCustomer = "NO";
+          customer.oneTimeCustomer = "NO";
+        }
+        if (toCustomerType=="Credit Customer" ?? false) {
+          updateData['CREDIT_CUSTOMER'] = "YES";
+          updateData['ONE_TIME_CUSTOMER'] = "NO";
+          updateData['PET_BOTTLE_CUSTOMER'] = "NO";
+          customer.creditCustomer = "YES";
+          customer.oneTimeCustomer = "NO";
+          customer.petBottleCustomer = "NO";
+        }
+        if (toCustomerType=='One Time Customer' ?? false) {
+          updateData['ONE_TIME_CUSTOMER'] = "YES";
+          updateData['CREDIT_CUSTOMER'] = "NO";
+          updateData['PET_BOTTLE_CUSTOMER'] = "NO";
+          customer.oneTimeCustomer = "YES";
+          customer.petBottleCustomer = "NO";
+          customer.creditCustomer = "NO";
+        }
         if (toCustomerPrice?.trim().isNotEmpty ?? false) {
           final parsedPrice = double.tryParse(toCustomerPrice ?? '');
 
@@ -20108,6 +20155,7 @@ class AdminProvider with ChangeNotifier {
             'CUSTOMER_STATUS':fromCustomerStatus??"",
             'CUSTOMER_VAT_CATEGORY':fromVatCategory??'',
             'CUSTOMER_CATEGORY':fromCustomerCategory??"",
+            'CUSTOMER_TYPE':fromCustomerType??"",
           },
           'to': {
             'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
@@ -20122,6 +20170,7 @@ class AdminProvider with ChangeNotifier {
             'CUSTOMER_STATUS':toCustomerStatus??"",
             'CUSTOMER_VAT_CATEGORY':toVatCategory??'',
             'CUSTOMER_CATEGORY':toCustomerCategory??"",
+            'CUSTOMER_TYPE':toCustomerType??"",
           },
         });
       }
@@ -20181,6 +20230,7 @@ class AdminProvider with ChangeNotifier {
     String? customerPrice,
     String? customerStatus,
     String? customerCategory,
+    String? customerType,
     String? customerVatCategory,
   }) {
     return [
@@ -20195,6 +20245,7 @@ class AdminProvider with ChangeNotifier {
       customerPrice,
       customerStatus,
       customerCategory,
+      customerType,
       customerVatCategory,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
@@ -20218,6 +20269,7 @@ class AdminProvider with ChangeNotifier {
     String? customerPrice,
     String? customerStatus,
     String? customerCategory,
+    String? customerType,
     String? customerVatCategory,
   }) async {
     isLoadingCustomers = true;
@@ -20237,6 +20289,7 @@ class AdminProvider with ChangeNotifier {
         customerStatus: customerStatus,
         customerVatCategory: customerVatCategory,
         customerCategory: customerCategory,
+        customerType: customerType,
           );
       if (!hasFilters) {
         isUsingAlgolia = false;
@@ -20261,6 +20314,7 @@ class AdminProvider with ChangeNotifier {
           customerPrice:customerPrice,
           customerStatus: customerStatus,
           customerCategory: customerCategory,
+          customerType: customerType,
           customerVatCategory: customerVatCategory,
           page: 0,
         );
@@ -20289,6 +20343,7 @@ class AdminProvider with ChangeNotifier {
     String? customerPrice,
     String? customerStatus,
     String? customerCategory,
+    String? customerType,
     String? customerVatCategory,
   }) async {
     if (!isUsingAlgolia) return;
@@ -20311,6 +20366,7 @@ class AdminProvider with ChangeNotifier {
         customerPrice:customerPrice,
         customerStatus: customerStatus,
         customerCategory: customerCategory,
+        customerType: customerType,
         customerVatCategory: customerVatCategory,
       );
       assignChangeCustomerSerialNumbers(
@@ -31043,6 +31099,7 @@ class AdminProvider with ChangeNotifier {
         customerPrice:bulkFromPriceCtlr.text.trim(),
         customerStatus:selectedCustomerStatusFrom,
         customerCategory:selectedCustomerCategoryFrom,
+        customerType:selectedCustomerTypeFrom,
         customerVatCategory: selectedVatCategoryFrom,
       );
 
@@ -31058,10 +31115,12 @@ class AdminProvider with ChangeNotifier {
       serviceDayQuery: selectedServiceDayFrom,
       routeNumber: selectedRouteNoForReport,
       building: selectedBuildingFrom,
+      buildingNumber: selectedBuildingNumberFrom,
       location: selectedLocationFrom,
       customerPrice:bulkFromPriceCtlr.text.trim(),
       customerStatus:selectedCustomerStatusFrom,
       customerCategory:selectedCustomerCategoryFrom,
+      customerType:selectedCustomerTypeFrom,
       customerVatCategory: selectedVatCategoryFrom,
     );
   }
