@@ -507,9 +507,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                         final int? newVal = int.tryParse(value);
                                         final selectedId =
                                             await PrefsHelper.getSelectedId();
-                                        print("routeeeeeeeeeeeedecrement" +
-                                            selectedId);
-                                        print("depositrote" + selectedId!);
+
                                         if (newVal != null) {
                                           await provider.setDepositQuantity(
                                               context,
@@ -544,8 +542,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       // final staffRouteId = prefs.getStringList('routeId');
                                       final selectedId =
                                           await PrefsHelper.getSelectedId();
-                                      print("incrementroute........." +
-                                          selectedId);
+
                                       // provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                       await provider.increaseDepositQuantity(
                                           context, selectedId, productId);

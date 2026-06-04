@@ -10,15 +10,11 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import '../../../../Widgets/showBottomSheerCustom.dart';
 import 'BuildingLocationMapScreen/BuildingMapScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
-import '../../../Customer Care (Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import '../../../Customer Care (Web)/modalClass/Ticket.dart';
-import 'route_selector_sales_manager.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../modalClass/modalClass.dart';
 
@@ -389,11 +385,11 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                   ),
                                 ),
                               ),
-                              // Region Selection
+                              // Region Selection (Read-only)
                               Row(
                                 children: [
                                   Text(
-                                    "Select Region",
+                                    "Region",
                                     style: TextStyle(
                                       fontSize: font10 + 2,
                                       fontWeight: wt400,
@@ -403,56 +399,35 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              SizedBox(
-                                // Keep the region section compact and scrollable (don't show full list)
-                                height: 56,
-                                child: ListView.separated(
-                                  padding: EdgeInsets.zero,
-                                  scrollDirection: Axis.horizontal,
-                                  physics: const BouncingScrollPhysics(),
-                                  itemCount: provider.regionList.length,
-                                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                                  itemBuilder: (context, index) {
-                                    final region = provider.regionList[index];
-                                    return GestureDetector(
-                                      onTap: () {
-                                        provider.selectRegion(index);
-                                        provider.updateRegionForProductPriceChange(region.regionName);
-                                        provider.toggleRegion(region.regionName, region.regionId);
-                                        provider.getRoutesByRegionCCForRoute(context, region.regionName);
-                                        provider.getBuildingsByRegion(region.regionName);
-                                      },
-                                      child: Container(
-                                        width: 160,
-                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(17),
-                                          color: region.isSelected ? blue8ED0 : whiteFFFF,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.location_on_rounded,
-                                              color: region.isSelected ? whiteFFFF : grey5454,
-                                              size: 16,
-                                            ),
-                                            sizedBoxWT10,
-                                            Expanded(
-                                              child: Text(
-                                                region.regionName,
-                                                style: TextStyle(
-                                                  fontSize: font10,
-                                                  fontWeight: wt400,
-                                                  color: region.isSelected ? whiteFFFF : grey5454,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ],
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                decoration: BoxDecoration(
+                                  border: Border.all(width: 1, color: Colors.black12),
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: Colors.grey.shade100,
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_rounded,
+                                      color: grey5454,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        provider.regionName.isNotEmpty
+                                            ? provider.regionName
+                                            : (widget.taskData.shiftedRegion ?? widget.taskData.region ?? "Not Selected"),
+                                        style: TextStyle(
+                                          fontSize: font11 + 2,
+                                          fontWeight: wt500,
+                                          color: black1111,
                                         ),
                                       ),
-                                    );
-                                  },
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -471,7 +446,39 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           crossAxisAlignment: WrapCrossAlignment.center,
                                           spacing: 8,
                                           children: [
-                                            const RouteSelectorSalesManager(),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Route',
+                                                  style: TextStyle(
+                                                    fontSize: font10 + 2,
+                                                    fontWeight: wt400,
+                                                    color: grey9B9B,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 5),
+                                                Container(
+                                                  width: isMobile ? width * 0.55 : width / 3,
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.grey.shade100,
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    border: Border.all(width: 1, color: Colors.black12),
+                                                  ),
+                                                  child: Text(
+                                                    provider.routeController.text.isNotEmpty
+                                                        ? provider.routeController.text
+                                                        : (widget.taskData.shiftedRoute ?? "Not Selected"),
+                                                    style: TextStyle(
+                                                      fontSize: font10 + 2,
+                                                      fontWeight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                             Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
@@ -908,7 +915,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   ),
                                                   child: Center(
                                                     child: Text(
-                                                      day,
+                                                      day.length > 3 ? day.substring(0, 3) : day,
                                                       style: TextStyle(
                                                         fontSize: font10,
                                                         color: isSelected ? whiteFFFF : black1111,
@@ -935,7 +942,39 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 crossAxisAlignment: WrapCrossAlignment.center,
                                                 spacing: 8,
                                                 children: [
-                                                  const RouteSelectorSalesManager(),
+                                                  Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        'Route',
+                                                        style: TextStyle(
+                                                          fontSize: font10 + 2,
+                                                          fontWeight: wt400,
+                                                          color: grey9B9B,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 5),
+                                                      Container(
+                                                        width: isMobile ? width * 0.55 : width / 3,
+                                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.grey.shade100,
+                                                          borderRadius: BorderRadius.circular(8),
+                                                          border: Border.all(width: 1, color: Colors.black12),
+                                                        ),
+                                                        child: Text(
+                                                          provider.routeController.text.isNotEmpty
+                                                              ? provider.routeController.text
+                                                              : (widget.taskData.shiftedRoute ?? "Not Selected"),
+                                                          style: TextStyle(
+                                                            fontSize: font10 + 2,
+                                                            fontWeight: wt500,
+                                                            color: black1111,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
                                                   Text_Widget(
                                                     text: "Previous Route : ${widget.taskData.routeNumber}",
                                                     fontSize: font11 + 2,
@@ -1391,7 +1430,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                         ),
                                                         child: Center(
                                                           child: Text(
-                                                            day,
+                                                            day.length > 3 ? day.substring(0, 3) : day,
                                                             style: TextStyle(
                                                               fontSize: font10,
                                                               color: isSelected ? whiteFFFF : black1111,
@@ -1767,7 +1806,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                         child: InkWell(
                           onTap: () {
                             Navigator.pop(context);
-                            addNewBuildingBottomSheet(
+                            _addNewBuildingBottomSheet(
                               context,
                               provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
                               provider.regionName ?? '',
@@ -1938,7 +1977,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                         child: InkWell(
                           onTap: () {
                             Navigator.pop(context);
-                            addNewBuildingBottomSheet(
+                            _addNewBuildingBottomSheet(
                               context,
                               provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
                               provider.regionName ?? '',
@@ -2020,6 +2059,301 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
             );
           },
         );
+      },
+    );
+  }
+
+  void _addNewBuildingBottomSheet(BuildContext context, String route,
+      String region, GlobalKey<FormState> formKey) {
+    TextEditingController searchController = TextEditingController();
+    TextEditingController buildingNumberController = TextEditingController();
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (context) {
+        return StatefulBuilder(builder: (context58, setState) {
+          return Container(
+            width: MediaQuery.of(context).size.width,
+            height: MediaQuery.of(context).size.height * 0.6,
+            alignment: Alignment.topCenter,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 15,
+              ),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(left: 8.0),
+                          child: Text(
+                            "Add New Building",
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w500),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Consumer<CustomerCareWebMainProvider>(
+                        builder: (context12, provider, child) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 10.0),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    'Building Name',
+                                    style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                            color: cl3333,
+                                            fontSize: 12,
+                                            fontWeight: wt400)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 2,
+                            ),
+                            TextFormField(
+                              controller: searchController,
+                              style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                      color: cl3333,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500)),
+                              maxLines: 1,
+                              keyboardType: TextInputType.name,
+                              inputFormatters: [
+                                CapitalizeFirstLetterFormatter(),
+                              ],
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 1, horizontal: 10),
+                                hintText: "Building Name",
+                                border: const OutlineInputBorder(
+                                  borderSide: BorderSide(color: clB4B4B4),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                enabledBorder: const OutlineInputBorder(
+                                  borderSide: BorderSide(color: clB4B4B4),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                disabledBorder: const OutlineInputBorder(
+                                  borderSide: BorderSide(color: clB4B4B4),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                focusedBorder: const OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10.0)),
+                                ),
+                                hintStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: wt400,
+                                    color: grey9B9B),
+                              ),
+                              validator: (value) {
+                                if ((value == null || value.isEmpty) &&
+                                    buildingNumberController.text.isEmpty) {
+                                  return 'Enter Building Name or Number';
+                                }
+
+                                if (value != null &&
+                                    value.isNotEmpty &&
+                                    buildingNumberController.text.isNotEmpty) {
+                                  bool alreadyExists =
+                                      provider.buildingList.any(
+                                    (location) =>
+                                        location.buildingName.toLowerCase() ==
+                                            value.toLowerCase() &&
+                                        location.buildingNumber.toLowerCase() ==
+                                            buildingNumberController.text
+                                                .toLowerCase(),
+                                  );
+                                  if (alreadyExists) {
+                                    return 'Building already exists';
+                                  }
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(
+                              height: 15,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 10.0),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    'Building Number',
+                                    style: GoogleFonts.plusJakartaSans(
+                                        textStyle: TextStyle(
+                                            color: cl3333,
+                                            fontSize: 12,
+                                            fontWeight: wt400)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 2,
+                            ),
+                            TextFormField(
+                              controller: buildingNumberController,
+                              style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                      color: cl3333,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500)),
+                              maxLines: 1,
+                              keyboardType: TextInputType.text,
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 1, horizontal: 10),
+                                hintText: "Building Number",
+                                border: const OutlineInputBorder(
+                                  borderSide: BorderSide(color: clB4B4B4),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                enabledBorder: const OutlineInputBorder(
+                                  borderSide: BorderSide(color: clB4B4B4),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                disabledBorder: const OutlineInputBorder(
+                                  borderSide: BorderSide(color: clB4B4B4),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                                focusedBorder: const OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10.0)),
+                                ),
+                                hintStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: wt400,
+                                    color: grey9B9B),
+                              ),
+                              validator: (value) {
+                                if ((value == null || value.isEmpty) &&
+                                    searchController.text.isEmpty) {
+                                  return 'Enter Building Name or Number';
+                                }
+                                return null;
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 30),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => Navigator.pop(context),
+                            child: Container(
+                              height: 45,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.black54),
+                                  borderRadius: BorderRadius.circular(30)),
+                              child: const Text(
+                                "Close",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        Consumer<CustomerCareWebMainProvider>(
+                            builder: (context12, provider, child) {
+                          return Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                if (formKey.currentState != null &&
+                                    formKey.currentState!.validate()) {
+                                  String buildingName =
+                                      searchController.text.isNotEmpty
+                                          ? searchController.text
+                                          : "";
+                                  String buildingNumber =
+                                      buildingNumberController.text.isNotEmpty
+                                          ? buildingNumberController.text
+                                          : "";
+
+                                  provider.selectedBuilding = null;
+                                  provider.buildingNameShiftCustomerController.text = buildingName;
+                                  provider.buildingNumberShiftCustomerController.text = buildingNumber;
+                                  provider.buildingNameAutoController.text = buildingName;
+                                  provider.buildingNumberAutoController.text = buildingNumber;
+                                  provider.routeController.text = route;
+                                  provider.routeNo = route;
+
+                                  Navigator.pop(context);
+                                }
+                              },
+                              child: Container(
+                                height: 45,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                    color: violet3F9D,
+                                    borderRadius: BorderRadius.circular(30)),
+                                child: const Text(
+                                  "Add",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+                  ],
+                ),
+              ),
+            ),
+          );
+        });
       },
     );
   }

@@ -256,11 +256,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       //   return null;
                       // },
                       validator: (value) {
-                        if (!provider.isOneTimeCustomer) {
+                        // if (!provider.isOneTimeCustomer) {
                           if (value == null || value.isEmpty) {
                             return "Please enter Primary Mobile Number";
                           }
-                        }
+                        // }
                         return null;
                       },
                     ),
@@ -333,11 +333,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         //   return null;
                         // },
                         validator: (value) {
-                          if (!provider.isOneTimeCustomer) {
+                          // if (!provider.isOneTimeCustomer) {
                             if (value == null || value.isEmpty) {
                               return 'Please enter your phone number';
                             }
-                          }
+                          // }
                           return null;
                         },
                       ),
@@ -400,7 +400,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
                     title: "WhatsApp Number",
-                    showMandatoryIcon: !provider.isOneTimeCustomer,
+                    showMandatoryIcon: true,
                     enabled: !provider.isSameAsMobile,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
@@ -417,11 +417,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     //   return null;
                     // },
                     validator: (value) {
-                      if (!provider.isOneTimeCustomer) {
+                      // if (!provider.isOneTimeCustomer) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your WhatsApp number';
                         }
-                      }
+                      // }
                       return null;
                     },
                   ),
@@ -435,10 +435,13 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context12, provider, child) {
             return TextFormField_Widget(
                 controller: provider.enquiryCustomerEmailCt,
-                showMandatoryIcon: false,
+                showMandatoryIcon: !provider.isOneTimeCustomer,
                 title: "Email",
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
+                  if (!provider.isOneTimeCustomer &&(value == null || value.isEmpty)) {
+                    return 'Please enter email';
+                  }
                   if (value != null && value.isNotEmpty) {
                     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
                       return 'Please enter a valid email';

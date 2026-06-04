@@ -1066,6 +1066,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       depositCountCt.text = value.toString();
     }
 
+
     // 🔹 Step 4: Recalculate total
     fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
 
@@ -7220,8 +7221,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
   Future<void> fetchLocation(String route, String identifier) async {
     try {
-      if (route.isEmpty || identifier.isEmpty) {
-        debugPrint("Route or Identifier is empty");
+      if (identifier.isEmpty) {
+        debugPrint("Identifier is empty");
         return;
       }
 
@@ -7236,43 +7237,112 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String targetName =
           (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
 
-      debugPrint(
-          "Fetching for Route: ${route.trim()} | ID: $targetId | Name: $targetName");
-
-      // Robust Query: Try both String and Integer for route number to handle type inconsistencies
       final String routeStr = route.trim();
-      final int? routeInt = int.tryParse(routeStr);
 
-      final QuerySnapshot querySnapshot = await db
-          .collection("LOCATIONS")
-          .where("LOCATION_ROUTE",
-              whereIn: [routeStr, if (routeInt != null) routeInt]).get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        locationList = querySnapshot.docs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
-          String locRegionId = data["LOCATION_REGION_ID"]?.toString() ?? "";
-
-          // Match against EITHER provided ID OR provided Name
-          return locRegion.trim().toLowerCase() == targetName ||
-              locRegionId.trim().toLowerCase() == targetId ||
-              locRegion.trim().toLowerCase() == targetId;
-        }).map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          return LocationModel(
-            data["LOCATION_ID"]?.toString() ?? "",
-            data["LOCATION_NAME"]?.toString() ?? "",
-            data["LOCATION_REGION"]?.toString() ?? "",
-            data["LOCATION_ROUTE"]?.toString() ?? "",
-          );
-        }).toList();
-
+      if (routeStr.isNotEmpty) {
         debugPrint(
-            "Raw route total: ${querySnapshot.docs.length} | Matches: ${locationList.length}");
+            "Fetching for Route: $routeStr | ID: $targetId | Name: $targetName");
+
+        // Robust Query: Try both String and Integer for route number to handle type inconsistencies
+        final int? routeInt = int.tryParse(routeStr);
+
+        final QuerySnapshot querySnapshot = await db
+            .collection("LOCATIONS")
+            .where("LOCATION_ROUTE",
+                whereIn: [routeStr, if (routeInt != null) routeInt]).get();
+
+        if (querySnapshot.docs.isNotEmpty) {
+          locationList = querySnapshot.docs.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
+            String locRegionId = data["LOCATION_REGION_ID"]?.toString() ?? "";
+
+            // Match against EITHER provided ID OR provided Name
+            return locRegion.trim().toLowerCase() == targetName ||
+                locRegionId.trim().toLowerCase() == targetId ||
+                locRegion.trim().toLowerCase() == targetId;
+          }).map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return LocationModel(
+              data["LOCATION_ID"]?.toString() ?? "",
+              data["LOCATION_NAME"]?.toString() ?? "",
+              data["LOCATION_REGION"]?.toString() ?? "",
+              data["LOCATION_ROUTE"]?.toString() ?? "",
+            );
+          }).toList();
+
+          debugPrint(
+              "Raw route total: ${querySnapshot.docs.length} | Matches: ${locationList.length}");
+        } else {
+          locationList = [];
+          debugPrint("No locations found for route: $route");
+        }
       } else {
-        locationList = [];
-        debugPrint("No locations found for route: $route");
+        debugPrint("Route is empty. Directly querying by Region...");
+      }
+
+      // Fallback: If no locations matched the route-based search for this region, fetch based on Region ID/Name
+      if (locationList.isEmpty) {
+        debugPrint("Location list is empty. Trying to query by Region...");
+        
+        // 1. Try querying LOCATIONS by LOCATION_REGION_ID (string)
+        QuerySnapshot regionQuerySnapshot = await db
+            .collection("LOCATIONS")
+            .where("LOCATION_REGION_ID", isEqualTo: targetId)
+            .get();
+
+        // 2. If empty, try as integer
+        if (regionQuerySnapshot.docs.isEmpty) {
+          final int? targetIdInt = int.tryParse(targetId);
+          if (targetIdInt != null) {
+            regionQuerySnapshot = await db
+                .collection("LOCATIONS")
+                .where("LOCATION_REGION_ID", isEqualTo: targetIdInt)
+                .get();
+          }
+        }
+
+        // 3. If empty, try querying by LOCATION_REGION matching case variants
+        if (regionQuerySnapshot.docs.isEmpty) {
+          final String originalName = (parts.length > 1 ? parts[1] : parts[0]).trim();
+          regionQuerySnapshot = await db
+              .collection("LOCATIONS")
+              .where("LOCATION_REGION", whereIn: [
+                originalName,
+                originalName.toLowerCase(),
+                originalName.toUpperCase(),
+                originalName.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
+              ])
+              .get();
+        }
+
+        // 4. Absolute fallback: get all locations and filter on the client side
+        if (regionQuerySnapshot.docs.isEmpty) {
+          debugPrint("Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
+          regionQuerySnapshot = await db.collection("LOCATIONS").get();
+        }
+
+        if (regionQuerySnapshot.docs.isNotEmpty) {
+          locationList = regionQuerySnapshot.docs.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
+            String locRegionId = data["LOCATION_REGION_ID"]?.toString() ?? "";
+
+            return locRegion.trim().toLowerCase() == targetName ||
+                locRegionId.trim().toLowerCase() == targetId ||
+                locRegion.trim().toLowerCase() == targetId;
+          }).map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return LocationModel(
+              data["LOCATION_ID"]?.toString() ?? "",
+              data["LOCATION_NAME"]?.toString() ?? "",
+              data["LOCATION_REGION"]?.toString() ?? "",
+              data["LOCATION_ROUTE"]?.toString() ?? "",
+            );
+          }).toList();
+          
+          debugPrint("Fallback by region found ${locationList.length} locations.");
+        }
       }
 
       // ✅ Print count
