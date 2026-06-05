@@ -1844,7 +1844,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 ?const SizedBox(
                                                                 width: 12,
                                                                 height: 12,
-                                                                // child: CircularProgressIndicator(strokeWidth: 1.5,
+                                                                child: CircularProgressIndicator(strokeWidth: 1.5,
                                                                   color: Colors.white,
                                                                 ),
                                                             ): Text_Widget(
