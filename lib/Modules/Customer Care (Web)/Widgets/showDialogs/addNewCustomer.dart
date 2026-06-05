@@ -3807,7 +3807,6 @@ class MobileNumberForm extends StatelessWidget {
   }
 
   String getMobileLabelText(int count, isCorp) {
-    print("voimvimdivnini $count");
     switch (count) {
       case 0:
         return isCorp ? "Company Primary Number" : 'Primary Mobile Number';
@@ -3834,7 +3833,6 @@ class MobileNumberForm extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<MobileNumberProvider>(
       builder: (context, provider, _) {
-        print("shhhhhhhhhhhhhhhh ${provider.mobileNumbers}");
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -3895,8 +3893,6 @@ class MobileNumberForm extends StatelessWidget {
                   _updateCallback(context);
                 },
                 onChanged: (value) {
-                  print(
-                      "iuiiuyytr $value   controller.text=${provider.mobileController.text}");
                   // if (controller.text.isNotEmpty) {
                   //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
                   // }
@@ -3928,7 +3924,6 @@ class MobileNumberForm extends StatelessWidget {
     VoidCallback? onAddPressed,
     Function(String)? onChanged,
   }) {
-    print("fgwerhhhhherger   $label");
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -4512,21 +4507,9 @@ Widget _buildCategory(
               // Get price based on region - prioritize region-specific price
               ProductPrice priceData;
 
-              // Debug: Print all available regions and their prices
-              print('🔍 Product: ${item.productName}');
-              print('🔍 Looking for region: "$region"');
-              print(
-                  '🔍 Available regions in productPrices: ${item.productPrices.keys.toList()}');
-              item.productPrices.forEach((key, value) {
-                print(
-                    '   - Region "$key": PRICE=${value.price}, OFFER_PRICE=${value.offerPrice}, OFF_PRICE=${value.offPrice}');
-              });
-
               // Try exact match first
               if (item.productPrices.containsKey(region)) {
                 priceData = item.productPrices[region]!;
-                print(
-                    '✅ Found exact region match: "$region" -> PRICE: ${priceData.price}, OFFER_PRICE: ${priceData.offerPrice}');
               } else {
                 // Try case-insensitive match
                 final regionKey = item.productPrices.keys.firstWhere(
@@ -4537,19 +4520,13 @@ Widget _buildCategory(
 
                 if (regionKey.isNotEmpty) {
                   priceData = item.productPrices[regionKey]!;
-                  print(
-                      '✅ Found case-insensitive region match: "$regionKey" -> PRICE: ${priceData.price}, OFFER_PRICE: ${priceData.offerPrice}');
                 } else {
                   // Use default/top-level PRICE as fallback
                   if (item.productPrices.containsKey('_default')) {
                     priceData = item.productPrices['_default']!;
-                    print(
-                        '⚠️ Region "$region" not found in productPrices. Using default price: PRICE=${priceData.price}, OFFER_PRICE=${priceData.offerPrice}');
                   } else {
                     priceData = ProductPrice(
                         price: 0.0, offerPrice: 0.0, offPrice: 0.0);
-                    print(
-                        '❌ No price found for region "$region". Available regions: ${item.productPrices.keys.toList()}');
                   }
                 }
               }
@@ -4557,9 +4534,6 @@ Widget _buildCategory(
               // Use PRICE (region-specific price), not OFFER_PRICE
               // OFFER_PRICE should only be used when it's a valid discount (less than PRICE)
               final price = priceData.price;
-
-              print(
-                  '💰 Final price for ${item.productName}: $price AED (PRICE=${priceData.price}, OFFER_PRICE=${priceData.offerPrice})');
 
               return InkWell(
                 onTap: () {
