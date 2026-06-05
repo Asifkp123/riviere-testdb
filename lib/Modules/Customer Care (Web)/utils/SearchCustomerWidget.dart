@@ -15,7 +15,7 @@ import '../views/ExistingCustomer_Details.dart';
 
 
 
-class SearchCustomerWidget extends StatefulWidget {
+  class SearchCustomerWidget extends StatefulWidget {
   const SearchCustomerWidget({Key? key}) : super(key: key);
 
   @override
