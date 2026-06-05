@@ -85,6 +85,10 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 }
 
 class CustomerCareWebMainProvider with ChangeNotifier {
+  void notify() {
+    notifyListeners();
+  }
+
   String generateShortOrderNumber([String prefix = '']) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = Random();
