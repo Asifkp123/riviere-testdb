@@ -162,12 +162,11 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                       spreadRadius: 0,
                                     ),
                                   ],
-                                  gradient: LinearGradient(
+                                  gradient: const LinearGradient(
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        Color.fromARGB(255, 154, 189, 207),
-                                        //Colors.white,
+                                        Color(0xFF95D3F7),
                                         Colors.white,
                                       ]),
                                   borderRadius: BorderRadius.circular(20),
@@ -778,6 +777,166 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     //           )
                                     //         ],
                                     //       ),
+                                    sizedBoxHT20,
+                                    Container(
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x1A000000),
+                                            blurRadius: 15,
+                                            spreadRadius: 2,
+                                            offset: Offset(0, 0),
+                                          ),
+                                        ],
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Container(
+                                                height: 48,
+                                                width: 48,
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      const Color(0xFFEFF6FF),
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.calendar_today_outlined,
+                                                  color: Color(0xFF2962FF),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                'Service Days',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Wrap(
+                                            spacing: 12,
+                                            runSpacing: 12,
+                                            children: selectedDays.map((day) {
+                                              return Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 14,
+                                                  vertical: 8,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      const Color(0xFF2563EB),
+                                                  borderRadius:
+                                                      BorderRadius.circular(30),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: const Color(
+                                                              0xFF2962FF)
+                                                          .withOpacity(.25),
+                                                      blurRadius: 8,
+                                                      offset:
+                                                          const Offset(0, 4),
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Text(
+                                                  day.length >= 3
+                                                      ? day.substring(0, 3)
+                                                      : day,
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.white,
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    sizedBoxHT15,
+                                    ProfileCard(
+                                      title: 'Contact Information',
+                                      icon: Icons.phone_outlined,
+                                      fields: [
+                                        ProfileField(
+                                          title: 'Phone Number',
+                                          value: val.customer.phone,
+                                        ),
+                                        ProfileField(
+                                          title: 'WhatsApp Number',
+                                          value:
+                                              '${val.customer.countryCode} ${val.customer.whatsApp}',
+                                        ),
+                                        ProfileField(
+                                          title: 'Secondary Number',
+                                          value: val.customer.phoneNumbers
+                                              .join(', '),
+                                        ),
+                                        ProfileField(
+                                          title: 'Email',
+                                          value: val.customer.email,
+                                        ),
+                                      ],
+                                    ),
+                                    sizedBoxHT15,
+                                    ProfileCard(
+                                      title: 'Address Information',
+                                      icon: Icons.location_on_outlined,
+                                      fields: [
+                                        ProfileField(
+                                            title: 'Emirates',
+                                            value: val.customer.region),
+                                        ProfileField(
+                                            title: 'Route',
+                                            value: val.customer.route),
+                                        ProfileField(
+                                            title: 'Location',
+                                            value: val.customer.location),
+                                        ProfileField(
+                                          title: 'Building Location',
+                                          value: val.customer.buildingLocation,
+                                        ),
+                                        ProfileField(
+                                          title: 'Building Name',
+                                          value: val.customer.buildingName,
+                                        ),
+                                        ProfileField(
+                                          title: 'Building Number',
+                                          value: val.customer.buildingNumber,
+                                        ),
+                                        ProfileField(
+                                            title: 'Floor',
+                                            value: val.customer.floor),
+                                        ProfileField(
+                                          title: 'Room',
+                                          value: val.customer.roomNumber,
+                                        ),
+                                        ProfileField(
+                                          title: 'Street Name',
+                                          value: val.customer.streetName,
+                                        ),
+                                        ProfileField(
+                                          title: 'Landmark',
+                                          value: val.customer.landmark,
+                                        ),
+                                        ProfileField(
+                                          title: 'Main Road',
+                                          value: val.customer.mainRoad,
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),
@@ -966,154 +1125,6 @@ class ProfilescreenSubscriber extends StatelessWidget {
                             //         ),
                             //       ),
                             //     ))
-                          ],
-                        ),
-                        sizedBoxHT20,
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                blurRadius: 15,
-                                spreadRadius: 2,
-                                offset: Offset(0, 0),
-                              ),
-                            ],
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    height: 48,
-                                    width: 48,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFEFF6FF),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: const Icon(
-                                      Icons.calendar_today_outlined,
-                                      color: Color(0xFF2962FF),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Service Days',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 12,
-                                runSpacing: 12,
-                                children: selectedDays.map((day) {
-                                  return Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF2563EB),
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFF2962FF)
-                                              .withOpacity(.25),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Text(
-                                      day.length >= 3
-                                          ? day.substring(0, 3)
-                                          : day,
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                            ],
-                          ),
-                        ),
-                        sizedBoxHT15,
-                        ProfileCard(
-                          title: 'Contact Information',
-                          icon: Icons.phone_outlined,
-                          fields: [
-                            ProfileField(
-                              title: 'Phone Number',
-                              value: val.customer.phone,
-                            ),
-                            ProfileField(
-                              title: 'WhatsApp Number',
-                              value:
-                                  '${val.customer.countryCode} ${val.customer.whatsApp}',
-                            ),
-                            ProfileField(
-                              title: 'Secondary Number',
-                              value: val.customer.phoneNumbers.join(', '),
-                            ),
-                            ProfileField(
-                              title: 'Email',
-                              value: val.customer.email,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT15,
-                        ProfileCard(
-                          title: 'Address Information',
-                          icon: Icons.location_on_outlined,
-                          fields: [
-                            ProfileField(
-                                title: 'Emirates', value: val.customer.region),
-                            ProfileField(
-                                title: 'Route', value: val.customer.route),
-                            ProfileField(
-                                title: 'Location',
-                                value: val.customer.location),
-                            ProfileField(
-                              title: 'Building Location',
-                              value: val.customer.buildingLocation,
-                            ),
-                            ProfileField(
-                              title: 'Building Name',
-                              value: val.customer.buildingName,
-                            ),
-                            ProfileField(
-                              title: 'Building Number',
-                              value: val.customer.buildingNumber,
-                            ),
-                            ProfileField(
-                                title: 'Floor', value: val.customer.floor),
-                            ProfileField(
-                              title: 'Room',
-                              value: val.customer.roomNumber,
-                            ),
-                            ProfileField(
-                              title: 'Street Name',
-                              value: val.customer.streetName,
-                            ),
-                            ProfileField(
-                              title: 'Landmark',
-                              value: val.customer.landmark,
-                            ),
-                            ProfileField(
-                              title: 'Main Road',
-                              value: val.customer.mainRoad,
-                            ),
                           ],
                         ),
 
