@@ -1843,7 +1843,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 .isAddRemark
                                                                 ?const Padding(
                                                                   padding: EdgeInsets.all(2.0),
-                                                                  child: CircularProgressIndicator(color: Colors.white,strokeWidth: 0.5,padding: EdgeInsets.all(3),),
+                                                                  // child: CircularProgressIndicator(color: Colors.white,strokeWidth: 0.5,padding: EdgeInsets.all(3),),
                                                                 ): Text_Widget(
                                                           text: ccMainPro
                                                                   .remarkSavedBool
