@@ -1823,7 +1823,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                           await ccMainPro.addRemark(
                                                               context,
                                                               value123
-                                                                  .selectedCustomerID);
+                                                                  .selectedCustomerID,true);
                                                         }
                                                       },
                                                       child: Container(
@@ -1841,10 +1841,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         child: Center(
                                                             child:ccMainPro
                                                                 .isAddRemark
-                                                                ?const Padding(
-                                                                  padding: EdgeInsets.all(2.0),
-                                                                  child: CircularProgressIndicator(color: Colors.white,strokeWidth: 0.5,padding: EdgeInsets.all(3),),
-                                                                ): Text_Widget(
+                                                                ?const SizedBox(
+                                                                width: 12,
+                                                                height: 12,
+                                                                child: CircularProgressIndicator(
+                                                                  strokeWidth: 1.5,
+                                                                  color: Colors.white,
+                                                                ),
+                                                            ): Text_Widget(
                                                           text: ccMainPro
                                                                   .remarkSavedBool
                                                               ? "Edit"
@@ -1872,6 +1876,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                             .setRemarkSavedBool(
                                                             false);
                                                         ccMainPro.disableRemarkFeild(true);
+                                                        await ccMainPro.addRemark(
+                                                            context,
+                                                            value123
+                                                                .selectedCustomerID,false);
                                                       },
                                                       child: Container(
                                                         width: 100,
@@ -1884,7 +1892,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         ),
                                                         child: Center(
                                                             child: Text_Widget(
-                                                          text:"Clear",
+                                                          text:"Remove",
                                                           fontSize: font10,
                                                           fontweight: wt500,
                                                           color: whiteFFFF,
