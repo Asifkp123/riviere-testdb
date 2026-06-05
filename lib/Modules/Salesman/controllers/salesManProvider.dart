@@ -15902,6 +15902,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     ticketPendingTasks = tempMap.values.toList();
+    ticketPendingTasks.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     notifyListeners();
   }
 
@@ -16072,7 +16073,6 @@ class SalesManProvider extends ChangeNotifier {
           TicketModelSm.fromMap(doc.data(), doc.id),
         );
       }
-      notifyListeners();
     }
 
     QuerySnapshot<Map<String, dynamic>> replacementSnapshot = await db
@@ -16094,8 +16094,9 @@ class SalesManProvider extends ChangeNotifier {
           TicketModelSm.fromMap(doc.data(), doc.id),
         );
       }
-      notifyListeners();
     }
+    completedAssignedTasksList.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    notifyListeners();
   }
 
   Future<void> fetchCompletedReturnProductDetails(
