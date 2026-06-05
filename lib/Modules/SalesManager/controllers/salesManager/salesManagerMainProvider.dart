@@ -1677,6 +1677,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               (map["PAYMENT_TERM"] ?? "").toString(),
               (map["CURRENT_SUPPLIER"] ?? "").toString(),
               (map["ORDER_STATUS"] ?? "").toString(),
+
             ),
           );
           // salesExecutiveEnquiryList.add(

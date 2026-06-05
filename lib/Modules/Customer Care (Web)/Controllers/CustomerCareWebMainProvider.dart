@@ -8892,7 +8892,7 @@ bool isAddRemark=false;
           ),
         );
 
-        // await fetchCustomerDetailsForExistingCus(customerId);
+        await fetchCustomerDetailsForExistingCus(customerId);
       } else {
         print("Error: customerId is empty");
       }
