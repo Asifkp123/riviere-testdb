@@ -85,6 +85,10 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 }
 
 class CustomerCareWebMainProvider with ChangeNotifier {
+  void notify() {
+    notifyListeners();
+  }
+
   String generateShortOrderNumber([String prefix = '']) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = Random();
@@ -8856,7 +8860,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 bool isAddRemark=false;
-  Future<void> addRemark(BuildContext context, String customerId) async {
+  Future<void> addRemark(BuildContext context, String customerId,bool isFromAdd) async {
 
     print("Add remark started for ID: $customerId");
     try {
@@ -8867,21 +8871,10 @@ bool isAddRemark=false;
       String remark = remarkController.text.trim();
       print("Remark to add: $remark");
 
-      if (remark.isEmpty) {
-        errorMessage = "Please enter a remark.";
-        notifyListeners();
-        return;
-      }
 
       remarkSavedBool = true;
       notifyListeners();
-      errorMessage = "Remark saved successfully.";
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Colors.green,
-        ),
-      );
+
 
       if (customerId.isNotEmpty) {
         // Update the existing document with the new remark
@@ -8893,10 +8886,17 @@ bool isAddRemark=false;
             .collection("CUSTOMER_CARE_LOGS")
             .doc(customerId)
             .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
-
+        customerDetailsForExistingCustomer?['CUSTOMER_COMMON_REMARK']=remark;
         print("Remark Added successfully for $customerId");
+        errorMessage =isFromAdd? "Remark saved successfully.":"Remark Removed successfully.";
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Colors.green,
+          ),
+        );
 
-        await fetchCustomerDetailsForExistingCus(customerId);
+        // await fetchCustomerDetailsForExistingCus(customerId);
       } else {
         print("Error: customerId is empty");
       }

@@ -1635,7 +1635,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       print("cliked...............");
                       // resetAllStockValues();
                       // deleteAllCoupons();
-                      // deleteAllCouponsByRegions("1757318619480000");
+                      deleteAllCouponsByRegions("1778920044187",);
                       // deleteAllCouponsStaffs("1757396838949");
                       // deleteCouponProductsAllnew();
                        // deleteStaffCouponProducts("1757396838949");
@@ -1655,7 +1655,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // syncCouponsToRegions("1764238712236000");
 
-                      clearStockById("Route1771395583386");
+                      // clearStockById("Route1771395583386");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1739871714485000","1775884288277");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
@@ -3136,54 +3136,56 @@ Future<void> deleteAllCoupons() async {
     print("Error during mass deletion: $e");
   }
 }
-Future<void> deleteAllCouponsByRegions(String regionId) async {
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
-
+Future<void> deleteAllCouponsByRegions(String couponId) async {
+  final firestore = FirebaseFirestore.instance;
   try {
-    // 1. Find the document in STOCKS where TYPE_ID matches
+    print(">>> START: couponId=$couponId");
+
     final stockQuery = await firestore
         .collection('STOCKS')
-        .where('TYPE_ID', isEqualTo: regionId)
-        .where('TYPE', isEqualTo: "WAREHOUSE")
+        .where('REGION_NAME', isEqualTo: "Abu Dhabi")
         .get();
 
-    if (stockQuery.docs.isEmpty) {
-      print("No stock document found with TYPE_ID: $regionId");
-      return;
-    }
+    print(">>> STOCKS found: ${stockQuery.docs.length}");
 
     WriteBatch batch = firestore.batch();
     int totalDeleted = 0;
 
-    // 2. Loop through the matching stock documents (usually just one)
     for (var stockDoc in stockQuery.docs) {
+      print(">>> Checking stock: ${stockDoc.id}");
 
-      // 3. Get the PRODUCTS sub-collection for this specific stock
-      final productsSnapshot = await stockDoc.reference
+      final matchingProducts = await stockDoc.reference
           .collection('PRODUCTS')
+          .where('COUPON_ID', isEqualTo: couponId)
           .get();
 
-      for (var productDoc in productsSnapshot.docs) {
-        final data = productDoc.data();
+      print(">>> Matching PRODUCTS in ${stockDoc.id}: ${matchingProducts.docs.length}");
 
-        // 4. Check if it is a Coupon and NOT a bottle/warehouse item
-        if (data.containsKey('COUPON_ID')) {
-          batch.delete(productDoc.reference);
-          totalDeleted++;
-        }
+      for (var productDoc in matchingProducts.docs) {
+        print(">>> Deleting: ${productDoc.id}");
+        batch.delete(productDoc.reference);
+        totalDeleted++;
+      }
+
+      if (totalDeleted >= 400) {
+        print(">>> Batch limit hit — committing...");
+        await batch.commit();
+        batch = firestore.batch();
+        totalDeleted = 0;
+        print(">>> Batch reset.");
       }
     }
 
-    // 5. Commit the deletions
     if (totalDeleted > 0) {
+      print(">>> Final commit: $totalDeleted docs");
       await batch.commit();
-      print("Success: Deleted $totalDeleted coupons for TYPE_ID: $regionId");
+      print(">>> DONE. Total deleted: $totalDeleted");
     } else {
-      print("No coupons found to delete.");
+      print(">>> No matching docs found for couponId=$couponId");
     }
 
   } catch (e) {
-    print("Error during deletion: $e");
+    print(">>> ERROR: $e");
   }
 }
 Future<void> deleteAllCouponsStaffs(String staffId) async {

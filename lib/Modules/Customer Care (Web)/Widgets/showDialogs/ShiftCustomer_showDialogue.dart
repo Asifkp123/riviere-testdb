@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -88,6 +89,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       },
       child: Consumer2<CustomerCareWebMainProvider, MapProvider>(
         builder: (context2, provider, mapPro, child) {
+          final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
+          final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
           return AlertDialog(
             backgroundColor: whiteF7F7,
             shape: RoundedRectangleBorder(
@@ -377,7 +380,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               onTap: () async {
                                                 final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
                                                 final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
-                                                
+
                                                 salesExPro.fetchLocation(selectedRoute, selectedRegion);
                                                 salesExPro.setSelectedLocation();
                                                 await showLocationBottomSheet(
@@ -728,27 +731,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                     padding: EdgeInsets.zero,
                                                     shrinkWrap: true,
                                                     children: [
-                                                      ListTile(
-                                                        leading: const Icon(
-                                                          Icons.add,
-                                                          color: blue3F9D,
-                                                        ),
-                                                        title: Text(
-                                                          "Add New Building",
-                                                          style: GoogleFonts.poppins(
-                                                            color: blue3F9D,
-                                                            fontWeight: FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                        onTap: () {
-                                                          addNewBuildingBottomSheet(
-                                                            context,
-                                                            routeId,
-                                                            region,
-                                                            GlobalKey<FormState>(),
-                                                          );
-                                                        },
-                                                      ),
                                                       // ✅ Existing Building List
                                                       ...options.map(
                                                           (BuildingNewModel
@@ -761,6 +743,28 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                                   option),
                                                         );
                                                       }),
+                                                      const Divider(height: 1),
+                                                      ListTile(
+                                                        leading: const Icon(Icons.add, color: blue3F9D),
+                                                        title: Text(
+                                                          "Add New Building",
+                                                          style: TextStyle(
+                                                            color: blue3F9D,
+                                                            fontWeight: FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                        onTap: () {
+                                                          FocusScope.of(context).unfocus();
+                                                          addNewBuildingBottomSheet(
+                                                            context,
+                                                            selectedRoute,
+                                                            selectedRegion,
+                                                            GlobalKey<FormState>(),
+                                                            initialName: provider.buildingNameShiftCustomerController.text,
+                                                            initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                          );
+                                                        },
+                                                      ),
                                                     ],
                                                   ),
                                                 ),
@@ -898,6 +902,63 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                           .toLowerCase()
                                                           .contains(value.text
                                                               .toLowerCase()));
+                                                },
+                                                optionsViewBuilder:
+                                                    (context, onSelected, options) {
+                                                  return Align(
+                                                    alignment: Alignment.topLeft,
+                                                    child: Material(
+                                                      elevation: 4,
+                                                      borderRadius:
+                                                          BorderRadius.circular(12),
+                                                      child: ConstrainedBox(
+                                                        constraints:
+                                                            const BoxConstraints(
+                                                                maxHeight: 250),
+                                                        child: ListView(
+                                                          padding: EdgeInsets.zero,
+                                                          shrinkWrap: true,
+                                                          children: [
+                                                            ...options.map(
+                                                                (BuildingNewModel
+                                                                    option) {
+                                                              return ListTile(
+                                                                title: Text(option
+                                                                    .buildingNumber),
+                                                                subtitle: Text(option
+                                                                    .buildingName),
+                                                                onTap: () =>
+                                                                    onSelected(
+                                                                        option),
+                                                              );
+                                                            }),
+                                                            const Divider(height: 1),
+                                                            ListTile(
+                                                              leading: const Icon(Icons.add, color: blue3F9D),
+                                                              title: Text(
+                                                                "Add New Building",
+                                                                style: TextStyle(
+                                                                  color: blue3F9D,
+                                                                  fontWeight: FontWeight.w600,
+                                                                ),
+                                                              ),
+                                                              onTap: () {
+                                                                FocusScope.of(context).unfocus();
+                                                                addNewBuildingBottomSheet(
+                                                                  context,
+                                                                  selectedRoute,
+                                                                  selectedRegion,
+                                                                  GlobalKey<FormState>(),
+                                                                  initialName: provider.buildingNameShiftCustomerController.text,
+                                                                  initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                                );
+                                                              },
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  );
                                                 },
                                                 onSelected: (selected) {
                                                   provider.selectedBuilding =
@@ -2192,9 +2253,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
     );
   }
   void addNewBuildingBottomSheet(BuildContext context, String route,
-      String region, GlobalKey<FormState> formKey) {
-    TextEditingController searchController = TextEditingController();
-    TextEditingController buildingNumberController = TextEditingController();
+      String region, GlobalKey<FormState> formKey, {String? initialName, String? initialNumber}) {
+    TextEditingController searchController = TextEditingController(text: initialName);
+    TextEditingController buildingNumberController = TextEditingController(text: initialNumber);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -2432,7 +2493,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                             builder: (context12, provider, child) {
                           return Expanded(
                             child: InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 if (formKey.currentState != null &&
                                     formKey.currentState!.validate()) {
                                   String buildingName =
@@ -2444,7 +2505,26 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           ? buildingNumberController.text
                                           : "";
 
-                                  provider.selectedBuilding = null;
+                                  final docId = DateTime.now().microsecondsSinceEpoch.toString();
+                                  await FirebaseFirestore.instance.collection('BUILDINGS').doc(docId).set({
+                                    'BUILDING_ID': docId,
+                                    'BUILDING_NAME': buildingName,
+                                    'BUILDING_NUMBER': buildingNumber,
+                                    'REGION': region,
+                                    'ROUTE_NUMBER': route,
+                                    'ROUTE': route,
+                                    'ADDED_TIME': FieldValue.serverTimestamp(),
+                                  });
+
+                                  final newBuilding = BuildingNewModel(
+                                    id: docId,
+                                    buildingName: buildingName,
+                                    buildingNumber: buildingNumber,
+                                    routeNumber: route,
+                                  );
+                                  provider.buildingList.add(newBuilding);
+
+                                  provider.selectedBuilding = newBuilding;
                                   provider.buildingNameShiftCustomerController.text = buildingName;
                                   provider.buildingNumberShiftCustomerController.text = buildingNumber;
                                   provider.buildingNameAutoController.text = buildingName;
@@ -2452,6 +2532,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   provider.routeController.text = route;
                                   provider.routeNo = route;
 
+                                  provider.notify();
                                   Navigator.pop(context);
                                 }
                               },
@@ -3485,3 +3566,4 @@ Widget _buildCategoryForCoupon(
     },
   );
 }
+

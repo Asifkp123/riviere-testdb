@@ -2884,6 +2884,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
+      _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
       // filterServiceRequests();
       _isLoading = false;
@@ -2922,6 +2923,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
+      _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
       _isLoading = false;
 
@@ -3232,8 +3234,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _approvedserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-
-      _approvedserviceRequests = _approvedserviceRequests;
+      _approvedserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
 
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;

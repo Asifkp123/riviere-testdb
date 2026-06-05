@@ -5938,7 +5938,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool get isLoadingStockTransfer => _isLoadingStockTransfer;
 
   Future<void> fetchAllStockTransferData(
-      {String? routeNumber, String? executiveId}) async {
+      {String? routeNumber, String? executiveId})
+  async {
     _isLoadingStockTransfer = true;
     notifyListeners();
 
