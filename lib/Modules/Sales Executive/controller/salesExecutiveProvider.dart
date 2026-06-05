@@ -1917,6 +1917,27 @@ class SalesExecutiveProvider with ChangeNotifier {
         "Assigned existingAccessoriesList: ${existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
   }
 
+  void clearAllSelections() {
+    isOneTimeCustomer = false;
+    for (var acc in existingAccessoriesList) {
+      acc.productSaleQuantity.clear();
+      acc.productFacilityQuantity.clear();
+      acc.salesCount = 0;
+      acc.isSelected = false;
+      acc.plans = '';
+    }
+    for (var pet in petBottleList) {
+      pet.productSaleQuantity.clear();
+      pet.productFacilityQuantity.clear();
+      pet.salesCount = 0;
+      pet.isSelected = false;
+      pet.plans = '';
+      pet.focCount = 0;
+      pet.editedPrice = pet.price;
+    }
+    notifyListeners();
+  }
+
   clearExtraAgreements() {
     for (var element in extraAgreementAccessoriesList) {
       element.isSelected = false;
@@ -14194,7 +14215,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   /// for add product clik time full clear .....
-  void clearAllSelections() {
+  void clearAllSelection() {
     for (var item in petBottleList) {
       item.isSelected = false;
     }

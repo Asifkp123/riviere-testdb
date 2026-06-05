@@ -2399,6 +2399,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     whatsappNumbers.clear(); // Use clear() instead of reassigning
     _regionName = '';
     _regionId = '';
+    isBachelor = false;
+    isPetBottleCustomer = false;
+    isCreditCustomer = false;
+    _selectedCustomerType = '';
+    selectedProductsForCC.clear();
+    couponSelections.clear();
+    _isDoNotDisturb = 'no';
     notifyListeners(); // Notify widgets of the state change
   }
 

@@ -19,6 +19,7 @@ import 'package:riviere/add_customer.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPickerWeb.dart';
 import '../../../../Models/newProductModel.dart';
+import '../../../../Models/productModel.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/models/buildingModel.dart';
 import '../../../Store Operator/modals/staffDetails.dart';
@@ -55,6 +56,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   DateTime? _followUpDate;
   // int _bottleCount = 11;
   String _selectedRegion = '';
+  bool _isInHandProductsExpanded = false;
 
   // bool mobilenumer1 = false;
   // bool mobilenumer2 = false;
@@ -825,6 +827,19 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     });
   }
 
+  void _switchTab(int index, CustomerCareWebMainProvider tabProvider) {
+    tabProvider.changeTab(index);
+    tabProvider.cleardata();
+    _clearFormFields();
+    Provider.of<SalesExecutiveProvider>(context, listen: false).clearAllSelections();
+    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+    mobPro.clearAll();
+    mobPro.setIsPrimaryWhatsapp(false);
+    setState(() {
+      _isInHandProductsExpanded = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -1025,7 +1040,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   text: 'New Customer',
                                   index: 0,
                                   isSelected: tabProvider.selectedIndex == 0,
-                                  onTap: () => tabProvider.changeTab(0),
+                                  onTap: () => _switchTab(0, tabProvider),
                                 ),
                                 const SizedBox(width: 16),
                                 _buildTabItem(
@@ -1033,7 +1048,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   text: 'Existing Customer',
                                   index: 1,
                                   isSelected: tabProvider.selectedIndex == 1,
-                                  onTap: () => tabProvider.changeTab(1),
+                                  onTap: () => _switchTab(1, tabProvider),
                                 ),
                               ],
                             ),
@@ -1858,7 +1873,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               ],
                             ),
                             const SizedBox(height: 16),
-                            // Row 5: Landmark, Service Day, Required Bottle
+                            // Row 5: Landmark, Service Day, In Hand Bottle
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1883,7 +1898,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 Expanded(
                                   child: buildFormField(
                                     controller: log.noOfDispenserController,
-                                    label: "Required Bottle",
+                                    label: log.selectedIndex == 1
+                                        ? "In Hand Bottle"
+                                        : "Required Bottle",
                                     hint: "Enter number of bottles",
                                     focusNode: _customerFormData.numberofDispenserFocus,
                                     nextFocus: _customerFormData.weeklyConsumptionFocus,
@@ -1942,174 +1959,181 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Consumer<CustomerCareWebMainProvider>(
-                                          builder: (context, pro, child) {
-                                            if (log.weeklyConsumptionController == null) {
-                                              log.weeklyConsumptionController = TextEditingController();
-                                            }
-                                            return Padding(
-                                              padding: const EdgeInsets.only(bottom: 12),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  const Padding(
-                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
-                                                    child: Row(
-                                                      children: [
-                                                        Text(
-                                                          'Previous Weekly Consumption',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            fontWeight: FontWeight.w500,
-                                                            color: Color(0xFF545454),
+                                if (log.selectedIndex == 0) ...[
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                              if (log.weeklyConsumptionController == null) {
+                                                log.weeklyConsumptionController = TextEditingController();
+                                              }
+                                              return Padding(
+                                                padding: const EdgeInsets.only(bottom: 12),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    const Padding(
+                                                      padding: EdgeInsets.only(left: 4, bottom: 4),
+                                                      child: Row(
+                                                        children: [
+                                                          Text(
+                                                            'Previous Weekly Consumption',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight: FontWeight.w500,
+                                                              color: Color(0xFF545454),
+                                                            ),
                                                           ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                    child: TextFormField(
-                                                      controller: log.weeklyConsumptionController,
-                                                      focusNode: _customerFormData.weeklyConsumptionFocus,
-                                                      keyboardType: TextInputType.number,
-                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                                      enabled: true,
-                                                      decoration: InputDecoration(
-                                                        hintText: 'Enter amount',
-                                                        hintStyle: TextStyle(
-                                                          fontSize: 13,
-                                                          color: Colors.grey[400],
-                                                          fontFamily: 'Google Poppins',
-                                                        ),
-                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                                        border: InputBorder.none,
+                                                        ],
                                                       ),
-                                                      onChanged: (String value) {
-                                                        pro.fetchBottlePriceCalculation(value);
-                                                      },
-                                                      validator: (value) {
-                                                        if (value == null || value.isEmpty) {
-                                                          return null;
-                                                        }
-                                                        int? bottleCount = int.tryParse(value);
-                                                        if (bottleCount != null && bottleCount <= 0) {
-                                                          return 'Please enter a valid number greater than zero';
-                                                        }
-                                                        return null;
-                                                      },
-                                                      onFieldSubmitted: (_) {
-                                                        if (_customerFormData.previousPrizeFocus != null) {
-                                                          FocusScope.of(context).requestFocus(_customerFormData.previousPrizeFocus);
-                                                        }
-                                                      },
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Consumer<CustomerCareWebMainProvider>(
-                                          builder: (context, pro, child) {
-                                            if (log.previousAmountController == null) {
-                                              log.previousAmountController = TextEditingController();
-                                            }
-                                            return Padding(
-                                              padding: const EdgeInsets.only(bottom: 12),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  const Padding(
-                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
-                                                    child: Row(
-                                                      children: [
-                                                        Text(
-                                                          'Current Price',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            fontWeight: FontWeight.w500,
-                                                            color: Color(0xFF545454),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: TextFormField(
+                                                        controller: log.weeklyConsumptionController,
+                                                        focusNode: _customerFormData.weeklyConsumptionFocus,
+                                                        keyboardType: TextInputType.number,
+                                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                        enabled: true,
+                                                        decoration: InputDecoration(
+                                                          hintText: 'Enter amount',
+                                                          hintStyle: TextStyle(
+                                                            fontSize: 13,
+                                                            color: Colors.grey[400],
+                                                            fontFamily: 'Google Poppins',
                                                           ),
+                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                          border: InputBorder.none,
                                                         ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                    child: TextFormField(
-                                                      controller: log.previousAmountController,
-                                                      focusNode: _customerFormData.previousPrizeFocus,
-                                                      keyboardType: TextInputType.number,
-                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                                      enabled: true,
-                                                      decoration: InputDecoration(
-                                                        hintText: 'Enter amount',
-                                                        hintStyle: TextStyle(
-                                                          fontSize: 13,
-                                                          color: Colors.grey[400],
-                                                          fontFamily: 'Google Poppins',
-                                                        ),
-                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                                        border: InputBorder.none,
-                                                      ),
-                                                      onChanged: (String value) {},
-                                                      validator: (value) {
-                                                        if (value == null || value.isEmpty) {
+                                                        onChanged: (String value) {
+                                                          pro.fetchBottlePriceCalculation(value);
+                                                        },
+                                                        validator: (value) {
+                                                          if (value == null || value.isEmpty) {
+                                                            return null;
+                                                          }
+                                                          int? bottleCount = int.tryParse(value);
+                                                          if (bottleCount != null && bottleCount <= 0) {
+                                                            return 'Please enter a valid number greater than zero';
+                                                          }
                                                           return null;
-                                                        }
-                                                        int? bottleCount = int.tryParse(value);
-                                                        if (bottleCount != null && bottleCount <= 0) {
-                                                          return 'Please enter a valid number greater than zero';
-                                                        }
-                                                        return null;
-                                                      },
-                                                      onFieldSubmitted: (_) {
-                                                        _customerFormData.remarkFocus.requestFocus();
-                                                      },
+                                                        },
+                                                        onFieldSubmitted: (_) {
+                                                          if (_customerFormData.previousPrizeFocus != null) {
+                                                            FocusScope.of(context).requestFocus(_customerFormData.previousPrizeFocus);
+                                                          }
+                                                        },
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                              if (log.previousAmountController == null) {
+                                                log.previousAmountController = TextEditingController();
+                                              }
+                                              return Padding(
+                                                padding: const EdgeInsets.only(bottom: 12),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    const Padding(
+                                                      padding: EdgeInsets.only(left: 4, bottom: 4),
+                                                      child: Row(
+                                                        children: [
+                                                          Text(
+                                                            'Current Price',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight: FontWeight.w500,
+                                                              color: Color(0xFF545454),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: TextFormField(
+                                                        controller: log.previousAmountController,
+                                                        focusNode: _customerFormData.previousPrizeFocus,
+                                                        keyboardType: TextInputType.number,
+                                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                        enabled: true,
+                                                        decoration: InputDecoration(
+                                                          hintText: 'Enter amount',
+                                                          hintStyle: TextStyle(
+                                                            fontSize: 13,
+                                                            color: Colors.grey[400],
+                                                            fontFamily: 'Google Poppins',
+                                                          ),
+                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                          border: InputBorder.none,
+                                                        ),
+                                                        onChanged: (String value) {},
+                                                        validator: (value) {
+                                                          if (value == null || value.isEmpty) {
+                                                            return null;
+                                                          }
+                                                          int? bottleCount = int.tryParse(value);
+                                                          if (bottleCount != null && bottleCount <= 0) {
+                                                            return 'Please enter a valid number greater than zero';
+                                                          }
+                                                          return null;
+                                                        },
+                                                        onFieldSubmitted: (_) {
+                                                          _customerFormData.remarkFocus.requestFocus();
+                                                        },
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context, log, child) {
-                                      return buildFormField(
-                                        controller: log.currentSupplierController,
-                                        label: "Current Supplier",
-                                        hint: "Select Current Supplier",
-                                        focusNode: _customerFormData.currentSupplierFocus,
-                                        isRequired: false,
-                                        readOnly: true,
-                                        onTap: () {
-                                          showCurrentSupplierBottomSheetForCC(context, log);
-                                        },
-                                      );
-                                    },
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, log, child) {
+                                        return buildFormField(
+                                          controller: log.currentSupplierController,
+                                          label: "Current Supplier",
+                                          hint: "Select Current Supplier",
+                                          focusNode: _customerFormData.currentSupplierFocus,
+                                          isRequired: false,
+                                          readOnly: true,
+                                          onTap: () {
+                                            showCurrentSupplierBottomSheetForCC(context, log);
+                                          },
+                                        );
+                                      },
+                                    ),
                                   ),
-                                ),
+                                ] else ...[
+                                  const SizedBox(width: 16),
+                                  const Expanded(child: SizedBox()),
+                                  const SizedBox(width: 16),
+                                  const Expanded(child: SizedBox()),
+                                ],
                               ],
                             ),
                           ] else ...[
@@ -2158,7 +2182,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     focusNode: _customerFormData.emailFocus,
                                     nextFocus: _customerFormData.authorityNameFocus,
                                     keyboardType: TextInputType.emailAddress,
-                                    isRequired: false,
+                                    isRequired: true,
                                   ),
                                 ),
                                 const SizedBox(width: 16),
@@ -2338,14 +2362,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               ],
                             ),
                             const SizedBox(height: 16),
-                            // Row 9: Required Bottle, DND, Consumption/Price
+                            // Row 9: In Hand Bottle, DND, Consumption/Price
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
                                   child: buildFormField(
                                     controller: log.noOfDispenserController,
-                                    label: "Required Bottle",
+                                    label: log.selectedIndex == 1
+                                        ? "In Hand Bottle"
+                                        : "Required Bottle",
                                     hint: "Enter number of bottles",
                                     focusNode: _customerFormData.numberofDispenserFocus,
                                     nextFocus: _customerFormData.weeklyConsumptionFocus,
@@ -2399,254 +2425,259 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 16),
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Consumer<CustomerCareWebMainProvider>(
-                                          builder: (context, pro, child) {
-                                            if (log.weeklyConsumptionController == null) {
-                                              log.weeklyConsumptionController = TextEditingController();
-                                            }
-                                            return Padding(
-                                              padding: const EdgeInsets.only(bottom: 12),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  const Padding(
-                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
-                                                    child: Row(
-                                                      children: [
-                                                        Text(
-                                                          'Previous Weekly Consumption',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            fontWeight: FontWeight.w500,
-                                                            color: Color(0xFF545454),
+                                if (log.selectedIndex == 0) ...[
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                              if (log.weeklyConsumptionController == null) {
+                                                log.weeklyConsumptionController = TextEditingController();
+                                              }
+                                              return Padding(
+                                                padding: const EdgeInsets.only(bottom: 12),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    const Padding(
+                                                      padding: EdgeInsets.only(left: 4, bottom: 4),
+                                                      child: Row(
+                                                        children: [
+                                                          Text(
+                                                            'Previous Weekly Consumption',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight: FontWeight.w500,
+                                                              color: Color(0xFF545454),
+                                                            ),
                                                           ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                    child: TextFormField(
-                                                      controller: log.weeklyConsumptionController,
-                                                      focusNode: _customerFormData.weeklyConsumptionFocus,
-                                                      keyboardType: TextInputType.number,
-                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                                      enabled: true,
-                                                      decoration: InputDecoration(
-                                                        hintText: 'Enter amount',
-                                                        hintStyle: TextStyle(
-                                                          fontSize: 13,
-                                                          color: Colors.grey[400],
-                                                          fontFamily: 'Google Poppins',
-                                                        ),
-                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                                        border: InputBorder.none,
+                                                        ],
                                                       ),
-                                                      onChanged: (String value) {
-                                                        pro.fetchBottlePriceCalculation(value);
-                                                      },
-                                                      validator: (value) {
-                                                        if (value == null || value.isEmpty) {
-                                                          return null;
-                                                        }
-                                                        int? bottleCount = int.tryParse(value);
-                                                        if (bottleCount != null && bottleCount <= 0) {
-                                                          return 'Please enter a valid number greater than zero';
-                                                        }
-                                                        return null;
-                                                      },
-                                                      onFieldSubmitted: (_) {
-                                                        if (_customerFormData.previousPrizeFocus != null) {
-                                                          FocusScope.of(context).requestFocus(_customerFormData.previousPrizeFocus);
-                                                        }
-                                                      },
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Consumer<CustomerCareWebMainProvider>(
-                                          builder: (context, pro, child) {
-                                            if (log.previousAmountController == null) {
-                                              log.previousAmountController = TextEditingController();
-                                            }
-                                            return Padding(
-                                              padding: const EdgeInsets.only(bottom: 12),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  const Padding(
-                                                    padding: EdgeInsets.only(left: 4, bottom: 4),
-                                                    child: Row(
-                                                      children: [
-                                                        Text(
-                                                          'Current Price',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            fontWeight: FontWeight.w500,
-                                                            color: Color(0xFF545454),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: TextFormField(
+                                                        controller: log.weeklyConsumptionController,
+                                                        focusNode: _customerFormData.weeklyConsumptionFocus,
+                                                        keyboardType: TextInputType.number,
+                                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                        enabled: true,
+                                                        decoration: InputDecoration(
+                                                          hintText: 'Enter amount',
+                                                          hintStyle: TextStyle(
+                                                            fontSize: 13,
+                                                            color: Colors.grey[400],
+                                                            fontFamily: 'Google Poppins',
                                                           ),
+                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                          border: InputBorder.none,
                                                         ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                    child: TextFormField(
-                                                      controller: log.previousAmountController,
-                                                      focusNode: _customerFormData.previousPrizeFocus,
-                                                      keyboardType: TextInputType.number,
-                                                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                                      enabled: true,
-                                                      decoration: InputDecoration(
-                                                        hintText: 'Enter amount',
-                                                        hintStyle: TextStyle(
-                                                          fontSize: 13,
-                                                          color: Colors.grey[400],
-                                                          fontFamily: 'Google Poppins',
-                                                        ),
-                                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                                        border: InputBorder.none,
-                                                      ),
-                                                      onChanged: (String value) {},
-                                                      validator: (value) {
-                                                        if (value == null || value.isEmpty) {
+                                                        onChanged: (String value) {
+                                                          pro.fetchBottlePriceCalculation(value);
+                                                        },
+                                                        validator: (value) {
+                                                          if (value == null || value.isEmpty) {
+                                                            return null;
+                                                          }
+                                                          int? bottleCount = int.tryParse(value);
+                                                          if (bottleCount != null && bottleCount <= 0) {
+                                                            return 'Please enter a valid number greater than zero';
+                                                          }
                                                           return null;
-                                                        }
-                                                        int? bottleCount = int.tryParse(value);
-                                                        if (bottleCount != null && bottleCount <= 0) {
-                                                          return 'Please enter a valid number greater than zero';
-                                                        }
-                                                        return null;
-                                                      },
-                                                      onFieldSubmitted: (_) {
-                                                        _customerFormData.remarkFocus.requestFocus();
-                                                      },
+                                                        },
+                                                        onFieldSubmitted: (_) {
+                                                          if (_customerFormData.previousPrizeFocus != null) {
+                                                            FocusScope.of(context).requestFocus(_customerFormData.previousPrizeFocus);
+                                                          }
+                                                        },
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                              if (log.previousAmountController == null) {
+                                                log.previousAmountController = TextEditingController();
+                                              }
+                                              return Padding(
+                                                padding: const EdgeInsets.only(bottom: 12),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    const Padding(
+                                                      padding: EdgeInsets.only(left: 4, bottom: 4),
+                                                      child: Row(
+                                                        children: [
+                                                          Text(
+                                                            'Current Price',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight: FontWeight.w500,
+                                                              color: Color(0xFF545454),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: TextFormField(
+                                                        controller: log.previousAmountController,
+                                                        focusNode: _customerFormData.previousPrizeFocus,
+                                                        keyboardType: TextInputType.number,
+                                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                                        enabled: true,
+                                                        decoration: InputDecoration(
+                                                          hintText: 'Enter amount',
+                                                          hintStyle: TextStyle(
+                                                            fontSize: 13,
+                                                            color: Colors.grey[400],
+                                                            fontFamily: 'Google Poppins',
+                                                          ),
+                                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                                          border: InputBorder.none,
+                                                        ),
+                                                        onChanged: (String value) {},
+                                                        validator: (value) {
+                                                          if (value == null || value.isEmpty) {
+                                                            return null;
+                                                          }
+                                                          int? bottleCount = int.tryParse(value);
+                                                          if (bottleCount != null && bottleCount <= 0) {
+                                                            return 'Please enter a valid number greater than zero';
+                                                          }
+                                                          return null;
+                                                        },
+                                                        onFieldSubmitted: (_) {
+                                                          _customerFormData.remarkFocus.requestFocus();
+                                                        },
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                ] else ...[
+                                  const Expanded(child: SizedBox()),
+                                ],
                               ],
                             ),
                             const SizedBox(height: 16),
                             // Row 10: Current Supplier
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context, log, child) {
-                                      return buildFormField(
-                                        controller: log.currentSupplierController,
-                                        label: "Current Supplier",
-                                        hint: "Select Current Supplier",
-                                        focusNode: _customerFormData.currentSupplierFocus,
-                                        isRequired: false,
-                                        readOnly: true,
-                                        onTap: () {
-                                          showCurrentSupplierBottomSheetForCC(context, log);
-                                        },
-                                      );
-                                    },
+                            if (log.selectedIndex == 0) ...[
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, log, child) {
+                                        return buildFormField(
+                                          controller: log.currentSupplierController,
+                                          label: "Current Supplier",
+                                          hint: "Select Current Supplier",
+                                          focusNode: _customerFormData.currentSupplierFocus,
+                                          isRequired: false,
+                                          readOnly: true,
+                                          onTap: () {
+                                            showCurrentSupplierBottomSheetForCC(context, log);
+                                          },
+                                        );
+                                      },
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 16),
-                                const Expanded(child: SizedBox()),
-                                const SizedBox(width: 16),
-                                const Expanded(child: SizedBox()),
-                              ],
-                            ),
+                                  const SizedBox(width: 16),
+                                  const Expanded(child: SizedBox()),
+                                  const SizedBox(width: 16),
+                                  const Expanded(child: SizedBox()),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                            ],
                           ],
                           const SizedBox(height: 16),
 
-                      Consumer<CustomerCareWebMainProvider>(
-                          builder: (context123, pro, child) {
-                        return pro.selectedIndex == 1
-                            ? Column(
-                                children: [
-                                  pro.selectedIndex == 1
-                                      ? Text_Widget(
-                                          text: ' In Hand Products',
-                                          fontSize: font18,
-                                          fontweight: wt500,
-                                          color: black0000,
-                                        )
-                                      : const SizedBox(),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: buildFormField(
-                                          isRequired: false,
-                                          controller:
-                                              log.fiveGallonDepositController,
-                                          // _customerFormData
-                                          //     .buildingNumberController,
-                                          label: "Five Gallon Deposit",
-                                          hint: "Enter Count",
-                                          focusNode: _customerFormData
-                                              .fiveGalloneDepositFocusNode,
-                                          nextFocus: _customerFormData
-                                              .fiveGallonFacilityFocusNode,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: buildFormField(
-                                          isRequired: false,
-                                          controller:
-                                              log.fiveGallonFacilityController,
-                                          // _customerFormData.floorController,
-                                          label: "Five Gallon Facility",
-                                          hint: "Enter Count",
-                                          focusNode: _customerFormData
-                                              .fiveGallonFacilityFocusNode,
-                                          nextFocus: _customerFormData
-                                              .miniDispenserSaleFocusNode,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 16),
-                                ],
-                              )
-                            : const SizedBox();
-                      }),
-                      // Text_Widget(
-                      //   text: ' Accessories',
-                      //   fontSize: font14,
-                      //   fontweight: wt400,
-                      //   color: black0000,
-                      // ),
                       Consumer2<CustomerCareWebMainProvider,
                               SalesExecutiveProvider>(
                           builder: (context32, tabProvider, salesPro, child) {
-                        return tabProvider.selectedIndex == 1
-                            ? accessoryProductListWidget(
-                                salesPro.existingAccessoriesList,
-                                _customerFormData)
-                            : const SizedBox();
+                        if (tabProvider.selectedIndex == 1) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    _isInHandProductsExpanded =
+                                        !_isInHandProductsExpanded;
+                                  });
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                        color: Colors.grey.shade300),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.02),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Text(
+                                        "In Hand Products",
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          color: Color(0xFF545454),
+                                        ),
+                                      ),
+                                      Icon(
+                                        _isInHandProductsExpanded
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (_isInHandProductsExpanded) ...[
+                                const SizedBox(height: 16),
+                                accessoryProductListWidget(
+                                    salesPro.existingAccessoriesList,
+                                    _customerFormData),
+                              ],
+                              const SizedBox(height: 15),
+                            ],
+                          );
+                        } else {
+                          return const SizedBox();
+                        }
                       }),
                       // Text_Widget(
                       //   text: ' Coupon',
