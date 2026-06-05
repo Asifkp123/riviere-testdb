@@ -10,11 +10,16 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import '../../../../Widgets/showBottomSheerCustom.dart';
 import 'BuildingLocationMapScreen/BuildingMapScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../Customer Care (Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import '../../../Customer Care (Web)/modalClass/Ticket.dart';
+import '../../../Customer Care (Web)/modalClass/builidng_model.dart';
+import 'route_selector_sales_manager.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../modalClass/modalClass.dart';
 
@@ -385,11 +390,11 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                   ),
                                 ),
                               ),
-                              // Region Selection (Read-only)
+                              // Region Selection
                               Row(
                                 children: [
                                   Text(
-                                    "Region",
+                                    "Select Region",
                                     style: TextStyle(
                                       fontSize: font10 + 2,
                                       fontWeight: wt400,
@@ -399,35 +404,50 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                                decoration: BoxDecoration(
-                                  border: Border.all(width: 1, color: Colors.black12),
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Colors.grey.shade100,
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.location_on_rounded,
-                                      color: grey5454,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        provider.regionName.isNotEmpty
-                                            ? provider.regionName
-                                            : (widget.taskData.shiftedRegion ?? widget.taskData.region ?? "Not Selected"),
-                                        style: TextStyle(
-                                          fontSize: font11 + 2,
-                                          fontWeight: wt500,
-                                          color: black1111,
+                              SizedBox(
+                                // Keep the region section compact and scrollable (don't show full list)
+                                height: 56,
+                                child: ListView.separated(
+                                  padding: EdgeInsets.zero,
+                                  scrollDirection: Axis.horizontal,
+                                  physics: const BouncingScrollPhysics(),
+                                  itemCount: provider.regionList.length,
+                                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                                  itemBuilder: (context, index) {
+                                    final region = provider.regionList[index];
+                                    return GestureDetector(
+                                      onTap: null,
+                                      child: Container(
+                                        width: 160,
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(17),
+                                          color: region.isSelected ? blue8ED0 : whiteFFFF,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.location_on_rounded,
+                                              color: region.isSelected ? whiteFFFF : grey5454,
+                                              size: 16,
+                                            ),
+                                            sizedBoxWT10,
+                                            Expanded(
+                                              child: Text(
+                                                region.regionName,
+                                                style: TextStyle(
+                                                  fontSize: font10,
+                                                  fontWeight: wt400,
+                                                  color: region.isSelected ? whiteFFFF : grey5454,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    );
+                                  },
                                 ),
                               ),
                             ],
@@ -446,38 +466,40 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           crossAxisAlignment: WrapCrossAlignment.center,
                                           spacing: 8,
                                           children: [
-                                            Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  'Route',
-                                                  style: TextStyle(
+                                            SizedBox(
+                                              width: width * 0.55,
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: "Route",
                                                     fontSize: font10 + 2,
-                                                    fontWeight: wt400,
+                                                    fontweight: wt400,
                                                     color: grey9B9B,
                                                   ),
-                                                ),
-                                                const SizedBox(height: 5),
-                                                Container(
-                                                  width: isMobile ? width * 0.55 : width / 3,
-                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.grey.shade100,
-                                                    borderRadius: BorderRadius.circular(8),
-                                                    border: Border.all(width: 1, color: Colors.black12),
-                                                  ),
-                                                  child: Text(
-                                                    provider.routeController.text.isNotEmpty
-                                                        ? provider.routeController.text
-                                                        : (widget.taskData.shiftedRoute ?? "Not Selected"),
-                                                    style: TextStyle(
-                                                      fontSize: font10 + 2,
-                                                      fontWeight: wt500,
-                                                      color: black1111,
+                                                  const SizedBox(height: 5),
+                                                  Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                                                    height: height / 22,
+                                                    width: double.infinity,
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.grey.shade200,
+                                                      borderRadius: BorderRadius.circular(12),
+                                                    ),
+                                                    child: Text(
+                                                      provider.routeController.text.isNotEmpty
+                                                          ? provider.routeController.text
+                                                          : (provider.routeNo ?? "N/A"),
+                                                      style: TextStyle(
+                                                        fontSize: font10 + 2,
+                                                        fontWeight: wt400,
+                                                        color: grey5454,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
                                             Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -882,7 +904,57 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             onTap: () => _showBuildingNumberBottomSheet(context, provider),
                                           ),
                                         ),
-
+                                        if (provider.buildingNameShiftCustomerController.text.isNotEmpty && !provider.buildingList.any((location) =>
+                                            location.buildingName.trim().toLowerCase() == provider.buildingNameShiftCustomerController.text.trim().toLowerCase() &&
+                                            location.buildingNumber.trim().toLowerCase() == provider.buildingNumberShiftCustomerController.text.trim().toLowerCase())) ...[
+                                          sizedBoxHT10,
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              color: Colors.amber.shade50,
+                                              border: Border.all(color: Colors.amber.shade300),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                              "No building found with the name '${provider.buildingNameShiftCustomerController.text}' and number '${provider.buildingNumberShiftCustomerController.text}'. Please add this building first.",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: Colors.amber.shade900,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                InkWell(
+                                                  onTap: () {
+                                                    _addNewBuildingBottomSheet(
+                                                      context,
+                                                      provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
+                                                      provider.regionName ?? '',
+                                                      GlobalKey<FormState>(),
+                                                      initialName: provider.buildingNameShiftCustomerController.text,
+                                                      initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                    );
+                                                  },
+                                                  child: Text(
+                                                    "Add Building",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: blue3F9D,
+                                                      decoration: TextDecoration.underline,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                         sizedBoxHT10,
                                         Text_Widget(
                                           text: "Delivery Days",
@@ -915,7 +987,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   ),
                                                   child: Center(
                                                     child: Text(
-                                                      day.length > 3 ? day.substring(0, 3) : day,
+                                                      day,
                                                       style: TextStyle(
                                                         fontSize: font10,
                                                         color: isSelected ? whiteFFFF : black1111,
@@ -942,39 +1014,41 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 crossAxisAlignment: WrapCrossAlignment.center,
                                                 spacing: 8,
                                                 children: [
-                                                  Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      Text(
-                                                        'Route',
-                                                        style: TextStyle(
-                                                          fontSize: font10 + 2,
-                                                          fontWeight: wt400,
-                                                          color: grey9B9B,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 5),
-                                                      Container(
-                                                        width: isMobile ? width * 0.55 : width / 3,
-                                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.grey.shade100,
-                                                          borderRadius: BorderRadius.circular(8),
-                                                          border: Border.all(width: 1, color: Colors.black12),
-                                                        ),
-                                                        child: Text(
-                                                          provider.routeController.text.isNotEmpty
-                                                              ? provider.routeController.text
-                                                              : (widget.taskData.shiftedRoute ?? "Not Selected"),
-                                                          style: TextStyle(
-                                                            fontSize: font10 + 2,
-                                                            fontWeight: wt500,
-                                                            color: black1111,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                                   SizedBox(
+                                                     width: width / 3,
+                                                     child: Column(
+                                                       crossAxisAlignment: CrossAxisAlignment.start,
+                                                       children: [
+                                                         Text_Widget(
+                                                           text: "Route",
+                                                           fontSize: font10 + 2,
+                                                           fontweight: wt400,
+                                                           color: grey9B9B,
+                                                         ),
+                                                         const SizedBox(height: 5),
+                                                         Container(
+                                                           alignment: Alignment.centerLeft,
+                                                           padding: const EdgeInsets.symmetric(horizontal: 10),
+                                                           height: height / 22,
+                                                           width: double.infinity,
+                                                           decoration: BoxDecoration(
+                                                             color: Colors.grey.shade200,
+                                                             borderRadius: BorderRadius.circular(12),
+                                                           ),
+                                                           child: Text(
+                                                             provider.routeController.text.isNotEmpty
+                                                                 ? provider.routeController.text
+                                                                 : (provider.routeNo ?? "N/A"),
+                                                             style: TextStyle(
+                                                               fontSize: font10 + 2,
+                                                               fontWeight: wt400,
+                                                               color: grey5454,
+                                                             ),
+                                                           ),
+                                                         ),
+                                                       ],
+                                                     ),
+                                                   ),
                                                   Text_Widget(
                                                     text: "Previous Route : ${widget.taskData.routeNumber}",
                                                     fontSize: font11 + 2,
@@ -1398,6 +1472,57 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   onTap: () => _showBuildingNameBottomSheet(context, provider),
                                                 ),
                                               ),
+                                              if (provider.buildingNameShiftCustomerController.text.isNotEmpty && !provider.buildingList.any((location) =>
+                                                  location.buildingName.trim().toLowerCase() == provider.buildingNameShiftCustomerController.text.trim().toLowerCase() &&
+                                                  location.buildingNumber.trim().toLowerCase() == provider.buildingNumberShiftCustomerController.text.trim().toLowerCase())) ...[
+                                                sizedBoxHT10,
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.amber.shade50,
+                                                    border: Border.all(color: Colors.amber.shade300),
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                                                      const SizedBox(width: 8),
+                                                      Expanded(
+                                                        child: Text(
+                                                          "Building '${provider.buildingNameShiftCustomerController.text}' (No: ${provider.buildingNumberShiftCustomerController.text}) is not registered.",
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 11,
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Colors.amber.shade900,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      InkWell(
+                                                        onTap: () {
+                                                          _addNewBuildingBottomSheet(
+                                                            context,
+                                                            provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
+                                                            provider.regionName ?? '',
+                                                            GlobalKey<FormState>(),
+                                                            initialName: provider.buildingNameShiftCustomerController.text,
+                                                            initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                          );
+                                                        },
+                                                        child: Text(
+                                                          "Add Building",
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 11,
+                                                            fontWeight: FontWeight.bold,
+                                                            color: blue3F9D,
+                                                            decoration: TextDecoration.underline,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
                                               sizedBoxHT10,
                                               Text_Widget(
                                                 text: "Delivery Days",
@@ -1430,7 +1555,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                         ),
                                                         child: Center(
                                                           child: Text(
-                                                            day.length > 3 ? day.substring(0, 3) : day,
+                                                            day,
                                                             style: TextStyle(
                                                               fontSize: font10,
                                                               color: isSelected ? whiteFFFF : black1111,
@@ -1811,6 +1936,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                               provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
                               provider.regionName ?? '',
                               GlobalKey<FormState>(),
+                              initialName: searchController.text,
+                              initialNumber: provider.buildingNumberShiftCustomerController.text,
                             );
                           },
                           child: Row(
@@ -1982,6 +2109,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                               provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
                               provider.regionName ?? '',
                               GlobalKey<FormState>(),
+                              initialName: provider.buildingNameShiftCustomerController.text,
+                              initialNumber: searchController.text,
                             );
                           },
                           child: Row(
@@ -2064,9 +2193,9 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   }
 
   void _addNewBuildingBottomSheet(BuildContext context, String route,
-      String region, GlobalKey<FormState> formKey) {
-    TextEditingController searchController = TextEditingController();
-    TextEditingController buildingNumberController = TextEditingController();
+      String region, GlobalKey<FormState> formKey, {String? initialName, String? initialNumber}) {
+    TextEditingController searchController = TextEditingController(text: initialName);
+    TextEditingController buildingNumberController = TextEditingController(text: initialNumber);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -2304,7 +2433,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                             builder: (context12, provider, child) {
                           return Expanded(
                             child: InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 if (formKey.currentState != null &&
                                     formKey.currentState!.validate()) {
                                   String buildingName =
@@ -2316,7 +2445,26 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           ? buildingNumberController.text
                                           : "";
 
-                                  provider.selectedBuilding = null;
+                                  final docId = DateTime.now().microsecondsSinceEpoch.toString();
+                                  await FirebaseFirestore.instance.collection('BUILDINGS').doc(docId).set({
+                                    'BUILDING_ID': docId,
+                                    'BUILDING_NAME': buildingName,
+                                    'BUILDING_NUMBER': buildingNumber,
+                                    'REGION': region,
+                                    'ROUTE_NUMBER': route,
+                                    'ROUTE': route,
+                                    'ADDED_TIME': FieldValue.serverTimestamp(),
+                                  });
+
+                                  final newBuilding = BuildingNewModel(
+                                    id: docId,
+                                    buildingName: buildingName,
+                                    buildingNumber: buildingNumber,
+                                    routeNumber: route,
+                                  );
+                                  provider.buildingList.add(newBuilding);
+
+                                  provider.selectedBuilding = newBuilding;
                                   provider.buildingNameShiftCustomerController.text = buildingName;
                                   provider.buildingNumberShiftCustomerController.text = buildingNumber;
                                   provider.buildingNameAutoController.text = buildingName;
@@ -2324,6 +2472,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                   provider.routeController.text = route;
                                   provider.routeNo = route;
 
+                                  provider.notify();
                                   Navigator.pop(context);
                                 }
                               },

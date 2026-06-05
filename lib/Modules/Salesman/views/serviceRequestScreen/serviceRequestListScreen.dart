@@ -376,11 +376,16 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 onTap: () async {
                                   if (myTicketModelSm.acknowledgmentStatus !=
                                       'ACCEPTED') {
-                                    ScaffoldMessenger.of(context)
-                                        .showSnackBar(const SnackBar(
-                                      content:
-                                          Text("Please Accept the task first"),
-                                    ));
+                                    if (myTicketModelSm.callType == "SHIFT_LOCATION") {
+                                      var taskData = CustomerCareTaskClass.fromJson(myTicketModelSm.toMap());
+                                      callNext(EditShiftLocationScreen(taskData: taskData), context);
+                                    } else {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(const SnackBar(
+                                        content:
+                                            Text("Please Accept the task first"),
+                                      ));
+                                    }
                                     return;
                                   }
                                   switch (myTicketModelSm.callType) {
