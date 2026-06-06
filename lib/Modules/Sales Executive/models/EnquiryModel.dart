@@ -715,7 +715,7 @@ class AdminEnquiryModel {
   int requiredBottles;
   int dsrBottles;
   double customerPrice;
-  DateTime enquiryDate;
+  DateTime? enquiryDate;
   DateTime followUpDate;
   String whatsappNumber;
   List<dynamic> serviceDay;
@@ -1152,7 +1152,7 @@ class AdminEnquiryModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseList(map["DELIVERY_DAY"]),

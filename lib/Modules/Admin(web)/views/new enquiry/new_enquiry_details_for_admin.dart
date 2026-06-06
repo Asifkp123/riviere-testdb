@@ -242,7 +242,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       _buildInfoItem(label: 'Building Name', value: displayValue(pro.buildingNamesController.text)),
       _buildInfoItem(label: 'Room Numbers', value: displayValue(pro.roomNumberController.text)),
       _buildInfoItem(label: 'Added By', value: displayValue(enquiry.addedBy)),
-      _buildInfoItem(label: 'Added Date', value: outputDateFormat.format(enquiry.enquiryDate)),
+      _buildInfoItem(label: 'Added Date', value: enquiry.enquiryDate != null ? outputDateFormat.format(enquiry.enquiryDate!) : "-"),
       enquiry.customerCategory=="Watchman"? _buildInfoItem(label: 'Foc', value: pro.focBottlesController.text.isEmpty?"0":displayValue(pro.focBottlesController.text)):SizedBox(),
           enquiry.creditCustomer.toUpperCase()=="YES"? _buildInfoItem(label: 'Credit Customer', value: displayValue(enquiry.creditCustomer)):SizedBox(),
       enquiry.creditCustomer.toUpperCase()=="YES"? _buildInfoItem(label: 'Payment Mode', value: displayValue(enquiry.paymentMode)):SizedBox(),

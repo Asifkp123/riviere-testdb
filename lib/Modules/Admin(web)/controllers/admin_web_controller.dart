@@ -404,13 +404,18 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedCity(String city) {
+  Future<void> setSelectedCity(String city) async {
     print('Selected city: $city');
     selectedCityRegion = city;
     selectedEnquiryBy = null;
     selectedExecutive = null;
     executiveList.clear();
     routeController.clear();
+    
+    // Clear building lists synchronously to update UI at the same time
+    enquiryBuildingNameList.clear();
+    enquiryBuildingNumberList.clear();
+    
     notifyListeners();
 
     fetchInitialEnquiriesAlgolia(
@@ -426,6 +431,103 @@ class AdminWebProvider with ChangeNotifier {
       locationQuery: selectedEnquiryLocation,
     );
     // fetchExecutivesByRegion(selectedCityRegion);
+    await fetchBuildingsRegionWise(city);
+  }
+
+  Future<void> fetchBuildingsRegionWise(String region) async {
+    try {
+      print("fetchBuildingsRegionWise called with region: '$region'");
+      enquiryBuildingNameList.clear();
+      enquiryBuildingNumberList.clear();
+
+      if (region == 'All' || region.isEmpty) {
+        print("Region is 'All' or empty. Returning.");
+        notifyListeners();
+        return;
+      }
+
+      final String trimmedRegion = region.trim();
+      final List<String> regionVariants = [
+        trimmedRegion,
+        trimmedRegion.toLowerCase(),
+        trimmedRegion.toUpperCase(),
+        trimmedRegion.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
+      ].toSet().toList();
+
+      print("Region variants for query: $regionVariants");
+
+      String? regionId;
+      final QuerySnapshot regionSnapshot = await db
+          .collection("REGIONS")
+          .where("REGION_NAME", whereIn: regionVariants)
+          .get();
+      if (regionSnapshot.docs.isNotEmpty) {
+        regionId = regionSnapshot.docs.first.id;
+        print("Found regionId: '$regionId' for region name: '$region'");
+      } else {
+        print("Could not find regionId in REGIONS collection for region name: '$region'");
+      }
+
+      // Diagnostic: print first 5 buildings in the collection to inspect field names
+      final QuerySnapshot diagSnapshot = await db.collection("BUILDINGS").limit(5).get();
+      print("Diagnostic: Printing first 5 buildings from collection 'BUILDINGS':");
+      for (var doc in diagSnapshot.docs) {
+        print("Doc ${doc.id}: ${doc.data()}");
+      }
+
+      QuerySnapshot querySnapshot;
+
+      querySnapshot = await db
+          .collection("BUILDINGS")
+          .where("REGION", whereIn: regionVariants)
+          .get();
+      print("Query by REGION returned ${querySnapshot.docs.length} buildings.");
+
+      if (querySnapshot.docs.isEmpty && regionId != null) {
+        querySnapshot = await db
+            .collection("BUILDINGS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .get();
+        print("Query by REGION_ID (String) returned ${querySnapshot.docs.length} buildings.");
+      }
+
+      if (querySnapshot.docs.isEmpty && regionId != null) {
+        final int? regionIdInt = int.tryParse(regionId);
+        if (regionIdInt != null) {
+          querySnapshot = await db
+              .collection("BUILDINGS")
+              .where("REGION_ID", isEqualTo: regionIdInt)
+              .get();
+          print("Query by REGION_ID (int) returned ${querySnapshot.docs.length} buildings.");
+        }
+      }
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final List<String> names = [];
+        final List<String> numbers = [];
+        for (var doc in querySnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final String name = data["BUILDING_NAME"]?.toString() ?? "";
+          final String number = data["BUILDING_NUMBER"]?.toString() ?? "";
+          if (name.trim().isNotEmpty) names.add(name.trim());
+          if (number.trim().isNotEmpty) numbers.add(number.trim());
+        }
+        enquiryBuildingNameList = names.toSet().toList();
+        enquiryBuildingNameList.sort();
+
+        enquiryBuildingNumberList = numbers.toSet().toList();
+        enquiryBuildingNumberList.sort();
+        
+        print("Loaded ${enquiryBuildingNameList.length} unique names and ${enquiryBuildingNumberList.length} unique numbers.");
+      } else {
+        print("No buildings matched after all fallbacks.");
+      }
+
+      notifyListeners();
+    } catch (e, st) {
+      print("Error fetching buildings region-wise: $e");
+      print(st);
+    }
   }
 
   String? selectedEnquiryBy;
@@ -556,6 +658,7 @@ class AdminWebProvider with ChangeNotifier {
     selectedCityRegion = regionName;
     selectedRoute = routeNo;
     await fetchSavedEnquiriesForRegionAndRoute(regionID, routeNo, null, null);
+    await fetchBuildingsRegionWise(regionName);
 
     print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
 
@@ -594,6 +697,7 @@ class AdminWebProvider with ChangeNotifier {
       null,
       isNewQuery: true,
     );
+    await fetchBuildingsRegionWise(regionName);
 
     print('Refresh completed. selectedRoute: $selectedRoute');
     isFetching = false;
@@ -604,6 +708,7 @@ class AdminWebProvider with ChangeNotifier {
     selectedCityRegion = regionName;
     selectedRoute = routeNoSelected;
     notifyListeners();
+    fetchBuildingsRegionWise(regionName);
   }
 
   void performSearch({
@@ -636,9 +741,9 @@ class AdminWebProvider with ChangeNotifier {
           normalizedExecutiveName.isEmpty ||
           enquiry.addedBy == normalizedExecutiveName;
       final enquiryDate = enquiry.enquiryDate;
-      final matchesDate =
+      final matchesDate = enquiryDate != null &&
           enquiryDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
-              enquiryDate.isBefore(toDate.add(const Duration(days: 1)));
+          enquiryDate.isBefore(toDate.add(const Duration(days: 1)));
 
       // Enhanced debugging output
       print('Checking Enquiry: ${enquiry.toString()}');
@@ -718,7 +823,9 @@ class AdminWebProvider with ChangeNotifier {
     for (var enquiry in filteradminEnquiriesList) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy HH:mm').format(enquiry.enquiryDate);
+          .value = enquiry.enquiryDate != null
+              ? DateFormat('dd/MM/yyyy HH:mm').format(enquiry.enquiryDate!)
+              : "-";
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
@@ -790,7 +897,6 @@ class AdminWebProvider with ChangeNotifier {
 
       row++;
     }
-
     try {
       final bytes = excel.save();
 
@@ -1175,8 +1281,8 @@ class AdminWebProvider with ChangeNotifier {
       List<AdminEnquiryModel> newEnquiries = [];
       for (final doc in snap.docs) {
         final map = doc.data() as Map<String, dynamic>;
-        DateTime enquiryDate =
-            (map['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+        DateTime? enquiryDate =
+            (map['ENQUIRY_DATE'] as Timestamp?)?.toDate();
         DateTime followUpDate =
             (map['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
         final dynamic phoneData = map['CUSTOMER_PHONE'];
@@ -1421,24 +1527,26 @@ class AdminWebProvider with ChangeNotifier {
 
     // Extract unique building names and numbers for filtering
     // Only update these if we are not currently filtering by them to avoid losing options
-    if (selectedEnquiryBuildingName == null ||
-        selectedEnquiryBuildingName!.isEmpty) {
-      enquiryBuildingNameList = results
-          .map((e) => e.buildingName ?? "")
-          .where((name) => name.isNotEmpty)
-          .toSet()
-          .toList();
-      enquiryBuildingNameList.sort();
-    }
+    if (selectedCityRegion == 'All') {
+      if (selectedEnquiryBuildingName == null ||
+          selectedEnquiryBuildingName!.isEmpty) {
+        enquiryBuildingNameList = results
+            .map((e) => e.buildingName ?? "")
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList();
+        enquiryBuildingNameList.sort();
+      }
 
-    if (selectedEnquiryBuildingNumber == null ||
-        selectedEnquiryBuildingNumber!.isEmpty) {
-      enquiryBuildingNumberList = results
-          .map((e) => e.buildingNumber ?? "")
-          .where((num) => num.isNotEmpty)
-          .toSet()
-          .toList();
-      enquiryBuildingNumberList.sort();
+      if (selectedEnquiryBuildingNumber == null ||
+          selectedEnquiryBuildingNumber!.isEmpty) {
+        enquiryBuildingNumberList = results
+            .map((e) => e.buildingNumber ?? "")
+            .where((num) => num.isNotEmpty)
+            .toSet()
+            .toList();
+        enquiryBuildingNumberList.sort();
+      }
     }
 
     if (selectedEnquiryLocation == null || selectedEnquiryLocation!.isEmpty) {
@@ -1882,10 +1990,10 @@ class AdminWebProvider with ChangeNotifier {
       for (final element in hits) {
         final map = Map<String, dynamic>.from(element as Map);
 
-        DateTime enquiryDate =
+        DateTime? enquiryDate =
             (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
                 ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
-                : DateTime.now();
+                : null;
 
         DateTime followUpDate =
             (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
@@ -1960,7 +2068,12 @@ class AdminWebProvider with ChangeNotifier {
         ));
       }
 
-      tempList.sort((a, b) => b.enquiryDate.compareTo(a.enquiryDate));
+      tempList.sort((a, b) {
+        if (a.enquiryDate == null && b.enquiryDate == null) return 0;
+        if (a.enquiryDate == null) return 1;
+        if (b.enquiryDate == null) return -1;
+        return b.enquiryDate!.compareTo(a.enquiryDate!);
+      });
       return tempList;
     } catch (e, st) {
       print("Algolia search error in enquiries: $e\n$st");
@@ -2077,10 +2190,10 @@ class AdminWebProvider with ChangeNotifier {
       for (final element in hits) {
         final map = Map<String, dynamic>.from(element as Map);
 
-        DateTime enquiryDate =
+        DateTime? enquiryDate =
             (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
                 ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
-                : DateTime.now();
+                : null;
 
         DateTime followUpDate =
             (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
@@ -2154,7 +2267,12 @@ class AdminWebProvider with ChangeNotifier {
         ));
       }
 
-      tempList.sort((a, b) => b.enquiryDate.compareTo(a.enquiryDate));
+      tempList.sort((a, b) {
+        if (a.enquiryDate == null && b.enquiryDate == null) return 0;
+        if (a.enquiryDate == null) return 1;
+        if (b.enquiryDate == null) return -1;
+        return b.enquiryDate!.compareTo(a.enquiryDate!);
+      });
       // print('Converted ${tempList.length} items to AdminEnquiryModel');
       return tempList;
     } catch (e, st) {
