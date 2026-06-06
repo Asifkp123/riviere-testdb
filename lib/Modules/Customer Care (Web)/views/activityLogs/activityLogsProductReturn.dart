@@ -598,7 +598,11 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                         height), // Time Of Order
 
                                                     tableCellText(
-                                                        activity.assignedTo,
+                                                        activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                            ? activity.assignedRoute
+                                                            : activity.assignedStaffName.isNotEmpty
+                                                            ? activity.assignedStaffName.join(', ')
+                                                            : '',
                                                         width,
                                                         height), // Assigned To
                                                     tableCellText(

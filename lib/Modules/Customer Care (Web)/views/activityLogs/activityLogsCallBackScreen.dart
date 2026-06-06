@@ -257,7 +257,11 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                       // tableCellText(activity.mainIssue, width, height),
                                                       // tableCellText(activity.complaintBrief, width, height),
                                                       tableCellText(
-                                                          activity.assignedTo,
+                                                          activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                              ? activity.assignedRoute
+                                                              : activity.assignedStaffName.isNotEmpty
+                                                              ? activity.assignedStaffName.join(', ')
+                                                              : '',
                                                           width,
                                                           height),
                                                       tableCellText(
@@ -357,7 +361,7 @@ class Activitylogscallbackscreen extends StatelessWidget {
                         },
                       ),
                     ),
-                    const ActivityLogPaginationWidget(callType: "TICKET"),
+                    const ActivityLogPaginationWidget(callType: "CALL_BACK"),
                   ],
                 ),
               ),

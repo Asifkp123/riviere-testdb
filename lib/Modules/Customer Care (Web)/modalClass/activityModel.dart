@@ -934,6 +934,39 @@ class ActivityModel {
         ' customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute,'
         ' addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, acknowledgedBy: $acknowledgedBy, completedBy: $completedBy, remarks: $remarks)';
   }
+
+  String get correspondedStatus {
+    switch (callType.trim().toUpperCase()) {
+      case 'CALL_BACK':
+        return calledStatus;
+      case 'TICKET':
+        return otherCallStatus;
+      case 'PHONEORDER':
+        return phoneOrderDeliveryStatus == "-"
+            ? "Pending"
+            : (phoneOrderDeliveryStatus.toUpperCase() == "CANCELLED"
+                ? "Cancelled"
+                : (phoneOrderDeliveryStatus.toUpperCase() == "RESCHEDULED"
+                    ? "Rescheduled"
+                    : "Delivered"));
+      case 'SHIFT_LOCATION':
+        return shiftedStatus;
+      case 'MARK VACATION':
+        return vacationStatus;
+      case 'PRODUCT RETURN':
+        return returnStatus;
+      case 'OTHERCALL':
+        return otherCallStatus;
+      case 'NEW_CONNECTION':
+      case 'SERVICE_REQUEST':
+      case 'NEW CUSTOMER':
+        return customerStatus;
+      case 'CANCELLED_ORDER':
+        return cancelledOrderStatus;
+      default:
+        return calledStatus.isNotEmpty && calledStatus != "-" ? calledStatus : otherCallStatus;
+    }
+  }
 }
 
 class CustomerModel2 {

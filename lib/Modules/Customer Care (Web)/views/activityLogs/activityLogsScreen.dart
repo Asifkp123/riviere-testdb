@@ -25,6 +25,7 @@ import 'activityLogsProductReturn.dart';
 import 'activityLogsServiceRequestsScreen.dart';
 import 'activyLogsTicketRised.dart';
 import 'activityLogsCancelledOrderScreen.dart';
+import 'activityLogsAllScreen.dart';
 
 class Activitylogsscreen extends StatefulWidget {
   const Activitylogsscreen({super.key});
@@ -558,16 +559,17 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
               sizedBoxHT16,
               Expanded(
                 child: IndexedStack(index: carePro.selectedTabIndex, children: [
-                  TabContent(tabName: "Call Back"), // Index 0
-                  TabContent(tabName: "Tickets Raised"), // Index 0
-                  TabContent(tabName: "Phone Orders"), // Index 1
-                  TabContent(tabName: "Location Shifted"), // Index 2
-                  TabContent(tabName: "On vacation"), // Index 3
-                  TabContent(tabName: "Return Product"), // Index 4
-                  TabContent(tabName: "Other"), // Index 5
-                  TabContent(tabName: "New Connection"), // Index 7
-                  TabContent(tabName: "Service Request"), // Index 8
-                  TabContent(tabName: "Cancelled Orders"), // Index 9
+                  TabContent(tabName: "All"), // Index 0
+                  TabContent(tabName: "Call Back"), // Index 1
+                  TabContent(tabName: "Tickets Raised"), // Index 2
+                  TabContent(tabName: "Phone Orders"), // Index 3
+                  TabContent(tabName: "Location Shifted"), // Index 4
+                  TabContent(tabName: "On vacation"), // Index 5
+                  TabContent(tabName: "Return Product"), // Index 6
+                  TabContent(tabName: "Other"), // Index 7
+                  TabContent(tabName: "New Connection"), // Index 8
+                  TabContent(tabName: "Service Request"), // Index 9
+                  TabContent(tabName: "Cancelled Orders"), // Index 10
                 ]),
               ),
             ],
@@ -648,6 +650,8 @@ class TabContent extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     switch (tabName) {
+      case "All":
+        return ActivityLogsAllScreen();
       case "Tickets Raised":
         return ActivityLogsTicketRisedScreen();
       case "Call Back":

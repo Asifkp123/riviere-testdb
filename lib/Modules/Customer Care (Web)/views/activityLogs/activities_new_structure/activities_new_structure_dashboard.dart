@@ -4264,7 +4264,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
               Expanded(
-                  child: _buildDetailItem('Assigned to', activity.assignedTo)),
+                  child: _buildDetailItem('Assigned to',  activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                      ? activity.assignedRoute
+                      : activity.assignedStaffName.isNotEmpty
+                      ? activity.assignedStaffName.join(', ')
+                      : '',)),
               Expanded(
                   child: _buildDetailItem(
                       'Sales Manager',

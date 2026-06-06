@@ -287,7 +287,11 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                     height,
                                                   ),
                                                   tableCellText(
-                                                      activity.assignedTo,
+                                                      activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                          ? activity.assignedRoute
+                                                          : activity.assignedStaffName.isNotEmpty
+                                                          ? activity.assignedStaffName.join(', ')
+                                                          : '',
                                                       width,
                                                       height),
                                                   tableCellText(

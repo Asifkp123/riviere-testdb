@@ -75,7 +75,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               value.resetFilterActivityLogsFilters();
-                              value.applyInitalActivityLogs("CALL_BACK");
+                              value.applyInitalActivityLogs("ALL");
                               // value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
 
@@ -334,11 +334,25 @@ class ActivityLogs_Widget extends StatelessWidget {
                   fontweight: wt400,
                   color: grey5454,
                 ),
-                Text_Widget(
-                  text: "Order No: ${log.orderNumber}",
-                  fontSize: font10,
-                  fontweight: wt500,
-                  color: grey5454,
+                Column(
+                  children: [
+                    Text_Widget(
+                      text: "Order No: ${log.orderNumber}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                    Text_Widget(
+                      text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                          ? log.assignedRoute
+                          : log.assignedStaffName.isNotEmpty
+                          ? log.assignedStaffName.join(', ')
+                          : ''}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -809,11 +823,25 @@ class ActivityLogs_Widget extends StatelessWidget {
                   fontweight: wt400,
                   color: grey5454,
                 ),
-                Text_Widget(
-                  text: "Order No: ${log.orderNumber}",
-                  fontSize: font10,
-                  fontweight: wt500,
-                  color: grey5454,
+                Column(
+                  children: [
+                    Text_Widget(
+                      text: "Order No: ${log.orderNumber}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                    Text_Widget(
+                      text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                          ? log.assignedRoute
+                          : log.assignedStaffName.isNotEmpty
+                          ? log.assignedStaffName.join(', ')
+                          : ''}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1350,11 +1378,25 @@ class ActivityLogs_Widget extends StatelessWidget {
                   fontweight: wt400,
                   color: grey5454,
                 ),
-                Text_Widget(
-                  text: "Order No: ${log.orderNumber}",
-                  fontSize: font10,
-                  fontweight: wt500,
-                  color: grey5454,
+                Column(
+                  children: [
+                    Text_Widget(
+                      text: "Order No: ${log.orderNumber}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                    Text_Widget(
+                      text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                          ? log.assignedRoute
+                          : log.assignedStaffName.isNotEmpty
+                          ? log.assignedStaffName.join(', ')
+                          : ''}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ],
                 ),
               ],
             ),
