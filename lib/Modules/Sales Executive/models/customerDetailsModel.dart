@@ -560,7 +560,8 @@ class CustomerDetailsModel {
             productImage: value.productImage,
             quantity: value.quantity,
             plans: value.plans,
-            originalPrice: value.originalPrice);
+            originalPrice: value.originalPrice,
+            piecesCount: value.piecesCount);
       }
     });
 
@@ -1134,6 +1135,7 @@ class ProductsModel {
   final int salesQty;
   final int facilityQty;
   String productStatus;
+  int? piecesCount;
   ProductsModel({
     required this.productId,
     required this.productName,
@@ -1152,6 +1154,7 @@ class ProductsModel {
     this.salesQty = 0,
     this.facilityQty = 0,
     this.productStatus = '',
+    this.piecesCount,
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -1174,6 +1177,7 @@ class ProductsModel {
       facilityQty: (map['FACILITY_QUANTITY'] ?? 0).toInt(),
       originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
       productStatus: map['PRODUCT_STATUS'] as String? ?? '',
+      piecesCount: map['PIECES_COUNT'] != null ? (map['PIECES_COUNT'] as num).toInt() : null,
     );
   }
 
@@ -1193,6 +1197,7 @@ class ProductsModel {
       'FOC_APPROVAL_STATUS': focApprovalStatus,
       'SALE_QUANTITY': salesQty,
       'FACILITY_QUANTITY': facilityQty,
+      if (piecesCount != null) 'PIECES_COUNT': piecesCount,
     };
   }
 
@@ -1210,6 +1215,7 @@ class ProductsModel {
     int? saleCount,
     String? agreementType,
     String? returnProductId,
+    int? piecesCount,
   }) {
     return ProductsModel(
       productId: productId ?? this.productId,
@@ -1226,6 +1232,7 @@ class ProductsModel {
       returnProductId: returnProductId ?? this.returnProductId,
       approvalStatus: approvalStatus ?? this.approvalStatus,
       focApprovalStatus: focApprovalStatus ?? this.focApprovalStatus,
+      piecesCount: piecesCount ?? this.piecesCount,
     );
   }
 
@@ -1243,6 +1250,7 @@ class ProductsModel {
       productCategory: productCategory,
       salesCount: salesCount,
       agreementType: agreementType,
+      piecesCount: piecesCount,
     );
   }
 }

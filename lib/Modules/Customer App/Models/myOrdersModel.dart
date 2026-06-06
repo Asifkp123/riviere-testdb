@@ -144,6 +144,7 @@ class BillProductModel {
   final double price;
   final int quantity;
   final double productVatAmountTotal;
+  final int? piecesCount;
 
   BillProductModel({
     required this.name,
@@ -153,6 +154,7 @@ class BillProductModel {
     required this.price,
     required this.quantity,
     required this.productVatAmountTotal,
+    this.piecesCount,
   });
 
   factory BillProductModel.fromMap(Map<String, dynamic> map) {
@@ -164,6 +166,7 @@ class BillProductModel {
       price: (map['PRICE'] ?? 0).toDouble(),
       quantity: (map['QUANTITY'] ?? 0).toInt(),
       productVatAmountTotal: (map['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
+      piecesCount: map['PIECES_COUNT'] != null ? (map['PIECES_COUNT'] as num).toInt() : null,
     );
   }
 }

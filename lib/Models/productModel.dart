@@ -94,6 +94,7 @@ class ProductModel {
   TextEditingController focController;
   TextEditingController salesCountController;
   Timer? removalDebounce;
+  int? piecesCount;
   ProductModel(
     this.productId,
     this.productImage,
@@ -116,6 +117,7 @@ class ProductModel {
     this.salesQty = 0,
     this.facilityQty = 0,
     this.productStatus = "Stand By",
+    this.piecesCount,
   })  : editedPrice = price,
         priceController = TextEditingController(text: price.toString()),
         focController = TextEditingController(text: '0'),
@@ -143,6 +145,7 @@ class ProductModel {
     String? approvalStatus,
     String? focApprovalStatus,
     String? productStatus,
+    int? piecesCount,
   }) {
     return ProductModel(
       productId ?? this.productId,
@@ -166,6 +169,7 @@ class ProductModel {
       salesQty: salesQty ?? this.salesQty,
       facilityQty: facilityQty ?? this.facilityQty,
       productStatus: productStatus ?? this.productStatus,
+      piecesCount: piecesCount ?? this.piecesCount,
     )..priceController = priceController ?? this.priceController;
   }
 }
