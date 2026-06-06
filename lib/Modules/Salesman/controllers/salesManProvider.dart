@@ -2486,6 +2486,7 @@ class SalesManProvider extends ChangeNotifier {
             map["LAND_MARK"] ?? "",
             map["ADDED_BY_NAME"] ?? "",
             map["REMARKS"] ?? "",
+            map["CUSTOMER_COMMON_REMARK"] ?? "",
             map["SECTION"] ?? "",
             map["CREDIT_LIMIT"] ?? "",
             map["PAYMENT_MODE"] ?? "",

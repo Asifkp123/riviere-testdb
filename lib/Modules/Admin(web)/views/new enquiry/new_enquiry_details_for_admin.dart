@@ -22,13 +22,12 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
 
-
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.all(8),
-        child: Consumer<AdminProvider>(
-          builder: (context, controller, child) {
+        child: Consumer<AdminWebProvider>(
+          builder: (context, adWebPro, child) {
             return Container(
               decoration: const BoxDecoration(
                 color: whiteFFFF,
@@ -42,17 +41,29 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: Consumer2<AdminProvider,AdminWebProvider>(
-                  builder: (context,adPro,adWebPro,_) {
-                    return Column(
-                      children: [
-                        _buildHeader(width, context),
-                        sizedBoxHT20,
-                        _buildCustomerDetailsCard(context, adPro.isExpanded,enquiry,adWebPro),
-                      ],
-                    );
-                  }
-                ),
+                child: adWebPro.isLoadingEnquiry
+                    ? Column(
+                        children: [
+                          _buildHeader(width, context),
+                          const Expanded(
+                            child: Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Consumer<AdminProvider>(
+                        builder: (context, adPro, _) {
+                          return Column(
+                            children: [
+                              _buildHeader(width, context),
+                              sizedBoxHT20,
+                              _buildCustomerDetailsCard(
+                                  context, adPro.isExpanded, enquiry, adWebPro),
+                            ],
+                          );
+                        },
+                      ),
               ),
             );
           },

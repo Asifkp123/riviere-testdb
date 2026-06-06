@@ -372,9 +372,9 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Text(
-                          widget.items.remark,
+                          widget.items.commonCustomerRemark,
                           style: const TextStyle(
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: blue3F9D,
                           ),
