@@ -129,7 +129,7 @@ Widget allContent(BuildContext context, String selectedCity,
                                       sizedBoxHT10,
                                       Row(
                                         mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
@@ -150,6 +150,7 @@ Widget allContent(BuildContext context, String selectedCity,
                                           ),
                                           Row(
                                             children: [
+                                              sizedBoxWT5,
                                               Image.asset(
                                                   'assets/icons/mage_building-b.png',
                                                   width: MediaQuery.of(context)
