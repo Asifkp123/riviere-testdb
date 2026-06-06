@@ -394,6 +394,7 @@ class CustomerCardWidget extends StatelessWidget {
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Text(
+                        textAlign: TextAlign.start,
                         enquiry.commonCustomerRemark,
                         style: const TextStyle(
                           fontSize: 12,
