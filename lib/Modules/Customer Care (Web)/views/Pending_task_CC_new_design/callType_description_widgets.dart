@@ -210,49 +210,52 @@ print(" task.selectedChannel");
                                                             ),
                                                           ),
                                                           const SizedBox(width: 30),
-                                                          Center(
-                                                            child: Text(task.callType,
-                                                              style: GoogleFonts.poppins(
-                                                                color: black5454,
-                                                                fontWeight: FontWeight
-                                                                    .w400,
-                                                                fontSize: 12,
+                                                          SizedBox(
+                                                            // width: callTypeWidth,
+                                                            child: ColorFiltered(
+                                                              colorFilter: ColorFilter.mode(
+                                                                Colors.grey[600]!,
+                                                                BlendMode.srcIn,
+                                                              ),
+                                                              child: SizedBox(
+                                                                // width: 21,
+                                                                // height: 21,
+                                                                child: Image.asset(
+                                                                  taskProvider.getDisplayCallTypeIcons(task.callType),
+                                                                  width: 16,
+                                                                  height: 16,
+                                                                  color: Colors.grey[600],
+                                                                  // width: 24,
+                                                                  // height: 24,
+                                                                  errorBuilder: (context, error, stackTrace) {
+                                                                    // Fallback to text if image fails to load
+                                                                    return SizedBox(
+                                                                      width: 16,
+                                                                      child: Text(
+                                                                        taskProvider.getDisplayCallType(task.callType),
+                                                                        style: GoogleFonts.poppins(
+                                                                          color: Colors.grey[600],
+                                                                          fontWeight: FontWeight.w400,
+                                                                          fontSize: 12,
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                ),
                                                               ),
                                                             ),
+                                                          ),
+                                                          const SizedBox(width: 30),
+                                                          Image.asset(
+                                                            _getChannelIcon(task.selectedChannel),
+                                                            width: 16,
+                                                            height: 16,
+                                                            color: Colors.grey[600],
                                                           ),
                                                         ],
                                                       ),
                                                     ),
                                                     // const SizedBox(width: 55),
-                                                   Expanded(
-                                                     child: Row(mainAxisAlignment: MainAxisAlignment.start,
-                                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                                          children: [
-                                                            Image.asset(
-                                                              _getChannelIcon(task.selectedChannel),
-                                                              width: 16,
-                                                              height: 16,
-                                                              color: Colors.grey[600],
-                                                            ),
-                                                            const SizedBox(width: 4),
-                                                            Flexible(
-                                                              child: Text(
-                                                                task.selectedChannel.isNotEmpty
-                                                                    ? task.selectedChannel.trim() =="WhatsApp"?
-                                                                "Wati":task.selectedChannel
-
-                                                                    : "Call",
-                                                                // overflow: TextOverflow.ellipsis,
-                                                                style: GoogleFonts.poppins(
-                                                                  color: Colors.grey[600],
-                                                                  fontWeight: FontWeight.w400,
-                                                                  fontSize: 13,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                   ),
                                                   ],
                                                 ),
                                                 Row(
