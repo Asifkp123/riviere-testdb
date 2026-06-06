@@ -4,75 +4,87 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Providers/MainProvider.dart';
-import '../../../../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
-import '../../../../Sales Executive/models/customerDetailsModel.dart';
-import '../../../../Sales Executive/views/homeScreen/salesDetailsScreenForHomeScreenTabSalesCustomers.dart';
-import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../../controllers/customerDetailScreenController.dart';
 import '../../../controllers/customerStatusScreenController.dart';
 import '../../../controllers/serviceAgreementController.dart';
 
+import '../views/customerAdvancedSearch/customersAdvancedSearch.dart';
+
 class SalesmanCustomersList extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,route,fromWhere;
-  SalesmanCustomersList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere});
+  String userId, userName, userPhone, region, regionId, route, fromWhere;
+  SalesmanCustomersList(
+      {super.key,
+      required this.userId,
+      required this.userName,
+      required this.userPhone,
+      required this.region,
+      required this.regionId,
+      required this.route,
+      required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SingleChildScrollView(
-      child: Consumer4<CustomerStatusScreenProvider,CustomerDetailsProvider,SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
-          builder: (context25,custPro,value,salesExHomePro,saleExPro,child) {
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                child: Consumer<SalesExecutiveProvider>(
-                    builder: (context34,saleExProvider,child) {
-                      return SearchBar_Widget(
+      child: Consumer4<CustomerStatusScreenProvider, CustomerDetailsProvider,
+              SalesExecutiveHomeScreenProvider, SalesExecutiveProvider>(
+          builder:
+              (context25, custPro, value, salesExHomePro, saleExPro, child) {
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context34, saleExProvider, child) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: SearchBar_Widget(
                         label: 'Search',
                         controller: saleExProvider.searchController,
-                        readOnly: saleExProvider.selectedContainer.isEmpty?true:false,
+                        readOnly:
+                            saleExProvider.selectedContainer.isEmpty ? true : false,
                         containerWidget: saleExProvider.selectedContainer.isNotEmpty
                             ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            sizedBoxWT5,
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text_Widget(
-                                text: saleExProvider.selectedContainer,
-                                fontSize: font14,
-                                fontweight: wt400,
-                                color: blue3F9D,
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.close, color: blue3F9D),
-                              onPressed: () {
-                                saleExProvider.clearCustomerSearch();
-                              },
-                              constraints: const BoxConstraints(),
-                              padding: EdgeInsets.zero,
-                            ),
-                          ],
-                        ) : null,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  sizedBoxWT5,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text_Widget(
+                                      text: saleExProvider.selectedContainer,
+                                      fontSize: font14,
+                                      fontweight: wt400,
+                                      color: blue3F9D,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.close, color: blue3F9D),
+                                    onPressed: () {
+                                      saleExProvider.clearCustomerSearch();
+                                    },
+                                    constraints: const BoxConstraints(),
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                ],
+                              )
+                            : null,
                         onSubmitted: (value) {
                           saleExProvider.isTextFieldIsActivated = false;
                         },
@@ -80,163 +92,227 @@ class SalesmanCustomersList extends StatelessWidget {
                           saleExProvider.showSearchFilters();
                         },
                         onChanged: (text) {
-
                           saleExProvider.searchCustomers(
-                              saleExProvider.selectedContainer,userId,regionId,route,text);
+                              saleExProvider.selectedContainer,
+                              userId,
+                              regionId,
+                              route,
+                              text);
                         },
                         suffixIcon: saleExProvider.isSearching
                             ? IconButton(
-                          icon: const Icon(Icons.close, color: blue3F9D),
-                          onPressed: () {
-                            saleExProvider.clearAllCustomerSearch();
-                          },
-                        ) : null,
-                      );
-                    }
-                ),
-              ),
-              if (saleExPro.isTextFieldIsActivated == true)
-                if (saleExPro.selectedContainer.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => saleExPro.onContainerSelected('Customer'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text_Widget(
-                                text: 'Customers',
-                                fontSize: font14,
-                                fontweight: wt400,
-                                color: blue3F9D,
-                              ),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => saleExPro.onContainerSelected('Building'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text_Widget(
-                                text: 'Buildings',
-                                fontSize: font14,
-                                fontweight: wt400,
-                                color: blue3F9D,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                                icon: const Icon(Icons.close, color: blue3F9D),
+                                onPressed: () {
+                                  saleExProvider.clearAllCustomerSearch();
+                                },
+                              )
+                            : null,
+                      ),
                     ),
-                  )
-                else
-                  const SizedBox(),
-
-              Consumer2<SalesExecutiveProvider,MainProvider>(
-                  builder: (context23,salesExPro,mainPro,child) {
-                  return salesExPro.isLoadingCustomers?
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () {
+                        callNext(
+                          CustomersAdvancedSearch(
+                            userId: userId,
+                            userName: userName,
+                            userPhone: userPhone,
+                            region: region,
+                            regionId: regionId,
+                            route: route,
+                            fromWhere: fromWhere,
+                          ),
+                          context,
+                        );
+                      },
+                      child: Container(
+                        height: 50,
+                        width: 50,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xffDEDEDE)),
+                        ),
+                        child: const Icon(
+                          Icons.tune,
+                          color: blue3F9D,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ),
+            if (saleExPro.isTextFieldIsActivated == true)
+              if (saleExPro.selectedContainer.isEmpty)
+                Padding(
+                  padding:
+                      const EdgeInsets.only(left: 14, right: 14, bottom: 14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () =>
+                              saleExPro.onContainerSelected('Customer'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text_Widget(
+                              text: 'Customers',
+                              fontSize: font14,
+                              fontweight: wt400,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () =>
+                              saleExPro.onContainerSelected('Building'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text_Widget(
+                              text: 'Buildings',
+                              fontSize: font14,
+                              fontweight: wt400,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                const SizedBox(),
+            Consumer2<SalesExecutiveProvider, MainProvider>(
+                builder: (context23, salesExPro, mainPro, child) {
+              return salesExPro.isLoadingCustomers
+                  ?
                   // return salesExPro.isHomeListLoading?
-                  Image.asset('assets/loading.gif', scale: 4.5,):
-                 salesExPro.searchAllCustomersList.isEmpty?SizedBox(
-                    height: height/2,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
-                        Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.2,),
-                        Text_Widget(
-                          text: "No Customers yet!",
-                          fontSize: font14,
-                          fontweight: wt500,
-                          color: Colors.black,
-                        ),
-
-                      ],
-                    ),
-                  ):
-                    ListView.separated(
-                      shrinkWrap: true,
-                        itemCount: salesExPro.searchAllCustomersList.length,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context62, index) => InkWell(
-                          onTap: () {
-                            print("eeeeeeeeeeeee");
-                            showDialog(
-                              context: context,
-                              barrierDismissible: false,
-                              builder: (context) {
-                                return Center(
-                                  child: Image.asset(
-                                    'assets/loading.gif',
-                                    scale: 4.5,
-                                  ),
+                  Image.asset(
+                      'assets/loading.gif',
+                      scale: 4.5,
+                    )
+                  : salesExPro.searchAllCustomersList.isEmpty
+                      ? SizedBox(
+                          height: height / 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                              Image.asset(
+                                "assets/saleExecutive/emptyCustomerLIst.png",
+                                scale: 1.2,
+                              ),
+                              Text_Widget(
+                                text: "No Customers yet!",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: salesExPro.searchAllCustomersList.length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context62, index) => InkWell(
+                              onTap: () {
+                                print("eeeeeeeeeeeee");
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) {
+                                    return Center(
+                                      child: Image.asset(
+                                        'assets/loading.gif',
+                                        scale: 4.5,
+                                      ),
+                                    );
+                                  },
                                 );
+
+                                salesExPro.clearPickUpControllers();
+                                mainPro.toggleDismiss();
+                                salesExPro.setFollowupNotRequired(false);
+
+                                salesExPro
+                                    .getCustomerDetailsFromCustomers(salesExPro
+                                        .searchAllCustomersList[index]
+                                        .customerId)
+                                    .then((customerDetailsModel) {
+                                  if (customerDetailsModel != null) {
+                                    final dateProvider = Provider.of<
+                                            ServiceAgreementProviderForSalesMan>(
+                                        context,
+                                        listen: false);
+                                    salesExPro.weeklyAverageConsumption(
+                                        customerDetailsModel.customerId);
+                                    dateProvider.setDndStatusForCustomer(
+                                        customerDetailsModel.enableDndStatus!);
+                                    salesExPro.enquiryCustomerFOCBottleCt.text =
+                                        customerDetailsModel.focBottlesCount
+                                            .toString();
+                                    salesExPro.notifyListeners();
+                                    salesExPro.toggleFOCEdit(false);
+                                    print("adjhbvjhdf " +
+                                        customerDetailsModel.customerId);
+
+                                    //close dialog context
+                                    Navigator.of(context).pop();
+
+                                    callNext(
+                                        CustomerDetailsScreenForSalesman(
+                                          customerData: customerDetailsModel,
+                                          addedById: userId,
+                                          addedByPhone: userPhone,
+                                          addedByName: userName,
+                                          fromWhere: fromWhere,
+                                        ),
+                                        context);
+
+                                    // if(salesExPro.searchAllCustomersList[index].enquiryStatus!="SALE"){
+                                    //   callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
+                                    // }else{
+                                    //   callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
+                                    //   salesExPro.downloadLoaderOff();
+                                    // }
+                                  } else {
+                                    //close dialog context
+                                    Navigator.of(context).pop();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                'Customer details not found')));
+                                  }
+                                });
                               },
-                            );
-
-                            salesExPro.clearPickUpControllers();
-                            mainPro.toggleDismiss();
-                            salesExPro.setFollowupNotRequired(false);
-
-                            salesExPro.getCustomerDetailsFromCustomers(salesExPro.searchAllCustomersList[index].customerId).then((customerDetailsModel) {
-                              if (customerDetailsModel != null) {
-                                final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
-                                salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
-                                dateProvider.setDndStatusForCustomer(customerDetailsModel.enableDndStatus!);
-                                salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
-                                salesExPro.notifyListeners();
-                                salesExPro.toggleFOCEdit(false);
-                                print("adjhbvjhdf "+customerDetailsModel.customerId);
-
-                                //close dialog context
-                                Navigator.of(context).pop();
-
-
-                                callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName, fromWhere: fromWhere,), context);
-
-                                // if(salesExPro.searchAllCustomersList[index].enquiryStatus!="SALE"){
-                                //   callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
-                                // }else{
-                                //   callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
-                                //   salesExPro.downloadLoaderOff();
-                                // }
-
-                              } else {
-                                //close dialog context
-                                Navigator.of(context).pop();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Customer details not found'))
-                                );
-                              }
-                            });
-
-                          },
-                          child: SalesManCustomerDetailCard(customerData:salesExPro.searchAllCustomersList[index],)),
-                      separatorBuilder: (context, index) => const SizedBox(
+                              child: SalesManCustomerDetailCard(
+                                customerData:
+                                    salesExPro.searchAllCustomersList[index],
+                              )),
+                          separatorBuilder: (context, index) => const SizedBox(
                             height: 14,
                           ),
-                     );
-                }
-              ),
-            ],
-          );
-        }
-      ),
+                        );
+            }),
+          ],
+        );
+      }),
     );
   }
 }
