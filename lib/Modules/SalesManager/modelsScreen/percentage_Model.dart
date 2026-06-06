@@ -179,6 +179,7 @@ class CustomerModel {
   final String region;
   final String regionId;
   final String remarks;
+  final String commonCustomerRemark;
   final int requiredBottles;
   final String roomNumber;
   final String routeNumber;
@@ -244,6 +245,7 @@ class CustomerModel {
     required this.region,
     required this.regionId,
     required this.remarks,
+    required this.commonCustomerRemark,
     required this.requiredBottles,
     required this.roomNumber,
     required this.routeNumber,
@@ -322,6 +324,7 @@ class CustomerModel {
       region: json['REGION'] ?? '',
       regionId: json['REGION_ID'] ?? '',
       remarks: json['REMARKS'] ?? '',
+      commonCustomerRemark: json['CUSTOMER_COMMON_REMARK'] ?? '',
       requiredBottles: json['REQUIRED_BOTTLES'] != null ? json['REQUIRED_BOTTLES'].toInt() : 0,
       roomNumber: json['ROOM_NUMBER'] ?? '',
       routeNumber: json['ROUTE_NUMBER'] ?? '',

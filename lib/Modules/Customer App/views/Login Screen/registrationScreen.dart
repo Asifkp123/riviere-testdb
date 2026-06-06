@@ -610,6 +610,15 @@ class RegistrationscreenForCA extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
+                // Main Road
+                const _FieldLabel(label: 'Main Road', required: false),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.mainRoadController,
+                  validator: (_) => null,
+                ),
+                const SizedBox(height: 16),
+
                 // Landmark
                 const _FieldLabel(label: 'Landmark', required: false),
                 const SizedBox(height: 6),
@@ -846,7 +855,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
                       key: Key(logPro.primaryCountryCodeISO),
-                      readOnly: isNewRegistered == 'FALSE',
+                      // readOnly: isNewRegistered == 'FALSE',
                       controller: logPro.mobileNumberController,
                       initialCountryCode: logPro.primaryCountryCodeISO,
                       languageCode: 'en',
@@ -1083,7 +1092,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                             IntlPhoneField(
                               key: Key(
                                   '${index}_${logPro.additionalCountryCodesISO[index]}'),
-                              readOnly: isNewRegistered == 'FALSE',
+                              // readOnly: isNewRegistered == 'FALSE',
                               controller:
                                   logPro.additionalPhoneControllers[index],
                               initialCountryCode:
@@ -1127,7 +1136,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Email', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  //readOnly: isNewRegistered == 'FALSE',
                   controller: provider.customerEmailController,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
@@ -1331,6 +1340,16 @@ class EditSubscribedCustomer extends StatelessWidget {
                 _OutlinedTextField(
                   readOnly: isNewRegistered == 'FALSE',
                   controller: provider.streetNameController,
+                  validator: (_) => null,
+                ),
+                const SizedBox(height: 16),
+
+                // Main Road
+                const _FieldLabel(label: 'Main Road', required: false),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  readOnly: isNewRegistered == 'FALSE',
+                  controller: provider.mainRoadController,
                   validator: (_) => null,
                 ),
                 const SizedBox(height: 16),

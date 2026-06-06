@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
-import 'dart:io';
 import 'dart:math' hide log;
 
 import 'package:algolia_client_search/algolia_client_search.dart';
@@ -12,7 +11,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart' hide Transaction;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
@@ -57,10 +55,10 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController facilityTextController = TextEditingController();
   TextEditingController lostTextController = TextEditingController();
   List<String> generateSearchKeywords(
-      String name,
-      String phone,
-      String employeId,
-      ) {
+    String name,
+    String phone,
+    String employeId,
+  ) {
     List<String> keywords = [];
 
     String lowerCaseName = name.toLowerCase();
@@ -843,7 +841,8 @@ class SalesManProvider extends ChangeNotifier {
       addToCustomerOrders(phoneOrderId, "cancelled", '');
       cancelMap["ORDER_TYPE"] = fromWhere;
       if (fromWhere == "PHONE_ORDER") {
-        saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
+        saleManPhoneOrdersList
+            .removeWhere((e) => e.phoneOrderId == phoneOrderId);
         db
             .collection("PHONE_ORDERS")
             .doc(phoneOrderId)
@@ -881,7 +880,7 @@ class SalesManProvider extends ChangeNotifier {
       if (customerData.lastServiceDate != null) {
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
         if (inactive) {
-        print("hereeeeee123400");
+          print("hereeeeee123400");
           await db.collection("CUSTOMERS").doc(customerData.customerId).set(
               {"CUSTOMER_STATUS": "INACTIVE", "INACTIVE_DATE": DateTime.now()},
               SetOptions(merge: true));
@@ -968,7 +967,10 @@ class SalesManProvider extends ChangeNotifier {
       });
 
       // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
-      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+      await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(phoneOrderId)
+          .update({
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
@@ -992,7 +994,10 @@ class SalesManProvider extends ChangeNotifier {
       });
 
       // Also update in CUSTOMER_CARE_PENDING_TASKS if it exists there
-      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).update({
+      await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(phoneOrderId)
+          .update({
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
@@ -2321,7 +2326,7 @@ class SalesManProvider extends ChangeNotifier {
   //   return null;
   // }
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(
-      String fromWhere,  String route, String regionId, String query) async {
+      String fromWhere, String route, String regionId, String query) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
 
@@ -2330,18 +2335,17 @@ class SalesManProvider extends ChangeNotifier {
     print("queryquery : $query");
     try {
       var phoneSnapshot;
-      if(fromWhere !='SALES_EXECUTIVE') {
+      if (fromWhere != 'SALES_EXECUTIVE') {
         phoneSnapshot = await db
             .collection('CUSTOMERS')
-        // .where("REGION_ID", isEqualTo: regionId)
+            // .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
-      }
-      else{
+      } else {
         phoneSnapshot = await db
             .collection('CUSTOMERS')
-        // .where("REGION_ID", isEqualTo: regionId)
+            // .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", whereIn: routes)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
@@ -2482,6 +2486,7 @@ class SalesManProvider extends ChangeNotifier {
             map["LAND_MARK"] ?? "",
             map["ADDED_BY_NAME"] ?? "",
             map["REMARKS"] ?? "",
+            map["CUSTOMER_COMMON_REMARK"] ?? "",
             map["SECTION"] ?? "",
             map["CREDIT_LIMIT"] ?? "",
             map["PAYMENT_MODE"] ?? "",
@@ -4358,7 +4363,6 @@ class SalesManProvider extends ChangeNotifier {
         toggleDismiss();
         onBeforeNavigate?.call();
         callNext(
-
           CompletedSalesDetailsScreen(
             addedByPhone: addedByPhone,
             addedById: addedById,
@@ -5145,8 +5149,7 @@ class SalesManProvider extends ChangeNotifier {
     String orderStatus,
     DateTime firstDate,
     DateTime endDate,
-  )
-  async {
+  ) async {
     try {
       notifyPhoneOrderLoader(true);
       saleManPhoneOrdersList.clear();
@@ -5196,7 +5199,8 @@ class SalesManProvider extends ChangeNotifier {
               ...rescheduledQuery.docs,
             ];
           } else {
-            print("Fetching PENDING and Rescheduled orders for non-Sales Executive");
+            print(
+                "Fetching PENDING and Rescheduled orders for non-Sales Executive");
             final snapshot = await db
                 .collection("PHONE_ORDERS")
                 .where("REGION_ID", isEqualTo: regionId)
@@ -8026,9 +8030,11 @@ class SalesManProvider extends ChangeNotifier {
       print("ticketData?.shiftedRouteId: ${ticketData?.shiftedRouteId}");
       print("ticketData?.shiftedRegion: ${ticketData?.shiftedRegion}");
       print("ticketData?.shiftedRegionId: ${ticketData?.shiftedRegionId}");
-      print("ticketData?.shiftedBuildingName: ${ticketData?.shiftedBuildingName}");
+      print(
+          "ticketData?.shiftedBuildingName: ${ticketData?.shiftedBuildingName}");
       print("ticketData?.shiftedLocation: ${ticketData?.shiftedLocation}");
-      print("ticketData?.shiftedDeliveryDay: ${ticketData?.shiftedDeliveryDay}");
+      print(
+          "ticketData?.shiftedDeliveryDay: ${ticketData?.shiftedDeliveryDay}");
       // ──────────────────────────────────────────────
 
       if (callType == "PRODUCT RETURN" && ticketData != null) {
@@ -8052,20 +8058,23 @@ class SalesManProvider extends ChangeNotifier {
             print(
                 "Using SHIFT_LOCATION shifted route for bill: $routeNumberForBill");
           } else {
-            print("⚠️ shiftedRoute is NULL — using customerData.route: $routeNumberForBill");
+            print(
+                "⚠️ shiftedRoute is NULL — using customerData.route: $routeNumberForBill");
           }
           if (ticketData.shiftedRegionId != null) {
             regionIdForBill = ticketData.shiftedRegionId!;
             print("Using SHIFT_LOCATION shifted region ID: $regionIdForBill");
           } else {
-            print("⚠️ shiftedRegionId is NULL — using customerData.regionId: $regionIdForBill");
+            print(
+                "⚠️ shiftedRegionId is NULL — using customerData.regionId: $regionIdForBill");
           }
           if (ticketData.shiftedRegion != null) {
             regionNameForBill = ticketData.shiftedRegion!;
             print(
                 "Using SHIFT_LOCATION shifted region name: $regionNameForBill");
           } else {
-            print("⚠️ shiftedRegion is NULL — using customerData.region: $regionNameForBill");
+            print(
+                "⚠️ shiftedRegion is NULL — using customerData.region: $regionNameForBill");
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
           routeNumberForBill = ticketData.routeNumber;
@@ -8076,7 +8085,8 @@ class SalesManProvider extends ChangeNotifier {
           print("Using NEW_CONNECTION region name: $regionNameForBill");
         }
       } else {
-        print("⚠️ ticketData is NULL — all bill fields taken from customerData");
+        print(
+            "⚠️ ticketData is NULL — all bill fields taken from customerData");
       }
 
       // ─── DEBUG: final values going into BILLS ───
@@ -12210,6 +12220,7 @@ class SalesManProvider extends ChangeNotifier {
   void clearAdvanceSearchControllers() {
     print("Clearing controllers...");
     try {
+      locationSearchCt.clear();
       buildingSearchCt.clear();
       buildingNumberSearchCt.clear();
       searchPhoneOrderCt.clear();
@@ -14319,8 +14330,8 @@ class SalesManProvider extends ChangeNotifier {
     String billId,
     String userId,
     CustomerDetailsModel? customerData,
-      String billDate,
-      // String billDate,
+    String billDate,
+    // String billDate,
   ) async {
     try {
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
@@ -15203,12 +15214,14 @@ class SalesManProvider extends ChangeNotifier {
           .get();
 
       double shortageTakenAmount =
-      (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
+          (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0)
+              .toDouble();
 
       print("Shortage Taken Amount: $shortageTakenAmount");
 
       /// -------- Final Credit (Pending - Received) -------
-      totalCreditAmount = pendingAmount - (receivedAmount + shortageTakenAmount);
+      totalCreditAmount =
+          pendingAmount - (receivedAmount + shortageTakenAmount);
       print("Final Credit Balance: $totalCreditAmount");
     } catch (e) {
       print("Error fetching credit amount: $e");
@@ -15831,9 +15844,12 @@ class SalesManProvider extends ChangeNotifier {
 
         String? dateStr;
 
-        if (data['DATE'] != null && data['DATE'].toString() != 'null' && data['DATE'].toString().trim().isNotEmpty) {
+        if (data['DATE'] != null &&
+            data['DATE'].toString() != 'null' &&
+            data['DATE'].toString().trim().isNotEmpty) {
           dateStr = data['DATE'].toString().trim();
-        } else if (data['ADDED_DATE'] != null && data['ADDED_DATE'].toString() != 'null') {
+        } else if (data['ADDED_DATE'] != null &&
+            data['ADDED_DATE'].toString() != 'null') {
           var addedDate = data['ADDED_DATE'];
 
           if (addedDate is Timestamp) {
@@ -15842,7 +15858,8 @@ class SalesManProvider extends ChangeNotifier {
           } else if (addedDate is String) {
             dateStr = addedDate.trim();
           }
-        } else if (data['CREATED_AT'] != null && data['CREATED_AT'].toString() != 'null') {
+        } else if (data['CREATED_AT'] != null &&
+            data['CREATED_AT'].toString() != 'null') {
           var createdAt = data['CREATED_AT'];
 
           if (createdAt is Timestamp) {
@@ -15866,25 +15883,29 @@ class SalesManProvider extends ChangeNotifier {
                 List<String> parts = dateStr.split('-');
                 if (parts.length == 3) {
                   if (parts[0].length == 4) {
-                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                        int.parse(parts[2]));
                   } else if (parts[2].length == 4) {
-                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                        int.parse(parts[0]));
                   }
                 }
               } else if (dateStr.contains('/')) {
                 List<String> parts = dateStr.split('/');
                 if (parts.length == 3) {
                   if (parts[0].length == 4) {
-                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+                    docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                        int.parse(parts[2]));
                   } else if (parts[2].length == 4) {
-                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+                    docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                        int.parse(parts[0]));
                   }
                 }
               }
               docDate ??= DateTime.tryParse(dateStr);
             } catch (_) {}
           }
-          
+
           DateTime? today = DateTime.tryParse(todayDate);
           if (docDate != null && today != null) {
             if (docDate.year == today.year &&
@@ -16095,7 +16116,8 @@ class SalesManProvider extends ChangeNotifier {
         );
       }
     }
-    completedAssignedTasksList.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    completedAssignedTasksList
+        .sort((a, b) => a.createdAt.compareTo(b.createdAt));
     notifyListeners();
   }
 
@@ -17594,7 +17616,8 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
+      "CALL_TYPE":
+          selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
       "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
       "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
@@ -17604,7 +17627,8 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
-      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null && customerDataSalesMan!.route.isNotEmpty)
+      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null &&
+              customerDataSalesMan!.route.isNotEmpty)
           ? customerDataSalesMan.route
           : '',
       if (customerDataSalesMan != null) ...{
@@ -17796,7 +17820,8 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_BY': "CUSTOMER",
       // "ADDED_BY": jobRole,
       "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
+      "CALL_TYPE":
+          selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
       "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
       "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
@@ -17806,7 +17831,8 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
-      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null && customerDataSalesMan!.route.isNotEmpty)
+      "ASSIGNED_ROUTE": (customerDataSalesMan?.route != null &&
+              customerDataSalesMan!.route.isNotEmpty)
           ? customerDataSalesMan.route
           : '',
       if (customerDataSalesMan != null) ...{
@@ -19651,25 +19677,27 @@ class SalesManProvider extends ChangeNotifier {
       debugPrint("Routes: $routes");
 
       if (routes.isEmpty) {
-        debugPrint("⚠️ No routes assigned to staff — skipping Algolia request.");
+        debugPrint(
+            "⚠️ No routes assigned to staff — skipping Algolia request.");
         return [];
       }
 
-      final String routeFilter = '(${routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ')})';
+      final String routeFilter =
+          '(${routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ')})';
 
       final filterableFields = {
         'REGION_ID': regionId,
         'DELIVERY_DAY':
-        (serviceDayQuery == null || serviceDayQuery == "Service Day")
-            ? null
-            : serviceDayQuery,
+            (serviceDayQuery == null || serviceDayQuery == "Service Day")
+                ? null
+                : serviceDayQuery,
         'BUILDING_NAME': (buildingName == null || buildingName.trim().isEmpty)
             ? null
             : buildingName,
         'BUILDING_NUMBER':
-        (buildingNumber == null || buildingNumber.trim().isEmpty)
-            ? null
-            : buildingNumber,
+            (buildingNumber == null || buildingNumber.trim().isEmpty)
+                ? null
+                : buildingNumber,
         'FLOOR': (floor == null || floor.trim().isEmpty) ? null : floor,
         'ROOM_NUMBER': (room == null || room.trim().isEmpty) ? null : room,
       };
@@ -19685,13 +19713,14 @@ class SalesManProvider extends ChangeNotifier {
       final filters = filtersList.join(' AND ');
 
       final String searchQuery =
-      (location != null && location.trim().isNotEmpty)
-          ? location.trim()
-          : "";
+          (location != null && location.trim().isNotEmpty)
+              ? location.trim()
+              : "";
 
       if (searchQuery.isEmpty && filtersList.length == 1) {
         // Only route filter present and no text query
-        print("⚠️ No additional filters and no queryText — skipping Algolia request.");
+        print(
+            "⚠️ No additional filters and no queryText — skipping Algolia request.");
         return [];
       }
 
@@ -19718,7 +19747,7 @@ class SalesManProvider extends ChangeNotifier {
 
       return hits
           .map((hit) =>
-          EnquiryModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+              EnquiryModel.fromMap(Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e, st) {
       print("Algolia search error: $e\n$st");
@@ -19782,7 +19811,7 @@ class SalesManProvider extends ChangeNotifier {
 
     notifyListeners();
     final results;
-    if(fromWhere != 'SALES_EXECUTIVE') {
+    if (fromWhere != 'SALES_EXECUTIVE') {
       results = await searchAllCustomers(
         page: 0,
         location: location,
@@ -19792,8 +19821,7 @@ class SalesManProvider extends ChangeNotifier {
         floor: floor,
         room: room,
       );
-    }
-    else{
+    } else {
       results = await searchAllCustomersForExecutive(
         page: 0,
         location: location,

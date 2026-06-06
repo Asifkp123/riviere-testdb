@@ -228,6 +228,7 @@ class LoginProvider extends ChangeNotifier {
   double buildingLocationLatitude = 0.0;
   double buildingLocationLongitude = 0.0;
   final streetNameController = TextEditingController();
+  final mainRoadController = TextEditingController();
   final landmarkController = TextEditingController();
 
   void pickBuildingLocation(double lat, double lng, String address) {
@@ -478,6 +479,7 @@ class LoginProvider extends ChangeNotifier {
     buildingLocationLatitude = 0.0;
     buildingLocationLongitude = 0.0;
     streetNameController.clear();
+    mainRoadController.clear();
     landmarkController.clear();
     whatsAppCountryCode = '+971';
     whatsAppCountryCodeISO = 'AE';
@@ -578,6 +580,7 @@ class LoginProvider extends ChangeNotifier {
         "LATITUDE": buildingLocationLatitude,
         "LONGITUDE": buildingLocationLongitude,
         "STREET_NAME": streetNameController.text.trim(),
+        "MAIN_ROAD": mainRoadController.text.trim(),
         "LANDMARK": landmarkController.text.trim(),
 
         // Additional info
@@ -692,6 +695,7 @@ class LoginProvider extends ChangeNotifier {
         c.buildingLocation != '_' ? c.buildingLocation : '';
     customerLocationCt.text = c.location != '_' ? c.location : '';
     streetNameController.text = c.streetName != '_' ? c.streetName : '';
+    mainRoadController.text = c.mainRoad != '_' ? c.mainRoad : '';
     landmarkController.text = c.landmark != '_' ? c.landmark : '';
     floorController.text = c.floor != '_' ? c.floor : '';
     roomNumberController.text = c.roomNumber != '_' ? c.roomNumber : '';
@@ -762,6 +766,7 @@ class LoginProvider extends ChangeNotifier {
         "LATITUDE": buildingLocationLatitude,
         "LONGITUDE": buildingLocationLongitude,
         "STREET_NAME": streetNameController.text.trim(),
+        "MAIN_ROAD": mainRoadController.text.trim(),
         "LANDMARK": landmarkController.text.trim(),
         "REFERRAL_CODE": referralCodeController.text.trim(),
         "DELIVERY_DAY": selectedDeliveryDays,

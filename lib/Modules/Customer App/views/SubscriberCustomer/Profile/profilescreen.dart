@@ -217,14 +217,14 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                         MainAxisAlignment
                                                             .center,
                                                     children: [
-                                                      Icon(
+                                                      const Icon(
                                                         Icons.edit_outlined,
                                                         color:
                                                             Color(0xff334155),
                                                         size: 17,
                                                       ),
                                                       sizedBoxWT5,
-                                                      Text_Widget(
+                                                      const Text_Widget(
                                                         text: "Edit Profile",
                                                         fontSize: 16,
                                                         fontweight:
@@ -1084,7 +1084,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   width: 2,
                                                 ),
                                               ),
-                                              child: Icon(
+                                              child: const Icon(
                                                 size: 20,
                                                 Icons.edit_outlined,
                                                 color: Colors.black,
