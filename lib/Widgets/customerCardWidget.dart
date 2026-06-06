@@ -388,6 +388,21 @@ class CustomerCardWidget extends StatelessWidget {
 
                     ),
                   ),
+                  sizedBoxHT5,
+                  SizedBox(
+                    height:16,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Text(
+                        enquiry.commonCustomerRemark,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: blue3F9D,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

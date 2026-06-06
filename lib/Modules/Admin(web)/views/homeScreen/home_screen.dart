@@ -72,7 +72,7 @@ const int _adminCouponTabIndex = 6;
 class HomeScreenForAdmin extends StatefulWidget {
   final String addedById, addedByName, addedByPhone;
 
-  const HomeScreenForAdmin({
+  const  HomeScreenForAdmin({
     super.key,
     required this.addedById,
     required this.addedByName,

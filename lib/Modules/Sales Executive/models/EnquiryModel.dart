@@ -48,6 +48,7 @@ class EnquiryModel {
   String landmark;
   String addedBy;
   String remark;
+  String commonCustomerRemark;
   String section;
 
   String creditLimit;
@@ -96,6 +97,7 @@ class EnquiryModel {
     this.landmark,
     this.addedBy,
     this.remark,
+    this.commonCustomerRemark,
     this.section,
     this.creditLimit,
     this.paymentMode,
@@ -146,6 +148,7 @@ class EnquiryModel {
         'Near Mosque',
         "Ssasddd",
         "",
+        '',
         "Section A",
         '',
         '',
@@ -211,6 +214,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        '',
         ''
         // Safely parse longitude
 
@@ -263,6 +267,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        '',
         '');
   }
 
@@ -303,6 +308,7 @@ class EnquiryModel {
         '',
         0, // followUpDate
         0,
+        '',
         '',
         '',
         '',
@@ -363,6 +369,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        '',
         '');
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -404,6 +411,7 @@ class EnquiryModel {
         double.tryParse(order.customerlong ?? '') ?? 0.0,
         '',
         order.region ?? '',
+        '',
         '',
         '',
         '',
@@ -456,6 +464,7 @@ class EnquiryModel {
         customer.landMark,
         customer.addedByName,
         customer.remarks,
+        customer.commonCustomerRemark,
         "", // Default, as CustomerModel doesn't have section
         "", // Default, as CustomerModel doesn't have creditLimit
         customer.paymentType.isNotEmpty
@@ -511,6 +520,7 @@ class EnquiryModel {
         _parseString(map["LANDMARK"]),
         _parseString(map["ADDED_BY"]),
         _parseString(map["REMARK"]),
+        _parseString(map["CUSTOMER_COMMON_REMARK"]),
         _parseString(map["SECTION"]),
         _parseString(map["CREDIT_LIMIT"]),
         _parseString(map["PAYMENT_MODE"]),
@@ -705,7 +715,7 @@ class AdminEnquiryModel {
   int requiredBottles;
   int dsrBottles;
   double customerPrice;
-  DateTime enquiryDate;
+  DateTime? enquiryDate;
   DateTime followUpDate;
   String whatsappNumber;
   List<dynamic> serviceDay;
@@ -1142,7 +1152,7 @@ class AdminEnquiryModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseList(map["DELIVERY_DAY"]),

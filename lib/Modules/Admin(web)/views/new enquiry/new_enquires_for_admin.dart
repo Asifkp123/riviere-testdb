@@ -267,6 +267,10 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                     selectedValue:
                                         adminController.selectedCityRegion,
                                     onChanged: (val) async {
+                                      selectedCategory.setSelectedEnquiryBuildingName(null);
+                                      selectedCategory.setSelectedEnquiryBuildingNumber(null);
+                                      selectedCategory.buildingNameFilterController.clear();
+                                      selectedCategory.buildingNumberFilterController.clear();
                                       selectedCategory.setSelectedCity(val!);
                                     },
                                     items: dateProvider.regionsList
@@ -369,69 +373,76 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              SizedBox(
-                                width: 210,
-                                height: 50,
-                                child: CustomAutocompleteForRoute(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 250,
-                                  hintText: 'Building Name',
-                                  hintTextColor: grey5454,
-                                  hintTextSize: 16,
-                                  hintTextWeight: wt400,
-                                  options:
-                                      adminController.enquiryBuildingNameList,
-                                  controller: adminController
-                                      .buildingNameFilterController,
-                                  onSelected: (val) {
-                                    adminController
-                                        .setSelectedEnquiryBuildingName(val);
-                                  },
-                                  onChanged: (val) {
-                                    if (val.isEmpty) {
+                              if (adminController.selectedCityRegion != 'All' &&
+                                  adminController.selectedCityRegion.isNotEmpty) ...[
+                                SizedBox(
+                                  width: 210,
+                                  height: 50,
+                                  child: CustomAutocompleteForRoute(
+                                    key: ValueKey(adminController.selectedCityRegion),
+                                    title: '',
+                                    showTitle: false,
+                                    borderColor: grey9B9B,
+                                    borderRadius: 30,
+                                    width: 250,
+                                    hintText: 'Building Name',
+                                    hintTextColor: grey5454,
+                                    hintTextSize: 16,
+                                    hintTextWeight: wt400,
+                                    options:
+                                        adminController.enquiryBuildingNameList,
+                                    controller: adminController
+                                        .buildingNameFilterController,
+                                    onSelected: (val) {
                                       adminController
-                                          .setSelectedEnquiryBuildingName(null);
-                                    }
-                                  },
-                                  showShadow: true,
+                                          .setSelectedEnquiryBuildingName(val);
+                                    },
+                                    onChanged: (val) {
+                                      if (val.isEmpty) {
+                                        adminController
+                                            .setSelectedEnquiryBuildingName(null);
+                                      }
+                                    },
+                                    showShadow: true,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 210,
-                                height: 50,
-                                child: CustomAutocompleteForRoute(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 250,
-                                  hintText: 'Building Number',
-                                  hintTextColor: grey5454,
-                                  hintTextSize: 16,
-                                  hintTextWeight: wt400,
-                                  options:
-                                      adminController.enquiryBuildingNumberList,
-                                  controller: adminController
-                                      .buildingNumberFilterController,
-                                  onSelected: (val) {
-                                    adminController
-                                        .setSelectedEnquiryBuildingNumber(val);
-                                  },
-                                  onChanged: (val) {
-                                    if (val.isEmpty) {
+                                const SizedBox(width: 10),
+                                SizedBox(
+                                  width: 210,
+                                  height: 50,
+                                  child: CustomAutocompleteForRoute(
+                                    key: ValueKey(adminController.selectedCityRegion),
+                                    title: '',
+                                    showTitle: false,
+                                    borderColor: grey9B9B,
+                                    borderRadius: 30,
+                                    width: 250,
+                                    hintText: 'Building Number',
+                                    hintTextColor: grey5454,
+                                    hintTextSize: 16,
+                                    hintTextWeight: wt400,
+                                    options:
+                                        adminController.enquiryBuildingNumberList,
+                                    controller: adminController
+                                        .buildingNumberFilterController,
+                                    onSelected: (val) {
                                       adminController
-                                          .setSelectedEnquiryBuildingNumber(
-                                              null);
-                                    }
-                                  },
-                                  showShadow: true,
+                                          .setSelectedEnquiryBuildingNumber(val);
+                                    },
+                                    onChanged: (val) {
+                                      if (val.isEmpty) {
+                                        adminController
+                                            .setSelectedEnquiryBuildingNumber(
+                                                null);
+                                      }
+                                    },
+                                    showShadow: true,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
+                                const SizedBox(width: 10),
+                              ] else ...[
+                                const SizedBox(),
+                              ],
                               SizedBox(
                                 width: 210,
                                 height: 50,
