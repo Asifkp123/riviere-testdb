@@ -77,12 +77,12 @@ Widget allContent(BuildContext context, String selectedCity,
                         return InkWell(
                           onTap: () async {
                             print("ENQID ${enquiry.enquiryId}");
+                            await adWebPro.fetchAndAssignEnquiryData(enquiry.enquiryId);
+
                             dashBoPro.setSelectedEnquiry(enquiry);
                             dashBoPro.showEnquiryDetailScreen();
                             adWebPro.fetchDeliveryDays();
 
-                            await adWebPro
-                                .fetchAndAssignEnquiryData(enquiry.enquiryId);
                             print("dfhdkfjdfkgdkf" +
                                 adWebPro.emailController.text +
                                 "delivery days" +
