@@ -445,7 +445,9 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                   value.setSelectedRegionNameForDSR(val);
                                   await value.fetchInitialDsrClearance(
                                     queryText: value.dsrClearanceSearchQuery.text,
-                                    regionQuery: selectedRegion.regionID,
+                                    regionQuery: dateProvider.selectedRegionForDSR == "All"
+                                        ? null
+                                        : dateProvider.selectedRegionForDSR,
                                     statusQuery:value.selectedDsrStatus,
                                     fromDate: value.fromDate,
                                     toDate: value.toDate,
@@ -469,12 +471,11 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                     await dateProvider.selectFromDate(context);
                                     if(dateProvider.fromDate!=null&&dateProvider.toDate!=null) {
                                       dateProvider.fetchInitialDsrClearance(
-                                        queryText: dateProvider
-                                            .dsrClearanceSearchQuery.text,
-                                        regionQuery: dateProvider
-                                            .selectedRegionForDSR,
-                                        statusQuery: dateProvider
-                                            .selectedDsrStatus,
+                                        queryText: dateProvider.dsrClearanceSearchQuery.text,
+                                        regionQuery: dateProvider.selectedRegionForDSR == "All"
+                                            ? null
+                                            : dateProvider.selectedRegionForDSR,
+                                        statusQuery: dateProvider.selectedDsrStatus,
                                         fromDate: dateProvider.fromDate,
                                         toDate: dateProvider.toDate,
                                       );
@@ -545,12 +546,11 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                     await dateProvider.selectToDate(context);
                                     if(dateProvider.fromDate!=null&&dateProvider.toDate!=null) {
                                       dateProvider.fetchInitialDsrClearance(
-                                        queryText: dateProvider
-                                            .dsrClearanceSearchQuery.text,
-                                        regionQuery: dateProvider
-                                            .selectedRegionForDSR,
-                                        statusQuery: dateProvider
-                                            .selectedDsrStatus,
+                                        queryText: dateProvider.dsrClearanceSearchQuery.text,
+                                        regionQuery: dateProvider.selectedRegionForDSR == "All"
+                                            ? null
+                                            : dateProvider.selectedRegionForDSR,
+                                        statusQuery: dateProvider.selectedDsrStatus,
                                         fromDate: dateProvider.fromDate,
                                         toDate: dateProvider.toDate,
                                       );
@@ -947,7 +947,7 @@ class PaginationCustomerWidgetForDsr extends StatelessWidget {
             );
           },
           onPreviousPage: () {
-            provider.fetchCustomersReportAtPage(
+            provider.fetchDsrClearanceAtPage(
               provider.dsrClearanceCurrentPageIndex - 1,
               queryText: provider.dsrClearanceSearchQuery.text,
               regionQuery: provider.selectedRegionForDSR == "All"
@@ -959,7 +959,7 @@ class PaginationCustomerWidgetForDsr extends StatelessWidget {
             );
           },
           onNextPage: (callType) {
-            provider.fetchCustomersReportAtPage(
+            provider.fetchDsrClearanceAtPage(
               provider.dsrClearanceCurrentPageIndex + 1,
               queryText: provider.dsrClearanceSearchQuery.text,
               regionQuery: provider.selectedRegionForDSR == "All"

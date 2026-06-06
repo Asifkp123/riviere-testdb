@@ -146,7 +146,7 @@ class AdminProvider with ChangeNotifier {
     log("🔄 Starting background data loading...");
 
     // ✅ REORDERED: Light tasks first, heavy tasks last
-    // Note: Void functions are wrapped in Future() to make them awaitable
+    // Note: Void fun are wrapped in Future() to make them awaitable
     final backgroundTasks = [
       // Light tasks (fast)
       () => fetchStaffTypes(),
@@ -29363,6 +29363,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> updateSameCustomerStatus({
     required BuildContext context,
+    required int index,
     required String sameCustomerDocId,
     required String enquiryId,
     required bool isApproved,
@@ -29399,7 +29400,13 @@ class AdminProvider with ChangeNotifier {
       );
 
       await batch.commit();
-      fetchSameCustomersPage();
+      if(selectedSameCustomerStatus=='ALL') {
+        filterEnquiryList[index].sameCustomerStatus = "APPROVED";
+      }else{
+        filterEnquiryList.removeAt(index);
+      }
+      notifyListeners();
+      // fetchSameCustomersPage();
       // fetchInitialSameCustomers();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
