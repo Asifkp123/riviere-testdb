@@ -230,10 +230,12 @@ Widget allContent(BuildContext context, String selectedCity,
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                        DateFormat('dd/MM/yyyy HH:mm:a')
-                                            .format(enquiry.enquiryDate),
+                                        enquiry.enquiryDate != null
+                                            ? DateFormat('dd/MM/yyyy HH:mm:a')
+                                                .format(enquiry.enquiryDate!)
+                                            : "-",
                                         style: GoogleFonts.poppins(
-                                            textStyle: TextStyle(
+                                            textStyle: const TextStyle(
                                                 fontSize: 13,
                                                 color: Colors.grey))),
                                     sizedBoxHT5,
