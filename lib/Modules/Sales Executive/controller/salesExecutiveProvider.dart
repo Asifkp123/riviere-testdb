@@ -12336,7 +12336,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print(">>> staffTypsaaae = '$savedStaffType'");
       try {
         await batch.commit();
-        clearControllers();
+
         print(">>> staffType = '$savedStaffType'");
 
         if (savedStaffType == 'Sales Executive') {
@@ -12352,6 +12352,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             routeId: savedRouteId,
           );
         }
+        clearControllers();
         isLoadingStock = false;
         notifyListeners();
 
@@ -12380,7 +12381,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String? loginUserName = prefs.getString('userName');
       String? loginPhoneNumber = prefs.getString('phoneNumber');
       String? route =  prefs.getString('route');
-      String? routeId =  prefs.getString('routeId');
       String? region =   prefs.getString('region');
       String? regionId = prefs.getString('regionId');
       String? loginJobRole = prefs.getString('job_role');

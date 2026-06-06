@@ -7741,27 +7741,111 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   /// 🔥 MAIN FUNCTION
+  // Future<void> fetchDailyClosingCounts({
+  //   required String regionId,
+  // })
+  // async {
+  //   try {
+  //     DateTime now = DateTime.now();
+  //
+  //     /// 🔹 Start & End of today
+  //     String startDate =
+  //         "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2, '0')}-${_fromDateForReport.day.toString().padLeft(2, '0')} 00:00:00";
+  //
+  //     String endDate =
+  //         "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2, '0')}-${_toDateForReport.day.toString().padLeft(2, '0')} 23:59:59";
+  //
+  //     /// 🔥 FIRESTORE QUERY
+  //     final snapshot = await FirebaseFirestore.instance
+  //         .collection('DAILY_CLOSING')
+  //         .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     /// 🔄 RESET COUNTS
+  //     _pendingCount = 0;
+  //     _closedCount = 0;
+  //
+  //     _routePendingCount.clear();
+  //     _routeClosedCount.clear();
+  //     _executivePendingCount.clear();
+  //     _executiveClosedCount.clear();
+  //
+  //     /// 🔁 LOOP DATA
+  //     for (var doc in snapshot.docs) {
+  //       final data = doc.data();
+  //
+  //       String status = (data['STATUS'] ?? "").toString().trim();
+  //       String routeId = (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
+  //       String? executiveId = data['ADDED_EXECUTIVE_ID'];
+  //
+  //       String normalizedStatus = status.toLowerCase();
+  //
+  //       bool isPending = normalizedStatus.contains("pending");
+  //       bool isClosed = normalizedStatus.contains("clos");
+  //
+  //       /// ✅ TOTAL COUNT
+  //       if (isPending) {
+  //         _pendingCount++;
+  //       } else if (isClosed) {
+  //         _closedCount++;
+  //       }
+  //
+  //       /// ✅ ROUTE COUNT
+  //       if (isPending) {
+  //         _routePendingCount[routeId] = (_routePendingCount[routeId] ?? 0) + 1;
+  //       } else if (isClosed) {
+  //         _routeClosedCount[routeId] = (_routeClosedCount[routeId] ?? 0) + 1;
+  //       }
+  //
+  //       /// ✅ EXECUTIVE COUNT
+  //       if (executiveId != null && executiveId.isNotEmpty) {
+  //         if (isPending) {
+  //           _executivePendingCount[executiveId] =
+  //               (_executivePendingCount[executiveId] ?? 0) + 1;
+  //         } else if (isClosed) {
+  //           _executiveClosedCount[executiveId] =
+  //               (_executiveClosedCount[executiveId] ?? 0) + 1;
+  //         }
+  //       }
+  //     }
+  //
+  //     /// 🔍 DEBUG
+  //     print("✅ Total Pending: $_pendingCount");
+  //     print("✅ Total Closed: $_closedCount");
+  //     print("✅ Route Pending: $_routePendingCount");
+  //     print("✅ Route Closed: $_routeClosedCount");
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("❌ Error: $e");
+  //   }
+  // }
+  StreamSubscription? _dailyClosingSubscription;
+
   Future<void> fetchDailyClosingCounts({
     required String regionId,
   }) async {
-    try {
-      DateTime now = DateTime.now();
+    _dailyClosingSubscription?.cancel();
 
-      /// 🔹 Start & End of today
-      String startDate =
-          "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2, '0')}-${_fromDateForReport.day.toString().padLeft(2, '0')} 00:00:00";
+    DateTime now = DateTime.now();
 
-      String endDate =
-          "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2, '0')}-${_toDateForReport.day.toString().padLeft(2, '0')} 23:59:59";
+    /// 🔹 Start & End of today
+    String startDate =
+        "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2, '0')}-${_fromDateForReport.day.toString().padLeft(2, '0')} 00:00:00";
 
-      /// 🔥 FIRESTORE QUERY
-      final snapshot = await FirebaseFirestore.instance
-          .collection('DAILY_CLOSING')
-          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .get();
+    String endDate =
+        "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2, '0')}-${_toDateForReport.day.toString().padLeft(2, '0')} 23:59:59";
 
+    /// 🔥 FIRESTORE QUERY
+    _dailyClosingSubscription = FirebaseFirestore.instance
+        .collection('DAILY_CLOSING')
+        .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .snapshots()
+        .listen((snapshot) {
       /// 🔄 RESET COUNTS
       _pendingCount = 0;
       _closedCount = 0;
@@ -7817,11 +7901,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("✅ Route Closed: $_routeClosedCount");
 
       notifyListeners();
-    } catch (e) {
+    }, onError: (e) {
       print("❌ Error: $e");
-    }
+    });
   }
 
+  void cancelDailyClosingListener() {
+    _dailyClosingSubscription?.cancel();
+    _dailyClosingSubscription = null;
+  }
   Stream<String> dailyClosingStatusChange(
       {String? routeNo, String? executiveId}) {
     try {

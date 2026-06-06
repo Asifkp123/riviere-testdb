@@ -1511,8 +1511,7 @@ class DriverProvider with ChangeNotifier {
 
       try {
         await batch.commit();
-        clearControllers();
-        getStockTransferPending();
+
         if (staffType == 'Sales Executive') {
           await pendingStatusAdd(
             exeId: _selectedExecutiveDetails?.staffId,
@@ -1524,6 +1523,8 @@ class DriverProvider with ChangeNotifier {
             routeId: selectedRouteId,
           );
         }
+        clearControllers();
+        getStockTransferPending();
         isLoadingStock = false;
         notifyListeners();
 

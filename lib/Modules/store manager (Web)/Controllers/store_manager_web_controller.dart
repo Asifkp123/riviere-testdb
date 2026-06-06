@@ -652,6 +652,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     _controllers.forEach((_, controller) => controller.dispose());
     _outControllers.forEach((_, controller) => controller.dispose());
     scrapStockSubscription?.cancel();
+    cancelDailyClosingListener();
     super.dispose();
   }
 
@@ -1546,75 +1547,61 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Map<String, int> get executivePendingCount => _executivePendingCount;
   Map<String, int> get executiveClosedCount => _executiveClosedCount;
+  StreamSubscription? _dailyClosingSubscription;
   Future<void> fetchDailyClosingCounts({
     required String regionId,
   })
   async {
-    try {
-      print("🚀 Fetching daily closing counts for region: $regionId");
-      final now = DateTime.now();
-      final startTimestamp =
-          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
-      final endTimestamp =
-          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+    _dailyClosingSubscription?.cancel();
+    print("🚀 Fetching daily closing counts for region: $regionId");
+    final now = DateTime.now();
+    final startTimestamp =
+        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+    final endTimestamp =
+        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
-
-      /// 🔥 Fetch all today's data
-      final snapshot = await FirebaseFirestore.instance
-          .collection('DAILY_CLOSING')
-          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .get();
-
-      /// 🔄 Reset values
+    _dailyClosingSubscription = FirebaseFirestore.instance
+        .collection('DAILY_CLOSING')
+        .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+        .snapshots()
+        .listen((snapshot) {
       _pendingCount = 0;
       _closedCount = 0;
-
       _routePendingCount.clear();
       _routeClosedCount.clear();
       _executivePendingCount.clear();
       _executiveClosedCount.clear();
 
-      /// 🔁 Loop documents
       for (var doc in snapshot.docs) {
         final data = doc.data();
         print("---- DOC ${doc.id} ALL FIELDS ----");
         String status = (data['STATUS'] ?? "").toString().trim();
-
-        /// ✅ Route ID (safe)
         String routeId = (data['ADDED_ROUTE_NUMBER'] ?? "UNKNOWN").toString();
-
-        /// ✅ Executive ID (nullable)
         String? executiveId = data['ADDED_EXECUTIVE_ID'];
 
-        /// 🔍 Debug logs
         print("---- DOC ${doc.id} ----");
         print("STATUS => $status");
         print("ROUTE => $routeId");
         print("EXECUTIVE => $executiveId");
 
-        /// ✅ Normalize status (important)
         String normalizedStatus = status.toLowerCase();
-
         bool isPending = normalizedStatus.contains("pending");
         bool isClosed = normalizedStatus.contains("clos");
 
-        /// ✅ TOTAL COUNT
         if (isPending) {
           _pendingCount++;
         } else if (isClosed) {
           _closedCount++;
         }
 
-        /// ✅ ROUTE COUNT
         if (isPending) {
           _routePendingCount[routeId] = (_routePendingCount[routeId] ?? 0) + 1;
         } else if (isClosed) {
           _routeClosedCount[routeId] = (_routeClosedCount[routeId] ?? 0) + 1;
         }
 
-        /// ✅ EXECUTIVE COUNT (skip null)
         if (executiveId != null && executiveId.toString().isNotEmpty) {
           if (isPending) {
             _executivePendingCount[executiveId] =
@@ -1628,21 +1615,120 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      /// ✅ FINAL LOGS
       print("✅ Total Pending: $_pendingCount");
       print("✅ Total Closed: $_closedCount");
-
       print("✅ Route Pending: $_routePendingCount");
       print("✅ Route Closed: $_routeClosedCount");
-
       print("✅ Executive Pending: $_executivePendingCount");
       print("✅ Executive Closed: $_executiveClosedCount");
 
       notifyListeners();
-    } catch (e) {
+    }, onError: (e) {
       print("❌ Error fetching daily closing counts: $e");
-    }
+    });
   }
+  void cancelDailyClosingListener() {
+    _dailyClosingSubscription?.cancel();
+    _dailyClosingSubscription = null;
+  }
+  // Future<void> fetchDailyClosingCounts({
+  //   required String regionId,
+  // })
+  // async {
+  //   try {
+  //
+  //     print("🚀 Fetching daily closing counts for region: $regionId");
+  //     final now = DateTime.now();
+  //     final startTimestamp =
+  //         "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+  //     final endTimestamp =
+  //         "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+  //
+  //
+  //     /// 🔥 Fetch all today's data
+  //     final snapshot = await FirebaseFirestore.instance
+  //         .collection('DAILY_CLOSING')
+  //         .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+  //         .get();
+  //
+  //     /// 🔄 Reset values
+  //     _pendingCount = 0;
+  //     _closedCount = 0;
+  //
+  //     _routePendingCount.clear();
+  //     _routeClosedCount.clear();
+  //     _executivePendingCount.clear();
+  //     _executiveClosedCount.clear();
+  //
+  //     /// 🔁 Loop documents
+  //     for (var doc in snapshot.docs) {
+  //       final data = doc.data();
+  //       print("---- DOC ${doc.id} ALL FIELDS ----");
+  //       String status = (data['STATUS'] ?? "").toString().trim();
+  //
+  //       /// ✅ Route ID (safe)
+  //       String routeId = (data['ADDED_ROUTE_NUMBER'] ?? "UNKNOWN").toString();
+  //
+  //       /// ✅ Executive ID (nullable)
+  //       String? executiveId = data['ADDED_EXECUTIVE_ID'];
+  //
+  //       /// 🔍 Debug logs
+  //       print("---- DOC ${doc.id} ----");
+  //       print("STATUS => $status");
+  //       print("ROUTE => $routeId");
+  //       print("EXECUTIVE => $executiveId");
+  //
+  //       /// ✅ Normalize status (important)
+  //       String normalizedStatus = status.toLowerCase();
+  //
+  //       bool isPending = normalizedStatus.contains("pending");
+  //       bool isClosed = normalizedStatus.contains("clos");
+  //
+  //       /// ✅ TOTAL COUNT
+  //       if (isPending) {
+  //         _pendingCount++;
+  //       } else if (isClosed) {
+  //         _closedCount++;
+  //       }
+  //
+  //       /// ✅ ROUTE COUNT
+  //       if (isPending) {
+  //         _routePendingCount[routeId] = (_routePendingCount[routeId] ?? 0) + 1;
+  //       } else if (isClosed) {
+  //         _routeClosedCount[routeId] = (_routeClosedCount[routeId] ?? 0) + 1;
+  //       }
+  //
+  //       /// ✅ EXECUTIVE COUNT (skip null)
+  //       if (executiveId != null && executiveId.toString().isNotEmpty) {
+  //         if (isPending) {
+  //           _executivePendingCount[executiveId] =
+  //               (_executivePendingCount[executiveId] ?? 0) + 1;
+  //         } else if (isClosed) {
+  //           _executiveClosedCount[executiveId] =
+  //               (_executiveClosedCount[executiveId] ?? 0) + 1;
+  //         }
+  //       } else {
+  //         print("⚠️ Missing EXECUTIVE ID in doc: ${doc.id}");
+  //       }
+  //     }
+  //
+  //     /// ✅ FINAL LOGS
+  //     print("✅ Total Pending: $_pendingCount");
+  //     print("✅ Total Closed: $_closedCount");
+  //
+  //     print("✅ Route Pending: $_routePendingCount");
+  //     print("✅ Route Closed: $_routeClosedCount");
+  //
+  //     print("✅ Executive Pending: $_executivePendingCount");
+  //     print("✅ Executive Closed: $_executiveClosedCount");
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("❌ Error fetching daily closing counts: $e");
+  //   }
+  // }
 
   Future<void> getStoreManagerApprovalPendingRoute({String? regionId}) async {
     try {
