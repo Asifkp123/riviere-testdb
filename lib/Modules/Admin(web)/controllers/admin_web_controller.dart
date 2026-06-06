@@ -162,6 +162,9 @@ class AdminWebProvider with ChangeNotifier {
 
   bool isLoadingEnquiry = false;
   Future<void> fetchAndAssignEnquiryData(String enquiryId) async {
+    isLoadingEnquiry = true;
+    notifyListeners();
+
     final doc = await FirebaseFirestore.instance
         .collection("ENQUIRIES")
         .doc(enquiryId)
@@ -169,19 +172,23 @@ class AdminWebProvider with ChangeNotifier {
 
     if (!doc.exists) {
       print("No enquiry found for ID: $enquiryId");
+      isLoadingEnquiry = false;
+      notifyListeners();
       return;
     }
 
     final map = doc.data()!;
-    print(map["EMAIL_ID"] + "enquiry found ");
+    print((map["EMAIL_ID"] ?? "") + " enquiry found ");
 
     // Assign directly to controllers
     enqcustomerNameController.text = map["CUSTOMER_NAME"] ?? "";
 
     // Handle PHONE NUMBERS
-
-    if (map["CUSTOMER_PHONE"] != null) {
+    // Fix: use the correct Firestore field key "CUSTOMER_PHONE_NUMBERS"
+    if (map["CUSTOMER_PHONE_NUMBERS"] != null) {
       customerPhoneList = List<String>.from(map["CUSTOMER_PHONE_NUMBERS"]);
+    } else {
+      customerPhoneList = [];
     }
     phoneNumber1Controller.text =
         customerPhoneList.isNotEmpty ? customerPhoneList[0] : '';
@@ -234,6 +241,7 @@ class AdminWebProvider with ChangeNotifier {
     print(isDndStatusActive);
     print(dndStatus);
     print("dsvhbjvdjhvdj");
+    isLoadingEnquiry = false;
     notifyListeners();
   }
 

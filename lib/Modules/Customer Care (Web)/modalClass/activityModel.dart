@@ -130,6 +130,7 @@ class ActivityModel {
   String completedById;
   String deliveryTime;
   String acknowledgedBy;
+  String acknowledgedAt;
 
   String get com => completedBy;
   String acknowledgmentStatus;
@@ -270,7 +271,7 @@ class ActivityModel {
     this.deliveryTime,
     this.customerCareCompletionRemark,
     this.cancelledByName,
-    [this.acknowledgedBy = "-", this.cancelledById = "-", this.rescheduledByName = "-", this.rescheduledById = "-", this.orderNumber = "-", this.shiftedLocation = "-", this.shiftingDelivery = const []]
+    [this.acknowledgedBy = "-", this.acknowledgedAt = "-", this.cancelledById = "-", this.rescheduledByName = "-", this.rescheduledById = "-", this.orderNumber = "-", this.shiftedLocation = "-", this.shiftingDelivery = const []]
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -705,6 +706,30 @@ class ActivityModel {
     String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
     String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
     String acknowledgedBy = map["ACKNOWLEDGED_BY"]?.toString() ?? "-";
+
+    // Handle ACKNOWLEDGED_AT
+    String acknowledgedAt = "-";
+    dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"];
+    if (rawAcknowledgedAt != null) {
+      if (rawAcknowledgedAt is Timestamp) {
+        acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+            .format(rawAcknowledgedAt.toDate());
+      } else if (rawAcknowledgedAt is DateTime) {
+        acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+            .format(rawAcknowledgedAt);
+      } else if (rawAcknowledgedAt is String &&
+          rawAcknowledgedAt.trim().isNotEmpty &&
+          rawAcknowledgedAt != 'null' &&
+          rawAcknowledgedAt != '-') {
+        DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
+        if (parsed != null) {
+          acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
+        } else {
+          acknowledgedAt = rawAcknowledgedAt;
+        }
+      }
+    }
+
     String acknowledgmentStatus =
         map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
@@ -881,6 +906,7 @@ class ActivityModel {
       map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
       map["CANCELLED_BY_NAME"]?.toString() ?? "-",
       acknowledgedBy,
+      acknowledgedAt,
       map["CANCELLED_BY_ID"]?.toString() ?? "-",
       map["RESCHEDULED_BY_NAME"]?.toString() ?? "-",
       (map["RESCHEDULED_BY_ID"] ?? map["RESCHEDULED_BY"])?.toString() ?? "-",

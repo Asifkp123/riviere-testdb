@@ -124,6 +124,7 @@ class SidebarForAdmin extends StatelessWidget {
                 await adminProvider.fetchRegions();
                 adminProvider.fetchSameCustomersPage(
                   isInitial: true,
+                  page: 1,
                   enquiryByQuery: adminWebProvider.selectedEnquiryBy,
                   executiveQuery: adminWebProvider.selectedExecutive,
                   toDate: adminWebProvider.toEnquiryDate,

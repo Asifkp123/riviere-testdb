@@ -2399,6 +2399,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     whatsappNumbers.clear(); // Use clear() instead of reassigning
     _regionName = '';
     _regionId = '';
+    isBachelor = false;
+    isPetBottleCustomer = false;
+    isCreditCustomer = false;
+    _selectedCustomerType = '';
+    selectedProductsForCC.clear();
+    couponSelections.clear();
+    _isDoNotDisturb = 'no';
     notifyListeners(); // Notify widgets of the state change
   }
 
@@ -8896,7 +8903,7 @@ bool isAddRemark=false;
           ),
         );
 
-        // await fetchCustomerDetailsForExistingCus(customerId);
+        await fetchCustomerDetailsForExistingCus(customerId);
       } else {
         print("Error: customerId is empty");
       }
@@ -9200,6 +9207,7 @@ bool isAddRemark=false;
   // Additional filter variables
   String? selectedChannelFilter;
   String? selectedAgentFilter;
+  String? selectedAcknowledgmentFilter;
 
   // Methods to set additional filter values
   void setChannelFilter(String? channel) {
@@ -9211,6 +9219,12 @@ bool isAddRemark=false;
     selectedAgentFilter = agent;
     notifyListeners();
   }
+
+  void setAcknowledgmentFilter(String? status) {
+    selectedAcknowledgmentFilter = status;
+    notifyListeners();
+  }
+
 
   Future<void> fetchActivityRegions() async {
     print("asdasd");
@@ -9816,6 +9830,19 @@ bool isAddRemark=false;
 
         isActivityFilterActive = true;
       }
+
+      // ✅ APPLY ACKNOWLEDGMENT STATUS FILTER
+      if (selectedAcknowledgmentFilter != null &&
+          selectedAcknowledgmentFilter != 'Acknowledgement') {
+        results = results.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final ackStatus =
+              data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() ?? 'PENDING';
+          return ackStatus == selectedAcknowledgmentFilter!.toUpperCase();
+        }).toList();
+        isActivityFilterActive = true;
+      }
+
       allFilteredActivityList.clear();
       activityDocCount = results.length ?? 0;
       allFilteredActivityList = results;
@@ -9880,6 +9907,7 @@ bool isAddRemark=false;
     // Reset additional filters
     selectedChannelFilter = null;
     selectedAgentFilter = null;
+    selectedAcknowledgmentFilter = null;
 
     // Reset pagination
     activityLastDocument = null;
@@ -11531,6 +11559,30 @@ bool isAddRemark=false;
         String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
         String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
         String acknowledgedBy = map["ACKNOWLEDGED_BY"]?.toString() ?? "-";
+
+        // Handle ACKNOWLEDGED_AT
+        String acknowledgedAt = "-";
+        dynamic rawAcknowledgedAt = map["ACKNOWLEDGED_AT"];
+        if (rawAcknowledgedAt != null) {
+          if (rawAcknowledgedAt is Timestamp) {
+            acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+                .format(rawAcknowledgedAt.toDate());
+          } else if (rawAcknowledgedAt is DateTime) {
+            acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a')
+                .format(rawAcknowledgedAt);
+          } else if (rawAcknowledgedAt is String &&
+              rawAcknowledgedAt.trim().isNotEmpty &&
+              rawAcknowledgedAt != 'null' &&
+              rawAcknowledgedAt != '-') {
+            DateTime? parsed = DateTime.tryParse(rawAcknowledgedAt);
+            if (parsed != null) {
+              acknowledgedAt = DateFormat('dd MMM yyyy, hh:mm a').format(parsed);
+            } else {
+              acknowledgedAt = rawAcknowledgedAt;
+            }
+          }
+        }
+
         String deliveryTime = "-";
         if (map["COMPLETED_BY_DATE"] != null) {
           if (map["COMPLETED_BY_DATE"] is Timestamp) {
@@ -11704,6 +11756,7 @@ bool isAddRemark=false;
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
           map["CANCELLED_BY_NAME"]?.toString() ?? "-",
           acknowledgedBy,
+          acknowledgedAt,
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data for document ID ${docs[i].id}: $e");

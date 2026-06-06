@@ -365,10 +365,29 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
               const SizedBox(
                 height: 5,
               ),
-              if (widget.isHideShareButton == false)
-                Align(
-                    alignment: Alignment.bottomRight,
-                    child: shareToDriver(context))
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Text(
+                          widget.items.remark,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 15,),
+                  if (widget.isHideShareButton == false)
+                    shareToDriver(context)
+                ],
+              )
+              
             ],
           ),
         ),

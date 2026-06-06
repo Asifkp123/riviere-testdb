@@ -1213,8 +1213,30 @@ class TopHeader extends StatelessWidget {
                                 fontSize: width / 125,
                                 iconSize: 16,
                               ),
-
                               const SizedBox(width: 10),
+
+                              // Acknowledgement Filter
+                              buildDropdownFieldService(
+                                label: 'Acknowledgement',
+                                items: const [
+                                  'Acknowledgement',
+                                  'Pending',
+                                  'Accepted',
+                                  'Rejected',
+                                ],
+                                selectedValueNotifier: ValueNotifier<String>(
+                                  carePro.selectedAcknowledgmentFilter ?? 'Acknowledgement',
+                                ),
+                                onChanged: (String? value) {
+                                  carePro.setAcknowledgmentFilter(
+                                    value == 'Acknowledgement' ? null : value,
+                                  );
+                                },
+                                width: 150,
+                                height: 40,
+                                fontSize: width / 125,
+                                iconSize: 16,
+                              ),
 
                               // Agent Filter
                               // buildDropdownFieldService(
@@ -1540,7 +1562,8 @@ class StatusSummaryBar extends StatelessWidget {
                       children: [
                         Center(
                             child: Text_Widget(
-                              text: counts['completedLabel'],
+                              text: selectedCategory == 'All'?'Completed':counts['completedLabel'],
+                              // text: counts['completedLabel'],
                               fontSize: width / 100,
                               fontweight: FontWeight.w500,
                             )),
@@ -2339,6 +2362,7 @@ class TaskListItem extends StatelessWidget {
                   _buildInfoField(Icons.apartment, "Building", buildingStr),
                   _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
                   _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
+                  _buildInfoField(Icons.person_add_outlined, "Agent", task.addedAdminType.toLowerCase() != 'customer care'? task.addedAdminType:task.agentName),
                 ],
               ),
             ],
@@ -2409,6 +2433,25 @@ class TaskListItem extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            if (task.acknowledgedAt != '-' && task.acknowledgedAt.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.check_circle_outline, size: 13, color: Colors.green[600]),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Accepted Date: ${task.acknowledgedAt}',
+                      style: GoogleFonts.poppins(
+                        color: Colors.green[700],
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -3202,7 +3245,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     // Return different detail cards based on call type
     switch (callType) {
       case 'Phone Orders':
-        return _buildPhoneOrderDetailsCard(activity);
+        return _buildPhoneOrderDetailsCard(activity, context);
       case 'Tickets Raised':
         return _buildTicketDetailsCard(activity, context);
       case 'Location Shifted':
@@ -3430,14 +3473,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   : _buildDetailItem('Image', 'No image'),
             ),
             Expanded(
-                child: _buildDetailItem('Added Agent', _getAgentName(task))),
+                child: _buildDetailItem('Booking Agent', _getAgentName(task))),
+            Expanded(
+                child: _buildDetailItem('Booking Date',  DateFormat('dd MMM yyyy').format(DateTime.parse(task.createdAt)))),
             Expanded(
                 child: _buildDetailItem(
                     'Assigned to', _getSafeString(task.assignedTo))),
             Expanded(
                 child:
                 _buildDetailItem('Remarks', _getSafeString(task.remarks))),
-            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -3485,7 +3529,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   //   );
   // }
 
-  Widget _buildPhoneOrderDetailsCard(ActivityModel activity) {
+  Widget _buildPhoneOrderDetailsCard(ActivityModel activity, BuildContext context) {
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
@@ -3584,7 +3628,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       _buildDetailItem(
                           'Urgent Order', activity.urgentOrder ? 'Yes' : 'No'),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Added Agent', activity.agentName),
+                      _buildDetailItem('Booking Agent', activity.agentName),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
                       const SizedBox(height: 16),
                       _buildDetailItem(
                           'Accepted by',
@@ -3876,8 +3922,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: _buildDetailItem('Added Agent', activity.agentName)),
-              const Expanded(child: SizedBox()),
+                  child: _buildDetailItem('Booking Agent', activity.agentName)),
+              const SizedBox(height: 16),
+              Expanded(child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
@@ -3981,7 +4028,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: _buildDetailItem('Added Agent', activity.agentName)),
+                  child: _buildDetailItem('Booking Agent', activity.agentName)),
+              Expanded(
+                  child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
               Expanded(
                   child: _buildDetailItem('Assigned to', activity.assignedTo)),
               Expanded(
@@ -3990,7 +4039,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       activity.assignedStaffName.isNotEmpty
                           ? activity.assignedStaffName.join(', ')
                           : '-')),
-              const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
             ],
           ),
@@ -4149,7 +4197,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildDetailItem('Added Agent', activity.agentName),
+                      _buildDetailItem('Booking Agent', activity.agentName),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
                       const SizedBox(height: 16),
                       _buildDetailItem(
                           'Assigned to',
@@ -4371,7 +4421,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   child: _buildDetailItem(
                       'Complaint Category', activity.mainIssue)),
               Expanded(
-                  child: _buildDetailItem('Added Agent', activity.agentName)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDetailItem('Booking Agent', activity.agentName),
+                    const SizedBox(height: 8),
+                    _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                  ],
+                ),
+              ),
               // Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
               activity.assignedTo == "Sales Manager"
                   ? _buildDetailItemList(
@@ -4486,7 +4544,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             children: [
               // Added Agent
               Expanded(
-                  child: _buildDetailItem('Added Agent', activity.agentName)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDetailItem('Booking Agent', activity.agentName),
+                    const SizedBox(height: 8),
+                    _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                  ],
+                ),
+              ),
 
               // View Image Button (if photo exists)
               if (activity.photo != null)
@@ -4600,7 +4666,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   child: _buildDetailItem(
                       'Next Delivery Date', activity.customerNextDeliveryDate)),
               Expanded(
-                  child: _buildDetailItem('Added Agent', activity.agentName)),
+                  child: _buildDetailItem('Booking Agent', activity.agentName)),
+              Expanded(
+                  child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
@@ -5127,9 +5195,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       : '-'),
             ),
             Expanded(
-                child: _buildDetailItem('Added Agent', activity.agentName)),
+                child: _buildDetailItem('Booking Agent', activity.agentName)),
+            Expanded(
+                child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
-            const Expanded(child: SizedBox()),
           ],
         ),
       ],

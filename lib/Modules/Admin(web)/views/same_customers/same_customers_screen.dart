@@ -776,6 +776,7 @@ class SameCustomersScreen extends StatelessWidget {
                                       confirmColor: const Color(0xffFF3B30),
                                       onConfirm: () async {
                                         await v.updateSameCustomerStatus(
+                                          index: index,
                                           context: context,
                                           sameCustomerDocId: customer.enquiryId,
                                           enquiryId: customer.enquiryId,
@@ -800,6 +801,7 @@ class SameCustomersScreen extends StatelessWidget {
                                       confirmColor: const Color(0xff34C759),
                                       onConfirm: () async {
                                         await v.updateSameCustomerStatus(
+                                          index: index,
                                           sameCustomerDocId: customer.enquiryId,
                                           enquiryId: customer.enquiryId,
                                           isApproved: true,

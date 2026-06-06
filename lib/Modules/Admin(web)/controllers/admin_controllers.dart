@@ -146,7 +146,7 @@ class AdminProvider with ChangeNotifier {
     log("🔄 Starting background data loading...");
 
     // ✅ REORDERED: Light tasks first, heavy tasks last
-    // Note: Void functions are wrapped in Future() to make them awaitable
+    // Note: Void fun are wrapped in Future() to make them awaitable
     final backgroundTasks = [
       // Light tasks (fast)
       () => fetchStaffTypes(),
@@ -18569,6 +18569,10 @@ class AdminProvider with ChangeNotifier {
       customersDocCount = result['nbHits'] ?? hits.length;
       customersTotalPages = result['nbPages'] ?? 1;
       customersCurrentPageIndex = result['page'] ?? 0;
+      print("Algolia returned page = ${result['page']}");
+      print("Algolia returned nbPages = ${result['nbPages']}");
+      print("Algolia returned nbPages = ${result['nbHits']}");
+      print("Algolia returned nbPages = ${hits.length}");
 
       // Step 7: Map results
       return hits
@@ -20472,6 +20476,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final hasFilters = hasActiveDetailsFilters(
+        fromPetBottle:fromPetBottle,
         regionQuery: regionQuery,
         queryText: queryText,
         routeNumber: routeNumber,
@@ -20521,7 +20526,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchCustomersDetailsAtPage(
+  Future<void>
+  fetchCustomersDetailsAtPage(
     int pageIndex, {
     String? fromPetBottle,
     String? regionQuery,
@@ -20592,6 +20598,7 @@ class AdminProvider with ChangeNotifier {
     String? status,
     String? customerPrice,
     String? dsrBottlesQuery,
+    String? fromPetBottle,
   }) {
     return [
       regionQuery,
@@ -20602,7 +20609,8 @@ class AdminProvider with ChangeNotifier {
       mFoc,
       status,
       customerPrice,
-      dsrBottlesQuery
+      dsrBottlesQuery,
+      fromPetBottle
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -28565,7 +28573,10 @@ class AdminProvider with ChangeNotifier {
 
         return;
       }
-
+      debugPrint("================================");
+      debugPrint("REQUESTED PAGE = $page");
+      debugPrint("CURRENT PAGE INDEX = $enquiryCurrentPageIndex");
+      debugPrint("================================");
       /// 🔹 BASE QUERY
       Query<Map<String, dynamic>> baseQuery =
           FirebaseFirestore.instance.collection(
@@ -28774,7 +28785,7 @@ class AdminProvider with ChangeNotifier {
               )
               .limit(enquiryPageSize)
               .get();
-
+          debugPrint("PAGE $page DOCS = ${snap.docs.length}");
           enquiryPages[i] = snap.docs;
 
           if (snap.docs.isNotEmpty) {
@@ -29352,6 +29363,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> updateSameCustomerStatus({
     required BuildContext context,
+    required int index,
     required String sameCustomerDocId,
     required String enquiryId,
     required bool isApproved,
@@ -29388,7 +29400,13 @@ class AdminProvider with ChangeNotifier {
       );
 
       await batch.commit();
-      fetchSameCustomersPage();
+      if(selectedSameCustomerStatus=='ALL') {
+        filterEnquiryList[index].sameCustomerStatus = "APPROVED";
+      }else{
+        filterEnquiryList.removeAt(index);
+      }
+      notifyListeners();
+      // fetchSameCustomersPage();
       // fetchInitialSameCustomers();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
