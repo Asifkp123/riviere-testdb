@@ -845,7 +845,7 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   String selectedComplaint = "";
-  int activityLogsPageSize = 8;
+  int activityLogsPageSize = 20;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>> activityLogsPages = [];
   int activityLogsCurrentPageIndex = -1;
@@ -1189,7 +1189,7 @@ class ActivityLogsProvider with ChangeNotifier {
       // Base query for the collection
       Query<Map<String, dynamic>> collectionRef =
           db.collection("CUSTOMER_LOGS");
-      if (callType != "") {
+      if (callType != "" && callType.toLowerCase() != "all") {
         collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
       }
 
@@ -1482,8 +1482,11 @@ class ActivityLogsProvider with ChangeNotifier {
 
     try {
       dynamic query = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType);
+          .collection("CUSTOMER_LOGS");
+      if (callType != "" && callType.toLowerCase() != "all") {
+        query = query.where("CALL_TYPE", isEqualTo: callType);
+      }
+
       if (callType == "MARK VACATION") {
         query = query.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
       }
@@ -1875,9 +1878,9 @@ class ActivityLogsProvider with ChangeNotifier {
     activityLogsList.clear();
     filteractivityLogsList.clear();
 
-    // Print all document IDs being fetched
     int startSerialNumber =
         (activityLogsCurrentPageIndex - 1) * activityLogsPageSize + 1;
+    int addedCount = 0;
 
     for (int i = 0; i < docs.length; i++) {
       var doc = docs[i];
@@ -1888,9 +1891,6 @@ class ActivityLogsProvider with ChangeNotifier {
         continue;
       }
 
-      // Debug: Print all keys in the document
-
-
       // If this is the rejected document, print ALL data
       if (doc.id == '1777458991393000' || doc.id == '1777459497047000') {
         print("🔍🔍🔍 REJECTED DOCUMENT ${doc.id} FULL DATA:");
@@ -1898,12 +1898,18 @@ class ActivityLogsProvider with ChangeNotifier {
       }
 
       try {
-        activityLogsList.add(ActivityModel.fromMap(data,
-            sl: startSerialNumber + i, docId: doc.id));
+        final activity = ActivityModel.fromMap(data, docId: doc.id);
+        if (activity.callType == "MARK VACATION" &&
+            activity.vacationStatus == "CANCELLED") {
+          continue;
+        }
+        activity.sl = startSerialNumber + addedCount;
+        activityLogsList.add(activity);
+        addedCount++;
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
       } catch (e) {
         print("Error processing document ${doc.id}: $e");
-        continue; // Continue processing other documents
+        continue;
       }
     }
 
@@ -3340,6 +3346,15 @@ class ActivityLogsProvider with ChangeNotifier {
   int selectedTabIndex = 0;
   final List<Map<String, dynamic>> tabOptions = [
     ///shib commented
+    {
+      'label': 'All',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'All',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("All");
+      }, // Replace with actual function
+    },
     {
       'label': 'Call Back',
       'Image': 'assets/icons/otherIconBlkColor.png',

@@ -357,7 +357,7 @@ class Activitylogscallbackscreen extends StatelessWidget {
                         },
                       ),
                     ),
-                    const ActivityLogPaginationWidget(callType: "TICKET"),
+                    const ActivityLogPaginationWidget(callType: "CALL_BACK"),
                   ],
                 ),
               ),
