@@ -23660,6 +23660,7 @@ class AdminProvider with ChangeNotifier {
             region: firstCustomer.region,
             regionId: firstCustomer.regionId,
             remarks: firstCustomer.remarks,
+            commonCustomerRemark: firstCustomer.commonCustomerRemark,
             requiredBottles: firstCustomer.requiredBottles,
             roomNumber: firstCustomer.roomNumber,
             routeNumber: firstCustomer.routeNumber,
