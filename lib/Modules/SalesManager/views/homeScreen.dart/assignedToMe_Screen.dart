@@ -139,6 +139,9 @@ Widget pending(
 
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
+print(from);
+print("assssssssssssssssssssss");
+
 
   const String addedByType = "Customer Care";
 
@@ -200,6 +203,11 @@ Widget pending(
                         callNext(
                             CustomerDetailsScreenReplacement(
                                 customerData: task),
+                            context);
+                      }
+                      if (task.callType == "PHONEORDER") {
+                        callNext(
+                            CustomerDetailsScreen(customerData: task),
                             context);
                       }
                     },
@@ -602,6 +610,26 @@ Widget pending(
                               ],
                             ),
                           ),
+                          if (from == "Assigned" && task.callType == "PHONEORDER")
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.assignment_ind, size: 20, color: Colors.black),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      "Assigned To: ${(task.assignedRoute != '-' && task.assignedRoute.isNotEmpty) ? task.assignedRoute : (task.assignedExecutiveStaffName ?? '-').replaceAll('[', '').replaceAll(']', '')}",
+                                      style: GoogleFonts.inter(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           task.callType == "LostAdjustment" ||
                                   task.callType == "LostAgreement" ||
                                   task.callType == "Replacement" ||
@@ -671,7 +699,11 @@ Widget pending(
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      task.complaintBrief!,
+                                      task.callType == "PHONEORDER"
+                                          ? ((task.complaintBrief == null || task.complaintBrief!.trim().isEmpty || task.complaintBrief!.trim() == '-')
+                                          ? task.customerMessage
+                                          : task.complaintBrief!)
+                                          : task.complaintBrief!,
                                       style: GoogleFonts.poppins(
                                         color: Colors.black,
                                         fontWeight: FontWeight.w400,
@@ -1239,7 +1271,7 @@ class RouteSelectionScreen extends StatelessWidget {
             return Column(
               children: [
                 sizedBoxHT12,
-                if (provider.needTaskCheckBox && callType != "PHONEORDER")
+                // if (provider.needTaskCheckBox && callType != "PHONEORDER")
                   CheckBoxList(
                     items: provider.taskAssignList,
                     onChanged: provider.updateItem,
