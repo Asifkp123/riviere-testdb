@@ -52,6 +52,7 @@ import 'package:riviere/Modules/SalesManager/controllers/notificationScreenContr
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
+import 'package:riviere/Modules/Salesman/controllers/customersAdvancedSearchController.dart';
 // import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
@@ -395,6 +396,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForSE(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CustomersAdvancedSearchProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForSalesMan(),
