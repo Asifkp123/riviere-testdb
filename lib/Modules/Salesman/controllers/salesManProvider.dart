@@ -521,8 +521,10 @@ class SalesManProvider extends ChangeNotifier {
   String? searchQuery;
 
   TextEditingController searchPhoneOrderCt = TextEditingController();
+  bool isLocationSearch = false;
   void searchCustomerOrBuildings(String searchQuery) {
     print('$searchQuery FKJNRFRF ');
+    print('$isLocationSearch FKJNsdasdasdasdasdFRF ');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
       print(' RFJRIF ');
@@ -530,7 +532,8 @@ class SalesManProvider extends ChangeNotifier {
       if (this.searchQuery == newQuery) return; // Skip redundant updates
       this.searchQuery = newQuery;
 
-      filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+      // filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+      filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery, isLocationSearch);
       if (filterSalesBuildingsData == null ||
           filterSalesBuildingsData!.buildings.isEmpty) {
         filterSalesBuildingsData = salesBuildingsData?.copyWith(buildings: {});
@@ -8930,6 +8933,7 @@ class SalesManProvider extends ChangeNotifier {
         'CATEGORY': product.productCategory,
         'PRODUCT_VAT_AMOUNT_TOTAL': 0,
         'RETURN_PRODUCT_ID': product.returnProductId,
+        if (product.piecesCount != null) 'PIECES_COUNT': product.piecesCount,
       };
       index++;
     }
@@ -9505,6 +9509,8 @@ class SalesManProvider extends ChangeNotifier {
       'PLAN': item.plans,
       'CATEGORY': item.productCategory ?? item.productCategory,
       'RETURN_PRODUCT_ID': item.returnProductId,
+      if (item is ProductModel && item.piecesCount != null) 'PIECES_COUNT': item.piecesCount,
+      if (item is ProductsModel && item.piecesCount != null) 'PIECES_COUNT': item.piecesCount,
     };
   }
 

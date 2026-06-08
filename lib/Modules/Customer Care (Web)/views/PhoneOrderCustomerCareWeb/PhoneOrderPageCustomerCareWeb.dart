@@ -1094,8 +1094,26 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                       "provider.fetchShiftLocationJobRolesList[index].jobRollName");
                   print(routeId);
                   print(routeNo);
+
+                  String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
+                          provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                      ? provider.selectedPhoneOrderRouteId!
+                      : routeNo;
+
+                  String selectedRouteId = routeId;
+                  if (provider.selectedPhoneOrderRouteId != null &&
+                      provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                    final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
+                      (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
+                      orElse: () => <String, dynamic>{},
+                    );
+                    if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+                      selectedRouteId = matchedRoute['routeId']!.toString();
+                    }
+                  }
+
                   await provider.fetchSalesExecitiveData(
-                      '', context, routeId, routeNo);
+                      '', context, selectedRouteId, selectedRouteNo);
                   print("im seletceddddddd1111111111 ");
                   hideLoader(context);
                   selectStaffListPhoneOrderSalesExecutive(context, '');

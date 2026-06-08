@@ -1438,7 +1438,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       print(
           "🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
     }
-
+provider.fetchPhoneOrderJobRoles();
     provider.getAllProducts(
       activity.customerRegion,
       activity.customerPrice.toString(),

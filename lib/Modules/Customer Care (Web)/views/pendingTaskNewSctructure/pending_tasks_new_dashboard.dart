@@ -2232,6 +2232,20 @@ class TasksListPanel extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 16),
+                                           Icon(Icons.inventory_2_outlined,size: 13,color: Colors.grey[600],),
+                                          const SizedBox(width: 10),
+                                          SizedBox(
+                                            width: idWidth,
+                                            child: Text(
+                                              "${task.orderNumber}",
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.grey[600],
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 16),
                                           // SizedBox(
                                           //   width: callTypeWidth,
                                           //   child: Text(

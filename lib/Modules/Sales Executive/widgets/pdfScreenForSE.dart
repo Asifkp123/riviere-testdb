@@ -1458,7 +1458,7 @@ class ServiceAgreementsPdfExportInDbforSE {
 
   static Future<pw.ImageProvider?> _loadLogoImage() async {
     try {
-      final ByteData data = await rootBundle.load('assets/images/Logo.png');
+      final ByteData data = await rootBundle.load('assets/images/agitha.png');
       final Uint8List bytes = data.buffer.asUint8List();
       return pw.MemoryImage(bytes);
     } catch (e) {

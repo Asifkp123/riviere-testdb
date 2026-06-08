@@ -2103,6 +2103,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         map["FOC_APPROVAL_STATUS"] ?? "",
         map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
         productStatus: map["PRODUCT_STATUS"] ?? "Stand By",
+        piecesCount: map["PIECES_COUNT"] != null ? (map["PIECES_COUNT"] as num).toInt() : null,
       );
 
       productsList.add(product);

@@ -303,65 +303,92 @@ class ConnectivityService {
     if (_isCheckingSpeed) return;
 
     _isCheckingSpeed = true;
-    // print("🌐 SPEED CHECK ==> Started testing internet speed...");
 
     try {
       final stopwatch = Stopwatch()..start();
 
       final client = HttpClient();
-      client.connectionTimeout = const Duration(seconds: 4);
+      client.connectionTimeout = const Duration(seconds: 2);
 
-      // print("🌐 SPEED CHECK ==> Sending HTTP request to google...");
-      final request = await client
-          .getUrl(Uri.parse('https://clients3.google.com/generate_204'));
+      final request = await client.getUrl(
+        Uri.parse('https://clients3.google.com/generate_204'),
+      );
 
-      // print("🌐 SPEED CHECK ==> Waiting for response...");
       final response = await request.close();
+
       await response.drain();
+
       client.close();
 
       stopwatch.stop();
+
       final ping = stopwatch.elapsedMilliseconds;
 
-      // print("🟢 SPEED CHECK SUCCESS ==> CURRENT PING: $ping ms");
+      print("🌐 CURRENT PING: $ping ms");
 
-      if (ping > 1200) {
-        // print(
-        //     "🟡 SPEED CHECK WARNING ==> Slow network detected ($ping ms > 1200 ms). Showing warning.");
+
+      if (ping > 1000) {
+
+        print("⚠️ Slow Network");
+
         HoverSnackbar.hide();
+
         HoverSnackbar.show(
           "Low Network",
           "Internet connection is very slow.",
           icon: Icons.network_check_rounded,
           backgroundColor: Colors.orange,
-          duration: const Duration(seconds: 3),
+          duration: const Duration(seconds: 30),
         );
 
-        _scheduleNextCheck(const Duration(seconds: 60));
-      } else {
-        // print("🟢 SPEED CHECK STATUS ==> Connection is good and stable.");
 
-        _scheduleNextCheck(const Duration(seconds: 120));
+        // network slow, monitor frequently
+        _scheduleNextCheck(
+          const Duration(seconds: 5),
+        );
+
+      } else {
+
+        print("✅ Network Good");
+
+
+        // internet good, don't waste battery
+        _scheduleNextCheck(
+          const Duration(seconds: 30),
+        );
+
       }
+
+
     } catch (e) {
-      // print("🔴 SPEED CHECK FAILED ==> Error occurred or timed out!");
-      // print("❌ ERROR DETAILS ==> $e");
+
+      print("❌ Network Error: $e");
+
 
       HoverSnackbar.hide();
+
       HoverSnackbar.show(
         "Low Network",
-        "Connection timed out. Please check your internet speed.",
+        "Connection timed out. Please check your internet.",
         icon: Icons.network_check_rounded,
         backgroundColor: Colors.orange,
         duration: const Duration(seconds: 3),
       );
-      _scheduleNextCheck(const Duration(seconds: 8));
-    }
 
-    _isCheckingSpeed = false;
-    // print("🌐 SPEED CHECK ==> Completed. Scanner is free now.\n---");
-  }
-}
+
+      // retry because network has problem
+      _scheduleNextCheck(
+        const Duration(seconds: 8),
+      );
+
+
+    } finally {
+
+      // always unlock checker
+      _isCheckingSpeed = false;
+
+    }
+  }}
 
 class HoverSnackbar {
   static OverlayEntry? _overlayEntry;

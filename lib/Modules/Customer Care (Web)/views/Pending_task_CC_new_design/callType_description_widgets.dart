@@ -201,7 +201,7 @@ print(" task.selectedChannel");
                                                         mainAxisAlignment: MainAxisAlignment
                                                             .start,
                                                         children: [
-                                                          Text("#${index+1} (${task.orderNumber})",
+                                                          Text("#${index+1}",
                                                             style: GoogleFonts.poppins(
                                                               color: black5454,
                                                               fontWeight: FontWeight
@@ -209,6 +209,20 @@ print(" task.selectedChannel");
                                                               fontSize: 12,
                                                             ),
                                                           ),
+                                                          const SizedBox(width: 10),
+                                                          Icon(Icons.inventory_2_outlined,size: 12,color: Colors.grey[600],),
+                                                          const SizedBox(width: 10),
+                                                          SizedBox(
+                                                            child: Text(
+                                                              "${task.orderNumber}",
+                                                              style: GoogleFonts.poppins(
+                                                                color: Colors.grey[600],
+                                                                fontWeight: FontWeight.w500,
+                                                                fontSize: 12,
+                                                              ),
+                                                            ),
+                                                          ),
+
                                                           const SizedBox(width: 30),
                                                           SizedBox(
                                                             // width: callTypeWidth,
@@ -789,6 +803,24 @@ print(" task.selectedChannel");
         ),
         const SizedBox(height: 16),
 
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Time', _getBookingTime(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Order Number', _getSafeString(task.orderNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Attended by', _getSafeString(task.attentingBy))),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 16),
         // Complaint Brief section
         Row(
           children: [
@@ -819,7 +851,8 @@ print(" task.selectedChannel");
             const SizedBox(width: 10),
             Expanded(
                 child: _buildDetailItem(
-                    'Completed by ', _getSafeString(task.completedBy))),
+                    'Completed by', _getSafeString(task.completedBy))),
+
             if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
               Expanded(
                   child: _buildDetailItem(
@@ -846,6 +879,12 @@ print(" task.selectedChannel");
             Expanded(
                 child: _buildDetailItem(
                     'Completed by', _getSafeString(task.completedBy))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Time', _getBookingTime(task))),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -890,27 +929,37 @@ print(" task.selectedChannel");
         const SizedBox(height: 16),
 
         // Complaint Brief section
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
           children: [
-            Text(
-              'Complaint Brief',
-              style: GoogleFonts.poppins(
-                color: black5454,
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              task.complaintBrief.isNotEmpty
-                  ? task.complaintBrief
-                  : 'No complaint brief available',
-              style: GoogleFonts.poppins(
-                color: cl000000,
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
-              ),
+            _buildDetailItem(
+                'Order Number', _getSafeString(task.orderNumber)),
+            SizedBox(width: 30,),
+            _buildDetailItem(
+                'Attended by', _getSafeString(task.attentingBy)),
+            SizedBox(width:30),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Complaint Brief',
+                  style: GoogleFonts.poppins(
+                    color: black5454,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  task.complaintBrief.isNotEmpty
+                      ? task.complaintBrief
+                      : 'No complaint brief available',
+                  style: GoogleFonts.poppins(
+                    color: cl000000,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -997,11 +1046,21 @@ print(" task.selectedChannel");
                         _getSafeString(task.shiftedBuildingNumber))),
                 Expanded(
                     child: _buildDetailItem('Completed by', _getSafeString(task.completedBy))),
+                Expanded(
+                    child: _buildDetailItem('Booking Date', _getBookingDate(task))),
+                Expanded(
+                    child: _buildDetailItem('Booking Time', _getBookingTime(task))),
+
                 if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                     Expanded(
                         child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark)),
                 // const Expanded(child: SizedBox()), // Empty space
-                const Expanded(child: SizedBox()), // Empty space
+                Expanded(
+                    child: _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber))),
+                Expanded(
+                    child: _buildDetailItem(
+                        'Attended by', _getSafeString(task.attentingBy))),// Empty space
               ],
             ),
           ],
@@ -1121,7 +1180,7 @@ print(" task.selectedChannel");
                     _buildDetailItem('Return Date', _getReturnDate(task)),
 
                     // const SizedBox(width: 8),
-                    const Spacer(),
+                    const SizedBox(width: 50),
 
                     _buildDetailItem('Added Agent', _getAgentName(task)),
                     const SizedBox(width: 50),
@@ -1129,7 +1188,26 @@ print(" task.selectedChannel");
                         'Completed by', _getSafeString(task.completedBy)
                        ),
 
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    _buildDetailItem(
+                        'Booking Date', _getBookingDate(task)),
                     const SizedBox(width: 50),
+                    _buildDetailItem(
+                        'Booking Time', _getBookingTime(task)),
+                    _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber)),
+
+                  ],
+                ),const SizedBox(height: 16),
+                Row(
+                  children: [
+                    _buildDetailItem(
+                        'Attended by', _getSafeString(task.attentingBy)),
+
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -1333,6 +1411,11 @@ print(" task.selectedChannel");
                         const SizedBox(height: 30),
                         _buildDetailItem(
                             'Urgent Order', _getUrgentOrderStatus(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Date', _getBookingDate(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem(
+                            'Attended by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                     Column(
@@ -1344,7 +1427,10 @@ print(" task.selectedChannel");
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
                           const SizedBox(height: 30),
-                          _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
+                          _buildDetailItem('Booking Time', _getBookingTime(task)),
+                          const SizedBox(height: 30),
+                          _buildDetailItem('Order Number', _getSafeString(task.orderNumber)),
+                          const SizedBox(height: 30),
                           if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                             const SizedBox(height: 30),
                           if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
@@ -1471,6 +1557,7 @@ print(" task.selectedChannel");
             Expanded(
                 child: _buildDetailItem(
                     'Completed by', _getSafeString(task.completedBy))),
+
             // Expanded(
             //   child: task.photo != null
             //       ? InkWell(
@@ -1526,6 +1613,25 @@ print(" task.selectedChannel");
                 : Expanded(child: SizedBox()),
 
             // const Expanded(child:  SizedBox()),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Time', _getBookingTime(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Order Number', _getSafeString(task.orderNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Order Number', _getSafeString(task.attentingBy))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Attended by', _getSafeString(task.attentingBy))),
           ],
         ),
       ],
@@ -1714,6 +1820,20 @@ print(" task.selectedChannel");
                   child: _buildDetailItem(
                       'Completed by', _getSafeString(task.completedBy)),
                 ),
+                SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Booking Date', _getBookingDate(task)),
+                ),
+                SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Booking Time', _getBookingTime(task)),
+                ),
+                SizedBox(
+                    width: 190,
+                    child: _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber))),
                 if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                 SizedBox(
                   width: 10,
@@ -1723,6 +1843,13 @@ print(" task.selectedChannel");
                   width: 190,
                   child: _buildDetailItem(
                       'Completion Remark', task.customerCareCompletionRemark),
+                ),
+                SizedBox(
+                  width: 10,
+                ),SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Attended by', _getSafeString(task.attentingBy)),
                 ),
                 SizedBox(
                   width: 10,
@@ -1835,11 +1962,28 @@ print(" task.selectedChannel");
                   child: _buildDetailItem(
                       'Completed by', _getSafeString(task.completedBy)),
                 ),
+
+                Expanded(
+                    child: _buildDetailItem('Booking Date', _getBookingDate(task))
+                ),
+                Expanded(
+                    child: _buildDetailItem('Booking Time', _getBookingTime(task))
+                ),
+
                 if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                 Expanded(
                   child: _buildDetailItem(
                       'Completion Remark', task.customerCareCompletionRemark),
                 ),
+              ],
+            ),Row(
+              children: [
+                Expanded(
+                    child: _buildDetailItem(
+                        'Attended by', _getSafeString(task.attentingBy))),
+                Expanded(
+                    child: _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber))),
               ],
             ),
           ],
@@ -2023,6 +2167,11 @@ print(" task.selectedChannel");
                             'Urgent Order', _getUrgentOrderStatus(task)),
                         const SizedBox(height: 15),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Date', _getBookingDate(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem(
+                            'Attended by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                   ),
@@ -2039,9 +2188,11 @@ print(" task.selectedChannel");
                         const SizedBox(height: 15),
                         _buildDetailItem(
                             'Assigned to', _getSafeString(task.assignedTo)),
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Time', _getBookingTime(task)),
+                        const SizedBox(height: 30),
                         _buildDetailItem(
-                            'Completed by', _getSafeString(task.completedBy)),
+                            'Order Number', _getSafeString(task.orderNumber)),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                           const SizedBox(height: 30),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
@@ -2248,6 +2399,11 @@ print(" task.selectedChannel");
                             'Urgent Order', _getUrgentOrderStatus(task)),
                         const SizedBox(height: 30),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Date', _getBookingDate(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem(
+                            'Attended by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                   ),
@@ -2265,8 +2421,10 @@ print(" task.selectedChannel");
                         _buildDetailItem(
                             'Assigned to', _getSafeString(task.assignedTo)),
                         const SizedBox(height: 30),
-                        _buildDetailItem(
-                            'Completed by', _getSafeString(task.completedBy)),
+                        _buildDetailItem('Booking Time', _getBookingTime(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Order Number', _getSafeString(task.orderNumber)),
+                        const SizedBox(height: 30),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                           const SizedBox(height: 30),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
@@ -2660,6 +2818,20 @@ print(" task.selectedChannel");
     } catch (e) {
       return rawDate;
     }
+  }
+  String _getBookingDate(ActivityModel task) {
+    final rawDate = task.createdDateTime;
+
+    try {
+      return DateFormat('d MMMM yyyy').format(rawDate);
+    } catch (e) {
+      return rawDate.toString();
+    }
+  }
+  String _getBookingTime(ActivityModel task) {
+    final rawDate = task.createdDateTime;
+
+    return DateFormat('hh:mm a').format(rawDate);
   }
   // String _getDeliveryDate(ActivityModel task) {
   //   switch (task.callType.toUpperCase()) {
