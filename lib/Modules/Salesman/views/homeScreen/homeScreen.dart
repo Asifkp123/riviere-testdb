@@ -354,6 +354,28 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT10,
+                            Consumer<SalesManProvider>(
+                              builder: (context, salesmanPro, child) {
+                                return GestureDetector(
+                                  onTap: () {
+                                    salesmanPro.isLocationSearch = !salesmanPro.isLocationSearch;
+                                    salesmanPro.notifyListeners();
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: salesmanPro.isLocationSearch ? Colors.blue : Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(
+                                      Icons.location_on,
+                                      color: salesmanPro.isLocationSearch ? Colors.white : Colors.grey,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            sizedBoxWT10,
                             Modesection(),
                           ],
                         ),

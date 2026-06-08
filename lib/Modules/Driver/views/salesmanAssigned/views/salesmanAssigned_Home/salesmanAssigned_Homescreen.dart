@@ -78,6 +78,29 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT5,
+                      Consumer<DriverProvider>(
+                        builder: (context, driverPro, child) {
+                          return GestureDetector(
+                            onTap: () {
+                              driverPro.isLocationSearch = !driverPro.isLocationSearch;
+                              driverPro.notifyListeners();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: driverPro.isLocationSearch ? Colors.blue : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.location_on,
+                                color: driverPro.isLocationSearch ? Colors.white : Colors.grey,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      sizedBoxWT5,
                       Expanded(
                         flex: 5,
                         child: Consumer3<DriverProvider,SaleReportScreenProvider,MainProvider>(

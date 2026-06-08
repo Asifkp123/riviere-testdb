@@ -521,8 +521,10 @@ class SalesManProvider extends ChangeNotifier {
   String? searchQuery;
 
   TextEditingController searchPhoneOrderCt = TextEditingController();
+  bool isLocationSearch = false;
   void searchCustomerOrBuildings(String searchQuery) {
     print('$searchQuery FKJNRFRF ');
+    print('$isLocationSearch FKJNsdasdasdasdasdFRF ');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
       print(' RFJRIF ');
@@ -530,7 +532,8 @@ class SalesManProvider extends ChangeNotifier {
       if (this.searchQuery == newQuery) return; // Skip redundant updates
       this.searchQuery = newQuery;
 
-      filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+      // filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+      filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery, isLocationSearch);
       if (filterSalesBuildingsData == null ||
           filterSalesBuildingsData!.buildings.isEmpty) {
         filterSalesBuildingsData = salesBuildingsData?.copyWith(buildings: {});
