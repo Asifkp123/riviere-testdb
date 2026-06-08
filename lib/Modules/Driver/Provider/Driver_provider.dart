@@ -8006,9 +8006,9 @@ class DriverProvider with ChangeNotifier {
     return BuildingsData.fromEnquiries(cancelledCustomers, buildingIds, {}, {});
   }
 
+  bool isLocationSearch = false;
   searchSharedCustomerOrBuildings(String searchQuery) {
-    filterSharedBuildingsData =
-        sharedBuildingsData?.searchEnquiries(searchQuery);
+    filterSharedBuildingsData = sharedBuildingsData?.searchEnquiries(searchQuery, isLocationSearch);
     if (filterSharedBuildingsData!.buildings.isNotEmpty) {
       if (filterSharedBuildingsData == null ||
           filterSharedBuildingsData!.buildings.isEmpty) return;
@@ -8099,8 +8099,7 @@ class DriverProvider with ChangeNotifier {
   }
 
   searchCustomerOrBuildingsFromShared(String searchQuery) {
-    filterSharedBuildingsData =
-        sharedBuildingsData?.searchEnquiries(searchQuery);
+    filterSharedBuildingsData = sharedBuildingsData?.searchEnquiries(searchQuery, isLocationSearch);
     if (filterSharedBuildingsData!.buildings.isNotEmpty) {
       if (filterSharedBuildingsData == null ||
           filterSharedBuildingsData!.buildings.isEmpty) return;

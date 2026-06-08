@@ -15,6 +15,7 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/report_section_widgets.dart';
 import '../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../../Sales Executive/customerDetails_Screen.dart';
 import '../../../../controllers/serviceAgreementController.dart';
 import '../customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 
@@ -121,6 +122,7 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     final salesPro = context.read<CustomersAdvancedSearchProvider>();
     salesPro.clearAdvanceSearchControllers();
+    salesPro.initRouteData(widget.regionId, widget.route);
   }
 
   @override
@@ -132,8 +134,13 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
         onBackPressed: () => Navigator.pop(context),
         height: 66,
       ),
-      body: Column(
-        children: [
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          FocusScope.of(context).unfocus();
+        },
+        child: Column(
+          children: [
           // FILTER COLLAPSIBLE BAR
           AnimatedSize(
             duration: const Duration(milliseconds: 250),
@@ -187,6 +194,7 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
                       child: _buildFilterSection(
                         context,
                         widget.fromWhere,
+                        widget.regionId,
                         MediaQuery.of(context).size.width,
                         onSearch: () => setState(() => isFilterOpen = false),
                         onChanged: _debounceSearch,
@@ -294,15 +302,27 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
                                 // Close loading dialog
                                 Navigator.of(context).pop();
 
-                                callNext(
-                                    CustomerDetailsScreenForSalesman(
-                                      customerData: customerDetailsModel,
-                                      addedById: widget.userId,
-                                      addedByPhone: widget.userPhone,
-                                      addedByName: widget.userName,
-                                      fromWhere: widget.fromWhere,
-                                    ),
-                                    context);
+                                if (widget.fromWhere == 'SALES_EXECUTIVE') {
+                                  callNext(
+                                      CustomerDetailsScreen(
+                                        data: customerDetailsModel,
+                                        addedById: widget.userId,
+                                        addedByName: widget.userName,
+                                        addedByPhone: widget.userPhone,
+                                        fromWhere: widget.fromWhere,
+                                      ),
+                                      context);
+                                } else {
+                                  callNext(
+                                      CustomerDetailsScreenForSalesman(
+                                        customerData: customerDetailsModel,
+                                        addedById: widget.userId,
+                                        addedByPhone: widget.userPhone,
+                                        addedByName: widget.userName,
+                                        fromWhere: widget.fromWhere,
+                                      ),
+                                      context);
+                                }
                               } else {
                                 // Close loading dialog
                                 Navigator.of(context).pop();
@@ -329,6 +349,7 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
           ),
         ],
       ),
+      ),
       floatingActionButton: showScrollTopButton
           ? FloatingActionButton(
               backgroundColor: blue7BD9,
@@ -346,7 +367,7 @@ class _CustomersAdvancedSearchState extends State<CustomersAdvancedSearch> {
   }
 }
 
-Widget _buildFilterSection(BuildContext context, String fromWhere, double width,
+Widget _buildFilterSection(BuildContext context, String fromWhere, String regionId, double width,
     {required VoidCallback onSearch,
     required VoidCallback onChanged,
     required VoidCallback onRefresh}) {
@@ -354,6 +375,23 @@ Widget _buildFilterSection(BuildContext context, String fromWhere, double width,
     builder: (context, salesPro, child) {
       return Column(
         children: [
+          if (fromWhere == 'SALES_EXECUTIVE') ...[
+            const SizedBox(height: 12),
+            CustomDropdownOnlyField(
+              options: salesPro.executiveRoutes,
+              value: salesPro.selectedRouteForExecutive,
+              hint: "Select Route",
+              label: "Route",
+              onSelected: (route) {
+                salesPro.onRouteChangedForExecutive(route, regionId);
+                onChanged();
+              },
+              onClear: () {
+                salesPro.onRouteChangedForExecutive('', regionId);
+                onChanged();
+              },
+            ),
+          ],
           const SizedBox(height: 12),
           CustomAutocomplete<AdvanceLocationModel>(
             options: salesPro.routeLocationList,
@@ -679,11 +717,6 @@ class _CustomAutocompleteState<T extends Object>
                 ? () {
                     if (focusNode.hasFocus) {
                       focusNode.unfocus();
-                      Future.delayed(const Duration(milliseconds: 50), () {
-                        if (mounted) {
-                          focusNode.requestFocus();
-                        }
-                      });
                     } else {
                       focusNode.requestFocus();
                     }
@@ -718,7 +751,17 @@ class _CustomAutocompleteState<T extends Object>
               fillColor: Colors.white,
               filled: true,
               suffixIcon: textController.text.isEmpty
-                  ? const Icon(Icons.arrow_drop_down_sharp)
+                  ? GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (focusNode.hasFocus) {
+                          focusNode.unfocus();
+                        } else {
+                          focusNode.requestFocus();
+                        }
+                      },
+                      child: const Icon(Icons.arrow_drop_down_sharp),
+                    )
                   : GestureDetector(
                       onTap: () {
                         textController.clear();
@@ -818,39 +861,49 @@ class CustomDropdownOnlyField extends StatelessWidget {
         onTap: () {
           showModalBottomSheet<String>(
             context: context,
+            isScrollControlled: true,
             backgroundColor: Colors.white,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
             builder: (context) {
-              return SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 8, bottom: 8),
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Text(
-                        label,
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
+              return Container(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.6,
+                ),
+                child: SafeArea(
+                  child: ListView(
+                    shrinkWrap: true,
+                    physics: const ClampingScrollPhysics(),
+                    children: [
+                      Align(
+                        alignment: Alignment.center,
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 8, bottom: 8),
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
-                    ),
-                    const Divider(height: 1),
-                    Flexible(
-                      child: ListView.builder(
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListView.builder(
                         shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
                         itemCount: options.length,
                         itemBuilder: (context, index) {
                           final option = options[index];
@@ -876,8 +929,8 @@ class CustomDropdownOnlyField extends StatelessWidget {
                           );
                         },
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },

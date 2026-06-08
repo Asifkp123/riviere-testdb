@@ -278,6 +278,7 @@ class CustomerCareTaskClass {
   Map<String, dynamic>? lostProducts;
   List<String>? agreementsIdArray;
   String? lostAgreementId;
+  String? assignedExecutiveStaffName;
   CustomerCareTaskClass({
     required this.addedAdminType,
     required this.addedByName,
@@ -398,6 +399,7 @@ class CustomerCareTaskClass {
     this.lostProducts,
     this.agreementsIdArray,
     this.lostAgreementId,
+    this.assignedExecutiveStaffName,
 
   });
   String get formattedDate {
@@ -669,6 +671,7 @@ class CustomerCareTaskClass {
           : null,
       agreementsIdArray: docIdArray,
       lostAgreementId: lostDocId,
+      assignedExecutiveStaffName: json['ASSIGNED_EXECUTIVE_STAFF_NAME']?.toString() ?? '-',
     );
   }
 
@@ -790,6 +793,7 @@ class CustomerCareTaskClass {
       'LOST_PRODUCTS': lostProducts,
       'AGREEMENTS_ID': agreementsIdArray,
       'AGREEMENT_ID': lostAgreementId,
+      'ASSIGNED_EXECUTIVE_STAFF_NAME': assignedExecutiveStaffName,
 
     };
   }

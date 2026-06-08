@@ -644,7 +644,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       // context.read<CustomerCareWebMainProvider>(). selectedTabIndex = 0;
                                       // context.read<CustomerCareWebMainProvider>().isActivityFilterActive = false;
                                       // callNext(const ActivitiesCustomTabCareWeb(), context);
-                                      callNext(const ActivitiesNewStructure(),
+                                        callNext(const ActivitiesNewStructure(),
                                           context);
                                     },
                                     child: Container(
