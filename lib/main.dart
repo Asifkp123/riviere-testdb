@@ -52,6 +52,7 @@ import 'package:riviere/Modules/SalesManager/controllers/notificationScreenContr
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
+import 'package:riviere/Modules/Salesman/controllers/customersAdvancedSearchController.dart';
 // import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
@@ -76,6 +77,7 @@ import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
+import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
@@ -85,6 +87,7 @@ import 'Modules/Customer Care (Web)/Controllers/callback_alert_provider.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -395,6 +398,9 @@ void main() async {
       create: (context) => AuthProviderForSE(),
     ),
     ChangeNotifierProvider(
+      create: (context) => CustomersAdvancedSearchProvider(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForSalesMan(),
     ),
     ChangeNotifierProvider(
@@ -550,7 +556,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
-            //home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),

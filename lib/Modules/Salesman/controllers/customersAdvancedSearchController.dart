@@ -37,6 +37,9 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
   String selectedServiceDayForReport = "";
   String searchFromWhere = '';
 
+  List<String> executiveRoutes = [];
+  String selectedRouteForExecutive = "";
+
   // Autocomplete Options
   List<AdvanceSearchModel> routeBuildingList = [];
   List<AdvanceLocationModel> routeLocationList = [];
@@ -50,11 +53,46 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
 
   // Initialize Route Metadata
   Future<void> initRouteData(String regionId, String routeNumber) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    executiveRoutes = prefs.getStringList('routeString') ?? [];
+    if (executiveRoutes.isNotEmpty && selectedRouteForExecutive.isEmpty) {
+      if (routeNumber.isNotEmpty && executiveRoutes.contains(routeNumber)) {
+        selectedRouteForExecutive = routeNumber;
+      } else {
+        selectedRouteForExecutive = executiveRoutes.first;
+      }
+    }
+
+    String currentRoute = selectedRouteForExecutive.isNotEmpty
+        ? selectedRouteForExecutive
+        : routeNumber;
     await Future.wait([
-      fetchBuildingsRouteWise(regionId, routeNumber),
-      fetchLocationRouteWise(regionId, routeNumber),
-      fetchBuildingsFloorsWise(regionId, routeNumber),
-      fetchBuildingsRoomsWise(regionId, routeNumber),
+      fetchBuildingsRouteWise(regionId, currentRoute),
+      fetchLocationRouteWise(regionId, currentRoute),
+      fetchBuildingsFloorsWise(regionId, currentRoute),
+      fetchBuildingsRoomsWise(regionId, currentRoute),
+    ]);
+  }
+
+  Future<void> onRouteChangedForExecutive(String route, String regionId) async {
+    selectedRouteForExecutive = route;
+    buildingSearchCt.clear();
+    locationSearchCt.clear();
+    buildingNumberSearchCt.clear();
+    floorSearchCt.clear();
+    roomSearchCt.clear();
+
+    filterRouteFloorNumbersList.clear();
+    filterRouteRoomNumbersList.clear();
+    filterRouteBuildingNumberList.clear();
+
+    notifyListeners();
+
+    await Future.wait([
+      fetchBuildingsRouteWise(regionId, route),
+      fetchLocationRouteWise(regionId, route),
+      fetchBuildingsFloorsWise(regionId, route),
+      fetchBuildingsRoomsWise(regionId, route),
     ]);
   }
 
@@ -137,6 +175,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
       filterRouteBuildingNumberList.clear();
       filterRouteRoomNumbersList.clear();
       selectedServiceDayForReport = "";
+      selectedRouteForExecutive = "";
       notifyListeners();
     } catch (e) {
       debugPrint("Error clearing search controllers: $e");
@@ -304,39 +343,24 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
 
   // Local filtering helper for floor and room
   List<EnquiryModel> _performLocalFiltering(
-      List<EnquiryModel> list, String? floorQuery, String? roomQuery) {
+    List<EnquiryModel> list,
+    String? floorQuery,
+    String? roomQuery,
+  ) {
     final cleanFloor = (floorQuery ?? "").trim().toLowerCase();
     final cleanRoom = (roomQuery ?? "").trim().toLowerCase();
 
-    if (cleanFloor.isEmpty && cleanRoom.isEmpty) {
-      return list;
-    }
-
     return list.where((enquiry) {
       if (cleanFloor.isNotEmpty) {
-        final f = enquiry.floor.trim().toLowerCase();
-        bool floorMatches = f.contains(cleanFloor) || cleanFloor.contains(f);
-        if (!floorMatches) {
-          final fInt = int.tryParse(f);
-          final qInt = int.tryParse(cleanFloor);
-          if (fInt != null && qInt != null && fInt == qInt) {
-            floorMatches = true;
-          }
+        if (enquiry.floor.trim().toLowerCase() != cleanFloor) {
+          return false;
         }
-        if (!floorMatches) return false;
       }
 
       if (cleanRoom.isNotEmpty) {
-        final r = enquiry.roomNumber.trim().toLowerCase();
-        bool roomMatches = r.contains(cleanRoom) || cleanRoom.contains(r);
-        if (!roomMatches) {
-          final rInt = int.tryParse(r);
-          final qInt = int.tryParse(cleanRoom);
-          if (rInt != null && qInt != null && rInt == qInt) {
-            roomMatches = true;
-          }
+        if (enquiry.roomNumber.trim().toLowerCase() != cleanRoom) {
+          return false;
         }
-        if (!roomMatches) return false;
       }
 
       return true;
@@ -353,6 +377,32 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     String? room,
     required String fromWhere,
   }) async {
+    final bool isLocationEmpty = (location == null || location.trim().isEmpty);
+    final bool isServiceDayEmpty = (serviceDayQuery == null ||
+        serviceDayQuery.trim().isEmpty ||
+        serviceDayQuery == "Service Day");
+    final bool isBuildingNameEmpty =
+        (buildingName == null || buildingName.trim().isEmpty);
+    final bool isBuildingNumberEmpty =
+        (buildingNumber == null || buildingNumber.trim().isEmpty);
+    final bool isFloorEmpty = (floor == null || floor.trim().isEmpty);
+    final bool isRoomEmpty = (room == null || room.trim().isEmpty);
+
+    if (isLocationEmpty &&
+        isServiceDayEmpty &&
+        isBuildingNameEmpty &&
+        isBuildingNumberEmpty &&
+        isFloorEmpty &&
+        isRoomEmpty) {
+      isLoadingCustomers = false;
+      isLoadingMoreCustomers = false;
+      hasMoreCustomers = false;
+      advancedSearchList.clear();
+      filterAdvancedSearchList.clear();
+      notifyListeners();
+      return;
+    }
+
     isLoadingCustomers = true;
     isLoadingMoreCustomers = true;
     hasMoreCustomers = true;
@@ -503,6 +553,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
+        restrictSearchableAttributes: ['LOCATION'],
       );
 
       final response = await _client.search(
@@ -542,8 +593,13 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
         return [];
       }
 
-      final String routeFilter =
-          '(${routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ')})';
+      String routeFilter;
+      if (selectedRouteForExecutive.isNotEmpty) {
+        routeFilter = 'ROUTE_NUMBER:"$selectedRouteForExecutive"';
+      } else {
+        routeFilter =
+            '(${routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ')})';
+      }
 
       final filterableFields = {
         'REGION_ID': regionId,
@@ -583,6 +639,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
+        restrictSearchableAttributes: ['LOCATION'],
       );
 
       final response = await _client.search(

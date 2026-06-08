@@ -1161,8 +1161,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     tableCellText(
                                                         activity.urgentOrder ==
                                                                 true
-                                                            ? "Urgent Order"
-                                                            : "---",
+                                                            ? "Yes"
+                                                            : "No",
                                                         width,
                                                         height),
                                                     tableCellText(activity.date,

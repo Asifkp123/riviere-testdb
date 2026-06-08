@@ -2181,23 +2181,25 @@ class TaskListItem extends StatelessWidget {
     }
   }
 
-  Widget _buildInfoField(IconData icon, String label, String value) {
+  Widget _buildInfoField(
+      IconData icon,
+      String label,
+      String value, {
+        Color? iconColor,
+      }) {
     if (value.isEmpty || value == "-") {
       return const SizedBox.shrink();
     }
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: Colors.grey[500]),
+        Icon(
+          icon,
+          size: 14,
+          color: iconColor ?? Colors.grey[500], // Default color
+        ),
         const SizedBox(width: 4),
-        // Text(
-        //   "$label: ",
-        //   style: GoogleFonts.poppins(
-        //     color: Colors.grey[500],
-        //     fontWeight: FontWeight.w500,
-        //     fontSize: 12,
-        //   ),
-        // ),
         Text(
           value,
           style: GoogleFonts.poppins(
@@ -2209,7 +2211,6 @@ class TaskListItem extends StatelessWidget {
       ],
     );
   }
-
   @override
   Widget build(BuildContext context) {
     print("Sl No: ${task.sl}, Call Type: ${task.callType}");
@@ -2362,7 +2363,9 @@ class TaskListItem extends StatelessWidget {
                   _buildInfoField(Icons.apartment, "Building", buildingStr),
                   _buildInfoField(Icons.layers_outlined, "Floor", task.customerFloorNo),
                   _buildInfoField(Icons.meeting_room_outlined, "Room", task.customerRoomNo),
-                  _buildInfoField(Icons.person_add_outlined, "Agent", task.addedAdminType.toLowerCase() != 'customer care'? task.addedAdminType:task.agentName),
+                  _buildInfoField(Icons.person_add_outlined, "Agent", task.addedAdminType.toLowerCase() != 'customer care'?
+                  task.addedAdminType:task.agentName,  iconColor: Colors.red,
+                  ),
                 ],
               ),
             ],
@@ -3652,11 +3655,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     children: [
                       _buildDetailItem('Payment Type', activity.paymentType),
                       const SizedBox(height: 16),
-                      activity.assignedTo == "Sales Executive"
+                      (activity.assignedTo == "Sales Executive" ||
+                              activity.assignedTo == "Sales Manager" ||
+                              activity.assignedStaffName.isNotEmpty)
                           ? _buildDetailItemList(
-                          'Assigned to', activity.assignedStaffName)
+                              'Assigned to', activity.assignedStaffName)
                           : _buildDetailItem(
-                          'Assigned to', activity.assignedRoute),
+                              'Assigned to', activity.assignedRoute),
                       const SizedBox(height: 16),
                       // activity.cancellationReason == '' || activity.cancellationReason.isEmpty
                       //     ? const SizedBox()
@@ -3792,32 +3797,33 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             },
           ),
 
+
           // Customer Message Section
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Customer Message',
-                style: GoogleFonts.poppins(
-                  color: black5454,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                activity.customerMessage.isNotEmpty &&
-                    activity.customerMessage != "-"
-                    ? activity.customerMessage
-                    : '-',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
+          // Column(
+          //   crossAxisAlignment: CrossAxisAlignment.start,
+          //   children: [
+          //     Text(
+          //       'Customer Message',
+          //       style: GoogleFonts.poppins(
+          //         color: black5454,
+          //         fontWeight: FontWeight.w400,
+          //         fontSize: 12,
+          //       ),
+          //     ),
+          //     const SizedBox(height: 4),
+          //     Text(
+          //       activity.customerMessage.isNotEmpty &&
+          //           activity.customerMessage != "-"
+          //           ? activity.customerMessage
+          //           : '-',
+          //       style: GoogleFonts.poppins(
+          //         color: black1111,
+          //         fontWeight: FontWeight.w500,
+          //         fontSize: 14,
+          //       ),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );
@@ -4437,11 +4443,14 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       const SizedBox(height: 16),
                       _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
                       const SizedBox(height: 16),
-                      _buildDetailItem(
-                          'Assigned to',
-                          activity.assignedRoute.isNotEmpty
-                              ? '${activity.assignedRoute} (Current Route)'
-                              : activity.assignedTo),
+                      activity.assignedStaffName.isNotEmpty
+                          ? _buildDetailItemList(
+                              'Assigned to', activity.assignedStaffName)
+                          : _buildDetailItem(
+                              'Assigned to',
+                              activity.assignedRoute.isNotEmpty
+                                  ? '${activity.assignedRoute} (Current Route)'
+                                  : activity.assignedTo),
                     ],
                   ),
                 ),
@@ -4667,11 +4676,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 ),
               ),
               // Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
-              activity.assignedTo == "Sales Manager"
+              (activity.assignedTo == "Sales Executive" ||
+                      activity.assignedTo == "Sales Manager" ||
+                      activity.assignedStaffName.isNotEmpty)
                   ? _buildDetailItemList(
-                  'Assigned to', activity.assignedStaffName)
+                      'Assigned to', activity.assignedStaffName)
                   : _buildDetailItem(
-                  'Assigned to', _getSafeString(activity.assignedRoute)),
+                      'Assigned to', _getSafeString(activity.assignedRoute)),
               // View Image Button
               if (activity.photo != null)
                 Expanded(
@@ -4860,11 +4871,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               ),
             ],
           ),
-          activity.assignedTo == "Sales Executive"
+          (activity.assignedTo == "Sales Executive" ||
+                  activity.assignedTo == "Sales Manager" ||
+                  activity.assignedStaffName.isNotEmpty)
               ? _buildDetailItemList(
-              'Assigned to', activity.assignedStaffName)
+                  'Assigned to', activity.assignedStaffName)
               : _buildDetailItem(
-              'Assigned to', activity.assignedRoute),
+                  'Assigned to', activity.assignedRoute),
         ],
       ),
     );

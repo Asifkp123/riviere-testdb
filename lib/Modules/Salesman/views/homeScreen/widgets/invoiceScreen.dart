@@ -187,7 +187,7 @@ class AgreementContainer extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Image.asset(
-                      "assets/images/Logo.png",
+                      "assets/images/agitha.png",
                       scale: 4,
                     ),
                     SizedBox(
