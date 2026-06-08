@@ -2385,12 +2385,22 @@ class TaskListItem extends StatelessWidget {
                   width: 16,
                 ),
                 const SizedBox(width: 4),
+                // Text(
+                //   task.callType == 'NEW CUSTOMER' ||
+                //       task.callType == 'NEW_CONNECTION'
+                //       ? DateFormat('dd MMMM yyyy')
+                //       .format(task.createdDateTime)
+                //       : DateFormat('dd MMMM yyyy').format(createdDate),
+                //   style: GoogleFonts.poppins(
+                //     color: Colors.grey[600],
+                //     fontWeight: FontWeight.w400,
+                //     fontSize: 13,
+                //   ),
+                // ),
                 Text(
-                  task.callType == 'NEW CUSTOMER' ||
-                      task.callType == 'NEW_CONNECTION'
-                      ? DateFormat('dd MMMM yyyy')
-                      .format(task.createdDateTime)
-                      : DateFormat('dd MMMM yyyy').format(createdDate),
+                  task.effectiveDate != null
+                      ? DateFormat('dd MMMM yyyy').format(task.effectiveDate!)
+                      : 'N/A',
                   style: GoogleFonts.poppins(
                     color: Colors.grey[600],
                     fontWeight: FontWeight.w400,
@@ -2400,19 +2410,19 @@ class TaskListItem extends StatelessWidget {
                 const SizedBox(width: 16),
 
                 // Time
-                SvgPicture.asset(
-                  'assets/icons/timeHalfPassIcon.svg',
-                  width: 16,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  task.time,
-                  style: GoogleFonts.poppins(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w400,
-                    fontSize: 13,
-                  ),
-                ),
+                // SvgPicture.asset(
+                //   'assets/icons/timeHalfPassIcon.svg',
+                //   width: 16,
+                // ),
+                // const SizedBox(width: 4),
+                // Text(
+                //   task.time,
+                //   style: GoogleFonts.poppins(
+                //     color: Colors.grey[600],
+                //     fontWeight: FontWeight.w400,
+                //     fontSize: 13,
+                //   ),
+                // ),
 
                 // Delivery Time if present
                 if (task.deliveryTime != "-" &&

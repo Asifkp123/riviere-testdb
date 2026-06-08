@@ -835,6 +835,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('PH')) 
             : generateShortOrderNumber('PH'),
         'DELIVERY_DATE': formattedDate,
+        'EFFECTIVE_DATE': selectedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': newProducts,
@@ -4339,6 +4340,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
+      map["EFFECTIVE_DATE"] = FieldValue.serverTimestamp();
       map["DATE"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -4447,6 +4449,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CURRENT_SUPPLIER_ID"] =
           enquiryCustomerCurrentSupplierIdCt?.text ?? "";
 
+      map["EFFECTIVE_DATE"] = selectedDeliveryDate ?? DateTime.now();
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
@@ -9359,6 +9362,33 @@ bool isAddRemark=false;
     }
   }
 
+  DateTime _parseDateTime(dynamic value) {
+    if (value == null) return DateTime(1970);
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) {
+      String trimmed = value.trim();
+      if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+        return DateTime(1970);
+      }
+      DateTime? parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return parsed;
+      try {
+        return DateFormat('dd-MM-yyyy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd-MM-yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yyyy').parse(trimmed);
+      } catch (_) {}
+    }
+    return DateTime(1970);
+  }
+
   Future<void> fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
 
@@ -9382,14 +9412,14 @@ bool isAddRemark=false;
         final nonVacationQuery = await baseCollection
             .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
             .orderBy("CALL_TYPE") // required when using isNotEqualTo
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(activityPageSize)
             .get();
 
         final onVacationQuery = await baseCollection
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(activityPageSize)
             .get();
 
@@ -9398,8 +9428,8 @@ bool isAddRemark=false;
           ...nonVacationQuery.docs,
           ...onVacationQuery.docs,
         ]..sort((a, b) {
-            final aTime = a["CREATED_AT"];
-            final bTime = b["CREATED_AT"];
+            final aTime = _parseDateTime(a["EFFECTIVE_DATE"]);
+            final bTime = _parseDateTime(b["EFFECTIVE_DATE"]);
             return bTime.compareTo(aTime); // descending
           });
 
@@ -9420,18 +9450,18 @@ bool isAddRemark=false;
         // 🔹 Single query for all other call types
         if (callType == "Pending" || callType == "") {
           query = baseCollection
-              .orderBy("CREATED_AT", descending: true)
+              .orderBy("EFFECTIVE_DATE", descending: true)
               .limit(activityPageSize);
         } else if (callType == "MARK VACATION") {
           query = baseCollection
               .where("CALL_TYPE", isEqualTo: "MARK VACATION")
               .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-              .orderBy("CREATED_AT", descending: true)
+              .orderBy("EFFECTIVE_DATE", descending: true)
               .limit(activityPageSize);
         } else {
           query = baseCollection
               .where("CALL_TYPE", isEqualTo: callType)
-              .orderBy("CREATED_AT", descending: true)
+              .orderBy("EFFECTIVE_DATE", descending: true)
               .limit(activityPageSize);
         }
 
@@ -9714,7 +9744,7 @@ bool isAddRemark=false;
 
       if (fromDate != null) {
         baseQuery =
-            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+            baseQuery.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
         isActivityFilterActive = true;
       }
 
@@ -9722,7 +9752,7 @@ bool isAddRemark=false;
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         baseQuery =
-            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+            baseQuery.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
         isActivityFilterActive = true;
       }
 
@@ -9779,7 +9809,7 @@ bool isAddRemark=false;
 
       // Execute final query with ordering and pagination
       final dataFuture = baseQuery
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("EFFECTIVE_DATE", descending: true)
           // .limit(activityPageSize)
           .get();
 
@@ -10193,12 +10223,12 @@ bool isAddRemark=false;
 
       // Apply date filters
       if (fromDate != null) {
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+        query = query.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
       }
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+        query = query.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
       }
 
       // Apply region filter
@@ -10216,7 +10246,7 @@ bool isAddRemark=false;
       }
 
       // Order by date descending
-      query = query.orderBy("CREATED_AT", descending: true);
+      query = query.orderBy("EFFECTIVE_DATE", descending: true);
 
       // For direct page navigation, we need to skip to the specific page
       // Calculate how many documents to skip
@@ -10305,7 +10335,7 @@ bool isAddRemark=false;
       dynamic query = db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", isEqualTo: callType)
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("EFFECTIVE_DATE", descending: true)
           .startAfterDocument(activityLastDocument!)
           .limit(activityPageSize);
 
@@ -11271,8 +11301,8 @@ bool isAddRemark=false;
         // Handle CREATED_AT as DateTime
         DateTime createdAtDateTime =
             DateTime.now(); // Default to current time if null
-        if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-          createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+        if (map["EFFECTIVE_DATE"] != null && map["EFFECTIVE_DATE"] is Timestamp) {
+          createdAtDateTime = (map["EFFECTIVE_DATE"] as Timestamp).toDate();
         }
 
         // IMPROVED: Comprehensive Five Gallon Bottle Count handling
@@ -11635,6 +11665,11 @@ bool isAddRemark=false;
         }
         String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
+        DateTime effectiveDate = _parseDateTime(map["EFFECTIVE_DATE"]);
+        if (effectiveDate.year == 1970) {
+          effectiveDate = createdAtDateTime;
+        }
+
         // Add to activity list
         activityList.add(ActivityModel(
           startSerialNumber + i,
@@ -11751,6 +11786,7 @@ bool isAddRemark=false;
           map['CALL_TYPE_STATUS']?.toString() ?? "PENDING",
           transactionBytes,
           returnDate,
+          effectiveDate,
           map["remark"]?.toString() ?? "-",
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
           map["ORDERED_PRODUCTS"] != null ? Map<String, dynamic>.from(map["ORDERED_PRODUCTS"]) : null,
@@ -11797,7 +11833,7 @@ bool isAddRemark=false;
     int getStatusWeight(ActivityModel task) {
       String ackStatus = (task.acknowledgmentStatus ?? "").toUpperCase().trim();
       String mainStatus = "";
-      
+
       String callType = task.callType.toUpperCase();
       switch (callType) {
         case 'PHONEORDER':
@@ -11851,19 +11887,19 @@ bool isAddRemark=false;
       if (ackStatus == 'PENDING' || mainStatus == 'PENDING') {
         return 0;
       }
-      
+
       if (mainStatus == 'ATTENDING') {
         return 1;
       }
-      
-      if (mainStatus == 'COMPLETED' || 
-          mainStatus == 'RESOLVED' || 
-          mainStatus == 'VERIFIED' || 
-          mainStatus == 'ACTIVE' || 
+
+      if (mainStatus == 'COMPLETED' ||
+          mainStatus == 'RESOLVED' ||
+          mainStatus == 'VERIFIED' ||
+          mainStatus == 'ACTIVE' ||
           mainStatus == 'DELIVERED') {
         return 3;
       }
-      
+
       return 2;
     }
 
@@ -14232,6 +14268,7 @@ bool isAddRemark=false;
       batch.update(customerRef, {
         // 'VACATION_STATUS': 'YES',
         // 'CUSTOMER_STATUS': 'VACATION',
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14298,6 +14335,7 @@ bool isAddRemark=false;
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'ON_VACATION',
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14387,6 +14425,7 @@ bool isAddRemark=false;
       await db.collection('CUSTOMERS').doc(customerId).update({
         'VACATION_STATUS': 'YES',
         'CUSTOMER_STATUS': 'VACATION',
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14398,6 +14437,7 @@ bool isAddRemark=false;
       // Create updated ticket data for logs
       final ticketData = {
         'ORDER_NUMBER': (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('VC')),
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14840,6 +14880,7 @@ bool isAddRemark=false;
         "CUSTOMER_ID": userId,
         "CUSTOMER_NAME": userName,
         "ADDED_DATE": DateTime.now(),
+        "EFFECTIVE_DATE": DateTime.now(),
         "ADDED_BY": staffId,
         'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
       };
@@ -14866,6 +14907,7 @@ bool isAddRemark=false;
         "CALL_TYPE_STATUS": "PENDING",
         "ADDED_DATE": DateTime.now(),
         "CREATED_AT": DateTime.now(),
+        "EFFECTIVE_DATE": DateTime.now(),
         'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
         "ASSIGNED_ROUTE": customerRoute,
         "CUSTOMER_PHONE": customerData['CUSTOMER_PHONE'] ?? '',
@@ -14911,6 +14953,7 @@ bool isAddRemark=false;
                 ? additionalData.values.first.toString()
                 : '',
         'CREATED_AT': FieldValue.serverTimestamp(),
+        'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
         'CALL_TYPE': isBottleRelated
             ? (selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints)
             : "TICKET",
@@ -15051,6 +15094,7 @@ bool isAddRemark=false;
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
+        'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
         'CALL_TYPE': "TICKET",
         'COMPLAINT_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': type,
@@ -15087,6 +15131,7 @@ bool isAddRemark=false;
         "CUSTOMER_ID": pro.selectedCustomerID,
         "CUSTOMER_NAME": customerData['CUSTOMER_NAME'] ?? '',
         "ADDED_DATE": DateTime.now(),
+        "EFFECTIVE_DATE": DateTime.now(),
         "ADDED_BY": 'CUSTOMER',
       };
       // Handle image upload to Firebase Storage
@@ -15272,6 +15317,7 @@ bool isAddRemark=false;
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         if (!isEditing) 'CREATED_AT': FieldValue.serverTimestamp(),
+        if (!isEditing) 'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
         'SEARCHABLE_FIELD': prefixes.toList(),
 
@@ -15611,6 +15657,7 @@ bool isAddRemark=false;
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
+        'EFFECTIVE_DATE': selectedServiceRequestDate,
       };
 
       // Handle image upload to Firebase Storage
@@ -15775,6 +15822,7 @@ bool isAddRemark=false;
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': FieldValue.serverTimestamp(),
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
+        'EFFECTIVE_DATE': selectedServiceRequestDate,
       };
 
       // Add image if it exists (either existing or newly uploaded)
@@ -19166,6 +19214,7 @@ bool isAddRemark=false;
 
       // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
+      'EFFECTIVE_DATE': shiftingDate,
       'CALL_TYPE': "SHIFT_LOCATION",
       'PAYMENT_TYPE': _radioVal,
       'SHIFTING_DATE': formattedDate,
@@ -19623,6 +19672,7 @@ bool isAddRemark=false;
 
       // ✅ updatedData with CUSTOMER_MESSAGE fix
       Map<String, dynamic> updatedData = {
+        'EFFECTIVE_DATE': shiftingDate,
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
@@ -20100,13 +20150,13 @@ bool isAddRemark=false;
 
         if (item.shiftedLocation != null && item.shiftedLocation != "-") {
           salesExPro.enquiryCustomerLocationCt.text = item.shiftedLocation;
-          
+
           final resolvedRegion = item.shiftedRegion?.isNotEmpty == true ? item.shiftedRegion! : item.customerRegion ?? '';
           final resolvedRoute = item.shiftedRoute?.isNotEmpty == true ? item.shiftedRoute! : item.customerRoute ?? '';
           if (resolvedRegion.isNotEmpty && resolvedRoute.isNotEmpty) {
             salesExPro.fetchLocation(resolvedRoute, resolvedRegion);
           }
-          
+
           getBuildingsByRegion(resolvedRegion, item.shiftedLocation);
         }
       } catch (e) {
@@ -20266,11 +20316,11 @@ bool isAddRemark=false;
       final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
       if (profileLocation.isNotEmpty) {
         salesExPro.enquiryCustomerLocationCt.text = profileLocation;
-        
+
         if (customerRegionName.isNotEmpty && routeNum.isNotEmpty) {
           salesExPro.fetchLocation(routeNum, customerRegionName);
         }
-        
+
         getBuildingsByRegion(customerRegionName, profileLocation);
       }
 
@@ -25409,12 +25459,12 @@ bool isAddRemark=false;
 
     // ── Date range ──
     if (fromDate != null) {
-      q = q.where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+      q = q.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
     }
     if (toDate != null) {
       final endOfDay =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-      q = q.where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+      q = q.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
     // ── Region ──
@@ -26109,6 +26159,7 @@ bool isAddRemark=false;
         'ADDED_ADMIN_TYPE': type,
         "CALLED_STATUS": "Pending",
         "RETURN_DATE": returnProductDateNew,
+        "EFFECTIVE_DATE": returnProductDateNew,
         "ASSIGNED_ROUTE": routeNo,
         'SELECTED_CHANNEL': selectedActionLabel,
       };

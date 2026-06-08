@@ -103,6 +103,7 @@ class ActivityModel {
   String otherCallStatus;
   Uint8List? transactionImage;
   DateTime? returnDate;
+  DateTime effectiveDate;
   String remarks;
   String selectedChannel; // Call, WhatsApp, Mail, App, Other
   final Map<String, dynamic>?
@@ -242,6 +243,7 @@ class ActivityModel {
     this.otherCallStatus,
     this.transactionImage,
     this.returnDate,
+    this.effectiveDate,
     this.remarks,
     this.selectedChannel,
     this.orderedProductsList,
@@ -411,6 +413,38 @@ class ActivityModel {
       } catch (e) {
         print("Error parsing RETURN_DATE: $e");
       }
+    }
+
+    DateTime parseDateTime(dynamic value) {
+      if (value == null) return DateTime(1970);
+      if (value is Timestamp) return value.toDate();
+      if (value is DateTime) return value;
+      if (value is String) {
+        String trimmed = value.trim();
+        if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+          return DateTime(1970);
+        }
+        DateTime? parsed = DateTime.tryParse(trimmed);
+        if (parsed != null) return parsed;
+        try {
+          return DateFormat('dd-MM-yyyy').parse(trimmed);
+        } catch (_) {}
+        try {
+          return DateFormat('dd/MM/yy').parse(trimmed);
+        } catch (_) {}
+        try {
+          return DateFormat('dd-MM-yy').parse(trimmed);
+        } catch (_) {}
+        try {
+          return DateFormat('dd/MM/yyyy').parse(trimmed);
+        } catch (_) {}
+      }
+      return DateTime(1970);
+    }
+
+    DateTime effectiveDate = parseDateTime(map["EFFECTIVE_DATE"]);
+    if (effectiveDate.year == 1970) {
+      effectiveDate = createdAtDateTime;
     }
 
     // Handle VACATION_FROM
@@ -767,7 +801,7 @@ class ActivityModel {
     print(map["SUB_ISSUE"]);
     print("sderftgyhujiolp;");
 
-    return ActivityModel(
+    final activity = ActivityModel(
       sl,
       idValue,
       map["CALL_TYPE"]?.toString() ?? "-",
@@ -871,6 +905,7 @@ class ActivityModel {
       map['CALL_TYPE_STATUS'] ?? "PENDING",
       transactionBytes,
       returnDate,
+      effectiveDate,
       map["REMARKS"]?.toString() ?? map["remark"]?.toString() ?? "-",
       map["SELECTED_CHANNEL"]?.toString() ??
           "Call", // Default to "Call" if not specified
@@ -914,6 +949,7 @@ class ActivityModel {
       map["SHIFTED_LOCATION"]?.toString() ?? "-",
       shiftingDelivery,
     );
+    return activity;
   }
 
   @override
