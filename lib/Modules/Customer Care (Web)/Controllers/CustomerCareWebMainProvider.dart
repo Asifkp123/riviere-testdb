@@ -1059,10 +1059,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       clearPhoneOrder();
       clearCustomerMessage();
       notifyListeners();
-      if (isEditDetails) {
-        back(context);
-      }
-      back(context);
+      // if (isEditDetails) {
+      //   back(context);
+      // }
+      // back(context);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -8714,12 +8714,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       messageSavedBool = true;
       notifyListeners();
       errorMessage = "Message saved successfully.";
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Colors.green,
-        ),
-      );
 
       if (customerId.isNotEmpty) {
         // Update the existing document with the new message
@@ -16042,6 +16036,7 @@ bool isAddRemark=false;
 
   Future<void> fetchPhoneOrderJobRoles() async {
     try {
+      if(isLoadingJobRoles)return;
       // Set loading state
       isLoadingJobRoles = true;
       hasError = false;
@@ -21018,7 +21013,7 @@ bool isAddRemark=false;
 
   bool get isEditingPhoneOrder => _isEditingPhoneOrder;
 
-  Future<void> updatePhoneOrder(ActivityModel item) async {
+  Future<void>  updatePhoneOrder(ActivityModel item) async {
     print("Updateeeeeeeeeee");
     print(item);
     print(item.phoneOrderDeliveryDate);
