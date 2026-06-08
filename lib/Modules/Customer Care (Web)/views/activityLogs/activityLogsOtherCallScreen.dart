@@ -744,8 +744,11 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                       width,
                                                       height),
                                                   tableCellText(
-                                                      activity.assignedTo ??
-                                                          "N/A",
+                                                      activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                          ? activity.assignedRoute
+                                                          : activity.assignedStaffName.isNotEmpty
+                                                          ? activity.assignedStaffName.join(', ')
+                                                          : '',
                                                       width,
                                                       height),
                                                   TableCell(

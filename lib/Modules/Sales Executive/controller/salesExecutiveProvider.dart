@@ -2103,6 +2103,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         map["FOC_APPROVAL_STATUS"] ?? "",
         map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
         productStatus: map["PRODUCT_STATUS"] ?? "Stand By",
+        piecesCount: map["PIECES_COUNT"] != null ? (map["PIECES_COUNT"] as num).toInt() : null,
       );
 
       productsList.add(product);
@@ -9809,6 +9810,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   // Private method to perform the actual search
   Future<void> _performSearch(String fromWhere, String userId, String regionId,
       String route, String query) async {
+    print("asdfasdfsadfasdfsd");
     final currentSearchId = ++_searchCounter;
 
     try {
@@ -12097,7 +12099,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     print(" Validation passed! Adding stock transfer...");
     print("Selected Route: $selectedRoute");
     print("Selected Executive: $selectedExecutiveForSt");
-
+    print(">>> asdasdasdasdasdasdasd = '$staffType'");
     try {
       isLoadingStock = true;
       notifyListeners();
@@ -12353,11 +12355,32 @@ class SalesExecutiveProvider with ChangeNotifier {
           batch.set(stocksRef, loadedData);
         }
       }
+      String savedStaffType = staffType;
+      String savedExeId = selectedExecutiveId;
+      String savedExeName = selectedExecutiveForSt;
+      String savedRoute = selectedRoute;
+      String savedRouteId = selectedRouteId;
 
+      print(">>> staffTypsaaae = '$savedStaffType'");
       try {
         await batch.commit();
-        clearControllers();
 
+        print(">>> staffType = '$savedStaffType'");
+
+        if (savedStaffType == 'Sales Executive') {
+          print(">>> EXECUTIVE branch");
+          await pendingStatusAdd(
+            exeId: savedExeId,
+            exeName: savedExeName,
+          );
+        } else {
+          print(">>> ROUTE branch");
+          await pendingStatusAdd(
+            routeNumber: savedRoute,
+            routeId: savedRouteId,
+          );
+        }
+        clearControllers();
         isLoadingStock = false;
         notifyListeners();
 
@@ -12373,236 +12396,115 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> pendingStatusAdd({
+    String? exeId,
+    String? exeName,
+    String? routeNumber,
+    String? routeId,
+  })
+  async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? loginUserId = prefs.getString('userId');
+      String? loginUserName = prefs.getString('userName');
+      String? loginPhoneNumber = prefs.getString('phoneNumber');
+      String? route =  prefs.getString('route');
+      String? region =   prefs.getString('region');
+      String? regionId = prefs.getString('regionId');
+      String? loginJobRole = prefs.getString('job_role');
+      List<String>? staffRouteId = prefs.getStringList('routeId');
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      final now = DateTime.now();
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
-  // Future<void> addStockTransferExecutive() async {
-  //   Map<String, String?> userData = await getUserData();
-  //   String? userId = userData['userId'];
-  //   String? userName = userData['userName'];
-  //   String? userPhone = userData['phoneNumber'];
-  //   String? userRoute = userData['route'];
-  //   String? userRegion = userData['region'];
-  //   String? userRegionId = userData['regionId'];
-  //   String? userJobRole = userData['job_role'];
-  //   print("Selected Target Route: $selectedRoute");
-  //
-  //   if(selectedRoute.isEmpty) {
-  //     print("ERROR: Target route not select ");
-  //     return;
-  //   }
-  //
-  //   try {
-  //     isLoadingStock = true;
-  //     notifyListeners();
-  //
-  //     String targetRoute = this.selectedRoute;
-  //     String LdocumentId = DateTime
-  //         .now()
-  //         .add(Duration(milliseconds: 5))
-  //         .millisecondsSinceEpoch
-  //         .toString();
-  //     String UdocumentId = DateTime
-  //         .now()
-  //         .add(Duration(milliseconds: 6))
-  //         .millisecondsSinceEpoch
-  //         .toString();
-  //     String loadedTransferId = DateTime
-  //         .now()
-  //         .add(Duration(milliseconds: 1))
-  //         .millisecondsSinceEpoch
-  //         .toString();
-  //     String unloadedTransferId = DateTime
-  //         .now()
-  //         .add(Duration(milliseconds: 2))
-  //         .millisecondsSinceEpoch
-  //         .toString();
-  //     String commonId = DateTime
-  //         .now()
-  //         .add(Duration(milliseconds: 3))
-  //         .millisecondsSinceEpoch
-  //         .toString();
-  //
-  //     List<Map<String, dynamic>> loadedProducts = [];
-  //     List<Map<String, dynamic>> unloadedProducts = [];
-  //
-  //     if (stockTransferData?.otherProducts != null) {
-  //       Map<String, dynamic> otherProducts = stockTransferData!.otherProducts as Map<String, dynamic>;
-  //
-  //       if (otherProducts.containsKey('LOADED')) {
-  //         List<dynamic> loadedOthersFromUI = otherProducts['LOADED'] as List<dynamic>;
-  //         for (var product in loadedOthersFromUI) {
-  //           if (product is Map && product['productCategory'] == 'Others') {
-  //             loadedProducts.add({
-  //               'productName': product['productName'],
-  //               'productCategory': 'Others',
-  //               'productId': product['productId'] ?? '',
-  //               'quantity': product['quantity'],
-  //               'transferType': 'LOADED',
-  //               'transferId': '',
-  //             });
-  //           }
-  //         }
-  //       }
-  //
-  //       if (otherProducts.containsKey('UNLOADED')) {
-  //         List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
-  //         for (var product in unloadedOthersFromUI) {
-  //           if (product is Map && product['productCategory'] == 'Others') {
-  //             unloadedProducts.add({
-  //               'productName': product['productName'],
-  //               'productCategory': 'Others',
-  //               'productId': product['productId'] ?? '',
-  //               'quantity': product['quantity'],
-  //               'transferType': 'UNLOADED',
-  //               'transferId': '',
-  //             });
-  //           }
-  //         }
-  //       }
-  //     }
-  //
-  //     List<LoadedClass> loadedProductsWithQuantity = loadingList
-  //         .where((product) =>
-  //     product.controller.text.isNotEmpty &&
-  //         int.parse(product.controller.text) > 0 &&
-  //         !(product.productCategory?.toLowerCase() == "others" ||
-  //             product.subCategoryName?.toLowerCase() == "others" ||
-  //             (product.productCategory?.toLowerCase() == "accessories" &&
-  //                 product.subCategoryName?.toLowerCase() == "others")))
-  //         .toList();
-  //
-  //     List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
-  //         .where((product) =>
-  //     product.controller.text.isNotEmpty &&
-  //         int.parse(product.controller.text) > 0 &&
-  //         !(product.productCategory?.toLowerCase() == "others" ||
-  //             product.subCategoryName?.toLowerCase() == "others" ||
-  //             (product.productCategory?.toLowerCase() == "accessories" &&
-  //                 product.subCategoryName?.toLowerCase() == "others")))
-  //         .toList();
-  //
-  //     for (var product in loadedProductsWithQuantity) {
-  //       var productData = {
-  //         'productName': product.productName,
-  //         'productCategory': product.productCategory ?? '',
-  //         'productId': product.productId,
-  //         'quantity': int.parse(product.controller.text),
-  //         'transferType': 'LOADED',
-  //         'transferId': '',
-  //       };
-  //       loadedProducts.add(productData);
-  //     }
-  //
-  //     for (var product in unloadedProductsWithQuantity) {
-  //       var productData = {
-  //         'productName': product.productName,
-  //         'productCategory': product.productCategory ?? '',
-  //         'productId': product.productId,
-  //         'quantity': int.parse(product.controller.text),
-  //         'transferType': 'UNLOADED',
-  //         'transferId': '',
-  //       };
-  //       unloadedProducts.add(productData);
-  //     }
-  //
-  //     bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text
-  //         .isNotEmpty &&
-  //         int.tryParse(loadingFiveGallonBottleController.text) != null &&
-  //         int.parse(loadingFiveGallonBottleController.text) > 0) ||
-  //         (loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
-  //             int.tryParse(loadedEmptyFiveGallonBottleController.text) !=
-  //                 null &&
-  //             int.parse(loadedEmptyFiveGallonBottleController.text) > 0);
-  //
-  //     bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController.text
-  //         .isNotEmpty &&
-  //         int.tryParse(unloadedFiveGallonBottleController.text) != null &&
-  //         int.parse(unloadedFiveGallonBottleController.text) > 0) ||
-  //         (unloadedEmptyFiveGallonBottleController.text.isNotEmpty &&
-  //             int.tryParse(unloadedEmptyFiveGallonBottleController.text) !=
-  //                 null &&
-  //             int.parse(unloadedEmptyFiveGallonBottleController.text) > 0);
-  //
-  //     bool hasLoadedItems = loadedProducts.isNotEmpty || hasFiveGallonLoaded;
-  //     bool hasUnloadedItems = unloadedProducts.isNotEmpty || hasFiveGallonUnloaded;
-  //
-  //     String transferId = (hasLoadedItems && hasUnloadedItems)
-  //         ? commonId
-  //         : (hasLoadedItems ? loadedTransferId : unloadedTransferId);
-  //
-  //     for (var product in loadedProducts) {
-  //       product['transferId'] = transferId;
-  //     }
-  //     for (var product in unloadedProducts) {
-  //       product['transferId'] = transferId;
-  //     }
-  //
-  //     WriteBatch batch = db.batch();
-  //
-  //     if (hasLoadedItems) {
-  //       DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
-  //           .doc(LdocumentId);
-  //
-  //       var loadedData = {
-  //         "ROUTE_NUMBER": selectedRoute,
-  //         "TRANSFER_TO_ROUTE_NUMBER": selectedRoute,
-  //         "REGION_NAME": userRegion,
-  //         "REGION_ID": userRegionId,
-  //         "TRANSFER_TYPE": "LOADED",
-  //         "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty ||
-  //             (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) > 0 ||
-  //             (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0)
-  //             ? commonId
-  //             : loadedTransferId,
-  //         "ID": LdocumentId,
-  //         "FILLED_FIVE_GALLON_BOTTLE":
-  //         int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-  //         "EMPTY_FIVE_GALLON_BOTTLE":
-  //         int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
-  //         "OTHER_PRODUCTS": loadedProducts,
-  //         "ADDED_BY": userId,
-  //         "ADDED_BY_TYPE": userJobRole,
-  //         "ADDED_DATE": DateTime.now(),
-  //         "TRANSFER_TO": "Route",
-  //         "TRANSFER_STATUS": "Pending",
-  //         "APPROVED_DATE": '',
-  //         "APPROVED_BY": '',
-  //         "APPROVED_USER_TYPE": '',
-  //         "DAILY_CLOSING_STATUS": "Pending",
-  //         "DAILY_CLOSING_UPDATED_BY_DATE": "",
-  //         "DAILY_CLOSING_UPDATED_BY_TYPE": "",
-  //       };
-  //
-  //
-  //
-  //       print("LOADED Products being sent to Firebase:");
-  //       for (int i = 0; i < loadedProducts.length; i++) {
-  //         var product = loadedProducts[i];
-  //         // print("  [$i] ${product['productName']} (${product['productCategory']}): ${product['quantity']}");
-  //       }
-  //
-  //       batch.set(loadedTransferRef, loadedData);
-  //     }
-  //
-  //     try {
-  //       await batch.commit();
-  //       await fetchStockTransfer();
-  //       clearControllers();
-  //
-  //       isLoadingStock = false;
-  //       notifyListeners();
-  //
-  //       print("Driver-to-Driver stock transfer successfully initiated");
-  //     } catch (e) {
-  //       print("Batch write error: $e");
-  //       isLoadingStock = false;
-  //       notifyListeners();
-  //     }
-  //   } catch (e) {
-  //     print("Driver-to-Driver stock transfer unexpected error: $e");
-  //     isLoadingStock = false;
-  //     notifyListeners();
-  //   }
-  // }
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year, now.month, now.day,
+          now.hour + 4, now.minute, now.second, 0, 0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(uaeTime.millisecondsSinceEpoch);
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+print("ssssssssssssssssssss");
+      // ── Executive selected ──
+      if (exeId != null) {
+        QuerySnapshot existing = await db
+            .collection("DAILY_CLOSING")
+            .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+            .get();
+
+        if (existing.docs.isNotEmpty) {
+          print("Already exists for executive $exeId. Skipping...");
+          return;
+        }
+
+        await db.collection("DAILY_CLOSING").doc(id).set({
+          "ID": id,
+          "ADDED_BY_REGION_ID": regionId,
+          "ADDED_BY_REGION": region,
+          "ADDED_BY_ID": loginUserId,
+          // "ADDED_BY_PHONE": operatorPhone,
+          "ADDED_BY_NAME": loginUserName,
+          "ADDED_DATE": addedDate,
+          "ADDED_EXECUTIVE_ID": exeId,
+          "ADDED_EXECUTIVE_NAME": exeName,
+          "STATUS": "Pending",
+          "TYPE": "Executive",
+        }, SetOptions(merge: true));
+
+        print("Daily closing added for executive: $exeId");
+      }
+
+      // ── Route selected ──
+      else if (routeNumber != null) {
+        QuerySnapshot existing = await db
+            .collection("DAILY_CLOSING")
+            .where("ADDED_ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+            .get();
+
+        if (existing.docs.isNotEmpty) {
+          print("Already exists for route $routeNumber. Skipping...");
+          return;
+        }
+
+        await db.collection("DAILY_CLOSING").doc(id).set({
+          "ID": id,
+          "ADDED_BY_REGION_ID": regionId,
+          "ADDED_BY_REGION": region,
+          "ADDED_BY_ID": loginUserId,
+          // "ADDED_BY_PHONE": operatorPhone,
+          "ADDED_BY_NAME": loginUserName,
+          "ADDED_DATE": addedDate,
+          "ADDED_ROUTE_NUMBER": routeNumber,
+          "ADDED_ROUTE_ID": routeId,
+          "STATUS": "Pending",
+          "TYPE": "Route",
+        }, SetOptions(merge: true));
+
+        print("Daily closing added for route: $routeNumber");
+      }
+
+    } catch (e) {
+      print("Error adding pending status: $e");
+    }
+  }
+
 
   String dailyClosingStatus = "No Status";
 

@@ -8930,6 +8930,7 @@ class SalesManProvider extends ChangeNotifier {
         'CATEGORY': product.productCategory,
         'PRODUCT_VAT_AMOUNT_TOTAL': 0,
         'RETURN_PRODUCT_ID': product.returnProductId,
+        if (product.piecesCount != null) 'PIECES_COUNT': product.piecesCount,
       };
       index++;
     }
@@ -9505,6 +9506,8 @@ class SalesManProvider extends ChangeNotifier {
       'PLAN': item.plans,
       'CATEGORY': item.productCategory ?? item.productCategory,
       'RETURN_PRODUCT_ID': item.returnProductId,
+      if (item is ProductModel && item.piecesCount != null) 'PIECES_COUNT': item.piecesCount,
+      if (item is ProductsModel && item.piecesCount != null) 'PIECES_COUNT': item.piecesCount,
     };
   }
 

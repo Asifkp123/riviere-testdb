@@ -3539,6 +3539,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Text(
             'Phone order Details',
@@ -3554,7 +3555,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Left Column: Products List
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.only(right: 16),
@@ -3677,6 +3677,121 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
+
+          // Delivered Products Section (from BillModel via fetchBillsByPhoneOrderId)
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context, carePro, _) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (carePro.lastFetchedBillPhoneOrderId != activity.id &&
+                    !carePro.isBillsLoading) {
+                  carePro.fetchBillsByPhoneOrderId(activity.id);
+                }
+              });
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: Colors.grey, width: 0.2),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Delivered Products',
+                          style: GoogleFonts.poppins(
+                            color: black1111,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        if (carePro.isBillsLoading)
+                          const Center(
+                            child: SizedBox(
+                              height: 24,
+                              width: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        else
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Left Column: Delivered Product Names
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.only(right: 16),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      right: BorderSide(
+                                          color: Colors.grey, width: 0.2),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Products',
+                                        style: GoogleFonts.poppins(
+                                          color: black5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      ..._buildDeliveredProductNames(carePro),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              // Middle-Left Column: Delivered Product Quantities
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      right: BorderSide(
+                                          color: Colors.grey, width: 0.2),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Quantity',
+                                        style: GoogleFonts.poppins(
+                                          color: black5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      ..._buildDeliveredProductQuantities(carePro),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              // Empty columns to match the 4-column layout above
+                              const Expanded(child: SizedBox()),
+                              const Expanded(child: SizedBox()),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              );
+            },
+          ),
+
           // Customer Message Section
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3824,6 +3939,123 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
         ),
       );
+    }
+
+    return quantities;
+  }
+
+  // Helper method to build delivered product names from BillModel
+  List<Widget> _buildDeliveredProductNames(CustomerCareWebMainProvider carePro) {
+    final bill = carePro.phoneOrderedBill;
+    final bool hasFiveGallon =
+        bill != null && bill.filledFiveGallonBottle != 0;
+    final bool hasProducts = bill != null && bill.products.isNotEmpty;
+
+    if (!hasProducts && !hasFiveGallon) {
+      return [
+        Text(
+          'No delivered products',
+          style: GoogleFonts.poppins(
+            color: black5454,
+            fontSize: 14,
+          ),
+        ),
+      ];
+    }
+
+    final List<Widget> names = [];
+
+    // Five Gallon Bottle row (only when filledFiveGallonBottle != 0)
+    if (hasFiveGallon) {
+      names.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Text(
+            'Five Gallon Bottle',
+            style: GoogleFonts.poppins(
+              color: black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Regular product rows
+    if (hasProducts) {
+      names.addAll(bill!.products.map((product) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Text(
+            product.name.isNotEmpty ? product.name : '-',
+            style: GoogleFonts.poppins(
+              color: black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
+          ),
+        );
+      }));
+    }
+
+    return names;
+  }
+
+  // Helper method to build delivered product quantities from BillModel
+  List<Widget> _buildDeliveredProductQuantities(
+      CustomerCareWebMainProvider carePro) {
+    final bill = carePro.phoneOrderedBill;
+    final bool hasFiveGallon =
+        bill != null && bill.filledFiveGallonBottle != 0;
+    final bool hasProducts = bill != null && bill.products.isNotEmpty;
+
+    if (!hasProducts && !hasFiveGallon) {
+      return [
+        Text(
+          '-',
+          style: GoogleFonts.poppins(
+            color: black5454,
+            fontSize: 14,
+          ),
+        ),
+      ];
+    }
+
+    final List<Widget> quantities = [];
+
+    // Five Gallon Bottle quantity (only when filledFiveGallonBottle != 0)
+    if (hasFiveGallon) {
+      quantities.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Text(
+            bill!.filledFiveGallonBottle.toString(),
+            style: GoogleFonts.poppins(
+              color: black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Regular product quantities
+    if (hasProducts) {
+      quantities.addAll(bill!.products.map((product) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Text(
+            product.quantity.toString(),
+            style: GoogleFonts.poppins(
+              color: black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
+          ),
+        );
+      }));
     }
 
     return quantities;
@@ -4032,7 +4264,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
               Expanded(
-                  child: _buildDetailItem('Assigned to', activity.assignedTo)),
+                  child: _buildDetailItem('Assigned to',  activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                      ? activity.assignedRoute
+                      : activity.assignedStaffName.isNotEmpty
+                      ? activity.assignedStaffName.join(', ')
+                      : '',)),
               Expanded(
                   child: _buildDetailItem(
                       'Sales Manager',

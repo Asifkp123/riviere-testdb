@@ -1511,6 +1511,18 @@ class DriverProvider with ChangeNotifier {
 
       try {
         await batch.commit();
+
+        if (staffType == 'Sales Executive') {
+          await pendingStatusAdd(
+            exeId: _selectedExecutiveDetails?.staffId,
+            exeName: selectedExecutive,
+          );
+        } else {
+          await pendingStatusAdd(
+            routeNumber: selectedRoute,
+            routeId: selectedRouteId,
+          );
+        }
         clearControllers();
         getStockTransferPending();
         isLoadingStock = false;
@@ -1528,7 +1540,115 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> pendingStatusAdd({
+    String? exeId,
+    String? exeName,
+    String? routeNumber,
+    String? routeId,
+  })
+  async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? staffName = prefs.getString('staffName');
+      String? staffPhoneNumber = prefs.getString('staffPhoneNumber');
+      String? staffRegion = prefs.getString('staffRegion');
+      String? staffRegionId = prefs.getString('staffRegionId');
+      String? staffJobRole = prefs.getString('staffJobRole');
+      String? staffId = prefs.getString('staffId');
+      String? transferToRouteId = prefs.getString('transferRouteId');
+      String? transferToRouteNumber = prefs.getString('transferRouteNumber');
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
 
+      final now = DateTime.now();
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year, now.month, now.day,
+          now.hour + 4, now.minute, now.second, 0, 0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(uaeTime.millisecondsSinceEpoch);
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+
+      // ── Executive selected ──
+      if (exeId != null) {
+        QuerySnapshot existing = await db
+            .collection("DAILY_CLOSING")
+            .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+            .get();
+
+        if (existing.docs.isNotEmpty) {
+          print("Already exists for executive $exeId. Skipping...");
+          return;
+        }
+
+        await db.collection("DAILY_CLOSING").doc(id).set({
+          "ID": id,
+          "ADDED_BY_REGION_ID": staffRegionId,
+          "ADDED_BY_REGION": staffRegion,
+          "ADDED_BY_ID": staffId,
+          // "ADDED_BY_PHONE": operatorPhone,
+          "ADDED_BY_NAME": staffName,
+          "ADDED_DATE": addedDate,
+          "ADDED_EXECUTIVE_ID": exeId,
+          "ADDED_EXECUTIVE_NAME": exeName,
+          "STATUS": "Pending",
+          "TYPE": "Executive",
+        }, SetOptions(merge: true));
+
+        print("Daily closing added for executive: $exeId");
+      }
+
+      // ── Route selected ──
+      else if (routeNumber != null) {
+        QuerySnapshot existing = await db
+            .collection("DAILY_CLOSING")
+            .where("ADDED_ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+            .get();
+
+        if (existing.docs.isNotEmpty) {
+          print("Already exists for route $routeNumber. Skipping...");
+          return;
+        }
+
+        await db.collection("DAILY_CLOSING").doc(id).set({
+          "ID": id,
+          "ADDED_BY_REGION_ID": staffRegionId,
+          "ADDED_BY_REGION": staffRegion,
+          "ADDED_BY_ID": staffId,
+          // "ADDED_BY_PHONE": operatorPhone,
+          "ADDED_BY_NAME": staffName,
+          "ADDED_DATE": addedDate,
+          "ADDED_ROUTE_NUMBER": routeNumber,
+          "ADDED_ROUTE_ID": routeId,
+          "STATUS": "Pending",
+          "TYPE": "Route",
+        }, SetOptions(merge: true));
+
+        print("Daily closing added for route: $routeNumber");
+      }
+
+    } catch (e) {
+      print("Error adding pending status: $e");
+    }
+  }
   Map<String, bool> hasShownStockWarning = {};
   Timer? stockCheckTimer;
   Future<void> checkBottleStockRealTime(

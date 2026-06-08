@@ -907,8 +907,11 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                       height),
 
                                                   tableCellText(
-                                                      activity.assignedTo ??
-                                                          "N/A",
+                                                      activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
+                                                          ? activity.assignedRoute
+                                                          : activity.assignedStaffName.isNotEmpty
+                                                          ? activity.assignedStaffName.join(', ')
+                                                          : '',
                                                       width,
                                                       height),
                                                   // tableCellText(activity.customerMessage ?? "N/A", width, height),

@@ -193,11 +193,18 @@ class ActivityLogPaginationWidget extends StatelessWidget {
                     if (pageNum > totalPages || pageNum < 1) return const SizedBox.shrink();
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: Text(
-                        pageNum.toString(),
-                        style: TextStyle(
-                          fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
-                          color: pageNum == currentPage ? const Color(0xffEE2724) : Colors.black,
+                      child: InkWell(
+                        onTap: () {
+                          if (pageNum != currentPage) {
+                            val.fetchActivityAtPage(pageNum - 1, callType);
+                          }
+                        },
+                        child: Text(
+                          pageNum.toString(),
+                          style: TextStyle(
+                            fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
+                            color: pageNum == currentPage ? const Color(0xffEE2724) : Colors.black,
+                          ),
                         ),
                       ),
                     );

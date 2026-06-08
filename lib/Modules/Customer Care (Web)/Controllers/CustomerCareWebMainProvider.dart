@@ -34,6 +34,7 @@ import '../../../Models/productModel.dart';
 import '../../../add_customer.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Customer App/Models/myOrdersModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
@@ -9225,6 +9226,34 @@ bool isAddRemark=false;
     notifyListeners();
   }
 
+  BillModel? phoneOrderedBill;
+  bool isBillsLoading = false;
+  String? lastFetchedBillPhoneOrderId;
+
+  Future<void> fetchBillsByPhoneOrderId(String phoneOrderId) async {
+    lastFetchedBillPhoneOrderId = phoneOrderId;
+    isBillsLoading = true;
+    notifyListeners();
+
+
+    try {
+      final snapshot = await db
+          .collection('BILLS')
+          .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        phoneOrderedBill = BillModel.fromMap(snapshot.docs.first.data());
+      } else {
+        phoneOrderedBill = null;
+      }
+    } catch (e) {
+      debugPrint('Error fetching bills: $e');
+    }
+
+    isBillsLoading = false;
+    notifyListeners();
+  }
 
   Future<void> fetchActivityRegions() async {
     print("asdasd");

@@ -75,7 +75,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               value.resetFilterActivityLogsFilters();
-                              value.applyInitalActivityLogs("CALL_BACK");
+                              value.applyInitalActivityLogs("ALL");
                               // value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
 
@@ -106,7 +106,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       itemCount: value.ThreeitemfilteractivityLogsList.length,
                       itemBuilder: (context, index) {
                         final log =
-                            value.ThreeitemfilteractivityLogsList[index];
+                        value.ThreeitemfilteractivityLogsList[index];
 
                         switch (log.callType) {
                           case "PHONEORDER":
@@ -203,30 +203,30 @@ class ActivityLogs_Widget extends StatelessWidget {
                       width: width / 15,
                       decoration: BoxDecoration(
                         color:
-                            log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
-                                    "completed"
-                                ? Color(0XFFB4FFC7)
-                                : log.phoneOrderDeliveryStatus
-                                            .trim()
-                                            .toLowerCase() ==
-                                        "pending"
-                                    ? Color(0XFFFFC471)
-                                    : log.phoneOrderDeliveryStatus
-                                                .trim()
-                                                .toLowerCase() ==
-                                            "cancelled"
-                                        ? Color(0XFFFFCBC8)
-                                        : log.phoneOrderDeliveryStatus
-                                                    .trim()
-                                                    .toLowerCase() ==
-                                                "delivered"
-                                            ? Color(0XFFB4FFC7)
-                                            : log.phoneOrderDeliveryStatus
-                                                        .trim()
-                                                        .toLowerCase() ==
-                                                    "rescheduled"
-                                                ? Color(0xffFFAFDDF3)
-                                                : Color(0xffC3ECFF),
+                        log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
+                            "completed"
+                            ? Color(0XFFB4FFC7)
+                            : log.phoneOrderDeliveryStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "pending"
+                            ? Color(0XFFFFC471)
+                            : log.phoneOrderDeliveryStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "cancelled"
+                            ? Color(0XFFFFCBC8)
+                            : log.phoneOrderDeliveryStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "delivered"
+                            ? Color(0XFFB4FFC7)
+                            : log.phoneOrderDeliveryStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "rescheduled"
+                            ? Color(0xffFFAFDDF3)
+                            : Color(0xffC3ECFF),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Center(
@@ -234,8 +234,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                           text: log.phoneOrderDeliveryStatus == "-"
                               ? "Pending".toUpperCase()
                               : log.phoneOrderDeliveryStatus == "CANCELLED"
-                                  ? "Cancelled".toUpperCase()
-                                  : log.phoneOrderDeliveryStatus.toUpperCase(),
+                              ? "Cancelled".toUpperCase()
+                              : log.phoneOrderDeliveryStatus.toUpperCase(),
                           fontSize: font10,
                           color: Colors.black,
                           fontweight: wt600,
@@ -288,7 +288,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                               sizedBoxWT10,
                               Text_Widget(
                                 text:
-                                    "${product.quantity} - ${product.productPrice} AED",
+                                "${product.quantity} - ${product.productPrice} AED",
                                 fontSize: font12,
                                 fontweight: wt500,
                                 color: black1111,
@@ -334,249 +334,263 @@ class ActivityLogs_Widget extends StatelessWidget {
                   fontweight: wt400,
                   color: grey5454,
                 ),
-                Text_Widget(
-                  text: "Order No: ${log.orderNumber}",
-                  fontSize: font10,
-                  fontweight: wt500,
-                  color: grey5454,
+                Column(
+                  children: [
+                    Text_Widget(
+                      text: "Order No: ${log.orderNumber}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                    Text_Widget(
+                      text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                          ? log.assignedRoute
+                          : log.assignedStaffName.isNotEmpty
+                          ? log.assignedStaffName.join(', ')
+                          : ''}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ],
                 ),
               ],
             ),
             sizedBoxHT5,
             log.phoneOrderDeliveryStatus != "CANCELLED"
                 ? Column(
-                    children: [
-                      log.paymentType == "Bank Transfer"
-                          ? InkWell(
-                              onTap: () {
-                                final bytes = log.transactionImage;
-                                print(log.photo);
-                                print("log.photo");
-                                if (bytes == null || bytes.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('No photo available')),
-                                  );
-                                  return;
-                                }
+              children: [
+                log.paymentType == "Bank Transfer"
+                    ? InkWell(
+                  onTap: () {
+                    final bytes = log.transactionImage;
+                    print(log.photo);
+                    print("log.photo");
+                    if (bytes == null || bytes.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('No photo available')),
+                      );
+                      return;
+                    }
 
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Transaction Document'),
+                        content: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                              maxWidth: 500, maxHeight: 600),
+                          child: InteractiveViewer(
+                            minScale: 0.5,
+                            maxScale: 5,
+                            child: Image.memory(
+                              bytes,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                              gaplessPlayback: true,
+                            ), // Uses Image.memory with Uint8List
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.of(context).pop(),
+                            child: const Text('Close'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  child: Container(
+                    margin:
+                    const EdgeInsets.symmetric(horizontal: 10),
+                    width: width / 2.6,
+                    height: height / 16,
+                    decoration: BoxDecoration(
+                      color: greyF4F4,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Row(
+                      children: [
+                        sizedBoxWT40,
+                        // Container(
+                        //   margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        //   width: width / 5.8,
+                        //   height: height / 10,
+                        //   decoration: BoxDecoration(
+                        //     color: greyF4F4,
+                        //     borderRadius: BorderRadius.circular(10),
+                        //   ),
+                        //   child:
+                        //   SizedBox(),
+                        //   // InkWell(
+                        //   //   onTap: () async {
+                        //   //     await context
+                        //   //         .read<CustomerCareWebMainProvider>()
+                        //   //         .pickTicketImage(context, "activityPhoneOrder", log.id, index);
+                        //   //   },
+                        //   //   child: Padding(
+                        //   //     padding: const EdgeInsets.symmetric(horizontal: 10),
+                        //   //     child: Row(
+                        //   //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //   //       children: [
+                        //   //         Text_Widget(
+                        //   //           text: "Upload Transaction Document",
+                        //   //           fontSize: font11,
+                        //   //           fontweight: wt400,
+                        //   //           color: black1111,
+                        //   //         ),
+                        //   //         const Icon(
+                        //   //           Icons.add_photo_alternate,
+                        //   //           color: blue3F9D,
+                        //   //           size: 21,
+                        //   //         ),
+                        //   //       ],
+                        //   //     ),
+                        //   //   ),
+                        //   // ),
+                        // ),
+                        sizedBoxWT40,
+                        if (log.phoneOrderTransactionStatus ==
+                            "PAID")
+                          Column(
+                            mainAxisAlignment:
+                            MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                height: height / 35,
+                                width: width / 10,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius:
+                                  BorderRadius.circular(18),
+                                ),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: "Transaction Verified",
+                                    fontSize: font10,
+                                    color: greenC759,
+                                    fontweight: wt600,
+                                  ),
+                                ),
+                              ),
+                              sizedBoxHT3,
+                              Text_Widget(
+                                text: outputDateTimeFormat
+                                    .format(log.createdDateTime),
+                                fontSize: font8,
+                                color: grey5454,
+                                fontweight: wt400,
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                )
+                    : SizedBox(),
+                sizedBoxHT15,
+                log.phoneOrderDeliveryStatus != "COMPLETED"
+                    ?
+                // log.addedAdminType != "Customer Care" ?
+                Padding(
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    mainAxisAlignment:
+                    MainAxisAlignment.spaceEvenly,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return Reschedule_ShowDialog(
+                                docID: log.id,
+                                date: log.deliveryDate,
+                                index: index,
+                              );
+                            },
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 5),
+                          width: width / 10,
+                          height: height / 25,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: blue3F9D),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.calendar_today,
+                                color: blue3F9D,
+                                size: 19,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Reschedule",
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT5,
+                      Consumer<ActivityLogsProvider>(
+                          builder: (context1, value10, child) {
+                            return InkWell(
+                              onTap: () {
+                                value10.clearCancelCt();
                                 showDialog(
                                   context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: const Text('Transaction Document'),
-                                    content: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                          maxWidth: 500, maxHeight: 600),
-                                      child: InteractiveViewer(
-                                        minScale: 0.5,
-                                        maxScale: 5,
-                                        child: Image.memory(
-                                          bytes,
-                                          fit: BoxFit.contain,
-                                          filterQuality: FilterQuality.high,
-                                          gaplessPlayback: true,
-                                        ), // Uses Image.memory with Uint8List
-                                      ),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.of(context).pop(),
-                                        child: const Text('Close'),
-                                      ),
-                                    ],
-                                  ),
+                                  builder: (context) {
+                                    return CancelOrder_showDialogue(
+                                        id: log.id, index: index);
+                                  },
                                 );
                               },
                               child: Container(
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 10),
-                                width: width / 2.6,
-                                height: height / 16,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 5),
+                                width: width / 10,
+                                height: height / 25,
                                 decoration: BoxDecoration(
-                                  color: greyF4F4,
-                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(color: red3B30),
+                                  borderRadius:
+                                  BorderRadius.circular(15),
                                 ),
                                 child: Row(
                                   children: [
-                                    sizedBoxWT40,
-                                    // Container(
-                                    //   margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                                    //   width: width / 5.8,
-                                    //   height: height / 10,
-                                    //   decoration: BoxDecoration(
-                                    //     color: greyF4F4,
-                                    //     borderRadius: BorderRadius.circular(10),
-                                    //   ),
-                                    //   child:
-                                    //   SizedBox(),
-                                    //   // InkWell(
-                                    //   //   onTap: () async {
-                                    //   //     await context
-                                    //   //         .read<CustomerCareWebMainProvider>()
-                                    //   //         .pickTicketImage(context, "activityPhoneOrder", log.id, index);
-                                    //   //   },
-                                    //   //   child: Padding(
-                                    //   //     padding: const EdgeInsets.symmetric(horizontal: 10),
-                                    //   //     child: Row(
-                                    //   //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //   //       children: [
-                                    //   //         Text_Widget(
-                                    //   //           text: "Upload Transaction Document",
-                                    //   //           fontSize: font11,
-                                    //   //           fontweight: wt400,
-                                    //   //           color: black1111,
-                                    //   //         ),
-                                    //   //         const Icon(
-                                    //   //           Icons.add_photo_alternate,
-                                    //   //           color: blue3F9D,
-                                    //   //           size: 21,
-                                    //   //         ),
-                                    //   //       ],
-                                    //   //     ),
-                                    //   //   ),
-                                    //   // ),
-                                    // ),
-                                    sizedBoxWT40,
-                                    if (log.phoneOrderTransactionStatus ==
-                                        "PAID")
-                                      Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                            height: height / 35,
-                                            width: width / 10,
-                                            decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(18),
-                                            ),
-                                            child: Center(
-                                              child: Text_Widget(
-                                                text: "Transaction Verified",
-                                                fontSize: font10,
-                                                color: greenC759,
-                                                fontweight: wt600,
-                                              ),
-                                            ),
-                                          ),
-                                          sizedBoxHT3,
-                                          Text_Widget(
-                                            text: outputDateTimeFormat
-                                                .format(log.createdDateTime),
-                                            fontSize: font8,
-                                            color: grey5454,
-                                            fontweight: wt400,
-                                          ),
-                                        ],
-                                      ),
+                                    const Icon(
+                                      Icons.cancel,
+                                      color: red3B30,
+                                      size: 21,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: "Cancel Order",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: red3B30,
+                                    ),
                                   ],
                                 ),
                               ),
-                            )
-                          : SizedBox(),
-                      sizedBoxHT15,
-                      log.phoneOrderDeliveryStatus != "COMPLETED"
-                          ?
-                          // log.addedAdminType != "Customer Care" ?
-                          Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return Reschedule_ShowDialog(
-                                            docID: log.id,
-                                            date: log.deliveryDate,
-                                            index: index,
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 5),
-                                      width: width / 10,
-                                      height: height / 25,
-                                      decoration: BoxDecoration(
-                                        border: Border.all(color: blue3F9D),
-                                        borderRadius: BorderRadius.circular(15),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(
-                                            Icons.calendar_today,
-                                            color: blue3F9D,
-                                            size: 19,
-                                          ),
-                                          sizedBoxWT5,
-                                          Text_Widget(
-                                            text: "Reschedule",
-                                            fontSize: font12,
-                                            fontweight: wt500,
-                                            color: blue3F9D,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT5,
-                                  Consumer<ActivityLogsProvider>(
-                                      builder: (context1, value10, child) {
-                                    return InkWell(
-                                      onTap: () {
-                                        value10.clearCancelCt();
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) {
-                                            return CancelOrder_showDialogue(
-                                                id: log.id, index: index);
-                                          },
-                                        );
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 5),
-                                        width: width / 10,
-                                        height: height / 25,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(color: red3B30),
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            const Icon(
-                                              Icons.cancel,
-                                              color: red3B30,
-                                              size: 21,
-                                            ),
-                                            sizedBoxWT5,
-                                            Text_Widget(
-                                              text: "Cancel Order",
-                                              fontSize: font12,
-                                              fontweight: wt500,
-                                              color: red3B30,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ],
-                              ),
-                            )
-                          // : const SizedBox()
-                          : const SizedBox(),
+                            );
+                          }),
                     ],
-                  )
+                  ),
+                )
+                // : const SizedBox()
+                    : const SizedBox(),
+              ],
+            )
                 : const SizedBox()
           ],
         ),
@@ -585,12 +599,12 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildReturnProductCard(
-    BuildContext context,
-    ActivityModel log,
-    int index,
-    double height,
-    double width,
-  ) {
+      BuildContext context,
+      ActivityModel log,
+      int index,
+      double height,
+      double width,
+      ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(
@@ -628,22 +642,22 @@ class ActivityLogs_Widget extends StatelessWidget {
                       width: width / 15,
                       decoration: BoxDecoration(
                         color: log.returnStatus.trim().toLowerCase() ==
-                                "completed"
+                            "completed"
                             ? const Color(0XFFB4FFC7)
                             : log.returnStatus.trim().toLowerCase() == "pending"
-                                ? const Color(0XFFFFC471)
-                                : log.returnStatus.trim().toLowerCase() ==
-                                        "cancelled"
-                                    ? const Color(0XFFFFCBC8)
-                                    : log.returnStatus.trim().toLowerCase() ==
-                                            "delivered"
-                                        ? const Color(0XFFB4FFC7)
-                                        : log.returnStatus
-                                                    .trim()
-                                                    .toLowerCase() ==
-                                                "rescheduled"
-                                            ? const Color(0xffFFAFDDF3)
-                                            : const Color(0xffC3ECFF),
+                            ? const Color(0XFFFFC471)
+                            : log.returnStatus.trim().toLowerCase() ==
+                            "cancelled"
+                            ? const Color(0XFFFFCBC8)
+                            : log.returnStatus.trim().toLowerCase() ==
+                            "delivered"
+                            ? const Color(0XFFB4FFC7)
+                            : log.returnStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "rescheduled"
+                            ? const Color(0xffFFAFDDF3)
+                            : const Color(0xffC3ECFF),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Center(
@@ -690,8 +704,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                       children: [
                         /// 5 Gallon Bottle
                         if ((log.productReturnData?['fiveGallonBottle']
-                                    ?['return'] ??
-                                0) >
+                        ?['return'] ??
+                            0) >
                             0)
                           Row(
                             children: [
@@ -709,7 +723,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                                 child: Center(
                                   child: Text_Widget(
                                     text:
-                                        '${log.productReturnData?['fiveGallonBottle']?['return']}',
+                                    '${log.productReturnData?['fiveGallonBottle']?['return']}',
                                     fontSize: font12,
                                     fontweight: wt500,
                                     color: black1111,
@@ -721,8 +735,8 @@ class ActivityLogs_Widget extends StatelessWidget {
 
                         /// Other Products
                         ...((log.productReturnData?['products']
-                                    as Map<String, dynamic>?) ??
-                                {})
+                        as Map<String, dynamic>?) ??
+                            {})
                             .entries
                             .map((entry) {
                           final productName = entry.key;
@@ -776,14 +790,14 @@ class ActivityLogs_Widget extends StatelessWidget {
                           sizedBoxWT10,
                           Text_Widget(
                             text: (log.productReturnData?['returnDate'] !=
-                                        null &&
-                                    log.productReturnData!['returnDate']
-                                        .toString()
-                                        .isNotEmpty)
+                                null &&
+                                log.productReturnData!['returnDate']
+                                    .toString()
+                                    .isNotEmpty)
                                 ? DateFormat('dd-MM-yyyy').format(
-                                    DateTime.parse(
-                                        log.productReturnData?['returnDate']),
-                                  )
+                              DateTime.parse(
+                                  log.productReturnData?['returnDate']),
+                            )
                                 : "-",
                             fontSize: font12,
                             fontweight: wt500,
@@ -809,17 +823,31 @@ class ActivityLogs_Widget extends StatelessWidget {
                   fontweight: wt400,
                   color: grey5454,
                 ),
-                Text_Widget(
-                  text: "Order No: ${log.orderNumber}",
-                  fontSize: font10,
-                  fontweight: wt500,
-                  color: grey5454,
+                Column(
+                  children: [
+                    Text_Widget(
+                      text: "Order No: ${log.orderNumber}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                    Text_Widget(
+                      text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                          ? log.assignedRoute
+                          : log.assignedStaffName.isNotEmpty
+                          ? log.assignedStaffName.join(', ')
+                          : ''}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ],
                 ),
               ],
             ),
 
             sizedBoxHT5,
-            
+
             if (log.returnStatus.toUpperCase() != "COMPLETED" &&
                 log.returnStatus.toUpperCase() != "CANCELLED" &&
                 log.returnStatus.toUpperCase() != "RESOLVED") ...[
@@ -879,13 +907,13 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildVacationCard(
-    BuildContext context,
-    ActivityModel log,
-    String title,
-    double height,
-    double width,
-    int index,
-  ) {
+      BuildContext context,
+      ActivityModel log,
+      String title,
+      double height,
+      double width,
+      int index,
+      ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(
@@ -924,18 +952,18 @@ class ActivityLogs_Widget extends StatelessWidget {
                       width: width / 15,
                       decoration: BoxDecoration(
                         color: //log.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed" ? Color(0XFFB4FFC7) :
-                            //log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+                        //log.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending" ? Color(0XFFFFC471) :
+                        log.vacationStatus.trim().toLowerCase() ==
+                            "cancelled" ||
+                            (log.vacationStatus == "ON_VACATION" &&
+                                (log.vacationToDate_dateTime
+                                    ?.isAfter(DateTime.now()) ??
+                                    false)) ||
                             log.vacationStatus.trim().toLowerCase() ==
-                                        "cancelled" ||
-                                    (log.vacationStatus == "ON_VACATION" &&
-                                        (log.vacationToDate_dateTime
-                                                ?.isAfter(DateTime.now()) ??
-                                            false)) ||
-                                    log.vacationStatus.trim().toLowerCase() ==
-                                        "no"
-                                ? //Color(0XFFFFCBC8):Color(0XFFFFCBC8),
-                                Color(0XFFFFCBC8)
-                                : Color(0XFFFFC471),
+                                "no"
+                            ? //Color(0XFFFFCBC8):Color(0XFFFFCBC8),
+                        Color(0XFFFFCBC8)
+                            : Color(0XFFFFC471),
                         //   log.phoneOrderDeliveryStatus.trim().toLowerCase() == "delivered" ?   Color(0XFFB4FFC7) :
                         // log.phoneOrderDeliveryStatus.trim().toLowerCase() == "rescheduled" ? Color(0xffFFAFDDF3) :
                         // Color(0xffC3ECFF),
@@ -946,34 +974,34 @@ class ActivityLogs_Widget extends StatelessWidget {
                           text: title == "Shift - Location"
                               ? log.shiftedStatus
                               : title == "Mark Vacation"
-                                  ? log.vacationStatus == "-" ||
-                                          log.vacationStatus == "NO"
-                                      ? "Pending"
-                                      : log.vacationStatus == "ON_VACATION" &&
-                                              (log.vacationToDate_dateTime
-                                                      ?.isAfter(
-                                                          DateTime.now()) ??
-                                                  false)
-                                          ? "ON VACATION"
-                                          : log.vacationStatus ==
-                                                      "ON_VACATION" &&
-                                                  (log.vacationToDate_dateTime
-                                                          ?.isBefore(
-                                                              DateTime.now()) ??
-                                                      true)
-                                              ? "ACTIVE"
-                                              : log.vacationStatus
-                                  : title == "Call Back"
-                                      ? log.calledStatus
-                                      : title == "Ticket Raised"
-                                          ? log.calledStatus == "-"
-                                              ? "Pending"
-                                              : log.calledStatus
-                                          : title == "Product Return"
-                                              ? log.returnStatus
-                                              : log.customerStatus == "Resolved"
-                                                  ? "Resolved"
-                                                  : log.customerStatus,
+                              ? log.vacationStatus == "-" ||
+                              log.vacationStatus == "NO"
+                              ? "Pending"
+                              : log.vacationStatus == "ON_VACATION" &&
+                              (log.vacationToDate_dateTime
+                                  ?.isAfter(
+                                  DateTime.now()) ??
+                                  false)
+                              ? "ON VACATION"
+                              : log.vacationStatus ==
+                              "ON_VACATION" &&
+                              (log.vacationToDate_dateTime
+                                  ?.isBefore(
+                                  DateTime.now()) ??
+                                  true)
+                              ? "ACTIVE"
+                              : log.vacationStatus
+                              : title == "Call Back"
+                              ? log.calledStatus
+                              : title == "Ticket Raised"
+                              ? log.calledStatus == "-"
+                              ? "Pending"
+                              : log.calledStatus
+                              : title == "Product Return"
+                              ? log.returnStatus
+                              : log.customerStatus == "Resolved"
+                              ? "Resolved"
+                              : log.customerStatus,
                           fontSize: font10,
                           color: greenC759,
                           fontweight: wt600,
@@ -1007,14 +1035,14 @@ class ActivityLogs_Widget extends StatelessWidget {
                   text: title == "Shift - Location"
                       ? log.shiftingLocation
                       : title == "Mark Vacation"
-                          ? log.customerMessage
-                          : title == "Ticket Raised"
-                              ? log.customerMessage
-                              : title == "Call Back"
-                                  ? log.customerMessage
-                                  : title == "New Connection"
-                                      ? log.customerName
-                                      : log.complaintBrief,
+                      ? log.customerMessage
+                      : title == "Ticket Raised"
+                      ? log.customerMessage
+                      : title == "Call Back"
+                      ? log.customerMessage
+                      : title == "New Connection"
+                      ? log.customerName
+                      : log.complaintBrief,
                   fontSize: font12,
                   fontweight: wt400,
                   color: black1111,
@@ -1056,55 +1084,55 @@ class ActivityLogs_Widget extends StatelessWidget {
             ),
             sizedBoxHT15,
             log.vacationStatus == 'ON_VACATION' &&
-                    (log.vacationToDate_dateTime?.isAfter(DateTime.now()) ??
-                        false)
+                (log.vacationToDate_dateTime?.isAfter(DateTime.now()) ??
+                    false)
                 ? Consumer<ActivityLogsProvider>(
-                    builder: (context1, value10, child) {
-                    return Align(
-                      alignment: Alignment.centerRight,
-                      child: InkWell(
-                        onTap: () {
-                          print("sdfsdfmmnmmm ${log.id}");
-                          value10.clearCancelCt();
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return CancelVacationShowDialog(
-                                id: log.id,
-                                index: index,
-                                customerId: log.customerId,
-                              );
-                            },
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          width: width / 10,
-                          height: height / 25,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: red3B30),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.cancel,
-                                color: red3B30,
-                                size: 21,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Cancel Vacation",
-                                fontSize: font12,
-                                fontweight: wt500,
-                                color: red3B30,
-                              ),
-                            ],
-                          ),
+                builder: (context1, value10, child) {
+                  return Align(
+                    alignment: Alignment.centerRight,
+                    child: InkWell(
+                      onTap: () {
+                        print("sdfsdfmmnmmm ${log.id}");
+                        value10.clearCancelCt();
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            return CancelVacationShowDialog(
+                              id: log.id,
+                              index: index,
+                              customerId: log.customerId,
+                            );
+                          },
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        width: width / 10,
+                        height: height / 25,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: red3B30),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.cancel,
+                              color: red3B30,
+                              size: 21,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: "Cancel Vacation",
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: red3B30,
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  })
+                    ),
+                  );
+                })
                 : SizedBox(),
           ],
         ),
@@ -1197,51 +1225,51 @@ class ActivityLogs_Widget extends StatelessWidget {
                       decoration: BoxDecoration(
                         // color: greenC759.withAlpha(15),
                         color: (title == "Ticket Raised"
-                                    ? log.otherCallStatus.trim().toLowerCase()
-                                    : log.phoneOrderDeliveryStatus
-                                        .trim()
-                                        .toLowerCase()) ==
-                                "completed"
+                            ? log.otherCallStatus.trim().toLowerCase()
+                            : log.phoneOrderDeliveryStatus
+                            .trim()
+                            .toLowerCase()) ==
+                            "completed"
                             ? Color(0XFFB4FFC7)
                             : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
-                                    "pending"
-                                ? Color(0XFFFFC471)
-                                : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
-                                        "cancelled"
-                                    ? Color(0XFFFFCBC8)
-                                    : log.phoneOrderDeliveryStatus
-                                                .trim()
-                                                .toLowerCase() ==
-                                            "delivered"
-                                        ? Color(0XFFB4FFC7)
-                                        : log.phoneOrderDeliveryStatus
-                                                    .trim()
-                                                    .toLowerCase() ==
-                                                "rescheduled"
-                                            ? Color(0xffFFAFDDF3)
-                                            : title == "Cancelled Order"
-                                                ? log.calledStatus
-                                                            .trim()
-                                                            .toLowerCase() ==
-                                                        "pending"
-                                                    ? Color(0XFFFFC471)
-                                                    : log.calledStatus
-                                                                .trim()
-                                                                .toLowerCase() ==
-                                                            "attending"
-                                                        ? Colors.purple[100]!
-                                                        : log.calledStatus
-                                                                    .trim()
-                                                                    .toLowerCase() ==
-                                                                "completed"
-                                                            ? Color(0XFFB4FFC7)
-                                                            : Color(0xffC3ECFF)
-                                                : log.customerStatus
-                                                            .trim()
-                                                            .toLowerCase() ==
-                                                        "active"
-                                                    ? Color(0XFFB4FFC7)
-                                                    : Color(0xffC3ECFF),
+                            "pending"
+                            ? Color(0XFFFFC471)
+                            : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
+                            "cancelled"
+                            ? Color(0XFFFFCBC8)
+                            : log.phoneOrderDeliveryStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "delivered"
+                            ? Color(0XFFB4FFC7)
+                            : log.phoneOrderDeliveryStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "rescheduled"
+                            ? Color(0xffFFAFDDF3)
+                            : title == "Cancelled Order"
+                            ? log.calledStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "pending"
+                            ? Color(0XFFFFC471)
+                            : log.calledStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "attending"
+                            ? Colors.purple[100]!
+                            : log.calledStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "completed"
+                            ? Color(0XFFB4FFC7)
+                            : Color(0xffC3ECFF)
+                            : log.customerStatus
+                            .trim()
+                            .toLowerCase() ==
+                            "active"
+                            ? Color(0XFFB4FFC7)
+                            : Color(0xffC3ECFF),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Center(
@@ -1249,36 +1277,36 @@ class ActivityLogs_Widget extends StatelessWidget {
                           text: title == "Shift - Location"
                               ? log.otherCallStatus
                               : title == "Mark Vacation"
-                                  ? log.vacationStatus
-                                  : title == "Call Back"
-                                      ? log.calledStatus == "Pending"
-                                          ? "PENDING"
-                                          : log.calledStatus
-                                      : title == "New Connection"
-                                          ? log.customerStatus == "PENDING"
-                                              ? 'pending'
-                                              : 'completed'
-                                          : title == "Other Call"
-                                              ? log.calledStatus == "Pending"
-                                                  ? "PENDING"
-                                                  : log.calledStatus
-                                              : title == "Ticket Raised"
-                                                  ? log.otherCallStatus == "-"
-                                                      ? "PENDING"
-                                                      : log.otherCallStatus
-                                                  : title == "Product Return"
-                                                      ? log.returnStatus
-                                                      : title ==
-                                                              "Cancelled Order"
-                                                          ? log.calledStatus ==
-                                                                  "Pending"
-                                                              ? "PENDING"
-                                                              : log.calledStatus
-                                                          : log.customerStatus ==
-                                                                  "Resolved"
-                                                              ? "Resolved"
-                                                              : log
-                                                                  .customerStatus,
+                              ? log.vacationStatus
+                              : title == "Call Back"
+                              ? log.calledStatus == "Pending"
+                              ? "PENDING"
+                              : log.calledStatus
+                              : title == "New Connection"
+                              ? log.customerStatus == "PENDING"
+                              ? 'pending'
+                              : 'completed'
+                              : title == "Other Call"
+                              ? log.calledStatus == "Pending"
+                              ? "PENDING"
+                              : log.calledStatus
+                              : title == "Ticket Raised"
+                              ? log.otherCallStatus == "-"
+                              ? "PENDING"
+                              : log.otherCallStatus
+                              : title == "Product Return"
+                              ? log.returnStatus
+                              : title ==
+                              "Cancelled Order"
+                              ? log.calledStatus ==
+                              "Pending"
+                              ? "PENDING"
+                              : log.calledStatus
+                              : log.customerStatus ==
+                              "Resolved"
+                              ? "Resolved"
+                              : log
+                              .customerStatus,
                           fontSize: font10,
                           color: Colors.black,
                           fontweight: wt600,
@@ -1313,24 +1341,24 @@ class ActivityLogs_Widget extends StatelessWidget {
                     text: title == "Shift - Location"
                         ? log.shiftingLocation
                         : title == "Mark Vacation"
-                            ? log.customerMessage
-                            : title == "Ticket Raised"
-                                ? log.customerMessage
-                                : title == "Call Back"
-                                    ? log.customerMessage
-                                    : title == "Cancelled Order"
-                                        ? log.cancellationReason
-                                        : title == "New Connection"
-                                            ? log.customerName
-                                            : (log.complaintBrief != null &&
-                                                    log.complaintBrief
-                                                        .isNotEmpty &&
-                                                    log.complaintBrief != "-" &&
-                                                    log.complaintBrief
-                                                            .toLowerCase() !=
-                                                        "null"
-                                                ? log.complaintBrief
-                                                : log.subIssue),
+                        ? log.customerMessage
+                        : title == "Ticket Raised"
+                        ? log.customerMessage
+                        : title == "Call Back"
+                        ? log.customerMessage
+                        : title == "Cancelled Order"
+                        ? log.cancellationReason
+                        : title == "New Connection"
+                        ? log.customerName
+                        : (log.complaintBrief != null &&
+                        log.complaintBrief
+                            .isNotEmpty &&
+                        log.complaintBrief != "-" &&
+                        log.complaintBrief
+                            .toLowerCase() !=
+                            "null"
+                        ? log.complaintBrief
+                        : log.subIssue),
                     textOverflow: TextOverflow.ellipsis,
                     fontSize: font12,
                     fontweight: wt400,
@@ -1350,11 +1378,25 @@ class ActivityLogs_Widget extends StatelessWidget {
                   fontweight: wt400,
                   color: grey5454,
                 ),
-                Text_Widget(
-                  text: "Order No: ${log.orderNumber}",
-                  fontSize: font10,
-                  fontweight: wt500,
-                  color: grey5454,
+                Column(
+                  children: [
+                    Text_Widget(
+                      text: "Order No: ${log.orderNumber}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                    Text_Widget(
+                      text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                          ? log.assignedRoute
+                          : log.assignedStaffName.isNotEmpty
+                          ? log.assignedStaffName.join(', ')
+                          : ''}",
+                      fontSize: font10,
+                      fontweight: wt500,
+                      color: grey5454,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1391,7 +1433,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ],
               ),
             ],
-            
+
             if (canReschedule) ...[
               sizedBoxHT10,
               Row(

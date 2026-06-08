@@ -107,7 +107,7 @@ class ActivityLogsProvider with ChangeNotifier {
   Widget buildStatusChangeDialog(String currentStatus, String docId,
       String callType, BuildContext context, ActivityModel activity,
       {Widget? child}) {
-    String actualStatus = (activity.calledStatus?.isNotEmpty == true)
+    String actualStatus = (activity.calledStatus?.isNotEmpty == true && activity.calledStatus != "-")
         ? activity.calledStatus!
         : currentStatus;
 
@@ -124,13 +124,13 @@ class ActivityLogsProvider with ChangeNotifier {
 
         // Check if Phone Order is Rescheduled or Cancelled - show Completed option
         bool isPhoneOrderRescheduledOrCancelled = callType.toUpperCase() ==
-                'PHONEORDER' &&
+            'PHONEORDER' &&
             (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
                 activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
 
         // Check if it's a regular Phone Order or special call types - no Completed option
         bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
-                !isPhoneOrderRescheduledOrCancelled) ||
+            !isPhoneOrderRescheduledOrCancelled) ||
             callType.toUpperCase() == 'SHIFT_LOCATION' ||
             callType.toUpperCase() == 'PRODUCT RETURN' ||
             callType.toUpperCase() == 'NEW_CUSTOMER' ||
@@ -265,7 +265,7 @@ class ActivityLogsProvider with ChangeNotifier {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child:
-                Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
+            Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -280,7 +280,7 @@ class ActivityLogsProvider with ChangeNotifier {
                   borderRadius: BorderRadius.circular(10)),
             ),
             child:
-                Text('Submit', style: GoogleFonts.poppins(color: Colors.white)),
+            Text('Submit', style: GoogleFonts.poppins(color: Colors.white)),
           ),
         ],
       ),
@@ -295,7 +295,7 @@ class ActivityLogsProvider with ChangeNotifier {
         "ActivityLogsProvider changeStatus: docId=$docId, newStatus=$newStatus, callType=$callType");
 
     final pendingTasksProvider =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
 
     String? originalStatus;
     String? originalAttendingBy;
@@ -309,7 +309,7 @@ class ActivityLogsProvider with ChangeNotifier {
     try {
       // Find task from multiple sources (same logic as PendingTaskProviderNew)
       final taskIndex =
-          pendingTasksProvider.pendingTaskList.indexWhere((t) => t.id == docId);
+      pendingTasksProvider.pendingTaskList.indexWhere((t) => t.id == docId);
 
       if (taskIndex != -1) {
         task = pendingTasksProvider.pendingTaskList[taskIndex];
@@ -324,7 +324,7 @@ class ActivityLogsProvider with ChangeNotifier {
         } else {
           // Check in ThreeitemfilteractivityLogsList
           final filteredLogIndex =
-              ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == docId);
+          ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == docId);
           if (filteredLogIndex != -1) {
             task = ThreeitemfilteractivityLogsList[filteredLogIndex];
             print("Task found in ThreeitemfilteractivityLogsList");
@@ -550,6 +550,28 @@ class ActivityLogsProvider with ChangeNotifier {
       }
     }
 
+    // Mutate type-specific status fields so the UI updates immediately
+    String statusUpper = newStatus.toUpperCase();
+    if (callType.toUpperCase() == 'CALL_BACK') {
+      task.calledStatus = newStatus;
+    } else if (callType.toUpperCase() == 'TICKET') {
+      task.otherCallStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'PHONEORDER') {
+      task.phoneOrderDeliveryStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'SHIFT_LOCATION') {
+      task.shiftedStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'MARK VACATION') {
+      task.vacationStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'PRODUCT RETURN') {
+      task.returnStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'OTHERCALL') {
+      task.otherCallStatus = statusUpper;
+    } else if (callType.toUpperCase() == 'NEW_CONNECTION' ||
+        callType.toUpperCase() == 'SERVICE_REQUEST' ||
+        callType.toUpperCase() == 'NEW CUSTOMER') {
+      task.customerStatus = statusUpper;
+    }
+
     // ✅ Replace the object in BOTH lists so Flutter detects the change
     final activityIndex = activityLogsList.indexWhere((t) => t.id == task.id);
     if (activityIndex != -1) {
@@ -767,7 +789,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
   String? selectedActivityComplaintt;
   ValueNotifier<String?> selectedActivityComplaint =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
 
   List<ComplaintModel> complaintCategoryList = [];
 
@@ -777,7 +799,7 @@ class ActivityLogsProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           complaintCategoryList.clear();
           for (var element in value.docs) {
@@ -845,7 +867,7 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   String selectedComplaint = "";
-  int activityLogsPageSize = 8;
+  int activityLogsPageSize = 20;
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>> activityLogsPages = [];
   int activityLogsCurrentPageIndex = -1;
@@ -857,9 +879,9 @@ class ActivityLogsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   ValueNotifier<String?> selectedActivityLogsRegion =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityLogsRoute =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
 
   // Filter variables
   DateTime? fromDate;
@@ -1176,6 +1198,56 @@ class ActivityLogsProvider with ChangeNotifier {
 
   bool isActivityLogsFilterActive = false;
 
+  Query<Map<String, dynamic>> _buildFilteredQuery(String callType) {
+    Query<Map<String, dynamic>> query = db.collection("CUSTOMER_LOGS");
+
+    if (callType != "" && callType != "ALL") {
+      query = query.where("CALL_TYPE", isEqualTo: callType);
+    }
+
+    if (callType == "MARK VACATION") {
+      query = query.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
+    }
+
+    if (selectedCustomerID != "") {
+      query = query.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
+    }
+
+    if (activityLogsSearchController.text.isNotEmpty) {
+      String searchText = activityLogsSearchController.text.trim().toLowerCase();
+      query = query.where(
+        "SEARCHABLE_FIELD",
+        arrayContainsAny: [searchText],
+      );
+    }
+
+    // Apply date range filters if they exist
+    if (fromDate != null) {
+      query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+    }
+    if (toDate != null) {
+      // Ensure toDate includes the full day by setting it to 23:59:59
+      DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+    }
+
+    // Apply region filter if set
+    if (selectedPendingTaskRegion.value != null &&
+        selectedPendingTaskRegion.value!.isNotEmpty &&
+        selectedPendingTaskRegion.value != "Select Region") {
+      query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+    }
+
+    // Apply route filter if set
+    if (selectedPendingTaskRoute.value != null &&
+        selectedPendingTaskRoute.value!.isNotEmpty &&
+        selectedPendingTaskRoute.value != "Select Route") {
+      query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+    }
+
+    return query;
+  }
+
   Future<void> applyInitalActivityLogs(String callType) async {
     print("activity logs function called" + callType);
     print("toDate: $toDate");
@@ -1187,74 +1259,17 @@ class ActivityLogsProvider with ChangeNotifier {
 
     try {
       // Base query for the collection
-      Query<Map<String, dynamic>> collectionRef =
-          db.collection("CUSTOMER_LOGS");
-      if (callType != "") {
-        collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
-      }
+      Query<Map<String, dynamic>> collectionRef = _buildFilteredQuery(callType);
 
-      if (callType == "MARK VACATION") {
-        collectionRef =
-            collectionRef.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
-      }
-
-      if (selectedCustomerID != "") {
-        print("customer id indd");
-        print(selectedCustomerID);
-        collectionRef =
-            collectionRef.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
-      }
-
-      if (activityLogsSearchController.text.isNotEmpty) {
-        String searchText =
-            activityLogsSearchController.text.trim().toLowerCase();
-        print("Applying search filter for: $searchText");
-        collectionRef = collectionRef.where(
-          "SEARCHABLE_FIELD",
-          arrayContainsAny: [searchText],
-        );
-        isActivityLogsFilterActive = true;
-      }
-
-      // Apply date range filters if they exist
-      if (fromDate != null) {
-        print("Applying search filter for:11111111");
-
-        collectionRef =
-            collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-        isActivityLogsFilterActive = true;
-      }
-      if (toDate != null) {
-        print("Applying search filter for:222222222");
-
-        // Ensure toDate includes the full day by setting it to 23:59:59
-        DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        collectionRef =
-            collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
-        isActivityLogsFilterActive = true;
-      }
-
-      // Apply region filter if set
-      // Apply region filter if set
-      if (selectedPendingTaskRegion.value != null &&
-          selectedPendingTaskRegion.value!.isNotEmpty &&
-          selectedPendingTaskRegion.value != "Select Region") {
-        collectionRef = collectionRef.where("REGION",
-            isEqualTo: selectedPendingTaskRegion.value);
-        isActivityLogsFilterActive = true;
-        print("Applying search filter for:333333333333");
-      }
-
-      // Apply route filter if set
-      if (selectedPendingTaskRoute.value != null &&
-          selectedPendingTaskRoute.value!.isNotEmpty &&
-          selectedPendingTaskRoute.value != "Select Route") {
-        collectionRef = collectionRef.where("ROUTE",
-            isEqualTo: selectedPendingTaskRoute.value);
-        isActivityLogsFilterActive = true;
-        print("Applying search filter for:4444444");
-      }
+      isActivityLogsFilterActive = activityLogsSearchController.text.isNotEmpty ||
+          fromDate != null ||
+          toDate != null ||
+          (selectedPendingTaskRegion.value != null &&
+              selectedPendingTaskRegion.value!.isNotEmpty &&
+              selectedPendingTaskRegion.value != "Select Region") ||
+          (selectedPendingTaskRoute.value != null &&
+              selectedPendingTaskRoute.value!.isNotEmpty &&
+              selectedPendingTaskRoute.value != "Select Route");
 
       // Final query with ordering and pagination
       var query = collectionRef
@@ -1281,6 +1296,9 @@ class ActivityLogsProvider with ChangeNotifier {
         activityLogsLastDocument = value1.docs.last;
         processFetchedActivities(value1.docs);
       } else {
+        activityLogsPages.clear();
+        activityLogsCurrentPageIndex = 0;
+        activityLogsLastDocument = null;
         activityLogsList.clear();
         filteractivityLogsList.clear();
 
@@ -1295,97 +1313,7 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   Future<void> applyInitalActivityLogsAll() async {
-    isLoadingFetchactivityLogs = true;
-    notifyListeners();
-
-    try {
-      // Base query for the collection
-      Query<Map<String, dynamic>> collectionRef =
-          db.collection("CUSTOMER_LOGS");
-
-      if (selectedCustomerID != "") {
-        print("customer id indd");
-        print(selectedCustomerID);
-        collectionRef =
-            collectionRef.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
-      }
-
-      if (activityLogsSearchController.text.isNotEmpty) {
-        String searchText =
-            activityLogsSearchController.text.trim().toLowerCase();
-        print("Applying search filter for: $searchText");
-        collectionRef = collectionRef.where(
-          "SEARCHABLE_FIELD",
-          arrayContainsAny: [searchText],
-        );
-      }
-
-      // Apply date range filters if they exist
-      if (fromDate != null) {
-        collectionRef =
-            collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-      }
-      if (toDate != null) {
-        // Ensure toDate includes the full day by setting it to 23:59:59
-        DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        collectionRef =
-            collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
-      }
-
-      // Apply region filter if set
-      // Apply region filter if set
-      if (selectedPendingTaskRegion.value != null &&
-          selectedPendingTaskRegion.value!.isNotEmpty &&
-          selectedPendingTaskRegion.value != "Select Region") {
-        collectionRef = collectionRef.where("REGION",
-            isEqualTo: selectedPendingTaskRegion.value);
-      }
-
-      // Apply route filter if set
-      if (selectedPendingTaskRoute.value != null &&
-          selectedPendingTaskRoute.value!.isNotEmpty &&
-          selectedPendingTaskRoute.value != "Select Route") {
-        collectionRef = collectionRef.where("ROUTE",
-            isEqualTo: selectedPendingTaskRoute.value);
-      }
-
-      // Final query with ordering and pagination
-      var query = collectionRef
-          .orderBy("CREATED_AT", descending: true)
-          .limit(activityLogsPageSize);
-
-      // Get the total count of documents matching the filter
-      final countQuery = collectionRef.count();
-      final snapshot = await countQuery.get();
-      activityLogsDocCount = snapshot.count!;
-      print(
-          "Total documents found with filters ACTIVITY: $activityLogsDocCount");
-      notifyListeners();
-
-      // Execute the query
-      final value1 = await query.get();
-      if (value1.docs.isNotEmpty) {
-        print("Fetched ${value1.docs.length} documents with applied filters");
-        activityLogsPages.clear();
-        activityLogsList.clear();
-        filteractivityLogsList.clear();
-        activityLogsPages = [value1.docs];
-        activityLogsCurrentPageIndex = 1;
-        activityLogsLastDocument = value1.docs.last;
-        processFetchedActivities(value1.docs);
-      } else {
-        activityLogsList.clear();
-        filteractivityLogsList.clear();
-
-        print("No documents found with the applied filters");
-      }
-    } catch (e) {
-      print("Unable to fetch the activities with filters: $e");
-    } finally {
-      isLoadingFetchactivityLogs = false;
-      notifyListeners();
-    }
+    await applyInitalActivityLogs("ALL");
   }
 
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
@@ -1397,7 +1325,7 @@ class ActivityLogsProvider with ChangeNotifier {
     notifyListeners();
 
     if (pageIndex < activityLogsPages.length) {
-      activityLogsCurrentPageIndex = pageIndex;
+      activityLogsCurrentPageIndex = pageIndex + 1;
       processFetchedActivities(activityLogsPages[pageIndex]);
       isLoadingFetchactivityLogs = false;
       notifyListeners();
@@ -1409,7 +1337,7 @@ class ActivityLogsProvider with ChangeNotifier {
     }
 
     if (pageIndex < activityLogsPages.length) {
-      activityLogsCurrentPageIndex = pageIndex;
+      activityLogsCurrentPageIndex = pageIndex + 1;
       processFetchedActivities(activityLogsPages[pageIndex]);
     }
     isLoadingFetchactivityLogs = false;
@@ -1481,13 +1409,8 @@ class ActivityLogsProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      dynamic query = db
-          .collection("CUSTOMER_LOGS")
-          .where("CALL_TYPE", isEqualTo: callType);
-      if (callType == "MARK VACATION") {
-        query = query.where("VACATION_STATUS", isNotEqualTo: "CANCELLED");
-      }
-      query = query
+      Query<Map<String, dynamic>> collectionRef = _buildFilteredQuery(callType);
+      var query = collectionRef
           .orderBy("CREATED_AT", descending: true)
           .startAfterDocument(activityLogsLastDocument!)
           .limit(activityLogsPageSize);
@@ -1947,7 +1870,7 @@ class ActivityLogsProvider with ChangeNotifier {
     print(docID);
     print("docIDdocIDdocID");
     ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus =
-        "CANCELLED";
+    "CANCELLED";
     db
         .collection("CUSTOMER_LOGS")
         .doc(docID)
@@ -1977,7 +1900,7 @@ class ActivityLogsProvider with ChangeNotifier {
     HashMap<String, Object> phoneOrderMap = HashMap();
 
     final pro =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final prefs = await SharedPreferences.getInstance();
     String agentID = prefs.getString('id') ?? 'Unknown';
     String agentName = prefs.getString('user_name') ?? 'Unknown';
@@ -2145,11 +2068,11 @@ class ActivityLogsProvider with ChangeNotifier {
             .collection('SERVICE_REQUEST')
             .doc(logId)
             .set({
-              'REQUEST_STATUS': 'RESCHEDULED',
-              'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
-              'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
-              ...map,
-            }, SetOptions(merge: true)));
+          'REQUEST_STATUS': 'RESCHEDULED',
+          'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
+          'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
+          ...map,
+        }, SetOptions(merge: true)));
       } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
         futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
@@ -2187,9 +2110,9 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   addToCustomerOrders(
-    String key,
-    String from,
-  ) async {
+      String key,
+      String from,
+      ) async {
     try {
       HashMap<String, Object> orderMap = HashMap();
       final now = Timestamp.fromDate(DateTime.now());
@@ -2213,15 +2136,15 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   Future<void> rescheduleOrderForTableRechedule(
-    String logId,
-    String newDate,
-    String message,
-    BuildContext context,
-    int index,
-  ) async {
+      String logId,
+      String newDate,
+      String message,
+      BuildContext context,
+      int index,
+      ) async {
     try {
       final pendingTasksProvider =
-          Provider.of<PendingTasksProvider>(context, listen: false);
+      Provider.of<PendingTasksProvider>(context, listen: false);
 
       print(logId);
       print("logId");
@@ -2313,11 +2236,11 @@ class ActivityLogsProvider with ChangeNotifier {
             .collection('SERVICE_REQUEST')
             .doc(logId)
             .set({
-              'REQUEST_STATUS': 'RESCHEDULED',
-              'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
-              'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
-              ...map,
-            }, SetOptions(merge: true)));
+          'REQUEST_STATUS': 'RESCHEDULED',
+          'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
+          'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
+          ...map,
+        }, SetOptions(merge: true)));
       } else if (callType == "TICKET" || callType == "Other" || callType == "OTHERCALL" || callType == "Quality") {
         futures.add(db
             .collection('CUSTOMER_COMPLAINTS')
@@ -2360,7 +2283,7 @@ class ActivityLogsProvider with ChangeNotifier {
     try {
       await db
           .collection(
-              'CUSTOMER_LOGS') // Adjust collection name as per your schema
+          'CUSTOMER_LOGS') // Adjust collection name as per your schema
           .doc(logId)
           .set({
         'CUSTOMER_STATUS': 'CANCELLED',
@@ -2408,7 +2331,7 @@ class ActivityLogsProvider with ChangeNotifier {
           "Customer Message": "customerMessage",
         }
       },
-      "All": {
+      "ALL": {
         "headers": [
           "Sl. No",
           "Region",
@@ -2422,11 +2345,12 @@ class ActivityLogsProvider with ChangeNotifier {
           "Building Name",
           "Floor",
           "Room",
-          "Ticket Raised Date",
-          "Ticket Raised Time",
+          "Date",
+          "Time",
           "Complaint Category",
           "Complaint",
-          "Assigned To"
+          "Assigned To",
+          "Status"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -2441,11 +2365,12 @@ class ActivityLogsProvider with ChangeNotifier {
           "Building Name": "customerBuildingName",
           "Floor": "customerFloorNo",
           "Room": "customerRoomNo",
-          "Ticket Raised Date": "ticketRaisedDate",
-          "Ticket Raised Time": "ticketRaisedTime",
+          "Date": "date",
+          "Time": "time",
           "Complaint Category": "issue",
           "Complaint": "complaintBrief",
-          "Assigned To": "assignedTo"
+          "Assigned To": "assignedTo",
+          "Status": "correspondedStatus"
         }
       },
       "TICKET": {
@@ -2833,7 +2758,7 @@ class ActivityLogsProvider with ChangeNotifier {
     };
 
     // Get configuration for the specific call type
-    var config = callTypeConfigurations[callType];
+    var config = callTypeConfigurations[callType.toUpperCase()] ?? callTypeConfigurations[callType];
     if (config == null) {
       print("Invalid call type: $callType");
       return;
@@ -2841,7 +2766,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
     List<String> headers = List<String>.from(config["headers"]);
     Map<String, String> fieldMapping =
-        Map<String, String>.from(config["fieldMapping"]);
+    Map<String, String>.from(config["fieldMapping"]);
 
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
@@ -2903,6 +2828,8 @@ class ActivityLogsProvider with ChangeNotifier {
 
   dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
     switch (fieldName) {
+      case 'correspondedStatus':
+        return model.correspondedStatus;
       case 'product':
         if (model.callType == 'PHONEORDER') {
           List<String> productNames = [];
@@ -2910,7 +2837,7 @@ class ActivityLogsProvider with ChangeNotifier {
           // Same logic as table
           for (var product in accessoriesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -2925,7 +2852,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in petBottlesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -2940,7 +2867,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in fiveGallonListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -2983,7 +2910,7 @@ class ActivityLogsProvider with ChangeNotifier {
           if (productReturnData != null) {
             // 5 Gallon Bottle
             final fiveGallonReturn =
-                productReturnData['fiveGallonBottle']?['return'];
+            productReturnData['fiveGallonBottle']?['return'];
             if (fiveGallonReturn != null && fiveGallonReturn > 0) {
               productNames.add('5 Gallon Bottle');
             }
@@ -3012,7 +2939,7 @@ class ActivityLogsProvider with ChangeNotifier {
           // Same logic as table
           for (var product in accessoriesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3027,7 +2954,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in petBottlesListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3042,7 +2969,7 @@ class ActivityLogsProvider with ChangeNotifier {
           }
           for (var product in fiveGallonListNew) {
             var matchedProduct = model.productModel.firstWhere(
-              (p) => p.productName == product.productName,
+                  (p) => p.productName == product.productName,
               orElse: () => SelectedProduct(
                   productID: '',
                   productName: '',
@@ -3083,7 +3010,7 @@ class ActivityLogsProvider with ChangeNotifier {
           if (productReturnData != null) {
             // 5 Gallon Bottle
             final fiveGallonReturn =
-                productReturnData['fiveGallonBottle']?['return'];
+            productReturnData['fiveGallonBottle']?['return'];
             if (fiveGallonReturn != null && fiveGallonReturn > 0) {
               quantities.add(fiveGallonReturn.toString());
             }
@@ -3185,12 +3112,12 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.dsrBottles;
       case 'address':
         return "${model.shiftedStreet}, ${model.shiftedLandmark}";
-      // case 'followUpDate': return model.followUpDate;
-      // case 'fiveGallonBottle': return model.fiveGallonBottle;
-      // case 'minidispenser': return model.minidispenser;
+    // case 'followUpDate': return model.followUpDate;
+    // case 'fiveGallonBottle': return model.fiveGallonBottle;
+    // case 'minidispenser': return model.minidispenser;
       case 'customerStatus':
         return model.customerStatus;
-      // case 'newCustomerName': return model.newCustomerName;
+    // case 'newCustomerName': return model.newCustomerName;
       case 'shiftedRegion':
         return model.shiftedRegion;
       case 'shiftedRoute':
@@ -3225,9 +3152,9 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.cancellationReason;
       case 'cancelledByName':
         return model.cancelledByName;
-        case 'calledStatus':
+      case 'calledStatus':
         return model.calledStatus.toLowerCase();
-      // case "returnDate": return model.productReturnData?['returnDate'];
+    // case "returnDate": return model.productReturnData?['returnDate'];
       case 'location':
         return convertToDMS(model.shiftedLocLat, model.shiftedLocLong);
       default:
@@ -3305,9 +3232,9 @@ class ActivityLogsProvider with ChangeNotifier {
   // }
 
   ValueNotifier<String?> selectedPendingTaskRegion =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
 
   List<RegionModel> regionModelList = [];
   Future<void> getRegionsForAdmin() async {
@@ -3339,7 +3266,15 @@ class ActivityLogsProvider with ChangeNotifier {
 
   int selectedTabIndex = 0;
   final List<Map<String, dynamic>> tabOptions = [
-    ///shib commented
+    {
+      'label': 'All',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'ALL',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("ALL");
+      },
+    },
     {
       'label': 'Call Back',
       'Image': 'assets/icons/otherIconBlkColor.png',
