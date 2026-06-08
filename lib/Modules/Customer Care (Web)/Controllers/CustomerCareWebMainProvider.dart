@@ -21652,35 +21652,94 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSalesExecitiveData(String query, BuildContext context,
       String routeId, String routeNO) async {
-    print("Fetching Sales Manager for Route ID: $routeId");
-    print("Fetching Sales Manager for Route ID: $routeNO");
+    print("Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO");
 
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
       notifyListeners();
 
-      QuerySnapshot querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .where('STAFF_ROUTE_LOWERCASE', arrayContains: routeNO)
-          .get();
+      QuerySnapshot? querySnapshot;
 
-      if (querySnapshot.docs.isNotEmpty) {
-        print("hehasjdassadasdasdasd");
+      // 1. Try querying by routeId first if not empty
+      if (routeId.isNotEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .where('STAFF_ROUTE_ID', arrayContains: routeId)
+              .get();
+        } catch (e) {
+          print("Query 1 (STAFF_ROUTE_ID) failed: $e");
+        }
+      }
+
+      // 2. Try matching by STAFF_ROUTE array contains routeNO
+      if ((querySnapshot == null || querySnapshot.docs.isEmpty) && routeNO.isNotEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .where('STAFF_ROUTE', arrayContains: routeNO.trim())
+              .get();
+        } catch (e) {
+          print("Query 2 (STAFF_ROUTE exact) failed: $e");
+        }
+      }
+
+      // 3. Try matching by STAFF_ROUTE_LOWERCASE array contains routeNO.toLowerCase()
+      if ((querySnapshot == null || querySnapshot.docs.isEmpty) && routeNO.isNotEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .where('STAFF_ROUTE_LOWERCASE', arrayContains: routeNO.toLowerCase().trim())
+              .get();
+        } catch (e) {
+          print("Query 3 (STAFF_ROUTE_LOWERCASE) failed: $e");
+        }
+      }
+
+      // 4. Try matching by STAFF_ROUTE array contains routeNO.toLowerCase()
+      if ((querySnapshot == null || querySnapshot.docs.isEmpty) && routeNO.isNotEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .where('STAFF_ROUTE', arrayContains: routeNO.toLowerCase().trim())
+              .get();
+        } catch (e) {
+          print("Query 4 (STAFF_ROUTE lowercase) failed: $e");
+        }
+      }
+
+      // 5. Fallback: Fetch all Sales Executives
+      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .get();
+        } catch (e) {
+          print("Query 5 (All Sales Executives) failed: $e");
+        }
+      }
+
+      if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
+        print("Fetched ${querySnapshot.docs.length} Sales Executives");
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           salesExecutiveList.add(
             Callbackmodel(
               agentName: data['STAFF_NAME'] ?? '',
               agentID: doc.id,
-              agentPhone: data['STAFF_PHONE'] ?? '',
+              agentPhone: data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
             ),
           );
         }
       }
     } catch (e) {
-      print("Error fetching Sales Managers: $e");
+      print("Error fetching Sales Executives: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching agents: $e')),
       );
@@ -21688,7 +21747,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       isLoadingExecutive = false;
       notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<String> fetchSalesExecutiveName(
