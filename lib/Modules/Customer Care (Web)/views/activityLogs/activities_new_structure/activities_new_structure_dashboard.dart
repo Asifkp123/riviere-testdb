@@ -3792,32 +3792,33 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             },
           ),
 
+
           // Customer Message Section
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Customer Message',
-                style: GoogleFonts.poppins(
-                  color: black5454,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                activity.customerMessage.isNotEmpty &&
-                    activity.customerMessage != "-"
-                    ? activity.customerMessage
-                    : '-',
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
+          // Column(
+          //   crossAxisAlignment: CrossAxisAlignment.start,
+          //   children: [
+          //     Text(
+          //       'Customer Message',
+          //       style: GoogleFonts.poppins(
+          //         color: black5454,
+          //         fontWeight: FontWeight.w400,
+          //         fontSize: 12,
+          //       ),
+          //     ),
+          //     const SizedBox(height: 4),
+          //     Text(
+          //       activity.customerMessage.isNotEmpty &&
+          //           activity.customerMessage != "-"
+          //           ? activity.customerMessage
+          //           : '-',
+          //       style: GoogleFonts.poppins(
+          //         color: black1111,
+          //         fontWeight: FontWeight.w500,
+          //         fontSize: 14,
+          //       ),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );

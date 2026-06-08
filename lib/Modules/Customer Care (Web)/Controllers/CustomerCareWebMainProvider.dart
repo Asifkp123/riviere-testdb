@@ -11786,6 +11786,14 @@ bool isAddRemark=false;
           map["CANCELLED_BY_NAME"]?.toString() ?? "-",
           acknowledgedBy,
           acknowledgedAt,
+          map["CANCELLED_BY_ID"]?.toString() ?? "-",
+          map["RESCHEDULED_BY_NAME"]?.toString() ?? "-",
+          (map["RESCHEDULED_BY_ID"] ?? map["RESCHEDULED_BY"])?.toString() ?? "-",
+          map["ORDER_NUMBER"]?.toString() ?? "-",
+          map["SHIFTED_LOCATION"]?.toString() ?? "-",
+          map["SHIFTING_DELIVERY"] is List
+              ? map["SHIFTING_DELIVERY"]
+              : (map["SHIFTING_DELIVERY"] != null ? [map["SHIFTING_DELIVERY"]] : []),
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data for document ID ${docs[i].id}: $e");
