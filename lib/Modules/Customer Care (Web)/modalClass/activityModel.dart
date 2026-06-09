@@ -144,6 +144,7 @@ class ActivityModel {
   String orderNumber;
   String shiftedLocation;
   List<dynamic>? shiftingDelivery;
+  List<String> assignedExecutiveStaffName = [];
 
   ActivityModel(
     this.sl,
@@ -273,7 +274,10 @@ class ActivityModel {
     this.deliveryTime,
     this.customerCareCompletionRemark,
     this.cancelledByName,
-    [this.acknowledgedBy = "-", this.acknowledgedAt = "-", this.cancelledById = "-", this.rescheduledByName = "-", this.rescheduledById = "-", this.orderNumber = "-", this.shiftedLocation = "-", this.shiftingDelivery = const []]
+    [this.acknowledgedBy = "-", this.acknowledgedAt = "-",
+      this.cancelledById = "-", this.rescheduledByName = "-",
+      this.rescheduledById = "-", this.orderNumber = "-",
+      this.shiftedLocation = "-", this.shiftingDelivery = const []]
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -949,6 +953,9 @@ class ActivityModel {
       map["SHIFTED_LOCATION"]?.toString() ?? "-",
       shiftingDelivery,
     );
+    activity.assignedExecutiveStaffName = map["ASSIGNED_EXECUTIVE_STAFF_NAME"] is List
+        ? List<String>.from(map["ASSIGNED_EXECUTIVE_STAFF_NAME"])
+        : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()] : []);
     return activity;
   }
 
