@@ -25252,6 +25252,57 @@ class AdminProvider with ChangeNotifier {
     return productLines.join(", ");
   }
 
+  List<String> getUniqueProductNames(List<ServiceAgreementModel> list) {
+    final Set<String> productNames = {};
+    for (var model in list) {
+      if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
+        productNames.add("Five Gallon - Deposit");
+      }
+      if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
+        productNames.add("Five Gallon - Facility");
+      }
+      if (model.filledFiveGallonBottle > 0) {
+        productNames.add("Five Gallon - Sales");
+      }
+      if (model.products != null) {
+        model.products!.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            final String name = value['NAME']?.toString() ?? key;
+            final int quantity = value['QUANTITY'] ?? 0;
+            if (quantity > 0) {
+              productNames.add(name);
+            }
+          }
+        });
+      }
+    }
+    return productNames.toList()..sort();
+  }
+
+  int getProductQuantity(ServiceAgreementModel model, String productName) {
+    if (productName == "Five Gallon - Deposit") {
+      return model.fiveGallonBottle?['DEPOSIT'] ?? 0;
+    }
+    if (productName == "Five Gallon - Facility") {
+      return model.fiveGallonBottle?['FACILITY'] ?? 0;
+    }
+    if (productName == "Five Gallon - Sales") {
+      return model.filledFiveGallonBottle;
+    }
+    if (model.products != null) {
+      for (var entry in model.products!.entries) {
+        final value = entry.value;
+        if (value is Map<String, dynamic>) {
+          final String name = value['NAME']?.toString() ?? entry.key;
+          if (name == productName) {
+            return value['QUANTITY'] ?? 0;
+          }
+        }
+      }
+    }
+    return 0;
+  }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNew() async {
     final csvBuffer = StringBuffer();
 
@@ -25259,6 +25310,8 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln('Service Agreement Report');
     csvBuffer.writeln('Agreement Type: New');
     csvBuffer.writeln();
+
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
 
     // ---- HEADERS ----
     final headers = [
@@ -25278,10 +25331,10 @@ class AdminProvider with ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
 
-    csvBuffer.writeln(headers.join(','));
+    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
@@ -25310,7 +25363,7 @@ class AdminProvider with ChangeNotifier {
         settlement.buildingNumber ?? '',
         settlement.floorNumber ?? '',
         settlement.roomNumber ?? '',
-        buildProductAndQuantityString(settlement) ?? '',
+        ...uniqueProducts.map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
       // Replace commas so CSV doesn't break
@@ -25349,6 +25402,8 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln('Agreement Type: Extra');
     csvBuffer.writeln();
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     // ---- HEADERS ----
     final headers = [
       'Region',
@@ -25368,9 +25423,9 @@ class AdminProvider with ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
-    csvBuffer.writeln(headers.join(','));
+    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
@@ -25400,7 +25455,7 @@ class AdminProvider with ChangeNotifier {
         settlement.buildingNumber ?? '',
         settlement.floorNumber ?? '',
         settlement.roomNumber ?? '',
-        buildProductAndQuantityString(settlement) ?? '',
+        ...uniqueProducts.map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
       csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';')).join(','));
@@ -25438,6 +25493,8 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln('Agreement Type: Return');
     csvBuffer.writeln();
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     // ---- HEADERS ----
     final headers = [
       'Region',
@@ -25458,9 +25515,9 @@ class AdminProvider with ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
-    csvBuffer.writeln(headers.join(','));
+    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
@@ -25491,7 +25548,7 @@ class AdminProvider with ChangeNotifier {
         settlement.buildingNumber ?? '',
         settlement.floorNumber ?? '',
         settlement.roomNumber ?? '',
-        buildProductAndQuantityString(settlement) ?? '',
+        ...uniqueProducts.map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
       // avoid breaking CSV with commas inside values
@@ -25661,6 +25718,8 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln('Agreement Type: Lost');
     csvBuffer.writeln();
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     // ---- HEADERS ----
     final headers = [
       'Region',
@@ -25681,9 +25740,9 @@ class AdminProvider with ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
-    csvBuffer.writeln(headers.join(','));
+    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
@@ -25714,7 +25773,7 @@ class AdminProvider with ChangeNotifier {
         settlement.buildingNumber ?? '',
         settlement.floorNumber ?? '',
         settlement.roomNumber ?? '',
-        buildProductAndQuantityString(settlement) ?? '',
+        ...uniqueProducts.map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
       // Replace commas inside values so CSV doesn't break
@@ -25756,6 +25815,8 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln('Agreement Type: Cancelled');
     csvBuffer.writeln();
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     // ---- HEADERS ----
     final headers = [
       'Region',
@@ -25776,9 +25837,9 @@ class AdminProvider with ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
-    csvBuffer.writeln(headers.join(','));
+    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
@@ -25809,7 +25870,7 @@ class AdminProvider with ChangeNotifier {
         settlement.buildingNumber ?? '',
         settlement.floorNumber ?? '',
         settlement.roomNumber ?? '',
-        buildProductAndQuantityString(settlement) ?? '',
+        ...uniqueProducts.map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
       // Prevent comma-breaking inside CSV fields

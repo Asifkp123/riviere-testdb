@@ -1309,12 +1309,19 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                           ),
                           GestureDetector(
                             onTap: () {
-                              if (provider.fetchPhoneOrderJobRolesList.isNotEmpty) {
-                                provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected = false;
-                                provider.selectedExecutive.clear();
-                                provider.selectSalesExecutiveAll = false;
-                                provider.notifyListeners();
-                              }
+                              // if (provider.fetchPhoneOrderJobRolesList.isNotEmpty) {
+                              //   provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected = false;
+                              //   provider.selectedExecutive.clear();
+                              //   provider.selectSalesExecutiveAll = false;
+                              //   provider.notifyListeners();
+                              // }
+                              provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected=false;
+                              provider.fetchPhoneOrderJobRolesList[2].isJobRollSelected=false;
+                              provider.fetchPhoneOrderJobRolesList[0].isJobRollSelected=false;
+                              provider.fetchPhoneOrderJobRolesList[3].isJobRollSelected=false;
+                              provider.selectedExecutive.clear();
+                              provider.selectSalesExecutiveAll = false;
+                              provider.notifyListeners();
                               Navigator.pop(context);
                             } ,
                             child: const Icon(Icons.close, size: 20),

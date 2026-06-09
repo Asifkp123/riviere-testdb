@@ -556,6 +556,33 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
+  DateTime _parseDateTime(dynamic value) {
+    if (value == null) return DateTime(1970);
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) {
+      String trimmed = value.trim();
+      if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+        return DateTime(1970);
+      }
+      DateTime? parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return parsed;
+      try {
+        return DateFormat('dd-MM-yyyy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd-MM-yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yyyy').parse(trimmed);
+      } catch (_) {}
+    }
+    return DateTime(1970);
+  }
+
   Future<void> processFetchedActivities(List<DocumentSnapshot> docs) async {
     print("Fetch data");
     activityBranchList.clear();
@@ -1091,6 +1118,11 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
+        DateTime effectiveDate = _parseDateTime(map["EFFECTIVE_DATE"]);
+        if (effectiveDate.year == 1970) {
+          effectiveDate = createdAtDateTime;
+        }
+
         // Add to activity list
         activityBranchList.add(ActivityModel(
           startSerialNumber + i,
@@ -1204,6 +1236,7 @@ class BranchManagerProvider extends ChangeNotifier {
           map['CALL_TYPE_STATUS']?.toString() ?? "PENDING",
           transactionBytes,
           returnDate,
+          effectiveDate,
           map["remark"]?.toString() ?? "-",
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
           map["ORDERED_PRODUCTS"] != null
@@ -10460,6 +10493,57 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<String> getUniqueProductNames(List<ServiceAgreementModel> list) {
+    final Set<String> productNames = {};
+    for (var model in list) {
+      if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
+        productNames.add("Five Gallon - Deposit");
+      }
+      if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
+        productNames.add("Five Gallon - Facility");
+      }
+      if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
+        productNames.add("Five Gallon - Sales");
+      }
+      if (model.products != null) {
+        model.products!.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            final String name = value['NAME']?.toString() ?? key;
+            final int quantity = value['QUANTITY'] ?? 0;
+            if (quantity > 0) {
+              productNames.add(name);
+            }
+          }
+        });
+      }
+    }
+    return productNames.toList()..sort();
+  }
+
+  int getProductQuantity(ServiceAgreementModel model, String productName) {
+    if (productName == "Five Gallon - Deposit") {
+      return model.fiveGallonBottle?['DEPOSIT'] ?? 0;
+    }
+    if (productName == "Five Gallon - Facility") {
+      return model.fiveGallonBottle?['FACILITY'] ?? 0;
+    }
+    if (productName == "Five Gallon - Sales") {
+      return model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0;
+    }
+    if (model.products != null) {
+      for (var entry in model.products!.entries) {
+        final value = entry.value;
+        if (value is Map<String, dynamic>) {
+          final String name = value['NAME']?.toString() ?? entry.key;
+          if (name == productName) {
+            return value['QUANTITY'] ?? 0;
+          }
+        }
+      }
+    }
+    return 0;
+  }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNew() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -10470,6 +10554,8 @@ class BranchManagerProvider extends ChangeNotifier {
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: New';
+
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
 
     final headers = [
       'Region',
@@ -10488,7 +10574,7 @@ class BranchManagerProvider extends ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
     for (var i = 0; i < headers.length; i++) {
       customSheet
@@ -10515,44 +10601,47 @@ class BranchManagerProvider extends ChangeNotifier {
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = settlement.addedByName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
           .value = settlement.addedByType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.customerType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
           .value = settlement.customerName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = settlement.customerId;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
           .value = settlement.customerPhone;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
           .value = settlement.serviceDay;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
           .value = settlement.dsrBottle;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
           .value = settlement.streetName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
           .value = settlement.buildingName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
           .value = settlement.buildingNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
           .value = settlement.floorNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+          .value = settlement.roomNumber;
+      
+      for (var i = 0; i < uniqueProducts.length; i++) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 16 + i, rowIndex: row))
+            .value = getProductQuantity(settlement, uniqueProducts[i]);
+      }
 
       row++;
     }
@@ -10632,6 +10721,8 @@ class BranchManagerProvider extends ChangeNotifier {
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Extra';
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     final headers = [
       'Region',
       'Route',
@@ -10650,7 +10741,7 @@ class BranchManagerProvider extends ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
     for (var i = 0; i < headers.length; i++) {
       customSheet
@@ -10660,12 +10751,10 @@ class BranchManagerProvider extends ChangeNotifier {
 
     var row = 4;
     for (var settlement in filterServiceAgreementReportList) {
-      // customSheet
-      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-      //     .value =
-      // settlement.addedByDateMillis != null
-      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
-      //     : '';
+      final dateTimeStr = settlement.addedByDateMillis != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(
+              DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis))
+          : '';
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
@@ -10674,58 +10763,56 @@ class BranchManagerProvider extends ChangeNotifier {
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = settlement.route;
       customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-              .value =
-          (settlement.extraDeposit + settlement.extraFacility).toString();
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = (settlement.extraDeposit + settlement.extraFacility).toString();
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.addedByDateMillis !=
-              null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(
-              DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis))
-          : '';
+          .value = dateTimeStr;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.customerType;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.addedByName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.addedByType;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.customerName;
+          .value = settlement.customerType;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.customerId;
+          .value = settlement.customerName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.customerPhone;
+          .value = settlement.customerId;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.serviceDay;
+          .value = settlement.customerPhone;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.dsrBottle;
+          .value = settlement.serviceDay;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.streetName;
+          .value = settlement.dsrBottle;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = settlement.buildingName;
+          .value = settlement.streetName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = settlement.buildingNumber;
+          .value = settlement.buildingName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = settlement.floorNumber;
+          .value = settlement.buildingNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = settlement.roomNumber;
+          .value = settlement.floorNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+          .value = settlement.roomNumber;
+      
+      for (var i = 0; i < uniqueProducts.length; i++) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 17 + i, rowIndex: row))
+            .value = getProductQuantity(settlement, uniqueProducts[i]);
+      }
 
       row++;
     }
@@ -10758,6 +10845,8 @@ class BranchManagerProvider extends ChangeNotifier {
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Return';
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     final headers = [
       'Region',
       'Route',
@@ -10777,7 +10866,7 @@ class BranchManagerProvider extends ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
     for (var i = 0; i < headers.length; i++) {
       customSheet
@@ -10787,13 +10876,6 @@ class BranchManagerProvider extends ChangeNotifier {
 
     var row = 4;
     for (var settlement in filterServiceAgreementReportList) {
-      // customSheet
-      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-      //     .value =
-      // settlement.addedByDateMillis != null
-      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
-      //     : '';
-
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
           .value = settlement.region;
@@ -10817,44 +10899,47 @@ class BranchManagerProvider extends ChangeNotifier {
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.addedByName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
           .value = settlement.addedByType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = settlement.customerType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
           .value = settlement.customerName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
           .value = settlement.customerId;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
           .value = settlement.customerPhone;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
           .value = settlement.serviceDay;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
           .value = settlement.dsrBottle;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
           .value = settlement.streetName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
           .value = settlement.buildingName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
           .value = settlement.buildingNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
           .value = settlement.floorNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+          .value = settlement.roomNumber;
+      
+      for (var i = 0; i < uniqueProducts.length; i++) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 18 + i, rowIndex: row))
+            .value = getProductQuantity(settlement, uniqueProducts[i]);
+      }
 
       row++;
     }
@@ -10887,6 +10972,8 @@ class BranchManagerProvider extends ChangeNotifier {
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Lost';
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     final headers = [
       'Region',
       'Route',
@@ -10906,7 +10993,7 @@ class BranchManagerProvider extends ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
     for (var i = 0; i < headers.length; i++) {
       customSheet
@@ -10916,13 +11003,6 @@ class BranchManagerProvider extends ChangeNotifier {
 
     var row = 4;
     for (var settlement in filterServiceAgreementReportList) {
-      // customSheet
-      //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-      //     .value =
-      // settlement.addedByDateMillis != null
-      //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
-      //     : '';
-
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
           .value = settlement.region;
@@ -10946,44 +11026,47 @@ class BranchManagerProvider extends ChangeNotifier {
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.addedByName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
           .value = settlement.addedByType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = settlement.customerType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
           .value = settlement.customerName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
           .value = settlement.customerId;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
           .value = settlement.customerPhone;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
           .value = settlement.serviceDay;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
           .value = settlement.dsrBottle;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
           .value = settlement.streetName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
           .value = settlement.buildingName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
           .value = settlement.buildingNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
           .value = settlement.floorNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+          .value = settlement.roomNumber;
+      
+      for (var i = 0; i < uniqueProducts.length; i++) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 18 + i, rowIndex: row))
+            .value = getProductQuantity(settlement, uniqueProducts[i]);
+      }
 
       row++;
     }
@@ -11017,6 +11100,8 @@ class BranchManagerProvider extends ChangeNotifier {
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Cancelled';
 
+    final uniqueProducts = getUniqueProductNames(filterServiceAgreementReportList);
+
     final headers = [
       'Region',
       'Route',
@@ -11036,7 +11121,7 @@ class BranchManagerProvider extends ChangeNotifier {
       'Building Number',
       'Floor',
       'Room Number',
-      'Products & Qty',
+      ...uniqueProducts,
     ];
     for (var i = 0; i < headers.length; i++) {
       customSheet
@@ -11069,44 +11154,47 @@ class BranchManagerProvider extends ChangeNotifier {
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.addedByName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
           .value = settlement.addedByType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = settlement.customerType;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
           .value = settlement.customerName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
           .value = settlement.customerId;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
           .value = settlement.customerPhone;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
           .value = settlement.serviceDay;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
           .value = settlement.dsrBottle;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
           .value = settlement.streetName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
           .value = settlement.buildingName;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
           .value = settlement.buildingNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
           .value = settlement.floorNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = settlement.roomNumber;
-      customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = buildProductAndQuantityString(settlement);
+          .value = settlement.roomNumber;
+      
+      for (var i = 0; i < uniqueProducts.length; i++) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 18 + i, rowIndex: row))
+            .value = getProductQuantity(settlement, uniqueProducts[i]);
+      }
 
       row++;
     }

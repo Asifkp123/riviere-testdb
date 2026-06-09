@@ -162,11 +162,6 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
       child: Consumer2<ServiceAgreementProviderForSE, SalesManProvider>(
         builder: (context, provider, salesmanPro, child) {
           // 🔍 DEBUG PRINTS
-          print("🔍 DEBUG InvoiceScreenForSalesMan build - AppBar Title:");
-          print(
-              "   selectedIndexforinvoice: ${provider.selectedIndexforinvoice}");
-          print("   isAgreementGenerated: ${salesmanPro.isAgreementGenerated}");
-          print("   shouldShowInvoice: ${salesmanPro.shouldShowInvoice()}");
 
           // Determine title based on isAgreementGenerated
           // If isAgreementGenerated == true → Show Service Agreements (has agreement)
@@ -2627,14 +2622,14 @@ class InvoiceDocumentLayout extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      "Carry Over: 0.00",
-                      style: GoogleFonts.inter(
-                        fontSize: 6,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
-                    ),
+                    // Text(
+                    //   "Carry Over: 0.00",
+                    //   style: GoogleFonts.inter(
+                    //     fontSize: 6,
+                    //     fontWeight: FontWeight.w400,
+                    //     color: Colors.black,
+                    //   ),
+                    // ),
                   ],
                 ),
               ],

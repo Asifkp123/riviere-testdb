@@ -195,65 +195,78 @@ print(" task.selectedChannel");
                                               children: [
                                                 Row(
                                                   children: [
-                                                    SizedBox(
-                                                      width:190,
-                                                      child: Row(
-                                                        mainAxisAlignment: MainAxisAlignment
-                                                            .start,
-                                                        children: [
-                                                          Text("#${index+1} (${task.orderNumber})",
+                                                    Row(
+                                                      mainAxisAlignment: MainAxisAlignment
+                                                          .start,
+                                                      children: [
+                                                        Text("#${index+1}",
+                                                          style: GoogleFonts.poppins(
+                                                            color: black5454,
+                                                            fontWeight: FontWeight
+                                                                .w400,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 10),
+                                                        Icon(Icons.inventory_2_outlined,size: 12,color: Colors.grey[600],),
+                                                        const SizedBox(width: 5),
+                                                        Container(
+                                                          width: 90,
+                                                          child: Text(
+                                                            overflow: TextOverflow.ellipsis,
+                                                            "${task.orderNumber}",
                                                             style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight
-                                                                  .w400,
+                                                              color: Colors.grey[600],
+                                                              fontWeight: FontWeight.w500,
                                                               fontSize: 12,
                                                             ),
                                                           ),
-                                                          const SizedBox(width: 30),
-                                                          SizedBox(
-                                                            // width: callTypeWidth,
-                                                            child: ColorFiltered(
-                                                              colorFilter: ColorFilter.mode(
-                                                                Colors.grey[600]!,
-                                                                BlendMode.srcIn,
-                                                              ),
-                                                              child: SizedBox(
-                                                                // width: 21,
-                                                                // height: 21,
-                                                                child: Image.asset(
-                                                                  taskProvider.getDisplayCallTypeIcons(task.callType),
-                                                                  width: 16,
-                                                                  height: 16,
-                                                                  color: Colors.grey[600],
-                                                                  // width: 24,
-                                                                  // height: 24,
-                                                                  errorBuilder: (context, error, stackTrace) {
-                                                                    // Fallback to text if image fails to load
-                                                                    return SizedBox(
-                                                                      width: 16,
-                                                                      child: Text(
-                                                                        taskProvider.getDisplayCallType(task.callType),
-                                                                        style: GoogleFonts.poppins(
-                                                                          color: Colors.grey[600],
-                                                                          fontWeight: FontWeight.w400,
-                                                                          fontSize: 12,
-                                                                        ),
+                                                        ),
+
+                                                        const SizedBox(width: 15),
+                                                        SizedBox(
+                                                          // width: callTypeWidth,
+                                                          child: ColorFiltered(
+                                                            colorFilter: ColorFilter.mode(
+                                                              Colors.grey[600]!,
+                                                              BlendMode.srcIn,
+                                                            ),
+                                                            child: SizedBox(
+                                                              // width: 21,
+                                                              // height: 21,
+                                                              child: Image.asset(
+                                                                taskProvider.getDisplayCallTypeIcons(task.callType),
+                                                                width: 16,
+                                                                height: 16,
+                                                                color: Colors.grey[600],
+                                                                // width: 24,
+                                                                // height: 24,
+                                                                errorBuilder: (context, error, stackTrace) {
+                                                                  // Fallback to text if image fails to load
+                                                                  return SizedBox(
+                                                                    width: 16,
+                                                                    child: Text(
+                                                                      taskProvider.getDisplayCallType(task.callType),
+                                                                      style: GoogleFonts.poppins(
+                                                                        color: Colors.grey[600],
+                                                                        fontWeight: FontWeight.w400,
+                                                                        fontSize: 12,
                                                                       ),
-                                                                    );
-                                                                  },
-                                                                ),
+                                                                    ),
+                                                                  );
+                                                                },
                                                               ),
                                                             ),
                                                           ),
-                                                          const SizedBox(width: 30),
-                                                          Image.asset(
-                                                            _getChannelIcon(task.selectedChannel),
-                                                            width: 16,
-                                                            height: 16,
-                                                            color: Colors.grey[600],
-                                                          ),
-                                                        ],
-                                                      ),
+                                                        ),
+                                                        const SizedBox(width: 30),
+                                                        Image.asset(
+                                                          _getChannelIcon(task.selectedChannel),
+                                                          width: 16,
+                                                          height: 16,
+                                                          color: Colors.grey[600],
+                                                        ),
+                                                      ],
                                                     ),
                                                     // const SizedBox(width: 55),
                                                   ],
@@ -789,6 +802,24 @@ print(" task.selectedChannel");
         ),
         const SizedBox(height: 16),
 
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Time', _getBookingTime(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Order Number', _getSafeString(task.orderNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Attending by', _getSafeString(task.attentingBy))),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 16),
         // Complaint Brief section
         Row(
           children: [
@@ -819,7 +850,8 @@ print(" task.selectedChannel");
             const SizedBox(width: 10),
             Expanded(
                 child: _buildDetailItem(
-                    'Completed by ', _getSafeString(task.completedBy))),
+                    'Completed by', _getSafeString(task.completedBy))),
+
             if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
               Expanded(
                   child: _buildDetailItem(
@@ -846,6 +878,12 @@ print(" task.selectedChannel");
             Expanded(
                 child: _buildDetailItem(
                     'Completed by', _getSafeString(task.completedBy))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Time', _getBookingTime(task))),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -890,26 +928,43 @@ print(" task.selectedChannel");
         const SizedBox(height: 16),
 
         // Complaint Brief section
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
           children: [
-            Text(
-              'Complaint Brief',
-              style: GoogleFonts.poppins(
-                color: black5454,
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-              ),
+            Expanded(
+              child: _buildDetailItem(
+                  'Order Number', _getSafeString(task.orderNumber)),
             ),
-            const SizedBox(height: 8),
-            Text(
-              task.complaintBrief.isNotEmpty
-                  ? task.complaintBrief
-                  : 'No complaint brief available',
-              style: GoogleFonts.poppins(
-                color: cl000000,
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
+
+            Expanded(
+              child: _buildDetailItem(
+                  'Attending by', _getSafeString(task.attentingBy)),
+            ),
+
+            Expanded(
+              flex: 4,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Complaint Brief',
+                    style: GoogleFonts.poppins(
+                      color: black5454,
+                      fontWeight: FontWeight.w400,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    task.complaintBrief.isNotEmpty
+                        ? task.complaintBrief
+                        : 'No complaint brief available',
+                    style: GoogleFonts.poppins(
+                      color: cl000000,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -997,11 +1052,33 @@ print(" task.selectedChannel");
                         _getSafeString(task.shiftedBuildingNumber))),
                 Expanded(
                     child: _buildDetailItem('Completed by', _getSafeString(task.completedBy))),
+                Expanded(
+                    child: _buildDetailItem('Booking Date', _getBookingDate(task))),
+                Expanded(
+                    child: _buildDetailItem('Booking Time', _getBookingTime(task))),
+
                 if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                     Expanded(
                         child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark)),
                 // const Expanded(child: SizedBox()), // Empty space
-                const Expanded(child: SizedBox()), // Empty space
+                 // Empty space
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Third Row
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                    child: _buildDetailItem(
+                        'Attending by', _getSafeString(task.attentingBy))),
+                Expanded(
+                    child: _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber))),
+                const Expanded(child: SizedBox()),// Empty space
+                const Expanded(child: SizedBox()),// Empty space
+                const Expanded(child: SizedBox()),// Empty space
               ],
             ),
           ],
@@ -1121,7 +1198,7 @@ print(" task.selectedChannel");
                     _buildDetailItem('Return Date', _getReturnDate(task)),
 
                     // const SizedBox(width: 8),
-                    const Spacer(),
+                    const SizedBox(width: 50),
 
                     _buildDetailItem('Added Agent', _getAgentName(task)),
                     const SizedBox(width: 50),
@@ -1129,7 +1206,27 @@ print(" task.selectedChannel");
                         'Completed by', _getSafeString(task.completedBy)
                        ),
 
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    _buildDetailItem(
+                        'Booking Date', _getBookingDate(task)),
                     const SizedBox(width: 50),
+                    _buildDetailItem(
+                        'Booking Time', _getBookingTime(task)),
+                    const SizedBox(width: 50),
+                    _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber)),
+
+                  ],
+                ),const SizedBox(height: 16),
+                Row(
+                  children: [
+                    _buildDetailItem(
+                        'Attending by', _getSafeString(task.attentingBy)),
+
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -1333,6 +1430,11 @@ print(" task.selectedChannel");
                         const SizedBox(height: 30),
                         _buildDetailItem(
                             'Urgent Order', _getUrgentOrderStatus(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Date', _getBookingDate(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem(
+                            'Attending by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                     Column(
@@ -1344,7 +1446,10 @@ print(" task.selectedChannel");
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
                           const SizedBox(height: 30),
-                          _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
+                          _buildDetailItem('Booking Time', _getBookingTime(task)),
+                          const SizedBox(height: 30),
+                          _buildDetailItem('Order Number', _getSafeString(task.orderNumber)),
+                          const SizedBox(height: 30),
                           if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                             const SizedBox(height: 30),
                           if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
@@ -1459,6 +1564,26 @@ print(" task.selectedChannel");
           ],
         ),
         const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Booking Time', _getBookingTime(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Order Number', _getSafeString(task.orderNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Order Number', _getSafeString(task.attentingBy))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Attending by', _getSafeString(task.attentingBy))),
+          ],
+        ),
+        const SizedBox(height: 16),
 
         // Row 5: Remarks, Added Agent, View Image Button
         Row(
@@ -1471,6 +1596,7 @@ print(" task.selectedChannel");
             Expanded(
                 child: _buildDetailItem(
                     'Completed by', _getSafeString(task.completedBy))),
+
             // Expanded(
             //   child: task.photo != null
             //       ? InkWell(
@@ -1528,6 +1654,7 @@ print(" task.selectedChannel");
             // const Expanded(child:  SizedBox()),
           ],
         ),
+
       ],
     );
   }
@@ -1714,6 +1841,17 @@ print(" task.selectedChannel");
                   child: _buildDetailItem(
                       'Completed by', _getSafeString(task.completedBy)),
                 ),
+                SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Booking Date', _getBookingDate(task)),
+                ),
+                SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Booking Time', _getBookingTime(task)),
+                ),
+
                 if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                 SizedBox(
                   width: 10,
@@ -1769,7 +1907,22 @@ print(" task.selectedChannel");
               ],
             ),
             const SizedBox(height: 16),
-
+            Row(
+              children: [
+                SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Attending by', _getSafeString(task.attentingBy)),
+                ),
+                SizedBox(
+                    width: 190,
+                    child: _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber))),
+              ],
+            ),
+            SizedBox(
+              height: 16,
+            ),
             // Remarks section
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1835,11 +1988,33 @@ print(" task.selectedChannel");
                   child: _buildDetailItem(
                       'Completed by', _getSafeString(task.completedBy)),
                 ),
+
+                Expanded(
+                    child: _buildDetailItem('Booking Date', _getBookingDate(task))
+                ),
+                Expanded(
+                    child: _buildDetailItem('Booking Time', _getBookingTime(task))
+                ),
+
                 if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                 Expanded(
                   child: _buildDetailItem(
                       'Completion Remark', task.customerCareCompletionRemark),
                 ),
+              ],
+            ),
+            const SizedBox(height: 15,),
+            Row(
+              children: [
+                Expanded(
+                    child: _buildDetailItem(
+                        'Attending by', _getSafeString(task.attentingBy))),
+                Expanded(
+                    child: _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber))),
+                const Expanded(child: SizedBox()),
+                const Expanded(child: SizedBox()),
+                const Expanded(child: SizedBox()),
               ],
             ),
           ],
@@ -2023,6 +2198,11 @@ print(" task.selectedChannel");
                             'Urgent Order', _getUrgentOrderStatus(task)),
                         const SizedBox(height: 15),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Date', _getBookingDate(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem(
+                            'Attending by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                   ),
@@ -2039,9 +2219,11 @@ print(" task.selectedChannel");
                         const SizedBox(height: 15),
                         _buildDetailItem(
                             'Assigned to', _getSafeString(task.assignedTo)),
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Time', _getBookingTime(task)),
+                        const SizedBox(height: 30),
                         _buildDetailItem(
-                            'Completed by', _getSafeString(task.completedBy)),
+                            'Order Number', _getSafeString(task.orderNumber)),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                           const SizedBox(height: 30),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
@@ -2248,6 +2430,11 @@ print(" task.selectedChannel");
                             'Urgent Order', _getUrgentOrderStatus(task)),
                         const SizedBox(height: 30),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Booking Date', _getBookingDate(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem(
+                            'Attending by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                   ),
@@ -2265,8 +2452,10 @@ print(" task.selectedChannel");
                         _buildDetailItem(
                             'Assigned to', _getSafeString(task.assignedTo)),
                         const SizedBox(height: 30),
-                        _buildDetailItem(
-                            'Completed by', _getSafeString(task.completedBy)),
+                        _buildDetailItem('Booking Time', _getBookingTime(task)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Order Number', _getSafeString(task.orderNumber)),
+                        const SizedBox(height: 30),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                           const SizedBox(height: 30),
                         if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
@@ -2660,6 +2849,20 @@ print(" task.selectedChannel");
     } catch (e) {
       return rawDate;
     }
+  }
+  String _getBookingDate(ActivityModel task) {
+    final rawDate = task.createdDateTime;
+
+    try {
+      return DateFormat('d MMMM yyyy').format(rawDate);
+    } catch (e) {
+      return rawDate.toString();
+    }
+  }
+  String _getBookingTime(ActivityModel task) {
+    final rawDate = task.createdDateTime;
+
+    return DateFormat('hh:mm a').format(rawDate);
   }
   // String _getDeliveryDate(ActivityModel task) {
   //   switch (task.callType.toUpperCase()) {
@@ -3192,9 +3395,13 @@ print(" task.selectedChannel");
             Expanded(child: _buildDetailItem('Remarks', task.remarks)),
             Expanded(
                 child: _buildDetailItem('Added Agent', _getAgentName(task))),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
+            Expanded(
+                child: _buildDetailItem('Attending by', _getSafeString(task.attentingBy))),
+            Expanded(
+                child: _buildDetailItem('Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem('Booking Time', _getBookingTime(task))),
+
           ],
         ),
         const SizedBox(height: 12),

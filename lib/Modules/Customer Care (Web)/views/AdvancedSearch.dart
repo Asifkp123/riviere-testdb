@@ -2,25 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ContainerWithBackButton.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/resultContainer.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ContainerWithBackButton.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Results_advancedsearch_Transparent.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/resultContainer.dart';
-import 'package:provider/provider.dart';
-import '../../Admin(web)/controllers/admin_controllers.dart';
+
 import '../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
-import '../Controllers/customer.dart';
-import 'ExistingCustomer_Details.dart';
 import '../modalClass/builidng_model.dart';
+import 'ExistingCustomer_Details.dart';
 
 class AdvancedSearch extends StatefulWidget {
   const AdvancedSearch({super.key});
@@ -42,7 +40,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      final provider =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       if (provider.regionList.isEmpty) {
         provider.getRegionsForAddNewCustomer();
       }
@@ -526,7 +525,88 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   width: formWidth,
                                   onSearch: _performSearch,
                                 ),
+                                _buildFormField(
+                                  controller:
+                                      _customerFormData.phoneNumberController,
+                                  label: "Phone Number",
+                                  hint: "Enter phone number",
+                                  focusNode: _customerFormData.phoneNumberFocus,
+                                  nextFocus:
+                                      _customerFormData.whatsappNumberFocus,
+                                  isRequired: true,
+                                  keyboardType: TextInputType.phone,
+                                  width: formWidth,
+                                ),
+                                buildDeliveryDayDropdown(context,
+                                    _customerFormData.serviceDayController),
+                                _buildFormField(
+                                  controller:
+                                      _customerFormData.mainRoadController,
+                                  label: "Main Road",
+                                  hint: "Enter main road",
+                                  focusNode: _customerFormData.mainRoadFocus,
+                                  nextFocus: _customerFormData.salesManFocus,
+                                  isRequired: true,
+                                  width: formWidth,
+                                ),
 
+                                // SizedBox(height: 10,),
+                              ],
+                            ),
+                          ),
+                          sizedBoxWT15,
+                          Expanded(
+                            child: Column(
+                              children: [
+                                buildRegionDropdown(context, _customerFormData,
+                                    onSearch: _performSearch),
+                                buildBuildingNumberDropdown(
+                                  context,
+                                  _customerFormData,
+                                  width: formWidth,
+                                  onSearch: _performSearch,
+                                ),
+                                _buildFormField(
+                                  controller: _customerFormData
+                                      .whatsappNumberController,
+                                  label: "Whatsapp Number",
+                                  hint: "Enter whatsapp number",
+                                  focusNode:
+                                      _customerFormData.whatsappNumberFocus,
+                                  nextFocus:
+                                      _customerFormData.buildingNameFocus,
+                                  isRequired: true,
+                                  keyboardType: TextInputType.phone,
+                                  width: formWidth,
+                                ),
+                                _buildFormField(
+                                  controller:
+                                      _customerFormData.streetNameController,
+                                  label: "Street Name",
+                                  hint: "Enter street name",
+                                  focusNode: _customerFormData.streetNameFocus,
+                                  nextFocus: _customerFormData.mainRoadFocus,
+                                  isRequired: true,
+                                  width: formWidth,
+                                ),
+                                _buildFormField(
+                                  controller:
+                                      _customerFormData.customerIdController,
+                                  label: "Customer ID",
+                                  hint: "Enter customer ID",
+                                  focusNode: _customerFormData.customerIdFocus,
+                                  nextFocus:
+                                      _customerFormData.customerCategoryFocus,
+                                  isRequired: true,
+                                  width: formWidth,
+                                ),
+                              ],
+                            ),
+                          ),
+                          sizedBoxWT15,
+                          Expanded(
+                            child: Column(
+                              children: [
                                 Row(
                                   children: [
                                     Expanded(
@@ -545,56 +625,67 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     ),
                                   ],
                                 ),
-
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.mainRoadController,
-                                  label: "Main Road",
-                                  hint: "Enter main road",
-                                  focusNode: _customerFormData.mainRoadFocus,
-                                  nextFocus: _customerFormData.salesManFocus,
-                                  isRequired: true,
-                                  width: formWidth,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 1,
+                                      child: _buildFormField(
+                                        controller: _customerFormData
+                                            .floorNumberController,
+                                        label: "Floor Number",
+                                        hint: "Floor",
+                                        focusNode:
+                                            _customerFormData.floorNumberFocus,
+                                        nextFocus:
+                                            _customerFormData.roomNumberFocus,
+                                        isRequired: true,
+                                        keyboardType: TextInputType.number,
+                                        width: (formWidth - 10) / 2,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      flex: 1,
+                                      child: _buildFormField(
+                                        controller: _customerFormData
+                                            .roomNumberController,
+                                        label: "Room Number",
+                                        hint: "Room",
+                                        focusNode:
+                                            _customerFormData.roomNumberFocus,
+                                        nextFocus:
+                                            _customerFormData.locationCodeFocus,
+                                        isRequired: true,
+                                        keyboardType: TextInputType.number,
+                                        width: (formWidth - 10) / 2,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      flex: 1,
+                                      child: _buildFormField(
+                                        controller:
+                                            _customerFormData.routeController,
+                                        label: "Route",
+                                        hint: "route",
+                                        focusNode: _customerFormData.routeFocus,
+                                        nextFocus: _customerFormData
+                                            .buildingNameSecondFocus,
+                                        isRequired: true,
+                                        width: formWidth,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-
-                                // SizedBox(height: 10,),
-
-                                buildBuildingNumberDropdown(
-                                  context,
-                                  _customerFormData,
-                                  width: formWidth,
-                                  onSearch: _performSearch,
-                                ),
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Column(
-                              children: [
                                 _buildFormField(
-                                  controller:
-                                      _customerFormData.phoneNumberController,
-                                  label: "Phone Number",
-                                  hint: "Enter phone number",
-                                  focusNode: _customerFormData.phoneNumberFocus,
-                                  nextFocus:
-                                      _customerFormData.whatsappNumberFocus,
+                                  controller: _customerFormData.emailController,
+                                  label: "Email",
+                                  hint: "Enter email",
+                                  focusNode: _customerFormData.emailFocus,
+                                  nextFocus: _customerFormData.joinedDateFocus,
+                                  keyboardType: TextInputType.emailAddress,
                                   isRequired: true,
-                                  keyboardType: TextInputType.phone,
-                                  width: formWidth,
-                                ),
-                                _buildFormField(
-                                  controller: _customerFormData
-                                      .whatsappNumberController,
-                                  label: "Whatsapp Number",
-                                  hint: "Enter whatsapp number",
-                                  focusNode:
-                                      _customerFormData.whatsappNumberFocus,
-                                  nextFocus:
-                                      _customerFormData.buildingNameFocus,
-                                  isRequired: true,
-                                  keyboardType: TextInputType.phone,
+                                  // width: (formWidth - 10) / 2,
                                   width: formWidth,
                                 ),
                                 Row(
@@ -614,17 +705,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                       ),
                                     ),
                                   ],
-                                ),
-                                _buildFormField(
-                                  controller: _customerFormData.emailController,
-                                  label: "Email",
-                                  hint: "Enter email",
-                                  focusNode: _customerFormData.emailFocus,
-                                  nextFocus: _customerFormData.joinedDateFocus,
-                                  keyboardType: TextInputType.emailAddress,
-                                  isRequired: true,
-                                  // width: (formWidth - 10) / 2,
-                                  width: formWidth,
                                 ),
                                 Column(
                                   children: [
@@ -783,90 +863,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                               ],
                             ),
                           ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Column(
-                              children: [
-                                buildRegionDropdown(context, _customerFormData,
-                                    onSearch: _performSearch),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      flex: 1,
-                                      child: _buildFormField(
-                                        controller: _customerFormData
-                                            .floorNumberController,
-                                        label: "Floor Number",
-                                        hint: "Floor",
-                                        focusNode:
-                                            _customerFormData.floorNumberFocus,
-                                        nextFocus:
-                                            _customerFormData.roomNumberFocus,
-                                        isRequired: true,
-                                        keyboardType: TextInputType.number,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      flex: 1,
-                                      child: _buildFormField(
-                                        controller: _customerFormData
-                                            .roomNumberController,
-                                        label: "Room Number",
-                                        hint: "Room",
-                                        focusNode:
-                                            _customerFormData.roomNumberFocus,
-                                        nextFocus:
-                                            _customerFormData.locationCodeFocus,
-                                        isRequired: true,
-                                        keyboardType: TextInputType.number,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      flex: 1,
-                                      child: _buildFormField(
-                                        controller:
-                                            _customerFormData.routeController,
-                                        label: "Route",
-                                        hint: "route",
-                                        focusNode: _customerFormData.routeFocus,
-                                        nextFocus: _customerFormData
-                                            .buildingNameSecondFocus,
-                                        isRequired: true,
-                                        width: formWidth,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                buildDeliveryDayDropdown(context,
-                                    _customerFormData.serviceDayController),
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.customerIdController,
-                                  label: "Customer ID",
-                                  hint: "Enter customer ID",
-                                  focusNode: _customerFormData.customerIdFocus,
-                                  nextFocus:
-                                      _customerFormData.customerCategoryFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.streetNameController,
-                                  label: "Street Name",
-                                  hint: "Enter street name",
-                                  focusNode: _customerFormData.streetNameFocus,
-                                  nextFocus: _customerFormData.mainRoadFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
-                              ],
-                            ),
-                          ),
                         ],
                       ),
                       sizedBoxHT25,
@@ -996,8 +992,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           ? Column(
                               children: [
                                 MasonryGridView.count(
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 10,
+                                  crossAxisCount: 1,
+                                  mainAxisSpacing: 2,
                                   crossAxisSpacing: 10,
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
@@ -1034,9 +1030,11 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
                                           if (customers != null &&
                                               customers.isNotEmpty) {
-                                            salesExePro.weeklyAverageConsumption(
-                                                customers.first['CUSTOMER_ID']
-                                                    .toString());
+                                            salesExePro
+                                                .weeklyAverageConsumption(
+                                                    customers
+                                                        .first['CUSTOMER_ID']
+                                                        .toString());
 
                                             String? region = customers
                                                     .first['REGION']
@@ -1071,9 +1069,15 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                     .first['CUSTOMER_PRICE']
                                                     ?.toString() ??
                                                 '-';
-                                            int dstBottles = (customers.first['DSR_BOTTLES'] is int)
+                                            int dstBottles = (customers
+                                                        .first['DSR_BOTTLES']
+                                                    is int)
                                                 ? customers.first['DSR_BOTTLES']
-                                                : int.tryParse(customers.first['DSR_BOTTLES']?.toString() ?? '0') ?? 0;
+                                                : int.tryParse(customers.first[
+                                                                'DSR_BOTTLES']
+                                                            ?.toString() ??
+                                                        '0') ??
+                                                    0;
 
                                             await carePro.setCustomerID(
                                               customerStatus,
@@ -1099,13 +1103,15 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 .fetchLast3ConsumptionHistory(
                                                     activityLogPro
                                                         .selectedCustomerID);
-                                            await carePro.fetchAllConsumptionHistory(
-                                                activityLogPro
-                                                    .selectedCustomerID);
+                                            await carePro
+                                                .fetchAllConsumptionHistory(
+                                                    activityLogPro
+                                                        .selectedCustomerID);
                                             carePro.getGreetingMessage();
                                             await carePro.getAllProducts(
                                                 region, customerPrice);
-                                            await carePro.getCoupenProducts(region);
+                                            await carePro
+                                                .getCoupenProducts(region);
 
                                             activityLogPro
                                                 .applyInitalActivityLogs("");
@@ -1115,11 +1121,18 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                         .selectedCustomerID);
                                             activityLogPro.getUserName();
                                             // Safely fetch pet bottles & accessories using customer's actual region
-                                            String activeRegion = (region != null && region != '-' && region.isNotEmpty)
+                                            String activeRegion = (region !=
+                                                        null &&
+                                                    region != '-' &&
+                                                    region.isNotEmpty)
                                                 ? region
-                                                : (carePro.regionList.isNotEmpty ? carePro.regionList.first.regionName : 'Dubai');
+                                                : (carePro.regionList.isNotEmpty
+                                                    ? carePro.regionList.first
+                                                        .regionName
+                                                    : 'Dubai');
                                             await salesExePro
-                                                .fetchPetBottlesAndAccessories(activeRegion);
+                                                .fetchPetBottlesAndAccessories(
+                                                    activeRegion);
                                             await customerPro
                                                 .loadInHandProductData(
                                                     activityLogPro
@@ -1138,10 +1151,12 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                             );
                                           } else {
                                             finish(context);
-                                            ScaffoldMessenger.of(context).showSnackBar(
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
                                               const SnackBar(
                                                 backgroundColor: Colors.red,
-                                                content: Text('No customer details found for this phone number.'),
+                                                content: Text(
+                                                    'No customer details found for this phone number.'),
                                               ),
                                             );
                                           }
