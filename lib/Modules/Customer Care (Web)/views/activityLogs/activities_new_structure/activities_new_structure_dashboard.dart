@@ -705,7 +705,7 @@ class TopHeader extends StatelessWidget {
                                           PickerDateRange(
                                               carePro.fromDate,
                                               carePro.toDate),
-                                          maxDate: DateTime.now(),
+                                          maxDate: DateTime(2100),
                                         ),
                                       ),
                                       actions: [
