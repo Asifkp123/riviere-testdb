@@ -815,7 +815,7 @@ print(" task.selectedChannel");
                     'Order Number', _getSafeString(task.orderNumber))),
             Expanded(
                 child: _buildDetailItem(
-                    'Attended by', _getSafeString(task.attentingBy))),
+                    'Attending by', _getSafeString(task.attentingBy))),
             const Expanded(child: SizedBox()),
           ],
         ),
@@ -1435,7 +1435,7 @@ print(" task.selectedChannel");
                         _buildDetailItem('Booking Date', _getBookingDate(task)),
                         const SizedBox(height: 30),
                         _buildDetailItem(
-                            'Attended by', _getSafeString(task.attentingBy)),
+                            'Attending by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                     Column(
@@ -1581,7 +1581,7 @@ print(" task.selectedChannel");
                     'Order Number', _getSafeString(task.attentingBy))),
             Expanded(
                 child: _buildDetailItem(
-                    'Attended by', _getSafeString(task.attentingBy))),
+                    'Attending by', _getSafeString(task.attentingBy))),
           ],
         ),
         const SizedBox(height: 16),
@@ -2004,7 +2004,7 @@ print(" task.selectedChannel");
               children: [
                 Expanded(
                     child: _buildDetailItem(
-                        'Attended by', _getSafeString(task.attentingBy))),
+                        'Attending by', _getSafeString(task.attentingBy))),
                 Expanded(
                     child: _buildDetailItem(
                         'Order Number', _getSafeString(task.orderNumber))),
@@ -2198,7 +2198,7 @@ print(" task.selectedChannel");
                         _buildDetailItem('Booking Date', _getBookingDate(task)),
                         const SizedBox(height: 30),
                         _buildDetailItem(
-                            'Attended by', _getSafeString(task.attentingBy)),
+                            'Attending by', _getSafeString(task.attentingBy)),
                       ],
                     ),
                   ),
