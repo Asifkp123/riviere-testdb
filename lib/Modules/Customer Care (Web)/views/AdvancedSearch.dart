@@ -530,9 +530,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    _isMinimized
-                                        ? "Show More Fields"
-                                        : "Minimize Fields",
+                                    _isMinimized ? "Show More" : "Minimize",
                                     style: GoogleFonts.poppins(
                                       color: blue3F9D,
                                       fontSize: 12,
@@ -576,7 +574,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         _customerFormData.phoneNumberController,
                                     label: "Phone Number",
                                     hint: "Enter phone number",
-                                    focusNode: _customerFormData.phoneNumberFocus,
+                                    focusNode:
+                                        _customerFormData.phoneNumberFocus,
                                     nextFocus:
                                         _customerFormData.whatsappNumberFocus,
                                     isRequired: true,
@@ -632,7 +631,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         _customerFormData.streetNameController,
                                     label: "Street Name",
                                     hint: "Enter street name",
-                                    focusNode: _customerFormData.streetNameFocus,
+                                    focusNode:
+                                        _customerFormData.streetNameFocus,
                                     nextFocus: _customerFormData.mainRoadFocus,
                                     isRequired: true,
                                     width: formWidth,
@@ -642,7 +642,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         _customerFormData.customerIdController,
                                     label: "Customer ID",
                                     hint: "Enter customer ID",
-                                    focusNode: _customerFormData.customerIdFocus,
+                                    focusNode:
+                                        _customerFormData.customerIdFocus,
                                     nextFocus:
                                         _customerFormData.customerCategoryFocus,
                                     isRequired: true,
@@ -728,11 +729,13 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                 ),
                                 if (!_isMinimized) ...[
                                   _buildFormField(
-                                    controller: _customerFormData.emailController,
+                                    controller:
+                                        _customerFormData.emailController,
                                     label: "Email",
                                     hint: "Enter email",
                                     focusNode: _customerFormData.emailFocus,
-                                    nextFocus: _customerFormData.joinedDateFocus,
+                                    nextFocus:
+                                        _customerFormData.joinedDateFocus,
                                     keyboardType: TextInputType.emailAddress,
                                     isRequired: true,
                                     // width: (formWidth - 10) / 2,
@@ -748,8 +751,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                           hint: "Enter landmark",
                                           focusNode:
                                               _customerFormData.landMarkFocus,
-                                          nextFocus:
-                                              _customerFormData.locationNameFocus,
+                                          nextFocus: _customerFormData
+                                              .locationNameFocus,
                                           isRequired: true,
                                           width: (formWidth - 10) / 2,
                                         ),
@@ -783,10 +786,11 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 flex: 4,
                                                 child: Container(
                                                   decoration: BoxDecoration(
-                                                    color:
-                                                        const Color(0xFFFF4F4F4),
+                                                    color: const Color(
+                                                        0xFFFF4F4F4),
                                                     borderRadius:
-                                                        BorderRadius.circular(12),
+                                                        BorderRadius.circular(
+                                                            12),
                                                     boxShadow: [
                                                       BoxShadow(
                                                         color: Colors.black
@@ -801,7 +805,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                   child:
                                                       CustomDropdownForAddCustomer(
                                                     backgroundColor:
-                                                        const Color(0xFFFF4F4F4),
+                                                        const Color(
+                                                            0xFFFF4F4F4),
                                                     showShadow: false,
                                                     width: double.infinity,
                                                     borderColor: Colors
@@ -817,7 +822,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                         Colors.grey[400],
                                                     titleStyle: const TextStyle(
                                                       fontSize: 13,
-                                                      fontWeight: FontWeight.w400,
+                                                      fontWeight:
+                                                          FontWeight.w400,
                                                       fontFamily:
                                                           'Google Poppins',
                                                     ),
@@ -831,7 +837,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                             .toSet()
                                                             .toList()
                                                             .isEmpty
-                                                        ? ['No options available']
+                                                        ? [
+                                                            'No options available'
+                                                          ]
                                                         : databaseProvider
                                                             .customerTypeNames
                                                             .toSet()
@@ -840,8 +848,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                             .customerTypeNames
                                                             .toSet()
                                                             .toList()
-                                                            .contains(databaseProvider
-                                                                .selectedCustomerType)
+                                                            .contains(
+                                                                databaseProvider
+                                                                    .selectedCustomerType)
                                                         ? databaseProvider
                                                             .selectedCustomerType
                                                         : null,
