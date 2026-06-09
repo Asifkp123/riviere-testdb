@@ -11668,8 +11668,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           effectiveDate = createdAtDateTime;
         }
 
-        // Add to activity list
-        activityList.add(ActivityModel(
+        final activityObj = ActivityModel(
           startSerialNumber + i,
           // Correct serial number calculation
           doc.id,
@@ -11832,7 +11831,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               : (map["SHIFTING_DELIVERY"] != null
                   ? [map["SHIFTING_DELIVERY"]]
                   : []),
-        ));
+        );
+        activityObj.assignedExecutiveStaffName = map["ASSIGNED_EXECUTIVE_STAFF_NAME"] is List
+            ? List<String>.from(map["ASSIGNED_EXECUTIVE_STAFF_NAME"])
+            : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()] : []);
+        activityList.add(activityObj);
       } catch (e, stacktrace) {
         print(
             "Unable to fetch activity data for document ID ${docs[i].id}: $e");
