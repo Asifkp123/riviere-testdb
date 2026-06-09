@@ -91,7 +91,29 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                         }
                       else
                         {
-                          await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId,value.selectedCustomerRouteName,);
+                          String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
+                                  provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                              ? provider.selectedPhoneOrderRouteId!
+                              : value.selectedCustomerRouteName;
+
+                          String selectedRouteId = value.selectedCustomerRouteId;
+                          if (provider.selectedPhoneOrderRouteId != null &&
+                              provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                            final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
+                              (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
+                              orElse: () => <String, dynamic>{},
+                            );
+                            if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+                              selectedRouteId = matchedRoute['routeId']!.toString();
+                            }
+                          }
+
+                          await provider.fetchSalesExecitiveData(
+                            '',
+                            context,
+                            selectedRouteId,
+                            selectedRouteNo,
+                          );
                         }
 
 
@@ -224,7 +246,29 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                           await provider.fetchSalesExecitiveAddCustomer('', context);
                         }
                         else {
-                          await provider.fetchSalesExecitiveData('',context,value.selectedCustomerRouteId,value.selectedCustomerRouteName,);
+                          String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
+                                  provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                              ? provider.selectedPhoneOrderRouteId!
+                              : value.selectedCustomerRouteName;
+
+                          String selectedRouteId = value.selectedCustomerRouteId;
+                          if (provider.selectedPhoneOrderRouteId != null &&
+                              provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                            final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
+                              (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
+                              orElse: () => <String, dynamic>{},
+                            );
+                            if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+                              selectedRouteId = matchedRoute['routeId']!.toString();
+                            }
+                          }
+
+                          await provider.fetchSalesExecitiveData(
+                            '',
+                            context,
+                            selectedRouteId,
+                            selectedRouteNo,
+                          );
                         }
 
 
@@ -450,11 +494,28 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                     if (from == "newcustomer") {
                       await provider.fetchSalesExecitiveAddCustomer('', context);
                     } else {
+                      String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
+                              provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                          ? provider.selectedPhoneOrderRouteId!
+                          : value.selectedCustomerRouteName;
+
+                      String selectedRouteId = value.selectedCustomerRouteId;
+                      if (provider.selectedPhoneOrderRouteId != null &&
+                          provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                        final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
+                          (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
+                          orElse: () => <String, dynamic>{},
+                        );
+                        if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+                          selectedRouteId = matchedRoute['routeId']!.toString();
+                        }
+                      }
+
                       await provider.fetchSalesExecitiveData(
                         '',
                         context,
-                        value.selectedCustomerRouteId,
-                        value.selectedCustomerRouteName,
+                        selectedRouteId,
+                        selectedRouteNo,
                       );
                     }
                     selectStaffListRaiseTicketSalesExecutive(context, '');
@@ -485,159 +546,190 @@ void selectStaffList(BuildContext context, String customer) {
     context: context,
     barrierDismissible: false,
     builder: (context) {
-      return Dialog(
-        backgroundColor: Colors.transparent, // to avoid double shadow
-        child: Consumer<CustomerCareWebMainProvider>(
-          builder: (context1, provider, child) {
-            return Container(
-              width: 350,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  /// Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      String searchQuery = '';
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Dialog(
+            backgroundColor: Colors.transparent, // to avoid double shadow
+            child: Consumer<CustomerCareWebMainProvider>(
+              builder: (context1, provider, child) {
+                // Filter the salesAgentList based on searchQuery
+                final filteredAgents = provider.salesAgentList.where((agent) {
+                  return agent.agentName.toLowerCase().contains(searchQuery.toLowerCase());
+                }).toList();
+
+                return Container(
+                  width: 350,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Assign to',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
+                      /// Header
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Assign to',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              if (provider.jobRollsList.isNotEmpty) {
+                                provider.jobRollsList[0].isJobRollSelected = false;
+
+                                provider.selectedAgents.clear();
+                                provider.selectedAll = false;
+                                provider.notifyListeners();
+                              }
+                              Navigator.pop(context);
+                            } ,
+                            child: const Icon(Icons.close, size: 20),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      // Search TextField
+                      TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Search sales manager...',
+                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 12),
+                        ),
+                        onChanged: (value) {
+                          setState(() {
+                            searchQuery = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      provider.isLoadingAgents
+                        ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                        : Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: SizedBox(
+                        height: 250,
+                        child: filteredAgents.isEmpty
+                            ? const Center(child: Text('No Sales Managers found'))
+                            : ListView.builder(
+                          shrinkWrap: true,
+                          physics: const ScrollPhysics(),
+                          itemCount: filteredAgents.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
+                          itemBuilder: (context, index) {
+                            if (searchQuery.isEmpty && index == 0) {
+                              // All Option
+                              final isSelected = provider.selectedAll;
+                              return GestureDetector(
+                                onTap: () {
+                                  provider.selectAllAgents();
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Text(
+                                    "All Sales Managers",
+                                    style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                  ),
+                                ),
+                              );
+                            } else {
+                              final agent = filteredAgents[index - (searchQuery.isEmpty ? 1 : 0)];
+                              final isSelected = provider.isAgentSelected(agent);
+
+                              return GestureDetector(
+                                onTap: () {
+                                  print(agent.agentID);
+                                  print("dsfdsdgffsg");
+                                  provider.toggleAgentSelection(agent);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    agent.agentName,
+                                    style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () {
-                          if (provider.jobRollsList.isNotEmpty) {
-                            provider.jobRollsList[0].isJobRollSelected = false;
+                    ),
+                      const SizedBox(height: 16),
+                      Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            height: 45,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[200],
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              provider.selectedAll
+                                  ? "All Sales Managers"
+                                  : provider.selectedAgents.map((a) => a.agentName).join(', '),
+                              style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: () {
+                            if (provider.selectedAgents.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please assign to at least one staff"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            } else {
+                              Navigator.pop(context); // close the dialog
+                              // Proceed with assignment logic here
+                            }
 
-                            provider.selectedAgents.clear();
-                            provider.selectedAll = false;
-                            provider.notifyListeners();
-                          }
-                          Navigator.pop(context);
-                        } ,
-                        child: const Icon(Icons.close, size: 20),
-                      ),
+                            // Send selected agents logic
+                          },
+                          child: const CircleAvatar(
+                            backgroundColor: Colors.indigo,
+                            radius: 22,
+                            child: Icon(Icons.send, color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                      const SizedBox(height: 16),
                     ],
                   ),
-                  const SizedBox(height: 5),
-                  provider.isLoadingAgents
-                    ? const Center(child: CircularProgressIndicator(color: Colors.blue))
-                    : Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SizedBox(
-                    height: 250,
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const ScrollPhysics(),
-                      itemCount: provider.salesAgentList.length + 1, // +1 for "All"
-                      itemBuilder: (context, index) {
-                        if (index == 0) {
-                          // All Option
-                          final isSelected = provider.selectedAll;
-                          return GestureDetector(
-                            onTap: () {
-                              provider.selectAllAgents();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                              decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text(
-                                "All Sales Managers",
-                                style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                              ),
-                            ),
-                          );
-                        } else {
-                          final agent = provider.salesAgentList[index - 1];
-                          final isSelected = provider.isAgentSelected(agent);
-
-                          return GestureDetector(
-                            onTap: () {
-                              print(agent.agentID);
-                              print("dsfdsdgffsg");
-                              provider.toggleAgentSelection(agent);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                              decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                agent.agentName,
-                                style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                ),
-                  const SizedBox(height: 16),
-                  Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        height: 45,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          provider.selectedAll
-                              ? "All Sales Managers"
-                              : provider.selectedAgents.map((a) => a.agentName).join(', '),
-                          style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        if (provider.selectedAgents.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Please assign to at least one staff"),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        } else {
-                          Navigator.pop(context); // close the dialog
-                          // Proceed with assignment logic here
-                        }
-
-                        // Send selected agents logic
-                      },
-                      child: CircleAvatar(
-                        backgroundColor: Colors.indigo,
-                        radius: 22,
-                        child: const Icon(Icons.send, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          );
+        },
       );
     },
   );
+}
 
 
   /// Buttons
@@ -740,7 +832,7 @@ void selectStaffList(BuildContext context, String customer) {
 //             );
 //           },
 //         ),
-}
+
 
 
 void selectStaffListShiftLocationSalesExecutive(BuildContext context, String customer) {
@@ -1181,156 +1273,194 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
     context: context,
     barrierDismissible: false,
     builder: (context) {
-      return Dialog(
-        backgroundColor: Colors.transparent, // to avoid double shadow
-        child: Consumer<CustomerCareWebMainProvider>(
-          builder: (context1, provider, child) {
-            return Container(
-              width: 350,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  /// Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Assign to',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          if (provider.fetchPhoneOrderJobRolesList.isNotEmpty) {
-                            provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected = false;
-                            provider.selectedExecutive.clear();
-                            provider.selectSalesExecutiveAll = false;
-                            provider.notifyListeners();
-                          }
-                          Navigator.pop(context);
-                        } ,
-                        child: const Icon(Icons.close, size: 20),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  provider.isLoadingExecutive
-                      ? const Center(child: CircularProgressIndicator(color: Colors.blue))
-                      : Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: SizedBox(
-                      height: 250,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        physics: const ScrollPhysics(),
-                        itemCount: provider.salesExecutiveList.length + 1, // +1 for "All"
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            // All Option
-                            final isSelected = provider.selectSalesExecutiveAll;
-                            return GestureDetector(
-                              onTap: () {
-                                provider.selectAllExecutive();
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Text(
-                                  "All Sales Executives",
-                                  style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                ),
-                              ),
-                            );
-                          } else {
-                            final agent = provider.salesExecutiveList[index - 1];
-                            final isSelected = provider.isSalesExecutiveSelectedFun(agent);
+      String searchQuery = '';
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Dialog(
+            backgroundColor: Colors.transparent, // to avoid double shadow
+            child: Consumer<CustomerCareWebMainProvider>(
+              builder: (context1, provider, child) {
+                // Filter the salesExecutiveList based on searchQuery
+                final filteredExecutives = provider.salesExecutiveList.where((agent) {
+                  return agent.agentName.toLowerCase().contains(searchQuery.toLowerCase());
+                }).toList();
 
-                            return GestureDetector(
-                              onTap: () {
-                                provider.toggleSalesExecutiveSelection(agent);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  agent.agentName,
-                                  style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
-                                ),
-                              ),
-                            );
-                          }
+                return Container(
+                  width: 350,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      /// Header
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Assign to',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              // if (provider.fetchPhoneOrderJobRolesList.isNotEmpty) {
+                              //   provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected = false;
+                              //   provider.selectedExecutive.clear();
+                              //   provider.selectSalesExecutiveAll = false;
+                              //   provider.notifyListeners();
+                              // }
+                              provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected=false;
+                              provider.fetchPhoneOrderJobRolesList[2].isJobRollSelected=false;
+                              provider.fetchPhoneOrderJobRolesList[0].isJobRollSelected=false;
+                              provider.fetchPhoneOrderJobRolesList[3].isJobRollSelected=false;
+                              provider.selectedExecutive.clear();
+                              provider.selectSalesExecutiveAll = false;
+                              provider.notifyListeners();
+                              Navigator.pop(context);
+                            } ,
+                            child: const Icon(Icons.close, size: 20),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      // Search TextField
+                      TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Search sales executive...',
+                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 12),
+                        ),
+                        onChanged: (value) {
+                          setState(() {
+                            searchQuery = value;
+                          });
                         },
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          height: 45,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[200],
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            provider.selectSalesExecutiveAll
-                                ? "All Sales Executives"
-                                : provider.selectedExecutive.map((a) => a.agentName).join(', '),
-                            style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          if (provider.selectedExecutive.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please assign to at least one staff"),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          } else {
-                            Navigator.pop(context); // close the dialog
-                            // Proceed with assignment logic here
-                          }
+                      const SizedBox(height: 10),
+                      provider.isLoadingExecutive
+                          ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                          : Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: SizedBox(
+                          height: 250,
+                          child: filteredExecutives.isEmpty
+                              ? const Center(child: Text('No Sales Executives found'))
+                              : ListView.builder(
+                            shrinkWrap: true,
+                            physics: const ScrollPhysics(),
+                            itemCount: filteredExecutives.length + (searchQuery.isEmpty ? 1 : 0), // +1 for "All" only when not searching
+                            itemBuilder: (context, index) {
+                              if (searchQuery.isEmpty && index == 0) {
+                                // All Option
+                                final isSelected = provider.selectSalesExecutiveAll;
+                                return GestureDetector(
+                                  onTap: () {
+                                    provider.selectAllExecutive();
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Text(
+                                      "All Sales Executives",
+                                      style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                final agent = filteredExecutives[index - (searchQuery.isEmpty ? 1 : 0)];
+                                final isSelected = provider.isSalesExecutiveSelectedFun(agent);
 
-                          // Send selected agents logic
-                        },
-                        child: CircleAvatar(
-                          backgroundColor: Colors.indigo,
-                          radius: 22,
-                          child: const Icon(Icons.send, color: Colors.white),
+                                return GestureDetector(
+                                  onTap: () {
+                                    provider.toggleSalesExecutiveSelection(agent);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      agent.agentName,
+                                      style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              height: 45,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                provider.selectSalesExecutiveAll
+                                    ? "All Sales Executives"
+                                    : provider.selectedExecutive.map((a) => a.agentName).join(', '),
+                                style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () {
+                              if (provider.selectedExecutive.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please assign to at least one staff"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              } else {
+                                Navigator.pop(context); // close the dialog
+                                // Proceed with assignment logic here
+                              }
+
+                              // Send selected agents logic
+                            },
+                            child: const CircleAvatar(
+                              backgroundColor: Colors.indigo,
+                              radius: 22,
+                              child: Icon(Icons.send, color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          );
+        },
       );
     },
   );
+}
 
 
   /// Buttons
@@ -1433,4 +1563,4 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
 //             );
 //           },
 //         ),
-}
+

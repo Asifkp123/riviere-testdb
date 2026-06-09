@@ -149,7 +149,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                       PickerDateRange(
                                                           pendPro.fromDate,
                                                           pendPro.toDate),
-                                                      maxDate: DateTime.now(),
+                                                      maxDate: DateTime(2100),
                                                     ),
                                                   ),
                                                   actions: [

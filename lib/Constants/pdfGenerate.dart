@@ -133,7 +133,7 @@ class InvoicePDFGenerator {
                         pw.Text(
                           'TRN: 100264623800003',
                           style: pw.TextStyle(
-                              font: font, fontSize: 8, color: PdfColors.black),
+                              font: fontBold, fontSize: 8, color: PdfColors.black),
                         ),
                       ],
                     ),
@@ -150,73 +150,95 @@ class InvoicePDFGenerator {
                     // Bill to container
                     pw.Expanded(
                       flex: 3,
-                      child: pw.Container(
-                        padding: const pw.EdgeInsets.all(10),
-                        decoration: pw.BoxDecoration(
-                          color: PdfColors.white,
-                          borderRadius: pw.BorderRadius.circular(6),
-                          border: pw.Border.all(
-                            color: PdfColors.grey400,
-                            width: 1,
-                          ),
-                        ),
-                        child: pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
-                          children: [
-                            pw.Text(
-                              'Bill to:',
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Container(
+                            width: double.infinity,
+                            padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                            decoration: pw.BoxDecoration(
+                              color: PdfColors.white,
+                              borderRadius: pw.BorderRadius.circular(4),
+                              border: pw.Border.all(
+                                color: PdfColors.grey400,
+                                width: 1,
+                              ),
+                            ),
+                            child: pw.Text(
+                              'Bill to',
                               style: pw.TextStyle(
-                                fontSize: 9,
+                                fontSize: 8,
                                 font: fontBold,
                                 color: PdfColors.black,
                               ),
                             ),
-                            pw.SizedBox(height: 3),
-                            pw.Text(
-                              customerName,
-                              style: pw.TextStyle(
-                                  fontSize: 9,
-                                  font: fontMedium,
-                                  color: PdfColors.black),
+                          ),
+                          pw.SizedBox(height: 4),
+                          pw.Container(
+                            width: double.infinity,
+                            padding: const pw.EdgeInsets.all(8),
+                            decoration: pw.BoxDecoration(
+                              color: PdfColors.white,
+                              borderRadius: pw.BorderRadius.circular(4),
+                              border: pw.Border.all(
+                                color: PdfColors.grey400,
+                                width: 1,
+                              ),
                             ),
-                            pw.Text(
-                              '$buildingName, $buildingNumber',
-                              style: pw.TextStyle(
-                                  fontSize: 9,
-                                  font: font,
-                                  color: PdfColors.black),
+                            child: pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.start,
+                              children: [
+                                pw.Text(
+                                  customerName,
+                                  style: pw.TextStyle(
+                                      fontSize: 9,
+                                      font: fontBold,
+                                      color: PdfColors.black),
+                                ),
+                                pw.SizedBox(height: 2),
+                                pw.Text(
+                                  '$buildingName, $buildingNumber',
+                                  style: pw.TextStyle(
+                                      fontSize: 8,
+                                      font: font,
+                                      color: PdfColors.black),
+                                ),
+                                pw.Text(
+                                  'TEL: $phone',
+                                  style: pw.TextStyle(
+                                      fontSize: 8,
+                                      font: font,
+                                      color: PdfColors.black),
+                                ),
+                                pw.Text(
+                                  '$region, $route',
+                                  style: pw.TextStyle(
+                                      fontSize: 8,
+                                      font: font,
+                                      color: PdfColors.black),
+                                ),
+                                if (address.isNotEmpty)
+                                  pw.Text(
+                                    address,
+                                    style: pw.TextStyle(
+                                        fontSize: 8,
+                                        font: font,
+                                        color: PdfColors.black),
+                                  ),
+                                if (model.trnNumber.isNotEmpty) ...[
+                                  pw.SizedBox(height: 2),
+                                  pw.Text(
+                                    'TRN: ${model.trnNumber}',
+                                    style: pw.TextStyle(
+                                        fontSize: 8,
+                                        font: fontBold,
+                                        color: PdfColors.black),
+                                  ),
+                                ],
+                              ],
                             ),
-                            pw.Text(
-                              'TEL: $phone',
-                              style: pw.TextStyle(
-                                  fontSize: 9,
-                                  font: font,
-                                  color: PdfColors.black),
-                            ),
-                            pw.Text(
-                              '$region, $route',
-                              style: pw.TextStyle(
-                                  fontSize: 9,
-                                  font: font,
-                                  color: PdfColors.black),
-                            ),
-                            pw.Text(
-                              address,
-                              style: pw.TextStyle(
-                                  fontSize: 9,
-                                  font: font,
-                                  color: PdfColors.black),
-                            ),
-                            // if (!shouldShowDeliveryNote && model.trnNumber.isNotEmpty)
-                            pw.Text(
-                              'TRN: ${model.trnNumber}',
-                              style: pw.TextStyle(
-                                  fontSize: 9,
-                                  font: font,
-                                  color: PdfColors.black),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                     pw.SizedBox(width: 10),
@@ -439,33 +461,95 @@ class InvoicePDFGenerator {
     required pw.Font font,
     required pw.Font fontBold,
   }) {
-    final String? poNumber = model.poNumber!.isNotEmpty ? model.poNumber : '--';
-    String terms = "Credit";
+    final String poNumber = model.poNumber!.isNotEmpty ? model.poNumber! : '--';
+    const String terms = "Credit";
 
-    return pw.Container(
-      decoration: pw.BoxDecoration(
-        borderRadius: pw.BorderRadius.circular(6),
-        border: pw.Border.all(
-          color: PdfColors.grey400,
-          width: 1,
+    return pw.Column(
+      children: [
+        // Table 1: Date & Delivery Note #
+        pw.Container(
+          decoration: pw.BoxDecoration(
+            borderRadius: pw.BorderRadius.circular(4),
+            border: pw.Border.all(
+              color: PdfColors.grey400,
+              width: 1,
+            ),
+          ),
+          child: pw.Table(
+            columnWidths: const {
+              0: pw.FlexColumnWidth(1),
+              1: pw.FlexColumnWidth(1),
+            },
+            border: const pw.TableBorder(
+              horizontalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+              verticalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+            ),
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(
+                  color: PdfColors.grey100,
+                  borderRadius: pw.BorderRadius.only(
+                    topLeft: pw.Radius.circular(3),
+                    topRight: pw.Radius.circular(3),
+                  ),
+                ),
+                children: [
+                  _infoTableCell('Date', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                  _infoTableCell('Delivery Note #', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                ],
+              ),
+              pw.TableRow(
+                children: [
+                  _infoTableCell(formattedDate, font, alignment: pw.TextAlign.center),
+                  _infoTableCell(invoiceNumber, font, alignment: pw.TextAlign.center),
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
-      child: pw.Table(
-        columnWidths: const {
-          0: pw.FlexColumnWidth(),
-          1: pw.FlexColumnWidth(),
-        },
-        border: const pw.TableBorder(
-          horizontalInside: pw.BorderSide(color: PdfColors.grey200, width: 0.7),
-          verticalInside: pw.BorderSide.none,
+        pw.SizedBox(height: 8),
+        // Table 2: P.O. Number & Terms
+        pw.Container(
+          decoration: pw.BoxDecoration(
+            borderRadius: pw.BorderRadius.circular(4),
+            border: pw.Border.all(
+              color: PdfColors.grey400,
+              width: 1,
+            ),
+          ),
+          child: pw.Table(
+            columnWidths: const {
+              0: pw.FlexColumnWidth(1),
+              1: pw.FlexColumnWidth(1),
+            },
+            border: const pw.TableBorder(
+              horizontalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+              verticalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+            ),
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(
+                  color: PdfColors.grey100,
+                  borderRadius: pw.BorderRadius.only(
+                    topLeft: pw.Radius.circular(3),
+                    topRight: pw.Radius.circular(3),
+                  ),
+                ),
+                children: [
+                  _infoTableCell('P.O.Number', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                  _infoTableCell('Terms', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                ],
+              ),
+              pw.TableRow(
+                children: [
+                  _infoTableCell(poNumber, font, alignment: pw.TextAlign.center),
+                  _infoTableCell(terms, font, alignment: pw.TextAlign.center),
+                ],
+              ),
+            ],
+          ),
         ),
-        children: [
-          _infoHeaderRow('Date', 'Delivery Note No', fontBold),
-          _infoDataRow(formattedDate, invoiceNumber, font),
-          _infoHeaderRow('P.O. Number', 'Terms', fontBold),
-          _infoDataRow(poNumber!, terms, font),
-        ],
-      ),
+      ],
     );
   }
 
@@ -477,7 +561,7 @@ class InvoicePDFGenerator {
   }) {
     return pw.Container(
       decoration: pw.BoxDecoration(
-        borderRadius: pw.BorderRadius.circular(6),
+        borderRadius: pw.BorderRadius.circular(4),
         border: pw.Border.all(
           color: PdfColors.grey400,
           width: 1,
@@ -485,16 +569,33 @@ class InvoicePDFGenerator {
       ),
       child: pw.Table(
         columnWidths: const {
-          0: pw.FlexColumnWidth(),
-          1: pw.FlexColumnWidth(),
+          0: pw.FlexColumnWidth(1),
+          1: pw.FlexColumnWidth(1),
         },
         border: const pw.TableBorder(
-          horizontalInside: pw.BorderSide(color: PdfColors.grey200, width: 0.7),
-          verticalInside: pw.BorderSide.none,
+          horizontalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+          verticalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
         ),
         children: [
-          _infoHeaderRow('Date', 'Invoice Number', fontBold),
-          _infoDataRow(formattedDate, invoiceNumber, font),
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(
+              color: PdfColors.grey100,
+              borderRadius: pw.BorderRadius.only(
+                topLeft: pw.Radius.circular(3),
+                topRight: pw.Radius.circular(3),
+              ),
+            ),
+            children: [
+              _infoTableCell('Date', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+              _infoTableCell('Invoice #', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+            ],
+          ),
+          pw.TableRow(
+            children: [
+              _infoTableCell(formattedDate, font, alignment: pw.TextAlign.center),
+              _infoTableCell(invoiceNumber, font, alignment: pw.TextAlign.center),
+            ],
+          ),
         ],
       ),
     );
@@ -1160,7 +1261,7 @@ class InvoicePDFGenerator {
                   pw.Text(
                     "TRN: 100264623800003",
                     style: pw.TextStyle(
-                        font: font, fontSize: 8, color: PdfColors.black),
+                        font: fontBold, fontSize: 8, color: PdfColors.black),
                   ),
                 ],
               ),
@@ -1177,240 +1278,239 @@ class InvoicePDFGenerator {
               // Bill to container
               pw.Expanded(
                 flex: 3,
-                child: pw.Container(
-                  padding: const pw.EdgeInsets.all(10),
-                  decoration: pw.BoxDecoration(
-                    color: PdfColors.white,
-                    borderRadius: pw.BorderRadius.circular(6),
-                    border: pw.Border.all(
-                      color: PdfColors.grey400,
-                      width: 1,
-                    ),
-                  ),
-                  child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      pw.Text(
-                        'Bill to:',
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Container(
+                      width: double.infinity,
+                      padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                      decoration: pw.BoxDecoration(
+                        color: PdfColors.white,
+                        borderRadius: pw.BorderRadius.circular(4),
+                        border: pw.Border.all(
+                          color: PdfColors.grey400,
+                          width: 1,
+                        ),
+                      ),
+                      child: pw.Text(
+                        'Bill to',
                         style: pw.TextStyle(
-                          fontSize: 9,
+                          fontSize: 8,
                           font: fontBold,
                           color: PdfColors.black,
                         ),
                       ),
-                      pw.SizedBox(height: 3),
-                      pw.Text(
-                        customerName,
-                        style: pw.TextStyle(
-                            fontSize: 9,
-                            font: fontMedium,
-                            color: PdfColors.black),
-                      ),
-                      pw.Text(
-                        '$buildingName, $buildingNumber',
-                        style: pw.TextStyle(
-                            fontSize: 9, font: font, color: PdfColors.black),
-                      ),
-                      pw.Text(
-                        'TEL: $phone',
-                        style: pw.TextStyle(
-                            fontSize: 9, font: font, color: PdfColors.black),
-                      ),
-                      // pw.Text(
-                      //   '$region, $route',
-                      //   style: pw.TextStyle(
-                      //       fontSize: 9, font: font, color: PdfColors.black),
-                      // ),
-                      pw.Text(
-                        address,
-                        style: pw.TextStyle(
-                            fontSize: 9, font: font, color: PdfColors.black),
-                      ),
-                      trnNumber.isNotEmpty
-                          ? pw.Text(
-                              'TRN: $trnNumber',
-                              style: pw.TextStyle(
-                                  fontSize: 9,
-                                  font: font,
-                                  color: PdfColors.black),
-                            )
-                          : pw.SizedBox(),
-                    ],
-                  ),
-                ),
-              ),
-              pw.SizedBox(width: 10),
-              // Date and Invoice Number table - WRAPPED IN EXPANDED
-              pw.Expanded(
-                flex: 2,
-                child: pw.Column(
-                  children: [
+                    ),
+                    pw.SizedBox(height: 4),
                     pw.Container(
+                      width: double.infinity,
+                      padding: const pw.EdgeInsets.all(8),
                       decoration: pw.BoxDecoration(
-                        borderRadius: pw.BorderRadius.circular(6),
+                        color: PdfColors.white,
+                        borderRadius: pw.BorderRadius.circular(4),
                         border: pw.Border.all(
                           color: PdfColors.grey400,
                           width: 1,
                         ),
                       ),
                       child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
-                          // Header row
-                          pw.Container(
-                            padding: const pw.EdgeInsets.symmetric(
-                                vertical: 6, horizontal: 8),
-                            decoration: const pw.BoxDecoration(
-                              color: PdfColors.grey300,
-                              borderRadius: pw.BorderRadius.only(
-                                topLeft: pw.Radius.circular(5),
-                                topRight: pw.Radius.circular(5),
-                              ),
-                            ),
-                            child: pw.Row(
-                              children: [
-                                pw.Expanded(
-                                  child: pw.Text(
-                                    'Date',
-                                    style: pw.TextStyle(
-                                      fontSize: 8,
-                                      font: fontBold,
-                                      color: PdfColors.black,
-                                    ),
-                                  ),
-                                ),
-                                pw.Expanded(
-                                  child: pw.Text(
-                                    'Invoice Number',
-                                    textAlign: pw.TextAlign.right,
-                                    style: pw.TextStyle(
-                                      fontSize: 8,
-                                      font: fontBold,
-                                      color: PdfColors.black,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          pw.Text(
+                            customerName,
+                            style: pw.TextStyle(
+                                fontSize: 9,
+                                font: fontBold,
+                                color: PdfColors.black),
                           ),
-                          // Value row
-                          pw.Container(
-                            padding: const pw.EdgeInsets.symmetric(
-                                vertical: 6, horizontal: 8),
-                            child: pw.Row(
-                              children: [
-                                pw.Expanded(
-                                  child: pw.Text(
-                                    outputDateTimeInvoiceFormat
-                                        .format(DateTime.now()),
-                                    style: pw.TextStyle(
-                                      fontSize: 8,
-                                      font: font,
-                                      color: PdfColors.black,
-                                    ),
-                                  ),
-                                ),
-                                pw.Expanded(
-                                  child: pw.Text(
-                                    '${route}_$billid',
-                                    textAlign: pw.TextAlign.right,
-                                    style: pw.TextStyle(
-                                      fontSize: 8,
-                                      font: font,
-                                      color: PdfColors.black,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          pw.SizedBox(height: 2),
+                          pw.Text(
+                            '$buildingName, $buildingNumber',
+                            style: pw.TextStyle(
+                                fontSize: 8, font: font, color: PdfColors.black),
                           ),
+                          pw.Text(
+                            'TEL: $phone',
+                            style: pw.TextStyle(
+                                fontSize: 8, font: font, color: PdfColors.black),
+                          ),
+                          pw.Text(
+                            address,
+                            style: pw.TextStyle(
+                                fontSize: 8, font: font, color: PdfColors.black),
+                          ),
+                          if (trnNumber.isNotEmpty) ...[
+                            pw.SizedBox(height: 2),
+                            pw.Text(
+                              'TRN: $trnNumber',
+                              style: pw.TextStyle(
+                                  fontSize: 8,
+                                  font: fontBold,
+                                  color: PdfColors.black),
+                            ),
+                          ],
                         ],
                       ),
                     ),
-                    pw.SizedBox(height: 7),
-                    showDeliveryNote
-                        ? pw.Container(
+                  ],
+                ),
+              ),
+              pw.SizedBox(width: 10),
+              // Date and Invoice Number table - WRAPPED IN EXPANDED
+              pw.Expanded(
+                flex: 2,
+                child: showDeliveryNote
+                    ? pw.Column(
+                        children: [
+                          // Table 1: Date & Delivery Note #
+                          pw.Container(
                             decoration: pw.BoxDecoration(
-                              borderRadius: pw.BorderRadius.circular(6),
+                              borderRadius: pw.BorderRadius.circular(4),
                               border: pw.Border.all(
                                 color: PdfColors.grey400,
                                 width: 1,
                               ),
                             ),
-                            child: pw.Column(
+                            child: pw.Table(
+                              columnWidths: const {
+                                0: pw.FlexColumnWidth(1),
+                                1: pw.FlexColumnWidth(1),
+                              },
+                              border: const pw.TableBorder(
+                                horizontalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+                                verticalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+                              ),
                               children: [
-                                // Header row
-                                pw.Container(
-                                  padding: const pw.EdgeInsets.symmetric(
-                                      vertical: 6, horizontal: 8),
+                                pw.TableRow(
                                   decoration: const pw.BoxDecoration(
-                                    color: PdfColors.grey300,
+                                    color: PdfColors.grey100,
                                     borderRadius: pw.BorderRadius.only(
-                                      topLeft: pw.Radius.circular(5),
-                                      topRight: pw.Radius.circular(5),
+                                      topLeft: pw.Radius.circular(3),
+                                      topRight: pw.Radius.circular(3),
                                     ),
                                   ),
-                                  child: pw.Row(
-                                    children: [
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          'P.O Number',
-                                          style: pw.TextStyle(
-                                            fontSize: 8,
-                                            font: fontBold,
-                                            color: PdfColors.black,
-                                          ),
-                                        ),
-                                      ),
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          'Terms',
-                                          textAlign: pw.TextAlign.right,
-                                          style: pw.TextStyle(
-                                            fontSize: 8,
-                                            font: fontBold,
-                                            color: PdfColors.black,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  children: [
+                                    _infoTableCell('Date', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                                    _infoTableCell('Delivery Note #', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                                  ],
                                 ),
-                                // Value row
-                                pw.Container(
-                                  padding: const pw.EdgeInsets.symmetric(
-                                      vertical: 6, horizontal: 8),
-                                  child: pw.Row(
-                                    children: [
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          poNumber ?? '',
-                                          style: pw.TextStyle(
-                                            fontSize: 8,
-                                            font: font,
-                                            color: PdfColors.black,
-                                          ),
-                                        ),
-                                      ),
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          'Credit',
-                                          textAlign: pw.TextAlign.right,
-                                          style: pw.TextStyle(
-                                            fontSize: 8,
-                                            font: font,
-                                            color: PdfColors.black,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                pw.TableRow(
+                                  children: [
+                                    _infoTableCell(
+                                      outputDateTimeInvoiceFormat.format(DateTime.now()),
+                                      font,
+                                      alignment: pw.TextAlign.center,
+                                    ),
+                                    _infoTableCell(
+                                      '${route}_$billid',
+                                      font,
+                                      alignment: pw.TextAlign.center,
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
-                          )
-                        : pw.SizedBox(),
-                  ],
-                ),
+                          ),
+                          pw.SizedBox(height: 8),
+                          // Table 2: P.O. Number & Terms
+                          pw.Container(
+                            decoration: pw.BoxDecoration(
+                              borderRadius: pw.BorderRadius.circular(4),
+                              border: pw.Border.all(
+                                color: PdfColors.grey400,
+                                width: 1,
+                              ),
+                            ),
+                            child: pw.Table(
+                              columnWidths: const {
+                                0: pw.FlexColumnWidth(1),
+                                1: pw.FlexColumnWidth(1),
+                              },
+                              border: const pw.TableBorder(
+                                horizontalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+                                verticalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+                              ),
+                              children: [
+                                pw.TableRow(
+                                  decoration: const pw.BoxDecoration(
+                                    color: PdfColors.grey100,
+                                    borderRadius: pw.BorderRadius.only(
+                                      topLeft: pw.Radius.circular(3),
+                                      topRight: pw.Radius.circular(3),
+                                    ),
+                                  ),
+                                  children: [
+                                    _infoTableCell('P.O.Number', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                                    _infoTableCell('Terms', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                                  ],
+                                ),
+                                pw.TableRow(
+                                  children: [
+                                    _infoTableCell(
+                                      poNumber?.isNotEmpty == true ? poNumber! : '--',
+                                      font,
+                                      alignment: pw.TextAlign.center,
+                                    ),
+                                    _infoTableCell(
+                                      'Credit',
+                                      font,
+                                      alignment: pw.TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+                    : pw.Container(
+                        decoration: pw.BoxDecoration(
+                          borderRadius: pw.BorderRadius.circular(4),
+                          border: pw.Border.all(
+                            color: PdfColors.grey400,
+                            width: 1,
+                          ),
+                        ),
+                        child: pw.Table(
+                          columnWidths: const {
+                            0: pw.FlexColumnWidth(1),
+                            1: pw.FlexColumnWidth(1),
+                          },
+                          border: const pw.TableBorder(
+                            horizontalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+                            verticalInside: pw.BorderSide(color: PdfColors.grey400, width: 1),
+                          ),
+                          children: [
+                            pw.TableRow(
+                              decoration: const pw.BoxDecoration(
+                                color: PdfColors.grey100,
+                                borderRadius: pw.BorderRadius.only(
+                                  topLeft: pw.Radius.circular(3),
+                                  topRight: pw.Radius.circular(3),
+                                ),
+                              ),
+                              children: [
+                                _infoTableCell('Date', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                                _infoTableCell('Invoice #', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                              ],
+                            ),
+                            pw.TableRow(
+                              children: [
+                                _infoTableCell(
+                                  outputDateTimeInvoiceFormat.format(DateTime.now()),
+                                  font,
+                                  alignment: pw.TextAlign.center,
+                                ),
+                                _infoTableCell(
+                                  '${route}_$billid',
+                                  font,
+                                  alignment: pw.TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ],
           ),
@@ -1578,7 +1678,7 @@ class InvoicePDFGenerator {
                   pw.SizedBox(height: 3),
                   pw.Text('For Riviere Mineral Water', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
                   pw.SizedBox(height: 2),
-                  pw.Text('Carry Over: 0.00', style: pw.TextStyle(font: font, fontSize: 6, color: PdfColors.black)),
+                  // pw.Text('Carry Over: 0.00', style: pw.TextStyle(font: font, fontSize: 6, color: PdfColors.black)),
                 ],
               ),
             ],
@@ -1986,7 +2086,7 @@ class AgreementPDFGenerator {
                       style: pw.TextStyle(font: font, fontSize: 8)),
                   pw.Text(
                     'TRN: 100264623800003',
-                    style: pw.TextStyle(font: font, fontSize: 8),
+                    style: pw.TextStyle(font: fontBold, fontSize: 8),
                   )
                 ],
               ),

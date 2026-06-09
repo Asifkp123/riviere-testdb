@@ -521,8 +521,10 @@ class SalesManProvider extends ChangeNotifier {
   String? searchQuery;
 
   TextEditingController searchPhoneOrderCt = TextEditingController();
+  bool isLocationSearch = false;
   void searchCustomerOrBuildings(String searchQuery) {
     print('$searchQuery FKJNRFRF ');
+    print('$isLocationSearch FKJNsdasdasdasdasdFRF ');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
       print(' RFJRIF ');
@@ -530,7 +532,8 @@ class SalesManProvider extends ChangeNotifier {
       if (this.searchQuery == newQuery) return; // Skip redundant updates
       this.searchQuery = newQuery;
 
-      filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+      // filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+      filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery, isLocationSearch);
       if (filterSalesBuildingsData == null ||
           filterSalesBuildingsData!.buildings.isEmpty) {
         filterSalesBuildingsData = salesBuildingsData?.copyWith(buildings: {});
@@ -711,7 +714,8 @@ class SalesManProvider extends ChangeNotifier {
       'ROUTE': customerData.route,
       'CANCELLATION_TYPE': cancellationTye,
       'RESPONSE_STATUS': "PENDING",
-      'REASON': selectedCancelReason,
+      'REASON': cancellationTye == "Cancelled" ? selectedCancelReason : unAvailableReason,
+      'CANCELLATION_REASON': cancellationTye == "Cancelled" ? selectedCancelReason : unAvailableReason,
       'ADDED_BY_NAME': userData["userName"] ?? "",
       'ADDED_BY_ID': userData["userId"] ?? "",
       'ADDED_BY_PHONE': userData["phoneNumber"] ?? "",
@@ -804,10 +808,14 @@ class SalesManProvider extends ChangeNotifier {
     phoneOrderMap["CALLED_STATUS"] = "Pending";
     if (cancellationTye == "Cancelled") {
       cancelMap["REASON"] = selectedCancelReason;
+      cancelMap["CANCELLATION_REASON"] = selectedCancelReason;
       phoneOrderMap["REASON"] = selectedCancelReason;
+      phoneOrderMap["CANCELLATION_REASON"] = selectedCancelReason;
     } else {
       cancelMap["REASON"] = unAvailableReason;
+      cancelMap["CANCELLATION_REASON"] = unAvailableReason;
       phoneOrderMap["REASON"] = unAvailableReason;
+      phoneOrderMap["CANCELLATION_REASON"] = unAvailableReason;
     }
     cancelMap["DELIVERY_STATUS"] = "PENDING";
 

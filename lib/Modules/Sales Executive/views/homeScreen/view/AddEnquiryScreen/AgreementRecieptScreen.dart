@@ -1000,84 +1000,188 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                     color: grey9B9B.withOpacity(0.5),
                                   ),
                                   sizedBoxHT5,
+                                  // Bill to + Date/Invoice# row — matches shared PDF layout
                                   Row(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
+                                      // Bill to container
                                       Expanded(
-                                        child:
-                                        Consumer<SalesExecutiveProvider>(
-                                            builder: (context34,
-                                                salesExPro, child) {
-                                              return Column(
-                                                crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    widget.customerData.customerName,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 10,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w700,
+                                        flex: 3,
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              width: double.infinity,
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey.shade100,
+                                                border: Border.all(color: grey9B9B.withOpacity(0.3)),
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                              child: Text(
+                                                "Bill to:",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                            ),
+                                            Container(
+                                              width: double.infinity,
+                                              padding: const EdgeInsets.all(8),
+                                              decoration: BoxDecoration(
+                                                border: Border.all(color: grey9B9B.withOpacity(0.3)),
+                                                borderRadius: const BorderRadius.only(
+                                                  bottomLeft: Radius.circular(4),
+                                                  bottomRight: Radius.circular(4),
+                                                ),
+                                                color: Colors.white,
+                                              ),
+                                              child: Consumer<SalesExecutiveProvider>(
+                                                builder: (context34, salesExPro, child) {
+                                                  return Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        widget.customerData.customerName,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 8,
+                                                          fontWeight: FontWeight.w700,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 2),
+                                                      Text(
+                                                        "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          fontWeight: FontWeight.w400,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        "TEL: ${widget.customerData.customerPhone}",
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          fontWeight: FontWeight.w400,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        widget.customerData.location,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          fontWeight: FontWeight.w400,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                      if (widget.customerData.trnNumber.isNotEmpty) ...[
+                                                        const SizedBox(height: 2),
+                                                        Text(
+                                                          "TRN: ${widget.customerData.trnNumber}",
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 7,
+                                                            fontWeight: FontWeight.w700,
+                                                            color: Colors.black,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ],
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      // Date and Invoice Number table
+                                      Expanded(
+                                        flex: 2,
+                                        child: Table(
+                                          border: TableBorder.all(
+                                            color: grey9B9B.withOpacity(0.3),
+                                            width: 0.8,
+                                          ),
+                                          columnWidths: const {
+                                            0: FlexColumnWidth(1),
+                                            1: FlexColumnWidth(1),
+                                          },
+                                          children: [
+                                            TableRow(
+                                              decoration: BoxDecoration(color: Colors.grey.shade100),
+                                              children: [
+                                                TableCell(
+                                                  verticalAlignment: TableCellVerticalAlignment.middle,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                                    child: Text(
+                                                      "Date",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 7,
+                                                        fontWeight: FontWeight.w700,
+                                                        color: Colors.black,
+                                                      ),
                                                     ),
                                                   ),
-                                                  Text(
-                                                    "${widget.customerData.region},${widget.customerData.route},${widget.customerData.buildingName},${widget.customerData.buildingNumber},",
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
-                                                    ),
-                                                    maxLines: 1,
-                                                  ),
-                                                  Text(
-                                                    widget.customerData.customerPhone,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
+                                                ),
+                                                TableCell(
+                                                  verticalAlignment: TableCellVerticalAlignment.middle,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                                    child: Text(
+                                                      "Invoice Number",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 7,
+                                                        fontWeight: FontWeight.w700,
+                                                        color: Colors.black,
+                                                      ),
                                                     ),
                                                   ),
-                                                  Text(
-                                                    widget.customerData.email,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
+                                                ),
+                                              ],
+                                            ),
+                                            TableRow(
+                                              children: [
+                                                TableCell(
+                                                  verticalAlignment: TableCellVerticalAlignment.middle,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                                    child: Text(
+                                                      outputDateTimeInvoiceFormat.format(DateTime.now()),
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 7,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: Colors.black,
+                                                      ),
                                                     ),
                                                   ),
-                                                  sizedBoxHT5,
-                                                  Text(
-                                                    'Invoice No          :  ${widget.customerData.route}_${widget.docId}',
-                                                    style: const TextStyle(
-                                                        fontWeight:
-                                                        FontWeight.w600,
-                                                        fontSize: 10),
+                                                ),
+                                                TableCell(
+                                                  verticalAlignment: TableCellVerticalAlignment.middle,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                                    child: Text(
+                                                      '${widget.customerData.route}_${widget.docId}',
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 7,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: Colors.black,
+                                                      ),
+                                                      maxLines: 2,
+                                                      overflow: TextOverflow.ellipsis,
+                                                    ),
                                                   ),
-                                                  Consumer<
-                                                      SalesExecutiveProvider>(
-                                                      builder: (context34,
-                                                          salesExPro, child) {
-                                                        return Text(
-                                                          'Payment Mode  : ${salesExPro.salesPaymentType.join(", ").toUpperCase()}',
-                                                          style: const TextStyle(
-                                                              fontWeight:
-                                                              FontWeight.w600,
-                                                              fontSize: 10),
-                                                        );
-                                                      }),
-                                                  Text(
-                                                    'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                                                    style: const TextStyle(
-                                                        fontWeight:
-                                                        FontWeight.w600,
-                                                        fontSize: 10),
-                                                  ),
-                                                ],
-                                              );
-                                            }),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -1816,14 +1920,14 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    "Carry Over: 0.00",
-                    style: GoogleFonts.inter(
-                      fontSize: 6,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.black,
-                    ),
-                  ),
+                  // Text(
+                  //   "Carry Over: 0.00",
+                  //   style: GoogleFonts.inter(
+                  //     fontSize: 6,
+                  //     fontWeight: FontWeight.w400,
+                  //     color: Colors.black,
+                  //   ),
+                  // ),
                 ],
               ),
             ],

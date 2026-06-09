@@ -556,6 +556,33 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
+  DateTime _parseDateTime(dynamic value) {
+    if (value == null) return DateTime(1970);
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) {
+      String trimmed = value.trim();
+      if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+        return DateTime(1970);
+      }
+      DateTime? parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return parsed;
+      try {
+        return DateFormat('dd-MM-yyyy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd-MM-yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yyyy').parse(trimmed);
+      } catch (_) {}
+    }
+    return DateTime(1970);
+  }
+
   Future<void> processFetchedActivities(List<DocumentSnapshot> docs) async {
     print("Fetch data");
     activityBranchList.clear();
@@ -1091,6 +1118,11 @@ class BranchManagerProvider extends ChangeNotifier {
             }
           }
         }
+        DateTime effectiveDate = _parseDateTime(map["EFFECTIVE_DATE"]);
+        if (effectiveDate.year == 1970) {
+          effectiveDate = createdAtDateTime;
+        }
+
         // Add to activity list
         activityBranchList.add(ActivityModel(
           startSerialNumber + i,
@@ -1204,6 +1236,7 @@ class BranchManagerProvider extends ChangeNotifier {
           map['CALL_TYPE_STATUS']?.toString() ?? "PENDING",
           transactionBytes,
           returnDate,
+          effectiveDate,
           map["remark"]?.toString() ?? "-",
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
           map["ORDERED_PRODUCTS"] != null

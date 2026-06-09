@@ -2220,10 +2220,21 @@ class TasksListPanel extends StatelessWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
+                                          Text(
+                                            "#${task.sl}",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.grey[600],
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                           Icon(Icons.inventory_2_outlined,size: 13,color: Colors.grey[600],),
+                                          const SizedBox(width:5),
                                           SizedBox(
                                             width: idWidth,
                                             child: Text(
-                                              "#${task.sl}",
+                                              "${task.orderNumber}",
                                               style: GoogleFonts.poppins(
                                                 color: Colors.grey[600],
                                                 fontWeight: FontWeight.w500,
