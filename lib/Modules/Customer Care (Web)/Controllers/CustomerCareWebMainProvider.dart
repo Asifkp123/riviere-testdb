@@ -836,6 +836,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('PH'))
             : generateShortOrderNumber('PH'),
         'DELIVERY_DATE': formattedDate,
+        'EFFECTIVE_DATE': selectedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': newProducts,
@@ -4340,6 +4341,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
+      map["EFFECTIVE_DATE"] = FieldValue.serverTimestamp();
       map["DATE"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
@@ -4448,6 +4450,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CURRENT_SUPPLIER_ID"] =
           enquiryCustomerCurrentSupplierIdCt?.text ?? "";
 
+      map["EFFECTIVE_DATE"] = selectedDeliveryDate ?? DateTime.now();
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
@@ -9353,6 +9356,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  DateTime _parseDateTime(dynamic value) {
+    if (value == null) return DateTime(1970);
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) {
+      String trimmed = value.trim();
+      if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+        return DateTime(1970);
+      }
+      DateTime? parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return parsed;
+      try {
+        return DateFormat('dd-MM-yyyy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd-MM-yy').parse(trimmed);
+      } catch (_) {}
+      try {
+        return DateFormat('dd/MM/yyyy').parse(trimmed);
+      } catch (_) {}
+    }
+    return DateTime(1970);
+  }
+
   Future<void> fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
 
@@ -9376,14 +9406,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final nonVacationQuery = await baseCollection
             .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
             .orderBy("CALL_TYPE") // required when using isNotEqualTo
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(activityPageSize)
             .get();
 
         final onVacationQuery = await baseCollection
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(activityPageSize)
             .get();
 
@@ -9392,8 +9422,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ...nonVacationQuery.docs,
           ...onVacationQuery.docs,
         ]..sort((a, b) {
-            final aTime = a["CREATED_AT"];
-            final bTime = b["CREATED_AT"];
+            final aTime = _parseDateTime(a["EFFECTIVE_DATE"]);
+            final bTime = _parseDateTime(b["EFFECTIVE_DATE"]);
             return bTime.compareTo(aTime); // descending
           });
 
@@ -9414,18 +9444,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // 🔹 Single query for all other call types
         if (callType == "Pending" || callType == "") {
           query = baseCollection
-              .orderBy("CREATED_AT", descending: true)
+              .orderBy("EFFECTIVE_DATE", descending: true)
               .limit(activityPageSize);
         } else if (callType == "MARK VACATION") {
           query = baseCollection
               .where("CALL_TYPE", isEqualTo: "MARK VACATION")
               .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-              .orderBy("CREATED_AT", descending: true)
+              .orderBy("EFFECTIVE_DATE", descending: true)
               .limit(activityPageSize);
         } else {
           query = baseCollection
               .where("CALL_TYPE", isEqualTo: callType)
-              .orderBy("CREATED_AT", descending: true)
+              .orderBy("EFFECTIVE_DATE", descending: true)
               .limit(activityPageSize);
         }
 
@@ -9707,7 +9737,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (fromDate != null) {
-        baseQuery = baseQuery.where("CREATED_AT",
+        baseQuery = baseQuery.where("EFFECTIVE_DATE",
             isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
         isActivityFilterActive = true;
       }
@@ -9715,7 +9745,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery = baseQuery.where("CREATED_AT",
+        baseQuery = baseQuery.where("EFFECTIVE_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
         isActivityFilterActive = true;
       }
@@ -9773,7 +9803,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Execute final query with ordering and pagination
       final dataFuture = baseQuery
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("EFFECTIVE_DATE", descending: true)
           // .limit(activityPageSize)
           .get();
 
@@ -10188,13 +10218,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Apply date filters
       if (fromDate != null) {
-        query = query.where("CREATED_AT",
+        query = query.where("EFFECTIVE_DATE",
             isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
       }
       if (toDate != null) {
         DateTime endOfDay =
             DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("CREATED_AT",
+        query = query.where("EFFECTIVE_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
       }
 
@@ -10213,7 +10243,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // Order by date descending
-      query = query.orderBy("CREATED_AT", descending: true);
+      query = query.orderBy("EFFECTIVE_DATE", descending: true);
 
       // For direct page navigation, we need to skip to the specific page
       // Calculate how many documents to skip
@@ -10302,7 +10332,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       dynamic query = db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", isEqualTo: callType)
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("EFFECTIVE_DATE", descending: true)
           .startAfterDocument(activityLastDocument!)
           .limit(activityPageSize);
 
@@ -11268,8 +11298,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Handle CREATED_AT as DateTime
         DateTime createdAtDateTime =
             DateTime.now(); // Default to current time if null
-        if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-          createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+        if (map["EFFECTIVE_DATE"] != null && map["EFFECTIVE_DATE"] is Timestamp) {
+          createdAtDateTime = (map["EFFECTIVE_DATE"] as Timestamp).toDate();
         }
 
         // IMPROVED: Comprehensive Five Gallon Bottle Count handling
@@ -11633,6 +11663,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
+        DateTime effectiveDate = _parseDateTime(map["EFFECTIVE_DATE"]);
+        if (effectiveDate.year == 1970) {
+          effectiveDate = createdAtDateTime;
+        }
+
         // Add to activity list
         activityList.add(ActivityModel(
           startSerialNumber + i,
@@ -11748,6 +11783,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map['CALL_TYPE_STATUS']?.toString() ?? "PENDING",
           transactionBytes,
           returnDate,
+          effectiveDate,
           map["remark"]?.toString() ?? "-",
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
           map["ORDERED_PRODUCTS"] != null
@@ -14244,6 +14280,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       batch.update(customerRef, {
         // 'VACATION_STATUS': 'YES',
         // 'CUSTOMER_STATUS': 'VACATION',
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14310,6 +14347,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'ON_VACATION',
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14399,6 +14437,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       await db.collection('CUSTOMERS').doc(customerId).update({
         'VACATION_STATUS': 'YES',
         'CUSTOMER_STATUS': 'VACATION',
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14411,6 +14450,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final ticketData = {
         'ORDER_NUMBER':
             (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('VC')),
+        'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
@@ -14854,6 +14894,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "CUSTOMER_ID": userId,
         "CUSTOMER_NAME": userName,
         "ADDED_DATE": DateTime.now(),
+        "EFFECTIVE_DATE": DateTime.now(),
         "ADDED_BY": staffId,
         'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
       };
@@ -14881,6 +14922,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "CALL_TYPE_STATUS": "PENDING",
         "ADDED_DATE": DateTime.now(),
         "CREATED_AT": DateTime.now(),
+        "EFFECTIVE_DATE": DateTime.now(),
         'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
         "ASSIGNED_ROUTE": customerRoute,
         "CUSTOMER_PHONE": customerData['CUSTOMER_PHONE'] ?? '',
@@ -14926,6 +14968,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 ? additionalData.values.first.toString()
                 : '',
         'CREATED_AT': FieldValue.serverTimestamp(),
+        'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
         'CALL_TYPE': isBottleRelated
             ? (selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints)
             : "TICKET",
@@ -15069,6 +15112,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
+        'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
         'CALL_TYPE': "TICKET",
         'COMPLAINT_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': type,
@@ -15105,6 +15149,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "CUSTOMER_ID": pro.selectedCustomerID,
         "CUSTOMER_NAME": customerData['CUSTOMER_NAME'] ?? '',
         "ADDED_DATE": DateTime.now(),
+        "EFFECTIVE_DATE": DateTime.now(),
         "ADDED_BY": 'CUSTOMER',
       };
       // Handle image upload to Firebase Storage
@@ -15291,6 +15336,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         if (!isEditing) 'CREATED_AT': FieldValue.serverTimestamp(),
+        if (!isEditing) 'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
         'SEARCHABLE_FIELD': prefixes.toList(),
 
@@ -15634,6 +15680,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
+        'EFFECTIVE_DATE': selectedServiceRequestDate,
       };
 
       // Handle image upload to Firebase Storage
@@ -15799,6 +15846,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': FieldValue.serverTimestamp(),
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
+        'EFFECTIVE_DATE': selectedServiceRequestDate,
       };
 
       // Add image if it exists (either existing or newly uploaded)
@@ -19192,6 +19240,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
+      'EFFECTIVE_DATE': shiftingDate,
       'CALL_TYPE': "SHIFT_LOCATION",
       'PAYMENT_TYPE': _radioVal,
       'SHIFTING_DATE': formattedDate,
@@ -19648,6 +19697,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // ✅ updatedData with CUSTOMER_MESSAGE fix
       Map<String, dynamic> updatedData = {
+        'EFFECTIVE_DATE': shiftingDate,
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
@@ -25511,13 +25561,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // ── Date range ──
     if (fromDate != null) {
-      q = q.where("CREATED_AT",
+      q = q.where("EFFECTIVE_DATE",
           isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
     }
     if (toDate != null) {
       final endOfDay =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-      q = q.where("CREATED_AT",
+      q = q.where("EFFECTIVE_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
@@ -26213,6 +26263,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_ADMIN_TYPE': type,
         "CALLED_STATUS": "Pending",
         "RETURN_DATE": returnProductDateNew,
+        "EFFECTIVE_DATE": returnProductDateNew,
         "ASSIGNED_ROUTE": routeNo,
         'SELECTED_CHANNEL': selectedActionLabel,
       };
