@@ -1079,7 +1079,6 @@ print(" task.selectedChannel");
                 const Expanded(child: SizedBox()),// Empty space
                 const Expanded(child: SizedBox()),// Empty space
                 const Expanded(child: SizedBox()),// Empty space
-                const Expanded(child: SizedBox()),// Empty space
               ],
             ),
           ],
@@ -1852,10 +1851,7 @@ print(" task.selectedChannel");
                   child: _buildDetailItem(
                       'Booking Time', _getBookingTime(task)),
                 ),
-                SizedBox(
-                    width: 190,
-                    child: _buildDetailItem(
-                        'Order Number', _getSafeString(task.orderNumber))),
+
                 if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
                 SizedBox(
                   width: 10,
@@ -1911,13 +1907,21 @@ print(" task.selectedChannel");
               ],
             ),
             const SizedBox(height: 16),
-            SizedBox(
-              width: 190,
-              child: _buildDetailItem(
-                  'Attending by', _getSafeString(task.attentingBy)),
+            Row(
+              children: [
+                SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Attending by', _getSafeString(task.attentingBy)),
+                ),
+                SizedBox(
+                    width: 190,
+                    child: _buildDetailItem(
+                        'Order Number', _getSafeString(task.orderNumber))),
+              ],
             ),
             SizedBox(
-              width: 10,
+              height: 16,
             ),
             // Remarks section
             Column(
