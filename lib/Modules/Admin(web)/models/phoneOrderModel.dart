@@ -137,9 +137,9 @@ class PhoneOrderModelAdmin {
         map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
         map["DSR_BOTTLE"] ?? 0,
         map["ACKNOWLEDGED_BY"] ?? '',
-        map["ACKNOWLEDGED_AT"] ?? '',
+        _parseString(map["ACKNOWLEDGED_AT"]),
         map["REJECTED_BY"] ?? '',
-        map["REJECTED_AT"] ?? '',
+        _parseString(map["REJECTED_AT"]),
         map["ACKNOWLEDGED_STAFF_NAME"] ?? '',
         map["REJECTED_STAFF_NAME"] ?? '',
         map["ACKNOWLEDGMENT_STATUS"] ?? '',
@@ -255,6 +255,12 @@ class PhoneOrderModelAdmin {
     }
     return DateTime.now();
   }
+}
+
+String _parseString(dynamic value) {
+  if (value == null) return '';
+  if (value is Timestamp) return value.toDate().toIso8601String();
+  return value.toString();
 }
 
 class FOCCModelAdmin {

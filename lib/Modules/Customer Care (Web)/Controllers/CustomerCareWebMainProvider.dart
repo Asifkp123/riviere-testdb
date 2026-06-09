@@ -8925,8 +8925,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   ///-----------------------------------------ACTIVITY-----------------
 
   // Filter variables
-  DateTime? fromDate;
-  DateTime? toDate;
+  DateTime? fromDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  DateTime? toDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   String? selectedWeek;
   String? selectedActivityMonth;
 
@@ -8956,8 +8956,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void setActivityAllDateClear() {
-    fromDate = null;
-    toDate = null;
+    fromDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    toDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
     selectedWeek = "Select Week";
     selectedActivityMonth = "Select Month";
     notifyListeners();
@@ -9024,8 +9024,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         59,
       );
     } else {
-      fromDate = null;
-      toDate = null;
+      fromDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      toDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
     }
     print(fromDate);
     print(toDate);
@@ -9076,8 +9076,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void selectMonth(String month) {
     selectedActivityMonth = month;
     if (selectedActivityMonth == "Select Month") {
-      fromDate = null;
-      toDate = null;
+      fromDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+      toDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
     } else {
       int monthIndex = _getMonthIndex(month);
       fromDate = DateTime(DateTime.now().year, monthIndex, 1);
@@ -9401,64 +9401,102 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       dynamic query;
 
       if (callType == "ALL") {
-        // ⚠️ Firestore can't do OR queries directly for pagination
-        // Fetch both separately and merge
-        final nonVacationQuery = await baseCollection
-            .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
-            .orderBy("CALL_TYPE") // required when using isNotEqualTo
-            .orderBy("EFFECTIVE_DATE", descending: true)
-            .limit(activityPageSize)
-            .get();
+        if (fromDate == null && toDate == null) {
+          // ⚠️ Firestore can't do OR queries directly for pagination
+          // Fetch both separately and merge
+          final nonVacationQuery = await baseCollection
+              .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
+              .orderBy("CALL_TYPE") // required when using isNotEqualTo
+              .orderBy("EFFECTIVE_DATE", descending: true)
+              .limit(activityPageSize)
+              .get();
 
-        final onVacationQuery = await baseCollection
-            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("EFFECTIVE_DATE", descending: true)
-            .limit(activityPageSize)
-            .get();
+          final onVacationQuery = await baseCollection
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+              .orderBy("EFFECTIVE_DATE", descending: true)
+              .limit(activityPageSize)
+              .get();
 
-        // Merge + sort by CREATED_AT descending + limit to page size
-        final mergedDocs = [
-          ...nonVacationQuery.docs,
-          ...onVacationQuery.docs,
-        ]..sort((a, b) {
-            final aTime = _parseDateTime(a["EFFECTIVE_DATE"]);
-            final bTime = _parseDateTime(b["EFFECTIVE_DATE"]);
-            return bTime.compareTo(aTime); // descending
-          });
+          // Merge + sort by CREATED_AT descending + limit to page size
+          final mergedDocs = [
+            ...nonVacationQuery.docs,
+            ...onVacationQuery.docs,
+          ]..sort((a, b) {
+              final aTime = _parseDateTime(a["EFFECTIVE_DATE"]);
+              final bTime = _parseDateTime(b["EFFECTIVE_DATE"]);
+              return bTime.compareTo(aTime); // descending
+            });
 
-        final pagedDocs = mergedDocs.take(activityPageSize).toList();
+          final pagedDocs = mergedDocs.take(activityPageSize).toList();
 
-        if (pagedDocs.isNotEmpty) {
-          activityPages = [pagedDocs];
-          activityCurrentPageIndex = 0;
-          activityLastDocument = pagedDocs.last;
-          processFetchedActivities(pagedDocs);
-          print("Fetched ${pagedDocs.length} documents");
+          if (pagedDocs.isNotEmpty) {
+            activityPages = [pagedDocs];
+            activityCurrentPageIndex = 0;
+            activityLastDocument = pagedDocs.last;
+            processFetchedActivities(pagedDocs);
+            print("Fetched ${pagedDocs.length} documents");
+          } else {
+            activityList.clear();
+            filterActivityList.clear();
+            print("No documents found for CALL_TYPE: $callType");
+          }
         } else {
-          activityList.clear();
-          filterActivityList.clear();
-          print("No documents found for CALL_TYPE: $callType");
+          // If we have date filters, do a single simple query and filter in-memory to avoid Firestore multi-field inequality index issues
+          var query = baseCollection.orderBy("EFFECTIVE_DATE", descending: true);
+          if (fromDate != null) {
+            query = query.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+          }
+          if (toDate != null) {
+            DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+            query = query.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          }
+          final result = await query.get();
+
+          final filteredDocs = result.docs.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            if (data["CALL_TYPE"] == "MARK VACATION") {
+              return data["VACATION_STATUS"] == "ON_VACATION";
+            }
+            return true;
+          }).toList();
+
+          final pagedDocs = filteredDocs.take(activityPageSize).toList();
+
+          if (pagedDocs.isNotEmpty) {
+            activityPages = [pagedDocs];
+            activityCurrentPageIndex = 0;
+            activityLastDocument = pagedDocs.last;
+            processFetchedActivities(pagedDocs);
+            print("Fetched ${pagedDocs.length} documents (filtered by date and in-memory call type check)");
+          } else {
+            activityList.clear();
+            filterActivityList.clear();
+            print("No documents found for CALL_TYPE: $callType in the given date range");
+          }
         }
       } else {
         // 🔹 Single query for all other call types
         if (callType == "Pending" || callType == "") {
-          query = baseCollection
-              .orderBy("EFFECTIVE_DATE", descending: true)
-              .limit(activityPageSize);
+          query = baseCollection;
         } else if (callType == "MARK VACATION") {
           query = baseCollection
               .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-              .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-              .orderBy("EFFECTIVE_DATE", descending: true)
-              .limit(activityPageSize);
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
         } else {
           query = baseCollection
-              .where("CALL_TYPE", isEqualTo: callType)
-              .orderBy("EFFECTIVE_DATE", descending: true)
-              .limit(activityPageSize);
+              .where("CALL_TYPE", isEqualTo: callType);
         }
 
+        if (fromDate != null) {
+          query = query.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+        }
+        if (toDate != null) {
+          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          query = query.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+        }
+
+        query = query.orderBy("EFFECTIVE_DATE", descending: true).limit(activityPageSize);
         final value = await query.get();
 
         if (value.docs.isNotEmpty) {
@@ -9571,22 +9609,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       dynamic collectionRef;
 
       if (callType == "ALL") {
-        // Query 1: All non-MARK VACATION docs
-        final nonVacationSnapshot = await baseCollection
-            .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
-            .count()
-            .get();
+        if (fromDate == null && toDate == null) {
+          // Query 1: All non-MARK VACATION docs
+          final nonVacationSnapshot = await baseCollection
+              .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
+              .count()
+              .get();
 
-        // Query 2: MARK VACATION docs that ARE on vacation
-        final onVacationSnapshot = await baseCollection
-            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .count()
-            .get();
+          // Query 2: MARK VACATION docs that ARE on vacation
+          final onVacationSnapshot = await baseCollection
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+              .count()
+              .get();
 
-        // Combine both counts
-        activityDocCount =
-            (nonVacationSnapshot.count ?? 0) + (onVacationSnapshot.count ?? 0);
+          // Combine both counts
+          activityDocCount =
+              (nonVacationSnapshot.count ?? 0) + (onVacationSnapshot.count ?? 0);
+        } else {
+          // Total we want = A - B + C
+          // Query A: all docs in date range
+          dynamic queryA = baseCollection;
+          // Query B: all MARK VACATION in date range
+          var queryB = baseCollection.where("CALL_TYPE", isEqualTo: "MARK VACATION");
+          // Query C: all MARK VACATION ON_VACATION in date range
+          var queryC = baseCollection.where("CALL_TYPE", isEqualTo: "MARK VACATION").where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+
+          if (fromDate != null) {
+            queryA = queryA.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+            queryB = queryB.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+            queryC = queryC.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+          }
+          if (toDate != null) {
+            DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+            queryA = queryA.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+            queryB = queryB.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+            queryC = queryC.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          }
+
+          final snapA = await queryA.count().get();
+          final snapB = await queryB.count().get();
+          final snapC = await queryC.count().get();
+
+          final countA = snapA.count ?? 0;
+          final countB = snapB.count ?? 0;
+          final countC = snapC.count ?? 0;
+
+          activityDocCount = countA - countB + countC;
+        }
       } else {
         if (callType == "Pending" || callType == "") {
           collectionRef = baseCollection;
@@ -9597,6 +9667,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         } else {
           collectionRef =
               baseCollection.where("CALL_TYPE", isEqualTo: callType);
+        }
+
+        if (fromDate != null) {
+          collectionRef = collectionRef.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+        }
+        if (toDate != null) {
+          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          collectionRef = collectionRef.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
         }
 
         final snapshot = await collectionRef.count().get();
@@ -9943,8 +10021,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedComplaintType.value = null;
     _selectedStatusFilter = null;
     // Reset date filters
-    fromDate = null;
-    toDate = null;
+    fromDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    toDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
     selectedWeek = "Select Week";
     selectedActivityMonth = "Select Month";
     searchController.clear();

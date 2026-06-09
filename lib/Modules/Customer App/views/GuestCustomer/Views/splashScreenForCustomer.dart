@@ -75,7 +75,7 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/splash.gif'),
+            image: AssetImage('assets/CustomerApp/customerAppSplashScreen.gif'),
             fit: BoxFit.cover,
           ),
         ),
