@@ -5490,7 +5490,7 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
 </table>
 ''');
 
-  final String htmlText = sb.toString();seperate the excluding and including customer diferently
+  final String htmlText = sb.toString();
 
   final tsvSb = StringBuffer();
   tsvSb.writeln('S.No\tItem Name\tMode of Sale\tQty\tPrice\tUnit Price\tTaxable Amount\tVAT\tNet');
