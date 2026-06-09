@@ -1634,8 +1634,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       print("cliked...............");
                       // resetAllStockValues();
-                      // deleteAllCoupons();
-                      deleteAllCouponsByRegions("1778920044187",);
+                      updateAbuDhabiCoupons();
+                      // deleteAllCouponsByRegions("1778920044187",);
                       // deleteAllCouponsStaffs("1757396838949");
                       // deleteCouponProductsAllnew();
                        // deleteStaffCouponProducts("1757396838949");
@@ -3237,7 +3237,85 @@ Future<void> deleteAllCouponsStaffs(String staffId) async {
     print("Error during deletion: $e");
   }
 }
+Future<void> updateAbuDhabiCoupons() async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
+  try {
+    print("--- Starting updateAbuDhabiCoupons Process ---");
+
+    // 1. Fetch STOCKS documents where REGION_NAME is 'Abu Dhabi' and TYPE is either 'Sales Executive', 'Driver' or 'Salesman'
+    final stockQuery = await firestore
+        .collection('STOCKS')
+        .where('REGION_NAME', isEqualTo: 'Abu Dhabi')
+        .where('TYPE', whereIn: ['Sales Executive', 'Driver', "Salesman"])
+        .get();
+
+    // DEBUG: Log how many parent STOCKS documents were fetched
+    print("Fetched ${stockQuery.docs.length} matching documents from STOCKS collection.");
+
+    if (stockQuery.docs.isEmpty) {
+      print("No stock documents found for Sales Executive, Driver, or Salesman in Abu Dhabi.");
+      return;
+    }
+
+    WriteBatch batch = firestore.batch();
+    int totalUpdated = 0;
+    int parentDocCounter = 0;
+
+    // 2. Loop through each matching stock document
+    for (var stockDoc in stockQuery.docs) {
+      parentDocCounter++;
+      String stockId = stockDoc.id;
+      var stockData = stockDoc.data();
+
+      print("Processing STOCKS Doc #$parentDocCounter | ID: $stockId | TYPE: ${stockData['TYPE']}");
+
+      // 3. Fetch only the specific document in the PRODUCTS sub-collection that matches the COUPON_ID
+      final productsSnapshot = await stockDoc.reference
+          .collection('PRODUCTS')
+          .where('COUPON_ID', isEqualTo: '1780635495122')
+          .get();
+
+      // DEBUG: Log how many matching products were found inside this sub-collection
+      if (productsSnapshot.docs.isEmpty) {
+        print("  -> No product with COUPON_ID '1780635495122' found in this stock doc.");
+      } else {
+        print("  -> Found ${productsSnapshot.docs.length} matching product(s) in sub-collection.");
+      }
+
+      for (var productDoc in productsSnapshot.docs) {
+        // 4. Define the fixed amount data to update
+        final updateData = {
+          'COUPON_LEAF_CALCULATION_PRICE': 205.80,
+        };
+
+        // As requested, using batch.set with SetOptions(merge: true) instead of batch.update
+        batch.set(
+            productDoc.reference,
+            updateData,
+            SetOptions(merge: true)
+        );
+
+        totalUpdated++;
+        print("  [Added to Batch] Product Doc ID: ${productDoc.id} prepared for update.");
+      }
+    }
+
+    print("--- Loop Complete. Total operations queued in batch: $totalUpdated ---");
+
+    // 5. Commit the batch updates to Firestore
+    if (totalUpdated > 0) {
+      print("Committing batch to Firestore... Please wait.");
+      await batch.commit();
+      print("Success: Updated $totalUpdated coupons successfully (Amount: 205.80).");
+    } else {
+      print("No matching coupons were found across any documents, nothing to update.");
+    }
+
+  } catch (e) {
+    print("Error during update execution: $e");
+  }
+}
 Future<void> deleteCouponProductsAllnew() async {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 

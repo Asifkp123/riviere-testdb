@@ -4748,8 +4748,8 @@ Map<String, dynamic> prepareTableData(
             itemNet = itemTaxable + itemVat;
           }
 
-          final key = '$itemName-$creditMode-$customerPrice';
-
+          // final key = '$itemName-$creditMode-$customerPrice';
+          final key = '$itemName-$creditMode-$customerPrice-$billTaxCategory';
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += creditQty;
             groupedData[key]!['taxable'] += itemTaxable;
@@ -4760,6 +4760,7 @@ Map<String, dynamic> prepareTableData(
               'item': itemName,
               'mode': creditMode,
               'qty': creditQty,
+              'customerPrice': customerPrice,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -4796,8 +4797,8 @@ Map<String, dynamic> prepareTableData(
             itemNet = itemTaxable + itemVat;
           }
 
-          final key = '$itemName-$cashMode-$customerPrice';
-
+          // final key = '$itemName-$cashMode-$customerPrice';
+          final key = '$itemName-$cashMode-$customerPrice-$billTaxCategory';
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += cashQty;
             groupedData[key]!['taxable'] += itemTaxable;
@@ -4808,6 +4809,7 @@ Map<String, dynamic> prepareTableData(
               'item': itemName,
               'mode': cashMode,
               'qty': cashQty,
+              'customerPrice': customerPrice,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -4979,8 +4981,8 @@ Map<String, dynamic> prepareTableData(
               }
             }
 
-            final key = '$itemName-$productModeOfSale-$price';
-
+            // final key = '$itemName-$productModeOfSale-$price';
+            final key = '$itemName-$productModeOfSale-$price-$billTaxCategory';
             if (groupedData.containsKey(key)) {
               groupedData[key]!['qty'] += qty;
               groupedData[key]!['taxable'] += itemTaxable;
@@ -4991,6 +4993,7 @@ Map<String, dynamic> prepareTableData(
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
+                'customerPrice': customerPrice,
                 'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
@@ -5063,6 +5066,7 @@ Map<String, dynamic> prepareTableData(
               'item': couponSaleItemName,
               'mode': modeOfSale,
               'qty': qty,
+              'customerPrice': customerPrice,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -5159,6 +5163,7 @@ Map<String, dynamic> prepareTableData(
                 'item': itemName,
                 'mode': productMode,
                 'qty': qty,
+                'customerPrice': customerPrice,
                 'price': price,
                 'taxable': itemTaxable,
                 'vat': 0,
@@ -5185,7 +5190,7 @@ Map<String, dynamic> prepareTableData(
             final String productName = productData['PRODUCT_NAME'] ?? '';
             final double quantity = (productData['QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-
+            final double customerPrice = (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
             if (quantity > 0) {
               String itemName;
               double finalPrice;
@@ -5211,6 +5216,7 @@ Map<String, dynamic> prepareTableData(
                   'item': itemName,
                   'mode': mode,
                   'qty': quantity,
+                  'customerPrice': customerPrice,
                   'price': finalPrice,
                   'taxable': taxable,
                   'vat': 0,
@@ -5233,7 +5239,7 @@ Map<String, dynamic> prepareTableData(
             final double notGivenQty =
             (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
-
+            final double customerPrice = (productData['CUSTOMER_PRICE'] ?? 0).toDouble();
             if (notGivenQty > 0) {
               final String itemName = '$productName - LOST';
               const mode = 'CASH';
@@ -5249,6 +5255,7 @@ Map<String, dynamic> prepareTableData(
                   'item': itemName,
                   'mode': mode,
                   'qty': notGivenQty,
+                  'customerPrice': customerPrice,
                   'price': price,
                   'taxable': taxable,
                   'vat': 0,
@@ -5360,6 +5367,8 @@ Widget _buildItemsTable(
       DataColumn(
           label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
+          label: Text('Unit Price', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
           label: Text('Taxable Amount',
               style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
@@ -5384,6 +5393,10 @@ Widget _buildItemsTable(
           DataCell(Text(data['mode'] ?? '')),
           DataCell(Text(data['qty'].toString())),
           DataCell(Text(
+              data['customerPrice'] == null || data['customerPrice'] == 0
+                  ? '-'
+                  : (data['customerPrice'] as double).toStringAsFixed(2))),
+          DataCell(Text(
               data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
           DataCell(Text(
               data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
@@ -5396,6 +5409,7 @@ Widget _buildItemsTable(
       DataRow(
         color: WidgetStateProperty.all(Colors.white),
         cells: [
+          const DataCell(Text('')),
           const DataCell(Text('')),
           const DataCell(Text('')),
           const DataCell(Text('')),
@@ -5425,7 +5439,8 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Item Name</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left; font-weight: bold;">Mode of Sale</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Qty</th>
-      <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Price</th>
+     <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Price</th>
+<th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Unit Price</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Taxable Amount</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">VAT</th>
       <th style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right; font-weight: bold;">Net</th>
@@ -5440,7 +5455,7 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
     final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
     final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
     final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
-    
+    final String customerPriceStr = (data['customerPrice'] == null || data['customerPrice'] == 0) ? '-' : (data['customerPrice'] as double).toStringAsFixed(2);
     // Alternating rows styling
     final String bg = (i % 2 == 1) ? 'background-color: #f9fafb;' : 'background-color: #ffffff;';
 
@@ -5450,6 +5465,7 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${data['item'] ?? ''}</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: left;">${data['mode'] ?? ''}</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">${data['qty']}</td>
+      <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$customerPriceStr</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$priceStr</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$taxableStr</td>
       <td style="padding: 10px 14px; border: 1px solid #e0e0e0; text-align: right;">$vatStr</td>
@@ -5461,6 +5477,7 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
   sb.write('''
     <tr style="background-color: #ffffff; font-weight: bold; border-top: 2px solid #90caf9;">
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
+      <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right;"></td>  
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: left;"></td>
       <td style="padding: 12px 14px; border: 1px solid #e0e0e0; text-align: right;"></td>
@@ -5476,14 +5493,15 @@ void _copyTableToClipboard(List<Map<String, dynamic>> itemDetails, double totalN
   final String htmlText = sb.toString();
 
   final tsvSb = StringBuffer();
-  tsvSb.writeln('S.No\tItem Name\tMode of Sale\tQty\tPrice\tTaxable Amount\tVAT\tNet');
+  tsvSb.writeln('S.No\tItem Name\tMode of Sale\tQty\tPrice\tUnit Price\tTaxable Amount\tVAT\tNet');
   for (int i = 0; i < itemDetails.length; i++) {
     final data = itemDetails[i];
+    final String customerPriceStr = (data['customerPrice'] == null || data['customerPrice'] == 0) ? '-' : (data['customerPrice'] as double).toStringAsFixed(2);
     final String priceStr = data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2);
     final String taxableStr = data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2);
     final String vatStr = data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2);
     final String netStr = data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2);
-    tsvSb.writeln('${i + 1}\t${data['item'] ?? ''}\t${data['mode'] ?? ''}\t${data['qty']}\t$priceStr\t$taxableStr\t$vatStr\t$netStr');
+    tsvSb.writeln('${i + 1}\t${data['item'] ?? ''}\t${data['mode'] ?? ''}\t${data['qty']}\t$customerPriceStr\t$priceStr\t$taxableStr\t$vatStr\t$netStr');
   }
   tsvSb.writeln('\t\t\t\t\t\tTOTAL:\t${totalNetAmount.toStringAsFixed(2)}');
   final String plainText = tsvSb.toString();
