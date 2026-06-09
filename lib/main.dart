@@ -609,11 +609,6 @@ class _MyAppState extends State<MyApp> {
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
           );
         });
-    // pending task - All  call type	Add addending by field and list the agent name inside the details
-    // pending task - phone order	when phone order edit and after submit don't redirect to home page or customer master page
-    // pending task - phone order	without selecting the executive don't alow to submit the task
-    // All call type - list	change the call type and cannel type text to icons
-    // pending task - All call type	add order id in details page
   }
 }
 
