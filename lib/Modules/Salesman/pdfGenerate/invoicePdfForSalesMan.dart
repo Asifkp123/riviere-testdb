@@ -11254,14 +11254,14 @@ class ServiceAgreementsPdfExportInDb {
                           ),
                         ),
                         pw.SizedBox(height: 2),
-                        pw.Text(
-                          "Carry Over: 0.00",
-                          style: pw.TextStyle(
-                            font: font,
-                            fontSize: 6,
-                            color: PdfColors.black,
-                          ),
-                        ),
+                        // pw.Text(
+                        //   "Carry Over: 0.00",
+                        //   style: pw.TextStyle(
+                        //     font: font,
+                        //     fontSize: 6,
+                        //     color: PdfColors.black,
+                        //   ),
+                        // ),
                       ],
                     ),
                   ],
@@ -14139,14 +14139,14 @@ pw.Widget _buildInvoicePdfPage({
                   ),
                 ),
                 pw.SizedBox(height: 2),
-                pw.Text(
-                  "Carry Over: 0.00",
-                  style: pw.TextStyle(
-                    font: font,
-                    fontSize: 6,
-                    color: PdfColors.black,
-                  ),
-                ),
+                // pw.Text(
+                //   "Carry Over: 0.00",
+                //   style: pw.TextStyle(
+                //     font: font,
+                //     fontSize: 6,
+                //     color: PdfColors.black,
+                //   ),
+                // ),
               ],
             ),
           ],
