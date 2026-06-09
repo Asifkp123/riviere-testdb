@@ -705,7 +705,7 @@ class TopHeader extends StatelessWidget {
                                           PickerDateRange(
                                               carePro.fromDate,
                                               carePro.toDate),
-                                          maxDate: DateTime.now(),
+                                          maxDate: DateTime(2100),
                                         ),
                                       ),
                                       actions: [
@@ -3490,8 +3490,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem('Booking Date',  DateFormat('dd MMM yyyy').format(DateTime.parse(task.createdAt)))),
             Expanded(
-                child: _buildDetailItem(
-                    'Assigned to', _getSafeString(task.assignedTo))),
+                child: _buildAssignedToSection(task)),
             Expanded(
                 child:
                 _buildDetailItem('Remarks', _getSafeString(task.remarks))),
@@ -3665,13 +3664,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     children: [
                       _buildDetailItem('Payment Type', activity.paymentType),
                       const SizedBox(height: 16),
-                      (activity.assignedTo == "Sales Executive" ||
-                              activity.assignedTo == "Sales Manager" ||
-                              activity.assignedStaffName.isNotEmpty)
-                          ? _buildDetailItemList(
-                              'Assigned to', activity.assignedStaffName)
-                          : _buildDetailItem(
-                              'Assigned to', activity.assignedRoute),
+                      _buildAssignedToSection(activity),
                       const SizedBox(height: 16),
                       // activity.cancellationReason == '' || activity.cancellationReason.isEmpty
                       //     ? const SizedBox()
@@ -4160,8 +4153,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 Expanded(child: _buildDetailItem('Image', 'No image')),
               const SizedBox(width: 16),
               Expanded(
-                  child: _buildDetailItem(
-                      'Assigned to', activity.assignedStaffName.join(''))),
+                  child: _buildAssignedToSection(activity)),
 
             ],
           ),
@@ -4280,11 +4272,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
               Expanded(
-                  child: _buildDetailItem('Assigned to',  activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
-                      ? activity.assignedRoute
-                      : activity.assignedStaffName.isNotEmpty
-                      ? activity.assignedStaffName.join(', ')
-                      : '',)),
+                  child: _buildAssignedToSection(activity)),
               Expanded(
                   child: _buildDetailItem(
                       'Sales Manager',
@@ -4453,14 +4441,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       const SizedBox(height: 16),
                       _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
                       const SizedBox(height: 16),
-                      activity.assignedStaffName.isNotEmpty
-                          ? _buildDetailItemList(
-                              'Assigned to', activity.assignedStaffName)
-                          : _buildDetailItem(
-                              'Assigned to',
-                              activity.assignedRoute.isNotEmpty
-                                  ? '${activity.assignedRoute} (Current Route)'
-                                  : activity.assignedTo),
+                      _buildAssignedToSection(activity),
                     ],
                   ),
                 ),
@@ -4686,13 +4667,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 ),
               ),
               // Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
-              (activity.assignedTo == "Sales Executive" ||
-                      activity.assignedTo == "Sales Manager" ||
-                      activity.assignedStaffName.isNotEmpty)
-                  ? _buildDetailItemList(
-                      'Assigned to', activity.assignedStaffName)
-                  : _buildDetailItem(
-                      'Assigned to', _getSafeString(activity.assignedRoute)),
+              _buildAssignedToSection(activity),
               // View Image Button
               if (activity.photo != null)
                 Expanded(
@@ -4881,13 +4856,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               ),
             ],
           ),
-          (activity.assignedTo == "Sales Executive" ||
-                  activity.assignedTo == "Sales Manager" ||
-                  activity.assignedStaffName.isNotEmpty)
-              ? _buildDetailItemList(
-                  'Assigned to', activity.assignedStaffName)
-              : _buildDetailItem(
-                  'Assigned to', activity.assignedRoute),
+          _buildAssignedToSection(activity),
         ],
       ),
     );
@@ -5445,7 +5414,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Assigned to', activity.assignedTo)),
+                child: _buildAssignedToSection(activity)),
             Expanded(
               child: _buildDetailItem(
                   'Sales Manager',
@@ -5736,6 +5705,21 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Widget _buildAssignedToSection(ActivityModel activity) {
+    if (activity.assignedTo.trim().toLowerCase() == 'route') {
+      return _buildDetailItem(
+        'Assigned to',
+        activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
+            ? activity.assignedRoute
+            : activity.assignedRoute,
+      );
+    } else {
+      return activity.assignedExecutiveStaffName.isNotEmpty
+          ? _buildDetailItemList('Assigned to', activity.assignedExecutiveStaffName)
+          : _buildDetailItemList('Assigned to', activity.assignedStaffName);
+    }
   }
 
   Widget _buildDetailItem(String label, dynamic value,
