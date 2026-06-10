@@ -72,7 +72,6 @@ import 'Constants/navigator_key.dart';
 import 'Constants/web_splashscreen.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
-import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
@@ -566,7 +565,7 @@ class _MyAppState extends State<MyApp> {
             // home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            // home: const SplashScreen(),
+            home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),

@@ -556,9 +556,14 @@ class resultContainerWidget extends StatelessWidget {
                                       text: (customer.deliveryDay is List &&
                                               customer.deliveryDay!.isNotEmpty)
                                           ? customer.deliveryDay!.map((day) {
-                                              final shortDay = day
-                                                  .toString()
-                                                  .substring(0, 3);
+                                              final dayStr =
+                                                  day.toString().trim();
+                                              if (dayStr.isEmpty) return '';
+                                              final len = dayStr.length < 3
+                                                  ? dayStr.length
+                                                  : 3;
+                                              final shortDay =
+                                                  dayStr.substring(0, len);
                                               return shortDay[0].toUpperCase() +
                                                   shortDay
                                                       .substring(1)
