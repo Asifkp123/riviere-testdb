@@ -1480,6 +1480,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_NAME": row[2],
         "AGREEMENT_ID": row[3],
         "CUSTOMER_EMAIL": row[4],
+        "EMAIL_ID": row[4],
         "CUSTOMER_ADDRESS": row[5],
         "CUSTOMER_NAME_FULL": row[6],
         "CUSTOMER_LANDMARK": row[7],

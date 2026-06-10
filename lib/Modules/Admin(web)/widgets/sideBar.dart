@@ -774,15 +774,35 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 2,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(2);
+
                 adminPro.setSelectedServiceAgreementFilter("NEW", context);
                 adminPro.clearServiceAgreementReports();
+
                 context
                     .read<CustomerCareWebMainProvider>()
                     .selectedProductName
                     .value = null;
+
+                final now = DateTime.now();
+
                 adminPro.fetchInitialServiceAgreements(
                   serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+                  fromDate: DateTime(
+                    now.year,
+                    now.month,
+                    now.day,
+                  ),
+                  toDate: DateTime(
+                    now.year,
+                    now.month,
+                    now.day,
+                    23,
+                    59,
+                    59,
+                    999,
+                  ),
                 );
+
                 custCare.getAllProducts('', '');
               },
             ),

@@ -171,107 +171,63 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                 flex: 12,
                                 child: Row(
                                   children: [
-                                    Expanded(
-                                      flex: 1,
-                                      child: InkWell(
-                                        onTap: () {
-                                          adminPro.selectFromDateCustomerReport(context);
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 12,horizontal: 2),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(30),
-                                            color: Colors.white,
-                                            border: Border.all(color: Colors.grey),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(0.5),
-                                                spreadRadius: 1,
-                                                blurRadius: 2,
-                                                offset: const Offset(0, 0),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                            children: [
-                                              const Icon(
-                                                Icons.calendar_month,
-                                                color: grey5454,
-                                                size: 21,
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Flexible(
-                                                child: Text(
-                                                  adminPro.fromCustomerReportDate != null
-                                                      ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
-                                                      : 'Select Date',
-                                                  style: const TextStyle(
-                                                    fontSize: 14,
-                                                  ),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 16.0),
                                     Consumer<AdminProvider>(
-                                        builder: (context,adminPro,_) {
-                                        return Expanded(
-                                          flex: 1,
-                                          child: InkWell(
-                                            onTap: () {
-                                              adminPro.selectToDateCustomerReport(context);
+                                        builder: (context,adPro,_) {
+                                          return GestureDetector(
+                                            onTap: () async {
+
+                                              adPro.selectCustomerReportDateFilter(context);
                                             },
                                             child: Container(
+                                              width: 220,
                                               padding: const EdgeInsets.symmetric(
-                                                  vertical: 12,horizontal: 2),
+                                                  vertical: 12),
                                               decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(30),
-                                                color: Colors.white,
                                                 border: Border.all(color: Colors.grey),
                                                 boxShadow: [
                                                   BoxShadow(
                                                     color: Colors.grey.withOpacity(0.5),
                                                     spreadRadius: 1,
                                                     blurRadius: 2,
-                                                    offset: const Offset(0, 0),
+                                                    offset: const Offset(0, 1),
                                                   ),
                                                 ],
+                                                color: Colors.white,
                                               ),
                                               child: Row(
-                                                mainAxisAlignment:
-                                                MainAxisAlignment.center,
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
+                                                          ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
+                                                          ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
+                                                          : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
+                                                          : 'Select Date Range',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      overflow: TextOverflow.ellipsis,
+                                                      textAlign: TextAlign.center,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 5),
                                                   const Icon(
                                                     Icons.calendar_month,
                                                     color: grey5454,
-                                                    size: 21,
+                                                    size: 20,
                                                   ),
-                                                  const SizedBox(width: 5),
-                                                  Flexible(
-                                                    child: Text(
-                                                      adminPro.toCustomerReportDate != null
-                                                          ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
-                                                          : 'Select Date',
-                                                      style: const TextStyle(
-                                                        fontSize: 14,
-                                                      ),
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                  ),
+                                                  const SizedBox(width: 10),
                                                 ],
                                               ),
                                             ),
-                                          ),
-                                        );
-                                      }
+                                          );
+                                        }
                                     ),
+
                                     const SizedBox(width: 16.0),
                                     Consumer<AdminProvider>(
                                       builder: (context,adminPro,_) {
@@ -858,6 +814,9 @@ class NewAgreementTable extends StatelessWidget {
           ],
           rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
             final model = agreementProvider.filterServiceAgreementReportList[index];
+            print("hbvhrbvjhrtbv "+model.addedByType);
+            print("jhfbdevjwrhbhjrt "+model.addedByName);
+            print("jhfbdevjwrhbhjrt "+model.agreementId);
 
             return DataRow(
               color: MaterialStateProperty.all(
@@ -873,9 +832,7 @@ class NewAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',
+                DataCell(Text(model.addedByDateString,
                   style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
@@ -1075,9 +1032,7 @@ class ExtraAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1213,9 +1168,7 @@ class ReturnAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1358,9 +1311,7 @@ class LostAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1505,9 +1456,7 @@ class CancelAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.addedByDateMillis != null
-                    ? DateFormat('dd/MM/yyyy hh:mm a').format(
-                    DateTime.fromMillisecondsSinceEpoch(model.addedByDateMillis!)) : '',style: const TextStyle(
+                DataCell(Text(model.addedByDateString,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1921,7 +1870,7 @@ class DropdownServiceAgreement extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButton<String>(
-        value: value,
+        value: getValidDropdownValue(options, value, options.isNotEmpty ? options.first : ''),
         isExpanded: true,
         underline: const SizedBox(),
         style: const TextStyle(color: Colors.black),
