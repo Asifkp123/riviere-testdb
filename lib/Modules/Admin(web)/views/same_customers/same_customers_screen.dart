@@ -450,21 +450,19 @@ class SameCustomersScreen extends StatelessWidget {
             const SizedBox(width: 15),
             ExcelDownloadButton(
               onTap: () async {
-                // await adminPro.fetchInitialSameCustomers(
-                //   enquiryByQuery: adminController.selectedEnquiryBy,
-                //   executiveQuery: adminController.selectedExecutive,
-                //   statusQuery: adminPro.selectedSameCustomerStatus,
-                //   queryText: adminPro.searchSameCustomerController.text,
-                //   regionQuery: adminPro.selectedCity,
-                //   fromDate: adminController.fromEnquiryDate,
-                //   toDate: adminController.toEnquiryDate,
-                //   routeQuery: adminPro.selectedRouteNoForReport != "Route"
-                //       ? adminPro.selectedRouteNoForReport
-                //       : null,
-                // );
-
-                adminPro
-                    .createExcelSameCustomersReport(adminPro.filterEnquiryList);
+                // if(adminPro.filterEnquiryList.isNotEmpty)
+                await adminPro.createExcelSameCustomersReport(
+                  enquiryByQuery: adminController.selectedEnquiryBy,
+                  executiveQuery: adminController.selectedExecutive,
+                  statusQuery: adminPro.selectedSameCustomerStatus,
+                  queryText: adminPro.searchSameCustomerController.text,
+                  regionQuery: adminPro.selectedCity,
+                  fromDate: adminController.fromEnquiryDate,
+                  toDate: adminController.toEnquiryDate,
+                  routeQuery: adminPro.selectedRouteNoForReport != "Route"
+                      ? adminPro.selectedRouteNoForReport
+                      : null,
+                );
               },
             ),
           ],

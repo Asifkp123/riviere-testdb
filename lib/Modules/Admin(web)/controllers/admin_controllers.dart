@@ -1734,6 +1734,7 @@ class AdminProvider with ChangeNotifier {
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
           "CUSTOMER_PHONE": customerData.customerPhone,
+          "EMAIL_ID": customerData.email,
           "AGREEMENT_TYPE": "EXTRA",
           "ADDED_BY_ID": adminId ?? "",
           "ADDED_BY_NAME": adminName ?? "",
@@ -1756,6 +1757,7 @@ class AdminProvider with ChangeNotifier {
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
+          "EMAIL_ID": customerData.email,
           "AGREEMENT_TYPE": "LOST",
           "ADDED_BY_ID": adminId ?? "",
           "ADDED_BY_NAME": adminName ?? "",
@@ -25183,6 +25185,7 @@ class AdminProvider with ChangeNotifier {
 
   bool isLoadingServiceAgreements = false;
   bool isUsingAlgoliaForAgreements = false;
+  List<ServiceAgreementModel> _firestoreAgreementsMasterList = [];
 
   void _processFetchedDataForServiceAgreements(
       List<ServiceAgreementModel> results) {
@@ -25240,10 +25243,42 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? serviceAgreementType,
   }) async {
+    final now = DateTime.now();
+
+    fromDate ??= DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    toDate ??= DateTime(
+      now.year,
+      now.month,
+      now.day,
+      23,
+      59,
+      59,
+      999,
+    );
+
     isLoadingServiceAgreements = true;
     notifyListeners();
 
     try {
+      print("fromDate = $fromDate");
+      print("toDate = $toDate");
+
+      String? fromDateString = fromDate != null
+          ? "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}"
+          : null;
+
+      String? toDateString = toDate != null
+          ? "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}"
+          : null;
+
+      print("fromDateString = $fromDateString");
+      print("toDateString = $toDateString");
+
       final hasFilters = hasActiveAgreementFilters(
         queryText: queryText,
         regionQuery: regionQuery,
@@ -25272,7 +25307,6 @@ class AdminProvider with ChangeNotifier {
         final results = await searchAllServiceAgreements(
           queryText: queryText,
           regionQuery: regionQuery,
-          // salesManQuery: salesManQuery,
           customerTypeQuery: customerTypeQuery,
           serviceDayQuery: serviceDayQuery,
           routeNumber: routeNumber,
@@ -25283,18 +25317,17 @@ class AdminProvider with ChangeNotifier {
           serviceAgreementType: serviceAgreementType,
           page: 0,
         );
-
         assignSerialNumbersAgreements(results, start: 1);
         _processFetchedDataForServiceAgreements(results);
       }
     } catch (e, st) {
-      print("Error in fetchInitialServiceAgreements: $e\n$st");
+      print("Error in fetchInitialServiceAgreements: $e");
+      print(st);
     } finally {
       isLoadingServiceAgreements = false;
       notifyListeners();
     }
   }
-
   Future<void> fetchServiceAgreementsAtPage(
     int pageIndex, {
     String? queryText,
@@ -25309,8 +25342,10 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? serviceAgreementType,
   }) async {
-    if (!isUsingAlgoliaForAgreements) return;
     if (pageIndex < 0 || pageIndex >= serviceAgreementTotalPages) return;
+
+    fromDate ??= fromCustomerReportDate;
+    toDate ??= toCustomerReportDate;
 
     isLoadingServiceAgreements = true;
     notifyListeners();
@@ -25363,57 +25398,83 @@ class AdminProvider with ChangeNotifier {
     try {
       final filterableFields = {
         'AGREEMENT_TYPE':
-            (serviceAgreementType == null || serviceAgreementType == "")
-                ? null
-                : serviceAgreementType,
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+        (serviceAgreementType == null || serviceAgreementType.isEmpty)
+            ? null
+            : serviceAgreementType,
+        'ROUTE_NUMBER':
+        (routeNumber == null || routeNumber == "Route")
             ? null
             : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
+        'REGION':
+        (regionQuery == null || regionQuery == "Region")
             ? null
             : regionQuery,
-        'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman")
+        'ADDED_BY_NAME':
+        (salesManQuery == null || salesManQuery == "Salesman")
             ? null
             : salesManQuery,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
+        (customerTypeQuery == null ||
+            customerTypeQuery == "Customer Type")
+            ? null
+            : customerTypeQuery,
         'DELIVERY_DAY':
-            (serviceDayQuery == null || serviceDayQuery == "Service Day")
-                ? null
-                : serviceDayQuery,
+        (serviceDayQuery == null || serviceDayQuery == "Service Day")
+            ? null
+            : serviceDayQuery,
         'ADDED_ADMIN_TYPE':
-            (staffType == null || staffType == "Staff Type") ? null : staffType,
-        'PRODUCT_IDS': (productName == null || productName == "Products")
+        (staffType == null || staffType == "Staff Type")
+            ? null
+            : staffType,
+        'PRODUCT_IDS':
+        (productName == null || productName == "Products")
             ? null
             : productName,
       };
 
       List<String> filtersList = [];
+
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
 
+      // DATE FILTER USING ADDED_BY_DATE_MILLIS
       if (fromDate != null && toDate != null) {
         final startOfDay =
-            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
-        final endOfDay =
-            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
+            DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+        );
+
+        final endOfDay = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+          999,
+        );
+
+        final fromMillis = startOfDay.millisecondsSinceEpoch;
+        final toMillis = endOfDay.millisecondsSinceEpoch;
         filtersList.add(
-          'ADDED_BY_DATE >= $startOfDay AND ADDED_BY_DATE <= $endOfDay',
+          'ADDED_BY_DATE_MILLIS >= $fromMillis AND ADDED_BY_DATE_MILLIS <= $toMillis',
+        );
+
+        print(
+          'Date Filter => ADDED_BY_DATE_MILLIS >= $fromMillis AND ADDED_BY_DATE_MILLIS <= $toMillis',
         );
       }
 
-      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
-      print(queryText);
-      print("queryTextqueryTextqueryTextqueryText");
+      final filters =
+      filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      print("Algolia Filters => $filters");
+
       final searchParams = SearchForHits(
         indexName: 'service agreement advanced search',
         query: queryText?.trim() ?? "",
@@ -25422,29 +25483,44 @@ class AdminProvider with ChangeNotifier {
         filters: filters,
       );
 
-      SearchResponses response = await _service.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      final response = await _service.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams],
+        ),
       );
-      print(response);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      // Pagination meta
-      serviceAgreementDocCount = result['nbHits'] ?? hits.length;
-      serviceAgreementTotalPages = result['nbPages'] ?? 1;
-      serviceAgreementCurrentPageIndex = result['page'] ?? 0;
-      print(hits.first);
-      print("xjkbhbfg");
-      // Map safely
+      print("Total Hits => ${hits.length}");
+
+      if (hits.isNotEmpty) {
+        print(
+          "ADDED_BY_DATE_MILLIS => ${hits.first['ADDED_BY_DATE_MILLIS']}",
+        );
+      }
+
+      serviceAgreementDocCount =
+          result['nbHits'] ?? hits.length;
+
+      serviceAgreementTotalPages =
+          result['nbPages'] ?? 1;
+
+      serviceAgreementCurrentPageIndex =
+          result['page'] ?? 0;
+
       return hits.asMap().entries.map((entry) {
         final index = entry.key;
         final hit = entry.value as Map;
+
         return ServiceAgreementModel.fromMap(
-            Map<String, dynamic>.from(hit), index);
+          Map<String, dynamic>.from(hit),
+          index,
+        );
       }).toList();
     } catch (e, st) {
-      print("Algolia search error: $e\n$st");
+      print("Algolia search error: $e");
+      print(st);
       return [];
     }
   }
@@ -25456,8 +25532,8 @@ class AdminProvider with ChangeNotifier {
     _selectedRouteNoForReport = 'Route';
     selectedServiceDayForReport = "Service Day";
     selectedStaffTypeReport = 'Staff Type';
-    fromCustomerReportDate = null;
-    toCustomerReportDate = null;
+    fromCustomerReportDate = DateTime.now();
+    toCustomerReportDate = DateTime.now();
     _selectedServiceAgreementFilter = "NEW";
 
     notifyListeners();
@@ -25577,6 +25653,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -25591,13 +25668,7 @@ class AdminProvider with ChangeNotifier {
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      final dateTimeStr = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(
-              DateTime.fromMillisecondsSinceEpoch(
-                settlement.addedByDateMillis!,
-              ),
-            )
-          : '';
+      final dateTimeStr = settlement.addedByDateString;
 
       final row = [
         settlement.region ?? '',
@@ -25609,6 +25680,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -25620,8 +25692,8 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // Replace commas so CSV doesn't break
-      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';')).join(','));
+      // Replace commas and newlines so CSV doesn't break
+      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','));
     }
 
     // ---- DOWNLOAD CSV (WEB) ----
@@ -25671,6 +25743,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -25684,13 +25757,7 @@ class AdminProvider with ChangeNotifier {
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      final dateTimeStr = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(
-              DateTime.fromMillisecondsSinceEpoch(
-                settlement.addedByDateMillis!,
-              ),
-            )
-          : '';
+      final dateTimeStr = settlement.addedByDateString;
 
       final row = [
         settlement.region ?? '',
@@ -25703,6 +25770,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -25714,7 +25782,7 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';')).join(','));
+      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','));
     }
 
     // ---- DOWNLOAD CSV (WEB) ----
@@ -25765,6 +25833,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -25778,13 +25847,7 @@ class AdminProvider with ChangeNotifier {
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      final dateTimeStr = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(
-              DateTime.fromMillisecondsSinceEpoch(
-                settlement.addedByDateMillis!,
-              ),
-            )
-          : '';
+      final dateTimeStr = settlement.addedByDateString;
 
       final row = [
         settlement.region ?? '',
@@ -25798,6 +25861,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -25809,9 +25873,9 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // avoid breaking CSV with commas inside values
+      // avoid breaking CSV with commas and newlines inside values
       csvBuffer.writeln(
-        row.map((e) => e.replaceAll(',', ';')).join(','),
+        row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','),
       );
     }
 
@@ -25992,6 +26056,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -26005,13 +26070,7 @@ class AdminProvider with ChangeNotifier {
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      final dateTimeStr = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(
-              DateTime.fromMillisecondsSinceEpoch(
-                settlement.addedByDateMillis!,
-              ),
-            )
-          : '';
+      final dateTimeStr = settlement.addedByDateString;
 
       final row = [
         settlement.region ?? '',
@@ -26025,6 +26084,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -26036,9 +26096,9 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // Replace commas inside values so CSV doesn't break
+      // Replace commas and newlines inside values so CSV doesn't break
       csvBuffer.writeln(
-        row.map((e) => e.replaceAll(',', ';')).join(','),
+        row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','),
       );
     }
 
@@ -26091,6 +26151,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -26104,13 +26165,7 @@ class AdminProvider with ChangeNotifier {
 
     // ---- ROWS ----
     for (var settlement in filterServiceAgreementReportList) {
-      final dateTimeStr = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(
-              DateTime.fromMillisecondsSinceEpoch(
-                settlement.addedByDateMillis!,
-              ),
-            )
-          : '';
+      final dateTimeStr = settlement.addedByDateString;
 
       final row = [
         settlement.region ?? '',
@@ -26124,6 +26179,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -26135,9 +26191,9 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // Prevent comma-breaking inside CSV fields
+      // Prevent comma and newline-breaking inside CSV fields
       csvBuffer.writeln(
-        row.map((e) => e.replaceAll(',', ';')).join(','),
+        row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','),
       );
     }
 
@@ -27783,8 +27839,8 @@ class AdminProvider with ChangeNotifier {
       /// ✅ DATE FILTER
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
+          'ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -28294,7 +28350,7 @@ class AdminProvider with ChangeNotifier {
         toDate: toDate,
       );
 
-      if (!hasFilters) {
+      if (fromDate == null || toDate == null) {
         isUsingAlgoliaForDepositReport = false;
         depositReportList.clear();
         filterDepositReportList.clear();
@@ -28428,7 +28484,7 @@ class AdminProvider with ChangeNotifier {
 
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -28749,6 +28805,7 @@ class AdminProvider with ChangeNotifier {
     enquiryPages.clear();
     enquiryList.clear();
     filterEnquiryList.clear();
+    fetchSameCustomersPage(isInitial: true);
 
     notifyListeners();
 
@@ -29580,9 +29637,127 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createExcelSameCustomersReport(
-    List<CustomerModel> sameCustomers,
-  ) async {
+  Future<void> createExcelSameCustomersReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? enquiryByQuery,
+    String? executiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<CustomerModel> sameCustomers = [];
+    try {
+      debugPrint("🚀 START EXCEL EXPORT - FETCHING ALL SAME CUSTOMERS");
+
+      Query<Map<String, dynamic>> query =
+          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+
+      /// 🔹 STATUS
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty &&
+          statusQuery != "ALL") {
+        query = query.where(
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
+        );
+      }
+
+      /// 🔹 REGION
+      if (regionQuery != null && regionQuery.trim().isNotEmpty) {
+        final region = regionQuery.trim();
+        query = query.where(
+          "REGION",
+          isEqualTo: region,
+        );
+      }
+
+      /// 🔹 ROUTE
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route') {
+        query = query.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
+      }
+
+      /// 🔹 ENQUIRY BY
+      if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
+        query = query.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: enquiryByQuery.toLowerCase().trim(),
+        );
+      }
+
+      /// 🔹 EXECUTIVE
+      if (executiveQuery != null && executiveQuery.isNotEmpty) {
+        query = query.where(
+          "ADDED_BY_NAME",
+          isEqualTo: executiveQuery,
+        );
+      }
+
+      /// 🔹 FROM DATE
+      if (fromDate != null) {
+        final start = Timestamp.fromDate(fromDate);
+        query = query.where(
+          "ENQUIRY_DATE",
+          isGreaterThanOrEqualTo: start,
+        );
+      }
+
+      /// 🔹 TO DATE
+      if (toDate != null) {
+        final end = Timestamp.fromDate(
+          DateTime(
+            toDate.year,
+            toDate.month,
+            toDate.day,
+            23,
+            59,
+            59,
+          ),
+        );
+        query = query.where(
+          "ENQUIRY_DATE",
+          isLessThanOrEqualTo: end,
+        );
+      }
+
+      /// 🔹 SEARCH
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final text = queryText.trim().toLowerCase();
+        query = query.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
+      }
+
+      /// 🔹 ORDER
+      query = query.orderBy(
+        "ENQUIRY_DATE",
+        descending: true,
+      );
+
+      final querySnapshot = await query.get();
+
+      for (final doc in querySnapshot.docs) {
+        try {
+          final data = doc.data();
+          if (data == null) continue;
+          final model = CustomerModel.fromJson(data);
+          sameCustomers.add(model);
+        } catch (e) {
+          debugPrint("Error parsing same customer doc ${doc.id}: $e");
+        }
+      }
+    } catch (e, s) {
+      debugPrint("❌ ERROR FETCHING SAME CUSTOMERS FOR EXCEL: $e");
+      debugPrintStack(stackTrace: s);
+    }
+
     if (sameCustomers.isEmpty) {
       debugPrint("❌ No data to export");
       return;

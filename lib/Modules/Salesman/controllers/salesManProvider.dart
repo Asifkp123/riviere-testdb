@@ -9042,6 +9042,7 @@ class SalesManProvider extends ChangeNotifier {
     double finalTotalBillAmount =
         (salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal).toDouble();
     cancelAgreementMap.addAll({
+      "EMAIL_ID": customerData.email,
       "SALES_AMOUNT_TOTAL_ONLY": positiveOnlyGrandTotal,
       "PRODUCTS": cancelProductsMap,
       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
@@ -9197,6 +9198,7 @@ class SalesManProvider extends ChangeNotifier {
           "${uaeDate.minute.toString().padLeft(2, '0')}:"
           "${uaeDate.second.toString().padLeft(2, '0')}";
       cancelAgreementMap.addAll({
+        "EMAIL_ID": customerData.email,
         "PRODUCTS": activeProductsMap,
         "PRODUCT_IDS": activeProductsMap['PRODUCT_ID'],
         "FIVE_GALLON_BOTTLE": fiveGallonData,

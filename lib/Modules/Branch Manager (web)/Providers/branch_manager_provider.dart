@@ -10486,8 +10486,8 @@ class BranchManagerProvider extends ChangeNotifier {
     _selectedRouteNoForReport = 'Route';
     selectedServiceDayForReport = "Service Day";
     selectedStaffTypeReport = 'Staff Type';
-    fromCustomerReportDate = null;
-    toCustomerReportDate = null;
+    fromCustomerReportDate = DateTime.now();
+    toCustomerReportDate = DateTime.now();
     _selectedServiceAgreementFilter = "NEW";
 
     notifyListeners();
@@ -11248,6 +11248,9 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? toDate,
     String? serviceAgreementType,
   }) async {
+    fromDate ??= fromCustomerReportDate;
+    toDate ??= toCustomerReportDate;
+
     isLoadingServiceAgreements = true;
     notifyListeners();
 
@@ -11266,7 +11269,7 @@ class BranchManagerProvider extends ChangeNotifier {
         serviceAgreementType: serviceAgreementType,
       );
 
-      if (!hasFilters) {
+      if (fromDate == null || toDate == null) {
         isUsingAlgoliaForAgreements = false;
         serviceAgreementReportList.clear();
         filterServiceAgreementReportList.clear();
@@ -11317,8 +11320,10 @@ class BranchManagerProvider extends ChangeNotifier {
     DateTime? toDate,
     String? serviceAgreementType,
   }) async {
-    if (!isUsingAlgoliaForAgreements) return;
     if (pageIndex < 0 || pageIndex >= serviceAgreementTotalPages) return;
+
+    fromDate ??= fromCustomerReportDate;
+    toDate ??= toCustomerReportDate;
 
     isLoadingServiceAgreements = true;
     notifyListeners();
@@ -11406,8 +11411,10 @@ class BranchManagerProvider extends ChangeNotifier {
       });
 
       if (fromDate != null && toDate != null) {
+        final startOfDay = "${fromDate.year}-${fromDate.month.toString().padLeft(2,'0')}-${fromDate.day.toString().padLeft(2,'0')} 00:00:00";
+        final endOfDay = "${toDate.year}-${toDate.month.toString().padLeft(2,'0')}-${toDate.day.toString().padLeft(2,'0')} 23:59:59";
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE >= "$startOfDay" AND ADDED_BY_DATE <= "$endOfDay"',
         );
       }
 

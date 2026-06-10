@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -1290,15 +1292,39 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 120,
-              decoration: BoxDecoration(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(15)),
-                image: DecorationImage(
-                    image: NetworkImage(item.couponImage), fit: BoxFit.fill),
-                // color: Color(0xff2C3F9D),
+            CachedNetworkImage(
+              imageUrl: item.couponImage,
+              imageBuilder: (context, imageProvider) => Container(
+                height: 120,
+                decoration: BoxDecoration(
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(15)),
+                  image: DecorationImage(
+                      image: imageProvider, fit: BoxFit.fill),
+                ),
               ),
+              placeholder: (context, url) => Shimmer.fromColors(
+                baseColor: Colors.grey.shade300,
+                highlightColor: Colors.grey.shade100,
+                child: Container(
+                  height: 120,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+                  ),
+                ),
+              ),
+              errorWidget: (context, url, error) => Container(
+                height: 120,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+                ),
+                child: const Center(
+                  child: Icon(Icons.error, color: Colors.grey),
+                ),
+              ),
+            ),
               // child: Stack(
               //   children: [
               //     // Positioned(
@@ -1341,7 +1367,6 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
               //     // )
               //   ]
               // )
-            ),
             Padding(
                 padding: const EdgeInsets.all(6),
                 child: Column(
@@ -1519,10 +1544,21 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
             ),
             Expanded(
               child: Center(
-                child: Image.network(item.productImage ?? "",
-                    errorBuilder: (c, e, s) => Image.asset(
-                        "assets/galonBottle For Grid.png",
-                        height: 100)),
+                child: CachedNetworkImage(
+                  imageUrl: item.productImage ?? "",
+                  placeholder: (context, url) => Shimmer.fromColors(
+                    baseColor: Colors.grey.shade300,
+                    highlightColor: Colors.grey.shade100,
+                    child: Container(
+                      width: 100,
+                      height: 100,
+                      color: Colors.white,
+                    ),
+                  ),
+                  errorWidget: (context, url, error) => Image.asset(
+                      "assets/galonBottle For Grid.png",
+                      height: 100),
+                ),
               ),
             ),
             Padding(

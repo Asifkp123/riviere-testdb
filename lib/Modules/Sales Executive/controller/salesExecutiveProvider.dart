@@ -5316,6 +5316,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["ENQUIRY_STATUS"] = "SALE";
     enquiryMap["TOTAL_AMOUNT"] = 0;
     enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+    enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+    List<String> phoneNumbers = customerPhoneControllers
+        .map((controller) => controller.text.trim())
+        .toList();
+    enquiryMap["CUSTOMER_PHONE"] = phoneNumbers.isNotEmpty ? phoneNumbers.first : '';
+    enquiryMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
+    enquiryMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
 
     // enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
     int deposit = int.tryParse(existingDepositCt.text) ?? 0;
@@ -5788,6 +5795,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "CUSTOMER_ID": customerData.customerId,
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
+      "EMAIL_ID": customerData.email,
       "CUSTOMER_CATEGORY": customerData.classification,
       "CUSTOMER_CODE": customerData.customerCode,
       "CUSTOMER_STATUS": customerData.customerStatus,
