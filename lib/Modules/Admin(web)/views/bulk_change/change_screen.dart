@@ -478,8 +478,8 @@ class ChangeScreen extends StatelessWidget {
 
                       const SizedBox(height: 20),
                       if (
-                      (((!provider.isEnableBulkCustomerSelection) ||
-                          provider.selectedBulkCustomerListIndex.isNotEmpty)) &&
+                      (provider.isEnableBulkCustomerSelection &&
+                          provider.selectedBulkCustomerListIndex.isNotEmpty) &&
                           (((provider.selectedRegionForCustomerReport.isNotEmpty &&
                               provider.selectedRegionForCustomerReport != 'Region')) ||
                               provider.bulkFromPriceCtlr.text.trim().isNotEmpty ||

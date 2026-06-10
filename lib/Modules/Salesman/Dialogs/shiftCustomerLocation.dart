@@ -477,7 +477,8 @@ String addedByType;
                               ? categoryProvider.getLocationByRoute(
                               context,
                               categoryProvider
-                                  .selectedBuildingRoute)
+                                  .selectedBuildingRoute,
+                              categoryProvider.selectedBuildingRegion)
                               : [];
 
                           // Reset the selected location if the route changes and the current location isn't in the new list
