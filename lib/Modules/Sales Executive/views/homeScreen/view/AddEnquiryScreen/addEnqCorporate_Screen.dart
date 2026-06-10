@@ -376,7 +376,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
                   if (!provider.isOneTimeCustomer &&
-                      (value == null || value!.isEmpty)) {
+                      (value == null || value.isEmpty)) {
                     return 'Please enter email';
                   } else if (value != null && value.isNotEmpty) {
                     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {

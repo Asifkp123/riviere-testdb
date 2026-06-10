@@ -259,7 +259,7 @@ class CustomerScreen extends StatelessWidget {
                     Consumer<AdminProvider>(builder: (context, value10, child) {
                       return InkWell(
                           onTap: () async {
-                            value10.fetchInitialCustomersDetailsReport();
+                            // value10.fetchInitialCustomersDetailsReport();
                             value10.initCustomerEdit(customer);
                             callNext(
                                 CustomerEditDetailScreen(
@@ -379,23 +379,40 @@ class CustomerScreen extends StatelessWidget {
               hintText: 'Search here'),
           const SizedBox(width: 15),
           SearchButton(onTap: () {
-            adminPro.fetchInitialCustomersDetailsReport(
+            // adminPro.fetchInitialCustomersDetailsReport(
+            //   status: adminPro.selectedCustomerStatus!=''?adminPro.selectedCustomerStatus:null,
+            //
+            //   fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+            //
+            //   foc: adminPro.selectedFocForReport,
+            //   mFoc: adminPro.selectedMFocForReport,
+            //   queryText: adminPro.searchCustomerController.text,
+            //   regionQuery:
+            //       adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
+            //   routeNumber: adminPro.selectedRouteNoForReport != "Route"
+            //       ? adminPro.selectedRouteNoForReport
+            //       : null,
+            //   customerTypeQuery:
+            //       adminPro.selectedCustomerTypeForReport != "Customer Type"
+            //           ? adminPro.selectedCustomerTypeForReport
+            //           : null,
+            //   customerLocation: adminPro.selectedCustomerLocation,
+            //   customerBuildingName: adminPro.selectedBuilding,
+            //   customerBuildingNumber: adminPro.selectedBuildingNumber,
+            // );
+             adminPro.fetchCustomersDetailsAtPage(
+              0,
+              fromPetBottle:adminPro.isPetBottleFilterClicked?"Yes":null,
               status: adminPro.selectedCustomerStatus!=''?adminPro.selectedCustomerStatus:null,
-
-              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-
+              queryText: adminPro.searchCustomerController.text,
               foc: adminPro.selectedFocForReport,
               mFoc: adminPro.selectedMFocForReport,
-              queryText: adminPro.searchCustomerController.text,
-              regionQuery:
-                  adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
-              routeNumber: adminPro.selectedRouteNoForReport != "Route"
-                  ? adminPro.selectedRouteNoForReport
-                  : null,
-              customerTypeQuery:
-                  adminPro.selectedCustomerTypeForReport != "Customer Type"
-                      ? adminPro.selectedCustomerTypeForReport
-                      : null,
+              routeNumber: adminPro.selectedRouteNoForReport,
+              regionQuery: adminPro.selectedCity,
+              customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+              customerLocation: adminPro.selectedCustomerLocation,
+              customerBuildingName: adminPro.selectedBuilding,
+              customerBuildingNumber: adminPro.selectedBuildingNumber,
             );
           }),
 
@@ -582,6 +599,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                           routeNumber: dbProvider.selectedRouteNoForReport,
                           regionQuery: dbProvider.selectedCity,
                           customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                          customerLocation: dbProvider.selectedCustomerLocation,
+                          customerBuildingName: dbProvider.selectedBuilding,
+                          customerBuildingNumber: dbProvider.selectedBuildingNumber,
                         );
                 },
                 items:regions
@@ -605,6 +625,10 @@ Widget buildCustomerFiltersRow(BuildContext context) {
               onSelected: (String? selection) async {
                 if (selection != null) {
                   dbProvider.setSelectedRouteForCustomerReport(selection);
+                  await Future.wait([
+                    dbProvider.getBuildingDetailsRoutes(selection),
+                    dbProvider.loadLocationsForRoute(selection),
+                  ]);
                   // await dbProvider.fetchInitialCustomersDetailsReport(
                   //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
                   //
@@ -633,6 +657,156 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     routeNumber: dbProvider.selectedRouteNoForReport,
                     regionQuery: dbProvider.selectedCity,
                     customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                  );
+                }
+              },
+            ),
+            CustomDropdownButton(
+              height: 45,
+              width: 185,
+              key: ValueKey('buildingName _${dbProvider.selectedCity}'),
+              onChanged: (v) =>
+                  dbProvider.setSelectedBuildingNameForCustomerReport(v ?? 'Building Name'),
+              hintText: "Building Name",
+              options: dbProvider.getBuildingByRegionAndRoute(
+                context, dbProvider.selectedCity,dbProvider.selectedRouteNoForReport,
+              ),
+              onSelected: (String? selection) async {
+                if (selection != null) {
+                  dbProvider.setSelectedBuildingNameForCustomerReport(selection);
+                  // await dbProvider.fetchInitialCustomersDetailsReport(
+                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                  //
+                  //   fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                  //
+                  //   foc: dbProvider.selectedFocForReport,
+                  //   mFoc: dbProvider.selectedMFocForReport,
+                  //   queryText: dbProvider.searchCustomerController.text,
+                  //   regionQuery: dbProvider.selectedCity != "All"
+                  //       ? dbProvider.selectedCity
+                  //       : null,
+                  //   routeNumber: selection != "Route" ? selection : null,
+                  //   customerTypeQuery:
+                  //       dbProvider.selectedCustomerTypeForReport !=
+                  //               "Customer Type"
+                  //           ? dbProvider.selectedCustomerTypeForReport
+                  //           : null,
+                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+
+                  );
+                }
+              },
+            ),
+            CustomDropdownButton(
+              height: 45,
+              width: 185,
+              key: ValueKey('buildingNumber_${dbProvider.selectedCity}'),
+              onChanged: (v) =>
+                  dbProvider.setSelectedBuildingNumberForCustomerReport(v ?? 'Building Number'),
+              hintText: "Building Number",
+              options: dbProvider.getBuildingNumberByRegionAndRoute(
+               context, dbProvider.selectedCity,dbProvider.selectedRouteNoForReport,
+              ),
+              onSelected: (String? selection) async {
+                if (selection != null) {
+                  dbProvider.setSelectedBuildingNumberForCustomerReport(selection);
+                  // await dbProvider.fetchInitialCustomersDetailsReport(
+                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                  //
+                  //   fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                  //
+                  //   foc: dbProvider.selectedFocForReport,
+                  //   mFoc: dbProvider.selectedMFocForReport,
+                  //   queryText: dbProvider.searchCustomerController.text,
+                  //   regionQuery: dbProvider.selectedCity != "All"
+                  //       ? dbProvider.selectedCity
+                  //       : null,
+                  //   routeNumber: selection != "Route" ? selection : null,
+                  //   customerTypeQuery:
+                  //       dbProvider.selectedCustomerTypeForReport !=
+                  //               "Customer Type"
+                  //           ? dbProvider.selectedCustomerTypeForReport
+                  //           : null,
+                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                  );
+                }
+              },
+            ),
+            CustomDropdownButton(
+              height: 45,
+              width: 185,
+              key: ValueKey('location_${dbProvider.selectedCity}'),
+              onChanged: (v) =>
+                  dbProvider.setSelectedLocationForCustomerReport(v ?? 'Location'),
+              hintText: "Location",
+              options: dbProvider.getLocationByRoute(
+                context,
+                dbProvider.selectedRouteNoForReport,
+                dbProvider.selectedCity
+              ),
+              onSelected: (String? selection) async {
+                if (selection != null) {
+                  dbProvider.setSelectedLocationForCustomerReport(selection);
+                  // await dbProvider.fetchInitialCustomersDetailsReport(
+                  //   status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                  //
+                  //   fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                  //
+                  //   foc: dbProvider.selectedFocForReport,
+                  //   mFoc: dbProvider.selectedMFocForReport,
+                  //   queryText: dbProvider.searchCustomerController.text,
+                  //   regionQuery: dbProvider.selectedCity != "All"
+                  //       ? dbProvider.selectedCity
+                  //       : null,
+                  //   routeNumber: selection != "Route" ? selection : null,
+                  //   customerTypeQuery:
+                  //       dbProvider.selectedCustomerTypeForReport !=
+                  //               "Customer Type"
+                  //           ? dbProvider.selectedCustomerTypeForReport
+                  //           : null,
+                  // );
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                    customerLocation: dbProvider.selectedCustomerLocation,
                   );
                 }
               },
@@ -679,6 +853,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     routeNumber: dbProvider.selectedRouteNoForReport,
                     regionQuery: dbProvider.selectedCity,
                     customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
                   );
                 }
               },
@@ -727,6 +904,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     routeNumber: dbProvider.selectedRouteNoForReport,
                     regionQuery: dbProvider.selectedCity,
                     customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
                   );
                 }
               },
@@ -767,6 +947,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   routeNumber: dbProvider.selectedRouteNoForReport,
                   regionQuery: dbProvider.selectedCity,
                   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                  customerLocation: dbProvider.selectedCustomerLocation,
+                  customerBuildingName: dbProvider.selectedBuilding,
+                  customerBuildingNumber: dbProvider.selectedBuildingNumber,
                 );
               },
               child: Container(
@@ -868,6 +1051,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   routeNumber: dbProvider.selectedRouteNoForReport,
                   regionQuery: dbProvider.selectedCity,
                   customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                  customerLocation: dbProvider.selectedCustomerLocation,
+                  customerBuildingName: dbProvider.selectedBuilding,
+                  customerBuildingNumber: dbProvider.selectedBuildingNumber,
                 );
               },
               child: Container(
@@ -964,6 +1150,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     routeNumber: dbProvider.selectedRouteNoForReport,
                     regionQuery: dbProvider.selectedCity,
                     customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
                   );
 
                 },
@@ -1075,6 +1264,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     routeNumber: dbProvider.selectedRouteNoForReport,
                     regionQuery: dbProvider.selectedCity,
                     customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
                   );
                 },
               ),
@@ -1156,6 +1348,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     routeNumber: dbProvider.selectedRouteNoForReport,
                     regionQuery: dbProvider.selectedCity,
                     customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
                   );
                 },
               ),
@@ -1252,6 +1447,9 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
             );
           },
           onPreviousPage: () {
@@ -1267,6 +1465,9 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerTypeQuery: provider.selectedCustomerTypeForReport,
 
               queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
             );
           },
           onNextPage: (callType) {
@@ -1281,6 +1482,9 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               routeNumber: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),
