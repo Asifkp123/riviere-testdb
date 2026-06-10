@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -72,98 +74,122 @@ Widget AccessoriesListWidget(BuildContext context) {
                           children: [
                             // Image at the top
                             Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  image: DecorationImage(
-                                    image: NetworkImage(
-                                      accessory.productImage,
-                                    ),
-                                    fit: BoxFit.contain,
-                                  ),
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(12),
-                                    topRight: Radius.circular(12),
-                                  ),
-                                ),
-                                child: Align(
-                                  alignment: Alignment.topRight,
-                                  child: Padding(
-                                    padding: EdgeInsets.all(8.0),
-                                    child: GestureDetector(
-                                      onTap: () async {
-                                        if (custPro.addToCartLoader) return;
-                                        final added = await custPro.addToCart(
-                                          context: context,
-                                          productId: accessory.productId,
-                                          productName: accessory.productName,
-                                          productImage: accessory.productImage,
-                                          price: accessory.price,
-                                          offerPrice: accessory.offerPrice,
-                                          offerPercentage:
-                                              accessory.offerPercentage,
-                                          productCategory:
-                                              accessory.productCategory,
-                                          productPrice: accessory.productPrice,
-                                        );
-                                        if (added && context.mounted) {
-                                          showDialog(
-                                            context: context,
-                                            barrierDismissible: false,
-                                            builder: (_) {
-                                              return Center(
-                                                child: Image.asset(
-                                                    "assets/gif/cartLoading.gif"),
-                                              );
-                                            },
-                                          );
-                                          // Wait for 2 seconds
-                                          await Future.delayed(
-                                              Duration(seconds: 3));
-
-                                          // Close Dialog
-                                          if (context.mounted)
-                                            Navigator.of(context).pop();
-                                        }
-
-                                        // Change the Icon
-                                        // setState(() {
-                                        //   isItemAdded[index] = true;
-                                        // });
-                                      },
-                                      child: Container(
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: CachedNetworkImage(
+                                      imageUrl: accessory.productImage,
+                                      imageBuilder: (context, imageProvider) => Container(
                                         decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
                                           color: Colors.white,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black
-                                                  .withOpacity(0.10),
-                                              spreadRadius: 2,
-                                              blurRadius: 5,
-                                              offset: Offset(2, 2),
-                                            ),
-                                          ],
+                                          image: DecorationImage(
+                                            image: imageProvider,
+                                            fit: BoxFit.contain,
+                                          ),
+                                          borderRadius: const BorderRadius.only(
+                                            topLeft: Radius.circular(12),
+                                            topRight: Radius.circular(12),
+                                          ),
                                         ),
-                                        child: CircleAvatar(
-                                          radius: width / 19.45,
-                                          backgroundColor: Colors.transparent,
-                                          child: isInCart
-                                              ? Image.asset(
-                                                  "assets/cartImageGreen.png",
-                                                  fit: BoxFit.contain,
-                                                  height: width / 16,
-                                                )
-                                              : Icon(
-                                                  Icons.shopping_cart_outlined,
-                                                  color: Colors.black,
-                                                  size: width / 18.45,
-                                                ),
+                                      ),
+                                      placeholder: (context, url) => Shimmer.fromColors(
+                                        baseColor: Colors.grey.shade300,
+                                        highlightColor: Colors.grey.shade100,
+                                        child: Container(
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(12),
+                                              topRight: Radius.circular(12),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      errorWidget: (context, url, error) => const Center(
+                                        child: Icon(Icons.error, color: Colors.grey),
+                                      ),
+                                    ),
+                                  ),
+                                  Align(
+                                    alignment: Alignment.topRight,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: GestureDetector(
+                                        onTap: () async {
+                                          if (custPro.addToCartLoader) return;
+                                          final added = await custPro.addToCart(
+                                            context: context,
+                                            productId: accessory.productId,
+                                            productName: accessory.productName,
+                                            productImage: accessory.productImage,
+                                            price: accessory.price,
+                                            offerPrice: accessory.offerPrice,
+                                            offerPercentage:
+                                                accessory.offerPercentage,
+                                            productCategory:
+                                                accessory.productCategory,
+                                            productPrice: accessory.productPrice,
+                                          );
+                                          if (added && context.mounted) {
+                                            showDialog(
+                                              context: context,
+                                              barrierDismissible: false,
+                                              builder: (_) {
+                                                return Center(
+                                                  child: Image.asset(
+                                                      "assets/gif/cartLoading.gif"),
+                                                );
+                                              },
+                                            );
+                                            // Wait for 2 seconds
+                                            await Future.delayed(
+                                                const Duration(seconds: 3));
+
+                                            // Close Dialog
+                                            if (context.mounted) {
+                                              Navigator.of(context).pop();
+                                            }
+                                          }
+
+                                          // Change the Icon
+                                          // setState(() {
+                                          //   isItemAdded[index] = true;
+                                          // });
+                                        },
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Colors.white,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black
+                                                    .withOpacity(0.10),
+                                                spreadRadius: 2,
+                                                blurRadius: 5,
+                                                offset: const Offset(2, 2),
+                                              ),
+                                            ],
+                                          ),
+                                          child: CircleAvatar(
+                                            radius: width / 19.45,
+                                            backgroundColor: Colors.transparent,
+                                            child: isInCart
+                                                ? Image.asset(
+                                                    "assets/cartImageGreen.png",
+                                                    fit: BoxFit.contain,
+                                                    height: width / 16,
+                                                  )
+                                                : Icon(
+                                                    Icons.shopping_cart_outlined,
+                                                    color: Colors.black,
+                                                    size: width / 18.45,
+                                                  ),
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                             Padding(

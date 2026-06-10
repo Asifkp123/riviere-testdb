@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -131,14 +133,31 @@ class CouponPageGuestApp extends StatelessWidget {
                                                   flex: 4,
                                                   child: Stack(
                                                     children: [
-                                                      Container(
-                                                        width: double.infinity,
-                                                        decoration: BoxDecoration(
-                                                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                                                          image: DecorationImage(
-                                                            image: NetworkImage(item.couponImage),
-                                                            fit: BoxFit.fitHeight,
+                                                      CachedNetworkImage(
+                                                        imageUrl: item.couponImage,
+                                                        imageBuilder: (context, imageProvider) => Container(
+                                                          width: double.infinity,
+                                                          decoration: BoxDecoration(
+                                                            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                                                            image: DecorationImage(
+                                                              image: imageProvider,
+                                                              fit: BoxFit.fitHeight,
+                                                            ),
                                                           ),
+                                                        ),
+                                                        placeholder: (context, url) => Shimmer.fromColors(
+                                                          baseColor: Colors.grey.shade300,
+                                                          highlightColor: Colors.grey.shade100,
+                                                          child: Container(
+                                                            width: double.infinity,
+                                                            decoration: const BoxDecoration(
+                                                              color: Colors.white,
+                                                              borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        errorWidget: (context, url, error) => const Center(
+                                                          child: Icon(Icons.error, color: Colors.grey),
                                                         ),
                                                       ),
                                                       Positioned(
@@ -731,14 +750,31 @@ class CouponAndProductsPageGuestApp extends StatelessWidget {
                                             flex: 4,
                                             child: Stack(
                                               children: [
-                                                Container(
-                                                  width: double.infinity,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                                                    image: DecorationImage(
-                                                      image: NetworkImage(item.couponImage),
-                                                      fit: BoxFit.fitHeight,
+                                                CachedNetworkImage(
+                                                  imageUrl: item.couponImage,
+                                                  imageBuilder: (context, imageProvider) => Container(
+                                                    width: double.infinity,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                                                      image: DecorationImage(
+                                                        image: imageProvider,
+                                                        fit: BoxFit.fitHeight,
+                                                      ),
                                                     ),
+                                                  ),
+                                                  placeholder: (context, url) => Shimmer.fromColors(
+                                                    baseColor: Colors.grey.shade300,
+                                                    highlightColor: Colors.grey.shade100,
+                                                    child: Container(
+                                                      width: double.infinity,
+                                                      decoration: const BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  errorWidget: (context, url, error) => const Center(
+                                                    child: Icon(Icons.error, color: Colors.grey),
                                                   ),
                                                 ),
                                                 Positioned(
@@ -988,82 +1024,109 @@ class CouponAndProductsPageGuestApp extends StatelessWidget {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         // Image section
-                                        Container(
-                                          height: isWeb?130:140,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            image: DecorationImage(
-                                              image: NetworkImage(item.productImage),
-                                              fit: BoxFit.contain,
-                                            ),
-                                            borderRadius: const BorderRadius.only(
-                                              topLeft: Radius.circular(12),
-                                              topRight: Radius.circular(12),
-                                            ),
-                                          ),
-                                          child: Align(
-                                            alignment: Alignment.topRight,
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(8.0),
-                                              child: GestureDetector(
-                                                onTap: () async {
-                                                  if (custPro.addToCartLoader) return;
-                                                  final added = await custPro.addToCart(
-                                                    context: context,
-                                                    productId: item.productId,
-                                                    productName: item.productName,
-                                                    productImage: item.productImage,
-                                                    price: item.price,
-                                                    offerPrice: item.offerPrice,
-                                                    offerPercentage: item.offerPercentage,
-                                                    productCategory: item.productCategory,
-                                                    productPrice: item.productPrice,
-                                                  );
-                                                  if (added && context.mounted) {
-                                                    showDialog(
-                                                      context: context,
-                                                      barrierDismissible: false,
-                                                      builder: (_) {
-                                                        return Center(
-                                                          child: Image.asset("assets/gif/cartLoading.gif"),
-                                                        );
-                                                      },
-                                                    );
-                                                    await Future.delayed(const Duration(seconds: 3));
-                                                    if (context.mounted) Navigator.of(context).pop();
-                                                  }
-                                                },
-                                                child: Container(
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color: Colors.white,
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.black.withOpacity(0.10),
-                                                        spreadRadius: 2,
-                                                        blurRadius: 5,
-                                                        offset: const Offset(2, 2),
+                                        SizedBox(
+                                          height: isWeb ? 130 : 140,
+                                          child: Stack(
+                                            children: [
+                                              Positioned.fill(
+                                                child: CachedNetworkImage(
+                                                  imageUrl: item.productImage,
+                                                  imageBuilder: (context, imageProvider) => Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      image: DecorationImage(
+                                                        image: imageProvider,
+                                                        fit: BoxFit.contain,
                                                       ),
-                                                    ],
+                                                      borderRadius: const BorderRadius.only(
+                                                        topLeft: Radius.circular(12),
+                                                        topRight: Radius.circular(12),
+                                                      ),
+                                                    ),
                                                   ),
-                                                  child: CircleAvatar(
-                                                    radius: width / 19.45,
-                                                    backgroundColor: Colors.transparent,
-                                                    child: isInCart
-                                                        ? Image.asset(
-                                                      "assets/cartImageGreen.png",
-                                                      fit: BoxFit.contain,
-                                                      height: width / 16,
-                                                    )
-                                                        : Icon(
-                                                      Icons.shopping_cart_outlined,
-                                                      color: Colors.black,
-                                                      size: width / 18.45,
+                                                  placeholder: (context, url) => Shimmer.fromColors(
+                                                    baseColor: Colors.grey.shade300,
+                                                    highlightColor: Colors.grey.shade100,
+                                                    child: Container(
+                                                      decoration: const BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius: BorderRadius.only(
+                                                          topLeft: Radius.circular(12),
+                                                          topRight: Radius.circular(12),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  errorWidget: (context, url, error) => const Center(
+                                                    child: Icon(Icons.error, color: Colors.grey),
+                                                  ),
+                                                ),
+                                              ),
+                                              Align(
+                                                alignment: Alignment.topRight,
+                                                child: Padding(
+                                                  padding: const EdgeInsets.all(8.0),
+                                                  child: GestureDetector(
+                                                    onTap: () async {
+                                                      if (custPro.addToCartLoader) return;
+                                                      final added = await custPro.addToCart(
+                                                        context: context,
+                                                        productId: item.productId,
+                                                        productName: item.productName,
+                                                        productImage: item.productImage,
+                                                        price: item.price,
+                                                        offerPrice: item.offerPrice,
+                                                        offerPercentage: item.offerPercentage,
+                                                        productCategory: item.productCategory,
+                                                        productPrice: item.productPrice,
+                                                      );
+                                                      if (added && context.mounted) {
+                                                        showDialog(
+                                                          context: context,
+                                                          barrierDismissible: false,
+                                                          builder: (_) {
+                                                            return Center(
+                                                              child: Image.asset("assets/gif/cartLoading.gif"),
+                                                            );
+                                                          },
+                                                        );
+                                                        await Future.delayed(const Duration(seconds: 3));
+                                                        if (context.mounted) Navigator.of(context).pop();
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: Colors.white,
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: Colors.black.withOpacity(0.10),
+                                                            spreadRadius: 2,
+                                                            blurRadius: 5,
+                                                            offset: const Offset(2, 2),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      child: CircleAvatar(
+                                                        radius: width / 19.45,
+                                                        backgroundColor: Colors.transparent,
+                                                        child: isInCart
+                                                            ? Image.asset(
+                                                          "assets/cartImageGreen.png",
+                                                          fit: BoxFit.contain,
+                                                          height: width / 16,
+                                                        )
+                                                            : Icon(
+                                                          Icons.shopping_cart_outlined,
+                                                          color: Colors.black,
+                                                          size: width / 18.45,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
+                                            ],
                                           ),
                                         ),
                                         Padding(
