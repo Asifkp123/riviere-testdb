@@ -161,6 +161,8 @@ class ServiceAgreementModel {
 
   final String customerPhone;
 
+  final String customerEmail;
+
   final String customerType;
 
   final String route;
@@ -239,6 +241,8 @@ class ServiceAgreementModel {
 
     required this.customerPhone,
 
+    required this.customerEmail,
+
     required this.customerType,
 
     required this.route,
@@ -303,6 +307,7 @@ customerId: map['CUSTOMER_ID']?.toString() ?? '',
 customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
 customerName: map['CUSTOMER_NAME']?.toString() ?? '',
 customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
+customerEmail: map['EMAIL_ID']?.toString() ?? '',
 customerType: map['CUSTOMER_CATEGORY']?.toString() ?? '',
 route: map['ROUTE_NUMBER']?.toString() ?? '',
 region: map['REGION']?.toString() ?? '',

@@ -25653,6 +25653,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -25679,6 +25680,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -25690,8 +25692,8 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // Replace commas so CSV doesn't break
-      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';')).join(','));
+      // Replace commas and newlines so CSV doesn't break
+      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','));
     }
 
     // ---- DOWNLOAD CSV (WEB) ----
@@ -25741,6 +25743,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -25767,6 +25770,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -25778,7 +25782,7 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';')).join(','));
+      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','));
     }
 
     // ---- DOWNLOAD CSV (WEB) ----
@@ -25829,6 +25833,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -25856,6 +25861,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -25867,9 +25873,9 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // avoid breaking CSV with commas inside values
+      // avoid breaking CSV with commas and newlines inside values
       csvBuffer.writeln(
-        row.map((e) => e.replaceAll(',', ';')).join(','),
+        row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','),
       );
     }
 
@@ -26050,6 +26056,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -26077,6 +26084,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -26088,9 +26096,9 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // Replace commas inside values so CSV doesn't break
+      // Replace commas and newlines inside values so CSV doesn't break
       csvBuffer.writeln(
-        row.map((e) => e.replaceAll(',', ';')).join(','),
+        row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','),
       );
     }
 
@@ -26143,6 +26151,7 @@ class AdminProvider with ChangeNotifier {
       'Customer Name',
       'Customer ID',
       'Phone Number',
+      'Email',
       'Service Day',
       'DSR Bottles',
       'Address',
@@ -26170,6 +26179,7 @@ class AdminProvider with ChangeNotifier {
         settlement.customerName ?? '',
         settlement.customerId ?? '',
         settlement.customerPhone ?? '',
+        settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
         settlement.dsrBottle?.toString() ?? '',
         settlement.streetName ?? '',
@@ -26181,9 +26191,9 @@ class AdminProvider with ChangeNotifier {
             .map((p) => getProductQuantity(settlement, p).toString()),
       ];
 
-      // Prevent comma-breaking inside CSV fields
+      // Prevent comma and newline-breaking inside CSV fields
       csvBuffer.writeln(
-        row.map((e) => e.replaceAll(',', ';')).join(','),
+        row.map((e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' ')).join(','),
       );
     }
 

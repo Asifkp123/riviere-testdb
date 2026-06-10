@@ -778,6 +778,10 @@ class NewAgreementTable extends StatelessWidget {
                 color: black1111,
                 fontSize: 14,
                 fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(
+                color: black1111,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(
                 color: black1111,
                 fontSize: 14,
@@ -858,6 +862,10 @@ class NewAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1008,6 +1016,7 @@ class ExtraAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1059,6 +1068,10 @@ class ExtraAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1144,6 +1157,7 @@ class ReturnAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1201,6 +1215,10 @@ class ReturnAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1287,6 +1305,7 @@ class LostAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1350,6 +1369,10 @@ class LostAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1432,6 +1455,7 @@ class CancelAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Customer Name',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Customer ID',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Phone Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
+            DataColumn(label: Text('Email',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             // DataColumn(label: Text('Service Day',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('DSR Bottles',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Address',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
@@ -1496,6 +1520,10 @@ class CancelAgreementTable extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
                 DataCell(Text(model.customerPhone,style: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),)),
+                DataCell(Text(model.customerEmail,style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
