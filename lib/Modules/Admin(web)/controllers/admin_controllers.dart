@@ -28502,6 +28502,7 @@ class AdminProvider with ChangeNotifier {
     enquiryPages.clear();
     enquiryList.clear();
     filterEnquiryList.clear();
+    fetchSameCustomersPage(isInitial: true);
 
     notifyListeners();
 
@@ -29332,9 +29333,127 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createExcelSameCustomersReport(
-    List<CustomerModel> sameCustomers,
-  ) async {
+  Future<void> createExcelSameCustomersReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? enquiryByQuery,
+    String? executiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<CustomerModel> sameCustomers = [];
+    try {
+      debugPrint("🚀 START EXCEL EXPORT - FETCHING ALL SAME CUSTOMERS");
+
+      Query<Map<String, dynamic>> query =
+          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+
+      /// 🔹 STATUS
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty &&
+          statusQuery != "ALL") {
+        query = query.where(
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
+        );
+      }
+
+      /// 🔹 REGION
+      if (regionQuery != null && regionQuery.trim().isNotEmpty) {
+        final region = regionQuery.trim();
+        query = query.where(
+          "REGION",
+          isEqualTo: region,
+        );
+      }
+
+      /// 🔹 ROUTE
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route') {
+        query = query.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
+      }
+
+      /// 🔹 ENQUIRY BY
+      if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
+        query = query.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: enquiryByQuery.toLowerCase().trim(),
+        );
+      }
+
+      /// 🔹 EXECUTIVE
+      if (executiveQuery != null && executiveQuery.isNotEmpty) {
+        query = query.where(
+          "ADDED_BY_NAME",
+          isEqualTo: executiveQuery,
+        );
+      }
+
+      /// 🔹 FROM DATE
+      if (fromDate != null) {
+        final start = Timestamp.fromDate(fromDate);
+        query = query.where(
+          "ENQUIRY_DATE",
+          isGreaterThanOrEqualTo: start,
+        );
+      }
+
+      /// 🔹 TO DATE
+      if (toDate != null) {
+        final end = Timestamp.fromDate(
+          DateTime(
+            toDate.year,
+            toDate.month,
+            toDate.day,
+            23,
+            59,
+            59,
+          ),
+        );
+        query = query.where(
+          "ENQUIRY_DATE",
+          isLessThanOrEqualTo: end,
+        );
+      }
+
+      /// 🔹 SEARCH
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final text = queryText.trim().toLowerCase();
+        query = query.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
+      }
+
+      /// 🔹 ORDER
+      query = query.orderBy(
+        "ENQUIRY_DATE",
+        descending: true,
+      );
+
+      final querySnapshot = await query.get();
+
+      for (final doc in querySnapshot.docs) {
+        try {
+          final data = doc.data();
+          if (data == null) continue;
+          final model = CustomerModel.fromJson(data);
+          sameCustomers.add(model);
+        } catch (e) {
+          debugPrint("Error parsing same customer doc ${doc.id}: $e");
+        }
+      }
+    } catch (e, s) {
+      debugPrint("❌ ERROR FETCHING SAME CUSTOMERS FOR EXCEL: $e");
+      debugPrintStack(stackTrace: s);
+    }
+
     if (sameCustomers.isEmpty) {
       debugPrint("❌ No data to export");
       return;
