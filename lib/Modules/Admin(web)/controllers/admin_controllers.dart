@@ -17970,7 +17970,63 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+  void updateCustomerLocally({
+    required CustomerReportModel oldCustomer,
+    required Map<String, dynamic> editData,
+    required List<String> allPhones,
+    required List<String> serviceDays,
+  }) {
+    final index = filterCustomersReportList.indexWhere(
+          (e) => e.customerId == oldCustomer.customerId,
+    );
 
+    if (index == -1) return;
+
+    final updatedCustomer = oldCustomer.copyWith(
+      customerName: nameController.text.trim(),
+      customerPhone: phoneController.text.trim(),
+      whatsappNumber: whatsappController.text.trim(),
+      customerPhoneNumbers: allPhones,
+      customerPrice:
+      double.tryParse(priceController.text.trim()) ?? 0.0,
+      taxCategory: taxCategory,
+      customerStatus: effectiveCustomerStatus,
+      email: editData["EMAIL_ID"]?.toString() ?? "",
+      customerCategory: editData["CUSTOMER_CATEGORY"]?.toString() ?? "",
+      dndStatus: editData["DND_STATUS"]?.toString() ?? "",
+      vacationStatus: editData["VACATION_STATUS"]?.toString() ?? "",
+      route: editData["ROUTE_NUMBER"]?.toString() ?? "",
+      region: editData["REGION"]?.toString() ?? "",
+      section: editData["SECTION"]?.toString() ?? "",
+      buildingName: editData["BUILDING_NAME"]?.toString() ?? "",
+      buildingNumber: editData["BUILDING_NUMBER"]?.toString() ?? "",
+      floor: editData["FLOOR"]?.toString() ?? "",
+      roomNumber: editData["ROOM_NUMBER"]?.toString() ?? "",
+      landmark: editData["LAND_MARK"]?.toString() ?? "",
+      street: editData["STREET_NAME"]?.toString() ?? "",
+      road: editData["MAIN_ROAD"]?.toString() ?? "",
+      requiredBottles:
+      int.tryParse(editData["REQUIRED_BOTTLES"]?.toString() ?? "") ?? 0,
+      dsrBottles:
+      int.tryParse(editData["DSR_BOTTLES"]?.toString() ?? "") ?? 0,
+      vatAmount:
+      double.tryParse(editData["VAT_AMOUNT"]?.toString() ?? "") ?? 0,
+      depositCount:
+      int.tryParse(editData["DEPOSIT"]?.toString() ?? "") ?? 0,
+      facilityCount:
+      int.tryParse(editData["FACILITY"]?.toString() ?? "") ?? 0,
+      hotAndCoolDispenserCount:
+      int.tryParse(editData["HOT_AND_COOL_DISPENSOR"]?.toString() ?? "") ??
+          0,
+      remark: editData["REMARKS"]?.toString() ?? "",
+      location: editData["LOCATION"]?.toString() ?? "",
+      serviceDay: serviceDays,
+    );
+
+    filterCustomersReportList[index] = updatedCustomer;
+
+    notifyListeners();
+  }
   final Set<String> activeEditFields = {};
 
   bool isFieldEditing(String fieldKey) {

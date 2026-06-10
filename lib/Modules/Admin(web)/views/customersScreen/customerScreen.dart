@@ -259,7 +259,7 @@ class CustomerScreen extends StatelessWidget {
                     Consumer<AdminProvider>(builder: (context, value10, child) {
                       return InkWell(
                           onTap: () async {
-                            value10.fetchInitialCustomersDetailsReport();
+                            // value10.fetchInitialCustomersDetailsReport();
                             value10.initCustomerEdit(customer);
                             callNext(
                                 CustomerEditDetailScreen(
