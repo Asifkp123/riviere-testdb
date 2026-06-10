@@ -1304,7 +1304,8 @@ class CreateBuildingScreen extends StatelessWidget {
                                                   .getLocationByRoute(
                                                       context,
                                                       categoryProvider
-                                                          .selectedBuildingRoute)
+                                                          .selectedBuildingRoute,
+                                              categoryProvider.selectedBuildingRegion)
                                                   .toSet()
                                                   .toList()
                                               : [];
@@ -1900,7 +1901,8 @@ class UpdateBuildings extends StatelessWidget {
                                         ? categoryProvider.getLocationByRoute(
                                             context,
                                             categoryProvider
-                                                .selectedBuildingRoute)
+                                                .selectedBuildingRoute,
+                                    categoryProvider.selectedBuildingRegion)
                                         : [];
 
                                 // Reset the selected location if the route changes and the current location isn't in the new list
@@ -1926,6 +1928,7 @@ class UpdateBuildings extends StatelessWidget {
                                         .getLocationByRoute(
                                       context,
                                       categoryProvider.selectedBuildingRoute,
+                                        categoryProvider.selectedBuildingRegion
                                     )
                                         .map((location) {
                                       return DropdownMenuItem<String>(

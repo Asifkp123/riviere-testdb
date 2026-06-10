@@ -875,6 +875,9 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
                   ? provider.selectedCustomerTypeForReport
                   : null,
               queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
             );
           },
           onPreviousPage: () {
@@ -890,6 +893,9 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
                   ? provider.selectedCustomerTypeForReport
                   : null,
               queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
             );
           },
           onNextPage: (callType) {
@@ -905,6 +911,9 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
                   ? provider.selectedCustomerTypeForReport
                   : null,
               queryText: provider.searchCustomerController.text,
+              customerLocation: provider.selectedCustomerLocation,
+              customerBuildingName: provider.selectedBuilding,
+              customerBuildingNumber: provider.selectedBuildingNumber,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

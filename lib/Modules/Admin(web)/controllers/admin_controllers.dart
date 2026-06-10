@@ -523,10 +523,12 @@ class AdminProvider with ChangeNotifier {
 
   int _selectedIndex = 0;
   String _selectedCity = 'All';
+  String _selectedCustomerBuilding = 'All';
 
   int get selectedIndex => _selectedIndex;
 
   String get selectedCity => _selectedCity;
+  String get selectedCustomerBuilding => _selectedCustomerBuilding;
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
@@ -3031,8 +3033,47 @@ class AdminProvider with ChangeNotifier {
       return routes;
     }
   }
+  List<String> getBuildingByRegionAndRoute(BuildContext context, String region,String route) {
+    print('Region ggggggggggggggg: $region');
+    if (region == 'All') {
+      final allBuilding = buildingDetailsList.map((building) => building.buildingName).toSet().toList();
+      return allBuilding;
+    }
 
-  List<String> getLocationByRoute(BuildContext context, String route) {
+    if (region.isEmpty) {
+      return [];
+    } else {
+      final buildings = buildingDetailsList
+          .where((building) => building.buldingRegion == region&&building.route==route)
+          .map((building) => building.buildingName)
+          .toSet()
+          .toList();
+
+      print('Filtered Routes: $buildings');
+      return buildings;
+    }
+  } List<String> getBuildingNumberByRegionAndRoute(BuildContext context, String region,String route) {
+    print('Region ggggggggggggggg: $region');
+    if (region == 'All') {
+      final allBuildingNumbers = buildingDetailsList.map((building) => building.buildingNumber).toSet().toList();
+      return allBuildingNumbers;
+    }
+
+    if (region.isEmpty) {
+      return [];
+    } else {
+      final buildingNumbers = buildingDetailsList
+          .where((building) => building.buldingRegion == region&&building.route==route)
+          .map((building) => building.buildingNumber)
+          .toSet()
+          .toList();
+
+      print('Filtered Routes: $buildingNumbers');
+      return buildingNumbers;
+    }
+  }
+
+  List<String> getLocationByRoute(BuildContext context, String route,String region) {
     // Print for debugging
     print("Getting locations for route: $route");
     print("Available locations: ${locationDetailsList.length}");
@@ -3043,7 +3084,9 @@ class AdminProvider with ChangeNotifier {
       // Filter locations by the selected route
       List<String> locations = locationDetailsList
           .where((location) => location.routeNo == route)
+          .where((location) => location.regionName == region)
           .map((location) => location.locationName)
+          .toSet()
           .toList();
 
       // Print filtered locations for debugging
@@ -11900,9 +11943,13 @@ class AdminProvider with ChangeNotifier {
   String _selectedSupplier = '';
 
   String get selectedSupplier => _selectedSupplier;
-  String _selectedBuilding = '';
+  String _selectedBuilding = 'All';
+  String _selectedBuildingNumber = 'All';
+  String _selectedCustomerLocation = 'All';
 
   String get selectedBuilding => _selectedBuilding;
+  String get selectedBuildingNumber => _selectedBuildingNumber;
+  String get selectedCustomerLocation => _selectedCustomerLocation;
 
   String _selectedBuildingLocationForAddCustomer = '';
 
@@ -18306,6 +18353,9 @@ class AdminProvider with ChangeNotifier {
     String? customerVatCategory,
     String? customerCategory,
     String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
     int page = 0,
   }) async {
     try {
@@ -18396,6 +18446,10 @@ class AdminProvider with ChangeNotifier {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
+      if (customerLocation != null && customerLocation != "All"&&customerLocation != "Location"&&
+          customerLocation.trim().isNotEmpty) {
+        filtersList.add("LOCATION:'$customerLocation'");
+      }
       if (customerPrice?.isNotEmpty ?? false) {
         final price = double.tryParse(customerPrice!);
         if (price != null) {
@@ -18405,10 +18459,16 @@ class AdminProvider with ChangeNotifier {
       if (customerStatus?.isNotEmpty ?? false) {
         filtersList.add('CUSTOMER_STATUS:"$customerStatus"');
       }
-      if (building?.isNotEmpty ?? false) {
+      if (building != null &&
+          building.trim().isNotEmpty &&
+          building != 'All'&&building != 'Building Name') {
         filtersList.add('BUILDING_NAME:"$building"');
       }
-      if (buildingNumber?.isNotEmpty ?? false) {
+      if (buildingNumber != null &&
+          buildingNumber.trim().isNotEmpty &&
+          buildingNumber != 'All'&&
+          buildingNumber != 'Building Number'
+      ) {
         filtersList.add('BUILDING_NUMBER:"$buildingNumber"');
       }
       if (customerType=='Pet Bottle Customer'?? false) {
@@ -20470,6 +20530,9 @@ class AdminProvider with ChangeNotifier {
     String? foc,
     String? mFoc,
     String? status,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -20486,6 +20549,9 @@ class AdminProvider with ChangeNotifier {
         status: status,
         customerPrice: searchPriceController.text,
         dsrBottlesQuery: dsrbottlecontroller.text,
+        customerLocation: selectedCustomerLocation,
+        customerBuildingName: selectedBuilding,
+        customerBuildingNumber:selectedBuildingNumber,
       );
 
       // if (!hasFilters) {
@@ -20511,6 +20577,9 @@ class AdminProvider with ChangeNotifier {
         customerPrice: searchPriceController.text,
         dsrBottlesQuery: dsrbottlecontroller.text,
         page: 0,
+        customerLocation: selectedCustomerLocation,
+        customerBuildingName: selectedBuilding,
+        customerBuildingNumber: selectedBuildingNumber,
       );
       print(results);
       print("results");
@@ -20526,45 +20595,41 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void>
-  fetchCustomersDetailsAtPage(
-    int pageIndex, {
-    String? fromPetBottle,
-    String? regionQuery,
-    String? routeNumber,
-    String? customerTypeQuery,
-    String? queryText,
-    String? foc,
-    String? mFoc,
-    String? status,
-  }) async {
-    if (!isUsingAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
+  Future<void> fetchCustomersDetailsAtPage(
+      int pageIndex, {
+        String? fromPetBottle,
+        String? regionQuery,
+        String? routeNumber,
+        String? customerTypeQuery,
+        String? queryText,
+        String? foc,
+        String? mFoc,
+        String? status,
+        String? customerBuildingName,
+        String? customerBuildingNumber,
+        String? customerLocation,
+      }) async {
+    // if (!isUsingAlgolia) return;
+
+    // Allow page 0 on first load
+    if (pageIndex < 0) return;
+
+    // Only validate against total pages after we know total pages
+    if (customersTotalPages > 0 &&
+        pageIndex >= customersTotalPages) {
+      return;
+    }
 
     isLoadingCustomers = true;
     notifyListeners();
 
     try {
-      // if (isPetBottleFilterClicked) {
-      //   // Local pagination for pet bottle customers
-      //   int start = pageIndex * customersPageSize;
-      //   int end = (pageIndex + 1) * customersPageSize;
-      //   if (end > fullPetBottleCustomersReportList.length) {
-      //     end = fullPetBottleCustomersReportList.length;
-      //   }
-      //
-      //   final results = fullPetBottleCustomersReportList.sublist(start, end);
-      //   assignSerialNumbers(
-      //     results,
-      //     start: pageIndex * customersPageSize + 1,
-      //   );
-      //   customersCurrentPageIndex = pageIndex;
-      //   _processFetchedDataForCustomers(results);
-      // } else {
-      // Normal Algolia pagination
+      print("Loading page: $pageIndex");
+      print("Current total pages: $customersTotalPages");
+
       final results = await searchAllCustomers(
-        fromPetBottle: fromPetBottle,
         page: pageIndex,
+        fromPetBottle: fromPetBottle,
         regionQuery: regionQuery,
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
@@ -20574,14 +20639,26 @@ class AdminProvider with ChangeNotifier {
         statusQuery: status,
         customerPrice: searchPriceController.text,
         dsrBottlesQuery: dsrbottlecontroller.text,
+        customerLocation: customerLocation,
+        buildingNumber: customerBuildingNumber,
+        building: customerBuildingName,
       );
-      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
+
+      assignSerialNumbers(
+        results,
+        start: pageIndex * customersPageSize + 1,
+      );
+
       customersCurrentPageIndex = pageIndex;
 
       _processFetchedDataForCustomers(results);
-      // }
-    } catch (e) {
-      print("Error fetching Algolia page $pageIndex: $e");
+
+      print("Loaded ${results.length} customers");
+      print("Total pages after search: $customersTotalPages");
+    } catch (e, st) {
+      print("Error fetching Algolia page $pageIndex");
+      print(e);
+      print(st);
     } finally {
       isLoadingCustomers = false;
       notifyListeners();
@@ -20599,6 +20676,9 @@ class AdminProvider with ChangeNotifier {
     String? customerPrice,
     String? dsrBottlesQuery,
     String? fromPetBottle,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
   }) {
     return [
       regionQuery,
@@ -20610,7 +20690,10 @@ class AdminProvider with ChangeNotifier {
       status,
       customerPrice,
       dsrBottlesQuery,
-      fromPetBottle
+      fromPetBottle,
+      customerLocation,
+      customerBuildingName,
+      customerBuildingNumber,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -21342,6 +21425,17 @@ class AdminProvider with ChangeNotifier {
     _selectedRouteNoForReport = route;
     notifyListeners();
   }
+  void setSelectedBuildingNameForCustomerReport(String value) {
+    _selectedBuilding = value;
+    notifyListeners();
+  }  void setSelectedBuildingNumberForCustomerReport(String value) {
+    _selectedBuildingNumber = value;
+    notifyListeners();
+  }
+  void setSelectedLocationForCustomerReport(String value) {
+    _selectedCustomerLocation = value;
+    notifyListeners();
+  }
 
   void setSelectedRouteForRoutes(String route) {
     _selectedRouteNoForReport = route;
@@ -22063,6 +22157,9 @@ class AdminProvider with ChangeNotifier {
     selectedValueforreport = '';
     selectedExecutive = '';
     selectedServiceDayForReport = '';
+    _selectedBuilding='';
+    _selectedBuildingNumber='';
+    _selectedCustomerLocation='';
 
     fromCustomerReportDate = null;
     toCustomerReportDate = null;

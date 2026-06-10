@@ -214,31 +214,41 @@ class SidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(9);
                   adminProvider.showAddCustomer = false;
                   adminProvider.refreshCustomerReport();
-                  adminProvider.fetchInitialCustomersDetailsReport(
-                    status: adminProvider.selectedCustomerStatus.isNotEmpty
-                        ? adminProvider.selectedCustomerStatus
-                        : null,
-                    fromPetBottle:
-                    adminProvider.isPetBottleFilterClicked
-                        ? "Yes"
-                        : null,
+                   adminProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:adminProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: adminProvider.selectedCustomerStatus!=''?adminProvider.selectedCustomerStatus:null,
+                    queryText: adminProvider.searchCustomerController.text,
                     foc: adminProvider.selectedFocForReport,
                     mFoc: adminProvider.selectedMFocForReport,
-                    queryText:
-                    adminProvider.searchCustomerController.text,
-                    regionQuery:
-                    adminProvider.selectedCity != "All"
-                        ? adminProvider.selectedCity
-                        : null,
-                    routeNumber:
-                    adminProvider.selectedRouteNoForReport != "Route"
-                        ? adminProvider.selectedRouteNoForReport
-                        : null,
-                    customerTypeQuery:
-                    adminProvider.selectedCustomerTypeForReport != "Customer Type"
-                        ? adminProvider.selectedCustomerTypeForReport
-                        : null,
+                    routeNumber: adminProvider.selectedRouteNoForReport,
+                    regionQuery: adminProvider.selectedCity,
+                    customerTypeQuery: adminProvider.selectedCustomerTypeForReport,
+                     customerLocation: adminProvider.selectedCustomerLocation,
+                     customerBuildingName: adminProvider.selectedBuilding,
+                     customerBuildingNumber: adminProvider.selectedBuildingNumber,
                   );
+                  // adminProvider.fetchInitialCustomersDetailsReport(
+                  //   status: adminProvider.selectedCustomerStatus!=''?adminProvider.selectedCustomerStatus:null,
+                  //
+                  //   fromPetBottle: adminProvider.isPetBottleFilterClicked?"Yes":null,
+                  //
+                  //   foc: adminProvider.selectedFocForReport,
+                  //   mFoc: adminProvider.selectedMFocForReport,
+                  //   queryText: adminProvider.searchCustomerController.text,
+                  //   regionQuery:
+                  //   adminProvider.selectedCity != "All" ? adminProvider.selectedCity : null,
+                  //   routeNumber: adminProvider.selectedRouteNoForReport != "Route"
+                  //       ? adminProvider.selectedRouteNoForReport
+                  //       : null,
+                  //   customerTypeQuery:
+                  //   adminProvider.selectedCustomerTypeForReport != "Customer Type"
+                  //       ? adminProvider.selectedCustomerTypeForReport
+                  //       : null,
+                  //   customerLocation: adminProvider.selectedCustomerLocation,
+                  //   customerBuildingName: adminProvider.selectedBuilding,
+                  //   customerBuildingNumber: adminProvider.selectedBuildingNumber,
+                  // );
                 }),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
