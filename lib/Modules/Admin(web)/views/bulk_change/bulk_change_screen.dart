@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 
+import '../../../../Constants/report_section_widgets.dart';
 import 'change_screen.dart';
 
 class BulkChangeScreen extends StatelessWidget {
@@ -233,6 +234,44 @@ class BulkChangeScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(30.0),
                     ),
                   ),
+                ),
+              ),
+              SizedBox(
+                width: 50,
+                height: 50,
+                child: ExcelDownloadButton(
+                    onTap:()async{
+                      final filteredList = provider.bulkChangeList.where((item) {
+                        if (provider.searchQuery.isEmpty) return true;
+                        final query = provider.searchQuery.toLowerCase();
+                        return item.fromRegion.toLowerCase().contains(query) ||
+                            item.fromRoute.toLowerCase().contains(query) ||
+                            item.fromLocation.toLowerCase().contains(query) ||
+                            item.fromBuilding.toLowerCase().contains(query) ||
+                            item.fromBuildingNumber.toLowerCase().contains(query) ||
+                            item.fromSalesExecutive.toLowerCase().contains(query) ||
+                            item.fromSalesMan.toLowerCase().contains(query) ||
+                            item.fromCustomerPrice.toString().toLowerCase().contains(query)||
+                            item.fromCustomerStatus.toLowerCase().contains(query)||
+                            item.fromVatCategory.toLowerCase().contains(query)||
+                            item.fromCustomerCategory.toLowerCase().contains(query)||
+                            item.fromCustomerType.toLowerCase().contains(query)||
+                            item.toRegion.toLowerCase().contains(query) ||
+                            item.toRoute.toLowerCase().contains(query) ||
+                            item.toLocation.toLowerCase().contains(query) ||
+                            item.toBuilding.toLowerCase().contains(query) ||
+                            item.toBuildingNumber.toLowerCase().contains(query) ||
+                            item.toSalesExecutive.toLowerCase().contains(query) ||
+                            item.toSalesMan.toLowerCase().contains(query)||
+                            item.toCustomerPrice.toString().toLowerCase().contains(query)||
+                            item.toCustomerStatus.toLowerCase().contains(query)||
+                            item.toVatCategory.toLowerCase().contains(query)||
+                            item.toCustomerType.toLowerCase().contains(query)||
+                            item.toCustomerCategory.toLowerCase().contains(query);
+                      }).toList();
+                      print("Bulk List Count: ${provider.bulkChangeList.length}");
+                      print("Filtered List Count: ${filteredList.length}");
+                     await provider.downloadBulkChangeReportAsExcel(filteredList);}
                 ),
               ),
             ],

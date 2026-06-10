@@ -32340,4 +32340,217 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController bulkFromPriceCtlr = TextEditingController();
   TextEditingController bulkToPriceCtlr = TextEditingController();
+
+  Future<void> downloadBulkChangeReportAsExcel(
+      List<BulkChangeModel> filteredList) async {
+    try {
+      final excel = Excel.createExcel();
+
+      // Use the default sheet instead of renaming
+      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+      final Sheet sheet = excel[sheetName];
+
+      // ================= TITLE STYLE =================
+      final titleStyle = CellStyle(
+        fontColorHex: '#000000',
+        bold: true,
+        fontSize: 16,
+
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
+
+        textWrapping: TextWrapping.WrapText,
+      );
+
+      // ================= HEADER STYLE =================
+      final headerStyle = CellStyle(
+        backgroundColorHex: '#87CEEB',
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
+      );
+      final headers = [
+        'SL No',
+        'Added Date',
+        'Added By',
+
+        // From
+        'From Region',
+        'From Route',
+        'From Location',
+        'From Building',
+        'From Building No',
+        'From Sales Executive',
+        'From Salesman',
+        'From Service Day',
+        'From Customer Price',
+        'From Customer Status',
+        'From Customer Category',
+        'From Customer Type',
+        'From VAT Category',
+
+        // To
+        'To Region',
+        'To Route',
+        'To Location',
+        'To Building',
+        'To Building No',
+        'To Sales Executive',
+        'To Salesman',
+        'To Service Day',
+        'To Customer Price',
+        'To Customer Status',
+        'To Customer Category',
+        'To Customer Type',
+        'To VAT Category',
+      ];
+      // ================= TITLE =================
+      sheet.merge(
+        CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
+        CellIndex.indexByColumnRow(
+          columnIndex: headers.length - 1,
+          rowIndex: 0,
+        ),
+      );
+      final titleCell = sheet.cell(
+        CellIndex.indexByColumnRow(
+          columnIndex: 0,
+          rowIndex: 0,
+        ),
+      );
+
+      titleCell.value = 'Bulk Change Report';
+      titleCell.cellStyle = titleStyle;
+
+// Increase title row height
+      sheet.setColWidth(0, 35);
+      // ================= HEADERS =================
+
+
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 3,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = headerStyle;
+
+        sheet.setColWidth(i, 22);
+      }
+
+      // ================= DATA =================
+      int row = 4;
+      int sl = 1;
+
+      for (final item in filteredList) {
+        int col = 0;
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+          columnIndex: col++,
+          rowIndex: row,
+        ))
+            .value = sl;
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+          columnIndex: col++,
+          rowIndex: row,
+        ))
+            .value = item.addedTime != null
+            ? DateFormat('dd-MM-yyyy').format(item.addedTime!)
+            : '';
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+          columnIndex: col++,
+          rowIndex: row,
+        ))
+            .value = item.addedByName ?? '';
+
+        // FROM
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromRegion ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromRoute ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromLocation ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromBuilding ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromBuildingNumber ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromSalesExecutive ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromSalesMan ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromServiceDay.join(', ');
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromCustomerPrice?.toString() ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromCustomerStatus ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromCustomerCategory ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromCustomerType ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.fromVatCategory ?? '';
+
+        // TO
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toRegion ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toRoute ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toLocation ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toBuilding ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toBuildingNumber ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toSalesExecutive ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toSalesMan ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toServiceDay.join(', ');
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toCustomerPrice?.toString() ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toCustomerStatus ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toCustomerCategory ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toCustomerType ?? '';
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row)).value =
+            item.toVatCategory ?? '';
+
+        row++;
+        sl++;
+      }
+
+      // ================= SAVE =================
+      final bytes = excel.save();
+
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob(
+          [Uint8List.fromList(bytes)],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute('download', 'bulk_change_report.xlsx')
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Excel Export Error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
 }
