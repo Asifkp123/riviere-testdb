@@ -157,18 +157,21 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
 
     return PopScope(
       canPop: false,
-      child: Consumer<ServiceAgreementProviderForSE>(
-        builder: (context, provider, child) {
+      child: Consumer2<ServiceAgreementProviderForSE, SalesManProvider>(
+        builder: (context, provider, salesmanPro, child) {
           // 🔍 DEBUG PRINTS
           print("🔍 DEBUG AgreementRecieptScreen build - AppBar Title:");
           print("   selectedIndex: ${provider.selectedIndex}");
           print("   isAccessoryGenerated: ${provider.isAccessoryGenerated}");
           print("   agreementItems.length: ${widget.agreementItems.length}");
           
+          final String billId = "${widget.customerData.route}_${widget.docId}";
+          final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, billId) == "YES";
+
           // Determine title based on selectedIndex and isAccessoryGenerated
           // Show Tax Invoice if selectedIndex == 1 OR if no agreement (isAccessoryGenerated == false)
           final String appBarTitle = (provider.selectedIndex == 1 || !provider.isAccessoryGenerated) 
-              ? "Tax Invoice" 
+              ? (showDeliveryNote ? "Delivery Note" : "Tax Invoice")
               : 'Service Agreement';
           
           print("   Calculated title: $appBarTitle");
@@ -217,687 +220,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                               ? Column(
                             children: [
                               provider.selectedIndex == 1
-
-                              ///ASIF NEW CODE
-                                  ?
-                              // Show Tax Invoice if NOT an approved credit customer (APPROVED_CREDIT_CUSTOMER == "YES" shows Delivery Note)
-                              Consumer<SalesManProvider>(
-                                builder: (context, salesmanPro, child) {
-                                  // Use route_docId format to match how bill data is stored
-                                  final String billId = "${widget.customerData.route}_${widget.docId}";
-                                  final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, billId) == "YES";
-                                  return showDeliveryNote == false ?
-                              AspectRatio(
-                                aspectRatio: 1 / 1.43,
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 20),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    // Background color of the container
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Color(0x1A000000),
-                                        // Matches #0000001A
-                                        offset: Offset(0, 0),
-                                        // No horizontal or vertical offset
-                                        blurRadius: 6,
-                                        // Creates a 6px blur
-                                        spreadRadius: 0, // No spread
-                                      ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Image.asset(
-                                                "assets/images/agitha.png",
-                                                width: 90,
-                                                height: 50,
-                                                fit: BoxFit.contain,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 7,
-                                                      fontWeight: FontWeight.w800,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 2),
-                                                  RichText(
-                                                    text: TextSpan(
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 6,
-                                                        fontWeight: FontWeight.w500,
-                                                        color: Colors.black,
-                                                        height: 1.4,
-                                                      ),
-                                                      children: [
-                                                        const TextSpan(
-                                                          text: "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi\n"
-                                                              "Tel: +9712500280\n"
-                                                              "email: accounts.riviere@agthia.com\n",
-                                                        ),
-                                                        TextSpan(
-                                                          text: "TRN: 100264623800003",
-                                                          style: GoogleFonts.inter(
-                                                            fontSize: 6.5,
-                                                            fontWeight: FontWeight.w800,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                          Text(
-                                            "Tax Invoice",
-                                            style: GoogleFonts.inter(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w800,
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      sizedBoxHT10,
-                                      Divider(
-                                        color:
-                                        grey9B9B.withOpacity(0.5),
-                                      ),
-                                      sizedBoxHT5,
-
-                                      ///bill to and invoice details row
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          // Bill to container
-                                          Expanded(
-                                            flex: 3,
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Container(
-                                                  width: double.infinity,
-                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                                                    borderRadius: BorderRadius.circular(4),
-                                                    color: Colors.white,
-                                                  ),
-                                                  child: Text(
-                                                    "Bill to",
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 7.5,
-                                                      fontWeight: FontWeight.w700,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Container(
-                                                  width: double.infinity,
-                                                  padding: const EdgeInsets.all(8),
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                                                    borderRadius: BorderRadius.circular(4),
-                                                    color: Colors.white,
-                                                  ),
-                                                  child: Consumer<SalesExecutiveProvider>(
-                                                    builder: (context34, salesExPro, child) {
-                                                      return Column(
-                                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                                        children: [
-                                                          Text(
-                                                            widget.customerData.customerName,
-                                                            style: GoogleFonts.inter(
-                                                              fontSize: 7.5,
-                                                              fontWeight: FontWeight.w600,
-                                                              color: Colors.black,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(height: 1),
-                                                          Text(
-                                                            "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},\n"
-                                                            "${widget.customerData.region}, ${widget.customerData.route}",
-                                                            style: GoogleFonts.inter(
-                                                              fontSize: 7,
-                                                              fontWeight: FontWeight.w400,
-                                                              color: Colors.black,
-                                                              height: 1.2,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(height: 1),
-                                                          Text(
-                                                            "TEL: ${widget.customerData.customerPhone}",
-                                                            style: GoogleFonts.inter(
-                                                              fontSize: 7,
-                                                              fontWeight: FontWeight.w400,
-                                                              color: Colors.black,
-                                                            ),
-                                                          ),
-                                                          if (widget.customerData.trnNumber.isNotEmpty) ...[
-                                                            const SizedBox(height: 2),
-                                                            Text(
-                                                              "TRN: ${widget.customerData.trnNumber}",
-                                                              style: GoogleFonts.inter(
-                                                                fontSize: 7.5,
-                                                                fontWeight: FontWeight.w700,
-                                                                color: Colors.black,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ],
-                                                      );
-                                                    },
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          // Date and Invoice Number table
-                                          Expanded(
-                                            flex: 2,
-                                            child: Consumer<SalesExecutiveProvider>(
-                                                builder: (context34, salesExPro, child) {
-                                                  return Column(
-                                                    children: [
-                                                      Table(
-                                                        border: TableBorder.all(
-                                                          color: grey9B9B.withOpacity(0.3),
-                                                          width: 1.0,
-                                                        ),
-                                                        columnWidths: const {
-                                                          0: FlexColumnWidth(1),
-                                                          1: FlexColumnWidth(1),
-                                                        },
-                                                        children: [
-                                                          TableRow(
-                                                            children: [
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                                  child: Text(
-                                                                    "Date",
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w700,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                                  child: Text(
-                                                                    "Invoice #",
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w700,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          TableRow(
-                                                            children: [
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                                  child: Text(
-                                                                    outputDateFormat.format(DateTime.now()),
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                                  child: Text(
-                                                                    '${widget.customerData.route}_${widget.docId}',
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                    maxLines: 1,
-                                                                    overflow: TextOverflow.ellipsis,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
-                                                  );
-                                                }),
-                                          ),
-                                        ],
-                                      ),
-
-                                      sizedBoxHT10,
-                                      ///table for items
-                                      _buildInvoiceTableAndDetails(widget.items),
-                                    ],
-                                  ),
-                                ),
-                              ):
-                              /// delivery note
-                              AspectRatio(
-                                aspectRatio: 1 / 1.43,
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 20),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    // Background color of the container
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Color(0x1A000000),
-                                        // Matches #0000001A
-                                        offset: Offset(0, 0),
-                                        // No horizontal or vertical offset
-                                        blurRadius: 6,
-                                        // Creates a 6px blur
-                                        spreadRadius: 0, // No spread
-                                      ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Image.asset(
-                                                "assets/images/agitha.png",
-                                                width: 90,
-                                                height: 50,
-                                                fit: BoxFit.contain,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 7,
-                                                      fontWeight: FontWeight.w800,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 2),
-                                                  RichText(
-                                                    text: TextSpan(
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 6,
-                                                        fontWeight: FontWeight.w500,
-                                                        color: Colors.black,
-                                                        height: 1.4,
-                                                      ),
-                                                      children: [
-                                                        const TextSpan(
-                                                          text: "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi\n"
-                                                              "Tel: +9712500280\n"
-                                                              "email: accounts.riviere@agthia.com\n",
-                                                        ),
-                                                        TextSpan(
-                                                          text: "TRN: 100264623800003",
-                                                          style: GoogleFonts.inter(
-                                                            fontSize: 6.5,
-                                                            fontWeight: FontWeight.w800,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                          Text(
-                                            "Delivery Note",
-                                            style: GoogleFonts.inter(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w800,
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      sizedBoxHT10,
-                                      Divider(
-                                        color:
-                                        grey9B9B.withOpacity(0.5),
-                                      ),
-                                      sizedBoxHT5,
-
-                                      ///bill to and invoice details row
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          // Bill to container
-                                          Expanded(
-                                            flex: 3,
-                                            child: Container(
-                                              // height: height / 8,
-                                              padding: const EdgeInsets.all(10),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(6),
-                                                border: Border.all(
-                                                  color: grey9B9B.withOpacity(0.3),
-                                                  width: 1,
-                                                ),
-                                              ),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    "Bill to:",
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 9,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                  sizedBoxHT3,
-                                                  Consumer<SalesExecutiveProvider>(
-                                                      builder: (context34, salesExPro, child) {
-                                                        return Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: [
-                                                            Text(
-                                                              widget.customerData.customerName,
-                                                              style: GoogleFonts.inter(
-                                                                fontSize: 9,
-                                                                color: Colors.black,
-                                                                fontWeight: FontWeight.w500,
-                                                              ),
-                                                            ),
-                                                            Row(
-                                                              children: [
-                                                                Text(
-                                                                  "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
-                                                                  style: GoogleFonts.inter(
-                                                                    fontSize: 9,
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                            Text(
-                                                              "TEL: ${widget.customerData.customerPhone}",
-                                                              style: GoogleFonts.inter(
-                                                                fontSize: 9,
-                                                                color: Colors.black,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                            Text(
-                                                              "${widget.customerData.region}, ${widget.customerData.route}",
-                                                              style: GoogleFonts.inter(
-                                                                fontSize: 9,
-                                                                color: Colors.black,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                            // sizedBoxHT3,
-
-                                                            Text(
-                                                              "${widget.customerData.location}, ${widget.customerData.mainRoad}",
-                                                              style: GoogleFonts.inter(
-                                                                fontSize: 9,
-                                                                color: Colors.black,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                            // sizedBoxHT5,
-                                                            if(widget.customerData.trnNumber.isNotEmpty)
-
-                                                              Text(
-                                                                "TRN : ${widget.customerData.trnNumber}",
-                                                                style: const TextStyle(
-                                                                  fontSize: 9,
-                                                                  color: Colors.black,
-                                                                ),
-                                                              ),
-
-                                                          ],
-                                                        );
-                                                      }),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          // Date and Invoice Number table
-                                          Expanded(
-                                            flex: 2,
-                                            child: Consumer<SalesExecutiveProvider>(
-                                                builder: (context34, salesExPro, child) {
-                                                  return Column(
-                                                    children: [
-                                                      Table(
-                                                        border: TableBorder.all(
-                                                          color: grey9B9B.withOpacity(0.3),
-                                                          width: 1.0,
-                                                        ),
-                                                        columnWidths: const {
-                                                          0: FlexColumnWidth(1),
-                                                          1: FlexColumnWidth(1),
-                                                        },
-                                                        children: [
-                                                          TableRow(
-                                                            children: [
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                                  child: Text(
-                                                                    "Date",
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w700,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                                  child: Text(
-                                                                    "Delivery Note #",
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w700,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          TableRow(
-                                                            children: [
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                                  child: Text(
-                                                                    outputDateFormat.format(DateTime.now()),
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                                  child: Text(
-                                                                    '${widget.customerData.route}_${widget.docId}',
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                    maxLines: 1,
-                                                                    overflow: TextOverflow.ellipsis,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      const SizedBox(height: 8),
-                                                      Table(
-                                                        border: TableBorder.all(
-                                                          color: grey9B9B.withOpacity(0.3),
-                                                          width: 1.0,
-                                                        ),
-                                                        columnWidths: const {
-                                                          0: FlexColumnWidth(1),
-                                                          1: FlexColumnWidth(1),
-                                                        },
-                                                        children: [
-                                                          TableRow(
-                                                            children: [
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                                  child: Text(
-                                                                    "P.O.Number",
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w700,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                                  child: Text(
-                                                                    "Terms",
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w700,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          TableRow(
-                                                            children: [
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                                  child: Text(
-                                                                    widget.customerData.poNumber!,
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              TableCell(
-                                                                verticalAlignment: TableCellVerticalAlignment.middle,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                                  child: Text(
-                                                                    "Credit",
-                                                                    textAlign: TextAlign.center,
-                                                                    style: GoogleFonts.inter(
-                                                                      fontSize: 7.5,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      color: Colors.black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
-                                                  );
-                                                }),
-                                          ),
-                                        ],
-                                      ),
-
-                                      sizedBoxHT10,
-                                      _buildInvoiceTableAndDetails(widget.items),
-                                    ],
-                                  ),
-                                ),
-                              );
-                                }
-                              )
-                                  :
-                              ///foc included
-                              ServiceAgreementContainer(
+                                  ? _buildDocumentContainer(showDeliveryNote)
+                                  : ServiceAgreementContainer(
                                 customerData: widget.customerData,
                                 totalAmount: widget.totalAmount,
                                 userPhone: widget.userPhone,
@@ -907,289 +231,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                               ),
                             ],
                           )
-                              : AspectRatio(
-                            aspectRatio: 1 / 1.43,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 20),
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                // Background color of the container
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0x1A000000),
-                                    // Matches #0000001A
-                                    offset: Offset(0, 0),
-                                    // No horizontal or vertical offset
-                                    blurRadius: 6,
-                                    // Creates a 6px blur
-                                    spreadRadius: 0, // No spread
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Image.asset(
-                                            "assets/images/agitha.png",
-                                            width: 90,
-                                            height: 50,
-                                            fit: BoxFit.contain,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
-                                                style: GoogleFonts.inter(
-                                                  fontSize: 7,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              RichText(
-                                                text: TextSpan(
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 6,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Colors.black,
-                                                    height: 1.4,
-                                                  ),
-                                                  children: [
-                                                    const TextSpan(
-                                                      text: "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi\n"
-                                                          "Tel: +9712500280\n"
-                                                          "email: accounts.riviere@agthia.com\n",
-                                                    ),
-                                                    TextSpan(
-                                                      text: "TRN: 100264623800003",
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 6.5,
-                                                        fontWeight: FontWeight.w800,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                      Text(
-                                        "Tax Invoice",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Divider(
-                                    color: grey9B9B.withOpacity(0.5),
-                                  ),
-                                  sizedBoxHT5,
-                                  // Bill to + Date/Invoice# row — matches shared PDF layout
-                                  Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Bill to container
-                                      Expanded(
-                                        flex: 3,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Container(
-                                              width: double.infinity,
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: Colors.grey.shade100,
-                                                border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                                                borderRadius: BorderRadius.circular(4),
-                                              ),
-                                              child: Text(
-                                                "Bill to:",
-                                                style: GoogleFonts.inter(
-                                                  fontSize: 7.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                            ),
-                                            Container(
-                                              width: double.infinity,
-                                              padding: const EdgeInsets.all(8),
-                                              decoration: BoxDecoration(
-                                                border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                                                borderRadius: const BorderRadius.only(
-                                                  bottomLeft: Radius.circular(4),
-                                                  bottomRight: Radius.circular(4),
-                                                ),
-                                                color: Colors.white,
-                                              ),
-                                              child: Consumer<SalesExecutiveProvider>(
-                                                builder: (context34, salesExPro, child) {
-                                                  return Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      Text(
-                                                        widget.customerData.customerName,
-                                                        style: GoogleFonts.inter(
-                                                          fontSize: 8,
-                                                          fontWeight: FontWeight.w700,
-                                                          color: Colors.black,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 2),
-                                                      Text(
-                                                        "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
-                                                        style: GoogleFonts.inter(
-                                                          fontSize: 7,
-                                                          fontWeight: FontWeight.w400,
-                                                          color: Colors.black,
-                                                        ),
-                                                      ),
-                                                      Text(
-                                                        "TEL: ${widget.customerData.customerPhone}",
-                                                        style: GoogleFonts.inter(
-                                                          fontSize: 7,
-                                                          fontWeight: FontWeight.w400,
-                                                          color: Colors.black,
-                                                        ),
-                                                      ),
-                                                      Text(
-                                                        widget.customerData.location,
-                                                        style: GoogleFonts.inter(
-                                                          fontSize: 7,
-                                                          fontWeight: FontWeight.w400,
-                                                          color: Colors.black,
-                                                        ),
-                                                      ),
-                                                      if (widget.customerData.trnNumber.isNotEmpty) ...[
-                                                        const SizedBox(height: 2),
-                                                        Text(
-                                                          "TRN: ${widget.customerData.trnNumber}",
-                                                          style: GoogleFonts.inter(
-                                                            fontSize: 7,
-                                                            fontWeight: FontWeight.w700,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ],
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      // Date and Invoice Number table
-                                      Expanded(
-                                        flex: 2,
-                                        child: Table(
-                                          border: TableBorder.all(
-                                            color: grey9B9B.withOpacity(0.3),
-                                            width: 0.8,
-                                          ),
-                                          columnWidths: const {
-                                            0: FlexColumnWidth(1),
-                                            1: FlexColumnWidth(1),
-                                          },
-                                          children: [
-                                            TableRow(
-                                              decoration: BoxDecoration(color: Colors.grey.shade100),
-                                              children: [
-                                                TableCell(
-                                                  verticalAlignment: TableCellVerticalAlignment.middle,
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                    child: Text(
-                                                      "Date",
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        fontWeight: FontWeight.w700,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  verticalAlignment: TableCellVerticalAlignment.middle,
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                                                    child: Text(
-                                                      "Invoice Number",
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        fontWeight: FontWeight.w700,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            TableRow(
-                                              children: [
-                                                TableCell(
-                                                  verticalAlignment: TableCellVerticalAlignment.middle,
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                    child: Text(
-                                                      outputDateTimeInvoiceFormat.format(DateTime.now()),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        fontWeight: FontWeight.w500,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  verticalAlignment: TableCellVerticalAlignment.middle,
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                                                    child: Text(
-                                                      '${widget.customerData.route}_${widget.docId}',
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        fontWeight: FontWeight.w500,
-                                                        color: Colors.black,
-                                                      ),
-                                                      maxLines: 2,
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  _buildInvoiceTableAndDetails(widget.items),
-                                ],
-                              ),
-                            ),
-                          ),
+                              : _buildDocumentContainer(showDeliveryNote),
                           // provider.isAccessoryGenerated
                           provider.isAccessoryGenerated &&
                               widget.items.any((item) => (item['quantity'] is num ? item['quantity'].toDouble() : double.tryParse(item['quantity'].toString()) ?? 0) > 0)
@@ -1471,7 +513,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                       billid: widget.docId,
                                       region: widget.customerData.region, context: context,
                                       model: widget.customerData,
-          
+                                      showDeliveryNote: showDeliveryNote,
                                     );
                                     var random = Random();
                                     int randomNumber = random.nextInt(99);
@@ -1547,13 +589,381 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
             ),
           ),
         ),
-          );
-        },
+      );
+    },
+  ),
+);
+  }
+
+  Widget _buildDocumentContainer(bool showDeliveryNote) {
+    final String poNumber = (widget.customerData.poNumber != null && widget.customerData.poNumber!.isNotEmpty)
+        ? widget.customerData.poNumber!
+        : 'N/A';
+
+    return AspectRatio(
+      aspectRatio: 1 / 1.43,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x1A000000),
+              offset: Offset(0, 0),
+              blurRadius: 6,
+              spreadRadius: 0,
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Image.asset(
+                      "assets/images/agitha.png",
+                      width: 90,
+                      height: 50,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
+                          style: GoogleFonts.inter(
+                            fontSize: 7,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.black,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        RichText(
+                          text: TextSpan(
+                            style: GoogleFonts.inter(
+                              fontSize: 6,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                              height: 1.4,
+                            ),
+                            children: [
+                              const TextSpan(
+                                text: "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi\n"
+                                    "Tel: +9712500280\n"
+                                    "email: accounts.riviere@agthia.com\n",
+                              ),
+                              TextSpan(
+                                text: "TRN: 100264623800003",
+                                style: GoogleFonts.inter(
+                                  fontSize: 6.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Text(
+                  showDeliveryNote ? "Delivery Note" : "Tax Invoice",
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+            sizedBoxHT10,
+            Divider(
+              color: grey9B9B.withOpacity(0.5),
+            ),
+            sizedBoxHT5,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Bill to container
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: grey9B9B.withOpacity(0.3)),
+                          borderRadius: BorderRadius.circular(4),
+                          color: Colors.white,
+                        ),
+                        child: Text(
+                          "Bill to",
+                          style: GoogleFonts.inter(
+                            fontSize: 7.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: grey9B9B.withOpacity(0.3)),
+                          borderRadius: BorderRadius.circular(4),
+                          color: Colors.white,
+                        ),
+                        child: Consumer<SalesExecutiveProvider>(
+                          builder: (context34, salesExPro, child) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.customerData.customerName,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 7.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber},\n"
+                                  "${widget.customerData.region}, ${widget.customerData.route}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 7,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.black,
+                                    height: 1.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  "TEL: ${widget.customerData.customerPhone}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 7,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                if (widget.customerData.trnNumber.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "TRN: ${widget.customerData.trnNumber}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 7.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                // Date and Invoice Number table
+                Expanded(
+                  flex: 2,
+                  child: Consumer<SalesExecutiveProvider>(
+                    builder: (context34, salesExPro, child) {
+                      return Column(
+                        children: [
+                          Table(
+                            border: TableBorder.all(
+                              color: grey9B9B.withOpacity(0.3),
+                              width: 1.0,
+                            ),
+                            columnWidths: const {
+                              0: FlexColumnWidth(1),
+                              1: FlexColumnWidth(1),
+                            },
+                            children: [
+                              TableRow(
+                                children: [
+                                  TableCell(
+                                    verticalAlignment: TableCellVerticalAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                      child: Text(
+                                        "Date",
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 7.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  TableCell(
+                                    verticalAlignment: TableCellVerticalAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                      child: Text(
+                                        showDeliveryNote ? "Delivery Note " : "Invoice #",
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 7.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              TableRow(
+                                children: [
+                                  TableCell(
+                                    verticalAlignment: TableCellVerticalAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                      child: Text(
+                                        outputDateFormat.format(DateTime.now()),
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 7.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  TableCell(
+                                    verticalAlignment: TableCellVerticalAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                      child: Text(
+                                        '${widget.customerData.route}_${widget.docId}',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 7,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          if (showDeliveryNote) ...[
+                            const SizedBox(height: 8),
+                            Table(
+                              border: TableBorder.all(
+                                color: grey9B9B.withOpacity(0.3),
+                                width: 1.0,
+                              ),
+                              columnWidths: const {
+                                0: FlexColumnWidth(1),
+                                1: FlexColumnWidth(1),
+                              },
+                              children: [
+                                TableRow(
+                                  children: [
+                                    TableCell(
+                                      verticalAlignment: TableCellVerticalAlignment.middle,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                        child: Text(
+                                          "P.O.Number",
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 7.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    TableCell(
+                                      verticalAlignment: TableCellVerticalAlignment.middle,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                        child: Text(
+                                          "Terms",
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 7.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                TableRow(
+                                  children: [
+                                    TableCell(
+                                      verticalAlignment: TableCellVerticalAlignment.middle,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                        child: Text(
+                                          poNumber,
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 7.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    TableCell(
+                                      verticalAlignment: TableCellVerticalAlignment.middle,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                        child: Text(
+                                          "Credit",
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 7.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+            sizedBoxHT10,
+            _buildInvoiceTableAndDetails(widget.items, showDeliveryNote: showDeliveryNote),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildInvoiceTableAndDetails(List<Map<String, dynamic>> rawItems) {
+  Widget _buildInvoiceTableAndDetails(List<Map<String, dynamic>> rawItems, {required bool showDeliveryNote}) {
     final _headerStyle = GoogleFonts.inter(
       fontSize: 6.5,
       fontWeight: FontWeight.w700,
@@ -1627,17 +1037,23 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                   headingRowColor: MaterialStateColor.resolveWith((states) => Colors.grey.shade100),
                   dividerThickness: 0.5,
                   showBottomBorder: true,
-                  columns: [
-                    DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("UOM", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("Quantity", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("Price\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("Taxable\nValue\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("Vat Rate\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("VAT Amt.\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                    DataColumn(label: Center(child: Text("Total\nAmount\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                  ],
+                  columns: showDeliveryNote
+                      ? [
+                          DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Quantity", textAlign: TextAlign.center, style: _headerStyle))),
+                        ]
+                      : [
+                          DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("UOM", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Quantity", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Price\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Taxable\nValue\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Vat Rate\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("VAT Amt.\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Total\nAmount\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                        ],
                   rows: filteredItems.asMap().entries.map((entry) {
                     int index = entry.key;
                     var item = entry.value;
@@ -1657,17 +1073,23 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                     String uomStr = item['uom'] ?? item['UOM'] ?? getUom(productName);
 
                     return DataRow(
-                      cells: [
-                        DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
-                        DataCell(Text(productName, style: _cellStyle)),
-                        DataCell(Center(child: Text(uomStr, style: _cellStyle))),
-                        DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
-                        DataCell(Center(child: Text(unitPrice.toStringAsFixed(4), style: _cellStyle))),
-                        DataCell(Center(child: Text(grossAmount.toStringAsFixed(2), style: _cellStyle))),
-                        DataCell(Center(child: Text(vatPercentage.toStringAsFixed(2), style: _cellStyle))),
-                        DataCell(Center(child: Text(vatAmount.toStringAsFixed(2), style: _cellStyle))),
-                        DataCell(Center(child: Text(netAmount.toStringAsFixed(2), style: _cellStyle))),
-                      ],
+                      cells: showDeliveryNote
+                          ? [
+                              DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
+                              DataCell(Text(productName, style: _cellStyle)),
+                              DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
+                            ]
+                          : [
+                              DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
+                              DataCell(Text(productName, style: _cellStyle)),
+                              DataCell(Center(child: Text(uomStr, style: _cellStyle))),
+                              DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
+                              DataCell(Center(child: Text(unitPrice.toStringAsFixed(4), style: _cellStyle))),
+                              DataCell(Center(child: Text(grossAmount.toStringAsFixed(2), style: _cellStyle))),
+                              DataCell(Center(child: Text(vatPercentage.toStringAsFixed(2), style: _cellStyle))),
+                              DataCell(Center(child: Text(vatAmount.toStringAsFixed(2), style: _cellStyle))),
+                              DataCell(Center(child: Text(netAmount.toStringAsFixed(2), style: _cellStyle))),
+                            ],
                     );
                   }).toList(),
                 ),
@@ -1679,42 +1101,44 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 175,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Please make your payments in favour of:",
-                      style: GoogleFonts.inter(
-                        fontSize: 5.5,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black,
+              showDeliveryNote
+                  ? const SizedBox(width: 175)
+                  : Container(
+                      width: 175,
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: grey9B9B.withOpacity(0.3)),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Please make your payments in favour of:",
+                            style: GoogleFonts.inter(
+                              fontSize: 5.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                            "Account Number: 0004269398061\n"
+                            "Swift Code: NRAKAEAK\n"
+                            "IBAN: AE330400000004269398061\n"
+                            "Bank Name: RAK bank\n"
+                            "Address: Abu Dhabi Branch",
+                            style: GoogleFonts.inter(
+                              fontSize: 5,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                              height: 1.2,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 1),
-                    Text(
-                      "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                      "Account Number: 0004269398061\n"
-                      "Swift Code: NRAKAEAK\n"
-                      "IBAN: AE330400000004269398061\n"
-                      "Bank Name: RAK bank\n"
-                      "Address: Abu Dhabi Branch",
-                      style: GoogleFonts.inter(
-                        fontSize: 5,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -1722,109 +1146,111 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                     width: 140,
                     child: Column(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black, width: 0.8),
+                        if (!showDeliveryNote) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.black, width: 0.8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Subtotal:",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                Text(
+                                  "AED ${subtotal.toStringAsFixed(2)}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Subtotal:",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.black,
+                          const SizedBox(height: 4),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Rounding:",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                "AED ${subtotal.toStringAsFixed(2)}",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.black,
+                                Text(
+                                  "AED 0.00",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Rounding:",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w400,
-                                  color: Colors.black,
+                          const SizedBox(height: 2),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Total Before Tax:",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                "AED 0.00",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.black,
+                                Text(
+                                  "AED ${subtotal.toStringAsFixed(2)}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Total Before Tax:",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w400,
-                                  color: Colors.black,
+                          const SizedBox(height: 2),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Total Tax Amount:",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                "AED ${subtotal.toStringAsFixed(2)}",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.black,
+                                Text(
+                                  "AED ${vatTotal.toStringAsFixed(2)}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 6.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Total Tax Amount:",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w400,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              Text(
-                                "AED ${vatTotal.toStringAsFixed(2)}",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4),
+                          const SizedBox(height: 4),
+                        ],
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                           decoration: BoxDecoration(
@@ -1920,14 +1346,6 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  // Text(
-                  //   "Carry Over: 0.00",
-                  //   style: GoogleFonts.inter(
-                  //     fontSize: 6,
-                  //     fontWeight: FontWeight.w400,
-                  //     color: Colors.black,
-                  //   ),
-                  // ),
                 ],
               ),
             ],
@@ -1948,9 +1366,9 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
           Text(
             "Note: If no comments Received from customer within 15 days, the invoice is deemed to be accepted and the amount is due as per the credit terms.",
             style: GoogleFonts.inter(
-              fontSize: 6,
-              color: Colors.grey.shade600,
+              fontSize: 5.5,
               fontWeight: FontWeight.w500,
+              color: Colors.black,
             ),
           ),
         ],
