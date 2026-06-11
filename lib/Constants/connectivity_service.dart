@@ -327,7 +327,7 @@ class ConnectivityService {
       print("🌐 CURRENT PING: $ping ms");
 
 
-      if (ping > 1000) {
+      if (ping > 1150) {
 
         print("⚠️ Slow Network");
 
