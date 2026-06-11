@@ -79,63 +79,68 @@ class InvoicePDFGenerator {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Column(
+                    pw.Row(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        pw.Text(
-                          documentTitle,
-                          style: pw.TextStyle(
-                            fontSize: 14,
-                            font: fontBold,
-                            color: PdfColors.black,
-                          ),
+                        pw.Image(
+                          pw.MemoryImage(logoImage),
+                          width: 80,
+                          height: 45,
+                          fit: pw.BoxFit.contain,
                         ),
-                        // if (!shouldShowDeliveryNote) ...[
-                        //   pw.SizedBox(height: 3),
-                        //   pw.Text(
-                        //     'TRN: 100264623800003',
-                        //     style: pw.TextStyle(
-                        //       fontSize: 11,
-                        //       font: font,
-                        //       color: PdfColors.black,
-                        //     ),
-                        //   ),
+                        pw.SizedBox(width: 8),
+                        pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
+                              style: pw.TextStyle(
+                                fontSize: 7,
+                                font: fontBold,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                            pw.SizedBox(height: 2),
+                            pw.Text(
+                              "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi",
+                              style: pw.TextStyle(
+                                  fontSize: 6,
+                                  font: font,
+                                  color: PdfColors.black),
+                            ),
+                            pw.Text(
+                              "Tel: +9712500280",
+                              style: pw.TextStyle(
+                                  fontSize: 6,
+                                  font: font,
+                                  color: PdfColors.black),
+                            ),
+                            pw.Text(
+                              "email: accounts.riviere@agthia.com",
+                              style: pw.TextStyle(
+                                  fontSize: 6,
+                                  font: font,
+                                  color: PdfColors.black),
+                            ),
+                            pw.Text(
+                              "TRN: 100264623800003",
+                              style: pw.TextStyle(
+                                fontSize: 6.5,
+                                font: fontBold,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
-                      // ],
                     ),
-                    pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.end,
-                      children: [
-                        pw.Image(pw.MemoryImage(logoImage), width: 50),
-                        pw.SizedBox(height: 2),
-                        pw.Text(
-                          'Mineral-Water',
-                          style: pw.TextStyle(
-                              font: fontMedium,
-                              fontSize: 8,
-                              color: PdfColors.black),
-                        ),
-                        pw.Text(
-                          'Desalination & Filling Factory',
-                          style: pw.TextStyle(
-                              font: font, fontSize: 8, color: PdfColors.black),
-                        ),
-                        pw.Text(
-                          'Toll Free 800 50005',
-                          style: pw.TextStyle(
-                              font: font, fontSize: 8, color: PdfColors.black),
-                        ),
-                        pw.Text(
-                          'E-mail: info@rivierewater.com',
-                          style: pw.TextStyle(
-                              font: font, fontSize: 8, color: PdfColors.black),
-                        ),
-                        pw.Text(
-                          'TRN: 100264623800003',
-                          style: pw.TextStyle(
-                              font: fontBold, fontSize: 8, color: PdfColors.black),
-                        ),
-                      ],
+                    pw.Text(
+                      documentTitle,
+                      style: pw.TextStyle(
+                        fontSize: 16,
+                        font: fontBold,
+                        color: PdfColors.black,
+                      ),
                     ),
                   ],
                 ),
@@ -324,12 +329,50 @@ class InvoicePDFGenerator {
                 ),
 
                 pw.Spacer(),
-                pw.Center(
-                  child: pw.Text(
-                      shouldShowDeliveryNote
-                          ? 'Delivery confirmed'
-                          : 'Thank you',
-                      style: pw.TextStyle(font: font, fontSize: 7)),
+
+                // Signatures row
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        pw.Container(width: 110, height: 0.8, color: PdfColors.black),
+                        pw.SizedBox(height: 3),
+                        pw.Text('Customer Signature', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
+                      ],
+                    ),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        pw.Container(width: 110, height: 0.8, color: PdfColors.black),
+                        pw.SizedBox(height: 3),
+                        pw.Text('For Riviere Mineral Water', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
+                      ],
+                    ),
+                  ],
+                ),
+
+                pw.SizedBox(height: 10),
+
+                // Dashed separator
+                pw.Row(
+                  children: List.generate(
+                    200,
+                    (i) => pw.Expanded(
+                      child: pw.Container(
+                        height: 0.5,
+                        color: i % 2 == 0 ? PdfColors.white : PdfColors.grey400,
+                      ),
+                    ),
+                  ),
+                ),
+                pw.SizedBox(height: 4),
+
+                // Footer note
+                pw.Text(
+                  'Note: If no comments Received from customer within 15 days, the invoice is deemed to be accepted and the amount is due as per the credit terms.',
+                  style: pw.TextStyle(font: font, fontSize: 5.5, color: PdfColors.grey600),
                 ),
               ],
             ),
@@ -1219,51 +1262,68 @@ class InvoicePDFGenerator {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              pw.Column(
+              pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text(
-                    showDeliveryNote ? 'Delivery Note' : 'Tax Invoice',
-                    style: pw.TextStyle(
-                      fontSize: 14,
-                      font: fontBold,
-                      color: PdfColors.black,
-                    ),
+                  pw.Image(
+                    pw.MemoryImage(logoImage),
+                    width: 80,
+                    height: 45,
+                    fit: pw.BoxFit.contain,
                   ),
-                  showDeliveryNote ? pw.SizedBox() : pw.SizedBox(height: 3),
+                  pw.SizedBox(width: 8),
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
+                        style: pw.TextStyle(
+                          fontSize: 7,
+                          font: fontBold,
+                          color: PdfColors.black,
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Text(
+                        "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi",
+                        style: pw.TextStyle(
+                            fontSize: 6,
+                            font: font,
+                            color: PdfColors.black),
+                      ),
+                      pw.Text(
+                        "Tel: +9712500280",
+                        style: pw.TextStyle(
+                            fontSize: 6,
+                            font: font,
+                            color: PdfColors.black),
+                      ),
+                      pw.Text(
+                        "email: accounts.riviere@agthia.com",
+                        style: pw.TextStyle(
+                            fontSize: 6,
+                            font: font,
+                            color: PdfColors.black),
+                      ),
+                      pw.Text(
+                        "TRN: 100264623800003",
+                        style: pw.TextStyle(
+                          fontSize: 6.5,
+                          font: fontBold,
+                          color: PdfColors.black,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.end,
-                children: [
-                  pw.Image(pw.MemoryImage(logoImage), width: 50),
-                  pw.SizedBox(height: 2),
-                  pw.Text(
-                    'Mineral-Water',
-                    style: pw.TextStyle(
-                        font: fontMedium, fontSize: 8, color: PdfColors.black),
-                  ),
-                  pw.Text(
-                    'Desalination & Filling Factory',
-                    style: pw.TextStyle(
-                        font: font, fontSize: 8, color: PdfColors.black),
-                  ),
-                  pw.Text(
-                    'Toll Free 800 50005',
-                    style: pw.TextStyle(
-                        font: font, fontSize: 8, color: PdfColors.black),
-                  ),
-                  pw.Text(
-                    'E-mail: info@rivierewater.com',
-                    style: pw.TextStyle(
-                        font: font, fontSize: 8, color: PdfColors.black),
-                  ),
-                  pw.Text(
-                    "TRN: 100264623800003",
-                    style: pw.TextStyle(
-                        font: fontBold, fontSize: 8, color: PdfColors.black),
-                  ),
-                ],
+              pw.Text(
+                showDeliveryNote ? 'Delivery Note' : 'Tax Invoice',
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  font: fontBold,
+                  color: PdfColors.black,
+                ),
               ),
             ],
           ),
@@ -1657,7 +1717,7 @@ class InvoicePDFGenerator {
                   );
                 }),
 
-          pw.SizedBox(height: 20),
+          pw.Spacer(),
 
           // Signatures row
           pw.Row(

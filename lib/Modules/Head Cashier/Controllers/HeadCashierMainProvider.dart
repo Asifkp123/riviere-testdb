@@ -6668,6 +6668,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       customersByPaymentTypeList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
@@ -6752,6 +6753,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -6925,6 +6927,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -6940,6 +6943,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -7444,6 +7448,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       customersByPaymentTypeList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
@@ -7538,6 +7543,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -7713,6 +7719,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -7730,6 +7737,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),

@@ -879,10 +879,13 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                           value:
                                               '${val.customer.countryCode} ${val.customer.whatsApp}',
                                         ),
-                                        ProfileField(
-                                          title: 'Secondary Number',
-                                          value: val.customer.phoneNumbers
-                                              .join(', '),
+                                        ...List.generate(
+                                          val.customer.phoneNumbers.length,
+                                          (index) => ProfileField(
+                                            title: _getNumberTitle(index),
+                                            value: val
+                                                .customer.phoneNumbers[index],
+                                          ),
                                         ),
                                         ProfileField(
                                           title: 'Email',
@@ -2228,4 +2231,20 @@ void callFunctionsForList(
     default:
       break;
   }
+}
+
+String _getNumberTitle(int index) {
+  const titles = [
+    'Second Number',
+    'Third Number',
+    'Fourth Number',
+    'Fifth Number',
+    'Sixth Number',
+    'Seventh Number',
+    'Eighth Number',
+    'Ninth Number',
+    'Tenth Number',
+  ];
+
+  return index < titles.length ? titles[index] : '${index + 2}th Number';
 }

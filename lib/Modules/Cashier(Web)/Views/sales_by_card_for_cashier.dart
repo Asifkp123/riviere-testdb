@@ -21,6 +21,7 @@ class SalesByCardForCashier extends StatelessWidget {
    SalesByCardForCashier({super.key,required this.fromWhere,this.item});
   @override
   Widget build(BuildContext context) {
+    print("from where in sales by card screen is $fromWhere");
     return LayoutBuilder(
       builder: (context,BoxConstraints constraints) {
         return Scaffold(
@@ -599,6 +600,7 @@ class SalesByCardForCashier extends StatelessWidget {
     const headers = [
       'SL No.',
       'Customer Name',
+      'Route',
       'Mobile number',
       'Customer Id',
       'Product',
@@ -611,9 +613,10 @@ class SalesByCardForCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.6,
       'Customer Name': 2,
+      'Route': 1.2,
       'Mobile number': 1.5,
       'Customer Id': 1.2,
-      'Product': 2.4, // 👈 a bit wider for multiple names
+      'Product': 2.4,
       'Price': 1,
       'Qty': 0.8,
       'Amount': 1.2,
@@ -676,6 +679,7 @@ class SalesByCardForCashier extends StatelessWidget {
         children: [
           _buildTopAlignedCell(iText: ['${index + 1}'], flex: 0.6, center: true),
           _buildTopAlignedCell(iText: [row['customer name'] ?? ''], flex: 2, left: true),
+          _buildTopAlignedCell(iText: [row['route'] ?? ''], flex: 1.2, center: true),
           _buildTopAlignedCell(iText: [row['customer phone'] ?? ''], flex: 1.5, center: true),
           _buildTopAlignedCell(iText: [row['customer id'] ?? ''], flex: 1.2, center: true),
 

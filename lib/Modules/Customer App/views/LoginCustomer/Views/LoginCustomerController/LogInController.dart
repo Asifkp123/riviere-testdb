@@ -1902,9 +1902,15 @@ print("########################################${querySnapshot.docs.length}#####
           await pref.setString("adminPhone", phone);
           await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
+
+          final now = DateTime.now();
+          adWebPro.fromEnquiryDate = DateTime(now.year, now.month, now.day);
+          adWebPro.toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+          adWebPro.selectedEnquiryPeriod = 'Today';
+
           adWebPro.fetchInitialEnquiriesAlgolia(
-              fromDate: null,
-              toDate: null,
+              fromDate: adWebPro.fromEnquiryDate,
+              toDate: adWebPro.toEnquiryDate,
               statusQuery: 'SAVED');
           if (kIsWeb && context.mounted) {
             try {

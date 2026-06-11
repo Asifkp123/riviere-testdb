@@ -1065,7 +1065,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // if (isEditDetails) {
       //   back(context);
       // }
-      // back(context);
+      back(context);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -20561,6 +20561,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (var region in regionsList) {
       region.isSelected = false;
     }
+    for (var region in regionList) {
+      region.isSelected = false;
+    }
+    _regionName = '';
 
     // Reset date and payment type if applicable
     _shiftingDate = DateTime.now(); // Set current date as default shifting date
@@ -23239,6 +23243,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       DateTime addedDate = DateTime.now();
       if (map['ADDED_BY_DATE'] is Timestamp) {
         addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+      } else if (map['ADDED_BY_DATE'] is String) {
+        addedDate = DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
       }
 
       String paymentType = '';
@@ -23530,6 +23536,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {
             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          } else if (map['ADDED_BY_DATE'] is String) {
+            addedDate = DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
           }
 
           String paymentType = '';
@@ -23652,6 +23660,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {
             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          } else if (map['ADDED_BY_DATE'] is String) {
+            addedDate = DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
           }
 
           String paymentType = '';

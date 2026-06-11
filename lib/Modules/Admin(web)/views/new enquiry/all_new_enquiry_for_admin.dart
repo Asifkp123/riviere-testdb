@@ -23,6 +23,8 @@ Widget allContent(BuildContext context, String selectedCity,
   final adminPro = Provider.of<AdminWebProvider>(context, listen: false);
   final paginationProvider =
       Provider.of<PaginationProvider>(context, listen: false);
+  print("listtttttttttt "+adminPro.filteradminEnquiriesList.length.toString());
+
   // final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
   // print('Rendering allContent for city: $selectedCity, paginated enquiries: ${paginatedData.length}');
 
@@ -31,7 +33,6 @@ Widget allContent(BuildContext context, String selectedCity,
       child: CircularProgressIndicator(),
     );
   }
-
   return Column(
     children: [
       Container(
@@ -50,7 +51,7 @@ Widget allContent(BuildContext context, String selectedCity,
       ),
       sizedBoxHT10,
       adminPro.filteradminEnquiriesList.isEmpty
-          ? const Center(child: Text("No enquiries found for this region"))
+          ? const Center(child: Text("No enquiries found "))
           : Expanded(
               child:
                   Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {

@@ -923,6 +923,8 @@ class CustomerReportModel {
   final List<String> customerPhoneNumbers;
   final String foc;
   final String mFoc;
+  final DateTime? inactiveDate;
+  final DateTime? joinedDate;
   CustomerReportModel(
       this.enquiryId,
       this.customerCategory,
@@ -978,9 +980,9 @@ class CustomerReportModel {
       this.creditCustomer,
       this.foc,
       this.mFoc,
-      {this.serialNo});
+      {this.serialNo, this.inactiveDate, this.joinedDate});
 
-  CustomerReportModel copyWith({
+   CustomerReportModel copyWith({
     String? customerName,
     String? customerPhone,
     List<String>? customerPhoneNumbers,
@@ -1011,6 +1013,8 @@ class CustomerReportModel {
     String? remark,
     String? location,
     List<String>? serviceDay,
+    DateTime? inactiveDate,
+    DateTime? joinedDate,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -1068,6 +1072,8 @@ class CustomerReportModel {
       creditCustomer,
       foc,
       mFoc,
+      inactiveDate: inactiveDate ?? this.inactiveDate,
+      joinedDate: joinedDate ?? this.joinedDate,
     );
   }
 
@@ -1116,9 +1122,9 @@ class CustomerReportModel {
         _parseString(map["SECTION"]),
         _parseString(map["CUSTOMER_STATUS"]),
         _parseString(map["CUSTOMER_TAX_CATEGORY"]),
-        _parseInt(map["REQUIRED_BOTTLES"]),
-        _parseInt(map["DSR_BOTTLES"]),
-        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseFiveGallonCount(map, ["DEPOSIT"], _parseInt(map["REQUIRED_BOTTLES"])),
+        _parseFiveGallonCount(map, ["FACILITY"], _parseInt(map["DSR_BOTTLES"])),
+        _parseFiveGallonCount(map, ["HOT_AND_COOL_DISPENSOR", "HOT_AND_COOL_DISPENSER"], _parseInt(map["REQUIRED_BOTTLES"])),
         map["PRODUCTS"] != null && map["PRODUCTS"] is Map
             ? Map<String, dynamic>.from(map["PRODUCTS"] as Map)
             : null,
@@ -1134,6 +1140,10 @@ class CustomerReportModel {
         _parseString(map["CREDIT_CUSTOMER"]),
         _parseString(map["EXTRA_APPROVED_FOC_COUNT"]),
         _parseString(map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
+        inactiveDate: map["INACTIVE_DATE"] != null ? _parseDate(map["INACTIVE_DATE"]) : null,
+        joinedDate: map["ADDED_BY_DATE_MILLIS"] != null
+            ? _parseDate(map["ADDED_BY_DATE_MILLIS"])
+            : (map["ADDED_DATE"] != null ? _parseDate(map["ADDED_DATE"]) : null),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1230,6 +1240,20 @@ class CustomerReportModel {
           .toList();
     }
     return [value.toString()];
+  }
+
+  static int _parseFiveGallonCount(dynamic map, List<String> keys, int fallbackValue) {
+    if (map != null && map is Map) {
+      final fg = map["FIVE_GALLON_BOTTLE"];
+      if (fg != null && fg is Map) {
+        for (final key in keys) {
+          if (fg[key] != null) {
+            return _parseInt(fg[key]);
+          }
+        }
+      }
+    }
+    return fallbackValue;
   }
 
   static DateTime _parseDate(dynamic value) {

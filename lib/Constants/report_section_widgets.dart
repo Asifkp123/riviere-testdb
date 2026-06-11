@@ -252,9 +252,9 @@ class CustomDropdownButton extends StatelessWidget {
   final String? initialValue;
   final double width;
   final double height;
-  void Function(String)? onChanged;
+  final void Function(String)? onChanged;
 
-  CustomDropdownButton({
+  const CustomDropdownButton({
     super.key,
     required this.options,
     required this.onSelected,
@@ -293,6 +293,7 @@ class CustomDropdownButton extends StatelessWidget {
         ],
       ),
       child: CustomAutocompleteNew(
+        key: ValueKey(initialValue),
         onChanged: onChanged,
         showTitle: false,
         title: "",
@@ -324,7 +325,7 @@ class CustomAutocompleteNew extends StatelessWidget {
   final String? initialValue;
   final void Function(String)? onChanged;
 
-  CustomAutocompleteNew({
+  const CustomAutocompleteNew({
     super.key,
     required this.options,
     required this.onSelected,
@@ -342,11 +343,9 @@ class CustomAutocompleteNew extends StatelessWidget {
   Widget build(BuildContext context) {
     return Autocomplete<String>(
       optionsMaxHeight: 45,
-
       initialValue: TextEditingValue(
         text: initialValue ?? '',
       ),
-
       optionsBuilder: (TextEditingValue textEditingValue) {
         if (textEditingValue.text.isEmpty) {
           return options;
@@ -358,16 +357,12 @@ class CustomAutocompleteNew extends StatelessWidget {
               .contains(textEditingValue.text.toLowerCase());
         });
       },
-
       onSelected: onSelected,
-
-      fieldViewBuilder:
-          (context, controller, focusNode, onEditingComplete) {
+      fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
         return TextField(
           controller: controller,
           focusNode: focusNode,
           onChanged: onChanged,
-
           style: textStyle ??
               GoogleFonts.poppins(
                 fontWeight: FontWeight.w400,
@@ -382,66 +377,52 @@ class CustomAutocompleteNew extends StatelessWidget {
             suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
             suffixIconConstraints:
                 const BoxConstraints(minWidth: 30, minHeight: 24),
-            contentPadding:
-            const EdgeInsets.symmetric(
+            contentPadding: const EdgeInsets.symmetric(
               horizontal: 8,
               vertical: 8,
             ),
-
             hintText: hintText,
-
             hintStyle: GoogleFonts.poppins(
                 fontSize: 12.04, fontWeight: FontWeight.w400, color: black1111),
             filled: true,
             fillColor: Colors.white,
             enabledBorder: OutlineInputBorder(
-              borderRadius:
-              BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.circular(borderRadius),
               borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius:
-              BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.circular(borderRadius),
               borderSide: BorderSide.none,
             ),
           ),
         );
       },
-
-      optionsViewBuilder:
-          (context, onSelected, optionsList) => Align(
+      optionsViewBuilder: (context, onSelected, optionsList) => Align(
         alignment: Alignment.topLeft,
         child: Material(
-          borderRadius:
-          BorderRadius.circular(borderRadius),
+          borderRadius: BorderRadius.circular(borderRadius),
           elevation: 3,
           child: Container(
             width: MediaQuery.of(context).size.width * 0.25,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius:
-              BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.circular(borderRadius),
             ),
             child: ListView.builder(
               padding: EdgeInsets.zero,
               shrinkWrap: true,
               itemCount: optionsList.length,
-
               itemBuilder: (context, index) {
-                final option =
-                optionsList.elementAt(index);
+                final option = optionsList.elementAt(index);
 
                 return InkWell(
-                  borderRadius:
-                  BorderRadius.circular(borderRadius),
-
+                  borderRadius: BorderRadius.circular(borderRadius),
                   onTap: () => onSelected(option),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                     child: Text(
                       option,
-
                       style: textStyle ??
                           GoogleFonts.poppins(
                             fontWeight: FontWeight.w400,

@@ -1711,7 +1711,7 @@
 //   //             dateProvider.setToDateCurrentReportWareHouse(selectedDate);
 //   //           }
 //   //
-//   //           // API call for Warehouse - both dates selected ആയാൽ
+//   //
 //   //           if (dateProvider.fromDateCurrentReportWareHouse != null &&
 //   //               dateProvider.toDateCurrentReportWareHouse != null) {
 //   //             await dateProvider.getWareHouseTransferReports(
@@ -1727,7 +1727,7 @@
 //   //             dateProvider.setToDateCurrentReportRoute(selectedDate);
 //   //           }
 //   //
-//   //           // API call for Route - both dates selected ആയാൽ
+//   //
 //   //           if (dateProvider.fromDateCurrentReportRoute != null &&
 //   //               dateProvider.toDateCurrentReportRoute != null) {
 //   //             await dateProvider.getRouteTransferReports(
@@ -1743,7 +1743,7 @@
 //   //             dateProvider.setToDateCurrentReportInventoryIn(selectedDate);
 //   //           }
 //   //
-//   //           // API call for Inventory In - both dates selected ആയാൽ
+//   //
 //   //           if (dateProvider.fromDateCurrentReportInventoryIn != null &&
 //   //               dateProvider.toDateCurrentReportInventoryIn != null) {
 //   //             await dateProvider.getInventoryInOutReports(
@@ -1760,7 +1760,7 @@
 //   //             dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
 //   //           }
 //   //
-//   //           // API call for Inventory Out - both dates selected ആയാൽ
+//   //
 //   //           if (dateProvider.fromDateCurrentReportInventoryOut != null &&
 //   //               dateProvider.toDateCurrentReportInventoryOut != null) {
 //   //             await dateProvider.getInventoryInOutReports(

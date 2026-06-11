@@ -1696,7 +1696,6 @@ class CustomerCareWebProvider with ChangeNotifier {
       final snapshot = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
-          .orderBy('ADDED_BY_DATE_MILLIS', descending: true) // ✅ moved sorting to DB
           .get();
 
       for (final doc in snapshot.docs) {
@@ -1733,7 +1732,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           floorNumber: data['FLOOR'] ?? '',
           roomNumber: data['ROOM_NUMBER'] ?? '',
           agreementId: data['AGREEMENT_ID'] ?? '',
-          agreementType: data['AGREEMENT_TYPE'] ?? '',
+          agreementType: (data['AGREEMENT_TYPE'] ?? data['TYPE'])?.toString() ?? '',
           customerId: data['CUSTOMER_ID'] ?? '',
           customerCode: data['CUSTOMER_CODE'] ?? '',
           customerName: data['CUSTOMER_NAME'] ?? '',
@@ -1762,16 +1761,19 @@ class CustomerCareWebProvider with ChangeNotifier {
           addedByType: data['ADDED_ADMIN_TYPE'] ?? "",
         );
 
-        /// 🔹 Add to correct group (same logic)
-        final type = agreement.agreementType;
-        if (agreements.containsKey(type)) {
-          agreements[type]!.add(agreement);
+        /// 🔹 Add to correct group (same logic, normalized to uppercase with fallback to NEW)
+        var type = agreement.agreementType.toUpperCase();
+        if (type.isEmpty || !agreements.containsKey(type)) {
+          type = 'NEW';
         }
+        agreements[type]!.add(agreement);
       }
 
-      /// ❌ Removed Dart sorting (already sorted from Firestore)
-      //
-      // notifyListeners();
+      // Sort each list in-memory descending
+      for (final list in agreements.values) {
+        list.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+      }
+
       return agreements;
 
     } catch (e) {

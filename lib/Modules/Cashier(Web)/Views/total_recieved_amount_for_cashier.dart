@@ -347,11 +347,103 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       ],
     );
   }
+
+
+  // Widget _buildMainTableSection(BuildContext context) {
+  //   var height = MediaQuery.of(context).size.height;
+  //   return LayoutBuilder(
+  //     builder: (ctx, constraints) {
+  //       return Column(
+  //         children: [
+  //           SingleChildScrollView(
+  //             scrollDirection: Axis.horizontal,
+  //             child: SizedBox(
+  //               width: 1500,
+  //               child: _buildTableHeader(),
+  //             ),
+  //           ),
+  //           fromWhere == "FINANCE" || fromWhere == "BM" || fromWhere == 'GM'
+  //               ? Expanded(
+  //             child: Consumer<FinanaceManagerMainProvider>(
+  //               builder: (context34, cashierPro, child) {
+  //                 return cashierPro.customersByCashReceivedList.isNotEmpty
+  //                     ? Scrollbar(
+  //                   thumbVisibility: true,
+  //                   child: SingleChildScrollView(
+  //                     scrollDirection: Axis.horizontal,
+  //                     child: SizedBox(
+  //                       width: 1500,
+  //                       height: constraints.maxHeight - 50,
+  //                       child: ListView.separated(
+  //                         itemCount: cashierPro.customersByCashReceivedList.length,
+  //                         separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+  //                         itemBuilder: (context, index) => _buildPaymentRow(
+  //                             cashierPro.customersByCashReceivedList[index], index),
+  //                       ),
+  //                     ),
+  //                   ),
+  //                 )
+  //                     : Container(
+  //                   height: height / 2,
+  //                   alignment: Alignment.center,
+  //                   child: Text_Widget(
+  //                     text: "No Data found",
+  //                     fontSize: font14,
+  //                     fontweight: wt500,
+  //                     color: Colors.black,
+  //                   ),
+  //                 );
+  //               },
+  //             ),
+  //           )
+  //               : Expanded(
+  //             child: Consumer<CashierProvider>(
+  //               builder: (context34, cashierPro, child) {
+  //                 final combinedList = [
+  //                   ...cashierPro.customersByCashReceivedList,
+  //                   ...cashierPro.couponReceivedList,
+  //                 ];
+  //                 return combinedList.isNotEmpty
+  //                     ? Scrollbar(
+  //                   thumbVisibility: true,
+  //                   child: SingleChildScrollView(
+  //                     scrollDirection: Axis.horizontal,
+  //                     child: SizedBox(
+  //                       width: 1500,
+  //                       height: constraints.maxHeight - 50,
+  //                       child: ListView.separated(
+  //                         itemCount: combinedList.length,
+  //                         separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+  //                         itemBuilder: (context, index) =>
+  //                             _buildPaymentRow(combinedList[index], index),
+  //                       ),
+  //                     ),
+  //                   ),
+  //                 )
+  //                     : Container(
+  //                   height: height / 2,
+  //                   alignment: Alignment.center,
+  //                   child: Text_Widget(
+  //                     text: "No Data found",
+  //                     fontSize: font14,
+  //                     fontweight: wt500,
+  //                     color: Colors.black,
+  //                   ),
+  //                 );
+  //               },
+  //             ),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
   Widget _buildTableHeader() {
     final headers = [
       'SL No.',
       'Customer Name',
       'Mobile number',
+      'Route',
       'Customer Id',
       'Product',
       'Price',
@@ -370,6 +462,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'SL No.': 0.7,
       'Customer Name': 2.0,
       'Mobile number': 1.6,
+      'Route': 1.5,
       'Customer Id': 1.5,
       'Product': 2.8,
       'Price': 1.0,
@@ -426,7 +519,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     }
 
     final flexMap = {
-      'SL No.': 0.7, 'Customer Name': 2.0, 'Mobile number': 1.6,
+      'SL No.': 0.7, 'Customer Name': 2.0, 'Mobile number': 1.6,'Route': 1.5,
       'Customer Id': 1.5, 'Product': 2.8, 'Price': 1.0, 'Qty': 0.9,
       'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
     };
@@ -577,6 +670,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
               _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flexMap['Customer Name']!, alignLeft: true),
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flexMap['Mobile number']!),
+              _buildCell(i == 0 ? (row['route'] ?? '') : '', flexMap['Route']!),
               _buildCell(i == 0 ? (row['customer id'] ?? '') : '', flexMap['Customer Id']!),
               _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
               _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),

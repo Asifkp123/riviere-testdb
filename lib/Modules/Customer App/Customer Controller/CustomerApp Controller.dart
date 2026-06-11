@@ -2425,6 +2425,8 @@ class CustomerProvider extends ChangeNotifier {
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {
             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          } else if (map['ADDED_BY_DATE'] is String) {
+            addedDate = DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
           }
 
           String paymentType = '';

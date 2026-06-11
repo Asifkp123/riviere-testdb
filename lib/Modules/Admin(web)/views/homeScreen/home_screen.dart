@@ -1,13 +1,10 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/ComplaintsCategory/complaintsCategoryScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20RequestScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addCustomerTypeScreen/addCustomerType.dart';
 import 'package:riviere/Modules/Admin(web)/views/addJobRollScreen/addjobRollScreen.dart';
@@ -16,13 +13,10 @@ import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerDetailScreenForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/new_enquiry_details_for_admin.dart';
-import 'package:riviere/Modules/Admin(web)/views/offersScreen/offersScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/addProductScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/refferalScreen/refferalScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsDashboardScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
@@ -30,49 +24,32 @@ import 'package:riviere/Modules/Admin(web)/views/routes/product_wise_sales_repor
 import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreement_screen.dart';
-import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscriptionPrizeScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
-import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
-import 'package:riviere/Providers/storeManagerProvider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:universal_html/js.dart';
-
 import '../../../../Constants/comingSoon_view.dart';
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-
 import '../../controllers/admin_web_controller.dart';
-import '../Banners/listBannersScreen.dart';
 import '../DSRclearanceForAdmin.dart';
-import '../LoginScreen/loginScreen.dart';
 import '../SalesClearancePage.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
-import '../addZoneScreen.dart';
 import '../bulk_change/bulk_change_screen.dart';
-import '../bulk_change/change_screen.dart';
-import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../composition_page.dart';
 import '../customersScreen/customerScreen.dart';
-import '../dispenserQRcode/dispenserQRcodeScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
+import '../priceRequestsScreen/priceRequestsListScreen.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 import '../same_customers/same_customers_screen.dart';
 import '../service_request/service_request_screen.dart';
-import '../priceRequestsScreen/priceRequestsListScreen.dart';
-
 
 const int _adminCouponTabIndex = 6;
 
 class HomeScreenForAdmin extends StatefulWidget {
   final String addedById, addedByName, addedByPhone;
 
-  const  HomeScreenForAdmin({
+  const HomeScreenForAdmin({
     super.key,
     required this.addedById,
     required this.addedByName,
@@ -148,8 +125,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       CompositionPage(),
       PriceRequestListScreen(),
     ];
-
-
   }
 
   Widget getMainContent(
