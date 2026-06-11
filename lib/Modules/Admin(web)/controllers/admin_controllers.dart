@@ -32343,24 +32343,12 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> downloadBulkChangeReportAsExcel(
       List<BulkChangeModel> filteredList) async {
+    print('downloadBulkChangeReportAsExcel called');
     try {
       final excel = Excel.createExcel();
 
-      excel['Bulk Change Report'];
-
-      final defaultSheet = excel.getDefaultSheet();
-
-      if (defaultSheet != null &&
-          defaultSheet != 'Bulk Change Report') {
-        try {
-          excel.delete(defaultSheet);
-        } catch (e) {
-          print('Could not delete default sheet: $e');
-        }
-      }
-
-      final Sheet sheet = excel['Bulk Change Report'];
-
+      final String sheetName = excel.getDefaultSheet()!;
+      final Sheet sheet = excel[sheetName];
       // ================= TITLE STYLE =================
       final titleStyle = CellStyle(
         fontColorHex: '#000000',
@@ -32544,7 +32532,7 @@ class AdminProvider with ChangeNotifier {
 
       // ================= SAVE =================
       final bytes = excel.save();
-
+      print('About to trigger browser download');
       if (kIsWeb && bytes != null) {
         final blob = html.Blob(
           [Uint8List.fromList(bytes)],
@@ -32554,7 +32542,7 @@ class AdminProvider with ChangeNotifier {
         final url = html.Url.createObjectUrlFromBlob(blob);
 
         html.AnchorElement(href: url)
-          ..setAttribute('download', 'bulk_change_report.xlsx')
+          ..setAttribute('download', 'Bulk Change Report.xlsx')
           ..click();
 
         html.Url.revokeObjectUrl(url);
