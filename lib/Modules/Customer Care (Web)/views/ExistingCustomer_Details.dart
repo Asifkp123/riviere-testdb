@@ -1178,9 +1178,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               .clear();
                                                           value.selectedAll =
                                                               false;
-                                                          value.regionName =
-                                                              'Dubai'; // Reses='Dubai';
-                                                          value.selectRegion(0);
                                                           value
                                                               .getCoupenProducts(
                                                                   region);

@@ -11013,42 +11013,45 @@ class ServiceAgreementsPdfExportInDb {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Container(
-                      width: 175,
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
-                        borderRadius: pw.BorderRadius.circular(4),
-                      ),
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Text(
-                            "Please make your payments in favour of:",
-                            style: pw.TextStyle(
-                              font: fontBold,
-                              fontSize: 5.5,
-                              color: PdfColors.black,
+                    if (!showDeliveryNote)
+                      pw.Container(
+                        width: 175,
+                        padding: const pw.EdgeInsets.all(5),
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
+                          borderRadius: pw.BorderRadius.circular(4),
+                        ),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              "Please make your payments in favour of:",
+                              style: pw.TextStyle(
+                                font: fontBold,
+                                fontSize: 5.5,
+                                color: PdfColors.black,
+                              ),
                             ),
-                          ),
-                          pw.SizedBox(height: 1),
-                          pw.Text(
-                            "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                            "Account Number: 0004269398061\n"
-                            "Swift Code: NRAKAEAK\n"
-                            "IBAN: AE330400000004269398061\n"
-                            "Bank Name: RAK bank\n"
-                            "Address: Abu Dhabi Branch",
-                            style: pw.TextStyle(
-                              font: font,
-                              fontSize: 5,
-                              color: PdfColors.black,
-                              height: 1.2,
+                            pw.SizedBox(height: 1),
+                            pw.Text(
+                              "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                              "Account Number: 0004269398061\n"
+                              "Swift Code: NRAKAEAK\n"
+                              "IBAN: AE330400000004269398061\n"
+                              "Bank Name: RAK bank\n"
+                              "Address: Abu Dhabi Branch",
+                              style: pw.TextStyle(
+                                font: font,
+                                fontSize: 5,
+                                color: PdfColors.black,
+                                height: 1.2,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
+                          ],
+                        ),
+                      )
+                    else
+                      pw.SizedBox(width: 175),
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.end,
                       children: [
@@ -11056,109 +11059,111 @@ class ServiceAgreementsPdfExportInDb {
                           width: 140,
                           child: pw.Column(
                             children: [
-                              pw.Container(
-                                padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                                decoration: pw.BoxDecoration(
-                                  border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                              if (!showDeliveryNote) ...[
+                                pw.Container(
+                                  padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                  decoration: pw.BoxDecoration(
+                                    border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                                  ),
+                                  child: pw.Row(
+                                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      pw.Text(
+                                        "Subtotal:",
+                                        style: pw.TextStyle(
+                                          font: fontBold,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
+                                      ),
+                                      pw.Text(
+                                        "AED ${subtotal.toStringAsFixed(2)}",
+                                        style: pw.TextStyle(
+                                          font: fontBold,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: pw.Row(
-                                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    pw.Text(
-                                      "Subtotal:",
-                                      style: pw.TextStyle(
-                                        font: fontBold,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
+                                pw.SizedBox(height: 4),
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                  child: pw.Row(
+                                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      pw.Text(
+                                        "Rounding:",
+                                        style: pw.TextStyle(
+                                          font: font,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
-                                    ),
-                                    pw.Text(
-                                      "AED ${subtotal.toStringAsFixed(2)}",
-                                      style: pw.TextStyle(
-                                        font: fontBold,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
+                                      pw.Text(
+                                        "AED 0.00",
+                                        style: pw.TextStyle(
+                                          font: fontBold,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              pw.SizedBox(height: 4),
-                              pw.Padding(
-                                padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                                child: pw.Row(
-                                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    pw.Text(
-                                      "Rounding:",
-                                      style: pw.TextStyle(
-                                        font: font,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
+                                pw.SizedBox(height: 2),
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                  child: pw.Row(
+                                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      pw.Text(
+                                        "Total Before Tax:",
+                                        style: pw.TextStyle(
+                                          font: font,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
-                                    ),
-                                    pw.Text(
-                                      "AED 0.00",
-                                      style: pw.TextStyle(
-                                        font: fontBold,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
+                                      pw.Text(
+                                        "AED ${subtotal.toStringAsFixed(2)}",
+                                        style: pw.TextStyle(
+                                          font: fontBold,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              pw.SizedBox(height: 2),
-                              pw.Padding(
-                                padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                                child: pw.Row(
-                                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    pw.Text(
-                                      "Total Before Tax:",
-                                      style: pw.TextStyle(
-                                        font: font,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
+                                pw.SizedBox(height: 2),
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                  child: pw.Row(
+                                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      pw.Text(
+                                        "Total Tax Amount:",
+                                        style: pw.TextStyle(
+                                          font: font,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
-                                    ),
-                                    pw.Text(
-                                      "AED ${subtotal.toStringAsFixed(2)}",
-                                      style: pw.TextStyle(
-                                        font: fontBold,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
+                                      pw.Text(
+                                        "AED ${vatTotal.toStringAsFixed(2)}",
+                                        style: pw.TextStyle(
+                                          font: fontBold,
+                                          fontSize: 6.5,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              pw.SizedBox(height: 2),
-                              pw.Padding(
-                                padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                                child: pw.Row(
-                                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    pw.Text(
-                                      "Total Tax Amount:",
-                                      style: pw.TextStyle(
-                                        font: font,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
-                                      ),
-                                    ),
-                                    pw.Text(
-                                      "AED ${vatTotal.toStringAsFixed(2)}",
-                                      style: pw.TextStyle(
-                                        font: fontBold,
-                                        fontSize: 6.5,
-                                        color: PdfColors.black,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              pw.SizedBox(height: 4),
+                                pw.SizedBox(height: 4),
+                              ],
                               pw.Container(
                                 padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                                 decoration: pw.BoxDecoration(
@@ -13593,6 +13598,7 @@ pw.Widget _buildInvoicePdfPage({
     vatTotal += vatAmount;
   }
   double netTotal = subtotal + vatTotal;
+  final bool isDeliveryNote = title == "Delivery Note";
 
   final headerStyle = pw.TextStyle(font: fontBold, fontSize: 6.5, color: PdfColors.black);
   final cellStyle = pw.TextStyle(font: font, fontSize: 6.5, color: PdfColors.black);
@@ -13779,7 +13785,7 @@ pw.Widget _buildInvoicePdfPage({
                         alignment: pw.Alignment.center,
                         padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 4),
                         child: pw.Text(
-                          "Invoice #",
+                          title == "Delivery Note" ? "Delivery Note #" : "Invoice #",
                           style: pw.TextStyle(
                             font: fontBold,
                             fontSize: 7.5,
@@ -13817,6 +13823,66 @@ pw.Widget _buildInvoicePdfPage({
                       ),
                     ],
                   ),
+                  if (title == "Delivery Note") ...[
+                    pw.TableRow(
+                      children: [
+                        pw.Container(
+                          alignment: pw.Alignment.center,
+                          padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                          child: pw.Text(
+                            "P.O. Number",
+                            style: pw.TextStyle(
+                              font: fontBold,
+                              fontSize: 7.5,
+                              color: PdfColors.black,
+                            ),
+                          ),
+                        ),
+                        pw.Container(
+                          alignment: pw.Alignment.center,
+                          padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                          child: pw.Text(
+                            "Terms",
+                            style: pw.TextStyle(
+                              font: fontBold,
+                              fontSize: 7.5,
+                              color: PdfColors.black,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    pw.TableRow(
+                      children: [
+                        pw.Container(
+                          alignment: pw.Alignment.center,
+                          padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                          child: pw.Text(
+                            (customerData.poNumber != null && customerData.poNumber!.isNotEmpty)
+                                ? customerData.poNumber!
+                                : 'N/A',
+                            style: pw.TextStyle(
+                              font: font,
+                              fontSize: 7.5,
+                              color: PdfColors.black,
+                            ),
+                          ),
+                        ),
+                        pw.Container(
+                          alignment: pw.Alignment.center,
+                          padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                          child: pw.Text(
+                            "CREDIT",
+                            style: pw.TextStyle(
+                              font: font,
+                              fontSize: 7.5,
+                              color: PdfColors.black,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -13837,31 +13903,43 @@ pw.Widget _buildInvoicePdfPage({
                 verticalInside: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
                 bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
               ),
-              columnWidths: const {
-                0: pw.FixedColumnWidth(25),
-                1: pw.FlexColumnWidth(),
-                2: pw.FixedColumnWidth(35),
-                3: pw.FixedColumnWidth(35),
-                4: pw.FixedColumnWidth(40),
-                5: pw.FixedColumnWidth(45),
-                6: pw.FixedColumnWidth(35),
-                7: pw.FixedColumnWidth(40),
-                8: pw.FixedColumnWidth(50),
-              },
+              columnWidths: title == "Delivery Note"
+                  ? const {
+                      0: pw.FixedColumnWidth(40),
+                      1: pw.FlexColumnWidth(),
+                      2: pw.FixedColumnWidth(60),
+                    }
+                  : const {
+                      0: pw.FixedColumnWidth(25),
+                      1: pw.FlexColumnWidth(),
+                      2: pw.FixedColumnWidth(35),
+                      3: pw.FixedColumnWidth(35),
+                      4: pw.FixedColumnWidth(40),
+                      5: pw.FixedColumnWidth(45),
+                      6: pw.FixedColumnWidth(35),
+                      7: pw.FixedColumnWidth(40),
+                      8: pw.FixedColumnWidth(50),
+                    },
               children: [
                 pw.TableRow(
                   decoration: const pw.BoxDecoration(color: PdfColors.grey100),
-                  children: [
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("S.No", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4), child: pw.Text("Description", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("UOM", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Quantity", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Price\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Taxable\nValue\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Vat Rate\n(%)", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("VAT Amt.\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
-                    pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Total\nAmount\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
-                  ],
+                  children: title == "Delivery Note"
+                      ? [
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Sl No", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4), child: pw.Text("Description", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Qty", style: headerStyle, textAlign: pw.TextAlign.center)),
+                        ]
+                      : [
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("S.No", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4), child: pw.Text("Description", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("UOM", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Quantity", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Price\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Taxable\nValue\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Vat Rate\n(%)", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("VAT Amt.\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
+                          pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 4), child: pw.Text("Total\nAmount\n(AED)", style: headerStyle, textAlign: pw.TextAlign.center)),
+                        ],
                 ),
                 ...tableItems.asMap().entries.map((entry) {
                   int index = entry.key;
@@ -13875,17 +13953,23 @@ pw.Widget _buildInvoicePdfPage({
                   double netAmount = grossAmount + vatAmount;
 
                   return pw.TableRow(
-                    children: [
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text("${index + 1}", style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.centerLeft, padding: const pw.EdgeInsets.symmetric(vertical: 3, horizontal: 4), child: pw.Text(item.itemName, style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(item.uom, style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(quantity.toStringAsFixed(0), style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(unitPrice.toStringAsFixed(4), style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(grossAmount.toStringAsFixed(2), style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(vatPercentage.toStringAsFixed(2), style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(vatAmount.toStringAsFixed(2), style: cellStyle)),
-                      pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(netAmount.toStringAsFixed(2), style: cellStyle)),
-                    ],
+                    children: title == "Delivery Note"
+                        ? [
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text("${index + 1}", style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.centerLeft, padding: const pw.EdgeInsets.symmetric(vertical: 3, horizontal: 4), child: pw.Text(item.itemName, style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(quantity.toStringAsFixed(0), style: cellStyle)),
+                          ]
+                        : [
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text("${index + 1}", style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.centerLeft, padding: const pw.EdgeInsets.symmetric(vertical: 3, horizontal: 4), child: pw.Text(item.itemName, style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(item.uom, style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(quantity.toStringAsFixed(0), style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(unitPrice.toStringAsFixed(4), style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(grossAmount.toStringAsFixed(2), style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(vatPercentage.toStringAsFixed(2), style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(vatAmount.toStringAsFixed(2), style: cellStyle)),
+                            pw.Container(alignment: pw.Alignment.center, padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Text(netAmount.toStringAsFixed(2), style: cellStyle)),
+                          ],
                   );
                 }).toList(),
               ],
@@ -13898,42 +13982,45 @@ pw.Widget _buildInvoicePdfPage({
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Container(
-              width: 175,
-              padding: const pw.EdgeInsets.all(5),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
-                borderRadius: pw.BorderRadius.circular(4),
-              ),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    "Please make your payments in favour of:",
-                    style: pw.TextStyle(
-                      font: fontBold,
-                      fontSize: 5.5,
-                      color: PdfColors.black,
+            if (!isDeliveryNote)
+              pw.Container(
+                width: 175,
+                padding: const pw.EdgeInsets.all(5),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
+                  borderRadius: pw.BorderRadius.circular(4),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      "Please make your payments in favour of:",
+                      style: pw.TextStyle(
+                        font: fontBold,
+                        fontSize: 5.5,
+                        color: PdfColors.black,
+                      ),
                     ),
-                  ),
-                  pw.SizedBox(height: 1),
-                  pw.Text(
-                    "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                    "Account Number: 0004269398061\n"
-                    "Swift Code: NRAKAEAK\n"
-                    "IBAN: AE330400000004269398061\n"
-                    "Bank Name: RAK bank\n"
-                    "Address: Abu Dhabi Branch",
-                    style: pw.TextStyle(
-                      font: font,
-                      fontSize: 5,
-                      color: PdfColors.black,
-                      height: 1.2,
+                    pw.SizedBox(height: 1),
+                    pw.Text(
+                      "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                      "Account Number: 0004269398061\n"
+                      "Swift Code: NRAKAEAK\n"
+                      "IBAN: AE330400000004269398061\n"
+                      "Bank Name: RAK bank\n"
+                      "Address: Abu Dhabi Branch",
+                      style: pw.TextStyle(
+                        font: font,
+                        fontSize: 5,
+                        color: PdfColors.black,
+                        height: 1.2,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
+                  ],
+                ),
+              )
+            else
+              pw.SizedBox(width: 175),
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
@@ -13941,109 +14028,111 @@ pw.Widget _buildInvoicePdfPage({
                   width: 140,
                   child: pw.Column(
                     children: [
-                      pw.Container(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                        decoration: pw.BoxDecoration(
-                          border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                      if (!isDeliveryNote) ...[
+                        pw.Container(
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          decoration: pw.BoxDecoration(
+                            border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                          ),
+                          child: pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Text(
+                                "Subtotal:",
+                                style: pw.TextStyle(
+                                  font: fontBold,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
+                              ),
+                              pw.Text(
+                                "AED ${subtotal.toStringAsFixed(2)}",
+                                style: pw.TextStyle(
+                                  font: fontBold,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: pw.Row(
-                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                          children: [
-                            pw.Text(
-                              "Subtotal:",
-                              style: pw.TextStyle(
-                                font: fontBold,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
+                        pw.SizedBox(height: 4),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          child: pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Text(
+                                "Rounding:",
+                                style: pw.TextStyle(
+                                  font: font,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
                               ),
-                            ),
-                            pw.Text(
-                              "AED ${subtotal.toStringAsFixed(2)}",
-                              style: pw.TextStyle(
-                                font: fontBold,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
+                              pw.Text(
+                                "AED 0.00",
+                                style: pw.TextStyle(
+                                  font: fontBold,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      pw.SizedBox(height: 4),
-                      pw.Padding(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                        child: pw.Row(
-                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                          children: [
-                            pw.Text(
-                              "Rounding:",
-                              style: pw.TextStyle(
-                                font: font,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
+                        pw.SizedBox(height: 2),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          child: pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Text(
+                                "Total Before Tax:",
+                                style: pw.TextStyle(
+                                  font: font,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
                               ),
-                            ),
-                            pw.Text(
-                              "AED 0.00",
-                              style: pw.TextStyle(
-                                font: fontBold,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
+                              pw.Text(
+                                "AED ${subtotal.toStringAsFixed(2)}",
+                                style: pw.TextStyle(
+                                  font: fontBold,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      pw.SizedBox(height: 2),
-                      pw.Padding(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                        child: pw.Row(
-                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                          children: [
-                            pw.Text(
-                              "Total Before Tax:",
-                              style: pw.TextStyle(
-                                font: font,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
+                        pw.SizedBox(height: 2),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          child: pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                            children: [
+                              pw.Text(
+                                "Total Tax Amount:",
+                                style: pw.TextStyle(
+                                  font: font,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
                               ),
-                            ),
-                            pw.Text(
-                              "AED ${subtotal.toStringAsFixed(2)}",
-                              style: pw.TextStyle(
-                                font: fontBold,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
+                              pw.Text(
+                                "AED ${vatTotal.toStringAsFixed(2)}",
+                                style: pw.TextStyle(
+                                  font: fontBold,
+                                  fontSize: 6.5,
+                                  color: PdfColors.black,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      pw.SizedBox(height: 2),
-                      pw.Padding(
-                        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                        child: pw.Row(
-                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                          children: [
-                            pw.Text(
-                              "Total Tax Amount:",
-                              style: pw.TextStyle(
-                                font: font,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
-                              ),
-                            ),
-                            pw.Text(
-                              "AED ${vatTotal.toStringAsFixed(2)}",
-                              style: pw.TextStyle(
-                                font: fontBold,
-                                fontSize: 6.5,
-                                color: PdfColors.black,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      pw.SizedBox(height: 4),
+                        pw.SizedBox(height: 4),
+                      ],
                       pw.Container(
                         padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: pw.BoxDecoration(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -361,7 +362,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                           );
                         },
                       ),
-
+                      sizedBoxHT10,
                       // Expanded content
                       if (value.isExpanded||!isChangeTab)
                         LayoutBuilder(
@@ -584,6 +585,16 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     value: isChangeTab?data!.remarks:exData!.remarks,
                                   ),
                                 ),
+                                if(isChangeTab)
+                                  SizedBox(
+                                    width: constraints.maxWidth,
+                                    child: infoTile(
+                                      title: "Joined date",
+                                      value: data?.createdAt == null
+                                          ? ""
+                                          : DateFormat('d MMMM yyyy').format(data!.createdAt!),
+                                    ),
+                                  ),
                               ],
                             );
                           },

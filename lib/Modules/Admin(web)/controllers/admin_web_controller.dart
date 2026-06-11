@@ -262,10 +262,10 @@ class AdminWebProvider with ChangeNotifier {
   List<EnquiryModel> followedUpEnquiriesList = [];
   String selectedCityRegion = 'All';
   int enquiryStatusCount = 0;
-  DateTime? fromEnquiryDate;
-  DateTime? toEnquiryDate;
+  DateTime? fromEnquiryDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  DateTime? toEnquiryDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59);
   String selectedEnquiryPeriod =
-      'All'; // Period-wise filter: All, Today, Yesterday, Last 7 Days, This Month, Last Month, Custom
+      'Today'; // Period-wise filter: All, Today, Yesterday, Last 7 Days, This Month, Last Month, Custom
 
   // Available period options
   final List<String> enquiryPeriodOptions = [
@@ -416,6 +416,14 @@ class AdminWebProvider with ChangeNotifier {
     enquiryBuildingNameList.clear();
     enquiryBuildingNumberList.clear();
     
+    // Clear building and location filters when region changes
+    selectedEnquiryBuildingName = null;
+    selectedEnquiryBuildingNumber = null;
+    selectedEnquiryLocation = null;
+    buildingNameFilterController.clear();
+    buildingNumberFilterController.clear();
+    locationFilterController.clear();
+    
     notifyListeners();
 
     fetchInitialEnquiriesAlgolia(
@@ -431,75 +439,90 @@ class AdminWebProvider with ChangeNotifier {
       locationQuery: selectedEnquiryLocation,
     );
     // fetchExecutivesByRegion(selectedCityRegion);
-    await fetchBuildingsRegionWise(city);
+    await fetchBuildingsRegionWise(city, location: selectedEnquiryLocation);
   }
 
-  Future<void> fetchBuildingsRegionWise(String region) async {
+  Future<void> fetchBuildingsRegionWise(String region, {String? location}) async {
     try {
-      print("fetchBuildingsRegionWise called with region: '$region'");
+      print("fetchBuildingsRegionWise called with region: '$region', location: '$location'");
       enquiryBuildingNameList.clear();
       enquiryBuildingNumberList.clear();
 
-      if (region == 'All' || region.isEmpty) {
-        print("Region is 'All' or empty. Returning.");
+      final bool hasRegion = region != 'All' && region.isNotEmpty;
+      final bool hasLocation = location != null && location.isNotEmpty;
+
+      if (!hasRegion && !hasLocation) {
+        print("Region is 'All' or empty, and location is empty. Returning.");
         notifyListeners();
         return;
       }
 
-      final String trimmedRegion = region.trim();
-      final List<String> regionVariants = [
-        trimmedRegion,
-        trimmedRegion.toLowerCase(),
-        trimmedRegion.toUpperCase(),
-        trimmedRegion.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
-      ].toSet().toList();
-
-      print("Region variants for query: $regionVariants");
-
-      String? regionId;
-      final QuerySnapshot regionSnapshot = await db
-          .collection("REGIONS")
-          .where("REGION_NAME", whereIn: regionVariants)
-          .get();
-      if (regionSnapshot.docs.isNotEmpty) {
-        regionId = regionSnapshot.docs.first.id;
-        print("Found regionId: '$regionId' for region name: '$region'");
-      } else {
-        print("Could not find regionId in REGIONS collection for region name: '$region'");
-      }
-
-      // Diagnostic: print first 5 buildings in the collection to inspect field names
-      final QuerySnapshot diagSnapshot = await db.collection("BUILDINGS").limit(5).get();
-      print("Diagnostic: Printing first 5 buildings from collection 'BUILDINGS':");
-      for (var doc in diagSnapshot.docs) {
-        print("Doc ${doc.id}: ${doc.data()}");
-      }
-
       QuerySnapshot querySnapshot;
 
-      querySnapshot = await db
-          .collection("BUILDINGS")
-          .where("REGION", whereIn: regionVariants)
-          .get();
-      print("Query by REGION returned ${querySnapshot.docs.length} buildings.");
+      if (hasRegion) {
+        final String trimmedRegion = region.trim();
+        final List<String> regionVariants = [
+          trimmedRegion,
+          trimmedRegion.toLowerCase(),
+          trimmedRegion.toUpperCase(),
+          trimmedRegion.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
+        ].toSet().toList();
 
-      if (querySnapshot.docs.isEmpty && regionId != null) {
+        print("Region variants for query: $regionVariants");
+
+        String? regionId;
+        final QuerySnapshot regionSnapshot = await db
+            .collection("REGIONS")
+            .where("REGION_NAME", whereIn: regionVariants)
+            .get();
+        if (regionSnapshot.docs.isNotEmpty) {
+          regionId = regionSnapshot.docs.first.id;
+          print("Found regionId: '$regionId' for region name: '$region'");
+        } else {
+          print("Could not find regionId in REGIONS collection for region name: '$region'");
+        }
+
+        // Diagnostic: print first 5 buildings in the collection to inspect field names
+        final QuerySnapshot diagSnapshot = await db.collection("BUILDINGS").limit(5).get();
+        print("Diagnostic: Printing first 5 buildings from collection 'BUILDINGS':");
+        for (var doc in diagSnapshot.docs) {
+          print("Doc ${doc.id}: ${doc.data()}");
+        }
+
+        Query query = db.collection("BUILDINGS").where("REGION", whereIn: regionVariants);
+        if (hasLocation) {
+          query = query.where("LOCATION", isEqualTo: location);
+        }
+        querySnapshot = await query.get();
+        print("Query by REGION returned ${querySnapshot.docs.length} buildings.");
+
+        if (querySnapshot.docs.isEmpty && regionId != null) {
+          Query query2 = db.collection("BUILDINGS").where("REGION_ID", isEqualTo: regionId);
+          if (hasLocation) {
+            query2 = query2.where("LOCATION", isEqualTo: location);
+          }
+          querySnapshot = await query2.get();
+          print("Query by REGION_ID (String) returned ${querySnapshot.docs.length} buildings.");
+        }
+
+        if (querySnapshot.docs.isEmpty && regionId != null) {
+          final int? regionIdInt = int.tryParse(regionId);
+          if (regionIdInt != null) {
+            Query query3 = db.collection("BUILDINGS").where("REGION_ID", isEqualTo: regionIdInt);
+            if (hasLocation) {
+              query3 = query3.where("LOCATION", isEqualTo: location);
+            }
+            querySnapshot = await query3.get();
+            print("Query by REGION_ID (int) returned ${querySnapshot.docs.length} buildings.");
+          }
+        }
+      } else {
+        // Only location filter
         querySnapshot = await db
             .collection("BUILDINGS")
-            .where("REGION_ID", isEqualTo: regionId)
+            .where("LOCATION", isEqualTo: location)
             .get();
-        print("Query by REGION_ID (String) returned ${querySnapshot.docs.length} buildings.");
-      }
-
-      if (querySnapshot.docs.isEmpty && regionId != null) {
-        final int? regionIdInt = int.tryParse(regionId);
-        if (regionIdInt != null) {
-          querySnapshot = await db
-              .collection("BUILDINGS")
-              .where("REGION_ID", isEqualTo: regionIdInt)
-              .get();
-          print("Query by REGION_ID (int) returned ${querySnapshot.docs.length} buildings.");
-        }
+        print("Query by LOCATION returned ${querySnapshot.docs.length} buildings.");
       }
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -525,7 +548,7 @@ class AdminWebProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e, st) {
-      print("Error fetching buildings region-wise: $e");
+      print("Error fetching buildings region/location wise: $e");
       print(st);
     }
   }
@@ -621,8 +644,10 @@ class AdminWebProvider with ChangeNotifier {
     selectedExecutive = null;
     selectedRoute = null;
     selectedCityRegion = 'All';
-    fromEnquiryDate = null;
-    toEnquiryDate = null;
+    final now = DateTime.now();
+    fromEnquiryDate = DateTime(now.year, now.month, now.day);
+    toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    selectedEnquiryPeriod = 'Today';
     searchController.clear();
     routeController.clear();
     buildingNameFilterController.clear();
@@ -635,7 +660,7 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
 
     await fetchInitialEnquiriesAlgolia(
-        fromDate: null, toDate: null, statusQuery: 'SAVED');
+        fromDate: fromEnquiryDate, toDate: toEnquiryDate, statusQuery: 'SAVED');
 
     print('Refreshing with selectedCityRegion: $selectedCityRegion');
 
@@ -792,23 +817,22 @@ class AdminWebProvider with ChangeNotifier {
     // Header row
     final headers = [
       'DATE',
-      'CUSTOMER TYPE',
-      'NAME',
-      'BUILDING NAME',
-      'PHONE',
-      'DSR BOTTLES',
-      'FLOOR',
-      'ROOM',
       'REGION',
       'ROUTE',
-      'BUILDING NO',
-      'CUS ID',
-      'CUSTOMER CODE',
+      'CUST ID',
+      'CUST TYPE',
+      'CUST NAME',
+      'BUILDING NAME',
+      'BUILDING NUMBER',
+      'LOCATION',
+      'FLOOR',
+      'ROOM',
+      'PHONE NUMBER',
+      'EMAIL',
+      'REQUIRED BOTTLES',
       'PRICE',
-      'ENQUIRY ID',
       'ENQUIRY STATUS',
       'ADDED BY',
-      'SALESMAN',
     ];
 
     for (var i = 0; i < headers.length; i++) {
@@ -820,7 +844,11 @@ class AdminWebProvider with ChangeNotifier {
     // Data rows
     int row = 4;
 
-    for (var enquiry in filteradminEnquiriesList) {
+    final enquiriesToExport = await fetchAllEnquiriesForExport();
+    print("excelfucntion list "+filteradminEnquiriesList.length.toString());
+
+
+    for (var enquiry in enquiriesToExport) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
           .value = enquiry.enquiryDate != null
@@ -829,59 +857,59 @@ class AdminWebProvider with ChangeNotifier {
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = enquiry.customerCategory;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = enquiry.customerName;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = enquiry.buildingName;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = enquiry.customerPhone.join(', ');
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = enquiry.dsrBottles;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = enquiry.floor;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = enquiry.roomNumber;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
           .value = enquiry.region;
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
           .value = enquiry.route;
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = enquiry.buildingNumber;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = enquiry.customerId;
 
       customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = enquiry.customerCategory;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = enquiry.customerName;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = enquiry.buildingName;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = enquiry.buildingNumber;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = enquiry.location;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = enquiry.floor;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = enquiry.roomNumber;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = enquiry.customerPhone.join(', ');
+
+      customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = enquiry.customerCode;
+          .value = enquiry.email;
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = enquiry.customerPrice;
+          .value = enquiry.dsrBottles;
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = enquiry.enquiryId;
+          .value = enquiry.customerPrice;
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
@@ -890,10 +918,6 @@ class AdminWebProvider with ChangeNotifier {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
           .value = enquiry.addedBy;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = enquiry.salesman;
 
       row++;
     }
@@ -905,6 +929,241 @@ class AdminWebProvider with ChangeNotifier {
     } catch (e) {
       print('Error generating Excel: $e');
     }
+  }
+
+  Future<List<AdminEnquiryModel>> fetchAllEnquiriesForExport() async {
+    final cleanAddedByType = (selectedEnquiryBy == null ||
+            selectedEnquiryBy!.isEmpty ||
+            selectedEnquiryBy!.toLowerCase() == "null")
+        ? null
+        : selectedEnquiryBy;
+
+    final cleanSalesExecutive = (selectedExecutive == null ||
+            selectedExecutive!.isEmpty ||
+            selectedExecutive!.toLowerCase() == "null")
+        ? null
+        : selectedExecutive;
+
+    final filterableFields = {
+      'ENQUIRY_STATUS': 'SAVED',
+      'REGION': (selectedCityRegion == null || selectedCityRegion == "All") ? null : selectedCityRegion,
+      'ROUTE_NUMBER': (selectedRoute == null || selectedRoute!.isEmpty) ? null : selectedRoute,
+      'ADDED_ADMIN_TYPE': cleanAddedByType,
+      'ADDED_BY_NAME': cleanSalesExecutive,
+      'BUILDING_NAME': (selectedEnquiryBuildingName == null || selectedEnquiryBuildingName!.isEmpty) ? null : selectedEnquiryBuildingName,
+      'BUILDING_NUMBER': (selectedEnquiryBuildingNumber == null || selectedEnquiryBuildingNumber!.isEmpty) ? null : selectedEnquiryBuildingNumber,
+      'LOCATION': (selectedEnquiryLocation == null || selectedEnquiryLocation!.isEmpty) ? null : selectedEnquiryLocation,
+    };
+
+    List<String> filtersList = [];
+    filterableFields.forEach((key, value) {
+      if (value != null && value.toString().trim().isNotEmpty) {
+        filtersList.add('$key:"$value"');
+      }
+    });
+
+    if (fromEnquiryDate != null && toEnquiryDate != null) {
+      filtersList.add(
+        'ENQUIRY_DATE >= ${fromEnquiryDate!.millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toEnquiryDate!.millisecondsSinceEpoch}',
+      );
+    }
+
+    final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+    if (isUsingAlgoliaForEnquiries) {
+      try {
+        List<AdminEnquiryModel> allEnquiries = [];
+        int page = 0;
+        int totalPages = 1;
+        do {
+          final searchParams = SearchForHits(
+            indexName: 'enquiry filters',
+            query: searchController.text.trim(),
+            hitsPerPage: 1000,
+            page: page,
+            filters: filters,
+          );
+
+          SearchResponses response = await _service.search(
+            searchMethodParams: SearchMethodParams(requests: [searchParams]),
+          );
+
+          final result = response.results.first;
+          final hits = result['hits'] as List;
+          totalPages = result['nbPages'] ?? 1;
+
+          for (final element in hits) {
+            final map = Map<String, dynamic>.from(element as Map);
+            DateTime? enquiryDate = (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
+                ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
+                : null;
+
+            DateTime followUpDate = (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
+                ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
+                : DateTime.now();
+
+            final int bottleCount = _parseInt(map["REQUIRED_BOTTLES"]);
+            final double customerPrice = _parseDouble(map["CUSTOMER_PRICE"]);
+            final double latitude = _parseDouble(map["LATITUDE"]);
+            final double longitude = _parseDouble(map["LONGITUDE"]);
+            final int currentWeeklyConsumption = _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]);
+            final int currentPrice = _parseInt(map["CURRENT_PRICE"]);
+
+            final dynamic phoneData = map["CUSTOMER_PHONE"];
+            final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+            allEnquiries.add(AdminEnquiryModel(
+              1,
+              map["ENQUIRY_ID"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              customerPhone,
+              map["CUSTOMER_ID"] ?? "",
+              map["ROUTE_NUMBER"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["BUILDING_LOCATION"] ?? "",
+              map["DND_STATUS"] ?? "",
+              map["RECENTLY_ADDED"] ?? "",
+              map["VACATION_STATUS"] ?? "",
+              map["ENQUIRY_STATUS"] ?? '',
+              map["FOLLOWUP_STATUS"] ?? '',
+              map["ROOM_NUMBER"] ?? '',
+              map["FLOOR"] ?? '',
+              bottleCount,
+              bottleCount,
+              customerPrice,
+              enquiryDate,
+              followUpDate,
+              map["WHATSAPP_NUMBER"] ?? "",
+              map["DELIVERY_DAY"] is List
+                  ? map["DELIVERY_DAY"]
+                  : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
+              map["EMAIL_ID"] ?? "",
+              map["LOCATION"] ?? "",
+              map["STREET_NAME"] ?? "",
+              map["MAIN_ROAD"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              latitude,
+              longitude,
+              map["ADDED_ADMIN_TYPE"] ?? "",
+              map["REGION"] ?? "",
+              map["LAND_MARK"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              map["REMARKS"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
+              currentWeeklyConsumption,
+              map['CURRENT_SUPPLIER'] ?? "",
+              currentPrice,
+              map["CREDIT_CUSTOMER"] ?? "",
+              map["CREDIT_LIMIT"] ?? "",
+              map["PAYMENT_MODE"] ?? "",
+              map["PAYMENT_TERM"] ?? "",
+              map["ORDER_STATUS"] ?? "",
+              map["CUSTOMER_CODE"] ?? "",
+            ));
+          }
+          page++;
+        } while (page < totalPages);
+
+        assignSerialNumbersToEnquiries(allEnquiries, start: 1);
+        return allEnquiries;
+      } catch (e) {
+        print("Error fetching all enquiries from Algolia for export: $e");
+      }
+    } else {
+      try {
+        String regionId = currentRegionId ?? '';
+        String routeNo = currentRouteNo ?? '';
+
+        if (regionId.isNotEmpty && routeNo.isNotEmpty) {
+          Query query = db
+              .collection('ENQUIRIES')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ROUTE_NUMBER', isEqualTo: routeNo)
+              .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+
+          if (currentStartDate != null && currentEndDate != null) {
+            query = query
+                .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: currentStartDate)
+                .where('ENQUIRY_DATE', isLessThanOrEqualTo: currentEndDate);
+          }
+
+          query = query.orderBy('ENQUIRY_DATE', descending: true);
+          final snap = await query.get();
+
+          List<AdminEnquiryModel> allEnquiries = [];
+          for (final doc in snap.docs) {
+            final map = doc.data() as Map<String, dynamic>;
+            DateTime? enquiryDate = (map['ENQUIRY_DATE'] as Timestamp?)?.toDate();
+            DateTime followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+            final dynamic phoneData = map['CUSTOMER_PHONE'];
+            final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+            allEnquiries.add(AdminEnquiryModel(
+              1,
+              doc.id,
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              customerPhone,
+              map["CUSTOMER_ID"] ?? "",
+              map["ROUTE_NUMBER"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["BUILDING_LOCATION"] ?? "",
+              map["DND_STATUS"] ?? "",
+              map["RECENTLY_ADDED"] ?? "",
+              map["VACATION_STATUS"] ?? "",
+              map["ENQUIRY_STATUS"] ?? '',
+              map["FOLLOWUP_STATUS"] ?? '',
+              map["ROOM_NUMBER"] ?? '',
+              map["FLOOR"] ?? '',
+              _parseInt(map["REQUIRED_BOTTLES"]),
+              _parseInt(map["DSR_BOTTLES"]),
+              _parseDouble(map["CUSTOMER_PRICE"]),
+              enquiryDate,
+              followUpDate,
+              map["WHATSAPP_NUMBER"] ?? "",
+              map["DELIVERY_DAY"] is List
+                  ? map["DELIVERY_DAY"]
+                  : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
+              map["EMAIL"] ?? "",
+              map["LOCATION"] ?? "",
+              map["STREET"] ?? "",
+              map["ROAD"] ?? "",
+              map["SALESMAN"] ?? "",
+              map["SALESEXECUTIVE"] ?? "",
+              _parseDouble(map["CUSTOMER_LAT"]),
+              _parseDouble(map["CUSTOMER_LONG"]),
+              map["ADDED_TYPE"] ?? "",
+              map["REGION"] ?? "",
+              map["LANDMARK"] ?? "",
+              map["ADDED_BY"] ?? "",
+              map["REMARK"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
+              _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
+              map['CURRENT_SUPPLIER'] ?? "",
+              _parseInt(map["CURRENT_PRICE"]),
+              map["CREDIT_CUSTOMER"] ?? "",
+              map["CREDIT_LIMIT"] ?? "",
+              map["PAYMENT_MODE"] ?? "",
+              map["PAYMENT_TERM"] ?? "",
+              map["ORDER_STATUS"] ?? "",
+              map["CUSTOMER_CODE"] ?? "",
+            ));
+          }
+          assignSerialNumbersToEnquiries(allEnquiries, start: 1);
+          return allEnquiries;
+        }
+      } catch (e) {
+        print("Error fetching all from Firestore for export: $e");
+      }
+    }
+
+    return filteradminEnquiriesList;
   }
 
   TextEditingController searchController = TextEditingController();
@@ -998,6 +1257,13 @@ class AdminWebProvider with ChangeNotifier {
     } else {
       locationFilterController.text = val;
     }
+    
+    // Clear building name & number selections when location changes
+    selectedEnquiryBuildingName = null;
+    selectedEnquiryBuildingNumber = null;
+    buildingNameFilterController.clear();
+    buildingNumberFilterController.clear();
+
     notifyListeners();
     fetchInitialEnquiriesAlgolia(
       queryText: searchController.text,
@@ -1012,6 +1278,8 @@ class AdminWebProvider with ChangeNotifier {
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
     );
+    
+    fetchBuildingsRegionWise(selectedCityRegion, location: val);
   }
 
   List<AdminEnquiryModel> followedUpadminEnquiriesList = [];
@@ -1610,6 +1878,9 @@ class AdminWebProvider with ChangeNotifier {
     String? locationQuery,
     bool isLazy = false,
   }) async {
+    final effectiveFromDate = fromDate ?? fromEnquiryDate;
+    final effectiveToDate = toDate ?? toEnquiryDate;
+
     if (isLazy) {
       if (isFetchingNextPage || !hasMoreEnquiries) return;
       isFetchingNextPage = true;
@@ -1628,8 +1899,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
@@ -1663,8 +1934,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
@@ -1708,6 +1979,8 @@ class AdminWebProvider with ChangeNotifier {
     String? buildingNumberQuery,
     String? locationQuery,
   }) async {
+    final effectiveFromDate = fromDate ?? fromEnquiryDate;
+    final effectiveToDate = toDate ?? toEnquiryDate;
     isLoadingEnquiries = true;
     notifyListeners();
 
@@ -1719,8 +1992,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
@@ -1748,8 +2021,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
@@ -1856,6 +2129,8 @@ class AdminWebProvider with ChangeNotifier {
     String? buildingNumberQuery,
     String? locationQuery,
     int page = 0,
+    int? hitsPerPageOverride,
+    bool isForExport = false,
   }) async {
     print('$statusQuery $regionQuery  $routeQuery $addedByType');
     try {
@@ -1907,7 +2182,7 @@ class AdminWebProvider with ChangeNotifier {
       final searchParams = SearchForHits(
         indexName: 'enquiry filters',
         query: queryText?.trim() ?? "",
-        hitsPerPage: enquiryPageSize,
+        hitsPerPage: hitsPerPageOverride ?? enquiryPageSize,
         page: page,
         filters: filters,
       );
@@ -1919,9 +2194,11 @@ class AdminWebProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      enquiryDocCount = result['nbHits'] ?? hits.length;
-      enquiryTotalPages = result['nbPages'] ?? 1;
-      enquiryCurrentPageIndex = result['page'] ?? 0;
+      if (!isForExport) {
+        enquiryDocCount = result['nbHits'] ?? hits.length;
+        enquiryTotalPages = result['nbPages'] ?? 1;
+        enquiryCurrentPageIndex = result['page'] ?? 0;
+      }
 
       // map hits to your existing AdminEnquiryModel constructor
       List<AdminEnquiryModel> tempList = [];

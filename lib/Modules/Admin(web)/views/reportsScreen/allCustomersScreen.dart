@@ -19,6 +19,7 @@ class AllCustomersScreen extends StatelessWidget {
 
   List<String> headingsForCustomerConsumption = [
     'SL',
+    'Added Date',
     'Region',
     'Route',
     'Customer Type',
@@ -592,8 +593,10 @@ class AllCustomersScreen extends StatelessWidget {
                                         onTap: adminPro.refreshCustomerReport),
                                     sizedBoxWT12,
                                     ExcelDownloadButton(
-                                        onTap: adminPro
-                                            .downloadFilteredCustomerReportAsExcel),
+                                        onTap: () => adminPro
+                                            .downloadFilteredCustomerReportAsExcel(
+                                          fromWhere: null,
+                                        )),
                                   ],
                                 ),
                               ],
@@ -654,6 +657,7 @@ class AllCustomersScreen extends StatelessWidget {
 
     final List<double> colWidths = [
       50, // SL
+      120, // Added Date
       120, // Region
       100, // Route
       150, // Customer Type
@@ -815,6 +819,9 @@ List<List<String>> convertCustomerReportToRows(
   return reports.map((report) {
     return [
       report.serialNo?.toString() ?? '-',
+      report.addedDate != null
+          ? DateFormat('dd-MM-yyyy').format(report.addedDate!)
+          : '-',
       report.region,
       report.route,
       report.customerCategory,
