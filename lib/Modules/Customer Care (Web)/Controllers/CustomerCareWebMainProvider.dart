@@ -20517,6 +20517,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (var region in regionsList) {
       region.isSelected = false;
     }
+    for (var region in regionList) {
+      region.isSelected = false;
+    }
+    _regionName = '';
 
     // Reset date and payment type if applicable
     _shiftingDate = DateTime.now(); // Set current date as default shifting date
