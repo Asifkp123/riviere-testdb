@@ -79,11 +79,15 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
 
   Widget _buildBody() {
     return Selector<CustomerCareWebProvider, ({bool loading, String? error, List<ServiceAgreementModel> items})>(
-      selector: (_, p) => (
-      loading: p.isLoadingAgreements,
-      error: p.agreementError,
-      items: p.customerAgreements.values.expand((e) => e).toList(), // Flattened list
-      ),
+      selector: (_, p) {
+        final items = p.customerAgreements.values.expand((e) => e).toList();
+        items.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+        return (
+          loading: p.isLoadingAgreements,
+          error: p.agreementError,
+          items: items,
+        );
+      },
       builder: (context, state, _) {
         if (state.loading) return const Center(child: CircularProgressIndicator());
         if (state.error != null) return Center(child: Text("Error: ${state.error}"));
