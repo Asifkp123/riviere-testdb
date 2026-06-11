@@ -7,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/bulk_change/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -478,8 +479,8 @@ class ChangeScreen extends StatelessWidget {
 
                       const SizedBox(height: 20),
                       if (
-                      (((!provider.isEnableBulkCustomerSelection) ||
-                          provider.selectedBulkCustomerListIndex.isNotEmpty)) &&
+                      (provider.isEnableBulkCustomerSelection &&
+                          provider.selectedBulkCustomerListIndex.isNotEmpty) &&
                           (((provider.selectedRegionForCustomerReport.isNotEmpty &&
                               provider.selectedRegionForCustomerReport != 'Region')) ||
                               provider.bulkFromPriceCtlr.text.trim().isNotEmpty ||
@@ -530,8 +531,11 @@ class ChangeScreen extends StatelessWidget {
                                 confirmText: "Change",
                                 confirmColor: const Color(0xff2C3F9D),
                                 onConfirm: () async {
+                                  final prefs = await SharedPreferences.getInstance();
+
+                                  String? adminName = prefs.getString('adminName');
                                   await provider.changeCustomers(
-                                    addedByName: "Admin",
+                                    addedByName: adminName??"Admin",
                                     addedByPhone: '',
                                     fromRegion: provider
                                         .selectedRegionForCustomerReport,

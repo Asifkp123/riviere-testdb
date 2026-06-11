@@ -1140,7 +1140,35 @@ class CustomerEditDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-
+                      ///Email
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Email",
+                          fieldKey: "Email",
+                          provider: provider,
+                          currentValue: editData["EMAIL_ID"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue: editData["EMAIL_ID"]?.toString(),
+                              onChanged: (val) => editData["EMAIL_ID"] = val,
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("EMAIL_ID");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       /// ALT MOBILE FIELDS
                       Consumer<AdminProvider>(
                         builder: (context, provider, child) {
@@ -1402,7 +1430,12 @@ class CustomerEditDetailScreen extends StatelessWidget {
       location: editData["LOCATION"]?.toString().trim() ?? "",
       serviceDay: serviceDays,
     );
-
+    provider.updateCustomerLocally(
+      oldCustomer: customer,
+      editData: editData,
+      allPhones: allPhones,
+      serviceDays: serviceDays,
+    );
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(

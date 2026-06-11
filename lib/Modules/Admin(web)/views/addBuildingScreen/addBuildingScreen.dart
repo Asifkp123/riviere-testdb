@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -10,10 +11,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/report_section_widgets.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 import '../../widgets/custom_dropdown_widget.dart';
-import '../../widgets/filter_buttons_for_admin.dart';
 
 class AddBuildingScreen extends StatelessWidget {
   AddBuildingScreen({super.key});
@@ -168,19 +167,18 @@ class AddBuildingScreen extends StatelessWidget {
                       textColor: grey5454,
                       fontSize: 12,
                       fontWeight: wt400,
-                      selectedValue:
-                      values.selectedRegions,
+                      selectedValue: values.selectedRegions,
                       onChanged: (val) async {
-                                  print('Selected Region: $val');
-                                  values.getRouteNumbers(context,val!);
-                                  values.updateBuildingregion(
-                                   val,
-                                  );
-                                  values.getLocationByRegionAdmin(context,val);
-                                  values
-                                      .searchBuilding(); // Re-filter after updating selected regions
+                        print('Selected Region: $val');
+                        values.getRouteNumbers(context, val!);
+                        values.updateBuildingregion(
+                          val,
+                        );
+                        values.getLocationByRegionAdmin(context, val);
+                        values
+                            .searchBuilding(); // Re-filter after updating selected regions
                       },
-                      items:values.regionModelList
+                      items: values.regionModelList
                           .map((e) => e.regionName ?? '')
                           .toList(),
                       showShadow: true,
@@ -189,11 +187,11 @@ class AddBuildingScreen extends StatelessWidget {
                   sizedBoxWT10,
 
                   SizedBox(
-                    width: width/7.5,
+                    width: width / 7.5,
                     child: Consumer<AdminProvider>(
                         builder: (context1, rValue, child) {
                       return SizedBox(
-                        width: width/7.5,
+                        width: width / 7.5,
                         child: Consumer<AdminProvider>(
                           builder: (context1, adminProvider, child) {
                             // final routes = rValue
@@ -201,24 +199,19 @@ class AddBuildingScreen extends StatelessWidget {
                             //         context1, rValue.selectedRegions)
                             //     .toSet()
                             //     .toList();
-                            return  CustomDropdownButton(
-                              width: width/7.5,
-                              key: ValueKey(adminProvider
-                                  .selectedRegions),
+                            return CustomDropdownButton(
+                              width: width / 7.5,
+                              key: ValueKey(adminProvider.selectedRegions),
                               initialValue: adminProvider.selectedBuildRoute,
                               onChanged: (v) => adminProvider
-                                  .setSelectedBuildRoute(
-                                  v ?? 'Route'),
-                              hintText:"Select Routes",
+                                  .setSelectedBuildRoute(v ?? 'Route'),
+                              hintText: "Select Routes",
                               options: adminProvider.getRouteNumbers(
-                                  context,
-                                  adminProvider
-                                      .selectedRegions),
+                                  context, adminProvider.selectedRegions),
                               onSelected: (String? selection) {
                                 if (selection != null) {
                                   adminProvider
-                                      .setSelectedBuildRoutes(
-                                      selection);
+                                      .setSelectedBuildRoutes(selection);
                                 }
                               },
                             );
@@ -231,11 +224,11 @@ class AddBuildingScreen extends StatelessWidget {
                   sizedBoxWT10,
 
                   SizedBox(
-                    width: width/7.5,
+                    width: width / 7.5,
                     child: Consumer<AdminProvider>(
                         builder: (context1, rValue, child) {
                       return SizedBox(
-                        width: width/7.5,
+                        width: width / 7.5,
                         child: Consumer<AdminProvider>(
                           builder: (context1, adminProvider, child) {
                             // final routes = rValue
@@ -243,21 +236,18 @@ class AddBuildingScreen extends StatelessWidget {
                             //         context1, rValue.selectedRegions)
                             //     .toSet()
                             //     .toList();
-                            return  CustomDropdownButton(
-                              width: width/7.5,
-                              key: ValueKey(adminProvider
-                                  .selectedRegions),
+                            return CustomDropdownButton(
+                              width: width / 7.5,
+                              key: ValueKey(adminProvider.selectedRegions),
                               initialValue: adminProvider.selectedBuildLocation,
                               onChanged: (v) => adminProvider
-                                  .setSelectedBuildLocation(
-                                  v ?? 'Location'),
-                              hintText:"Select Location",
+                                  .setSelectedBuildLocation(v ?? 'Location'),
+                              hintText: "Select Location",
                               options: adminProvider.availableLoc,
                               onSelected: (String? selection) {
                                 if (selection != null) {
                                   adminProvider
-                                      .setSelectedBuildLocation(
-                                      selection);
+                                      .setSelectedBuildLocation(selection);
                                 }
                               },
                             );
@@ -267,39 +257,156 @@ class AddBuildingScreen extends StatelessWidget {
                     }),
                   ),
 
-                  // const Spacer(),
-                  //serach buttton
-                  // GestureDetector(
-                  //   onTap: () {
-                  //     print("Tapped on the search button ");
-                  //     values.searchBuilding();
-                  //   },
-                  //   child: Container(
-                  //     padding: const EdgeInsets.symmetric(horizontal: 18),
-                  //     height: 45,
-                  //     decoration: BoxDecoration(
-                  //         borderRadius: BorderRadius.circular(30),
-                  //         color: blue3F9D),
-                  //     child: Center(
-                  //         child: Row(
-                  //       children: [
-                  //         const Icon(
-                  //           Icons.search,
-                  //           color: whiteFFFF,
-                  //           size: 18,
-                  //         ),
-                  //         sizedBoxWT10,
-                  //         Text_Widget(
-                  //           text: 'Search',
-                  //           fontSize: 14,
-                  //           fontweight: wt500,
-                  //           color: whiteFFFF,
-                  //         ),
-                  //       ],
-                  //     )),
-                  //   ),
-                  // ),
-                  sizedBoxWT10,
+                  const SizedBox(width: 10),
+                  // Building Name search field
+                  SizedBox(
+                    width: 200,
+                    height: 45,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: values.searchBuildingNameController,
+                        onChanged: (val) {
+                          values.searchBuildingsLocally();
+                        },
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: black1111,
+                          fontWeight: wt400,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Search Building Name',
+                          hintStyle: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: grey5454,
+                            fontWeight: wt400,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: grey5454,
+                            size: 20,
+                          ),
+                          suffixIcon: values
+                                  .searchBuildingNameController.text.isNotEmpty
+                              ? IconButton(
+                                  padding: EdgeInsets.zero,
+                                  icon: const Icon(
+                                    Icons.clear,
+                                    color: grey5454,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    values.searchBuildingNameController.clear();
+                                    values.searchBuildingsLocally();
+                                  },
+                                )
+                              : null,
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 11, horizontal: 16),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(color: grey9B9B),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(color: grey9B9B),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide:
+                                const BorderSide(color: blue3F9D, width: 1.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 10),
+                  // Building Number search field
+                  SizedBox(
+                    width: 150,
+                    height: 45,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: values.searchBuildingNumberController,
+                        onChanged: (val) {
+                          values.searchBuildingsLocally();
+                        },
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: black1111,
+                          fontWeight: wt400,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Search Number',
+                          hintStyle: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: grey5454,
+                            fontWeight: wt400,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: grey5454,
+                            size: 20,
+                          ),
+                          suffixIcon: values.searchBuildingNumberController.text
+                                  .isNotEmpty
+                              ? IconButton(
+                                  padding: EdgeInsets.zero,
+                                  icon: const Icon(
+                                    Icons.clear,
+                                    color: grey5454,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    values.searchBuildingNumberController
+                                        .clear();
+                                    values.searchBuildingsLocally();
+                                  },
+                                )
+                              : null,
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 11, horizontal: 16),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(color: grey9B9B),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(color: grey9B9B),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide:
+                                const BorderSide(color: blue3F9D, width: 1.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const Spacer(),
                   // Reset Button
                   GestureDetector(
                     onTap: () {
@@ -336,11 +443,12 @@ class AddBuildingScreen extends StatelessWidget {
                           (value1.selectedRegions
                                   .contains(build.buldingRegion) ||
                               value1.selectedRegions.contains("All")));
-                  if(value1.listBuildingDetailsLoader){
+                  if (value1.listBuildingDetailsLoader) {
                     return const Padding(
                       padding: EdgeInsets.all(32.0),
                       child: Center(
-                        child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+                        child:
+                            CircularProgressIndicator(color: Color(0xFF3F9DFF)),
                       ),
                     );
                   }
@@ -641,7 +749,8 @@ class AddBuildingScreen extends StatelessWidget {
                                                           cancelText: "Cancel",
                                                           okText: "Delete",
                                                           onOkPressed: () {
-                                                            if(value1.deleteBuildingsLoader){
+                                                            if (value1
+                                                                .deleteBuildingsLoader) {
                                                               return;
                                                             }
                                                             final building =
@@ -1016,89 +1125,88 @@ class CreateBuildingScreen extends StatelessWidget {
                 sizedBoxHT10,
                 from == "routescreen"
                     ? Row(
-                      children: [
-                        Expanded(
-                                          child: Column(
                         children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Row(
+                          Expanded(
+                            child: Column(
                               children: [
-                                Text_Widget(
-                                  text: '   Latitude',
-                                  fontSize: 12,
-                                  fontweight: wt400,
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: '   Latitude',
+                                        fontSize: 12,
+                                        fontweight: wt400,
+                                      ),
+                                      // Text(
+                                      //   ' *',
+                                      //   style: TextStyle(color: Colors.red),
+                                      // )
+                                    ],
+                                  ),
                                 ),
-                                // Text(
-                                //   ' *',
-                                //   style: TextStyle(color: Colors.red),
-                                // )
+                                sizedBoxHT5,
+                                Container(
+                                  child: TextField(
+                                    keyboardType: TextInputType.number,
+                                    controller:
+                                        addBuilding.buildingLatitudeController,
+                                    decoration: InputDecoration(
+                                      filled: true,
+                                      fillColor: greyEBEB,
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                          borderRadius:
+                                              BorderRadius.circular(8)),
+                                      hintText: 'Enter Latitude',
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              keyboardType: TextInputType.number,
-                              controller:
-                              addBuilding.buildingLatitudeController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius:
-                                    BorderRadius.circular(8)),
-                                hintText: 'Enter Latitude',
-                              ),
+                          sizedBoxWT15,
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: '   Longitude',
+                                        fontSize: 12,
+                                        fontweight: wt400,
+                                      ),
+                                      // Text(
+                                      //   ' *',
+                                      //   style: TextStyle(color: Colors.red),
+                                      // )
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxHT5,
+                                Container(
+                                  child: TextField(
+                                    keyboardType: TextInputType.number,
+                                    controller:
+                                        addBuilding.buildingLongitudeController,
+                                    decoration: InputDecoration(
+                                      filled: true,
+                                      fillColor: greyEBEB,
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                          borderRadius:
+                                              BorderRadius.circular(8)),
+                                      hintText: 'Enter Longitude',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                                          ),
-                                        ),
-                        sizedBoxWT15,
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Row(
-                                  children: [
-                                    Text_Widget(
-
-                                      text: '   Longitude',
-                                      fontSize: 12,
-                                      fontweight: wt400,
-                                    ),
-                                    // Text(
-                                    //   ' *',
-                                    //   style: TextStyle(color: Colors.red),
-                                    // )
-                                  ],
-                                ),
-                              ),
-                              sizedBoxHT5,
-                              Container(
-                                child: TextField(
-                                  keyboardType: TextInputType.number,
-                                  controller:
-                                  addBuilding.buildingLongitudeController,
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: greyEBEB,
-                                    border: OutlineInputBorder(
-                                        borderSide: BorderSide.none,
-                                        borderRadius:
-                                        BorderRadius.circular(8)),
-                                    hintText: 'Enter Longitude',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
+                      )
                     : Row(
                         children: [
                           Expanded(
@@ -1251,8 +1359,7 @@ class CreateBuildingScreen extends StatelessWidget {
                 sizedBoxHT10,
                 from == "routescreen"
                     ? const SizedBox()
-                    :
-                Row(
+                    : Row(
                         children: [
                           Expanded(
                             child: Column(
@@ -1304,7 +1411,8 @@ class CreateBuildingScreen extends StatelessWidget {
                                                   .getLocationByRoute(
                                                       context,
                                                       categoryProvider
-                                                          .selectedBuildingRoute)
+                                                          .selectedBuildingRoute,
+                                              categoryProvider.selectedBuildingRegion)
                                                   .toSet()
                                                   .toList()
                                               : [];
@@ -1395,7 +1503,6 @@ class CreateBuildingScreen extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       Text_Widget(
-
                                         text: '   Longitude',
                                         fontSize: 12,
                                         fontweight: wt400,
@@ -1514,82 +1621,79 @@ class CreateBuildingScreen extends StatelessWidget {
                 //     ? const SizedBox()
                 //     :
                 Consumer<AdminProvider>(
-                        builder: (context, staffValue, child) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 14),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8.0),
-                                child: RichText(
-                                  text: TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: 'Route Section',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey[600],
-                                        ),
-                                      ),
-                                      // const TextSpan(
-                                      //   text: '*',
-                                      //   style: TextStyle(
-                                      //     fontSize: 12,
-                                      //     color: Colors.red,
-                                      //   ),
-                                      // ),
-                                    ],
+                  builder: (context, staffValue, child) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 14),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Route Section',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
                                   ),
                                 ),
+                                // const TextSpan(
+                                //   text: '*',
+                                //   style: TextStyle(
+                                //     fontSize: 12,
+                                //     color: Colors.red,
+                                //   ),
+                                // ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Container(
+                          height: 59,
+                          width: double.infinity,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 3, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: greyEBEB,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: staffValue.selectedSection.isNotEmpty
+                                  ? staffValue.selectedSection
+                                  : null,
+                              hint: const Text(
+                                "Select Section",
+                                style: TextStyle(color: Colors.black),
                               ),
-                              const SizedBox(height: 1),
-                              Container(
-                                height: 59,
-                                width: double.infinity,
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 3, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: greyEBEB,
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: staffValue.selectedSection.isNotEmpty
-                                        ? staffValue.selectedSection
-                                        : null,
-                                    hint: const Text(
-                                      "Select Section",
-                                      style: TextStyle(color: Colors.black),
-                                    ),
-                                    items: staffValue.sectionOptions
-                                        .map((section) {
-                                      return DropdownMenuItem<String>(
-                                        value: section,
-                                        child: Text(
-                                          section,
-                                          style: const TextStyle(
-                                              fontSize: 16,
-                                              color: Colors.black),
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      staffValue.updateSection(value!);
-                                    },
-                                    icon: const Icon(
-                                      Icons.keyboard_arrow_down_outlined,
-                                      color: Colors.black,
-                                    ),
-                                    isExpanded: true,
+                              items: staffValue.sectionOptions.map((section) {
+                                return DropdownMenuItem<String>(
+                                  value: section,
+                                  child: Text(
+                                    section,
+                                    style: const TextStyle(
+                                        fontSize: 16, color: Colors.black),
                                   ),
-                                ),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                staffValue.updateSection(value!);
+                              },
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_outlined,
+                                color: Colors.black,
                               ),
-                            ],
-                          );
-                        },
-                      ),
+                              isExpanded: true,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
 
                 sizedBoxHT20,
                 from == "routescreen"
@@ -1900,7 +2004,8 @@ class UpdateBuildings extends StatelessWidget {
                                         ? categoryProvider.getLocationByRoute(
                                             context,
                                             categoryProvider
-                                                .selectedBuildingRoute)
+                                                .selectedBuildingRoute,
+                                    categoryProvider.selectedBuildingRegion)
                                         : [];
 
                                 // Reset the selected location if the route changes and the current location isn't in the new list
@@ -1926,6 +2031,7 @@ class UpdateBuildings extends StatelessWidget {
                                         .getLocationByRoute(
                                       context,
                                       categoryProvider.selectedBuildingRoute,
+                                        categoryProvider.selectedBuildingRegion
                                     )
                                         .map((location) {
                                       return DropdownMenuItem<String>(

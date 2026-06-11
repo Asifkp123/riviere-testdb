@@ -13,6 +13,8 @@ import '../../../../Login Screen/registrationScreen.dart';
 import '../../AddToCart/AddToCartGuestApp.dart';
 import '../../Payment/PaymentPageGuestApp.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 class BestOfferScreenForCoupons extends StatelessWidget {
   CouponDetailsModel couponData;
@@ -134,9 +136,21 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(20),
-                              child: Image.network(
-                                couponData.couponImage,
+                              child: CachedNetworkImage(
+                                imageUrl: couponData.couponImage,
                                 fit: BoxFit.cover,
+                                placeholder: (context, url) => Shimmer.fromColors(
+                                  baseColor: Colors.grey.shade300,
+                                  highlightColor: Colors.grey.shade100,
+                                  child: Container(
+                                    width: width,
+                                    height: 200,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                errorWidget: (context, url, error) => const Center(
+                                  child: Icon(Icons.error, color: Colors.grey),
+                                ),
                               ),
                             ),
                           ),
@@ -299,17 +313,40 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                         children: [
                                           // Image
                                           Expanded(
-                                            child: Container(
-                                              width: double.infinity,
-                                              decoration: BoxDecoration(
-                                                borderRadius: const BorderRadius
-                                                    .vertical(
-                                                    top: Radius.circular(12)),
-                                                image: DecorationImage(
-                                                  image: NetworkImage(
-                                                      item.couponImage,
-                                                      scale: 2),
-                                                  fit: BoxFit.cover,
+                                            child: CachedNetworkImage(
+                                              imageUrl: item.couponImage,
+                                              imageBuilder: (context, imageProvider) => Container(
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: const BorderRadius.vertical(
+                                                      top: Radius.circular(12)),
+                                                  image: DecorationImage(
+                                                    image: imageProvider,
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                              ),
+                                              placeholder: (context, url) => Shimmer.fromColors(
+                                                baseColor: Colors.grey.shade300,
+                                                highlightColor: Colors.grey.shade100,
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  decoration: const BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius: BorderRadius.vertical(
+                                                        top: Radius.circular(12)),
+                                                  ),
+                                                ),
+                                              ),
+                                              errorWidget: (context, url, error) => Container(
+                                                width: double.infinity,
+                                                decoration: const BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius: BorderRadius.vertical(
+                                                      top: Radius.circular(12)),
+                                                ),
+                                                child: const Center(
+                                                  child: Icon(Icons.error, color: Colors.grey),
                                                 ),
                                               ),
                                             ),
@@ -590,9 +627,20 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                             // padding: EdgeInsets.symmetric(horizontal: 15),
                             //   width: width/3,
                             height: 250,
-                            child: Image.network(
-                              accessoryData.productImage,
+                            child: CachedNetworkImage(
+                              imageUrl: accessoryData.productImage,
                               fit: BoxFit.fitHeight,
+                              placeholder: (context, url) => Shimmer.fromColors(
+                                baseColor: Colors.grey.shade300,
+                                highlightColor: Colors.grey.shade100,
+                                child: Container(
+                                  height: 250,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              errorWidget: (context, url, error) => const Center(
+                                child: Icon(Icons.error, color: Colors.grey),
+                              ),
                             )),
                         sizedBoxHT8,
                         Row(
@@ -866,17 +914,36 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Container(
-                                                  height: height / 5.8,
-                                                  width: width / 3.5,
-                                                  decoration: BoxDecoration(
-                                                    image: DecorationImage(
-                                                      image: NetworkImage(
-                                                          item.productImage),
-                                                      fit: BoxFit.fill,
-                                                    ),
-                                                  ),
-                                                ),
+                                                 CachedNetworkImage(
+                                                   imageUrl: item.productImage,
+                                                   imageBuilder: (context, imageProvider) => Container(
+                                                     height: height / 5.8,
+                                                     width: width / 3.5,
+                                                     decoration: BoxDecoration(
+                                                       image: DecorationImage(
+                                                         image: imageProvider,
+                                                         fit: BoxFit.fill,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                   placeholder: (context, url) => Shimmer.fromColors(
+                                                     baseColor: Colors.grey.shade300,
+                                                     highlightColor: Colors.grey.shade100,
+                                                     child: Container(
+                                                       height: height / 5.8,
+                                                       width: width / 3.5,
+                                                       color: Colors.white,
+                                                     ),
+                                                   ),
+                                                   errorWidget: (context, url, error) => Container(
+                                                     height: height / 5.8,
+                                                     width: width / 3.5,
+                                                     color: Colors.white,
+                                                     child: const Center(
+                                                       child: Icon(Icons.error, color: Colors.grey),
+                                                     ),
+                                                   ),
+                                                 ),
                                                 Expanded(
                                                   child: Padding(
                                                     padding:
@@ -1346,9 +1413,20 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                             // padding: EdgeInsets.symmetric(horizontal: 15),
                             //   width: width/3,
                             height: 250,
-                            child: Image.network(
-                              petBottleData.productImage,
+                            child: CachedNetworkImage(
+                              imageUrl: petBottleData.productImage,
                               fit: BoxFit.fitHeight,
+                              placeholder: (context, url) => Shimmer.fromColors(
+                                baseColor: Colors.grey.shade300,
+                                highlightColor: Colors.grey.shade100,
+                                child: Container(
+                                  height: 250,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              errorWidget: (context, url, error) => const Center(
+                                child: Icon(Icons.error, color: Colors.grey),
+                              ),
                             )),
                         sizedBoxHT8,
                         Row(
@@ -1577,15 +1655,33 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Container(
-                                                  height: height / 5.8,
-                                                  width: width / 6,
-                                                  decoration: BoxDecoration(
-                                                    image: DecorationImage(
-                                                      image: NetworkImage(
-                                                        item.productImage,
+                                                CachedNetworkImage(
+                                                  imageUrl: item.productImage,
+                                                  imageBuilder: (context, imageProvider) => Container(
+                                                    height: height / 5.8,
+                                                    width: width / 6,
+                                                    decoration: BoxDecoration(
+                                                      image: DecorationImage(
+                                                        image: imageProvider,
+                                                        fit: BoxFit.fill,
                                                       ),
-                                                      fit: BoxFit.fill,
+                                                    ),
+                                                  ),
+                                                  placeholder: (context, url) => Shimmer.fromColors(
+                                                    baseColor: Colors.grey.shade300,
+                                                    highlightColor: Colors.grey.shade100,
+                                                    child: Container(
+                                                      height: height / 5.8,
+                                                      width: width / 6,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                  errorWidget: (context, url, error) => Container(
+                                                    height: height / 5.8,
+                                                    width: width / 6,
+                                                    color: Colors.white,
+                                                    child: const Center(
+                                                      child: Icon(Icons.error, color: Colors.grey),
                                                     ),
                                                   ),
                                                 ),
@@ -2055,9 +2151,20 @@ class BestOfferScreenForOthers extends StatelessWidget {
                         sizedBoxHT10,
                         Container(
                             height: 250,
-                            child: Image.network(
-                              otherData.productImage,
+                            child: CachedNetworkImage(
+                              imageUrl: otherData.productImage,
                               fit: BoxFit.fitHeight,
+                              placeholder: (context, url) => Shimmer.fromColors(
+                                baseColor: Colors.grey.shade300,
+                                highlightColor: Colors.grey.shade100,
+                                child: Container(
+                                  height: 250,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              errorWidget: (context, url, error) => const Center(
+                                child: Icon(Icons.error, color: Colors.grey),
+                              ),
                             )),
                         sizedBoxHT8,
                         Row(
@@ -2272,15 +2379,33 @@ class BestOfferScreenForOthers extends StatelessWidget {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Container(
-                                                  height: height / 5.8,
-                                                  width: width / 6,
-                                                  decoration: BoxDecoration(
-                                                    image: DecorationImage(
-                                                      image: NetworkImage(
-                                                        item.productImage,
+                                                CachedNetworkImage(
+                                                  imageUrl: item.productImage,
+                                                  imageBuilder: (context, imageProvider) => Container(
+                                                    height: height / 5.8,
+                                                    width: width / 6,
+                                                    decoration: BoxDecoration(
+                                                      image: DecorationImage(
+                                                        image: imageProvider,
+                                                        fit: BoxFit.fill,
                                                       ),
-                                                      fit: BoxFit.fill,
+                                                    ),
+                                                  ),
+                                                  placeholder: (context, url) => Shimmer.fromColors(
+                                                    baseColor: Colors.grey.shade300,
+                                                    highlightColor: Colors.grey.shade100,
+                                                    child: Container(
+                                                      height: height / 5.8,
+                                                      width: width / 6,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                  errorWidget: (context, url, error) => Container(
+                                                    height: height / 5.8,
+                                                    width: width / 6,
+                                                    color: Colors.white,
+                                                    child: const Center(
+                                                      child: Icon(Icons.error, color: Colors.grey),
                                                     ),
                                                   ),
                                                 ),
@@ -2607,9 +2732,21 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                   // padding: EdgeInsets.symmetric(horizontal: 15),
                                   width: width,
                                   height: height / 3.3,
-                                  child: Image.network(
-                                    accessoryData.productImage,
+                                  child: CachedNetworkImage(
+                                    imageUrl: accessoryData.productImage,
                                     fit: BoxFit.fitHeight,
+                                    placeholder: (context, url) => Shimmer.fromColors(
+                                      baseColor: Colors.grey.shade300,
+                                      highlightColor: Colors.grey.shade100,
+                                      child: Container(
+                                        width: width,
+                                        height: height / 3.3,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    errorWidget: (context, url, error) => const Center(
+                                      child: Icon(Icons.error, color: Colors.grey),
+                                    ),
                                   )),
                             ),
                             Positioned(
