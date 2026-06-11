@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 
 class DropdownButtonExample extends StatelessWidget {
   final List<String> options; // List of options for the dropdown
@@ -17,53 +15,45 @@ class DropdownButtonExample extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) =>
-          HomeScreenProvider(options: options, initialValue: initialValue),
-      child: Consumer<HomeScreenProvider>(
-        builder: (context, dropdownProvider, child) {
-          return Container(
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: grey9B9B),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: DropdownButton<String>(
-              value: dropdownProvider.selectedValue,
-              onChanged: (String? value) {
-                if (value != null) {
-                  dropdownProvider.updateSelectedValue(value);
-                  if (onChanged != null) {
-                    onChanged!(value);
-                  }
-                }
-              },
-              underline: const SizedBox(),
-              // Remove the underline
-              isExpanded: true,
-              style: const TextStyle(color: Colors.black), // Default text style
-              icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
-              selectedItemBuilder: (BuildContext context) {
-                return dropdownProvider.options.map((String value) {
-                  return Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      value,
-                    ),
-                  );
-                }).toList();
-              },
-              items: dropdownProvider.options
-                  .map<DropdownMenuItem<String>>((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value), // Default text style
-                );
-              }).toList(),
-            ),
-          );
+    // Ensure initialValue is in options to prevent DropdownButton assertion error
+    final effectiveValue = options.contains(initialValue) 
+        ? initialValue 
+        : (options.isNotEmpty ? options.first : null);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: grey9B9B),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: DropdownButton<String>(
+        value: effectiveValue,
+        onChanged: (String? value) {
+          if (value != null && onChanged != null) {
+            onChanged!(value);
+          }
         },
+        underline: const SizedBox(),
+        isExpanded: true,
+        style: const TextStyle(color: Colors.black), // Default text style
+        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+        selectedItemBuilder: (BuildContext context) {
+          return options.map((String value) {
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+              ),
+            );
+          }).toList();
+        },
+        items: options.map<DropdownMenuItem<String>>((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(value), // Default text style
+          );
+        }).toList(),
       ),
     );
   }

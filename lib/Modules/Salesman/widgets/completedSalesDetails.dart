@@ -11,8 +11,8 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/my_functions.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart'

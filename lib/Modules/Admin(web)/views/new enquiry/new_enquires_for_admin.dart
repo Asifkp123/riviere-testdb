@@ -42,6 +42,32 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
     super.initState();
     _scrollController = ScrollController();
     _scrollController.addListener(_scrollListener);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminController = Provider.of<AdminWebProvider>(context, listen: false);
+      if (adminController.fromEnquiryDate == null || adminController.toEnquiryDate == null) {
+        final now = DateTime.now();
+        adminController.fromEnquiryDate = DateTime(now.year, now.month, now.day);
+        adminController.toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        adminController.selectedEnquiryPeriod = 'Today';
+      }
+
+      if (adminController.filteradminEnquiriesList.isEmpty && !adminController.isLoadingEnquiries) {
+        adminController.fetchInitialEnquiriesAlgolia(
+          queryText: adminController.searchController.text,
+          fromDate: adminController.fromEnquiryDate,
+          toDate: adminController.toEnquiryDate,
+          regionQuery: adminController.selectedCityRegion,
+          routeQuery: adminController.selectedRoute,
+          addedByType: adminController.selectedEnquiryBy,
+          statusQuery: 'SAVED',
+          salesExecutive: adminController.selectedExecutive,
+          buildingNameQuery: adminController.selectedEnquiryBuildingName,
+          buildingNumberQuery: adminController.selectedEnquiryBuildingNumber,
+          locationQuery: adminController.selectedEnquiryLocation,
+        );
+      }
+    });
   }
 
   @override
@@ -269,8 +295,10 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                     onChanged: (val) async {
                                       selectedCategory.setSelectedEnquiryBuildingName(null);
                                       selectedCategory.setSelectedEnquiryBuildingNumber(null);
+                                      selectedCategory.setSelectedEnquiryLocation(null);
                                       selectedCategory.buildingNameFilterController.clear();
                                       selectedCategory.buildingNumberFilterController.clear();
+                                      selectedCategory.locationFilterController.clear();
                                       selectedCategory.setSelectedCity(val!);
                                     },
                                     items: dateProvider.regionsList
@@ -369,17 +397,19 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                   items: adminController.executiveList.isEmpty
                                       ? ['No staff found']
                                       : adminController.executiveList,
-                                  showShadow: true,
+                                  showShadow: true, 
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              if (adminController.selectedCityRegion != 'All' &&
-                                  adminController.selectedCityRegion.isNotEmpty) ...[
+                              if ((adminController.selectedCityRegion != 'All' &&
+                                  adminController.selectedCityRegion.isNotEmpty) ||
+                                  (adminController.selectedEnquiryLocation != null &&
+                                  adminController.selectedEnquiryLocation!.isNotEmpty)) ...[
                                 SizedBox(
                                   width: 210,
                                   height: 50,
                                   child: CustomAutocompleteForRoute(
-                                    key: ValueKey(adminController.selectedCityRegion),
+                                    key: ValueKey('${adminController.selectedCityRegion}_${adminController.selectedEnquiryLocation}'),
                                     title: '',
                                     showTitle: false,
                                     borderColor: grey9B9B,
@@ -411,7 +441,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                   width: 210,
                                   height: 50,
                                   child: CustomAutocompleteForRoute(
-                                    key: ValueKey(adminController.selectedCityRegion),
+                                    key: ValueKey('${adminController.selectedCityRegion}_${adminController.selectedEnquiryLocation}'),
                                     title: '',
                                     showTitle: false,
                                     borderColor: grey9B9B,
@@ -542,6 +572,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                               // Download Button
                               InkWell(
                                 onTap: () async {
+                                  print("excel list "+adminController.filteradminEnquiriesList.length.toString());
                                   await adminController
                                       .downloadFilteredEnquiriesAsExcel();
                                 },
