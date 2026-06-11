@@ -7431,7 +7431,12 @@ class SalesManProvider extends ChangeNotifier {
       return false;
     }
   }
+  bool isSaleInProgress = false;
 
+  void setSaleInProgress(bool value) {
+    isSaleInProgress = value;
+    notifyListeners();
+  }
   Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
@@ -7441,7 +7446,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
@@ -8444,7 +8450,14 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint("Error adding daily sales: $e");
       loadingSales(false);
+      isSaleInProgress = false;
       notifyListeners();
+      if (context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop(); // ← dialog close
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Sale failed. Please try again.")),
+        );
+      }
       rethrow;
     }
   }
@@ -14981,7 +14994,8 @@ class SalesManProvider extends ChangeNotifier {
 
   num totalSold = 0;
   Future<void> fetchDashboardData(
-      String regionId, String routeNumber, String staffId) async {
+      String regionId, String routeNumber, String staffId)
+  async {
     totalSold = 0;
     notifyListeners();
 

@@ -15947,7 +15947,9 @@ print("ssssssssssssssssssss");
       String? routeId,
       String? driverId,
       String? routeNumber,
-      String? from}) async {
+      String? from,
+      String? transferDocId})
+  async {
     try {
       isApprovingDriverToExecutive = true;
       notifyListeners();
@@ -16414,11 +16416,33 @@ print("ssssssssssssssssssss");
           final productId = productIds[i];
           final stockValue = finalStock[productId]!;
 
+          // if (productQuery.docs.isNotEmpty) {
+          //   batch.update(productQuery.docs.first.reference, {
+          //     'STOCK': stockValue,
+          //     'LAST_UPDATE': Timestamp.now(),
+          //   });
+          // }
           if (productQuery.docs.isNotEmpty) {
             batch.update(productQuery.docs.first.reference, {
               'STOCK': stockValue,
               'LAST_UPDATE': Timestamp.now(),
             });
+            print("✅ STOCK updated for productId: $productId → $stockValue");
+          } else {
+            print("❌ NO DOC FOUND in PRODUCTS subcollection for productId: $productId");
+
+            await FirebaseFirestore.instance
+                .collection('STOCK_NOT_UPDATING')
+                .doc(transferDocId)
+                .set({
+              'TRANSFER_DOC_ID': transferDocId,
+              'PRODUCT_ID': productId,
+              'EXPECTED_STOCK': stockValue,
+              'STOCK_DOC_ID': stockDocId,
+              'USER_ID': userId,
+              'ADDED_DATE': DateTime.now().toIso8601String(),
+              'REASON': 'PRODUCT doc not found in STOCKS subcollection',
+            }, SetOptions(merge: true));
           }
         }
       }
