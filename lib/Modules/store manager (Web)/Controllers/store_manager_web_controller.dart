@@ -3171,9 +3171,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             extraAgreementsSum += bottles;
             break;
           case 'RETURN':
-            returnAgreementsSum += bottles;
-            depositReturnCountSum += bottles;
-            depositReturnAmountSum += returnAmount;
+            var facilityBottles = 0;
+            var depositReturnCount = 0;
+            var depositReturnAmount = 0.0;
+
+            if (bottleData is Map) {
+              facilityBottles = (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
+
+              final deposit = (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
+              final depositPrice = (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
+
+              depositReturnCount = deposit.toInt();
+              depositReturnAmount = deposit * depositPrice;
+            }
+
+            returnAgreementsSum += facilityBottles;
+            depositReturnCountSum += depositReturnCount;
+            depositReturnAmountSum += depositReturnAmount;
             break;
           case 'CANCEL':
             cancelAgreementsSum += bottles;
@@ -3195,9 +3209,23 @@ class StoreManagerWebProvider with ChangeNotifier {
               routeDataMap[routeNumber]!['extraAgreements'] += bottles;
               break;
             case 'RETURN':
-              routeDataMap[routeNumber]!['returnAgreements'] += bottles;
-              routeDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              routeDataMap[routeNumber]!['depositReturnAmount'] += returnAmount;
+              var facilityBottles = 0;
+              var depositReturnCount = 0;
+              var depositReturnAmount = 0.0;
+
+              if (bottleData is Map) {
+                facilityBottles = (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
+
+                final deposit = (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
+                final depositPrice = (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
+
+                depositReturnCount = deposit.toInt();
+                depositReturnAmount = deposit * depositPrice;
+              }
+
+              routeDataMap[routeNumber]!['returnAgreements'] += facilityBottles;
+              routeDataMap[routeNumber]!['depositReturnCount'] += depositReturnCount;
+              routeDataMap[routeNumber]!['depositReturnAmount'] += depositReturnAmount;
               break;
             case 'CANCEL':
               routeDataMap[routeNumber]!['cancelAgreements'] += bottles;
@@ -3675,9 +3703,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             extraAgreementsSum += bottles;
             break;
           case 'RETURN':
-            returnAgreementsSum += bottles;
-            depositReturnCountSum += bottles;
-            depositReturnAmountSum += returnAmount;
+            var facilityBottles = 0;
+            var depositReturnCount = 0;
+            var depositReturnAmount = 0.0;
+
+            if (bottleData is Map) {
+              facilityBottles = (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
+
+              final deposit = (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
+              final depositPrice = (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
+
+              depositReturnCount = deposit.toInt();
+              depositReturnAmount = deposit * depositPrice;
+            }
+
+            returnAgreementsSum += facilityBottles;
+            depositReturnCountSum += depositReturnCount;
+            depositReturnAmountSum += depositReturnAmount;
             break;
           case 'CANCEL':
             cancelAgreementsSum += bottles;
@@ -3699,9 +3741,23 @@ class StoreManagerWebProvider with ChangeNotifier {
               routeDataMap[routeNumber]!['extraAgreements'] += bottles;
               break;
             case 'RETURN':
-              routeDataMap[routeNumber]!['returnAgreements'] += bottles;
-              routeDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              routeDataMap[routeNumber]!['depositReturnAmount'] += returnAmount;
+              var facilityBottles = 0;
+              var depositReturnCount = 0;
+              var depositReturnAmount = 0.0;
+
+              if (bottleData is Map) {
+                facilityBottles = (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
+
+                final deposit = (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
+                final depositPrice = (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
+
+                depositReturnCount = deposit.toInt();
+                depositReturnAmount = deposit * depositPrice;
+              }
+
+              routeDataMap[routeNumber]!['returnAgreements'] += facilityBottles;
+              routeDataMap[routeNumber]!['depositReturnCount'] += depositReturnCount;
+              routeDataMap[routeNumber]!['depositReturnAmount'] += depositReturnAmount;
               break;
             case 'CANCEL':
               routeDataMap[routeNumber]!['cancelAgreements'] += bottles;
@@ -3786,7 +3842,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> getProductsReport(
     DateTime fromDate,
     DateTime toDate,
-  ) async {
+  )
+  async {
     isLoadingTable = true;
     lastRouteDocument = null;
     hasMoreRoutes = true;
@@ -5291,10 +5348,27 @@ class StoreManagerWebProvider with ChangeNotifier {
               newRouteDataMap[routeNumber]!['totalSales'] += bottles;
               break;
             case 'RETURN':
-              newRouteDataMap[routeNumber]!['returnAgreements'] += bottles;
-              newRouteDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              newRouteDataMap[routeNumber]!['depositReturnAmount'] +=
-                  returnAmount;
+              var facilityBottles = 0;
+              var depositReturnCount = 0;
+              var depositReturnAmount = 0.0;
+
+              if (bottleData is Map) {
+                facilityBottles = (bottleData['FACILITY'] as num?)?.toInt() ?? 0;
+
+                final deposit = (bottleData['DEPOSIT'] as num?)?.toDouble() ?? 0.0;
+                final depositPrice = (bottleData['DEPOSIT_PRICE'] as num?)?.toDouble() ?? 0.0;
+
+                depositReturnCount = deposit.toInt();
+                depositReturnAmount = deposit * depositPrice;
+              }
+
+              newRouteDataMap[routeNumber]!['returnAgreements'] += facilityBottles;
+              newRouteDataMap[routeNumber]!['depositReturnCount'] += depositReturnCount;
+              newRouteDataMap[routeNumber]!['depositReturnAmount'] += depositReturnAmount;
+              // newRouteDataMap[routeNumber]!['returnAgreements'] += bottles;
+              // newRouteDataMap[routeNumber]!['depositReturnCount'] += bottles;
+              // newRouteDataMap[routeNumber]!['depositReturnAmount'] +=
+              //     returnAmount;
               break;
             case 'CANCEL':
               newRouteDataMap[routeNumber]!['cancelAgreements'] += bottles;

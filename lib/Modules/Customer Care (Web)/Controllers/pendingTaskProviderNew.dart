@@ -767,7 +767,6 @@ class PendingTaskProviderNew extends ChangeNotifier {
       originalCalledDate = task.calledDate;
       originalCalledTime = task.calledTime;
 
-      // ✅ Local state update (both lists sync ആകും)
       await _updateLocalTaskState(task, newStatus, callType, context);
 
       if (context.mounted) {

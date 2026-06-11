@@ -121,9 +121,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _generateDateRangesForCurrentMonth();
       fetchComplaintTypes();
       getRegionsForAddNewCustomer();
-      // fetchPhoneOrderJobRoles();
       fetchReturnJobRoles();
       fetchComplaintCategories();
+      fetchCustomerCareStaffNames();
       // getBuildingsByRegion('');
       // fetchTicketImage();
       initRecentSearches();
@@ -370,6 +370,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   // Route selection for phone orders
+  List<String> customerCareStaffNamesList = [];
   List<Map<String, dynamic>> phoneOrderRoutesList = [];
   String? selectedPhoneOrderRouteId;
 
@@ -2040,6 +2041,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("Error fetching routes for region $region: $e");
         return [];
       }
+    }
+  }
+
+  Future<List<String>> fetchCustomerCareStaffNames() async {
+    try {
+      final querySnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+          .get();
+
+      List<String> staffNames = [];
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data != null && data.containsKey("STAFF_NAME")) {
+          final String staffName = data["STAFF_NAME"]?.toString() ?? "";
+          if (staffName.isNotEmpty) {
+            staffNames.add(staffName);
+          }
+        }
+      }
+
+      customerCareStaffNamesList = staffNames;
+      notifyListeners();
+
+      print("Fetched Customer Care staff names: $customerCareStaffNamesList");
+      return customerCareStaffNamesList;
+    } catch (e) {
+      print("Error fetching Customer Care staff names: $e");
+      return [];
     }
   }
 
@@ -9207,6 +9238,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? selectedChannelFilter;
   String? selectedAgentFilter;
   String? selectedAcknowledgmentFilter;
+  String? selectedAddedByFilter;
 
   // Methods to set additional filter values
   void setChannelFilter(String? channel) {
@@ -9221,6 +9253,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void setAcknowledgmentFilter(String? status) {
     selectedAcknowledgmentFilter = status;
+    notifyListeners();
+  }
+
+  void setAddedByFilter(String? addedBy) {
+    selectedAddedByFilter = addedBy;
     notifyListeners();
   }
 
@@ -9848,6 +9885,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         isActivityFilterActive = true;
       }
 
+      if (selectedAddedByFilter != null && selectedAddedByFilter != "Added By") {
+        baseQuery =
+            baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAddedByFilter);
+        isActivityFilterActive = true;
+      }
+
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
@@ -10040,6 +10083,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedChannelFilter = null;
     selectedAgentFilter = null;
     selectedAcknowledgmentFilter = null;
+    selectedAddedByFilter = null;
 
     // Reset pagination
     activityLastDocument = null;
@@ -23199,6 +23243,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       DateTime addedDate = DateTime.now();
       if (map['ADDED_BY_DATE'] is Timestamp) {
         addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+      } else if (map['ADDED_BY_DATE'] is String) {
+        addedDate = DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
       }
 
       String paymentType = '';
@@ -23490,6 +23536,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {
             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          } else if (map['ADDED_BY_DATE'] is String) {
+            addedDate = DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
           }
 
           String paymentType = '';
@@ -23612,6 +23660,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {
             addedDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          } else if (map['ADDED_BY_DATE'] is String) {
+            addedDate = DateTime.tryParse(map['ADDED_BY_DATE']) ?? DateTime.now();
           }
 
           String paymentType = '';
