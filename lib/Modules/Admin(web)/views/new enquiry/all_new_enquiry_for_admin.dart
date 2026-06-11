@@ -51,7 +51,7 @@ Widget allContent(BuildContext context, String selectedCity,
       ),
       sizedBoxHT10,
       adminPro.filteradminEnquiriesList.isEmpty
-          ? const Center(child: Text("No enquiries found for this region"))
+          ? const Center(child: Text("No enquiries found "))
           : Expanded(
               child:
                   Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {

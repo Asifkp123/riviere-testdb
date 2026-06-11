@@ -501,7 +501,7 @@ class PaginationShiftedWidget extends StatelessWidget {
           },
           onPreviousPage: () {
             provider.fetchShiftedCustomerReportAtPage(
-              provider.customersCurrentPageIndex - 1,
+              provider.shiftedCustomerCurrentPageIndex - 1,
               routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
@@ -512,7 +512,7 @@ class PaginationShiftedWidget extends StatelessWidget {
           },
           onNextPage: (callType) {
             provider.fetchShiftedCustomerReportAtPage(
-              provider.customersCurrentPageIndex + 1,
+              provider.shiftedCustomerCurrentPageIndex + 1,
               routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,

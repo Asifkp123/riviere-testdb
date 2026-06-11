@@ -841,7 +841,8 @@ class ExistingCustomersScreen extends StatelessWidget {
                                             adminPro.setPetBottle();
                                             adminPro
                                                 .fetchInitialCustomersReport(
-                                              fromPetBottle: adminPro.isPetBottleFilterClicked
+                                              fromPetBottle: adminPro
+                                                      .isPetBottleFilterClicked
                                                   ? "Yes"
                                                   : null,
                                               fromWhere: "Existing",
@@ -927,7 +928,8 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                       .isPetBottleFilterClicked
                                                   ? "Yes"
                                                   : null,
-                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked
+                                              fromPetBottleFoc: adminPro
+                                                      .isPetBottleFocFilterClicked
                                                   ? "All"
                                                   : null,
                                               fromWhere: "Existing",

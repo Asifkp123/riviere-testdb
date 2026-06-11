@@ -262,10 +262,10 @@ class AdminWebProvider with ChangeNotifier {
   List<EnquiryModel> followedUpEnquiriesList = [];
   String selectedCityRegion = 'All';
   int enquiryStatusCount = 0;
-  DateTime? fromEnquiryDate;
-  DateTime? toEnquiryDate;
+  DateTime? fromEnquiryDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  DateTime? toEnquiryDate = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59);
   String selectedEnquiryPeriod =
-      'All'; // Period-wise filter: All, Today, Yesterday, Last 7 Days, This Month, Last Month, Custom
+      'Today'; // Period-wise filter: All, Today, Yesterday, Last 7 Days, This Month, Last Month, Custom
 
   // Available period options
   final List<String> enquiryPeriodOptions = [
@@ -412,17 +412,17 @@ class AdminWebProvider with ChangeNotifier {
     executiveList.clear();
     routeController.clear();
     
-    // Reset location and building filters/lists
-    selectedEnquiryLocation = null;
-    locationFilterController.clear();
-    selectedEnquiryBuildingName = null;
-    buildingNameFilterController.clear();
-    selectedEnquiryBuildingNumber = null;
-    buildingNumberFilterController.clear();
-    
+    // Clear building lists synchronously to update UI at the same time
     enquiryBuildingNameList.clear();
     enquiryBuildingNumberList.clear();
-    enquiryLocationList.clear();
+    
+    // Clear building and location filters when region changes
+    selectedEnquiryBuildingName = null;
+    selectedEnquiryBuildingNumber = null;
+    selectedEnquiryLocation = null;
+    buildingNameFilterController.clear();
+    buildingNumberFilterController.clear();
+    locationFilterController.clear();
     
     notifyListeners();
 
@@ -438,236 +438,91 @@ class AdminWebProvider with ChangeNotifier {
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
     );
-    
-    await fetchLocationsRegionWise(city);
-    await fetchBuildingsRegionWise(city);
+    // fetchExecutivesByRegion(selectedCityRegion);
+    await fetchBuildingsRegionWise(city, location: selectedEnquiryLocation);
   }
 
-  Future<void> fetchLocationsRegionWise(String region) async {
+  Future<void> fetchBuildingsRegionWise(String region, {String? location}) async {
     try {
-      print("fetchLocationsRegionWise called with region: '$region'");
-      enquiryLocationList.clear();
+      print("fetchBuildingsRegionWise called with region: '$region', location: '$location'");
+      enquiryBuildingNameList.clear();
+      enquiryBuildingNumberList.clear();
 
-      if (region == 'All' || region.isEmpty) {
-        print("Region is 'All' or empty. Returning.");
+      final bool hasRegion = region != 'All' && region.isNotEmpty;
+      final bool hasLocation = location != null && location.isNotEmpty;
+
+      if (!hasRegion && !hasLocation) {
+        print("Region is 'All' or empty, and location is empty. Returning.");
         notifyListeners();
         return;
       }
 
-      final String trimmedRegion = region.trim();
-      final List<String> regionVariants = [
-        trimmedRegion,
-        trimmedRegion.toLowerCase(),
-        trimmedRegion.toUpperCase(),
-        trimmedRegion.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
-      ].toSet().toList();
-
-      print("Region variants for locations query: $regionVariants");
-
-      String? regionId;
-      final QuerySnapshot regionSnapshot = await db
-          .collection("REGIONS")
-          .where("REGION_NAME", whereIn: regionVariants)
-          .get();
-      if (regionSnapshot.docs.isNotEmpty) {
-        regionId = regionSnapshot.docs.first.id;
-        print("Found regionId: '$regionId' for region name: '$region'");
-      } else {
-        print("Could not find regionId in REGIONS collection for region name: '$region'");
-      }
-
       QuerySnapshot querySnapshot;
-      querySnapshot = await db
-          .collection("LOCATIONS")
-          .where("LOCATION_REGION", whereIn: regionVariants)
-          .get();
-      print("Query by LOCATION_REGION returned ${querySnapshot.docs.length} locations.");
 
-      if (querySnapshot.docs.isEmpty && regionId != null) {
-        querySnapshot = await db
-            .collection("LOCATIONS")
-            .where("LOCATION_REGION_ID", isEqualTo: regionId)
-            .get();
-        print("Query by LOCATION_REGION_ID (String) returned ${querySnapshot.docs.length} locations.");
-      }
+      if (hasRegion) {
+        final String trimmedRegion = region.trim();
+        final List<String> regionVariants = [
+          trimmedRegion,
+          trimmedRegion.toLowerCase(),
+          trimmedRegion.toUpperCase(),
+          trimmedRegion.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
+        ].toSet().toList();
 
-      if (querySnapshot.docs.isEmpty && regionId != null) {
-        final int? regionIdInt = int.tryParse(regionId);
-        if (regionIdInt != null) {
-          querySnapshot = await db
-              .collection("LOCATIONS")
-              .where("LOCATION_REGION_ID", isEqualTo: regionIdInt)
-              .get();
-          print("Query by LOCATION_REGION_ID (int) returned ${querySnapshot.docs.length} locations.");
-        }
-      }
+        print("Region variants for query: $regionVariants");
 
-      if (querySnapshot.docs.isNotEmpty) {
-        final List<String> names = [];
-        for (var doc in querySnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          final String name = data["LOCATION_NAME"]?.toString() ?? "";
-          if (name.trim().isNotEmpty) names.add(name.trim());
-        }
-        enquiryLocationList = names.toSet().toList();
-        enquiryLocationList.sort();
-        print("Loaded ${enquiryLocationList.length} unique locations.");
-      } else {
-        print("No locations matched after all fallbacks.");
-      }
-
-      notifyListeners();
-    } catch (e, st) {
-      print("Error fetching locations region-wise: $e");
-      print(st);
-    }
-  }
-
-  Future<void> fetchBuildingsLocationAndRegionWise(String region, String location) async {
-    try {
-      print("fetchBuildingsLocationAndRegionWise called with region: '$region', location: '$location'");
-      enquiryBuildingNameList.clear();
-      enquiryBuildingNumberList.clear();
-
-      if (location.isEmpty) {
-        print("Location is empty. Fallback to fetchBuildingsRegionWise.");
-        await fetchBuildingsRegionWise(region);
-        return;
-      }
-
-      final String trimmedRegion = region.trim();
-      final List<String> regionVariants = [
-        trimmedRegion,
-        trimmedRegion.toLowerCase(),
-        trimmedRegion.toUpperCase(),
-        trimmedRegion.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
-      ].toSet().toList();
-
-      String? regionId;
-      if (region != 'All' && region.isNotEmpty) {
+        String? regionId;
         final QuerySnapshot regionSnapshot = await db
             .collection("REGIONS")
             .where("REGION_NAME", whereIn: regionVariants)
             .get();
         if (regionSnapshot.docs.isNotEmpty) {
           regionId = regionSnapshot.docs.first.id;
+          print("Found regionId: '$regionId' for region name: '$region'");
+        } else {
+          print("Could not find regionId in REGIONS collection for region name: '$region'");
         }
-      }
 
-      Query query = db.collection("BUILDINGS").where("LOCATION", isEqualTo: location.trim());
-      QuerySnapshot querySnapshot = await query.get();
-      print("Query by LOCATION returned ${querySnapshot.docs.length} buildings.");
+        // Diagnostic: print first 5 buildings in the collection to inspect field names
+        final QuerySnapshot diagSnapshot = await db.collection("BUILDINGS").limit(5).get();
+        print("Diagnostic: Printing first 5 buildings from collection 'BUILDINGS':");
+        for (var doc in diagSnapshot.docs) {
+          print("Doc ${doc.id}: ${doc.data()}");
+        }
 
-      final List<String> names = [];
-      final List<String> numbers = [];
+        Query query = db.collection("BUILDINGS").where("REGION", whereIn: regionVariants);
+        if (hasLocation) {
+          query = query.where("LOCATION", isEqualTo: location);
+        }
+        querySnapshot = await query.get();
+        print("Query by REGION returned ${querySnapshot.docs.length} buildings.");
 
-      if (region != 'All' && region.isNotEmpty) {
-        for (var doc in querySnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          final String reg = data["REGION"]?.toString() ?? "";
-          final String regId = data["REGION_ID"]?.toString() ?? "";
-          
-          bool regionMatches = regionVariants.any((v) => reg.trim().toLowerCase() == v.toLowerCase()) || 
-                               regId.trim() == regionId ||
-                               regId.trim() == region;
+        if (querySnapshot.docs.isEmpty && regionId != null) {
+          Query query2 = db.collection("BUILDINGS").where("REGION_ID", isEqualTo: regionId);
+          if (hasLocation) {
+            query2 = query2.where("LOCATION", isEqualTo: location);
+          }
+          querySnapshot = await query2.get();
+          print("Query by REGION_ID (String) returned ${querySnapshot.docs.length} buildings.");
+        }
 
-          if (regionMatches) {
-            final String name = data["BUILDING_NAME"]?.toString() ?? "";
-            final String number = data["BUILDING_NUMBER"]?.toString() ?? "";
-            if (name.trim().isNotEmpty) names.add(name.trim());
-            if (number.trim().isNotEmpty) numbers.add(number.trim());
+        if (querySnapshot.docs.isEmpty && regionId != null) {
+          final int? regionIdInt = int.tryParse(regionId);
+          if (regionIdInt != null) {
+            Query query3 = db.collection("BUILDINGS").where("REGION_ID", isEqualTo: regionIdInt);
+            if (hasLocation) {
+              query3 = query3.where("LOCATION", isEqualTo: location);
+            }
+            querySnapshot = await query3.get();
+            print("Query by REGION_ID (int) returned ${querySnapshot.docs.length} buildings.");
           }
         }
       } else {
-        for (var doc in querySnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          final String name = data["BUILDING_NAME"]?.toString() ?? "";
-          final String number = data["BUILDING_NUMBER"]?.toString() ?? "";
-          if (name.trim().isNotEmpty) names.add(name.trim());
-          if (number.trim().isNotEmpty) numbers.add(number.trim());
-        }
-      }
-
-      enquiryBuildingNameList = names.toSet().toList();
-      enquiryBuildingNameList.sort();
-
-      enquiryBuildingNumberList = numbers.toSet().toList();
-      enquiryBuildingNumberList.sort();
-
-      print("Loaded ${enquiryBuildingNameList.length} unique building names and ${enquiryBuildingNumberList.length} building numbers.");
-      notifyListeners();
-    } catch (e, st) {
-      print("Error fetching buildings location and region-wise: $e");
-      print(st);
-    }
-  }
-
-  Future<void> fetchBuildingsRegionWise(String region) async {
-    try {
-      print("fetchBuildingsRegionWise called with region: '$region'");
-      enquiryBuildingNameList.clear();
-      enquiryBuildingNumberList.clear();
-
-      if (region == 'All' || region.isEmpty) {
-        print("Region is 'All' or empty. Returning.");
-        notifyListeners();
-        return;
-      }
-
-      final String trimmedRegion = region.trim();
-      final List<String> regionVariants = [
-        trimmedRegion,
-        trimmedRegion.toLowerCase(),
-        trimmedRegion.toUpperCase(),
-        trimmedRegion.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
-      ].toSet().toList();
-
-      print("Region variants for query: $regionVariants");
-
-      String? regionId;
-      final QuerySnapshot regionSnapshot = await db
-          .collection("REGIONS")
-          .where("REGION_NAME", whereIn: regionVariants)
-          .get();
-      if (regionSnapshot.docs.isNotEmpty) {
-        regionId = regionSnapshot.docs.first.id;
-        print("Found regionId: '$regionId' for region name: '$region'");
-      } else {
-        print("Could not find regionId in REGIONS collection for region name: '$region'");
-      }
-
-      // Diagnostic: print first 5 buildings in the collection to inspect field names
-      final QuerySnapshot diagSnapshot = await db.collection("BUILDINGS").limit(5).get();
-      print("Diagnostic: Printing first 5 buildings from collection 'BUILDINGS':");
-      for (var doc in diagSnapshot.docs) {
-        print("Doc ${doc.id}: ${doc.data()}");
-      }
-
-      QuerySnapshot querySnapshot;
-
-      querySnapshot = await db
-          .collection("BUILDINGS")
-          .where("REGION", whereIn: regionVariants)
-          .get();
-      print("Query by REGION returned ${querySnapshot.docs.length} buildings.");
-
-      if (querySnapshot.docs.isEmpty && regionId != null) {
+        // Only location filter
         querySnapshot = await db
             .collection("BUILDINGS")
-            .where("REGION_ID", isEqualTo: regionId)
+            .where("LOCATION", isEqualTo: location)
             .get();
-        print("Query by REGION_ID (String) returned ${querySnapshot.docs.length} buildings.");
-      }
-
-      if (querySnapshot.docs.isEmpty && regionId != null) {
-        final int? regionIdInt = int.tryParse(regionId);
-        if (regionIdInt != null) {
-          querySnapshot = await db
-              .collection("BUILDINGS")
-              .where("REGION_ID", isEqualTo: regionIdInt)
-              .get();
-          print("Query by REGION_ID (int) returned ${querySnapshot.docs.length} buildings.");
-        }
+        print("Query by LOCATION returned ${querySnapshot.docs.length} buildings.");
       }
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -693,7 +548,7 @@ class AdminWebProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e, st) {
-      print("Error fetching buildings region-wise: $e");
+      print("Error fetching buildings region/location wise: $e");
       print(st);
     }
   }
@@ -789,8 +644,10 @@ class AdminWebProvider with ChangeNotifier {
     selectedExecutive = null;
     selectedRoute = null;
     selectedCityRegion = 'All';
-    fromEnquiryDate = null;
-    toEnquiryDate = null;
+    final now = DateTime.now();
+    fromEnquiryDate = DateTime(now.year, now.month, now.day);
+    toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    selectedEnquiryPeriod = 'Today';
     searchController.clear();
     routeController.clear();
     buildingNameFilterController.clear();
@@ -803,7 +660,7 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
 
     await fetchInitialEnquiriesAlgolia(
-        fromDate: null, toDate: null, statusQuery: 'SAVED');
+        fromDate: fromEnquiryDate, toDate: toEnquiryDate, statusQuery: 'SAVED');
 
     print('Refreshing with selectedCityRegion: $selectedCityRegion');
 
@@ -821,21 +678,11 @@ class AdminWebProvider with ChangeNotifier {
     toEnquiryDate = null;
     searchController.clear();
     executiveList.clear();
-    
-    // Clear building/location fields
-    selectedEnquiryLocation = null;
-    locationFilterController.clear();
-    selectedEnquiryBuildingName = null;
-    buildingNameFilterController.clear();
-    selectedEnquiryBuildingNumber = null;
-    buildingNumberFilterController.clear();
-    
     notifyListeners();
 
     selectedCityRegion = regionName;
     selectedRoute = routeNo;
     await fetchSavedEnquiriesForRegionAndRoute(regionID, routeNo, null, null);
-    await fetchLocationsRegionWise(regionName);
     await fetchBuildingsRegionWise(regionName);
 
     print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
@@ -855,14 +702,6 @@ class AdminWebProvider with ChangeNotifier {
     toEnquiryDate = null;
     searchController.clear();
     executiveList.clear();
-    
-    // Clear building/location fields
-    selectedEnquiryLocation = null;
-    locationFilterController.clear();
-    selectedEnquiryBuildingName = null;
-    buildingNameFilterController.clear();
-    selectedEnquiryBuildingNumber = null;
-    buildingNumberFilterController.clear();
 
     // Set region and route
     selectedCityRegion = regionName;
@@ -883,7 +722,6 @@ class AdminWebProvider with ChangeNotifier {
       null,
       isNewQuery: true,
     );
-    await fetchLocationsRegionWise(regionName);
     await fetchBuildingsRegionWise(regionName);
 
     print('Refresh completed. selectedRoute: $selectedRoute');
@@ -895,7 +733,6 @@ class AdminWebProvider with ChangeNotifier {
     selectedCityRegion = regionName;
     selectedRoute = routeNoSelected;
     notifyListeners();
-    fetchLocationsRegionWise(regionName);
     fetchBuildingsRegionWise(regionName);
   }
 
@@ -1417,11 +1254,16 @@ class AdminWebProvider with ChangeNotifier {
     selectedEnquiryLocation = val;
     if (val == null) {
       locationFilterController.clear();
-      fetchBuildingsRegionWise(selectedCityRegion);
     } else {
       locationFilterController.text = val;
-      fetchBuildingsLocationAndRegionWise(selectedCityRegion, val);
     }
+    
+    // Clear building name & number selections when location changes
+    selectedEnquiryBuildingName = null;
+    selectedEnquiryBuildingNumber = null;
+    buildingNameFilterController.clear();
+    buildingNumberFilterController.clear();
+
     notifyListeners();
     fetchInitialEnquiriesAlgolia(
       queryText: searchController.text,
@@ -1436,6 +1278,8 @@ class AdminWebProvider with ChangeNotifier {
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
     );
+    
+    fetchBuildingsRegionWise(selectedCityRegion, location: val);
   }
 
   List<AdminEnquiryModel> followedUpadminEnquiriesList = [];
@@ -2034,6 +1878,9 @@ class AdminWebProvider with ChangeNotifier {
     String? locationQuery,
     bool isLazy = false,
   }) async {
+    final effectiveFromDate = fromDate ?? fromEnquiryDate;
+    final effectiveToDate = toDate ?? toEnquiryDate;
+
     if (isLazy) {
       if (isFetchingNextPage || !hasMoreEnquiries) return;
       isFetchingNextPage = true;
@@ -2052,8 +1899,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
@@ -2087,8 +1934,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
@@ -2132,6 +1979,8 @@ class AdminWebProvider with ChangeNotifier {
     String? buildingNumberQuery,
     String? locationQuery,
   }) async {
+    final effectiveFromDate = fromDate ?? fromEnquiryDate;
+    final effectiveToDate = toDate ?? toEnquiryDate;
     isLoadingEnquiries = true;
     notifyListeners();
 
@@ -2143,8 +1992,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
@@ -2172,8 +2021,8 @@ class AdminWebProvider with ChangeNotifier {
         addedByType: addedByType,
         statusQuery: statusQuery,
         salesExecutive: salesExecutive,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
         buildingNameQuery: buildingNameQuery,
         buildingNumberQuery: buildingNumberQuery,
         locationQuery: locationQuery,
