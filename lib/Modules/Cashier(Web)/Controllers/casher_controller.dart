@@ -16476,7 +16476,8 @@ class CashierProvider with ChangeNotifier {
     DateTime startOfDay,
     DateTime endOfDay,
     String staffID,
-  ) async {
+  )
+  async {
     try {
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
@@ -16887,7 +16888,8 @@ class CashierProvider with ChangeNotifier {
     DateTime startOfDay,
     DateTime endOfDay,
     bool? routeSelected,
-  ) async {
+  )
+  async {
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
     // ✅ Convert to String
