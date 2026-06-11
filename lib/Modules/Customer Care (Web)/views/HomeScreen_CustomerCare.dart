@@ -1,8 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -15,25 +13,22 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasks
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Information_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ExistingCustomer_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/utils/SearchCustomerWidget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_storemanager_web.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
+
 import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
-import '../../../add_customer.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
@@ -41,14 +36,12 @@ import '../Controllers/callback_alert_provider.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../Controllers/pendingTaskProviderNew.dart';
 import '../modalClass/customerSearch.dart';
-
-
 import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
 // Current local app version (increment this to e.g. "2" before building and deploying)
 const String localCCVersion = "9";
 
-  class HomeScreen_CustomerCare extends StatefulWidget {
+class HomeScreen_CustomerCare extends StatefulWidget {
   HomeScreen_CustomerCare({super.key});
 
   @override
@@ -141,12 +134,12 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                           width: width / 3.3,
                         ),
                         InkWell(
-                          onTap: () async{
+                          onTap: () async {
                             context
                                 .read<CustomerCareWebMainProvider>()
                                 .getOffersForCC();
-                            final adminPro =
-                            Provider.of<AdminProvider>(context, listen: false);
+                            final adminPro = Provider.of<AdminProvider>(context,
+                                listen: false);
                             await adminPro.fetchCompositions();
                             showGeneralDialog(
                               barrierLabel: "Label",
@@ -447,7 +440,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                     width: 1),
                                               ),
                                               child: Text_Widget(
-                                                text: "Version: $localCCVersion",
+                                                text:
+                                                    "Version: $localCCVersion",
                                                 fontSize: font9,
                                                 fontweight: wt700,
                                                 color: blue3F9D,
@@ -644,7 +638,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       // context.read<CustomerCareWebMainProvider>(). selectedTabIndex = 0;
                                       // context.read<CustomerCareWebMainProvider>().isActivityFilterActive = false;
                                       // callNext(const ActivitiesCustomTabCareWeb(), context);
-                                        callNext(const ActivitiesNewStructure(),
+                                      callNext(const ActivitiesNewStructure(),
                                           context);
                                     },
                                     child: Container(
@@ -941,13 +935,16 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             false;
                                         // val.fetchInitialCustomers();
                                         valRead.fetchInitialCustomersReport(
-                                            queryText: valRead.searchCustomerCtrl.text,
+                                            queryText:
+                                                valRead.searchCustomerCtrl.text,
                                             toDate: valRead.selectedToDate,
                                             fromDate: valRead.selectedFromDate,
-                                            regionQuery: valRead.selectedCustomerRegion,
-                                            routeNumber: valRead.selectedCustomerRoute,
-                                            statusQuery: valRead.selectedStatusForFilterActiveCustomer
-                                        );
+                                            regionQuery:
+                                                valRead.selectedCustomerRegion,
+                                            routeNumber:
+                                                valRead.selectedCustomerRoute,
+                                            statusQuery: valRead
+                                                .selectedStatusForFilterActiveCustomer);
                                         callNext(
                                             ActiveCustomersScreen(), context);
                                       },
@@ -1345,7 +1342,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                 onTap: () async {
                                   handleSearch(
                                       context,
-                                      customer.customerCode??customer.custId,
+                                      customer.customerCode ?? customer.custId,
                                       context
                                           .read<CustomerCareWebMainProvider>(),
                                       context.read<ActivityLogsProvider>(),
@@ -1396,7 +1393,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             sizedBoxWT5,
                                             Expanded(
                                               child: Padding(
-                                                padding: const EdgeInsets.only(right: 35),
+                                                padding: const EdgeInsets.only(
+                                                    right: 35),
                                                 child: Column(
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
@@ -1404,17 +1402,21 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     Text_Widget(
-                                                      text: customer.customerCode?? customer.custId,
+                                                      text: customer
+                                                              .customerCode ??
+                                                          customer.custId,
                                                       fontSize: font10,
                                                       fontweight: wt500,
                                                       color: blue3F9D,
                                                     ),
                                                     Text_Widget(
-                                                      text:"${customer.customerName}, ${customer.customerRegion}, ${customer.customerLocation}",
+                                                      text:
+                                                          "${customer.customerName}, ${customer.customerRegion}, ${customer.customerLocation}",
                                                       fontSize: font12,
                                                       fontweight: wt500,
                                                       color: blue3F9D,
-                                                      textOverflow: TextOverflow.ellipsis,
+                                                      textOverflow:
+                                                          TextOverflow.ellipsis,
                                                       maxLine: 1,
                                                     ),
                                                   ],
@@ -1597,8 +1599,7 @@ Future<void> handleSearch(
         final regionName = carePro.regionList.isNotEmpty
             ? carePro.regionList[0].regionName
             : region;
-        salesProvider
-            .fetchPetBottlesAndAccessories(regionName);
+        salesProvider.fetchPetBottlesAndAccessories(regionName);
         salesProvider
             .weeklyAverageConsumption(activityLogPro.selectedCustomerID);
 
@@ -1719,7 +1720,8 @@ class _PulsingUpdateBadgeState extends State<PulsingUpdateBadge>
               ),
               const SizedBox(width: 5),
               Text_Widget(
-                text: "Version: ${widget.currentVersion} (Please Refresh to ${widget.latestVersion}!)",
+                text:
+                    "Version: ${widget.currentVersion}\n(Please Refresh to ${widget.latestVersion}!)",
                 fontSize: font9,
                 fontweight: wt700,
                 color: Colors.red[700],

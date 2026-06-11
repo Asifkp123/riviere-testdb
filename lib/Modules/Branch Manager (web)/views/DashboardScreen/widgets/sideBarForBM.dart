@@ -1,3 +1,4 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -6,7 +7,10 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+const String branchManagerVersion = "1";
 
 class SidebarForBM extends StatefulWidget {
   @override
@@ -42,16 +46,64 @@ class _SidebarForBMState extends State<SidebarForBM> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Image.asset(
-                  'assets/rivier_new.png',
-                  scale: 5,
+                Column(
+                  children: [
+                    Image.asset(
+                      'assets/rivier_new.png',
+                      scale: 5,
+                    ),
+                    sizedBoxHT15,
+                    FutureBuilder<DataSnapshot>(
+                      future: FirebaseDatabase.instance
+                          .ref()
+                          .child("0")
+                          .child("BM_MANAGER_VERSION")
+                          .get(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.done &&
+                            snapshot.hasData &&
+                            snapshot.data!.value != null) {
+                          final serverVersion = snapshot.data!.value.toString();
+
+                          if (serverVersion != branchManagerVersion) {
+                            return PulsingUpdateBadge(
+                              currentVersion: branchManagerVersion,
+                              latestVersion: serverVersion,
+                            );
+                          }
+                        }
+
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: blueF3FF.withOpacity(0.8),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: blue3F9D.withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text_Widget(
+                            text: "Version: $branchManagerVersion",
+                            fontSize: font9,
+                            fontweight: wt700,
+                            color: blue3F9D,
+                          ),
+                        );
+                      },
+                    )
+                  ],
                 ),
               ],
             ),
           ),
           sizedBoxHT25,
           ExpansionTile(
-            key: ValueKey('home_${sidebarProvider.isHomeToggleExpanded}'), // Important: Dynamic key
+            key: ValueKey(
+                'home_${sidebarProvider.isHomeToggleExpanded}'), // Important: Dynamic key
             showTrailingIcon: false,
             shape: const RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
@@ -62,7 +114,8 @@ class _SidebarForBMState extends State<SidebarForBM> {
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color: sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
+              color:
+                  sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -125,7 +178,8 @@ class _SidebarForBMState extends State<SidebarForBM> {
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color: sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
+              color:
+                  sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -204,6 +258,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               ),
             ],
           ),
+
           /// Don't Remove Below commented Code
           // ExpansionTile(
           //   showTrailingIcon: false,
@@ -340,7 +395,8 @@ class _SidebarForBMState extends State<SidebarForBM> {
           // ),
           /// Don't Remove Above commented Code
           ExpansionTile(
-            key: ValueKey('accounts_${sidebarProvider.isAccountsToggleExpanded}'),
+            key: ValueKey(
+                'accounts_${sidebarProvider.isAccountsToggleExpanded}'),
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
@@ -351,7 +407,9 @@ class _SidebarForBMState extends State<SidebarForBM> {
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color: sidebarProvider.isAccountsToggleExpanded ? blue3F9D : whiteFFFF,
+              color: sidebarProvider.isAccountsToggleExpanded
+                  ? blue3F9D
+                  : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -435,13 +493,16 @@ class _SidebarForBMState extends State<SidebarForBM> {
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color: sidebarProvider.isStoreToggleExpanded ? blue3F9D : whiteFFFF,
+              color:
+                  sidebarProvider.isStoreToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
                     'assets/BranchManager/StoreIcon.png',
                     scale: 4,
-                    color: sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    color: sidebarProvider.isStoreToggleExpanded
+                        ? whiteFFFF
+                        : grey5454,
                   ),
                   SizedBox(width: 8),
                   Text_Widget(
@@ -454,7 +515,9 @@ class _SidebarForBMState extends State<SidebarForBM> {
                   ),
                   Spacer(),
                   Icon(
-                    color: sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    color: sidebarProvider.isStoreToggleExpanded
+                        ? whiteFFFF
+                        : grey5454,
                     sidebarProvider.isStoreToggleExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
@@ -498,40 +561,40 @@ class _SidebarForBMState extends State<SidebarForBM> {
           ),
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
-            child: Consumer<AuthProviderForBM>(
-              builder: (context55,value,child) {
-                return InkWell(onTap: (){
+            child:
+                Consumer<AuthProviderForBM>(builder: (context55, value, child) {
+              return InkWell(
+                onTap: () {
                   value.logOutAlert(context);
                 },
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.white,
-                        backgroundImage: AssetImage('assets/person.png'),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: '${value.bmDetails?.name}',
-                            fontSize: font14,
-                            color: blue3F9D,
-                            fontweight: wt600,
-                          ),
-                          Text_Widget(
-                            text: 'Branch Manager',
-                            fontSize: font14,
-                            color: grey5454,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              }
-            ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: Colors.white,
+                      backgroundImage: AssetImage('assets/person.png'),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: '${value.bmDetails?.name}',
+                          fontSize: font14,
+                          color: blue3F9D,
+                          fontweight: wt600,
+                        ),
+                        Text_Widget(
+                          text: 'Branch Manager',
+                          fontSize: font14,
+                          color: grey5454,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
           ),
         ],
       ),

@@ -1,8 +1,11 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/customerCareManagerDashboardProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/ticketOverview.dart';
@@ -13,6 +16,8 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/off
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/water_Transperent_Container_CCManager.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+const String customerCareManagerVersion = "1";
 
 class HomePageForCustomerCareManager extends StatefulWidget {
   const HomePageForCustomerCareManager({super.key});
@@ -36,7 +41,9 @@ class _HomePageForCustomerCareManagerState
     _loadUserDetails();
     // Initialize dashboard counts
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final dashboardProvider = Provider.of<CustomerCareManagerDashboardProvider>(context, listen: false);
+      final dashboardProvider =
+          Provider.of<CustomerCareManagerDashboardProvider>(context,
+              listen: false);
       dashboardProvider.fetchAllDashboardCounts();
     });
   }
@@ -78,11 +85,59 @@ class _HomePageForCustomerCareManagerState
                           child: Image.asset("assets/rivier_new.png")),
                       Row(
                         children: [
+                          FutureBuilder<DataSnapshot>(
+                            future: FirebaseDatabase.instance
+                                .ref()
+                                .child("0")
+                                .child("CUSTOMERCARE_MANAGER_VERSION")
+                                .get(),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                      ConnectionState.done &&
+                                  snapshot.hasData &&
+                                  snapshot.data!.value != null) {
+                                final serverVersion =
+                                    snapshot.data!.value.toString();
+
+                                if (serverVersion !=
+                                    customerCareManagerVersion) {
+                                  return PulsingUpdateBadge(
+                                    currentVersion: customerCareManagerVersion,
+                                    latestVersion: serverVersion,
+                                  );
+                                }
+                              }
+
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: blueF3FF.withOpacity(0.8),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: blue3F9D.withOpacity(0.3),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Text_Widget(
+                                  text: "Version: $customerCareManagerVersion",
+                                  fontSize: font9,
+                                  fontweight: wt700,
+                                  color: blue3F9D,
+                                ),
+                              );
+                            },
+                          ),
+                          sizedBoxWT10,
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text_Widget(
-                                text: _userName.length > 20 ? "${_userName.substring(0, 20)}..." : _userName,
+                                text: _userName.length > 20
+                                    ? "${_userName.substring(0, 20)}..."
+                                    : _userName,
                                 fontSize: font14,
                                 color: const Color(0xFF122CB1),
                                 fontweight: wt600,
@@ -145,7 +200,8 @@ class _HomePageForCustomerCareManagerState
               ),
               // Tab View
               SizedBox(
-                height: MediaQuery.of(context).size.height+200, // Fixed height,
+                height:
+                    MediaQuery.of(context).size.height + 200, // Fixed height,
                 child: TabBarView(
                   controller: _tabController,
                   children: [
@@ -168,7 +224,8 @@ class _HomePageForCustomerCareManagerState
                             barrierLabel: "Label",
                             barrierDismissible: true,
                             barrierColor: Colors.black.withOpacity(0.7),
-                            transitionDuration: const Duration(milliseconds: 700),
+                            transitionDuration:
+                                const Duration(milliseconds: 700),
                             context: context,
                             pageBuilder: (context, anim1, anim2) {
                               return const Align(
@@ -179,8 +236,8 @@ class _HomePageForCustomerCareManagerState
                             transitionBuilder: (context, anim1, anim2, child) {
                               return SlideTransition(
                                 position: Tween(
-                                    begin: const Offset(0, 1),
-                                    end: const Offset(0, 0))
+                                        begin: const Offset(0, 1),
+                                        end: const Offset(0, 0))
                                     .animate(anim1),
                                 child: child,
                               );
@@ -188,7 +245,8 @@ class _HomePageForCustomerCareManagerState
                           );
                         },
                         child: const Buttoncontainer1(
-                            image: "assets/icons/offer.png", buttonName: "Offers"),
+                            image: "assets/icons/offer.png",
+                            buttonName: "Offers"),
                       ),
                     ),
                     const SizedBox(width: 35),
@@ -199,19 +257,21 @@ class _HomePageForCustomerCareManagerState
                             barrierLabel: "Label",
                             barrierDismissible: true,
                             barrierColor: Colors.black.withOpacity(0.7),
-                            transitionDuration: const Duration(milliseconds: 700),
+                            transitionDuration:
+                                const Duration(milliseconds: 700),
                             context: context,
                             pageBuilder: (context, anim1, anim2) {
                               return const Align(
                                 alignment: Alignment.bottomCenter,
-                                child: Information_TransparentContainerCCManager(),
+                                child:
+                                    Information_TransparentContainerCCManager(),
                               );
                             },
                             transitionBuilder: (context, anim1, anim2, child) {
                               return SlideTransition(
                                 position: Tween(
-                                    begin: const Offset(0, 1),
-                                    end: const Offset(0, 0))
+                                        begin: const Offset(0, 1),
+                                        end: const Offset(0, 0))
                                     .animate(anim1),
                                 child: child,
                               );
@@ -231,20 +291,21 @@ class _HomePageForCustomerCareManagerState
                             barrierLabel: "Label",
                             barrierDismissible: true,
                             barrierColor: Colors.black.withOpacity(0.7),
-                            transitionDuration: const Duration(milliseconds: 700),
+                            transitionDuration:
+                                const Duration(milliseconds: 700),
                             context: context,
                             pageBuilder: (context, anim1, anim2) {
                               return const Align(
                                 alignment: Alignment.bottomCenter,
                                 child:
-                                waterCombinations_TransparentContainerCCManager(),
+                                    waterCombinations_TransparentContainerCCManager(),
                               );
                             },
                             transitionBuilder: (context, anim1, anim2, child) {
                               return SlideTransition(
                                 position: Tween(
-                                    begin: const Offset(0, 1),
-                                    end: const Offset(0, 0))
+                                        begin: const Offset(0, 1),
+                                        end: const Offset(0, 0))
                                     .animate(anim1),
                                 child: child,
                               );
@@ -259,7 +320,6 @@ class _HomePageForCustomerCareManagerState
                   ],
                 ),
               ),
-
             ],
           ),
         ),
