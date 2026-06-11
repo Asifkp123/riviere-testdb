@@ -22522,7 +22522,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   bool _isDownloadingCustomerDetailsExcel = false;
-
+  bool get isDownloadingCustomerDetailsExcel => _isDownloadingCustomerDetailsExcel;
   Future<void> downloadCustomerDetailsListAsExcel() async {
     if (_isDownloadingCustomerDetailsExcel) return;
     _isDownloadingCustomerDetailsExcel = true;
@@ -22578,7 +22578,24 @@ class AdminProvider with ChangeNotifier {
       }
 
       int serial = 1;
-      final futures = filterCustomersReportList.map((settlement) async {
+      final customers = await fetchAllCustomersForExcel(
+        fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
+        statusQuery: selectedCustomerStatus != ""
+            ? selectedCustomerStatus
+            : null,
+        queryText: searchCustomerController.text,
+        foc: selectedFocForReport,
+        mFoc: selectedMFocForReport,
+        routeNumber: selectedRouteNoForReport,
+        regionQuery: selectedCity,
+        customerTypeQuery: selectedCustomerTypeForReport,
+        customerLocation: selectedCustomerLocation,
+        building: selectedBuilding,
+        buildingNumber: selectedBuildingNumber,
+      );
+
+
+      final futures = customers.map((settlement) async {
         Map<String, dynamic> inHand = {};
         if (settlement.inHandProducts != null &&
             settlement.inHandProducts!.isNotEmpty) {
@@ -32614,5 +32631,89 @@ class AdminProvider with ChangeNotifier {
       debugPrint('Excel Export Error: $e');
       debugPrintStack(stackTrace: stackTrace);
     }
+  }
+  Future<List<CustomerReportModel>> fetchAllCustomersForExcel({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+  }) async {
+    List<CustomerReportModel> allCustomers = [];
+
+    int page = 0;
+    int totalPages = 1;
+
+    do {
+      final customers = await searchAllCustomers(
+        page: page,
+        hitsPerPageLimit: 40000,
+        isForExcel: true,
+
+        fromWhere: fromWhere,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        building: building,
+        buildingNumber: buildingNumber,
+        location: location,
+        salesManQuery: salesManQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: foc,
+        mFoc: mFoc,
+        staffId: staffId,
+        productQuery: productQuery,
+        customerPrice: customerPrice,
+        customerStatus: customerStatus,
+        customerVatCategory: customerVatCategory,
+        customerCategory: customerCategory,
+        customerType: customerType,
+        customerLocation: customerLocation,
+        customerBuildingName: customerBuildingName,
+        customerBuildingNumber: customerBuildingNumber,
+      );
+
+      allCustomers.addAll(customers);
+
+      page++;
+
+      totalPages = customersTotalPages;
+    } while (page < totalPages);
+
+    print("TOTAL CUSTOMERS FOR EXCEL => ${allCustomers.length}");
+
+    return allCustomers;
   }
 }
