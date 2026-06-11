@@ -269,8 +269,10 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                     onChanged: (val) async {
                                       selectedCategory.setSelectedEnquiryBuildingName(null);
                                       selectedCategory.setSelectedEnquiryBuildingNumber(null);
+                                      selectedCategory.setSelectedEnquiryLocation(null);
                                       selectedCategory.buildingNameFilterController.clear();
                                       selectedCategory.buildingNumberFilterController.clear();
+                                      selectedCategory.locationFilterController.clear();
                                       selectedCategory.setSelectedCity(val!);
                                     },
                                     items: dateProvider.regionsList
@@ -373,13 +375,15 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              if (adminController.selectedCityRegion != 'All' &&
-                                  adminController.selectedCityRegion.isNotEmpty) ...[
+                              if ((adminController.selectedCityRegion != 'All' &&
+                                      adminController.selectedCityRegion.isNotEmpty) ||
+                                  (adminController.selectedEnquiryLocation != null &&
+                                      adminController.selectedEnquiryLocation!.isNotEmpty)) ...[
                                 SizedBox(
                                   width: 210,
                                   height: 50,
                                   child: CustomAutocompleteForRoute(
-                                    key: ValueKey(adminController.selectedCityRegion),
+                                    key: ValueKey('${adminController.selectedCityRegion}_${adminController.selectedEnquiryLocation}'),
                                     title: '',
                                     showTitle: false,
                                     borderColor: grey9B9B,
@@ -411,7 +415,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                   width: 210,
                                   height: 50,
                                   child: CustomAutocompleteForRoute(
-                                    key: ValueKey(adminController.selectedCityRegion),
+                                    key: ValueKey('${adminController.selectedCityRegion}_${adminController.selectedEnquiryLocation}'),
                                     title: '',
                                     showTitle: false,
                                     borderColor: grey9B9B,
@@ -542,6 +546,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                               // Download Button
                               InkWell(
                                 onTap: () async {
+                                  print("excel list "+adminController.filteradminEnquiriesList.length.toString());
                                   await adminController
                                       .downloadFilteredEnquiriesAsExcel();
                                 },
