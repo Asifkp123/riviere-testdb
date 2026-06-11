@@ -19502,29 +19502,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
+    final Future<void> dbWriteFuture;
     if (designationID == selectedJobRoll.jobRollID) {
-      await db
+      dbWriteFuture = db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
     } else {
-      await db
+      dbWriteFuture = db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
     }
 
-    await db
+    final customerLogsFuture = db
         .collection("CUSTOMER_LOGS")
         .doc(key)
         .set(ticketData, SetOptions(merge: true));
 
-    // âœ… Update the route history AFTER ticket is saved
-    await updateCustomerRoutes(
+    // Update the route history AFTER ticket is saved
+    final updateRoutesFuture = updateCustomerRoutes(
       pro.selectedCustomerID,
       routeId,
       customerData['REGION'] ?? '',
     );
+
+    // Wait for all Firestore writes to complete concurrently
+    await Future.wait([
+      dbWriteFuture,
+      customerLogsFuture,
+      updateRoutesFuture,
+    ]);
 
     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
@@ -19751,6 +19759,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     context,
     String routeId,
   ) async {
+    isShiftLocationLoading = true;
     print("=========================================================");
     print("=== [DEBUG START] editShiftLocation ===");
     print(
@@ -19804,6 +19813,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print(
             "[⛔ ERROR] Customer document does NOT exist for ID: '$customerId'");
         print("=== [DEBUG END - FAILED] ===");
+        isShiftLocationLoading = false;
         return TicketResult(
             success: false, message: 'Customer not found in database');
       }
@@ -19895,11 +19905,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // ✅ FIX 1: Update CUSTOMERS using customerId (not docId)
       print(
           "[DEBUG] STEP 2: Updating CUSTOMERS collection using customerId: '$customerId'");
-      await db
+      final Future<void> customersUpdateFuture = db
           .collection("CUSTOMERS")
           .doc(customerId) // ✅ customerId, not docId
           .set(updatedData, SetOptions(merge: true));
-      print("[DEBUG] CUSTOMERS document updated successfully.");
 
       // ✅ FIX 2: Use existing docId + preserve CUSTOMER_STATUS
       final fullTicketData = {
@@ -19932,42 +19941,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "[DEBUG] STEP 3: Managing Pending Tasks and Logs. designationID: '$designationID', selectedJobRollID: '$selectedJobRollID'");
 
-      if (designationID != selectedJobRoll.jobRollID) {
-        print(
-            "[DEBUG] Designation mismatch. Moving task from PENDING_TASKS to LOGS for docId: '$docId'");
-        final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+      Future<void> managePendingAndLogs() async {
+        if (designationID != selectedJobRoll.jobRollID) {
+          print(
+              "[DEBUG] Designation mismatch. Moving task from PENDING_TASKS to LOGS for docId: '$docId'");
+          final pendingDoc =
+              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
 
-        final pendingData = pendingDoc.data() ?? {};
+          final pendingData = pendingDoc.data() ?? {};
 
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(docId)
-            .set(pendingData, SetOptions(merge: true));
-
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete();
-        print("[DEBUG] Moved and deleted from PENDING_TASKS.");
+          await Future.wait([
+            db
+                .collection("CUSTOMER_CARE_LOGS")
+                .doc(docId)
+                .set(pendingData, SetOptions(merge: true)),
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete(),
+            db
+                .collection("CUSTOMER_CARE_LOGS")
+                .doc(docId) // ✅ existing docId
+                .set(fullTicketData, SetOptions(merge: true)),
+          ]);
+          print("[DEBUG] Moved and deleted from PENDING_TASKS.");
+        } else {
+          print(
+              "[DEBUG] Writing to CUSTOMER_CARE_PENDING_TASKS for docId: '$docId'");
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(docId) // ✅ existing docId
+              .set(fullTicketData, SetOptions(merge: true));
+        }
       }
 
-      if (designationID == selectedJobRoll.jobRollID) {
-        print(
-            "[DEBUG] Writing to CUSTOMER_CARE_PENDING_TASKS for docId: '$docId'");
-        await db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(docId) // ✅ existing docId
-            .set(fullTicketData, SetOptions(merge: true));
-      } else {
-        print("[DEBUG] Writing to CUSTOMER_CARE_LOGS for docId: '$docId'");
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(docId) // ✅ existing docId
-            .set(fullTicketData, SetOptions(merge: true));
-      }
-
-      await db
+      final Future<void> logsWriteFuture = db
           .collection("CUSTOMER_LOGS")
           .doc(docId)
           .set(fullTicketData, SetOptions(merge: true));
+
+      await Future.wait([
+        customersUpdateFuture,
+        logsWriteFuture,
+        managePendingAndLogs(),
+      ]);
 
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
@@ -19977,6 +19991,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       print("=== [DEBUG END - SUCCESS] ===");
       print("=========================================================");
+      isShiftLocationLoading = false;
       return TicketResult(
           success: true, message: 'Shift details updated successfully');
     } catch (e, stacktrace) {
@@ -19985,6 +20000,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Stacktrace: $stacktrace");
       print("=== [DEBUG END - EXCEPTION] ===");
       print("=========================================================");
+      isShiftLocationLoading = false;
       return TicketResult(
           success: false, message: 'Failed to update shift: $e');
     }
@@ -19999,6 +20015,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required BuildContext context,
   }) async {
     final mapPro = Provider.of<MapProvider>(context, listen: false);
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     try {
       final updatedData = <String, dynamic>{};
@@ -20017,6 +20034,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
+
+      // Save SHIFTED_LOCATION
+      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
 
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =

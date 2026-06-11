@@ -15,7 +15,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 Future<void> showLocationBottomSheet(BuildContext context, String locationController,
-    String route, String region, GlobalKey<FormState> formKey) async {
+    String route, String region, GlobalKey<FormState> formKey, {bool showAddOption = true}) async {
   TextEditingController searchController = TextEditingController();
   searchController.text = locationController;
   int? selectedIndex;
@@ -101,35 +101,36 @@ Future<void> showLocationBottomSheet(BuildContext context, String locationContro
                       ),
                     );
                   }),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                      horizontal: 10,
-                    ),
-                    child: InkWell(
-                      onTap: () {
-                        finish(context);
-                        addNewLocationBottomSheet(
-                            context, route, region, formKey);
-                      },
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.add,
-                            size: 20,
-                            color: blue3F9D,
-                          ),
-                          Text(
-                            " Add New Location",
-                            style: GoogleFonts.poppins(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                color: blue3F9D),
-                          ),
-                        ],
+                  if (showAddOption)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 15,
+                        horizontal: 10,
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          finish(context);
+                          addNewLocationBottomSheet(
+                              context, route, region, formKey);
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.add,
+                              size: 20,
+                              color: blue3F9D,
+                            ),
+                            Text(
+                              " Add New Location",
+                              style: GoogleFonts.poppins(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: blue3F9D),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   Expanded(
                     child: Consumer<SalesExecutiveProvider>(
                         builder: (context125, provider, child) {
