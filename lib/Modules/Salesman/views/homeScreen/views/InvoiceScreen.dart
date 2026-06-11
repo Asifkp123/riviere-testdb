@@ -2029,6 +2029,11 @@ class InvoiceDocumentLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDeliveryNote = title == "Delivery Note";
+    final String poNumber = (customerData.poNumber != null && customerData.poNumber!.isNotEmpty)
+        ? customerData.poNumber!
+        : 'N/A';
+
     final _headerStyle = GoogleFonts.inter(
       fontSize: 6.5,
       fontWeight: FontWeight.w700,
@@ -2075,57 +2080,55 @@ class InvoiceDocumentLayout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Image.asset(
-                      "assets/images/agitha.png",
-                      width: 90,
-                      height: 50,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
-                          style: GoogleFonts.inter(
-                            fontSize: 7,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.black,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        RichText(
-                          text: TextSpan(
-                            style: GoogleFonts.inter(
-                              fontSize: 6,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                              height: 1.4,
-                            ),
-                            children: [
-                              const TextSpan(
-                                text: "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi\n"
-                                    "Tel: +9712500280\n"
-                                    "email: accounts.riviere@agthia.com\n",
-                              ),
-                              TextSpan(
-                                text: "TRN: 100264623800003",
-                                style: GoogleFonts.inter(
-                                  fontSize: 6.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                Image.asset(
+                  "assets/images/agitha.png",
+                  width: 90,
+                  height: 50,
+                  fit: BoxFit.contain,
                 ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "RIVIERE MINERAL WATER DESALINATION\nAND FILLING FACTORY - L.L.C - S.P.C",
+                        style: GoogleFonts.inter(
+                          fontSize: 7,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      RichText(
+                        text: TextSpan(
+                          style: GoogleFonts.inter(
+                            fontSize: 6,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black,
+                            height: 1.4,
+                          ),
+                          children: [
+                            const TextSpan(
+                              text: "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi\n"
+                                  "Tel: +9712500280\n"
+                                  "email: accounts.riviere@agthia.com\n",
+                            ),
+                            TextSpan(
+                              text: "TRN: 100264623800003",
+                              style: GoogleFonts.inter(
+                                fontSize: 6.5,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Text(
                   title,
                   style: GoogleFonts.inter(
@@ -2262,7 +2265,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
                               child: Text(
-                                "Invoice #",
+                                isDeliveryNote ? "Delivery Note " : "Invoice ",
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.inter(
                                   fontSize: 7.5,
@@ -2310,6 +2313,76 @@ class InvoiceDocumentLayout extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (isDeliveryNote) ...[
+                        TableRow(
+                          children: [
+                            TableCell(
+                              verticalAlignment: TableCellVerticalAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                child: Text(
+                                  "P.O. Number",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 7.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            TableCell(
+                              verticalAlignment: TableCellVerticalAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                                child: Text(
+                                  "Terms",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 7.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        TableRow(
+                          children: [
+                            TableCell(
+                              verticalAlignment: TableCellVerticalAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                child: Text(
+                                  poNumber,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 7.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            TableCell(
+                              verticalAlignment: TableCellVerticalAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                                child: Text(
+                                  "CREDIT",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 7.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -2336,17 +2409,23 @@ class InvoiceDocumentLayout extends StatelessWidget {
                     headingRowColor: MaterialStateColor.resolveWith((states) => Colors.grey.shade100),
                     dividerThickness: 0.5,
                     showBottomBorder: true,
-                    columns: [
-                      DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("UOM", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("Quantity", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("Price\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("Taxable\nValue\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("Vat Rate\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("VAT Amt.\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                      DataColumn(label: Center(child: Text("Total\nAmount\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                    ],
+                    columns: isDeliveryNote
+                        ? [
+                            DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Qty", textAlign: TextAlign.center, style: _headerStyle))),
+                          ]
+                        : [
+                            DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("UOM", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Quantity", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Price\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Taxable\nValue\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Vat Rate\n(%)", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("VAT Amt.\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                            DataColumn(label: Center(child: Text("Total\nAmount\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          ],
                     rows: tableItems.asMap().entries.map((entry) {
                       int index = entry.key;
                       var item = entry.value;
@@ -2359,17 +2438,23 @@ class InvoiceDocumentLayout extends StatelessWidget {
                       double netAmount = grossAmount + vatAmount;
 
                       return DataRow(
-                        cells: [
-                          DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
-                          DataCell(Text(item.itemName, style: _cellStyle)),
-                            DataCell(Center(child: Text(item.uom, style: _cellStyle))),
-                          DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
-                          DataCell(Center(child: Text(unitPrice.toStringAsFixed(4), style: _cellStyle))),
-                          DataCell(Center(child: Text(grossAmount.toStringAsFixed(2), style: _cellStyle))),
-                          DataCell(Center(child: Text(vatPercentage.toStringAsFixed(2), style: _cellStyle))),
-                          DataCell(Center(child: Text(vatAmount.toStringAsFixed(2), style: _cellStyle))),
-                          DataCell(Center(child: Text(netAmount.toStringAsFixed(2), style: _cellStyle))),
-                        ],
+                        cells: isDeliveryNote
+                            ? [
+                                DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
+                                DataCell(Text(item.itemName, style: _cellStyle)),
+                                DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
+                              ]
+                            : [
+                                DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
+                                DataCell(Text(item.itemName, style: _cellStyle)),
+                                DataCell(Center(child: Text(item.uom, style: _cellStyle))),
+                                DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
+                                DataCell(Center(child: Text(unitPrice.toStringAsFixed(4), style: _cellStyle))),
+                                DataCell(Center(child: Text(grossAmount.toStringAsFixed(2), style: _cellStyle))),
+                                DataCell(Center(child: Text(vatPercentage.toStringAsFixed(2), style: _cellStyle))),
+                                DataCell(Center(child: Text(vatAmount.toStringAsFixed(2), style: _cellStyle))),
+                                DataCell(Center(child: Text(netAmount.toStringAsFixed(2), style: _cellStyle))),
+                              ],
                       );
                     }).toList(),
                   ),
@@ -2381,42 +2466,45 @@ class InvoiceDocumentLayout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 175,
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Please make your payments in favour of:",
-                        style: GoogleFonts.inter(
-                          fontSize: 5.5,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black,
+                if (!isDeliveryNote)
+                  Container(
+                    width: 175,
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: grey9B9B.withOpacity(0.3)),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Please make your payments in favour of:",
+                          style: GoogleFonts.inter(
+                            fontSize: 5.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                        "Account Number: 0004269398061\n"
-                        "Swift Code: NRAKAEAK\n"
-                        "IBAN: AE330400000004269398061\n"
-                        "Bank Name: RAK bank\n"
-                        "Address: Abu Dhabi Branch",
-                        style: GoogleFonts.inter(
-                          fontSize: 5,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                          height: 1.2,
+                        const SizedBox(height: 1),
+                        Text(
+                          "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                          "Account Number: 0004269398061\n"
+                          "Swift Code: NRAKAEAK\n"
+                          "IBAN: AE330400000004269398061\n"
+                          "Bank Name: RAK bank\n"
+                          "Address: Abu Dhabi Branch",
+                          style: GoogleFonts.inter(
+                            fontSize: 5,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black,
+                            height: 1.2,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
+                      ],
+                    ),
+                  )
+                else
+                  const SizedBox(width: 175),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -2424,109 +2512,111 @@ class InvoiceDocumentLayout extends StatelessWidget {
                       width: 140,
                       child: Column(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.black, width: 0.8),
+                          if (!isDeliveryNote) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.black, width: 0.8),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    "Subtotal:",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  Text(
+                                    "AED ${subtotal.toStringAsFixed(2)}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "Subtotal:",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.black,
+                            const SizedBox(height: 4),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    "Rounding:",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  "AED ${subtotal.toStringAsFixed(2)}",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.black,
+                                  Text(
+                                    "AED 0.00",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "Rounding:",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
+                            const SizedBox(height: 2),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    "Total Before Tax:",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  "AED 0.00",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.black,
+                                  Text(
+                                    "AED ${subtotal.toStringAsFixed(2)}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "Total Before Tax:",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
+                            const SizedBox(height: 2),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    "Total Tax Amount:",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  "AED ${subtotal.toStringAsFixed(2)}",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.black,
+                                  Text(
+                                    "AED ${vatTotal.toStringAsFixed(2)}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "Total Tax Amount:",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                Text(
-                                  "AED ${vatTotal.toStringAsFixed(2)}",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 4),
+                            const SizedBox(height: 4),
+                          ],
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                             decoration: BoxDecoration(

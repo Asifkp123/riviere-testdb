@@ -6810,7 +6810,8 @@ print(widget.newfrom);
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     DriverProvider driverPro =
         Provider.of<DriverProvider>(context, listen: false);
-
+    if (salesmanPro.isSaleInProgress) return;
+    salesmanPro.setSaleInProgress(true);
     if (salesmanPro.salesDetailsGrandTotal > 0 &&
         salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount >
             0) {
@@ -6836,7 +6837,7 @@ print(widget.newfrom);
     final key = DateTime.now().microsecondsSinceEpoch.toString();
     showConfirmationDialog(context);
     try {
-      await salesmanPro.addDailySales(
+       salesmanPro.addDailySales(
         context,
         widget.customerData,
         key,
@@ -6847,6 +6848,7 @@ print(widget.newfrom);
       );
     } catch (e) {
       print("DEBUG: Sale failed in handleSale: $e");
+      salesmanPro.setSaleInProgress(false);
       return;
     }
 
@@ -6899,6 +6901,7 @@ print(widget.newfrom);
     // }
 
     Future.delayed(const Duration(seconds: 4), () async {
+      salesmanPro.setSaleInProgress(false);
       //
       // if (salesmanPro.selectedPaymentTypes.length == 1 &&
       //     salesmanPro.selectedPaymentTypes.contains("Coupon")
@@ -7053,7 +7056,9 @@ print(widget.newfrom);
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return AlertDialog(
+        return PopScope(
+            canPop: false,
+            child: AlertDialog(
           backgroundColor: Colors.white,
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
@@ -7107,6 +7112,7 @@ print(widget.newfrom);
               const SizedBox(height: 10),
             ],
           ),
+            )
         );
       },
     );

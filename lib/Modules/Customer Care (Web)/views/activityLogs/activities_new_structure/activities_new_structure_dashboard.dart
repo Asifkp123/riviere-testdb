@@ -1011,17 +1011,17 @@ class TopHeader extends StatelessWidget {
                                 16,
                               ),
                               sizedBoxWT5,
-                              buildDropdownField(
-                                ' Route',
-                                carePro.routeList,
-                                carePro.selectedActivityRoute,
-                                    (value) {
+                              SearchableRouteDropdown(
+                                label: ' Route',
+                                items: carePro.routeList,
+                                selectedValueNotifier: carePro.selectedActivityRoute,
+                                onChanged: (value) {
                                   carePro.selectedActivityRoutee = value;
                                 },
-                                100,
-                                height / 17,
-                                width / 125,
-                                16,
+                                width: 100,
+                                height: height / 17,
+                                fontSize: width / 125,
+                                iconSize: 16,
                               ),
 
                               const SizedBox(width: 10),
@@ -6099,5 +6099,173 @@ Future<void> handleSearchForCustomerMaster(
         );
       }
     }
+  }
+}
+
+class SearchableRouteDropdown extends StatefulWidget {
+  final String label;
+  final List<String> items;
+  final ValueNotifier<String?> selectedValueNotifier;
+  final Function(String?) onChanged;
+  final double width;
+  final double height;
+  final double fontSize;
+  final double iconSize;
+
+  const SearchableRouteDropdown({
+    super.key,
+    required this.label,
+    required this.items,
+    required this.selectedValueNotifier,
+    required this.onChanged,
+    required this.width,
+    required this.height,
+    required this.fontSize,
+    required this.iconSize,
+  });
+
+  @override
+  State<SearchableRouteDropdown> createState() => _SearchableRouteDropdownState();
+}
+
+class _SearchableRouteDropdownState extends State<SearchableRouteDropdown> {
+  late TextEditingController _controller;
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.selectedValueNotifier.value ?? '');
+    widget.selectedValueNotifier.addListener(_onNotifierChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.selectedValueNotifier.removeListener(_onNotifierChanged);
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _onNotifierChanged() {
+    final newValue = widget.selectedValueNotifier.value ?? '';
+    if (_controller.text != newValue) {
+      setState(() {
+        _controller.text = newValue;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: widget.width,
+      height: widget.height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFF9B9B9B), width: 1),
+      ),
+      alignment: Alignment.center,
+      child: RawAutocomplete<String>(
+        textEditingController: _controller,
+        focusNode: _focusNode,
+        optionsBuilder: (TextEditingValue textEditingValue) {
+          if (textEditingValue.text.isEmpty) {
+            return widget.items;
+          }
+          return widget.items.where((String option) {
+            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+          });
+        },
+        displayStringForOption: (String option) => option,
+        fieldViewBuilder: (
+          BuildContext context,
+          TextEditingController fieldTextEditingController,
+          FocusNode fieldFocusNode,
+          VoidCallback onFieldSubmitted,
+        ) {
+          return TextField(
+            controller: fieldTextEditingController,
+            focusNode: fieldFocusNode,
+            decoration: InputDecoration(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              border: InputBorder.none,
+              hintText: widget.label,
+              hintStyle: GoogleFonts.poppins(
+                color: const Color(0xFF545454),
+                fontWeight: FontWeight.w500,
+                fontSize: widget.fontSize,
+              ),
+              suffixIcon: Icon(
+                Icons.keyboard_arrow_down,
+                size: widget.iconSize,
+                color: const Color(0xFF545454),
+              ),
+            ),
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: widget.fontSize,
+            ),
+            onChanged: (val) {
+              widget.selectedValueNotifier.value = val.isEmpty ? null : val;
+              widget.onChanged(val.isEmpty ? null : val);
+            },
+          );
+        },
+        optionsViewBuilder: (
+          BuildContext context,
+          AutocompleteOnSelected<String> onSelected,
+          Iterable<String> options,
+        ) {
+          return Align(
+            alignment: Alignment.topLeft,
+            child: Material(
+              elevation: 4.0,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                width: widget.width,
+                constraints: const BoxConstraints(maxHeight: 200),
+                color: Colors.white,
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: options.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final String option = options.elementAt(index);
+                    return InkWell(
+                      onTap: () => onSelected(option),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: Color(0xFFF2F2F2), width: 1),
+                          ),
+                        ),
+                        child: Text(
+                          option,
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                            fontSize: widget.fontSize,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
+        onSelected: (String selection) {
+          _controller.text = selection;
+          widget.selectedValueNotifier.value = selection;
+          widget.onChanged(selection);
+          _focusNode.unfocus();
+        },
+      ),
+    );
   }
 }

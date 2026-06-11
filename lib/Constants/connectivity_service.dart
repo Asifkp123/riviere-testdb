@@ -338,7 +338,7 @@ class ConnectivityService {
           "Internet connection is very slow.",
           icon: Icons.network_check_rounded,
           backgroundColor: Colors.orange,
-          duration: const Duration(seconds: 30),
+          duration: const Duration(seconds: 10),
         );
 
 
