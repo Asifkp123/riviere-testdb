@@ -32346,9 +32346,20 @@ class AdminProvider with ChangeNotifier {
     try {
       final excel = Excel.createExcel();
 
-      // Use the default sheet instead of renaming
-      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
-      final Sheet sheet = excel[sheetName];
+      excel['Bulk Change Report'];
+
+      final defaultSheet = excel.getDefaultSheet();
+
+      if (defaultSheet != null &&
+          defaultSheet != 'Bulk Change Report') {
+        try {
+          excel.delete(defaultSheet);
+        } catch (e) {
+          print('Could not delete default sheet: $e');
+        }
+      }
+
+      final Sheet sheet = excel['Bulk Change Report'];
 
       // ================= TITLE STYLE =================
       final titleStyle = CellStyle(
@@ -32423,7 +32434,7 @@ class AdminProvider with ChangeNotifier {
       titleCell.cellStyle = titleStyle;
 
 // Increase title row height
-      sheet.setColWidth(0, 35);
+      sheet.setColWidth(0, 40);
       // ================= HEADERS =================
 
 
@@ -32431,18 +32442,18 @@ class AdminProvider with ChangeNotifier {
         final cell = sheet.cell(
           CellIndex.indexByColumnRow(
             columnIndex: i,
-            rowIndex: 3,
+            rowIndex: 2,
           ),
         );
 
         cell.value = headers[i];
         cell.cellStyle = headerStyle;
 
-        sheet.setColWidth(i, 22);
+        sheet.setColWidth(i, 32);
       }
 
       // ================= DATA =================
-      int row = 4;
+      int row = 3;
       int sl = 1;
 
       for (final item in filteredList) {

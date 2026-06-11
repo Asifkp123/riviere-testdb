@@ -1064,7 +1064,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // if (isEditDetails) {
       //   back(context);
       // }
-      // back(context);
+      back(context);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
