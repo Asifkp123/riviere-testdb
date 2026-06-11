@@ -319,7 +319,7 @@ class CouponRedemptionReport extends StatelessWidget {
                                                   return GestureDetector(
                                                     onTap: () async {
 
-                                                      adPro.selectCustomerReportDateFilter(context);
+                                                      adPro.selectDateRangeEnquiryReport(context);
                                                     },
                                                     child: Container(
                                                       width: 220,
@@ -343,10 +343,10 @@ class CouponRedemptionReport extends StatelessWidget {
                                                         children: [
                                                           Expanded(
                                                             child: Text(
-                                                              adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
-                                                                  ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
-                                                                  ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
-                                                                  : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
+                                                              adPro.fromEnquiryReportDate != null && adPro.toEnquiryReportDate != null
+                                                                  ? (DateFormat('dd/MM/yyyy').format(adPro.fromEnquiryReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toEnquiryReportDate!)
+                                                                  ? DateFormat('dd/MM/yyyy').format(adPro.fromEnquiryReportDate!)
+                                                                  : '${DateFormat('dd/MM/yyyy').format(adPro.fromEnquiryReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toEnquiryReportDate!)}')
                                                                   : 'Select Date Range',
                                                               style: const TextStyle(
                                                                 fontSize: 14,

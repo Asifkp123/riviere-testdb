@@ -19135,6 +19135,8 @@ class AdminProvider with ChangeNotifier {
     newEnquiryTotalPages = 0;
     newEnquiryDocCount = 0;
     isUsingNewEnquiryAlgolia = false;
+    selectedNewEnquiryLocation = null;
+    NewEnquiryReportLocationFilterCT.clear();
     notifyListeners();
   }
 
@@ -22266,7 +22268,9 @@ class AdminProvider with ChangeNotifier {
     isPetBottleFocFilterClicked = false; // Ithu koodi add cheyyuka
     isFocFilterClicked = false; // Button color reset aakkan
     isMFocFilterClicked = false; // Button color reset aakkan
-
+    selectedCustomerTypeForReport = 'Customer Type';
+    selectedCustomerStatus = '';
+    selectedServiceDayForReport = 'Service Day';
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
 
@@ -22304,10 +22308,10 @@ class AdminProvider with ChangeNotifier {
     isUsingAlgolia = false;
     isEnableMFoc = false;
     isEnableFoc = false;
+    notifyListeners();
 
     fetchAndAddSalesExecutiveNames();
 
-    notifyListeners();
   }
 
   bool _isDownloadingExcel = false;
@@ -22342,6 +22346,7 @@ class AdminProvider with ChangeNotifier {
 
       final headers = [
         'Sl',
+        'Added Date',
         'Date',
         'Customer Name',
         'Customer ID',
@@ -22388,6 +22393,9 @@ class AdminProvider with ChangeNotifier {
 
         sheetObject.appendRow([
           settlement.serialNo ?? 0,
+          settlement.addedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.addedDate!)
+              : '',
           settlement.followUpDate != null
               ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
               : '',

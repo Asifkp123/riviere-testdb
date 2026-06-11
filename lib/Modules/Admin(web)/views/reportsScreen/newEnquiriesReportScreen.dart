@@ -132,13 +132,13 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                           hintText: 'Search Name, ID, Building Name',
                                         ),
                                         CustomFilterButton(
-                                          text:   adminPro.fromCustomerReportDate != null && adminPro.toCustomerReportDate != null
-                                              ? (DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adminPro.toCustomerReportDate!)
-                                              ? DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!)
-                                              : '${DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adminPro.toCustomerReportDate!)}')
+                                          text:   adminPro.fromEnquiryReportDate != null && adminPro.toEnquiryReportDate != null
+                                              ? (DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!) == DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!)
+                                              ? DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!)
+                                              : '${DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!)}')
                                               : 'Select Date Range',
                                           onTap: () {
-                                            adminPro.selectCustomerReportDateFilter(context);
+                                            adminPro.selectDateRangeEnquiryReport(context);
                                           },
                                           trailingIcon: Icons.calendar_month,
                                           iconColor: const Color(0xff545454),
@@ -356,8 +356,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                               mFoc: adminPro.selectedMFocForReport,
                                               staffType: adminPro.selectedStaffTypeReport,
                                               salesExecutiveQuery: adminPro.selectedExecutive,
-                                              fromDate: adminPro.fromCustomerReportDate,
-                                              toDate: adminPro.toCustomerReportDate,
+                                              fromDate: adminPro.fromEnquiryReportDate,
+                                              toDate: adminPro.toEnquiryReportDate,
                                               queryText: adminPro.enquirySearchController.text,
                                               regionQuery:adminPro.selectedRegionForCustomerReport,
                                               routeNumber: adminPro.selectedRouteNoForReport,
@@ -411,8 +411,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                     mFoc: adminPro.selectedMFocForReport,
                                                     staffType: adminPro.selectedStaffTypeReport,
                                                     salesExecutiveQuery: adminPro.selectedExecutive,
-                                                    fromDate: adminPro.fromCustomerReportDate,
-                                                    toDate: adminPro.toCustomerReportDate,
+                                                    fromDate: adminPro.fromEnquiryReportDate,
+                                                    toDate: adminPro.toEnquiryReportDate,
                                                     queryText: adminPro.enquirySearchController.text,
                                                     regionQuery:adminPro.selectedRegionForCustomerReport,
                                                     routeNumber: adminPro.selectedRouteNoForReport,
@@ -467,8 +467,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                     mFoc: adminPro.selectedMFocForReport,
                                                     staffType: adminPro.selectedStaffTypeReport,
                                                     salesExecutiveQuery: adminPro.selectedExecutive,
-                                                    fromDate: adminPro.fromCustomerReportDate,
-                                                    toDate: adminPro.toCustomerReportDate,
+                                                    fromDate: adminPro.fromEnquiryReportDate,
+                                                    toDate: adminPro.toEnquiryReportDate,
                                                     queryText: adminPro.enquirySearchController.text,
                                                     regionQuery:adminPro.selectedRegionForCustomerReport,
                                                     routeNumber: adminPro.selectedRouteNoForReport,
@@ -533,8 +533,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                               mFoc: adminPro.selectedMFocForReport,
                                               staffType: adminPro.selectedStaffTypeReport,
                                               salesExecutiveQuery: adminPro.selectedExecutive,
-                                              fromDate: adminPro.fromCustomerReportDate,
-                                              toDate: adminPro.toCustomerReportDate,
+                                              fromDate: adminPro.fromEnquiryReportDate,
+                                              toDate: adminPro.toEnquiryReportDate,
                                               queryText: adminPro.enquirySearchController.text,
                                               regionQuery:adminPro.selectedRegionForCustomerReport,
                                               routeNumber: adminPro.selectedRouteNoForReport,
