@@ -2119,6 +2119,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
@@ -2306,6 +2307,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -2387,6 +2389,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -2472,6 +2475,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
@@ -2693,6 +2697,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': 0.0,
@@ -3097,6 +3102,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
@@ -3297,6 +3303,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -3378,6 +3385,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -3463,6 +3471,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
@@ -3684,6 +3693,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': 0.0,
@@ -4841,6 +4851,7 @@ class CashierProvider with ChangeNotifier {
 
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
@@ -4929,6 +4940,7 @@ class CashierProvider with ChangeNotifier {
 
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
@@ -5018,6 +5030,7 @@ class CashierProvider with ChangeNotifier {
 
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
@@ -5037,7 +5050,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchDepositReturnsCashier(
-      String regionId, String routeNumber, BuildContext context) async {
+      String regionId, String routeNumber, BuildContext context)
+  async {
     depositReturnList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
@@ -5102,10 +5116,13 @@ class CashierProvider with ChangeNotifier {
 
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
-          'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? DateTime.parse(data["ADDED_BY_DATE"].toString())
+              : DateTime.now(),
           'payment_type': data["PAYMENT_TYPE"] ?? [],
           'product_count': bottleCount,
         });
@@ -10437,6 +10454,7 @@ class CashierProvider with ChangeNotifier {
 
       customersByPaymentTypeList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
@@ -10521,6 +10539,7 @@ class CashierProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -10694,6 +10713,7 @@ class CashierProvider with ChangeNotifier {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -10709,6 +10729,7 @@ class CashierProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -11119,6 +11140,7 @@ class CashierProvider with ChangeNotifier {
 
       customersByPaymentTypeList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
@@ -11203,6 +11225,7 @@ class CashierProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -11376,6 +11399,7 @@ class CashierProvider with ChangeNotifier {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -11391,6 +11415,7 @@ class CashierProvider with ChangeNotifier {
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -11852,6 +11877,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
@@ -12039,6 +12065,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -12120,6 +12147,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -12205,6 +12233,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
@@ -12426,6 +12455,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': 0.0,
@@ -12780,6 +12810,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
@@ -12967,6 +12998,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -13048,6 +13080,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'by card': 0.0,
             'by coupon': 0.0,
@@ -13133,6 +13166,7 @@ class CashierProvider with ChangeNotifier {
             'customer name': data["CUSTOMER_NAME"] ?? "",
             'customer phone': data["CUSTOMER_PHONE"] ?? "",
             'customer id': data["CUSTOMER_ID"] ?? "",
+            'route': data["ROUTE_NUMBER"] ?? "",
             'by cash': totalPrice,
             'by card': 0.0,
             'by coupon': 0.0,
@@ -13354,6 +13388,7 @@ class CashierProvider with ChangeNotifier {
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': 0.0,
@@ -13577,6 +13612,7 @@ class CashierProvider with ChangeNotifier {
         // ✅ Add to list
         customersCreditList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': data["CASH"] ?? 0,
@@ -13820,6 +13856,7 @@ class CashierProvider with ChangeNotifier {
         // ✅ Add to list
         customersCreditList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': data["CASH"] ?? 0,
@@ -14044,6 +14081,7 @@ class CashierProvider with ChangeNotifier {
         // ✅ Add to list
         customersCreditList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': data["CASH"] ?? 0,
@@ -14234,6 +14272,7 @@ class CashierProvider with ChangeNotifier {
         // 🔹 Add record to list
         customersCreditList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': data["CASH"] ?? 0,

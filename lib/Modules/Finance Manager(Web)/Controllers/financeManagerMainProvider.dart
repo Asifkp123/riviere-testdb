@@ -10429,6 +10429,7 @@ print("starting the sectoin....................");
 
       customersByPaymentTypeList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
@@ -10513,6 +10514,7 @@ print("starting the sectoin....................");
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -10686,6 +10688,7 @@ print("starting the sectoin....................");
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -10701,6 +10704,7 @@ print("starting the sectoin....................");
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -11175,6 +11179,7 @@ print("starting the sectoin....................");
 
       customersByPaymentTypeList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
@@ -11259,6 +11264,7 @@ print("starting the sectoin....................");
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
@@ -11432,6 +11438,7 @@ print("starting the sectoin....................");
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -11447,6 +11454,7 @@ print("starting the sectoin....................");
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -11883,6 +11891,7 @@ print("starting the sectoin....................");
 
       customersByPaymentTypeList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
@@ -12053,6 +12062,7 @@ print("starting the sectoin....................");
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
@@ -12068,6 +12078,7 @@ print("starting the sectoin....................");
 
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),

@@ -365,7 +365,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                                       if (!context.mounted) return;
 
-                                      // ✅ Both bottle & non-bottle — addTicketToFirestore call ആകുന്നു
+
                                       final result =
                                           await value10.addTicketToFirestore(
                                         customerId: cusId,
@@ -378,7 +378,6 @@ class RaiseATicketForCustomer extends StatelessWidget {
 
                                       if (!context.mounted) return;
 
-                                      // ✅ Pending Tasks update ആകുന്നു
                                       if (result.success) {
                                         Provider.of<PendingTasksProvider>(
                                                 context,
@@ -386,7 +385,6 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                             .fetchAllPendingTaskTicketRaisedCount();
                                       }
 
-                                      // ✅ Pop & Snackbar — both cases handle ആകുന്നു
                                       navigator.pop();
                                       messenger.showSnackBar(
                                         SnackBar(

@@ -592,6 +592,7 @@ class SalesByCashForCashier extends StatelessWidget {
     const headers = [
       'SL No.',
       'Customer Name',
+      'Route',
       'Mobile number',
       'Customer Id',
       'Product',
@@ -604,6 +605,7 @@ class SalesByCashForCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.5,
       'Customer Name': 2,
+      'Route': 1.2,
       'Mobile number': 1.5,
       'Customer Id': 1.2,
       'Product': 2,
@@ -668,6 +670,7 @@ class SalesByCashForCashier extends StatelessWidget {
               _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.5, center: true),
               _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
                   flex: 2, left: true),
+              _buildCell(i == 0 ? (row['route'] ?? '') : '', flex: 1.2, center: true),
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
                   flex: 1.5, center: true),
               _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
@@ -1132,7 +1135,7 @@ class DepositReturn extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['SL No.', 'Customer Name', 'Mobile number', 'Customer Id', 'Product', 'Amount', 'Time'];
+    const headers = ['SL No.', 'Customer Name', 'Route', 'Mobile number', 'Customer Id', 'Product', 'Amount', 'Time'];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1187,6 +1190,15 @@ class DepositReturn extends StatelessWidget {
                   fontWeight:wt500,
                   color:  Colors.black,
                 ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row['route'] ?? '', style: GoogleFonts.poppins(
+                textStyle: TextStyle(fontSize: 14, fontWeight: wt500, color: Colors.black),
               )),
             ),
           ),
@@ -1249,7 +1261,10 @@ class DepositReturn extends StatelessWidget {
             flex: 1,
             child: Align(
               alignment: Alignment.center,
-              child: Text(row['time'],
+              child: Text(
+                row['time'] is DateTime
+                    ? outputTimeFormat.format(row['time'])
+                    : row['time'].toString(),
                 textAlign: TextAlign.right,
                 style:GoogleFonts.poppins(
                   textStyle:  TextStyle(
