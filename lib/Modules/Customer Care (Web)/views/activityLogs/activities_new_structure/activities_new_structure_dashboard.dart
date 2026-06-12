@@ -5485,17 +5485,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildAssignedToSection(activity)),
             Expanded(
-              child: _buildDetailItem(
-                  'Sales Manager',
-                  activity.assignedStaffName.isNotEmpty
-                      ? activity.assignedStaffName.join(', ')
-                      : '-'),
-            ),
-            Expanded(
                 child: _buildDetailItem('Booking Agent', activity.agentName)),
             Expanded(
                 child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
+            const Expanded(child: SizedBox()),
+
           ],
         ),
       ],
