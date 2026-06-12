@@ -287,10 +287,40 @@ class InvoicePDFGenerator {
 
                 pw.SizedBox(height: 10),
 
-                // Total Amount
+                // Bottom section: Bank details (left) + Total Amount (right)
                 pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.end,
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
+                    // Bank details
+                    pw.Container(
+                      width: 180,
+                      padding: const pw.EdgeInsets.all(6),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
+                        borderRadius: pw.BorderRadius.circular(4),
+                      ),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            'Please make your payments in favour of:',
+                            style: pw.TextStyle(font: fontBold, fontSize: 6, color: PdfColors.black),
+                          ),
+                          pw.SizedBox(height: 2),
+                          pw.Text(
+                            'Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n'
+                            'Account Number: 0004269398061\n'
+                            'Swift Code: NRAKAEAK\n'
+                            'IBAN: AE330400000004269398061\n'
+                            'Bank Name: RAK bank\n'
+                            'Address: Abu Dhabi Branch',
+                            style: pw.TextStyle(font: font, fontSize: 5.5, color: PdfColors.black, lineSpacing: 1.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Total Amount
                     pw.Padding(
                       padding: const pw.EdgeInsets.only(right: 8),
                       child: pw.RichText(
@@ -1451,7 +1481,7 @@ class InvoicePDFGenerator {
                                   ),
                                   children: [
                                     _infoTableCell('Date', fontBold, isHeader: true, alignment: pw.TextAlign.center),
-                                    _infoTableCell('Delivery Note #', fontBold, isHeader: true, alignment: pw.TextAlign.center),
+                                    _infoTableCell('Delivery Note ', fontBold, isHeader: true, alignment: pw.TextAlign.center),
                                   ],
                                 ),
                                 pw.TableRow(
@@ -1590,132 +1620,132 @@ class InvoicePDFGenerator {
           pw.SizedBox(height: 8),
 
           // Bottom section: Bank details (left) + Totals (right)
-          showDeliveryNote
-              ? pw.SizedBox()
-              : pw.Builder(builder: (context) {
-                  final totals = _computeVATTotals(items, taxCategory);
-                  return pw.Row(
+          pw.Builder(builder: (context) {
+            final totals = _computeVATTotals(items, taxCategory);
+            return pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                // Bank details
+                pw.Container(
+                  width: 180,
+                  padding: const pw.EdgeInsets.all(6),
+                  decoration: pw.BoxDecoration(
+                    border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
+                    borderRadius: pw.BorderRadius.circular(4),
+                  ),
+                  child: pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                     children: [
-                      // Bank details
+                      pw.Text(
+                        'Please make your payments in favour of:',
+                        style: pw.TextStyle(font: fontBold, fontSize: 6, color: PdfColors.black),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Text(
+                        'Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n'
+                        'Account Number: 0004269398061\n'
+                        'Swift Code: NRAKAEAK\n'
+                        'IBAN: AE330400000004269398061\n'
+                        'Bank Name: RAK bank\n'
+                        'Address: Abu Dhabi Branch',
+                        style: pw.TextStyle(font: font, fontSize: 5.5, color: PdfColors.black, lineSpacing: 1.5),
+                      ),
+                    ],
+                  ),
+                ),
+                // Totals column
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    if (!showDeliveryNote) ...[
                       pw.Container(
-                        width: 180,
-                        padding: const pw.EdgeInsets.all(6),
+                        width: 160,
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                         decoration: pw.BoxDecoration(
-                          border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
-                          borderRadius: pw.BorderRadius.circular(4),
+                          border: pw.Border.all(color: PdfColors.black, width: 0.8),
                         ),
-                        child: pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                           children: [
-                            pw.Text(
-                              'Please make your payments in favour of:',
-                              style: pw.TextStyle(font: fontBold, fontSize: 6, color: PdfColors.black),
-                            ),
-                            pw.SizedBox(height: 2),
-                            pw.Text(
-                              'Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n'
-                              'Account Number: 0004269398061\n'
-                              'Swift Code: NRAKAEAK\n'
-                              'IBAN: AE330400000004269398061\n'
-                              'Bank Name: RAK bank\n'
-                              'Address: Abu Dhabi Branch',
-                              style: pw.TextStyle(font: font, fontSize: 5.5, color: PdfColors.black, lineSpacing: 1.5),
-                            ),
+                            pw.Text('Subtotal:', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
+                            pw.Text('AED ${totals.subtotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
                           ],
                         ),
                       ),
-                      // Totals column
-                      pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.end,
+                      pw.SizedBox(height: 3),
+                      pw.Container(
+                        width: 160,
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text('Rounding:', style: pw.TextStyle(font: font, fontSize: 7, color: PdfColors.black)),
+                            pw.Text('AED 0.00', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
+                          ],
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Container(
+                        width: 160,
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text('Total Before Tax:', style: pw.TextStyle(font: font, fontSize: 7, color: PdfColors.black)),
+                            pw.Text('AED ${totals.subtotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
+                          ],
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Container(
+                        width: 160,
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text('Total Tax Amount:', style: pw.TextStyle(font: font, fontSize: 7, color: PdfColors.black)),
+                            pw.Text('AED ${totals.vatTotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
+                          ],
+                        ),
+                      ),
+                      pw.SizedBox(height: 3),
+                    ],
+                    pw.Container(
+                      width: 160,
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                      ),
+                      child: pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                         children: [
-                          pw.Container(
-                            width: 160,
-                            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                            decoration: pw.BoxDecoration(
-                              border: pw.Border.all(color: PdfColors.black, width: 0.8),
-                            ),
-                            child: pw.Row(
-                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                              children: [
-                                pw.Text('Subtotal:', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
-                                pw.Text('AED ${totals.subtotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
-                              ],
-                            ),
-                          ),
-                          pw.SizedBox(height: 3),
-                          pw.Container(
-                            width: 160,
-                            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            child: pw.Row(
-                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                              children: [
-                                pw.Text('Rounding:', style: pw.TextStyle(font: font, fontSize: 7, color: PdfColors.black)),
-                                pw.Text('AED 0.00', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
-                              ],
-                            ),
-                          ),
-                          pw.SizedBox(height: 2),
-                          pw.Container(
-                            width: 160,
-                            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            child: pw.Row(
-                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                              children: [
-                                pw.Text('Total Before Tax:', style: pw.TextStyle(font: font, fontSize: 7, color: PdfColors.black)),
-                                pw.Text('AED ${totals.subtotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
-                              ],
-                            ),
-                          ),
-                          pw.SizedBox(height: 2),
-                          pw.Container(
-                            width: 160,
-                            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            child: pw.Row(
-                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                              children: [
-                                pw.Text('Total Tax Amount:', style: pw.TextStyle(font: font, fontSize: 7, color: PdfColors.black)),
-                                pw.Text('AED ${totals.vatTotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
-                              ],
-                            ),
-                          ),
-                          pw.SizedBox(height: 3),
-                          pw.Container(
-                            width: 160,
-                            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                            decoration: pw.BoxDecoration(
-                              border: pw.Border.all(color: PdfColors.black, width: 0.8),
-                            ),
-                            child: pw.Row(
-                              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                              children: [
-                                pw.Text('Total Amount', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
-                                pw.Text('AED ${totals.netTotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
-                              ],
-                            ),
-                          ),
-                          pw.SizedBox(height: 5),
-                          pw.Container(
-                            width: 185,
-                            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                            decoration: pw.BoxDecoration(
-                              border: pw.Border.all(color: PdfColors.black, width: 0.8),
-                              borderRadius: pw.BorderRadius.circular(6),
-                            ),
-                            child: pw.Center(
-                              child: pw.Text(
-                                _amountToWords(totals.netTotal),
-                                textAlign: pw.TextAlign.center,
-                                style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black),
-                              ),
-                            ),
-                          ),
+                          pw.Text('Total Amount', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
+                          pw.Text('AED ${totals.netTotal.toStringAsFixed(2)}', style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black)),
                         ],
                       ),
-                    ],
-                  );
-                }),
+                    ),
+                    pw.SizedBox(height: 5),
+                    pw.Container(
+                      width: 185,
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                        borderRadius: pw.BorderRadius.circular(6),
+                      ),
+                      child: pw.Center(
+                        child: pw.Text(
+                          _amountToWords(totals.netTotal),
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }),
 
           pw.Spacer(),
 

@@ -965,7 +965,7 @@ class _CompletedSalesDetailsScreenState
                                                                 'customer':
                                                                     'Customer: ${widget.customerData.customerName}',
                                                                 'billId':
-                                                                    '${showDeliveryNote ? 'Delivery Note #' : 'Invoice #'}: ${widget.customerData.route}_${summary.billId}',
+                                                                    '${showDeliveryNote ? 'Delivery Note ' : 'Invoice '}: ${widget.customerData.route}_${summary.billId}',
                                                                 if (showDeliveryNote)
                                                                   'deliveryType':
                                                                       'Delivery Type: Standard Delivery'

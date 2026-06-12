@@ -1164,7 +1164,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                     children: [
                                       Text_Widget(
                                         text: documentTitle,
-                                        fontSize: 15,
+                                        fontSize: 12,
                                         color: blue3F9D,
                                         fontweight: wt500,
                                       ),

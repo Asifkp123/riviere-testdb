@@ -366,9 +366,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       Consumer<SalesExecutiveProvider>(
                                         builder: (context, salesExPro, child) {
                                           return Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 10),
-                                            height: height / 22,
+                                            height: height / 18,
                                             width: MediaQuery.of(context).size.width * 0.8,
                                             decoration: BoxDecoration(
                                               color: whiteFFFF,
@@ -376,36 +374,48 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             ),
                                             child: TextFormField(
                                               controller: salesExPro.enquiryCustomerLocationCt,
-                                              readOnly: true,
-                                              onTap: () async {
+                                              onChanged: (val) {
                                                 final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
-                                                final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
-
-                                                salesExPro.fetchLocation(selectedRoute, selectedRegion);
-                                                salesExPro.setSelectedLocation();
-                                                await showLocationBottomSheet(
-                                                    context,
-                                                    salesExPro.enquiryCustomerLocationCt.text,
-                                                    selectedRoute,
-                                                    selectedRegion,
-                                                    _formKey);
-                                                final loc = salesExPro.enquiryCustomerLocationCt.text.trim();
-                                                if (loc.isNotEmpty) {
-                                                  provider.getBuildingsByRegion(selectedRegion, loc);
-                                                }
+                                                provider.getBuildingsByRegion(selectedRegion, val.trim());
                                               },
-                                              decoration: textFieldDecoration.copyWith(
-                                                hintText: "Select Location",
+                                              decoration: InputDecoration(
+                                                border: InputBorder.none,
+                                                contentPadding: const EdgeInsets.symmetric(
+                                                  horizontal: 12,
+                                                  vertical: 14,
+                                                ),
+                                                hintText: "Select or Type Location",
                                                 hintStyle: TextStyle(
                                                   fontSize: font10,
                                                   fontWeight: wt400,
                                                   color: Colors.grey,
                                                 ),
+                                                suffixIcon: InkWell(
+                                                  onTap: () async {
+                                                    final selectedRegion = provider.regionName.isNotEmpty ? provider.regionName : region;
+                                                    final selectedRoute = provider.routeNo != null && provider.routeNo!.isNotEmpty ? provider.routeNo! : "";
+
+                                                    salesExPro.fetchLocation(selectedRoute, selectedRegion);
+                                                    salesExPro.setSelectedLocation();
+                                                    await showLocationBottomSheet(
+                                                        context,
+                                                        salesExPro.enquiryCustomerLocationCt.text,
+                                                        selectedRoute,
+                                                        selectedRegion,
+                                                        _formKey,
+                                                        showAddOption: false);
+                                                    final loc = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                    if (loc.isNotEmpty) {
+                                                      provider.getBuildingsByRegion(selectedRegion, loc);
+                                                    }
+                                                  },
+                                                  child: const Icon(Icons.arrow_drop_down, color: Colors.grey,size: 40,),
+                                                ),
                                               ),
                                               style: textFieldStyle,
                                               validator: (value) {
                                                 if (value == null || value.isEmpty) {
-                                                  return 'Please select Location';
+                                                  return 'Please select or type Location';
                                                 }
                                                 return null;
                                               },
