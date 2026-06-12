@@ -1301,8 +1301,10 @@ List<List<String>> convertCustomerReportToRows(
       report.route,
       report.customerCategory,
       report.customerName,
-      report.customerId,
-      report.customerPhone,
+      report.customerCode.isNotEmpty
+          ? report.customerCode
+          : report.customerId,
+     report.customerPhone,
       report.serviceDay.join(', '),
       report.dsrBottles.toString(),
       report.foc.toString(),

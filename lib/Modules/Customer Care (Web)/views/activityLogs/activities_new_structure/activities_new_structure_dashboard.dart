@@ -2844,7 +2844,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                                 fontSize: 12,
                                               ),
                                             ),
-                                            const SizedBox(width: 30),
+                                            const SizedBox(width: 8),
                                             Text(
                                               getActivityType(task.callType),
                                               style: GoogleFonts.poppins(
@@ -2883,7 +2883,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       ],
                                     ),
                                     const SizedBox(
-                                      width: 50,
+                                      width: 40
+                                      ,
                                     ),
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
