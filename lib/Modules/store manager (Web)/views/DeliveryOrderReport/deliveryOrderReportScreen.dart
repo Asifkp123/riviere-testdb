@@ -1604,7 +1604,9 @@ class ProductsReportScreen extends StatelessWidget {
     }
 
     columns.addAll(displayProducts
-        .expand((product) => [product, 'Return', 'Sales', 'Facility', 'Amount'])
+        .expand((product) => product == 'Service Cooler'
+            ? [product, 'Return']
+            : [product, 'Return', 'Sales', 'Facility', 'Amount'])
         .toList());
 
     List<List<String>> rows = filteredProductData.map((routeData) {
@@ -1627,14 +1629,19 @@ class ProductsReportScreen extends StatelessWidget {
       }
 
       row.addAll(displayProducts
-          .expand((product) => [
-                routeData['issued_$product']?.toString() ?? '0',
-                routeData['return_$product']?.toString() ?? '0',
-                routeData['sales_$product']?.toString() ?? '0',
-                routeData['facility_$product']?.toString() ?? '0',
-                (routeData['amount_$product'] as num?)?.toStringAsFixed(2) ??
-                    '0.00',
-              ])
+          .expand((product) => product == 'Service Cooler'
+              ? [
+                  routeData['issued_$product']?.toString() ?? '0',
+                  routeData['return_$product']?.toString() ?? '0',
+                ]
+              : [
+                  routeData['issued_$product']?.toString() ?? '0',
+                  routeData['return_$product']?.toString() ?? '0',
+                  routeData['sales_$product']?.toString() ?? '0',
+                  routeData['facility_$product']?.toString() ?? '0',
+                  (routeData['amount_$product'] as num?)?.toStringAsFixed(2) ??
+                      '0.00',
+                ])
           .toList());
 
       return row;
@@ -1674,14 +1681,19 @@ class ProductsReportScreen extends StatelessWidget {
       }
 
       totalRowList.addAll(
-        displayProducts.expand<String>((product) => [
-              (calculatedTotalRow['issued_$product'] ?? 0).toString(),
-              (calculatedTotalRow['return_$product'] ?? 0).toString(),
-              (calculatedTotalRow['sales_$product'] ?? 0).toString(),
-              (calculatedTotalRow['facility_$product'] ?? 0).toString(),
-              ((calculatedTotalRow['amount_$product'] ?? 0.0) as num)
-                  .toStringAsFixed(2),
-            ]),
+        displayProducts.expand<String>((product) => product == 'Service Cooler'
+            ? [
+                (calculatedTotalRow['issued_$product'] ?? 0).toString(),
+                (calculatedTotalRow['return_$product'] ?? 0).toString(),
+              ]
+            : [
+                (calculatedTotalRow['issued_$product'] ?? 0).toString(),
+                (calculatedTotalRow['return_$product'] ?? 0).toString(),
+                (calculatedTotalRow['sales_$product'] ?? 0).toString(),
+                (calculatedTotalRow['facility_$product'] ?? 0).toString(),
+                ((calculatedTotalRow['amount_$product'] ?? 0.0) as num)
+                    .toStringAsFixed(2),
+              ]),
       );
 
       rows.add(totalRowList);

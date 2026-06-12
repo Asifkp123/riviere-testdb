@@ -1088,33 +1088,28 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 } else if (provider
                         .fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Sales Executive') {
-                  print(
-                      "provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                  print(
-                      "provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                  print(routeId);
-                  print(routeNo);
+                  String? regionId;
 
-                  String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
-                          provider.selectedPhoneOrderRouteId!.isNotEmpty)
-                      ? provider.selectedPhoneOrderRouteId!
-                      : routeNo;
-
-                  String selectedRouteId = routeId;
                   if (provider.selectedPhoneOrderRouteId != null &&
                       provider.selectedPhoneOrderRouteId!.isNotEmpty) {
                     final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
                       (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
                       orElse: () => <String, dynamic>{},
                     );
-                    if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
-                      selectedRouteId = matchedRoute['routeId']!.toString();
+                    if (matchedRoute.isNotEmpty && matchedRoute['regionId'] != null) {
+                      regionId = matchedRoute['regionId']!.toString();
                     }
                   }
+                  //
+                  // if (regionId == null || regionId.isEmpty) {
+                  //   // final customerDoc = await FirebaseFirestore.instance.collection('CUSTOMERS').doc(widget.cusID).get();
+                  //   if (customerDoc.exists) {
+                  //     regionId = customerDoc.data()?['REGION_ID']?.toString();
+                  //   }
+                  // }
 
-                  await provider.fetchSalesExecitiveData(
-                      '', context, selectedRouteId, selectedRouteNo);
-                  print("im seletceddddddd1111111111 ");
+                  await provider.fetchSalesExecitiveDataByRegion(
+                      '', context, regionId ?? '');
                   hideLoader(context);
                   selectStaffListPhoneOrderSalesExecutive(context, '');
                 } else {

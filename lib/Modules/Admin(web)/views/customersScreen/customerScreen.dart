@@ -141,6 +141,7 @@ class CustomerScreen extends StatelessWidget {
       itemCount: dbProvider.filterCustomersReportList.length,
       itemBuilder: (context, index) {
         final customer = dbProvider.filterCustomersReportList[index];
+        final customerType=customer.petBottleCustomer=="YES"?'| Pet Bottle Customer':customer.oneTimeCustomer=="YES"?'| One Time Customer':'';
         return Column(
           children: [
             Padding(
@@ -219,7 +220,7 @@ class CustomerScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED",
+                            "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType",
                             style: GoogleFonts.poppins(fontSize: 16),
                           ),
                         ],
@@ -1355,12 +1356,26 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 },
               ),
             ),
-            SizedBox(
-              width: 50,
-              height: 50,
-              child: ExcelDownloadButton(
-                  onTap: dbProvider
-                      .downloadCustomerDetailsListAsExcel),
+            Consumer<AdminProvider>(
+              builder: (context,adminPro,child) {
+                if(adminPro.isDownloadingCustomerDetailsExcel){
+                   return const SizedBox(
+                    width: 50,
+                    height: 50,
+                    child:Padding(
+                      padding: EdgeInsets.all(10.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+                return SizedBox(
+                  width: 50,
+                  height: 50,
+                  child:ExcelDownloadButton(
+                      onTap: adminPro
+                          .downloadCustomerDetailsListAsExcel),
+                );
+              }
             ),
             const SizedBox(width: 10),
             RefreshButton(onTap: dbProvider.refreshCustomerReport),

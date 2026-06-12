@@ -2208,7 +2208,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   List<Widget> _buildNewCustomerDetails(ActivityModel task) {
-    return [
+    final List<Widget> list = [
       const SizedBox(height: 16),
       Row(
         children: [
@@ -2230,6 +2230,67 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         ],
       ),
     ];
+
+    if (task.productModel.isNotEmpty) {
+      list.addAll([
+        const SizedBox(height: 16),
+        const Divider(height: 24),
+        Text(
+          'PRODUCTS',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ...List.generate((task.productModel.length / 2).ceil(), (index) {
+          final firstProductIndex = index * 2;
+          final secondProductIndex = firstProductIndex + 1;
+          final hasSecond = secondProductIndex < task.productModel.length;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildDetailItem(
+                    'Name',
+                    task.productModel[firstProductIndex].productName,
+                  ),
+                ),
+                Expanded(
+                  child: _buildDetailItem(
+                    'Qty.',
+                    task.productModel[firstProductIndex].quantity.toString(),
+                  ),
+                ),
+                if (hasSecond) ...[
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Name',
+                      task.productModel[secondProductIndex].productName,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Qty.',
+                      task.productModel[secondProductIndex].quantity.toString(),
+                    ),
+                  ),
+                ] else ...[
+                  const Expanded(child: SizedBox()),
+                  const Expanded(child: SizedBox()),
+                ],
+                const Expanded(child: SizedBox()), // 5th column space to match layout alignment
+              ],
+            ),
+          );
+        }),
+      ]);
+    }
+
+    return list;
   }
 
   Widget _buildDetailItem(String label, String value, {bool isClickable = false}) {

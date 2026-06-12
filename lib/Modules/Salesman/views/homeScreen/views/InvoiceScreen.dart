@@ -2268,8 +2268,8 @@ class InvoiceDocumentLayout extends StatelessWidget {
                                 isDeliveryNote ? "Delivery Note " : "Invoice ",
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.inter(
-                                  fontSize: 7.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 6.5,
+                                  fontWeight: FontWeight.w600,
                                   color: Colors.black,
                                 ),
                               ),
@@ -2466,7 +2466,6 @@ class InvoiceDocumentLayout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (!isDeliveryNote)
                   Container(
                     width: 175,
                     padding: const EdgeInsets.all(5),
@@ -2502,9 +2501,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
                         ),
                       ],
                     ),
-                  )
-                else
-                  const SizedBox(width: 175),
+                  ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [

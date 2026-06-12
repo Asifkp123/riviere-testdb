@@ -1237,6 +1237,25 @@ class TopHeader extends StatelessWidget {
                                 fontSize: width / 125,
                                 iconSize: 16,
                               ),
+                              const SizedBox(width: 10),
+
+                              // Added By Filter
+                              buildDropdownFieldService(
+                                label: 'Added By',
+                                items: ['Added By'] + carePro.customerCareStaffNamesList,
+                                selectedValueNotifier: ValueNotifier<String>(
+                                  carePro.selectedAddedByFilter ?? 'Added By',
+                                ),
+                                onChanged: (String? value) {
+                                  carePro.setAddedByFilter(
+                                    value == 'Added By' ? null : value,
+                                  );
+                                },
+                                width: 150,
+                                height: 40,
+                                fontSize: width / 125,
+                                iconSize: 16,
+                              ),
 
                               // Agent Filter
                               // buildDropdownFieldService(
@@ -2825,7 +2844,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                                 fontSize: 12,
                                               ),
                                             ),
-                                            const SizedBox(width: 30),
+                                            const SizedBox(width: 8),
                                             Text(
                                               getActivityType(task.callType),
                                               style: GoogleFonts.poppins(
@@ -2864,7 +2883,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                       ],
                                     ),
                                     const SizedBox(
-                                      width: 50,
+                                      width: 40
+                                      ,
                                     ),
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3243,6 +3263,48 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     );
                   },
                 ),
+                if (activity.acknowledgmentStatus.toUpperCase() == 'REJECTED' &&
+                    activity.rejectionRemark != null &&
+                    activity.rejectionRemark!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffFFF0F0),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xffFFD6D6)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.cancel_outlined, size: 16, color: Colors.red),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Rejection Remark',
+                              style: GoogleFonts.poppins(
+                                color: Colors.red[700],
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          activity.rejectionRemark!,
+                          style: GoogleFonts.poppins(
+                            color: Colors.red[900],
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -3563,242 +3625,249 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Multi-column layout for phone order details
+          // We split the card content into Left Half (Products, Quantities, and Delivered Products)
+          // and Right Half (Delivery/Booking Details and Payment Details) so that Delivered Products
+          // is placed directly below the products list without being pushed down by the tall details columns.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Left Half: Products, Quantities, and Delivered Products
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.only(right: 16),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      right: BorderSide(color: Colors.grey, width: 0.2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Left Column: Products
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.only(right: 16),
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                right: BorderSide(color: Colors.grey, width: 0.2),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Products',
+                                  style: GoogleFonts.poppins(
+                                    color: black5454,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                ..._buildPhoneOrderProductNames(activity),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // Middle-Left Column: Quantities
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                right: BorderSide(color: Colors.grey, width: 0.2),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Quantity',
+                                  style: GoogleFonts.poppins(
+                                    color: black5454,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                ..._buildPhoneOrderProductQuantities(activity),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Products',
-                        style: GoogleFonts.poppins(
-                          color: black5454,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
+                    const SizedBox(height: 24),
+
+                    // Delivered Products Section (from BillModel via fetchBillsByPhoneOrderId)
+                    Consumer<CustomerCareWebMainProvider>(
+                      builder: (context, carePro, _) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (carePro.lastFetchedBillPhoneOrderId != activity.id &&
+                              !carePro.isBillsLoading) {
+                            carePro.fetchBillsByPhoneOrderId(activity.id);
+                          }
+                        });
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Delivered Products',
+                              style: GoogleFonts.poppins(
+                                color: black1111,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            if (carePro.isBillsLoading)
+                              const Center(
+                                child: SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              )
+                            else
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Left Column: Delivered Product Names
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.only(right: 16),
+                                      decoration: const BoxDecoration(
+                                        border: Border(
+                                          right: BorderSide(
+                                              color: Colors.grey, width: 0.2),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Products',
+                                            style: GoogleFonts.poppins(
+                                              color: black5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          ..._buildDeliveredProductNames(carePro),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Middle-Left Column: Delivered Product Quantities
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      decoration: const BoxDecoration(
+                                        border: Border(
+                                          right: BorderSide(
+                                              color: Colors.grey, width: 0.2),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Quantity',
+                                            style: GoogleFonts.poppins(
+                                              color: black5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          ..._buildDeliveredProductQuantities(carePro),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // Right Half: Booking & Payment Details
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Middle-Right Column: Delivery Details
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            right: BorderSide(color: Colors.grey, width: 0.2),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildDetailItem('Delivery Date',
+                                _formatDeliveryDate(activity.phoneOrderDeliveryDate)),
+                            const SizedBox(height: 16),
+                            _buildDetailItem('Delivery Time', activity.deliveryTime),
+                            const SizedBox(height: 16),
+                            _buildDetailItem(
+                                'Urgent Order', activity.urgentOrder ? 'Yes' : 'No'),
+                            const SizedBox(height: 16),
+                            _buildDetailItem('Booking Agent', activity.agentName),
+                            const SizedBox(height: 16),
+                            _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                            const SizedBox(height: 16),
+                            _buildDetailItem(
+                                'Accepted by',
+                                activity.acknowledgedBy.isEmpty ||
+                                    activity.acknowledgedBy == "-"
+                                    ? "-"
+                                    : activity.acknowledgedBy),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      ..._buildPhoneOrderProductNames(activity),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Middle-Left Column: Quantities
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      right: BorderSide(color: Colors.grey, width: 0.2),
                     ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Quantity',
-                        style: GoogleFonts.poppins(
-                          color: black5454,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
+
+                    // Right Column: Payment Details
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildDetailItem('Payment Type', activity.paymentType),
+                            const SizedBox(height: 16),
+                            _buildAssignedToSection(activity),
+                            const SizedBox(height: 16),
+                            _buildDetailItem(
+                                'Cancelled By', activity.cancelledByName),
+                            const SizedBox(height: 16),
+                            _buildDetailItem(
+                                'Cancellation Reason', activity.cancellationReason),
+                            const SizedBox(height: 16),
+                            _buildDetailItem(
+                                'Delivered by',
+                                activity.completedBy.isEmpty ||
+                                    activity.completedBy == "-"
+                                    ? "-"
+                                    : activity.completedBy),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      ..._buildPhoneOrderProductQuantities(activity),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Middle-Right Column: Delivery Details
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      right: BorderSide(color: Colors.grey, width: 0.2),
                     ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Delivery Date',
-                          _formatDeliveryDate(activity.phoneOrderDeliveryDate)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Delivery Time', activity.deliveryTime),
-                      const SizedBox(height: 16),
-                      _buildDetailItem(
-                          'Urgent Order', activity.urgentOrder ? 'Yes' : 'No'),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Booking Agent', activity.agentName),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
-                      const SizedBox(height: 16),
-                      _buildDetailItem(
-                          'Accepted by',
-                          activity.acknowledgedBy.isEmpty ||
-                              activity.acknowledgedBy == "-"
-                              ? "-"
-                              : activity.acknowledgedBy),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Right Column: Payment Details
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.only(left: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Payment Type', activity.paymentType),
-                      const SizedBox(height: 16),
-                      _buildAssignedToSection(activity),
-                      const SizedBox(height: 16),
-                      // activity.cancellationReason == '' || activity.cancellationReason.isEmpty
-                      //     ? const SizedBox()
-                      //     :
-                      _buildDetailItem(
-                          'Cancellation Reason', activity.cancellationReason),
-                      const SizedBox(height: 16),
-                      _buildDetailItem(
-                          'Delivered by',
-                          activity.completedBy.isEmpty ||
-                              activity.completedBy == "-"
-                              ? "-"
-                              : activity.completedBy),
-                    ],
-                  ),
+                  ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 24),
-
-          // Delivered Products Section (from BillModel via fetchBillsByPhoneOrderId)
-          Consumer<CustomerCareWebMainProvider>(
-            builder: (context, carePro, _) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (carePro.lastFetchedBillPhoneOrderId != activity.id &&
-                    !carePro.isBillsLoading) {
-                  carePro.fetchBillsByPhoneOrderId(activity.id);
-                }
-              });
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: Colors.grey, width: 0.2),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Delivered Products',
-                          style: GoogleFonts.poppins(
-                            color: black1111,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        if (carePro.isBillsLoading)
-                          const Center(
-                            child: SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          )
-                        else
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Left Column: Delivered Product Names
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.only(right: 16),
-                                  decoration: const BoxDecoration(
-                                    border: Border(
-                                      right: BorderSide(
-                                          color: Colors.grey, width: 0.2),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Products',
-                                        style: GoogleFonts.poppins(
-                                          color: black5454,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      ..._buildDeliveredProductNames(carePro),
-                                    ],
-                                  ),
-                                ),
-                              ),
-
-                              // Middle-Left Column: Delivered Product Quantities
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  decoration: const BoxDecoration(
-                                    border: Border(
-                                      right: BorderSide(
-                                          color: Colors.grey, width: 0.2),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Quantity',
-                                        style: GoogleFonts.poppins(
-                                          color: black5454,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      ..._buildDeliveredProductQuantities(carePro),
-                                    ],
-                                  ),
-                                ),
-                              ),
-
-                              // Empty columns to match the 4-column layout above
-                              const Expanded(child: SizedBox()),
-                              const Expanded(child: SizedBox()),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              );
-            },
-          ),
 
 
           // Customer Message Section
@@ -5416,17 +5485,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildAssignedToSection(activity)),
             Expanded(
-              child: _buildDetailItem(
-                  'Sales Manager',
-                  activity.assignedStaffName.isNotEmpty
-                      ? activity.assignedStaffName.join(', ')
-                      : '-'),
-            ),
-            Expanded(
                 child: _buildDetailItem('Booking Agent', activity.agentName)),
             Expanded(
                 child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
+            const Expanded(child: SizedBox()),
+
           ],
         ),
       ],
