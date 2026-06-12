@@ -8526,7 +8526,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print(status);
     print("status");
     if (status.isEmpty) {
-      return "UNKNOWN";
+      return "PENDING";
     }
 
     // if (status == "VACATION") {
@@ -16373,7 +16373,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care"
+                ||
+                jobRollTitle == "Sales Executive"
+            ) {
               // jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
@@ -21963,6 +21966,65 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error fetching Sales Executives: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+    } finally {
+      isLoadingExecutive = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchSalesExecitiveDataByRegion(
+      String query, BuildContext context, String regionId) async {
+    print("Fetching Sales Executive for Region ID: $regionId");
+
+    try {
+      isLoadingExecutive = true;
+      salesExecutiveList.clear();
+      notifyListeners();
+
+      QuerySnapshot? querySnapshot;
+
+      if (regionId.isNotEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .where('STAFF_REGION_ID', isEqualTo: regionId)
+              .get();
+        } catch (e) {
+          print("Query Sales Executive by regionId failed: $e");
+        }
+      }
+
+      // Fallback: Fetch all Sales Executives
+      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .get();
+        } catch (e) {
+          print("Query Fallback (All Sales Executives) failed: $e");
+        }
+      }
+
+      if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
+        print("Fetched ${querySnapshot.docs.length} Sales Executives by Region/Fallback");
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesExecutiveList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error fetching Sales Executives by region: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching agents: $e')),
       );
