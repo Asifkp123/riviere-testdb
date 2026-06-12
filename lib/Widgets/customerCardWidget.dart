@@ -22,11 +22,13 @@ class CustomerCardWidget extends StatelessWidget {
     this.items,
     this.showContactButtons,
     this.showCustomerId = true,
+    this.fromPhoneOrder = false,
   });
 
   final EnquiryModel? items;
   final bool? showContactButtons;
   final bool showCustomerId;
+  final bool fromPhoneOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -318,7 +320,7 @@ class CustomerCardWidget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT5,
-                  Align(
+                  if(fromPhoneOrder)Align(
                     // alignment: Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -356,8 +358,8 @@ class CustomerCardWidget extends StatelessWidget {
 
                     ),
                   ),
-                  sizedBoxHT5,
-                  Align(
+                  if(fromPhoneOrder)sizedBoxHT5,
+                  if(fromPhoneOrder)Align(
                     // alignment: Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -388,7 +390,7 @@ class CustomerCardWidget extends StatelessWidget {
 
                     ),
                   ),
-                  sizedBoxHT5,
+                  if(fromPhoneOrder)sizedBoxHT5,
                   SizedBox(
                     height:16,
                     child: SingleChildScrollView(

@@ -15,7 +15,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 Future<void> showLocationBottomSheet(BuildContext context, String locationController,
-    String route, String region, GlobalKey<FormState> formKey) async {
+    String route, String region, GlobalKey<FormState> formKey, {bool showAddOption = true}) async {
   TextEditingController searchController = TextEditingController();
   searchController.text = locationController;
   int? selectedIndex;
@@ -101,35 +101,36 @@ Future<void> showLocationBottomSheet(BuildContext context, String locationContro
                       ),
                     );
                   }),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                      horizontal: 10,
-                    ),
-                    child: InkWell(
-                      onTap: () {
-                        finish(context);
-                        addNewLocationBottomSheet(
-                            context, route, region, formKey);
-                      },
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.add,
-                            size: 20,
-                            color: blue3F9D,
-                          ),
-                          Text(
-                            " Add New Location",
-                            style: GoogleFonts.poppins(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                color: blue3F9D),
-                          ),
-                        ],
+                  if (showAddOption)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 15,
+                        horizontal: 10,
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          finish(context);
+                          addNewLocationBottomSheet(
+                              context, route, region, formKey);
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.add,
+                              size: 20,
+                              color: blue3F9D,
+                            ),
+                            Text(
+                              " Add New Location",
+                              style: GoogleFonts.poppins(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: blue3F9D),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   Expanded(
                     child: Consumer<SalesExecutiveProvider>(
                         builder: (context125, provider, child) {
@@ -217,6 +218,7 @@ Future<void> showLocationBottomSheet(BuildContext context, String locationContro
 
 void addNewLocationBottomSheet(BuildContext context, String route,
     String region, GlobalKey<FormState> formKey) {
+  final localFormKey = GlobalKey<FormState>();
   TextEditingController searchController = TextEditingController();
   var width = MediaQuery.of(context).size.width;
   // searchController.text=buildingNameController;
@@ -243,7 +245,7 @@ void addNewLocationBottomSheet(BuildContext context, String route,
                 top: 15,
               ),
               child: Form(
-                key: formKey,
+                key: localFormKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -393,7 +395,7 @@ void addNewLocationBottomSheet(BuildContext context, String route,
                           return Expanded(
                             child: InkWell(
                               onTap: () {
-                                if (formKey.currentState!.validate()) {
+                                if (localFormKey.currentState!.validate()) {
                                   provider.setLocation(searchController.text);
                                   finish(context);
                                   // finish(context);
@@ -1105,6 +1107,7 @@ void showBuildingNumberBottomSheet(
 // }
 void addNewBuildingBottomSheet(BuildContext context, String route,
     String region, GlobalKey<FormState> formKey) {
+  final localFormKey = GlobalKey<FormState>();
   TextEditingController searchController = TextEditingController();
   TextEditingController buildingNumberController = TextEditingController();
   var height = MediaQuery.of(context).size.height;
@@ -1133,7 +1136,7 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
               top: 15,
             ),
             child: Form(
-              key: formKey,
+              key: localFormKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1408,8 +1411,8 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                         return Expanded(
                           child: InkWell(
                             onTap: () {
-                              if (formKey.currentState != null &&
-                                  formKey.currentState!.validate()) {
+                              if (localFormKey.currentState != null &&
+                                  localFormKey.currentState!.validate()) {
                                 String buildingName =
                                     searchController.text.isNotEmpty
                                         ? searchController.text
@@ -1650,6 +1653,7 @@ void showCurrentSupplierBottomSheet(BuildContext context, String route,
 
 void addNewSupplierBottomSheet(BuildContext context, String route,
     String region, GlobalKey<FormState> formKey) {
+  final localFormKey = GlobalKey<FormState>();
   TextEditingController searchController = TextEditingController();
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -1677,7 +1681,7 @@ void addNewSupplierBottomSheet(BuildContext context, String route,
                 top: 15,
               ),
               child: Form(
-                key: formKey,
+                key: localFormKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1820,7 +1824,7 @@ void addNewSupplierBottomSheet(BuildContext context, String route,
                           return Expanded(
                             child: InkWell(
                               onTap: () {
-                                if (formKey.currentState!.validate()) {
+                                if (localFormKey.currentState!.validate()) {
                                   provider.setCurrentSupplier(
                                       searchController.text, '');
                                   finish(context);

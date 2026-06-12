@@ -3262,6 +3262,48 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     );
                   },
                 ),
+                if (activity.acknowledgmentStatus.toUpperCase() == 'REJECTED' &&
+                    activity.rejectionRemark != null &&
+                    activity.rejectionRemark!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffFFF0F0),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xffFFD6D6)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.cancel_outlined, size: 16, color: Colors.red),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Rejection Remark',
+                              style: GoogleFonts.poppins(
+                                color: Colors.red[700],
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          activity.rejectionRemark!,
+                          style: GoogleFonts.poppins(
+                            color: Colors.red[900],
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

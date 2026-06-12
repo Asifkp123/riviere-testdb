@@ -11013,45 +11013,42 @@ class ServiceAgreementsPdfExportInDb {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    if (!showDeliveryNote)
-                      pw.Container(
-                        width: 175,
-                        padding: const pw.EdgeInsets.all(5),
-                        decoration: pw.BoxDecoration(
-                          border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
-                          borderRadius: pw.BorderRadius.circular(4),
-                        ),
-                        child: pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
-                          children: [
-                            pw.Text(
-                              "Please make your payments in favour of:",
-                              style: pw.TextStyle(
-                                font: fontBold,
-                                fontSize: 5.5,
-                                color: PdfColors.black,
-                              ),
+                    pw.Container(
+                      width: 175,
+                      padding: const pw.EdgeInsets.all(5),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
+                        borderRadius: pw.BorderRadius.circular(4),
+                      ),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            "Please make your payments in favour of:",
+                            style: pw.TextStyle(
+                              font: fontBold,
+                              fontSize: 5.5,
+                              color: PdfColors.black,
                             ),
-                            pw.SizedBox(height: 1),
-                            pw.Text(
-                              "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                              "Account Number: 0004269398061\n"
-                              "Swift Code: NRAKAEAK\n"
-                              "IBAN: AE330400000004269398061\n"
-                              "Bank Name: RAK bank\n"
-                              "Address: Abu Dhabi Branch",
-                              style: pw.TextStyle(
-                                font: font,
-                                fontSize: 5,
-                                color: PdfColors.black,
-                                height: 1.2,
-                              ),
+                          ),
+                          pw.SizedBox(height: 1),
+                          pw.Text(
+                            "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                            "Account Number: 0004269398061\n"
+                            "Swift Code: NRAKAEAK\n"
+                            "IBAN: AE330400000004269398061\n"
+                            "Bank Name: RAK bank\n"
+                            "Address: Abu Dhabi Branch",
+                            style: pw.TextStyle(
+                              font: font,
+                              fontSize: 5,
+                              color: PdfColors.black,
+                              height: 1.2,
                             ),
-                          ],
-                        ),
-                      )
-                    else
-                      pw.SizedBox(width: 175),
+                          ),
+                        ],
+                      ),
+                    ),
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.end,
                       children: [
@@ -13982,45 +13979,42 @@ pw.Widget _buildInvoicePdfPage({
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            if (!isDeliveryNote)
-              pw.Container(
-                width: 175,
-                padding: const pw.EdgeInsets.all(5),
-                decoration: pw.BoxDecoration(
-                  border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
-                  borderRadius: pw.BorderRadius.circular(4),
-                ),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(
-                      "Please make your payments in favour of:",
-                      style: pw.TextStyle(
-                        font: fontBold,
-                        fontSize: 5.5,
-                        color: PdfColors.black,
-                      ),
+            pw.Container(
+              width: 175,
+              padding: const pw.EdgeInsets.all(5),
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
+                borderRadius: pw.BorderRadius.circular(4),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    "Please make your payments in favour of:",
+                    style: pw.TextStyle(
+                      font: fontBold,
+                      fontSize: 5.5,
+                      color: PdfColors.black,
                     ),
-                    pw.SizedBox(height: 1),
-                    pw.Text(
-                      "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                      "Account Number: 0004269398061\n"
-                      "Swift Code: NRAKAEAK\n"
-                      "IBAN: AE330400000004269398061\n"
-                      "Bank Name: RAK bank\n"
-                      "Address: Abu Dhabi Branch",
-                      style: pw.TextStyle(
-                        font: font,
-                        fontSize: 5,
-                        color: PdfColors.black,
-                        height: 1.2,
-                      ),
+                  ),
+                  pw.SizedBox(height: 1),
+                  pw.Text(
+                    "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                    "Account Number: 0004269398061\n"
+                    "Swift Code: NRAKAEAK\n"
+                    "IBAN: AE330400000004269398061\n"
+                    "Bank Name: RAK bank\n"
+                    "Address: Abu Dhabi Branch",
+                    style: pw.TextStyle(
+                      font: font,
+                      fontSize: 5,
+                      color: PdfColors.black,
+                      height: 1.2,
                     ),
-                  ],
-                ),
-              )
-            else
-              pw.SizedBox(width: 175),
+                  ),
+                ],
+              ),
+            ),
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
