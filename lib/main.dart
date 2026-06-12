@@ -490,18 +490,10 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => AuthProviderForServiceTechnician(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => MapProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => Servicerequestcontrollers(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => FinanaceManagerMainProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => StoreManagerNotificationProvider(),
-    ),
+    ChangeNotifierProvider(create: (context) => MapProvider(),),
+    ChangeNotifierProvider(create: (context) => Servicerequestcontrollers(),),
+    ChangeNotifierProvider(create: (context) => FinanaceManagerMainProvider(),),
+    ChangeNotifierProvider(create: (context) => StoreManagerNotificationProvider(),),
     ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
@@ -576,12 +568,12 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCashier(),
             // home: SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
-            home: SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: LoginScreen(),
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
