@@ -94,7 +94,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            from == "admin" ? back(context) : provider.backAgreement();
+            from == "ADMIN" ? back(context) : provider.backAgreement();
           },
         ),
         body: Padding(

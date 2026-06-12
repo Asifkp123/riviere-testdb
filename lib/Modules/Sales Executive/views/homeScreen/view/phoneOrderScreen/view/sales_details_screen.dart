@@ -391,7 +391,8 @@ print(widget.newfrom);
                 builder: (context34, salesmanPro, child) {
               // print(widget.userDesignation);
               // print(widget.addedByPhone);
-              // print("widget.fromWhere");
+              print("widget.fromWhere");
+              print(widget.fromWhere);
               return Column(
                 children: [
                   SalesDetailsContainer_Widget(
@@ -3186,19 +3187,19 @@ print(widget.newfrom);
                               builder: (context23, salesmanPro, child) {
                             return InkWell(
                               onTap: () => runOnce(() {
-                                if (widget.newfrom == "SALES_EXECUTIVE") {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        "Sales Executive can't do agreement, coming soon",
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                                      backgroundColor: Colors.red,
-                                      duration: Duration(seconds: 2),
-                                    ),
-                                  );
-                                  return;
-                                }
+                                // if (widget.newfrom == "SALES_EXECUTIVE") {
+                                //   ScaffoldMessenger.of(context).showSnackBar(
+                                //     const SnackBar(
+                                //       content: Text(
+                                //         "Sales Executive can't do agreement, coming soon",
+                                //         style: TextStyle(color: Colors.white),
+                                //       ),
+                                //       backgroundColor: Colors.red,
+                                //       duration: Duration(seconds: 2),
+                                //     ),
+                                //   );
+                                //   return;
+                                // }
                                 ServiceAgreementProviderForSalesMan
                                     agreementPro = Provider.of<
                                             ServiceAgreementProviderForSalesMan>(
@@ -3222,8 +3223,8 @@ print(widget.newfrom);
                                       customerData: widget.customerData,
                                       fromWhere: widget.fromWhere,
                                       phoneOrderId: widget.phoneOrderId,
-                                      fromShiftLocation:
-                                          widget.fromShiftLocation,
+                                      fromShiftLocation: widget.fromShiftLocation,
+                                      newfrom: widget.newfrom,
                                     ),
                                     context);
                               }),

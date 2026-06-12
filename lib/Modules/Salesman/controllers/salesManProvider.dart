@@ -11050,18 +11050,33 @@ class SalesManProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
 
-    if (staffRouteId == null || staffRouteId.isEmpty) {
-      showWarningSnackBar(context, '⚠️ No route ID found');
-      return;
+    final jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    print("🔍 setFacilityQtyDirectly - staffId: $userId, jobRole: $jobRole");
+
+
+    String stockId;
+    if (jobRole == "Sales Executive") {
+      if (userId == null || userId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No staff ID found');
+        return;
+      }
+      stockId = userId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No route ID found');
+        return;
+      }
+      stockId = staffRouteId.first;
     }
 
     if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
-
+    print("🔍 setFacilityQtyDirectly - stockId: $stockId, fiveGallonProductId: $fiveGallonProductId");
     final int stockCount = await getStockCount(
-      staffRouteId.first,
+      stockId,
       fiveGallonProductId!,
     );
 
@@ -11109,19 +11124,33 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
+    final jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    print("🔍 setFacilityQtyDirectly - staffId: $userId, jobRole: $jobRole");
 
-    if (staffRouteId == null || staffRouteId.isEmpty) {
-      showWarningSnackBar(context, '⚠️ No route ID found');
-      return;
+
+    String stockId;
+    if (jobRole == "Sales Executive") {
+      if (userId == null || userId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No staff ID found');
+        return;
+      }
+      stockId = userId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No route ID found');
+        return;
+      }
+      stockId = staffRouteId.first;
     }
 
     if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
-
+    print("🔍 setFacilityQtyDirectly - stockId: $stockId, fiveGallonProductId: $fiveGallonProductId");
     final int stockCount = await getStockCount(
-      staffRouteId.first,
+      stockId,
       fiveGallonProductId!,
     );
     // ✅ Check combined total usage
@@ -11181,14 +11210,36 @@ class SalesManProvider extends ChangeNotifier {
     _isIncrementing = true;
     notifyListeners();
     // ✅ Step 1: Get route ID (works for Salesman & Driver)
-    final stockId = await getUnifiedRouteId(context);
-    if (stockId == null) {
-      _isIncrementing = false;
-      notifyListeners();
-      return;
+    // final stockId = await getUnifiedRouteId(context);
+    // if (stockId == null) {
+    //   _isIncrementing = false;
+    //   notifyListeners();
+    //   return;
+    // }
+    //
+    // // ✅ Step 2: Fetch available stock count
+    // final int stockCount = await getStockCount(stockId, item.productId);
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+    final jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    print("🔍 setExtraAccessoriesQtyDirectly - staffId: $userId, jobRole: $jobRole");
+
+    String stockId;
+    if (jobRole == "Sales Executive") {
+      if (userId == null || userId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No staff ID found');
+        return;
+      }
+      stockId = userId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No route ID found');
+        return;
+      }
+      stockId = staffRouteId.first;
     }
 
-    // ✅ Step 2: Fetch available stock count
     final int stockCount = await getStockCount(stockId, item.productId);
 
     // ✅ Step 3: Check if adding one exceeds stock
@@ -20991,20 +21042,36 @@ class SalesManProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
 
-    if (staffRouteId == null || staffRouteId.isEmpty) {
-      showWarningSnackBar(context, '⚠️ No route ID found');
-      return;
+    final jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    print("🔍 setFacilityQtyDirectly - staffId: $userId, jobRole: $jobRole");
+
+
+    String stockId;
+    if (jobRole == "Sales Executive") {
+      if (userId == null || userId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No staff ID found');
+        return;
+      }
+      stockId = userId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No route ID found');
+        return;
+      }
+      stockId = staffRouteId.first;
     }
 
     if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
-
+    print("🔍 setFacilityQtyDirectly - stockId: $stockId, fiveGallonProductId: $fiveGallonProductId");
     final int stockCount = await getStockCount(
-      staffRouteId.first,
+      stockId,
       fiveGallonProductId!,
     );
+
 
     final int totalUsed = typedQty + extraFiveGallonFacilityQty;
     if (totalUsed > stockCount) {
@@ -21030,19 +21097,33 @@ class SalesManProvider extends ChangeNotifier {
 
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
+    final jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    print("🔍 setFacilityQtyDirectly - staffId: $userId, jobRole: $jobRole");
 
-    if (staffRouteId == null || staffRouteId.isEmpty) {
-      showWarningSnackBar(context, '⚠️ No route ID found');
-      return;
+
+    String stockId;
+    if (jobRole == "Sales Executive") {
+      if (userId == null || userId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No staff ID found');
+        return;
+      }
+      stockId = userId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No route ID found');
+        return;
+      }
+      stockId = staffRouteId.first;
     }
 
     if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
-
+print("🔍 setFacilityQtyDirectly - stockId: $stockId, fiveGallonProductId: $fiveGallonProductId");
     final int stockCount = await getStockCount(
-      staffRouteId.first,
+      stockId,
       fiveGallonProductId!,
     );
 
@@ -21170,8 +21251,30 @@ class SalesManProvider extends ChangeNotifier {
       ProductModel item,
       int typedQty,
       SalesExecutiveProvider salesExPro) async {
-    final stockId = await getUnifiedRouteId(context);
-    if (stockId == null) return;
+    // final stockId = await getUnifiedRouteId(context);
+    // if (stockId == null) return;
+    //
+    // final int stockCount = await getStockCount(stockId, item.productId);
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+    final jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    print("🔍 setExtraAccessoriesQtyDirectly - staffId: $userId, jobRole: $jobRole");
+
+    String stockId;
+    if (jobRole == "Sales Executive") {
+      if (userId == null || userId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No staff ID found');
+        return;
+      }
+      stockId = userId;
+    } else {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        showWarningSnackBar(context, '⚠️ No route ID found');
+        return;
+      }
+      stockId = staffRouteId.first;
+    }
 
     final int stockCount = await getStockCount(stockId, item.productId);
 
@@ -21189,7 +21292,7 @@ class SalesManProvider extends ChangeNotifier {
     } else {
       item.salesCount = typedQty;
     }
-
+    getExtraAccessoriesController(item.productId).text = item.salesCount.toString();
     item.isSelected = item.salesCount > 0;
     extraGrandTotal();
     notifyListeners();

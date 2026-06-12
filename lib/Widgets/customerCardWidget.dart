@@ -22,11 +22,13 @@ class CustomerCardWidget extends StatelessWidget {
     this.items,
     this.showContactButtons,
     this.showCustomerId = true,
+    this.fromPhoneOrder = false,
   });
 
   final EnquiryModel? items;
   final bool? showContactButtons;
   final bool showCustomerId;
+  final bool fromPhoneOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -318,7 +320,7 @@ class CustomerCardWidget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT5,
-                  Align(
+                  fromPhoneOrder?Align(
                     // alignment: Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -355,9 +357,40 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
 
                     ),
+                  ):
+                  Align(
+                    // alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: const Color.fromARGB(125, 244, 244, 245),
+                      ),
+                      // width: width/2.5,
+                      child:
+                      SizedBox(
+                        width: width/1.8,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                                height: 14,width:  14,
+                                child: Image.asset('assets/adminImages/locations.png')),
+                            sizedBoxWT3,
+                            Text_Widget(
+                              text: enquiry.location,
+                              fontSize: font12,
+                              fontweight: wt500,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    ),
                   ),
                   sizedBoxHT5,
-                  Align(
+                  if(fromPhoneOrder)Align(
                     // alignment: Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -388,7 +421,7 @@ class CustomerCardWidget extends StatelessWidget {
 
                     ),
                   ),
-                  sizedBoxHT5,
+                  if(fromPhoneOrder)sizedBoxHT5,
                   SizedBox(
                     height:16,
                     child: SingleChildScrollView(

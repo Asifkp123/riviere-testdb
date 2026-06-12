@@ -36,7 +36,8 @@ import '../../../../../models/customerDetailsModel.dart';
 class ServiceAgreementSubscreen extends StatelessWidget {
   final CustomerDetailsModel customerData;
   String fromWhere,phoneOrderId,fromShiftLocation;
-   ServiceAgreementSubscreen({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId,required this.fromShiftLocation});
+  String? newfrom;
+   ServiceAgreementSubscreen({super.key,required this.customerData,required this.fromWhere,required this.phoneOrderId,required this.fromShiftLocation,this.newfrom});
 
   @override
   Widget build(BuildContext context) {
@@ -363,6 +364,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: ()  {
+            if (newfrom == "SALES_EXECUTIVE" && category != "Extra") {
+              showToast("Sales Executive can't add this agreement",);
+              return;
+            }
             provider.onCategorySelected(category);
             switch(provider.serviceAgreementCategory){
               case "Extra":

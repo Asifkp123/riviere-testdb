@@ -227,10 +227,16 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           return Builder(
             builder: (ctx) {
               // Clear date filters when route changes
-              final salesManagerProvider =
-                  Provider.of<SalesManagerMainProvider>(ctx, listen: false);
-              salesManagerProvider.setRouteSelectedFromDate(null);
-              salesManagerProvider.setRouteSelectedToDate(null);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                final salesManagerProvider =
+                Provider.of<SalesManagerMainProvider>(
+                  ctx,
+                  listen: false,
+                );
+
+                salesManagerProvider.setRouteSelectedFromDate(null);
+                salesManagerProvider.setRouteSelectedToDate(null);
+              });
 
               return RouteDetailScreenForAdmin(
                 routeId: sidebarProvider.selectedRoute!.routID,
