@@ -182,37 +182,37 @@ class MarkVacation_showDialog extends StatelessWidget {
                       ],
                     ),
 
-                    sizedBoxHT10,
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        children: [
-                          Text_Widget(
-                            text: 'Next Delivery Date',
-                            fontSize: font12,
-                            color: grey9B9B,
-                          ),
-                          Text(
-                            ' *',
-                            style: TextStyle(
-                              color: Colors.red,
-                              fontSize: font12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Container(
-                      padding: const EdgeInsets.only(left: 12, top: 2),
-                      height: height / 18.7,
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: VacationNextDeliveryDateWidget(),
-                    ),
+                    // sizedBoxHT10,
+                    // Align(
+                    //   alignment: Alignment.centerLeft,
+                    //   child: Row(
+                    //     children: [
+                    //       Text_Widget(
+                    //         text: 'Next Delivery Date',
+                    //         fontSize: font12,
+                    //         color: grey9B9B,
+                    //       ),
+                    //       Text(
+                    //         ' *',
+                    //         style: TextStyle(
+                    //           color: Colors.red,
+                    //           fontSize: font12,
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
+                    // const SizedBox(height: 2),
+                    // Container(
+                    //   padding: const EdgeInsets.only(left: 12, top: 2),
+                    //   height: height / 18.7,
+                    //   width: width / 1.1,
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(14),
+                    //     color: whiteFFFF,
+                    //   ),
+                    //   child: VacationNextDeliveryDateWidget(),
+                    // ),
 
                     sizedBoxHT15,
                     Row(
@@ -253,8 +253,8 @@ class MarkVacation_showDialog extends StatelessWidget {
                         Selector<CustomerCareWebMainProvider, bool>(
                           selector: (_, provider) =>
                           provider.vacationFromDate != null &&
-                              provider.vacationToDate != null &&
-                              provider.vacationNextDeliveryDate != null,
+                              provider.vacationToDate != null,
+                              // &&provider.vacationNextDeliveryDate != null,
                           builder: (context, isEnabled, child) {
                             final provider = context.watch<CustomerCareWebMainProvider>();
                             return GestureDetector(

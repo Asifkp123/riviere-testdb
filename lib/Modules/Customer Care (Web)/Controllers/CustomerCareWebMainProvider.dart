@@ -14382,8 +14382,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     markLoadingFun(true);
     if (vacationFromDate == null ||
-        vacationToDate == null ||
-        vacationNextDeliveryDate == null) {
+        vacationToDate == null
+     // || vacationNextDeliveryDate == null
+    ) {
       debugPrint('Vacation dates not set');
       return false;
     }
@@ -14408,8 +14409,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
-        'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        // 'VACATION_NEXT_DELIVERY_DATE':
+        //     Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
@@ -14475,8 +14476,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
-        'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        // 'VACATION_NEXT_DELIVERY_DATE':
+        //     Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
