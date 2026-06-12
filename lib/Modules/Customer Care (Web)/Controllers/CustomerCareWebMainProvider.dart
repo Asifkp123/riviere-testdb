@@ -20123,6 +20123,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       updatedData['SHIFTED_ROUTE_ID'] = routeIdValue;
 
+      // Register location in global LOCATIONS collection if it is new
+      final shiftedLocation = salesExPro.enquiryCustomerLocationCt.text.trim();
+      if (shiftedLocation.isNotEmpty) {
+        bool containsLocation = salesExPro.locationList.any((location) =>
+            location.locationName.toLowerCase() == shiftedLocation.toLowerCase());
+        if (!containsLocation) {
+          final prefs = await SharedPreferences.getInstance();
+          String loginUserId = prefs.getString('userId') ?? "";
+          String loginUserName = prefs.getString('userName') ?? "";
+          String loginPhoneNumber = prefs.getString('phoneNumber') ?? "";
+          await salesExPro.addNewLocation(
+            selectedRoute,
+            selectedShiftedRegion,
+            loginUserId,
+            loginUserName,
+            loginPhoneNumber,
+          );
+          print("✅ Registered new location '$shiftedLocation' in LOCATIONS collection.");
+        }
+      }
+
+
+      // Register building in global BUILDINGS collection if it is new
+      final shiftedBuildingName = buildingNameShiftCustomerController.text.trim();
+      final shiftedBuildingNumber = buildingNumberShiftCustomerController.text.trim();
+      if (shiftedBuildingName.isNotEmpty) {
+        bool containsBuilding = buildingList.any((b) =>
+            b.buildingName.toLowerCase() == shiftedBuildingName.toLowerCase() &&
+            b.buildingNumber.toLowerCase() == shiftedBuildingNumber.toLowerCase());
+        if (!containsBuilding) {
+          final docId = DateTime.now().microsecondsSinceEpoch.toString();
+          await db.collection('BUILDINGS').doc(docId).set({
+            'BUILDING_ID': docId,
+            'BUILDING_NAME': shiftedBuildingName,
+            'BUILDING_NUMBER': shiftedBuildingNumber,
+            'REGION': selectedShiftedRegion.trim(),
+            'ROUTE_NUMBER': selectedRoute,
+            'ROUTE': selectedRoute,
+            'LOCATION': shiftedLocation,
+            'ADDED_TIME': FieldValue.serverTimestamp(),
+          });
+          
+          final newBuilding = BuildingNewModel(
+            id: docId,
+            buildingName: shiftedBuildingName,
+            buildingNumber: shiftedBuildingNumber,
+            routeNumber: selectedRoute,
+          );
+          buildingList.add(newBuilding);
+          print("✅ Registered new building '$shiftedBuildingName' in BUILDINGS collection.");
+        }
+      }
+
       // Image
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);

@@ -676,8 +676,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                 Text(
                   showDeliveryNote ? "Delivery Note" : "Tax Invoice",
                   style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                     color: Colors.black,
                   ),
                 ),
@@ -1101,44 +1101,42 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              showDeliveryNote
-                  ? const SizedBox(width: 175)
-                  : Container(
-                      width: 175,
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Please make your payments in favour of:",
-                            style: GoogleFonts.inter(
-                              fontSize: 5.5,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.black,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                            "Account Number: 0004269398061\n"
-                            "Swift Code: NRAKAEAK\n"
-                            "IBAN: AE330400000004269398061\n"
-                            "Bank Name: RAK bank\n"
-                            "Address: Abu Dhabi Branch",
-                            style: GoogleFonts.inter(
-                              fontSize: 5,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                              height: 1.2,
-                            ),
-                          ),
-                        ],
+              Container(
+                width: 175,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  border: Border.all(color: grey9B9B.withOpacity(0.3)),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Please make your payments in favour of:",
+                      style: GoogleFonts.inter(
+                        fontSize: 5.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
                       ),
                     ),
+                    const SizedBox(height: 1),
+                    Text(
+                      "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                      "Account Number: 0004269398061\n"
+                      "Swift Code: NRAKAEAK\n"
+                      "IBAN: AE330400000004269398061\n"
+                      "Bank Name: RAK bank\n"
+                      "Address: Abu Dhabi Branch",
+                      style: GoogleFonts.inter(
+                        fontSize: 5,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
+                        height: 1.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
