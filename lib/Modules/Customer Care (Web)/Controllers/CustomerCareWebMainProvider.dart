@@ -4341,6 +4341,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String buildingNumber = buildingNumberController.text.trim();
 
       Map<String, dynamic> map = {};
+      final WriteBatch batch = db.batch();
 
       // Safely get selected job role
       final selectedJobRoll = jobRollsList.isNotEmpty
@@ -4630,7 +4631,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             int.tryParse(previousAmountController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
 
-        WriteBatch batch = db.batch();
         batch.set(
           db.collection("CUSTOMERS").doc(connectionAddedBy),
           {
@@ -4645,7 +4645,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           },
           SetOptions(merge: true),
         );
-        await batch.commit();
 
         print("Completed");
         print(designationID);
@@ -4653,16 +4652,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
           print(id);
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         } else {
           print("Added to CUSTOMER_CARE_LOGS");
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         }
       }
 
@@ -4972,70 +4973,76 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        await db
-            .collection("CUSTOMERS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await Future.delayed(Duration(milliseconds: 500));
-
-        customerDataForNewStructireHome =
-            (await fetchCustomerDetailsNewStructure(
-                    map["CUSTOMER_PHONE"] ?? '', context)) ??
-                [];
-        notifyListeners();
-        var newCustomer = customerDataForNewStructireHome
-            .where((customer) => customer['CALL_TYPE'] == 'NEW_CONNECTION')
-            .toList();
-        customerDataForNewStructireHome = newCustomer.isNotEmpty
-            ? newCustomer
-            : customerDataForNewStructireHome;
-        fetchCustomerAfterAddNewCustomer(connectionAddedBy!, context);
+        batch.set(
+          db.collection("CUSTOMERS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        Future.delayed(Duration(milliseconds: 500), () async {
+          if (context.mounted) {
+            customerDataForNewStructireHome =
+                (await fetchCustomerDetailsNewStructure(
+                        map["CUSTOMER_PHONE"] ?? '', context)) ??
+                    [];
+            var newCustomer = customerDataForNewStructireHome
+                .where((customer) => customer['CALL_TYPE'] == 'NEW_CONNECTION')
+                .toList();
+            customerDataForNewStructireHome = newCustomer.isNotEmpty
+                ? newCustomer
+                : customerDataForNewStructireHome;
+            fetchCustomerAfterAddNewCustomer(connectionAddedBy!, context);
+            notifyListeners();
+          }
+        });
       }
       print("mapppp");
       Customer cust = Customer.fromMap(map);
-      if (context.mounted) {
-        await showAutoCloseAlert(context, cust);
-      }
+      // if (context.mounted) {
+      //   await showAutoCloseAlert(context, cust);
+      // }
 
       log("Enquiry Id: $id");
       if (selectedIndex == 0) {
-        await db
-            .collection("ENQUIRIES")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("NEW_CUSTOMER")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("FOC_REQUESTS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("ENQUIRIES").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("NEW_CUSTOMER").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("FOC_REQUESTS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       } else {
-        await db
-            .collection("CUSTOMERS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("EXISTING_CUSTOMER")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMERS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("EXISTING_CUSTOMER").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       }
-      print("jobroll");
-      print("selectedIndexselectedIndex");
       print(selectedIndex);
       print("designationID: $designationID");
       print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
       if (selectedIndex == 0) {
         if (designationID == selectedJobRoll.jobRollID) {
-          print("designationID == selectedJobRoll.jobRollID");
           print("designationID: $designationID");
           print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
@@ -5045,35 +5052,49 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CALL_TYPE_STATUS"] = "PENDING";
           map["DOC_ID"] = id;
           map["id"] = id;
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
 
-          db
-              .collection("CUSTOMER_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
-          pro.fetchLastThreeActivityLogs(connectionAddedBy!);
+          batch.set(
+            db.collection("CUSTOMER_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         }
       } else {
         map["CUSTOMER_ID"] = connectionAddedBy;
         map["ROUTE"] = _selectedRoutes ?? "";
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMER_CARE_LOGS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       }
       print(currentSupplierController.text);
       print("currentSupplierController.text");
-      db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
-      pro.fetchLastThreeActivityLogs(connectionAddedBy!);
+      batch.set(
+        db.collection("CUSTOMER_LOGS").doc(id),
+        map,
+        SetOptions(merge: true),
+      );
+      await batch.commit();
+      if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+        pro.fetchLastThreeActivityLogs(connectionAddedBy);
+      }
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
       clearCustomerMessage();
       mobPro.clearAll();
-      back(context);
+      if (fromWhere == "New Connection") {
+        back(context);
+        back(context);
+      } else {
+        back(context);
+      }
       notifyListeners();
     } catch (e) {
       print("Failed to add the customer: $e");
@@ -5110,6 +5131,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String buildingNumber = buildingNumberController.text.trim();
 
       Map<String, dynamic> map = {};
+      final WriteBatch batch = db.batch();
 
       // Safely get selected job role
       final selectedJobRoll = jobRollsList.isNotEmpty
@@ -5280,7 +5302,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
 
-        WriteBatch batch = db.batch();
         batch.set(
           db.collection("CUSTOMERS").doc(connectionAddedBy),
           {
@@ -5295,7 +5316,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           },
           SetOptions(merge: true),
         );
-        await batch.commit();
 
         print("here111a");
         print(designationID);
@@ -5303,16 +5323,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
           print(id);
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         } else {
           print("Added to CUSTOMER_CARE_LOGS");
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         }
       }
 
@@ -5521,44 +5543,50 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         print("addd");
-        await db
-            .collection("CUSTOMERS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await Future.delayed(Duration(milliseconds: 500));
-
-        customerDataForNewStructireHome =
-            (await fetchCustomerDetailsNewStructure(
-                    map["CUSTOMER_PHONE"] ?? '', context)) ??
-                [];
-        notifyListeners();
-        var newCustomer = customerDataForNewStructireHome
-            .where((customer) => customer['CALL_TYPE'] == 'NEW_CONNECTION')
-            .toList();
-        customerDataForNewStructireHome = newCustomer.isNotEmpty
-            ? newCustomer
-            : customerDataForNewStructireHome;
+        batch.set(
+          db.collection("CUSTOMERS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        Future.delayed(Duration(milliseconds: 500), () async {
+          if (context.mounted) {
+            customerDataForNewStructireHome =
+                (await fetchCustomerDetailsNewStructure(
+                        map["CUSTOMER_PHONE"] ?? '', context)) ??
+                    [];
+            var newCustomer = customerDataForNewStructireHome
+                .where((customer) => customer['CALL_TYPE'] == 'NEW_CONNECTION')
+                .toList();
+            customerDataForNewStructireHome = newCustomer.isNotEmpty
+                ? newCustomer
+                : customerDataForNewStructireHome;
+            notifyListeners();
+          }
+        });
       }
       print("mapppp");
       Customer cust = Customer.fromMap(map);
-      if (context.mounted) {
-        await showAutoCloseAlert(context, cust);
-      }
+      // if (context.mounted) {
+      //   await showAutoCloseAlert(context, cust);
+      // }
 
       if (selectedIndex == 0) {
-        await db
-            .collection("ENQUIRIES")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("FOC_REQUESTS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("ENQUIRIES").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("FOC_REQUESTS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       } else {
-        await db
-            .collection("CUSTOMERS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMERS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       }
       print("jobroll");
       print("selectedIndexselectedIndex");
@@ -5566,10 +5594,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (selectedIndex == 0) {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
@@ -5579,28 +5608,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CALL_TYPE_STATUS"] = "PENDING";
           map["DOC_ID"] = id;
           map["id"] = id;
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
 
-          db
-              .collection("CUSTOMER_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
-          pro.fetchLastThreeActivityLogs(connectionAddedBy!);
+          batch.set(
+            db.collection("CUSTOMER_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         }
       } else {
         map["CUSTOMER_ID"] = connectionAddedBy;
         map["ROUTE"] = _selectedRoutes ?? "";
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMER_CARE_LOGS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       }
 
-      db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
-      pro.fetchLastThreeActivityLogs(connectionAddedBy!);
+      batch.set(
+        db.collection("CUSTOMER_LOGS").doc(id),
+        map,
+        SetOptions(merge: true),
+      );
+      await batch.commit();
+      if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+        pro.fetchLastThreeActivityLogs(connectionAddedBy);
+      }
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();

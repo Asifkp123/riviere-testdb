@@ -22523,42 +22523,802 @@ class AdminProvider with ChangeNotifier {
 
   bool _isDownloadingCustomerDetailsExcel = false;
   bool get isDownloadingCustomerDetailsExcel => _isDownloadingCustomerDetailsExcel;
+  // Future<void> downloadCustomerDetailsListAsExcel() async {
+  //   if (_isDownloadingCustomerDetailsExcel) return;
+  //   _isDownloadingCustomerDetailsExcel = true;
+  //     notifyListeners();
+  //   print("========== CUSTOMER DETAILS EXCEL DOWNLOAD STARTED ==========");
+  //
+  //   try {
+  //     var excel = Excel.createExcel();
+  //     Sheet sheetObject = excel['Customer Details'];
+  //     excel.setDefaultSheet('Customer Details');
+  //
+  //     if (excel.tables.keys.contains('Sheet1')) {
+  //       try {
+  //         excel.delete('Sheet1');
+  //       } catch (e) {
+  //         print("Error deleting Sheet1 => $e");
+  //       }
+  //     }
+  //
+  //     sheetObject.appendRow(['Customer Details Report']);
+  //     sheetObject.appendRow([]);
+  //
+  //     final headers = [
+  //       'Sl',
+  //       'Customer Name',
+  //       'Phone',
+  //       'Building Name',
+  //       'Building Number',
+  //       'Floor',
+  //       'Room',
+  //       'Region',
+  //       'Route',
+  //       'Customer ID',
+  //       'Price (AED)',
+  //       'In-Hand Product',
+  //       'In-Hand Qty',
+  //     ];
+  //
+  //     final CellStyle headerStyle = CellStyle(
+  //       bold: true,
+  //       fontFamily: getFontFamily(FontFamily.Calibri),
+  //       backgroundColorHex: '#E0E0E0',
+  //       horizontalAlign: HorizontalAlign.Center,
+  //     );
+  //
+  //     sheetObject.appendRow(headers);
+  //
+  //     for (int i = 0; i < headers.length; i++) {
+  //       final cell = sheetObject.cell(
+  //         CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i),
+  //       );
+  //       cell.cellStyle = headerStyle;
+  //     }
+  //
+  //     int serial = 1;
+  //     final customers = await fetchAllCustomersForExcel(
+  //       fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
+  //       statusQuery: selectedCustomerStatus != ""
+  //           ? selectedCustomerStatus
+  //           : null,
+  //       queryText: searchCustomerController.text,
+  //       foc: selectedFocForReport,
+  //       mFoc: selectedMFocForReport,
+  //       routeNumber: selectedRouteNoForReport,
+  //       regionQuery: selectedCity,
+  //       customerTypeQuery: selectedCustomerTypeForReport,
+  //       customerLocation: selectedCustomerLocation,
+  //       building: selectedBuilding,
+  //       buildingNumber: selectedBuildingNumber,
+  //     );
+  //
+  //
+  //     final futures = customers.map((settlement) async {
+  //       Map<String, dynamic> inHand = {};
+  //       if (settlement.inHandProducts != null &&
+  //           settlement.inHandProducts!.isNotEmpty) {
+  //         inHand = settlement.inHandProducts!;
+  //       } else {
+  //         // Try fetching from CUSTOMERS document
+  //         try {
+  //           final custDoc = await db
+  //               .collection("CUSTOMERS")
+  //               .doc(settlement.customerId)
+  //               .get();
+  //           if (custDoc.exists) {
+  //             final data = custDoc.data();
+  //             if (data != null && data["inHandProducts"] is Map) {
+  //               inHand = Map<String, dynamic>.from(data["inHandProducts"]);
+  //             }
+  //           }
+  //         } catch (e) {
+  //           print("Error fetching customer doc: $e");
+  //         }
+  //
+  //         // If still empty, compute from SERVICE_AGREEMENTS
+  //         if (inHand.isEmpty) {
+  //           try {
+  //             final agreementsSnap = await db
+  //                 .collection("SERVICE_AGREEMENTS")
+  //                 .where("CUSTOMER_ID", isEqualTo: settlement.customerId)
+  //                 .get();
+  //
+  //             if (agreementsSnap.docs.isNotEmpty) {
+  //               double depositIssuedCount = 0.0;
+  //               double depositReturnCount = 0.0;
+  //               double facilityIssuedCount = 0.0;
+  //               double facilityReturnCount = 0.0;
+  //               double depositPricePerUnit = 0.0;
+  //               String productImage = "";
+  //               Map<String, dynamic> products = {};
+  //
+  //               for (var doc in agreementsSnap.docs) {
+  //                 final map = Map<String, dynamic>.from(doc.data());
+  //                 final agreementType =
+  //                     (map["AGREEMENT_TYPE"] ?? "").toString();
+  //                 final existingCustomer =
+  //                     (map["EXISTING_CUSTOMER"] ?? "").toString();
+  //                 final isNewOrExtra =
+  //                     agreementType == "NEW" || agreementType == "EXTRA";
+  //
+  //                 if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+  //                   final bottleData =
+  //                       Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+  //                   final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+  //                   final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+  //                   productImage =
+  //                       (bottleData["PRODUCT_IMAGE"] ?? "").toString();
+  //                   depositPricePerUnit =
+  //                       (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+  //
+  //                   if (existingCustomer == "YES" && agreementType.isEmpty) {
+  //                     depositIssuedCount += deposit;
+  //                     facilityIssuedCount += facility;
+  //                   } else {
+  //                     if (isNewOrExtra) {
+  //                       depositIssuedCount += deposit;
+  //                       facilityIssuedCount += facility;
+  //                     } else if (agreementType == "LOST") {
+  //                       depositIssuedCount -= deposit;
+  //                       facilityIssuedCount -= facility;
+  //                     } else if (agreementType == "RETURN" ||
+  //                         agreementType == "CANCEL") {
+  //                       depositReturnCount += deposit;
+  //                       facilityReturnCount += facility;
+  //                     }
+  //                   }
+  //                 }
+  //
+  //                 if (map['PRODUCTS'] is Map<String, dynamic>) {
+  //                   final productsMap =
+  //                       Map<String, dynamic>.from(map['PRODUCTS']);
+  //                   for (var entry in productsMap.entries) {
+  //                     final productData =
+  //                         Map<String, dynamic>.from(entry.value);
+  //                     final planType = (productData["PLAN"] ?? '').toString();
+  //                     final category =
+  //                         (productData["CATEGORY"] ?? '').toString();
+  //                     final productName =
+  //                         (productData["NAME"] ?? '').toString();
+  //                     final imageUrl =
+  //                         (productData["IMAGE_URL"] ?? '').toString();
+  //                     final quantity =
+  //                         (productData["QUANTITY"] ?? 0).toDouble();
+  //                     final price = (productData["PRICE"] ?? 0).toDouble();
+  //
+  //                     if ((category == "Accessories" ||
+  //                             category == "Pet Bottles" ||
+  //                             category == "PET BOTTLES" ||
+  //                             category == "Water Dispenser" ||
+  //                             category == "Dispenser" ||
+  //                             category == "Cooler") &&
+  //                         productName != "Tissue (5pcs)") {
+  //                       final uniqueKey = productName;
+  //                       products.putIfAbsent(
+  //                           uniqueKey,
+  //                           () => {
+  //                                 'name': productName,
+  //                                 'image': imageUrl,
+  //                                 'price': price,
+  //                                 'facility': {
+  //                                   'issued': 0.0,
+  //                                   'return': 0.0,
+  //                                   'net': 0.0
+  //                                 },
+  //                                 'sale': {
+  //                                   'issued': 0.0,
+  //                                   'return': 0.0,
+  //                                   'net': 0.0
+  //                                 },
+  //                                 'total': 0.0,
+  //                                 'totalCount': 0.0
+  //                               });
+  //
+  //                       final product = products[uniqueKey];
+  //                       if (existingCustomer == "YES" &&
+  //                           agreementType.isEmpty) {
+  //                         if (planType == "Facility") {
+  //                           product['facility']['issued'] += quantity;
+  //                         } else if (planType == "Sale") {
+  //                           product['sale']['issued'] += quantity;
+  //                         }
+  //                       } else {
+  //                         if (planType == "Facility") {
+  //                           (isNewOrExtra)
+  //                               ? product['facility']['issued'] += quantity
+  //                               : (agreementType == "LOST")
+  //                                   ? product['facility']['issued'] -= quantity
+  //                                   : (agreementType == "RETURN" ||
+  //                                           agreementType == "CANCEL")
+  //                                       ? product['facility']['return'] +=
+  //                                           quantity
+  //                                       : null;
+  //                         } else if (planType == "Sale") {
+  //                           (isNewOrExtra)
+  //                               ? product['sale']['issued'] += quantity
+  //                               : (agreementType == "LOST")
+  //                                   ? product['sale']['issued'] -= quantity
+  //                                   : (agreementType == "RETURN" ||
+  //                                           agreementType == "CANCEL")
+  //                                       ? product['sale']['return'] += quantity
+  //                                       : null;
+  //                         }
+  //                       }
+  //                     }
+  //                   }
+  //                 }
+  //               }
+  //
+  //               final depositNet = depositIssuedCount - depositReturnCount;
+  //               final facilityNet = facilityIssuedCount - facilityReturnCount;
+  //
+  //               products.forEach((_, product) {
+  //                 product['facility']['net'] =
+  //                     (product['facility']['issued'] ?? 0.0) -
+  //                         (product['facility']['return'] ?? 0.0);
+  //                 product['sale']['net'] = (product['sale']['issued'] ?? 0.0) -
+  //                     (product['sale']['return'] ?? 0.0);
+  //                 product['totalCount'] =
+  //                     product['sale']['net'] + product['facility']['net'];
+  //               });
+  //
+  //               inHand = {
+  //                 'fiveGallonBottle': {
+  //                   'deposit': {'net': depositNet},
+  //                   'facility': {'net': facilityNet},
+  //                 },
+  //                 'products': products,
+  //               };
+  //             }
+  //           } catch (e) {
+  //             print("Error computing in-hand products: $e");
+  //           }
+  //         }
+  //       }
+  //
+  //       List<Map<String, dynamic>> customerProducts = [];
+  //       if (inHand.isNotEmpty) {
+  //         if (inHand.containsKey('fiveGallonBottle')) {
+  //           final fiveGallon = inHand['fiveGallonBottle'];
+  //           if (fiveGallon is Map) {
+  //             double depositNet = 0.0;
+  //             double facilityNet = 0.0;
+  //
+  //             if (fiveGallon['deposit'] is Map) {
+  //               depositNet = (fiveGallon['deposit']['net'] ?? 0.0).toDouble();
+  //             }
+  //             if (fiveGallon['facility'] is Map) {
+  //               facilityNet = (fiveGallon['facility']['net'] ?? 0.0).toDouble();
+  //             }
+  //
+  //             double totalFiveGallon = depositNet + facilityNet;
+  //             if (totalFiveGallon > 0) {
+  //               customerProducts.add({
+  //                 'name': 'Five Gallon Bottle',
+  //                 'quantity': totalFiveGallon.toInt(),
+  //               });
+  //             }
+  //           }
+  //         }
+  //
+  //         if (inHand.containsKey('products')) {
+  //           final productsMap = inHand['products'];
+  //           if (productsMap is Map) {
+  //             productsMap.forEach((key, value) {
+  //               if (value is Map) {
+  //                 final productName = value['name']?.toString() ?? '';
+  //                 final totalCount = (value['totalCount'] ?? 0.0).toDouble();
+  //                 if (productName.isNotEmpty && totalCount > 0) {
+  //                   customerProducts.add({
+  //                     'name': productName,
+  //                     'quantity': totalCount.toInt(),
+  //                   });
+  //                 }
+  //               }
+  //             });
+  //           }
+  //         }
+  //       }
+  //
+  //       if (customerProducts.isEmpty) {
+  //         customerProducts.add({
+  //           'name': '-',
+  //           'quantity': 0,
+  //         });
+  //       }
+  //
+  //       return {
+  //         'settlement': settlement,
+  //         'customerProducts': customerProducts,
+  //       };
+  //     });
+  //
+  //     final resolvedResults = await Future.wait(futures);
+  //
+  //     for (var result in resolvedResults) {
+  //       final settlement = result['settlement'] as CustomerReportModel;
+  //       final customerProducts =
+  //           result['customerProducts'] as List<Map<String, dynamic>>;
+  //
+  //       for (var prod in customerProducts) {
+  //         sheetObject.appendRow([
+  //           serial++,
+  //           settlement.customerName,
+  //           settlement.customerPhone,
+  //           settlement.buildingName,
+  //           settlement.buildingNumber,
+  //           settlement.floor,
+  //           settlement.roomNumber,
+  //           settlement.region,
+  //           settlement.route,
+  //           settlement.customerId,
+  //           settlement.customerPrice,
+  //           prod['name'],
+  //           prod['quantity'] == 0 ? '-' : prod['quantity'],
+  //         ]);
+  //       }
+  //     }
+  //
+  //     for (int i = 0; i < headers.length; i++) {
+  //       sheetObject.setColWidth(i, 20);
+  //     }
+  //
+  //     if (kIsWeb) {
+  //       final fileBytes = excel.save();
+  //
+  //       if (fileBytes == null) {
+  //         print("ERROR => Excel bytes are NULL");
+  //         return;
+  //       }
+  //
+  //       final fileName =
+  //           "customer_details_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+  //
+  //       final blob = html.Blob(
+  //         [Uint8List.fromList(fileBytes)],
+  //         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //       );
+  //
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //       final anchor = html.AnchorElement(href: url)
+  //         ..style.display = 'none'
+  //         ..download = fileName;
+  //
+  //       html.document.body?.children.add(anchor);
+  //       anchor.click();
+  //       anchor.remove();
+  //       html.Url.revokeObjectUrl(url);
+  //
+  //       print(
+  //           "========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
+  //     }
+  //   } catch (e, stackTrace) {
+  //     print("========== CUSTOMER DETAILS EXCEL DOWNLOAD ERROR ==========");
+  //     print("Error => $e");
+  //     print("StackTrace => $stackTrace");
+  //   } finally {
+  //     _isDownloadingCustomerDetailsExcel = false;
+  //     notifyListeners();
+  //   }
+  // }
+// Simple wrapper so we can return both customers and totalPages together
+
+
+  Future<_AlgoliaExcelResult> searchAllCustomersForExcel({
+  String? fromWhere,
+  String? fromPetBottle,
+  String? fromPetBottleFoc,
+  String? queryText,
+  String? regionQuery,
+  String? salesExecutiveQuery,
+  String? customerTypeQuery,
+  String? serviceDayQuery,
+  String? statusQuery,
+  String? routeNumber,
+  String? dsrBottlesQuery,
+  String? building,
+  String? buildingNumber,
+  String? location,
+  String? salesManQuery,
+  DateTime? fromDate,
+  DateTime? toDate,
+  String? foc,
+  String? mFoc,
+  String? staffId,
+  String? productQuery,
+  String? customerPrice,
+  String? customerStatus,
+  String? customerVatCategory,
+  String? customerCategory,
+  String? customerType,
+  String? customerLocation,
+  String? customerBuildingName,
+  String? customerBuildingNumber,
+  int page = 0,
+  int hitsPerPageLimit = 1000,
+  }) async {
+  try {
+  String? mappedStatusQuery = statusQuery;
+  if (statusQuery != null) {
+  final trimmed = statusQuery.trim();
+  if (trimmed.toLowerCase() == 'active') {
+  mappedStatusQuery = 'ACTIVE';
+  } else if (trimmed.toLowerCase() == 'inactive') {
+  mappedStatusQuery = 'INACTIVE';
+  } else if (trimmed.toLowerCase() == 'onvacation' ||
+  trimmed.toLowerCase() == 'vacation') {
+  mappedStatusQuery = 'VACATION';
+  }
+  }
+
+  String? mappedCustomerTypeQuery = customerTypeQuery;
+  if (customerTypeQuery != null) {
+  final trimmed = customerTypeQuery.trim();
+  if (trimmed.toLowerCase() == 'corporate customer') {
+  mappedCustomerTypeQuery = 'Corporate Customer';
+  } else if (trimmed.toLowerCase() == 'watch man' ||
+  trimmed.toLowerCase() == 'watchman') {
+  mappedCustomerTypeQuery = 'Watchman';
+  }
+  }
+
+  final filterableFields = {
+  'ROUTE_NUMBER': (routeNumber == null ||
+  routeNumber == "Route" ||
+  routeNumber.trim().isEmpty)
+  ? null
+      : routeNumber,
+  'REGION': (regionQuery == null ||
+  regionQuery == "Region" ||
+  regionQuery.trim().isEmpty)
+  ? null
+      : regionQuery,
+  'ADDED_BY_NAME': (() {
+  if (staffId != null && staffId.trim().isNotEmpty) {
+  return staffNameForCustomerReportFilter(staffId);
+  } else if (salesExecutiveQuery != null &&
+  salesExecutiveQuery != "Sales Executive" &&
+  salesExecutiveQuery.trim().isNotEmpty) {
+  return staffNameForCustomerReportFilter(salesExecutiveQuery);
+  } else if (salesManQuery != null &&
+  salesManQuery != "Sales Man" &&
+  salesManQuery.trim().isNotEmpty) {
+  return staffNameForCustomerReportFilter(salesManQuery);
+  }
+  return null;
+  })(),
+  'CUSTOMER_CATEGORY': (mappedCustomerTypeQuery == null ||
+  mappedCustomerTypeQuery == "Customer Type" ||
+  mappedCustomerTypeQuery.trim().isEmpty)
+  ? null
+      : mappedCustomerTypeQuery,
+  'DELIVERY_DAY': (serviceDayQuery == null ||
+  serviceDayQuery == "Service Day" ||
+  serviceDayQuery.trim().isEmpty)
+  ? null
+      : serviceDayQuery,
+  'CUSTOMER_STATUS': (mappedStatusQuery == null ||
+  mappedStatusQuery == "Status" ||
+  mappedStatusQuery.trim().isEmpty)
+  ? null
+      : mappedStatusQuery,
+  'DSR_BOTTLES': (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
+  ? null
+      : dsrBottlesQuery,
+  };
+
+  List<String> filtersList = [];
+
+  if (fromWhere == "Existing") {
+  filtersList.add('EXISTING_CUSTOMER:"YES"');
+  }
+  if (fromPetBottle == "Yes") {
+  filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+  }
+  if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+  if (fromPetBottleFoc == "All") {
+  filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
+  }
+  }
+  if (customerLocation != null &&
+  customerLocation != "All" &&
+  customerLocation != "Location" &&
+  customerLocation.trim().isNotEmpty) {
+  filtersList.add("LOCATION:'$customerLocation'");
+  }
+  if (customerPrice?.isNotEmpty ?? false) {
+  final price = double.tryParse(customerPrice!);
+  if (price != null) {
+  filtersList.add('CUSTOMER_PRICE = $price');
+  }
+  }
+  if (customerStatus?.isNotEmpty ?? false) {
+  filtersList.add('CUSTOMER_STATUS:"$customerStatus"');
+  }
+  if (building != null &&
+  building.trim().isNotEmpty &&
+  building != 'All' &&
+  building != 'Building Name') {
+  filtersList.add('BUILDING_NAME:"$building"');
+  }
+  if (buildingNumber != null &&
+  buildingNumber.trim().isNotEmpty &&
+  buildingNumber != 'All' &&
+  buildingNumber != 'Building Number') {
+  filtersList.add('BUILDING_NUMBER:"$buildingNumber"');
+  }
+  if (customerType == 'Pet Bottle Customer') {
+  filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+  }
+  if (customerType == 'Credit Customer') {
+  filtersList.add('CREDIT_CUSTOMER:"YES"');
+  }
+  if (customerType == 'One Time Customer') {
+  filtersList.add('ONE_TIME_CUSTOMER:"YES"');
+  }
+  if (customerCategory?.isNotEmpty ?? false) {
+  List<String> searchKeywords =
+  customerStatusSearchMap[customerCategory] ?? [];
+  if (searchKeywords.isNotEmpty) {
+  String categoryFilter = searchKeywords
+      .map((e) => 'CUSTOMER_CATEGORY_LOWERCASE:"$e"')
+      .join(' OR ');
+  filtersList.add('($categoryFilter)');
+  }
+  }
+  if (customerVatCategory?.isNotEmpty ?? false) {
+  filtersList.add('CUSTOMER_TAX_CATEGORY:"$customerVatCategory"');
+  }
+
+  final productName = productNameForCustomerReportFilter(productQuery);
+  if (productName != null && productName.isNotEmpty) {
+  filtersList.add('PRODUCT_NAMES:"$productName"');
+  }
+
+  filterableFields.forEach((key, value) {
+  if (value != null && value.toString().trim().isNotEmpty) {
+  if (key == 'DSR_BOTTLES') {
+  filtersList.add('$key = $value');
+  } else {
+  filtersList.add('$key:"$value"');
+  }
+  }
+  });
+
+  List<String> subFilters = [];
+  if (foc != null && foc.trim().isNotEmpty) {
+  if (foc == "FOC") {
+  subFilters.add('EXTRA_APPROVED_FOC_COUNT > 0');
+  } else if (foc != "All") {
+  subFilters.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+  }
+  }
+  if (mFoc != null && mFoc.trim().isNotEmpty) {
+  if (mFoc == "MFOC") {
+  subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+  } else if (mFoc != "All") {
+  subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+  }
+  }
+  if (subFilters.isNotEmpty) {
+  filtersList.add(subFilters.length > 1
+  ? '(${subFilters.join(' OR ')})'
+      : subFilters.first);
+  }
+
+  if (fromDate != null && toDate != null) {
+  final fromMillis = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+      .millisecondsSinceEpoch;
+  final toMillis = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+      .millisecondsSinceEpoch;
+  filtersList.add(
+  'ADDED_DATE_MILLIS >= $fromMillis AND ADDED_DATE_MILLIS <= $toMillis');
+  }
+
+  final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+  if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  print("⚠️ No filters and no queryText — skipping Algolia request.");
+  return _AlgoliaExcelResult(customers: [], totalPages: 1);
+  }
+
+  final searchParams = SearchForHits(
+  indexName: 'customer care advanced search',
+  query: (queryText != null && queryText.trim().isNotEmpty)
+  ? queryText.trim()
+      : "",
+  hitsPerPage: hitsPerPageLimit,
+  page: page,
+  filters: filters,
+  );
+
+  final response = await _client.search(
+  searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  );
+
+  final result = response.results.first;
+  final hits = result['hits'] as List;
+  final int nbPages = result['nbPages'] ?? 1; // ← always read this
+
+  print("Excel Algolia => page=$page nbPages=$nbPages hits=${hits.length}");
+
+  final customers = hits
+      .map((hit) =>
+  CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+      .toList();
+
+  return _AlgoliaExcelResult(customers: customers, totalPages: nbPages);
+  } catch (e, st) {
+  print("searchAllCustomersForExcel error: $e\n$st");
+  return _AlgoliaExcelResult(customers: [], totalPages: 1);
+  }
+  }
+  // Splits a list into chunks of [size]
+  List<List<T>> _chunkList<T>(List<T> list, int size) {
+    final chunks = <List<T>>[];
+    for (int i = 0; i < list.length; i += size) {
+      final end = (i + size) > list.length ? list.length : i + size;
+      chunks.add(list.sublist(i, end));
+    }
+    return chunks;
+  }
+
+// Computes inHand map from SERVICE_AGREEMENTS docs
+  Map<String, dynamic> _computeInHandFromAgreements(
+      List<QueryDocumentSnapshot> docs) {
+    double depositIssuedCount = 0.0, depositReturnCount = 0.0;
+    double facilityIssuedCount = 0.0, facilityReturnCount = 0.0;
+    final Map<String, dynamic> products = {};
+
+    for (final doc in docs) {
+      final map = Map<String, dynamic>.from(doc.data() as Map);
+      final agreementType = (map["AGREEMENT_TYPE"] ?? "").toString();
+      final existingCustomer = (map["EXISTING_CUSTOMER"] ?? "").toString();
+      final isNewOrExtra = agreementType == "NEW" || agreementType == "EXTRA";
+
+      if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+        final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+        final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+
+        if (existingCustomer == "YES" && agreementType.isEmpty) {
+          depositIssuedCount += deposit;
+          facilityIssuedCount += facility;
+        } else if (isNewOrExtra) {
+          depositIssuedCount += deposit;
+          facilityIssuedCount += facility;
+        } else if (agreementType == "LOST") {
+          depositIssuedCount -= deposit;
+          facilityIssuedCount -= facility;
+        } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
+          depositReturnCount += deposit;
+          facilityReturnCount += facility;
+        }
+      }
+
+      if (map['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
+        for (final entry in productsMap.entries) {
+          final pd = Map<String, dynamic>.from(entry.value);
+          final category = (pd["CATEGORY"] ?? '').toString();
+          final productName = (pd["NAME"] ?? '').toString();
+          final planType = (pd["PLAN"] ?? '').toString();
+          final quantity = (pd["QUANTITY"] ?? 0).toDouble();
+          final imageUrl = (pd["IMAGE_URL"] ?? '').toString();
+          final price = (pd["PRICE"] ?? 0).toDouble();
+
+          const validCategories = {
+            "Accessories", "Pet Bottles", "PET BOTTLES",
+            "Water Dispenser", "Dispenser", "Cooler"
+          };
+          if (!validCategories.contains(category) ||
+              productName == "Tissue (5pcs)") continue;
+
+          products.putIfAbsent(productName, () => {
+            'name': productName, 'image': imageUrl, 'price': price,
+            'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+            'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+            'total': 0.0, 'totalCount': 0.0,
+          });
+
+          final product = products[productName];
+          final isExisting = existingCustomer == "YES" && agreementType.isEmpty;
+
+          if (planType == "Facility") {
+            if (isExisting || isNewOrExtra) {
+              product['facility']['issued'] += quantity;
+            } else if (agreementType == "LOST") {
+              product['facility']['issued'] -= quantity;
+            } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
+              product['facility']['return'] += quantity;
+            }
+          } else if (planType == "Sale") {
+            if (isExisting || isNewOrExtra) {
+              product['sale']['issued'] += quantity;
+            } else if (agreementType == "LOST") {
+              product['sale']['issued'] -= quantity;
+            } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
+              product['sale']['return'] += quantity;
+            }
+          }
+        }
+      }
+    }
+
+    products.forEach((_, p) {
+      p['facility']['net'] = p['facility']['issued'] - p['facility']['return'];
+      p['sale']['net'] = p['sale']['issued'] - p['sale']['return'];
+      p['totalCount'] = p['sale']['net'] + p['facility']['net'];
+    });
+
+    return {
+      'fiveGallonBottle': {
+        'deposit': {'net': depositIssuedCount - depositReturnCount},
+        'facility': {'net': facilityIssuedCount - facilityReturnCount},
+      },
+      'products': products,
+    };
+  }
+
+// Extracts display rows from inHand map
+  List<Map<String, dynamic>> _extractCustomerProducts(
+      Map<String, dynamic> inHand) {
+    final List<Map<String, dynamic>> out = [];
+
+    if (inHand.containsKey('fiveGallonBottle')) {
+      final fg = inHand['fiveGallonBottle'];
+      if (fg is Map) {
+        final depositNet = (fg['deposit']?['net'] ?? 0.0).toDouble();
+        final facilityNet = (fg['facility']?['net'] ?? 0.0).toDouble();
+        final total = depositNet + facilityNet;
+        if (total > 0) {
+          out.add({'name': 'Five Gallon Bottle', 'quantity': total.toInt()});
+        }
+      }
+    }
+
+    if (inHand.containsKey('products')) {
+      final productsMap = inHand['products'];
+      if (productsMap is Map) {
+        productsMap.forEach((_, v) {
+          if (v is Map) {
+            final name = v['name']?.toString() ?? '';
+            final count = (v['totalCount'] ?? 0.0).toDouble();
+            if (name.isNotEmpty && count > 0) {
+              out.add({'name': name, 'quantity': count.toInt()});
+            }
+          }
+        });
+      }
+    }
+
+    if (out.isEmpty) out.add({'name': '-', 'quantity': 0});
+    return out;
+  }
   Future<void> downloadCustomerDetailsListAsExcel() async {
     if (_isDownloadingCustomerDetailsExcel) return;
     _isDownloadingCustomerDetailsExcel = true;
-
+    notifyListeners();
     print("========== CUSTOMER DETAILS EXCEL DOWNLOAD STARTED ==========");
 
     try {
       var excel = Excel.createExcel();
       Sheet sheetObject = excel['Customer Details'];
       excel.setDefaultSheet('Customer Details');
-
       if (excel.tables.keys.contains('Sheet1')) {
-        try {
-          excel.delete('Sheet1');
-        } catch (e) {
-          print("Error deleting Sheet1 => $e");
-        }
+        try { excel.delete('Sheet1'); } catch (e) { print("Error deleting Sheet1 => $e"); }
       }
 
       sheetObject.appendRow(['Customer Details Report']);
       sheetObject.appendRow([]);
 
       final headers = [
-        'Sl',
-        'Customer Name',
-        'Phone',
-        'Building Name',
-        'Building Number',
-        'Floor',
-        'Room',
-        'Region',
-        'Route',
-        'Customer ID',
-        'Price (AED)',
-        'In-Hand Product',
-        'In-Hand Qty',
+        'Sl', 'Customer Name', 'Phone', 'Building Name', 'Building Number',
+        'Floor', 'Room', 'Region', 'Route', 'Customer ID',
+        'Price (AED)', 'In-Hand Product', 'In-Hand Qty',
       ];
 
       final CellStyle headerStyle = CellStyle(
@@ -22569,20 +23329,16 @@ class AdminProvider with ChangeNotifier {
       );
 
       sheetObject.appendRow(headers);
-
       for (int i = 0; i < headers.length; i++) {
-        final cell = sheetObject.cell(
-          CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i),
-        );
-        cell.cellStyle = headerStyle;
+        sheetObject
+            .cell(CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i))
+            .cellStyle = headerStyle;
       }
 
-      int serial = 1;
+      // ── Step 1: Fetch all customers from Algolia ──
       final customers = await fetchAllCustomersForExcel(
         fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
-        statusQuery: selectedCustomerStatus != ""
-            ? selectedCustomerStatus
-            : null,
+        statusQuery: selectedCustomerStatus != "" ? selectedCustomerStatus : null,
         queryText: searchCustomerController.text,
         foc: selectedFocForReport,
         mFoc: selectedMFocForReport,
@@ -22594,255 +23350,111 @@ class AdminProvider with ChangeNotifier {
         buildingNumber: selectedBuildingNumber,
       );
 
+      print("Total customers fetched => ${customers.length}");
 
-      final futures = customers.map((settlement) async {
-        Map<String, dynamic> inHand = {};
-        if (settlement.inHandProducts != null &&
-            settlement.inHandProducts!.isNotEmpty) {
-          inHand = settlement.inHandProducts!;
-        } else {
-          // Try fetching from CUSTOMERS document
-          try {
-            final custDoc = await db
-                .collection("CUSTOMERS")
-                .doc(settlement.customerId)
-                .get();
-            if (custDoc.exists) {
-              final data = custDoc.data();
-              if (data != null && data["inHandProducts"] is Map) {
-                inHand = Map<String, dynamic>.from(data["inHandProducts"]);
-              }
-            }
-          } catch (e) {
-            print("Error fetching customer doc: $e");
-          }
+      // ── Step 2: Batch fetch inHand from Firestore in chunks of 10 ──
+      // Separate customers that already have inHandProducts from those that don't
+      final Map<String, Map<String, dynamic>> inHandMap = {};
 
-          // If still empty, compute from SERVICE_AGREEMENTS
-          if (inHand.isEmpty) {
+      // Pre-fill from Algolia data if available
+      for (final c in customers) {
+        if (c.inHandProducts != null && c.inHandProducts!.isNotEmpty) {
+          inHandMap[c.customerId] = c.inHandProducts!;
+        }
+      }
+
+      // Find customers still missing inHand
+      final missingIds = customers
+          .where((c) => !inHandMap.containsKey(c.customerId))
+          .map((c) => c.customerId)
+          .toList();
+
+      print("Customers needing Firestore fetch => ${missingIds.length}");
+
+      // Batch fetch CUSTOMERS docs (chunks of 10)
+      if (missingIds.isNotEmpty) {
+        final chunks = _chunkList(missingIds, 10);
+        const int concurrency = 5; // run 5 chunks at a time
+
+        for (int i = 0; i < chunks.length; i += concurrency) {
+          final batchEnd = (i + concurrency) > chunks.length
+              ? chunks.length
+              : i + concurrency;
+          final batch = chunks.sublist(i, batchEnd);
+
+          await Future.wait(batch.map((chunk) async {
             try {
-              final agreementsSnap = await db
-                  .collection("SERVICE_AGREEMENTS")
-                  .where("CUSTOMER_ID", isEqualTo: settlement.customerId)
+              final snap = await db
+                  .collection("CUSTOMERS")
+                  .where(FieldPath.documentId, whereIn: chunk)
                   .get();
 
-              if (agreementsSnap.docs.isNotEmpty) {
-                double depositIssuedCount = 0.0;
-                double depositReturnCount = 0.0;
-                double facilityIssuedCount = 0.0;
-                double facilityReturnCount = 0.0;
-                double depositPricePerUnit = 0.0;
-                String productImage = "";
-                Map<String, dynamic> products = {};
-
-                for (var doc in agreementsSnap.docs) {
-                  final map = Map<String, dynamic>.from(doc.data());
-                  final agreementType =
-                      (map["AGREEMENT_TYPE"] ?? "").toString();
-                  final existingCustomer =
-                      (map["EXISTING_CUSTOMER"] ?? "").toString();
-                  final isNewOrExtra =
-                      agreementType == "NEW" || agreementType == "EXTRA";
-
-                  if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
-                    final bottleData =
-                        Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
-                    final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
-                    final facility = (bottleData["FACILITY"] ?? 0).toDouble();
-                    productImage =
-                        (bottleData["PRODUCT_IMAGE"] ?? "").toString();
-                    depositPricePerUnit =
-                        (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
-
-                    if (existingCustomer == "YES" && agreementType.isEmpty) {
-                      depositIssuedCount += deposit;
-                      facilityIssuedCount += facility;
-                    } else {
-                      if (isNewOrExtra) {
-                        depositIssuedCount += deposit;
-                        facilityIssuedCount += facility;
-                      } else if (agreementType == "LOST") {
-                        depositIssuedCount -= deposit;
-                        facilityIssuedCount -= facility;
-                      } else if (agreementType == "RETURN" ||
-                          agreementType == "CANCEL") {
-                        depositReturnCount += deposit;
-                        facilityReturnCount += facility;
-                      }
-                    }
-                  }
-
-                  if (map['PRODUCTS'] is Map<String, dynamic>) {
-                    final productsMap =
-                        Map<String, dynamic>.from(map['PRODUCTS']);
-                    for (var entry in productsMap.entries) {
-                      final productData =
-                          Map<String, dynamic>.from(entry.value);
-                      final planType = (productData["PLAN"] ?? '').toString();
-                      final category =
-                          (productData["CATEGORY"] ?? '').toString();
-                      final productName =
-                          (productData["NAME"] ?? '').toString();
-                      final imageUrl =
-                          (productData["IMAGE_URL"] ?? '').toString();
-                      final quantity =
-                          (productData["QUANTITY"] ?? 0).toDouble();
-                      final price = (productData["PRICE"] ?? 0).toDouble();
-
-                      if ((category == "Accessories" ||
-                              category == "Pet Bottles" ||
-                              category == "PET BOTTLES" ||
-                              category == "Water Dispenser" ||
-                              category == "Dispenser" ||
-                              category == "Cooler") &&
-                          productName != "Tissue (5pcs)") {
-                        final uniqueKey = productName;
-                        products.putIfAbsent(
-                            uniqueKey,
-                            () => {
-                                  'name': productName,
-                                  'image': imageUrl,
-                                  'price': price,
-                                  'facility': {
-                                    'issued': 0.0,
-                                    'return': 0.0,
-                                    'net': 0.0
-                                  },
-                                  'sale': {
-                                    'issued': 0.0,
-                                    'return': 0.0,
-                                    'net': 0.0
-                                  },
-                                  'total': 0.0,
-                                  'totalCount': 0.0
-                                });
-
-                        final product = products[uniqueKey];
-                        if (existingCustomer == "YES" &&
-                            agreementType.isEmpty) {
-                          if (planType == "Facility") {
-                            product['facility']['issued'] += quantity;
-                          } else if (planType == "Sale") {
-                            product['sale']['issued'] += quantity;
-                          }
-                        } else {
-                          if (planType == "Facility") {
-                            (isNewOrExtra)
-                                ? product['facility']['issued'] += quantity
-                                : (agreementType == "LOST")
-                                    ? product['facility']['issued'] -= quantity
-                                    : (agreementType == "RETURN" ||
-                                            agreementType == "CANCEL")
-                                        ? product['facility']['return'] +=
-                                            quantity
-                                        : null;
-                          } else if (planType == "Sale") {
-                            (isNewOrExtra)
-                                ? product['sale']['issued'] += quantity
-                                : (agreementType == "LOST")
-                                    ? product['sale']['issued'] -= quantity
-                                    : (agreementType == "RETURN" ||
-                                            agreementType == "CANCEL")
-                                        ? product['sale']['return'] += quantity
-                                        : null;
-                          }
-                        }
-                      }
-                    }
-                  }
+              for (final doc in snap.docs) {
+                final data = doc.data();
+                if (data["inHandProducts"] is Map &&
+                    (data["inHandProducts"] as Map).isNotEmpty) {
+                  inHandMap[doc.id] =
+                  Map<String, dynamic>.from(data["inHandProducts"]);
                 }
-
-                final depositNet = depositIssuedCount - depositReturnCount;
-                final facilityNet = facilityIssuedCount - facilityReturnCount;
-
-                products.forEach((_, product) {
-                  product['facility']['net'] =
-                      (product['facility']['issued'] ?? 0.0) -
-                          (product['facility']['return'] ?? 0.0);
-                  product['sale']['net'] = (product['sale']['issued'] ?? 0.0) -
-                      (product['sale']['return'] ?? 0.0);
-                  product['totalCount'] =
-                      product['sale']['net'] + product['facility']['net'];
-                });
-
-                inHand = {
-                  'fiveGallonBottle': {
-                    'deposit': {'net': depositNet},
-                    'facility': {'net': facilityNet},
-                  },
-                  'products': products,
-                };
               }
             } catch (e) {
-              print("Error computing in-hand products: $e");
+              print("Error batch fetching CUSTOMERS: $e");
             }
-          }
+          }));
         }
+      }
 
-        List<Map<String, dynamic>> customerProducts = [];
-        if (inHand.isNotEmpty) {
-          if (inHand.containsKey('fiveGallonBottle')) {
-            final fiveGallon = inHand['fiveGallonBottle'];
-            if (fiveGallon is Map) {
-              double depositNet = 0.0;
-              double facilityNet = 0.0;
+      // Still missing after CUSTOMERS fetch → compute from SERVICE_AGREEMENTS
+      final stillMissingIds = missingIds
+          .where((id) => !inHandMap.containsKey(id))
+          .toList();
 
-              if (fiveGallon['deposit'] is Map) {
-                depositNet = (fiveGallon['deposit']['net'] ?? 0.0).toDouble();
-              }
-              if (fiveGallon['facility'] is Map) {
-                facilityNet = (fiveGallon['facility']['net'] ?? 0.0).toDouble();
-              }
+      print("Customers needing SERVICE_AGREEMENTS compute => ${stillMissingIds.length}");
 
-              double totalFiveGallon = depositNet + facilityNet;
-              if (totalFiveGallon > 0) {
-                customerProducts.add({
-                  'name': 'Five Gallon Bottle',
-                  'quantity': totalFiveGallon.toInt(),
-                });
-              }
-            }
-          }
+      if (stillMissingIds.isNotEmpty) {
+        final chunks = _chunkList(stillMissingIds, 10);
+        const int concurrency = 5;
 
-          if (inHand.containsKey('products')) {
-            final productsMap = inHand['products'];
-            if (productsMap is Map) {
-              productsMap.forEach((key, value) {
-                if (value is Map) {
-                  final productName = value['name']?.toString() ?? '';
-                  final totalCount = (value['totalCount'] ?? 0.0).toDouble();
-                  if (productName.isNotEmpty && totalCount > 0) {
-                    customerProducts.add({
-                      'name': productName,
-                      'quantity': totalCount.toInt(),
-                    });
-                  }
+        for (int i = 0; i < chunks.length; i += concurrency) {
+          final batchEnd = (i + concurrency) > chunks.length
+              ? chunks.length
+              : i + concurrency;
+          final batch = chunks.sublist(i, batchEnd);
+
+          await Future.wait(batch.map((chunk) async {
+            try {
+              final snap = await db
+                  .collection("SERVICE_AGREEMENTS")
+                  .where("CUSTOMER_ID", whereIn: chunk)
+                  .get();
+
+              // Group docs by customer ID
+              final Map<String, List<QueryDocumentSnapshot>> byCustomer = {};
+              for (final doc in snap.docs) {
+                final cid = (doc.data()["CUSTOMER_ID"] ?? '').toString();
+                if (cid.isNotEmpty) {
+                  byCustomer.putIfAbsent(cid, () => []).add(doc);
                 }
-              });
+              }
+
+              for (final entry in byCustomer.entries) {
+                inHandMap[entry.key] =
+                    _computeInHandFromAgreements(entry.value);
+              }
+            } catch (e) {
+              print("Error batch fetching SERVICE_AGREEMENTS: $e");
             }
-          }
+          }));
         }
+      }
 
-        if (customerProducts.isEmpty) {
-          customerProducts.add({
-            'name': '-',
-            'quantity': 0,
-          });
-        }
+      // ── Step 3: Write Excel rows ──
+      int serial = 1;
+      for (final settlement in customers) {
+        final inHand = inHandMap[settlement.customerId] ?? {};
+        final customerProducts = _extractCustomerProducts(inHand);
 
-        return {
-          'settlement': settlement,
-          'customerProducts': customerProducts,
-        };
-      });
-
-      final resolvedResults = await Future.wait(futures);
-
-      for (var result in resolvedResults) {
-        final settlement = result['settlement'] as CustomerReportModel;
-        final customerProducts =
-            result['customerProducts'] as List<Map<String, dynamic>>;
-
-        for (var prod in customerProducts) {
+        for (final prod in customerProducts) {
           sheetObject.appendRow([
             serial++,
             settlement.customerName,
@@ -22867,7 +23479,6 @@ class AdminProvider with ChangeNotifier {
 
       if (kIsWeb) {
         final fileBytes = excel.save();
-
         if (fileBytes == null) {
           print("ERROR => Excel bytes are NULL");
           return;
@@ -22875,25 +23486,19 @@ class AdminProvider with ChangeNotifier {
 
         final fileName =
             "customer_details_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
-
         final blob = html.Blob(
           [Uint8List.fromList(fileBytes)],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
-
         final url = html.Url.createObjectUrlFromBlob(blob);
-
         final anchor = html.AnchorElement(href: url)
           ..style.display = 'none'
           ..download = fileName;
-
         html.document.body?.children.add(anchor);
         anchor.click();
         anchor.remove();
         html.Url.revokeObjectUrl(url);
-
-        print(
-            "========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
+        print("========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
       }
     } catch (e, stackTrace) {
       print("========== CUSTOMER DETAILS EXCEL DOWNLOAD ERROR ==========");
@@ -22901,9 +23506,9 @@ class AdminProvider with ChangeNotifier {
       print("StackTrace => $stackTrace");
     } finally {
       _isDownloadingCustomerDetailsExcel = false;
+      notifyListeners();
     }
   }
-
   String salesReportFromDate = "";
   DateTime? salesReportFromDateTime = DateTime.now();
   DateTime? salesReportToDateTime = DateTime.now();
@@ -32664,16 +33269,13 @@ class AdminProvider with ChangeNotifier {
     String? customerBuildingNumber,
   }) async {
     List<CustomerReportModel> allCustomers = [];
-
     int page = 0;
-    int totalPages = 1;
+    int totalPages = 1; // will be updated after first call
 
     do {
-      final customers = await searchAllCustomers(
+      final result = await searchAllCustomersForExcel(
         page: page,
-        hitsPerPageLimit: 40000,
-        isForExcel: true,
-
+        hitsPerPageLimit: 1000, // Algolia max per page
         fromWhere: fromWhere,
         fromPetBottle: fromPetBottle,
         fromPetBottleFoc: fromPetBottleFoc,
@@ -32705,15 +33307,20 @@ class AdminProvider with ChangeNotifier {
         customerBuildingNumber: customerBuildingNumber,
       );
 
-      allCustomers.addAll(customers);
+      allCustomers.addAll(result.customers);
+      totalPages = result.totalPages; // ← now correctly updated every iteration
+
+      print("Excel fetch => page $page / $totalPages | got ${result.customers.length} | total so far ${allCustomers.length}");
 
       page++;
-
-      totalPages = customersTotalPages;
     } while (page < totalPages);
 
     print("TOTAL CUSTOMERS FOR EXCEL => ${allCustomers.length}");
-
     return allCustomers;
   }
+}
+class _AlgoliaExcelResult {
+  final List<CustomerReportModel> customers;
+  final int totalPages;
+  _AlgoliaExcelResult({required this.customers, required this.totalPages});
 }
