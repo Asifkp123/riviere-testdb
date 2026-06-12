@@ -109,6 +109,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                             statusQuery: admin.selectedDsrStatus,
                             fromDate: admin.fromDate,
                             toDate: admin.toDate,
+                            route: admin.selectedRouteNoForDsr
                           );
                         });
                       }),
@@ -124,6 +125,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                             statusQuery: admin.selectedDsrStatus,
                             fromDate: admin.fromDate,
                             toDate: admin.toDate,
+                            route: admin.selectedRouteNoForDsr
                           );
                         });
                       })
@@ -451,6 +453,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                     statusQuery:value.selectedDsrStatus,
                                     fromDate: value.fromDate,
                                     toDate: value.toDate,
+                                    route: value.selectedRouteNoForDsr
                                   );
                                 },
                                 items:value.allRegionsList
@@ -458,6 +461,38 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                     .toList(),
                                 showShadow: true,
                               ),
+                            );
+                          }
+                        ),
+                        sizedBoxWT20,
+                        Consumer<AdminProvider>(
+                          builder: (context,adminPro,child) {
+                            return CustomDropdownButton(
+                              height: 45,
+                              width: 185,
+                              key: ValueKey(adminPro.selectedRegionNameForDSR),
+                              onChanged: (v) =>
+                                  adminPro.setSelectedRouteForDsr(v ?? 'Route'),
+                              hintText: "Route",
+                              options: adminPro.getRoutesByRegion(
+                                context,
+                                adminPro.selectedRegionNameForDSR,
+                              ),
+                              onSelected: (String? selection) async {
+                                if (selection != null) {
+                                  adminPro.setSelectedRouteForDsr(selection);
+                                  await adminPro.fetchInitialDsrClearance(
+                                    queryText: adminPro.dsrClearanceSearchQuery.text,
+                                    regionQuery: adminPro.selectedRegionForDSR == "All"
+                                        ? null
+                                        : adminPro.selectedRegionForDSR,
+                                    statusQuery:adminPro.selectedDsrStatus,
+                                    fromDate: adminPro.fromDate,
+                                    toDate: adminPro.toDate,
+                                    route:adminPro.selectedRouteNoForDsr,
+                                  );
+                                }
+                              },
                             );
                           }
                         ),
@@ -546,6 +581,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                         statusQuery: item.name,
                                         fromDate: admin.fromDate,
                                         toDate: admin.toDate,
+                                        route: admin.selectedRouteNoForDsr
                                       );
                                     },
                                   );

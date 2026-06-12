@@ -7414,6 +7414,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    String? route,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -7421,6 +7422,7 @@ class AdminProvider with ChangeNotifier {
       queryText,
       regionQuery,
       statusQuery,
+      route,
       fromDate,
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
@@ -7430,6 +7432,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    String? route,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -7443,6 +7446,7 @@ class AdminProvider with ChangeNotifier {
         statusQuery: statusQuery,
         fromDate: fromDate,
         toDate: toDate,
+        route: route,
       );
 
       if (!hasFilters) {
@@ -7466,6 +7470,7 @@ class AdminProvider with ChangeNotifier {
           statusQuery: statusQuery,
           fromDate: fromDate,
           toDate: toDate,
+          route:route,
           page: 0,
         );
 
@@ -7523,6 +7528,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    String? route,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -7550,6 +7556,9 @@ class AdminProvider with ChangeNotifier {
         } else {
           filtersList.add('REGION_ID:"$regionQuery"');
         }
+      }
+ if (route != null && route != "Route") {
+          filtersList.add('ROUTE_NUMBER:"$route"');
       }
 
       /// Date Filter
@@ -21545,12 +21554,18 @@ class AdminProvider with ChangeNotifier {
   }
 
   String _selectedRouteNoForReport = 'Route';
+  String _selectedRouteNoForDsr = 'Route';
 
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
+  String get selectedRouteNoForDsr => _selectedRouteNoForDsr;
 
   void setSelectedRouteForCustomerReport(String route) {
     routeNumberController.clear();
     _selectedRouteNoForReport = route;
+    notifyListeners();
+  }  void setSelectedRouteForDsr(String route) {
+    routeNumberController.clear();
+    _selectedRouteNoForDsr = route;
     notifyListeners();
   }
   void setSelectedBuildingNameForCustomerReport(String value) {
@@ -33441,7 +33456,7 @@ class AdminProvider with ChangeNotifier {
                         statusQuery: selectedDsrStatus,
                         fromDate: _fromDate,
                         toDate: _toDate,
-                      );
+                        route: _selectedRouteNoForDsr,                      );
                     }
 
                     Navigator.pop(context);
@@ -33521,6 +33536,7 @@ class AdminProvider with ChangeNotifier {
                           statusQuery: selectedDsrStatus,
                           fromDate: _fromDate,
                           toDate: _toDate,
+                          route: _selectedRouteNoForDsr,
                         );
                       }
                     }

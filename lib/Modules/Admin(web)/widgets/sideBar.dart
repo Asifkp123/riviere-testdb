@@ -415,6 +415,7 @@ class SidebarForAdmin extends StatelessWidget {
                   statusQuery: adminProvider.selectedDsrStatus,
                   fromDate: adminProvider.fromDate,
                   toDate: adminProvider.toDate,
+                  route: adminProvider.selectedRouteNoForDsr
                 );
               },
             ),
