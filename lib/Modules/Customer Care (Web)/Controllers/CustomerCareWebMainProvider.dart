@@ -4341,7 +4341,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String buildingNumber = buildingNumberController.text.trim();
 
       Map<String, dynamic> map = {};
-      final WriteBatch batch = db.batch();
 
       // Safely get selected job role
       final selectedJobRoll = jobRollsList.isNotEmpty
@@ -4631,6 +4630,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             int.tryParse(previousAmountController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
 
+        WriteBatch batch = db.batch();
         batch.set(
           db.collection("CUSTOMERS").doc(connectionAddedBy),
           {
@@ -4645,6 +4645,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           },
           SetOptions(merge: true),
         );
+        await batch.commit();
 
         print("Completed");
         print(designationID);
@@ -4652,18 +4653,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
           print(id);
-          batch.set(
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
         } else {
           print("Added to CUSTOMER_CARE_LOGS");
-          batch.set(
-            db.collection("CUSTOMER_CARE_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
         }
       }
 
@@ -4973,11 +4972,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        batch.set(
-          db.collection("CUSTOMERS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
         Future.delayed(Duration(milliseconds: 500), () async {
           if (context.mounted) {
             customerDataForNewStructireHome =
@@ -5003,34 +5001,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       log("Enquiry Id: $id");
       if (selectedIndex == 0) {
-        batch.set(
-          db.collection("ENQUIRIES").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("NEW_CUSTOMER").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("FOC_REQUESTS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("ENQUIRIES")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("NEW_CUSTOMER")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("FOC_REQUESTS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
       } else {
-        batch.set(
-          db.collection("CUSTOMERS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("EXISTING_CUSTOMER").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("EXISTING_CUSTOMER")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
       }
-      print(selectedIndex);
+ print(selectedIndex);
       print("designationID: $designationID");
       print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
       if (selectedIndex == 0) {
@@ -5038,11 +5031,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           print("designationID: $designationID");
           print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
-          batch.set(
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
@@ -5052,38 +5044,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CALL_TYPE_STATUS"] = "PENDING";
           map["DOC_ID"] = id;
           map["id"] = id;
-          batch.set(
-            db.collection("CUSTOMER_CARE_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
 
-          batch.set(
-            db.collection("CUSTOMER_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          db
+              .collection("CUSTOMER_LOGS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
+          pro.fetchLastThreeActivityLogs(connectionAddedBy!);
         }
       } else {
         map["CUSTOMER_ID"] = connectionAddedBy;
         map["ROUTE"] = _selectedRoutes ?? "";
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
       }
       print(currentSupplierController.text);
       print("currentSupplierController.text");
-      batch.set(
-        db.collection("CUSTOMER_LOGS").doc(id),
-        map,
-        SetOptions(merge: true),
-      );
-      await batch.commit();
-      if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
-        pro.fetchLastThreeActivityLogs(connectionAddedBy);
-      }
+      db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
+      pro.fetchLastThreeActivityLogs(connectionAddedBy!);
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -5131,7 +5114,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String buildingNumber = buildingNumberController.text.trim();
 
       Map<String, dynamic> map = {};
-      final WriteBatch batch = db.batch();
 
       // Safely get selected job role
       final selectedJobRoll = jobRollsList.isNotEmpty
@@ -5302,6 +5284,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
 
+        WriteBatch batch = db.batch();
         batch.set(
           db.collection("CUSTOMERS").doc(connectionAddedBy),
           {
@@ -5316,6 +5299,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           },
           SetOptions(merge: true),
         );
+        await batch.commit();
 
         print("here111a");
         print(designationID);
@@ -5323,18 +5307,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
           print(id);
-          batch.set(
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
         } else {
           print("Added to CUSTOMER_CARE_LOGS");
-          batch.set(
-            db.collection("CUSTOMER_CARE_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
         }
       }
 
@@ -5543,11 +5525,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         print("addd");
-        batch.set(
-          db.collection("CUSTOMERS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
         Future.delayed(Duration(milliseconds: 500), () async {
           if (context.mounted) {
             customerDataForNewStructireHome =
@@ -5571,22 +5552,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // }
 
       if (selectedIndex == 0) {
-        batch.set(
-          db.collection("ENQUIRIES").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
-        batch.set(
-          db.collection("FOC_REQUESTS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("ENQUIRIES")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("FOC_REQUESTS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
       } else {
-        batch.set(
-          db.collection("CUSTOMERS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
       }
       print("jobroll");
       print("selectedIndexselectedIndex");
@@ -5594,11 +5572,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (selectedIndex == 0) {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
-          batch.set(
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
@@ -5608,37 +5585,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CALL_TYPE_STATUS"] = "PENDING";
           map["DOC_ID"] = id;
           map["id"] = id;
-          batch.set(
-            db.collection("CUSTOMER_CARE_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
 
-          batch.set(
-            db.collection("CUSTOMER_LOGS").doc(id),
-            map,
-            SetOptions(merge: true),
-          );
+          db
+              .collection("CUSTOMER_LOGS")
+              .doc(id)
+              .set(map, SetOptions(merge: true));
+          pro.fetchLastThreeActivityLogs(connectionAddedBy!);
         }
       } else {
         map["CUSTOMER_ID"] = connectionAddedBy;
         map["ROUTE"] = _selectedRoutes ?? "";
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
       }
 
-      batch.set(
-        db.collection("CUSTOMER_LOGS").doc(id),
-        map,
-        SetOptions(merge: true),
-      );
-      await batch.commit();
-      if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
-        pro.fetchLastThreeActivityLogs(connectionAddedBy);
-      }
+      db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
+      pro.fetchLastThreeActivityLogs(connectionAddedBy!);
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -19541,37 +19509,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
-    final Future<void> dbWriteFuture;
     if (designationID == selectedJobRoll.jobRollID) {
-      dbWriteFuture = db
+      await db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
     } else {
-      dbWriteFuture = db
+      await db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
     }
 
-    final customerLogsFuture = db
+    await db
         .collection("CUSTOMER_LOGS")
         .doc(key)
         .set(ticketData, SetOptions(merge: true));
 
-    // Update the route history AFTER ticket is saved
-    final updateRoutesFuture = updateCustomerRoutes(
+    // âœ… Update the route history AFTER ticket is saved
+    await updateCustomerRoutes(
       pro.selectedCustomerID,
       routeId,
       customerData['REGION'] ?? '',
     );
-
-    // Wait for all Firestore writes to complete concurrently
-    await Future.wait([
-      dbWriteFuture,
-      customerLogsFuture,
-      updateRoutesFuture,
-    ]);
 
     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
@@ -19798,7 +19758,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     context,
     String routeId,
   ) async {
-    isShiftLocationLoading = true;
     print("=========================================================");
     print("=== [DEBUG START] editShiftLocation ===");
     print(
@@ -19852,7 +19811,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print(
             "[⛔ ERROR] Customer document does NOT exist for ID: '$customerId'");
         print("=== [DEBUG END - FAILED] ===");
-        isShiftLocationLoading = false;
         return TicketResult(
             success: false, message: 'Customer not found in database');
       }
@@ -19944,10 +19902,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // ✅ FIX 1: Update CUSTOMERS using customerId (not docId)
       print(
           "[DEBUG] STEP 2: Updating CUSTOMERS collection using customerId: '$customerId'");
-      final Future<void> customersUpdateFuture = db
+      await db
           .collection("CUSTOMERS")
           .doc(customerId) // ✅ customerId, not docId
           .set(updatedData, SetOptions(merge: true));
+      print("[DEBUG] CUSTOMERS document updated successfully.");
 
       // ✅ FIX 2: Use existing docId + preserve CUSTOMER_STATUS
       final fullTicketData = {
@@ -19980,47 +19939,42 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "[DEBUG] STEP 3: Managing Pending Tasks and Logs. designationID: '$designationID', selectedJobRollID: '$selectedJobRollID'");
 
-      Future<void> managePendingAndLogs() async {
-        if (designationID != selectedJobRoll.jobRollID) {
-          print(
-              "[DEBUG] Designation mismatch. Moving task from PENDING_TASKS to LOGS for docId: '$docId'");
-          final pendingDoc =
-              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+      if (designationID != selectedJobRoll.jobRollID) {
+        print(
+            "[DEBUG] Designation mismatch. Moving task from PENDING_TASKS to LOGS for docId: '$docId'");
+        final pendingDoc =
+            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
 
-          final pendingData = pendingDoc.data() ?? {};
+        final pendingData = pendingDoc.data() ?? {};
 
-          await Future.wait([
-            db
-                .collection("CUSTOMER_CARE_LOGS")
-                .doc(docId)
-                .set(pendingData, SetOptions(merge: true)),
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete(),
-            db
-                .collection("CUSTOMER_CARE_LOGS")
-                .doc(docId) // ✅ existing docId
-                .set(fullTicketData, SetOptions(merge: true)),
-          ]);
-          print("[DEBUG] Moved and deleted from PENDING_TASKS.");
-        } else {
-          print(
-              "[DEBUG] Writing to CUSTOMER_CARE_PENDING_TASKS for docId: '$docId'");
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(docId) // ✅ existing docId
-              .set(fullTicketData, SetOptions(merge: true));
-        }
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(docId)
+            .set(pendingData, SetOptions(merge: true));
+
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete();
+        print("[DEBUG] Moved and deleted from PENDING_TASKS.");
       }
 
-      final Future<void> logsWriteFuture = db
+      if (designationID == selectedJobRoll.jobRollID) {
+        print(
+            "[DEBUG] Writing to CUSTOMER_CARE_PENDING_TASKS for docId: '$docId'");
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(docId) // ✅ existing docId
+            .set(fullTicketData, SetOptions(merge: true));
+      } else {
+        print("[DEBUG] Writing to CUSTOMER_CARE_LOGS for docId: '$docId'");
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(docId) // ✅ existing docId
+            .set(fullTicketData, SetOptions(merge: true));
+      }
+
+      await db
           .collection("CUSTOMER_LOGS")
           .doc(docId)
           .set(fullTicketData, SetOptions(merge: true));
-
-      await Future.wait([
-        customersUpdateFuture,
-        logsWriteFuture,
-        managePendingAndLogs(),
-      ]);
 
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
@@ -20030,7 +19984,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       print("=== [DEBUG END - SUCCESS] ===");
       print("=========================================================");
-      isShiftLocationLoading = false;
       return TicketResult(
           success: true, message: 'Shift details updated successfully');
     } catch (e, stacktrace) {
@@ -20039,7 +19992,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Stacktrace: $stacktrace");
       print("=== [DEBUG END - EXCEPTION] ===");
       print("=========================================================");
-      isShiftLocationLoading = false;
       return TicketResult(
           success: false, message: 'Failed to update shift: $e');
     }
@@ -20054,7 +20006,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required BuildContext context,
   }) async {
     final mapPro = Provider.of<MapProvider>(context, listen: false);
-    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     try {
       final updatedData = <String, dynamic>{};
@@ -20073,9 +20024,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
-
-      // Save SHIFTED_LOCATION
-      updatedData['SHIFTED_LOCATION'] = salesExPro.enquiryCustomerLocationCt.text.trim();
 
       // Always save all shift details, even if empty (set to "" or 0)
       updatedData['SHIFTED_STREET_NAME'] =
@@ -20161,59 +20109,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
       updatedData['SHIFTED_ROUTE_ID'] = routeIdValue;
-
-      // Register location in global LOCATIONS collection if it is new
-      final shiftedLocation = salesExPro.enquiryCustomerLocationCt.text.trim();
-      if (shiftedLocation.isNotEmpty) {
-        bool containsLocation = salesExPro.locationList.any((location) =>
-            location.locationName.toLowerCase() == shiftedLocation.toLowerCase());
-        if (!containsLocation) {
-          final prefs = await SharedPreferences.getInstance();
-          String loginUserId = prefs.getString('userId') ?? "";
-          String loginUserName = prefs.getString('userName') ?? "";
-          String loginPhoneNumber = prefs.getString('phoneNumber') ?? "";
-          await salesExPro.addNewLocation(
-            selectedRoute,
-            selectedShiftedRegion,
-            loginUserId,
-            loginUserName,
-            loginPhoneNumber,
-          );
-          print("✅ Registered new location '$shiftedLocation' in LOCATIONS collection.");
-        }
-      }
-
-
-      // Register building in global BUILDINGS collection if it is new
-      final shiftedBuildingName = buildingNameShiftCustomerController.text.trim();
-      final shiftedBuildingNumber = buildingNumberShiftCustomerController.text.trim();
-      if (shiftedBuildingName.isNotEmpty) {
-        bool containsBuilding = buildingList.any((b) =>
-            b.buildingName.toLowerCase() == shiftedBuildingName.toLowerCase() &&
-            b.buildingNumber.toLowerCase() == shiftedBuildingNumber.toLowerCase());
-        if (!containsBuilding) {
-          final docId = DateTime.now().microsecondsSinceEpoch.toString();
-          await db.collection('BUILDINGS').doc(docId).set({
-            'BUILDING_ID': docId,
-            'BUILDING_NAME': shiftedBuildingName,
-            'BUILDING_NUMBER': shiftedBuildingNumber,
-            'REGION': selectedShiftedRegion.trim(),
-            'ROUTE_NUMBER': selectedRoute,
-            'ROUTE': selectedRoute,
-            'LOCATION': shiftedLocation,
-            'ADDED_TIME': FieldValue.serverTimestamp(),
-          });
-          
-          final newBuilding = BuildingNewModel(
-            id: docId,
-            buildingName: shiftedBuildingName,
-            buildingNumber: shiftedBuildingNumber,
-            routeNumber: selectedRoute,
-          );
-          buildingList.add(newBuilding);
-          print("✅ Registered new building '$shiftedBuildingName' in BUILDINGS collection.");
-        }
-      }
 
       // Image
       if (compressedImage != null) {
