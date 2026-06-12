@@ -15,6 +15,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../Salesman/views/serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
@@ -37,6 +39,7 @@ class BottomNavigation extends StatelessWidget {
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId, taskId: '',),
       ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE', regionId: regionId,),
+      ServiceAgreementScreenForExecutive(userId: userId, userName: userName, userPhone: userPhone,route: '',),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
       VehicleStatusScreen(userId:userId,region: region,regionId: regionId),
@@ -78,7 +81,7 @@ class BottomNavigation extends StatelessWidget {
 
             appBar: PreferredSize(
               preferredSize:
-                  mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
+                  mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 3
                       ? const Size.fromHeight(96)
                       : const Size.fromHeight(50),
               child: Column(
@@ -243,7 +246,7 @@ class BottomNavigation extends StatelessWidget {
                       ),
                     ],
                   ),
-                  mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
+                  mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 3
                       ? Container(
                           height: 45,
                           width: MediaQuery.of(context).size.width,
@@ -347,9 +350,13 @@ class BottomNavigation extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
-                  builder: (context12,mainPro,saleExPro,saleExHomePro,child) {
-                    return BottomNavigationBar(
+                child: Consumer4<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider,ServiceAgreementProviderForSalesMan>(
+                  builder: (context12,mainPro,saleExPro,saleExHomePro,serviceProvider,child) {
+                    return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: SizedBox(
+                        width: 450,
+                        child: BottomNavigationBar(
                       currentIndex: mainPro.selectedIndex,
                       onTap: (index)=>runOnce(() {
                         mainPro.onItemTapped(index);
@@ -380,20 +387,27 @@ class BottomNavigation extends StatelessWidget {
                               saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                               saleExPro. getExcessShortageDataForSalesReport();
                             break;
-                            case 2:
+                          case 2:
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            serviceProvider.fetchServiceAgreementsForSalesMan(userId, "NEW", firstDate, endDate);
+                            serviceProvider.updateSelectDateExtra(day);
+                            break;
+                            case 3:
                               saleExPro.clearCustomerSearch();
                               saleExPro.selectRouteHome(0);
                               mainPro.currentCustomersScreenTabItem = 'Customers';
                               saleExPro.searchAllCustomersList.clear();
                               // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
-                          case 3:
+                          case 4:
                             mainPro.updateStockTransferTab('Pending');
                             saleExPro.checkTodayClosingData();
                             saleExPro.checkTodayDamageData();
                             saleExPro.fetchStockTransfer();
                             saleExPro.getExecutivePendingCoupons(userId);
                             break;
-                            case 4:
+                            case 5:
                             saleExPro.getDamageExe();
                             saleExPro. getExcessShortageDataForSalesReport();
                             DateTime day=DateTime.now();
@@ -442,10 +456,20 @@ class BottomNavigation extends StatelessWidget {
                         ),
                         BottomNavigationBarItem(
                           icon: Container(
+                            height: 29, width: 29,
+                            decoration: BoxDecoration(
+                                color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
+                                borderRadius: BorderRadius.circular(9)),
+                            child: Image.asset(scale: 4.5, 'assets/icons/serviceAgreementNew.png'),
+                          ),
+                          label: 'Service Agreement',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: Container(
                             height: 29,
                             width: 29,
                             decoration: BoxDecoration(
-                                color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
+                                color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
                                 borderRadius: BorderRadius.circular(9)),
                             child:
                                 Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
@@ -460,7 +484,7 @@ class BottomNavigation extends StatelessWidget {
                                     height: 29,
                                     width: 29,
                                     decoration: BoxDecoration(
-                                      color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
+                                      color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
                                       borderRadius: BorderRadius.circular(9),
                                     ),
                                     child: Image.asset(
@@ -505,7 +529,7 @@ class BottomNavigation extends StatelessWidget {
                             height: 29,
                             width: 29,
                             decoration: BoxDecoration(
-                                color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
+                                color: mainPro.selectedIndex == 5 ? blue8ED0 : null,
                                 borderRadius: BorderRadius.circular(9)),
                             child: Image.asset(
                                 scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
@@ -513,7 +537,9 @@ class BottomNavigation extends StatelessWidget {
                           label: 'Current Status',
                         ),
                       ],
-                    );
+                    ),
+                       )
+                     );
                   }
                 ),
               ),

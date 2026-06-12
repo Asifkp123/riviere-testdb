@@ -6446,7 +6446,8 @@ class HeadCashierMainProvider with ChangeNotifier {
               'imageUrl': "",
             });
           }
-        } else if (agreementType == "NEW" || agreementType == "EXTRA") {
+        }
+        else if (agreementType == "NEW" || agreementType == "EXTRA") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",

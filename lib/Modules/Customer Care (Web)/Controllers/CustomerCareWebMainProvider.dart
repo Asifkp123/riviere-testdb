@@ -99,6 +99,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   CustomerCareWebMainProvider() {
+    locationController.addListener(() {
+      _selectedLocations = locationController.text;
+    });
+    buildingNameController.addListener(() {
+      _selectedBuildingName = buildingNameController.text;
+    });
     if (kIsWeb) {
       getCustomerTypes();
       getRegionsForAdmin();
@@ -4332,6 +4338,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addNewCustomerForCCloader = true;
       notifyListeners();
 
+      final WriteBatch batch = db.batch();
+
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
@@ -4443,8 +4451,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ROUTE_ID"] = routeID ?? "";
       map["ROUTE_NUMBER"] = _selectedRoutes ?? "";
       map["ROUTE"] = _selectedRoutes ?? "";
-      map["LOCATION"] = _selectedLocations ?? "";
-      map["LOCATION_LOWERCASE"] = _selectedLocations?.toLowerCase() ?? "";
+      map["LOCATION"] = (_selectedLocations != null && _selectedLocations!.isNotEmpty)
+          ? _selectedLocations!
+          : locationController.text.trim();
+      map["LOCATION_LOWERCASE"] = map["LOCATION"].toString().toLowerCase();
       map["STREET_NAME"] = streetNameController.text.trim();
       map["STREET_NAME_LOWERCASE"] =
           streetNameController.text.trim().toLowerCase();
@@ -4452,10 +4462,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["MAIN_ROAD_LOWERCASE"] = mainRoadController.text.trim().toLowerCase();
       map["LAND_MARK"] = landMarkController.text.trim();
       map["LAND_MARK_LOWERCASE"] = landMarkController.text.trim().toLowerCase();
-      map["BUILDING_NAME"] = _selectedBuildingName ?? "";
+      map["BUILDING_NAME"] = (_selectedBuildingName != null && _selectedBuildingName!.isNotEmpty)
+          ? _selectedBuildingName!
+          : buildingNameController.text.trim();
       map["BUILDING_NAME_LOWERCASE"] =
-          _selectedBuildingName?.toLowerCase() ?? "";
-      map["BUILDING_NAME_SEARCH"] = _selectedBuildingName?.toLowerCase() ?? "";
+          map["BUILDING_NAME"].toString().toLowerCase();
+      map["BUILDING_NAME_SEARCH"] =
+          map["BUILDING_NAME"].toString().toLowerCase();
       map["BUILDING_NUMBER"] = buildingNumber.isEmpty ? "0" : buildingNumber;
       map["BUILDING_ID"] = buildingId ?? "";
       map["SECTION"] = sectionNo ?? "";
@@ -4630,7 +4643,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             int.tryParse(previousAmountController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
 
-        WriteBatch batch = db.batch();
         batch.set(
           db.collection("CUSTOMERS").doc(connectionAddedBy),
           {
@@ -4645,7 +4657,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           },
           SetOptions(merge: true),
         );
-        await batch.commit();
 
         print("Completed");
         print(designationID);
@@ -4653,16 +4664,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
           print(id);
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         } else {
           print("Added to CUSTOMER_CARE_LOGS");
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         }
       }
 
@@ -4972,10 +4985,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        await db
-            .collection("CUSTOMERS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMERS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
         Future.delayed(Duration(milliseconds: 500), () async {
           if (context.mounted) {
             customerDataForNewStructireHome =
@@ -4988,7 +5002,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerDataForNewStructireHome = newCustomer.isNotEmpty
                 ? newCustomer
                 : customerDataForNewStructireHome;
-            fetchCustomerAfterAddNewCustomer(connectionAddedBy!, context);
+            if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+              fetchCustomerAfterAddNewCustomer(connectionAddedBy, context);
+            }
             notifyListeners();
           }
         });
@@ -5001,29 +5017,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       log("Enquiry Id: $id");
       if (selectedIndex == 0) {
-        await db
-            .collection("ENQUIRIES")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("NEW_CUSTOMER")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("FOC_REQUESTS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("ENQUIRIES").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("NEW_CUSTOMER").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("FOC_REQUESTS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       } else {
-        await db
-            .collection("CUSTOMERS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("EXISTING_CUSTOMER")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMERS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
+        batch.set(
+          db.collection("EXISTING_CUSTOMER").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       }
- print(selectedIndex);
+      print(selectedIndex);
       print("designationID: $designationID");
       print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
       if (selectedIndex == 0) {
@@ -5031,42 +5052,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           print("designationID: $designationID");
           print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
-          map["CUSTOMER_ID"] = connectionAddedBy;
+          if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+            map["CUSTOMER_ID"] = connectionAddedBy;
+          }
           map["ROUTE"] = _selectedRoutes ?? "";
 
           map["CALL_TYPE_STATUS"] = "PENDING";
           map["DOC_ID"] = id;
           map["id"] = id;
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
 
-          db
-              .collection("CUSTOMER_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
-          pro.fetchLastThreeActivityLogs(connectionAddedBy!);
+          batch.set(
+            db.collection("CUSTOMER_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
         }
       } else {
-        map["CUSTOMER_ID"] = connectionAddedBy;
+        if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+          map["CUSTOMER_ID"] = connectionAddedBy;
+        }
         map["ROUTE"] = _selectedRoutes ?? "";
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        batch.set(
+          db.collection("CUSTOMER_CARE_LOGS").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       }
       print(currentSupplierController.text);
       print("currentSupplierController.text");
-      db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
-      pro.fetchLastThreeActivityLogs(connectionAddedBy!);
+      batch.set(
+        db.collection("CUSTOMER_LOGS").doc(id),
+        map,
+        SetOptions(merge: true),
+      );
+      
+      // Execute all batched database updates atomically
+      await batch.commit();
+
+      if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
+        pro.fetchLastThreeActivityLogs(connectionAddedBy);
+      }
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -5165,8 +5203,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
       map["ROUTE_NUMBER"] = _selectedRoutes ?? "";
-      map["LOCATION"] = _selectedLocations ?? "";
-      map["LOCATION_LOWERCASE"] = _selectedLocations?.toLowerCase() ?? "";
+      map["LOCATION"] = (_selectedLocations != null && _selectedLocations!.isNotEmpty)
+          ? _selectedLocations!
+          : locationController.text.trim();
+      map["LOCATION_LOWERCASE"] = map["LOCATION"].toString().toLowerCase();
       map["STREET_NAME"] = streetNameController.text.trim();
       map["STREET_NAME_LOWERCASE"] =
           streetNameController.text.trim().toLowerCase();
@@ -5174,9 +5214,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["MAIN_ROAD_LOWERCASE"] = mainRoadController.text.trim().toLowerCase();
       map["LAND_MARK"] = landMarkController.text.trim();
       map["LAND_MARK_LOWERCASE"] = landMarkController.text.trim().toLowerCase();
-      map["BUILDING_NAME"] = _selectedBuildingName ?? "";
+      map["BUILDING_NAME"] = (_selectedBuildingName != null && _selectedBuildingName!.isNotEmpty)
+          ? _selectedBuildingName!
+          : buildingNameController.text.trim();
       map["BUILDING_NAME_LOWERCASE"] =
-          _selectedBuildingName?.toLowerCase() ?? "";
+          map["BUILDING_NAME"].toString().toLowerCase();
       map["BUILDING_NUMBER"] = buildingNumber.isEmpty ? "0" : buildingNumber;
       map["BUILDING_ID"] = buildingId ?? "";
       map["FLOOR"] = floorController.text.trim();
@@ -8484,7 +8526,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print(status);
     print("status");
     if (status.isEmpty) {
-      return "UNKNOWN";
+      return "PENDING";
     }
 
     // if (status == "VACATION") {
@@ -16331,7 +16373,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (data['JOBROLL_TITLE'] != null) {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
-            if (jobRollTitle == "Customer Care") {
+            if (jobRollTitle == "Customer Care"
+                ||
+                jobRollTitle == "Sales Executive"
+            ) {
               // jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
@@ -21921,6 +21966,65 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error fetching Sales Executives: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching agents: $e')),
+      );
+    } finally {
+      isLoadingExecutive = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchSalesExecitiveDataByRegion(
+      String query, BuildContext context, String regionId) async {
+    print("Fetching Sales Executive for Region ID: $regionId");
+
+    try {
+      isLoadingExecutive = true;
+      salesExecutiveList.clear();
+      notifyListeners();
+
+      QuerySnapshot? querySnapshot;
+
+      if (regionId.isNotEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .where('STAFF_REGION_ID', isEqualTo: regionId)
+              .get();
+        } catch (e) {
+          print("Query Sales Executive by regionId failed: $e");
+        }
+      }
+
+      // Fallback: Fetch all Sales Executives
+      if (querySnapshot == null || querySnapshot.docs.isEmpty) {
+        try {
+          querySnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+              .get();
+        } catch (e) {
+          print("Query Fallback (All Sales Executives) failed: $e");
+        }
+      }
+
+      if (querySnapshot != null && querySnapshot.docs.isNotEmpty) {
+        print("Fetched ${querySnapshot.docs.length} Sales Executives by Region/Fallback");
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          salesExecutiveList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error fetching Sales Executives by region: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching agents: $e')),
       );

@@ -321,39 +321,62 @@ class InvoicePDFGenerator {
                       ),
                     ),
                     // Total Amount
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.only(right: 8),
-                      child: pw.RichText(
-                        text: pw.TextSpan(
-                          children: [
-                            pw.TextSpan(
-                              text: 'Total Amount',
-                              style: pw.TextStyle(
-                                fontSize: 9,
-                                font: fontBold,
-                                color: PdfColors.black,
-                              ),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.end,
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.only(right: 8),
+                          child: pw.RichText(
+                            text: pw.TextSpan(
+                              children: [
+                                pw.TextSpan(
+                                  text: 'Total Amount',
+                                  style: pw.TextStyle(
+                                    fontSize: 9,
+                                    font: fontBold,
+                                    color: PdfColors.black,
+                                  ),
+                                ),
+                                pw.TextSpan(
+                                  text: ': ',
+                                  style: pw.TextStyle(
+                                    fontSize: 9,
+                                    font: fontBold,
+                                    color: PdfColors.black,
+                                  ),
+                                ),
+                                pw.TextSpan(
+                                  text:
+                                      '${shouldShowDeliveryNote ? totalAmount.toStringAsFixed(2) : _calculateTotalAmount(items, taxCategory)} AED',
+                                  style: pw.TextStyle(
+                                    fontSize: 9,
+                                    font: fontBold,
+                                    color: PdfColors.black,
+                                  ),
+                                ),
+                              ],
                             ),
-                            pw.TextSpan(
-                              text: ': ',
-                              style: pw.TextStyle(
-                                fontSize: 9,
-                                font: fontBold,
-                                color: PdfColors.black,
-                              ),
-                            ),
-                            pw.TextSpan(
-                              text:
-                                  '${shouldShowDeliveryNote ? totalAmount.toStringAsFixed(2) : _calculateTotalAmount(items, taxCategory)} AED',
-                              style: pw.TextStyle(
-                                fontSize: 9,
-                                font: fontBold,
-                                color: PdfColors.black,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                        pw.SizedBox(height: 5),
+                        pw.Container(
+                          width: 185,
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                          decoration: pw.BoxDecoration(
+                            border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                            borderRadius: pw.BorderRadius.circular(6),
+                          ),
+                          child: pw.Center(
+                            child: pw.Text(
+                              _amountToWords(shouldShowDeliveryNote
+                                  ? totalAmount
+                                  : (double.tryParse(_calculateTotalAmount(items, taxCategory)) ?? 0.0)),
+                              textAlign: pw.TextAlign.center,
+                              style: pw.TextStyle(font: fontBold, fontSize: 7, color: PdfColors.black),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

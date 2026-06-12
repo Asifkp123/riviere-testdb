@@ -320,7 +320,7 @@ class CustomerCardWidget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT5,
-                  if(fromPhoneOrder)Align(
+                  fromPhoneOrder?Align(
                     // alignment: Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -357,8 +357,39 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
 
                     ),
+                  ):
+                  Align(
+                    // alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: const Color.fromARGB(125, 244, 244, 245),
+                      ),
+                      // width: width/2.5,
+                      child:
+                      SizedBox(
+                        width: width/1.8,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                                height: 14,width:  14,
+                                child: Image.asset('assets/adminImages/locations.png')),
+                            sizedBoxWT3,
+                            Text_Widget(
+                              text: enquiry.location,
+                              fontSize: font12,
+                              fontweight: wt500,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    ),
                   ),
-                  if(fromPhoneOrder)sizedBoxHT5,
+                  sizedBoxHT5,
                   if(fromPhoneOrder)Align(
                     // alignment: Alignment.centerLeft,
                     child: Container(
