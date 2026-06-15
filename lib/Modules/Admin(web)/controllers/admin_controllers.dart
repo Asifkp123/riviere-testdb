@@ -7615,6 +7615,7 @@ class AdminProvider with ChangeNotifier {
     dsrClearanceSearchQuery.clear();
     selectedRegionForDSR = "All";
     selectedRegionNameForDSR = "All";
+    _selectedRouteNoForDsr='Route';
     _toDate = null;
     _fromDate = null;
     notifyListeners();
