@@ -143,32 +143,32 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         return sections[0];
 
       case 2:
-        if (sidebarProvider.showServiceAgreement == true) {
-          return ServiceAgreementScreenForAdmin();
-        }
-        if (sidebarProvider.showMissingAdjustment == true) {
-          return MissingAdjustmentsForAdmin();
-        }
-        if (sidebarProvider.showProductSalesReport == true) {
-          return ProductWiseSalesReportForAdmin(
-            routeRegionId: '',
-            routeRegionName: '',
-            routeNumber: '',
-            from: 'ADMIN',
-          );
-        }
-        if (sidebarProvider.showBuildSettings == true) {
-          return BuildingSettingsForAdmin();
-        }
-        if (sidebarProvider.showRouteDetail == true) {
-          return RouteDetailScreenForBM(
-            routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
-            regionName: sidebarProvider.selectedRoute?.regionName ?? '',
-            routeId: sidebarProvider.selectedRoute?.routID ?? '',
-            regionId: sidebarProvider.selectedRoute?.regionID ?? '',
-            region: sidebarProvider.selectedRoute?.regionName ?? '',
-          );
-        }
+        // if (sidebarProvider.showServiceAgreement == true) {
+        //   return ServiceAgreementScreenForAdmin();
+        // }
+        // if (sidebarProvider.showMissingAdjustment == true) {
+        //   return MissingAdjustmentsForAdmin();
+        // }
+        // if (sidebarProvider.showProductSalesReport == true) {
+        //   return ProductWiseSalesReportForAdmin(
+        //     routeRegionId: '',
+        //     routeRegionName: '',
+        //     routeNumber: '',
+        //     from: 'ADMIN',
+        //   );
+        // }
+        // if (sidebarProvider.showBuildSettings == true) {
+        //   return BuildingSettingsForAdmin();
+        // }
+        // if (sidebarProvider.showRouteDetail == true) {
+        //   return RouteDetailScreenForBM(
+        //     routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
+        //     regionName: sidebarProvider.selectedRoute?.regionName ?? '',
+        //     routeId: sidebarProvider.selectedRoute?.routID ?? '',
+        //     regionId: sidebarProvider.selectedRoute?.regionID ?? '',
+        //     region: sidebarProvider.selectedRoute?.regionName ?? '',
+        //   );
+        // }
         return sections[2];
       case 3:
         return Builder(
@@ -185,15 +185,15 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
               }
             });
 
-            if (sidebarProvider.showRouteDetail == true) {
-              return RouteDetailScreenForAdmin(
-                routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
-                regionName: sidebarProvider.selectedRoute?.regionName ?? '',
-                routeId: sidebarProvider.selectedRoute?.routID ?? '',
-                regionId: sidebarProvider.selectedRoute?.regionID ?? '',
-                region: sidebarProvider.selectedRoute?.regionName ?? '',
-              );
-            }
+            // if (sidebarProvider.showRouteDetail == true) {
+            //   return RouteDetailScreenForAdmin(
+            //     routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
+            //     regionName: sidebarProvider.selectedRoute?.regionName ?? '',
+            //     routeId: sidebarProvider.selectedRoute?.routID ?? '',
+            //     regionId: sidebarProvider.selectedRoute?.regionID ?? '',
+            //     region: sidebarProvider.selectedRoute?.regionName ?? '',
+            //   );
+            // }
 
             return sections[3];
           },
@@ -233,7 +233,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
                   ctx,
                   listen: false,
                 );
-
                 salesManagerProvider.setRouteSelectedFromDate(null);
                 salesManagerProvider.setRouteSelectedToDate(null);
               });

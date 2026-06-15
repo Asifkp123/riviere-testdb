@@ -3109,9 +3109,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Consumer2<SalesManagerMainProvider,
-                      SalesManagerHomeScreenProvider>(
-                  builder: (context55, managerPro, homePro, _) {
+              Consumer4<SalesManagerMainProvider,
+                      SalesManagerHomeScreenProvider,AdminWebProvider,DashboardScreenProviderForAdmin>(
+                  builder: (context55, managerPro, homePro,adminWeb,dashPro, _) {
                 return Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -3327,6 +3327,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                         .routeSelectedFromDate!,
                                                     managerPro
                                                         .routeSelectedToDate!);
+                                            dashPro.getDashBoardCountAdmin(bmSalesProvider.routeNoSelected, adminWeb.setRegionId);
                                           } catch (e, stackTrace) {
                                             print('Error in fetching: $e');
                                             print(stackTrace);

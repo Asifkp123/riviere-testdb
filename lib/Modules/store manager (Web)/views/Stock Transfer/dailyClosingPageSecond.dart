@@ -1947,18 +1947,18 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                               ? 'Loading...'
                               : dbprovider.newAgreementCount.toString()),
 
-                      // _buildDataRow(
-                      //     'Extra Agreement',
-                      //     dbprovider.isLoadingDailyClosingRoute
-                      //         ? 'Loading...'
-                      //         : dbprovider.extraAgreementCount.toString()),
-                      //
-                      // _buildDataRow(
-                      //     'Return Agreement',
-                      //     dbprovider.isLoadingDailyClosingRoute
-                      //         ? 'Loading...'
-                      //         : dbprovider.returnAgreementCount.toString()),
-                      //
+                      _buildDataRow(
+                          'Extra Agreement',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.extraAgreementCount.toString()),
+
+                      _buildDataRow(
+                          'Return Agreement',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.returnAgreementCount.toString()),
+
                       // _buildDataRow(
                       //     'Cancel Agreement',
                       //     dbprovider.isLoadingDailyClosingRoute
@@ -1970,7 +1970,11 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                       //     dbprovider.isLoadingDailyClosingRoute
                       //         ? 'Loading...'
                       //         : dbprovider.lostAgreementCount.toString()),
-
+                      _buildDataRow(
+                          'Deposit Bottles',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.depositBottlesCount.toString()),
                       _buildDataRow(
                           'Short',
                           dbprovider.isLoadingDailyClosingRoute

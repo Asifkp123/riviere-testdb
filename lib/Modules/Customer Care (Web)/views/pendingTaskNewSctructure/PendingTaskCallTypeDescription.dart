@@ -443,7 +443,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 _buildReturnProductDetailsLayout(task,context)
               else if (task.callType.toUpperCase() == 'NEW_CONNECTION')
                   _buildNewConnectionDetailsLayout(task,context)
-                else if (task.callType.toUpperCase() == 'NEW CUSTOMER')
+                else if (task.callType.toUpperCase() == 'NEW CUSTOMER' || task.callType.toUpperCase() == 'EXISTING CUSTOMER')
                   // _buildNewCustomerDetailsLayout(task,context)
                     const SizedBox(height: 0)
                   else if (task.callType.toUpperCase() == 'OTHERCALL')
@@ -1909,6 +1909,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         return 'Service Request Details';
       case 'NEW CUSTOMER':
         return 'New Customer Details';
+      case 'EXISTING CUSTOMER':
+        return 'Existing Customer Details';
       case 'PRODUCT RETURN':
         return 'Product Return Details';
       case 'NEW_CONNECTION':
@@ -1975,6 +1977,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         }
         break;
 
+      case 'EXISTING CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
       // Display required bottles
@@ -2005,6 +2008,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         return task.phoneOrderDeliveryDate.isNotEmpty
             ? task.phoneOrderDeliveryDate
             : 'Not specified';
+      case 'EXISTING CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         return task.deliveryDate.isNotEmpty
@@ -2031,6 +2035,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   String _getPaymentType(ActivityModel task) {
     switch (task.callType.toUpperCase()) {
       case 'PHONEORDER':
+      case 'EXISTING CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         return task.paymentType.isNotEmpty
@@ -2128,6 +2133,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       case 'PRODUCT RETURN':
         additionalRows.addAll(_buildProductReturnDetails(task));
         break;
+      case 'EXISTING CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         additionalRows.addAll(_buildNewCustomerDetails(task));

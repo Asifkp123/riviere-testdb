@@ -4478,6 +4478,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"] = isUrgent ?? false;
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
+      if (selectedJobRoll.jobRollName == 'Route') {
+        String assignedRoute = '';
+        String assignedRouteId = '';
+        if (selectedPhoneOrderRouteId != null &&
+            selectedPhoneOrderRouteId!.isNotEmpty) {
+          assignedRoute = selectedPhoneOrderRouteId!;
+          final matchedRoute = phoneOrderRoutesList.firstWhere(
+            (r) => r['routeNumber'] == selectedPhoneOrderRouteId,
+            orElse: () => <String, dynamic>{},
+          );
+          if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+            assignedRouteId = matchedRoute['routeId']!.toString();
+          }
+        }
+        map["ASSIGNED_ROUTE"] = assignedRoute;
+        map["ASSIGNED_ROUTE_ID"] = assignedRouteId;
+      } else {
+        map["ASSIGNED_ROUTE"] = '';
+        map["ASSIGNED_ROUTE_ID"] = '';
+      }
       // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
       map['ASSIGNED_EXECUTIVE_STAFF_ID'] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
@@ -4524,8 +4544,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
           map["PAYMENT_MODE"] = paymentMode;
           map["PAYMENT_TERM"] = paymentTerm;
-          print(
-              "💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
+          print("💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
           print(
               "   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
@@ -5085,11 +5104,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CUSTOMER_ID"] = connectionAddedBy;
         }
         map["ROUTE"] = _selectedRoutes ?? "";
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        if (designationID == selectedJobRoll.jobRollID) {
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+        } else {
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+        }
       }
       print(currentSupplierController.text);
       print("currentSupplierController.text");
@@ -10190,6 +10217,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       type = "OTHERCALL";
     } else if (type == "On Vacation") {
       type = "MARK VACATION";
+    }
+    else if (type == "Existing Customer") {
+      type = "EXISTING CUSTOMER";
     }
 
     resetActivityFilters();
@@ -16295,6 +16325,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           jobRollName: data['JOBROLL_TITLE']?.toString() ?? '',
         );
       }).toList();
+
+      // Clear route selection
+      selectedPhoneOrderRouteId = null;
+
+      // Manually add "Route" to jobRollsList
+      JobRolls routeJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      jobRollsList.insert(0, routeJobRole);
+
       // jobRollsList.forEach((e) {
       //   print(e.jobRollName);
       // });
