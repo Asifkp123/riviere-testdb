@@ -754,6 +754,81 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         Assigncheckboxforcustomer(
           from: "newcustomer",
         ),
+        Consumer<CustomerCareWebMainProvider>(
+          builder: (context, provider, child) {
+            final selectedRole = provider.jobRollsList.firstWhere(
+              (role) => role.isJobRollSelected == true,
+              orElse: () => JobRolls(
+                isJobRollSelected: false,
+                jobRollID: '',
+                jobRollName: 'No Role',
+              ),
+            );
+
+            if (!selectedRole.isJobRollSelected) {
+              return const SizedBox.shrink();
+            }
+
+            String displayText = '';
+            if (selectedRole.jobRollName == 'Route') {
+              displayText = provider.selectedPhoneOrderRouteId != null &&
+                      provider.selectedPhoneOrderRouteId!.isNotEmpty
+                  ? 'Route: ${provider.selectedPhoneOrderRouteId}'
+                  : 'Route: Not selected';
+            } else if (selectedRole.jobRollName == 'Sales Manager') {
+              if (provider.selectedAgents.isNotEmpty) {
+                final names = provider.selectedAgents
+                    .map((a) => a.agentName)
+                    .join(', ');
+                displayText = 'Sales Manager: $names';
+              } else {
+                displayText = 'Sales Manager: Not selected';
+              }
+            } else if (selectedRole.jobRollName == 'Sales Executive') {
+              if (provider.selectedExecutive.isNotEmpty) {
+                final names = provider.selectedExecutive
+                    .map((a) => a.agentName)
+                    .join(', ');
+                displayText = 'Sales Executive: $names';
+              } else {
+                displayText = 'Sales Executive: Not selected';
+              }
+            }
+
+            if (displayText.isEmpty) {
+              return const SizedBox.shrink();
+            }
+
+            return Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF3F9DD1).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color: const Color(0xFF3F9DD1).withOpacity(0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle,
+                      color: Color(0xFF3F9DD1), size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      displayText,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF3F9DD1),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
         // Row(
         //
         //   children: List.generate(
@@ -4419,9 +4494,21 @@ Map<String, dynamic> validateForm(
   //   'Current Price is required';
   // }
   if (log.selectedIndex == 0 || log.selectedIndex == 1) {
-    if (!assignTo.any((e) => e.isJobRollSelected)) {
+    final selectedRole = assignTo.firstWhere(
+      (e) => e.isJobRollSelected,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: '', jobRollName: ''),
+    );
+    if (!selectedRole.isJobRollSelected) {
       validationResult['isValid'] = false;
       validationResult['errors']['Assigned'] = 'Assigned to is required';
+    } else if (selectedRole.jobRollName == 'Route') {
+      if (log.selectedPhoneOrderRouteId == null ||
+          log.selectedPhoneOrderRouteId!.isEmpty) {
+        validationResult['isValid'] = false;
+        validationResult['errors']['Assigned'] =
+            'Please select a route for assignment';
+      }
     }
   }
 

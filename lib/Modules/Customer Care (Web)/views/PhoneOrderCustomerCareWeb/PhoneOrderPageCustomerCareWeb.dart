@@ -1169,7 +1169,19 @@ void showRouteSelectionNewAlert(
             final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
               final routeNumber =
                   route['routeNumber']?.toString().toLowerCase() ?? '';
-              return routeNumber.contains(searchQuery.toLowerCase());
+              final routeRegionId = route['regionId']?.toString() ?? '';
+              final routeRegionName = route['regionName']?.toString() ?? '';
+
+              bool matchesRegion = true;
+              if (provider.regionId.isNotEmpty) {
+                matchesRegion = routeRegionId == provider.regionId;
+              } else if (provider.regionName.isNotEmpty) {
+                matchesRegion = routeRegionName.toLowerCase() ==
+                    provider.regionName.toLowerCase();
+              }
+
+              return matchesRegion &&
+                  routeNumber.contains(searchQuery.toLowerCase());
             }).toList();
 
             /// Keep selected route on top
@@ -1314,12 +1326,24 @@ void showRouteSelectionAlert(
         builder: (context, setState) {
           return Consumer<CustomerCareWebMainProvider>(
             builder: (context3, provider, child) {
-              // Filter routes based on search query
+              // Filter routes based on search query and selected region
               final filteredRoutes =
                   provider.phoneOrderRoutesList.where((route) {
                 final routeNumber =
                     route['routeNumber']?.toString().toLowerCase() ?? '';
-                return routeNumber.contains(searchQuery.toLowerCase());
+                final routeRegionId = route['regionId']?.toString() ?? '';
+                final routeRegionName = route['regionName']?.toString() ?? '';
+
+                bool matchesRegion = true;
+                if (provider.regionId.isNotEmpty) {
+                  matchesRegion = routeRegionId == provider.regionId;
+                } else if (provider.regionName.isNotEmpty) {
+                  matchesRegion = routeRegionName.toLowerCase() ==
+                      provider.regionName.toLowerCase();
+                }
+
+                return matchesRegion &&
+                    routeNumber.contains(searchQuery.toLowerCase());
               }).toList();
 
               // Sort routes so selected route appears first

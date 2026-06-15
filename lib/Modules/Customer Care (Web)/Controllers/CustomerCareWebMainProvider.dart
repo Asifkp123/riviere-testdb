@@ -4478,6 +4478,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["URGENT_ORDER"] = isUrgent ?? false;
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
+      if (selectedJobRoll.jobRollName == 'Route') {
+        String assignedRoute = '';
+        String assignedRouteId = '';
+        if (selectedPhoneOrderRouteId != null &&
+            selectedPhoneOrderRouteId!.isNotEmpty) {
+          assignedRoute = selectedPhoneOrderRouteId!;
+          final matchedRoute = phoneOrderRoutesList.firstWhere(
+            (r) => r['routeNumber'] == selectedPhoneOrderRouteId,
+            orElse: () => <String, dynamic>{},
+          );
+          if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+            assignedRouteId = matchedRoute['routeId']!.toString();
+          }
+        }
+        map["ASSIGNED_ROUTE"] = assignedRoute;
+        map["ASSIGNED_ROUTE_ID"] = assignedRouteId;
+      } else {
+        map["ASSIGNED_ROUTE"] = '';
+        map["ASSIGNED_ROUTE_ID"] = '';
+      }
       // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
       map['ASSIGNED_EXECUTIVE_STAFF_ID'] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
@@ -16305,6 +16325,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           jobRollName: data['JOBROLL_TITLE']?.toString() ?? '',
         );
       }).toList();
+
+      // Clear route selection
+      selectedPhoneOrderRouteId = null;
+
+      // Manually add "Route" to jobRollsList
+      JobRolls routeJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      jobRollsList.insert(0, routeJobRole);
+
       // jobRollsList.forEach((e) {
       //   print(e.jobRollName);
       // });
