@@ -3264,6 +3264,7 @@ void showRegisterComplaintDialog(
                                   value.addCustomerComplaint(
                                     customerData.customerId,
                                     customerData.customerName,
+                                    customerData.customerCode,
                                     selectedComplaint,
                                     selectedBottleType ?? '',
                                     (isReplacementSelected || isQualitySelected)
