@@ -3558,6 +3558,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 _buildDetailItem('Remarks', _getSafeString(task.remarks))),
           ],
         ),
+        const SizedBox(height: 16),
+        // Row 6: Remarks, Added Agent, View Image Button
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem(
+                    'Rescheduled Date', task.rescheduledDate)),
+          ],
+        )
       ],
     );
   }
@@ -3824,12 +3833,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
                             const SizedBox(height: 16),
-                            _buildDetailItem(
-                                'Accepted by',
-                                activity.acknowledgedBy.isEmpty ||
-                                    activity.acknowledgedBy == "-"
-                                    ? "-"
-                                    : activity.acknowledgedBy),
+                            _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
                           ],
                         ),
                       ),
@@ -3842,6 +3846,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            _buildDetailItem(
+                                'Accepted by',
+                                activity.acknowledgedBy.isEmpty ||
+                                    activity.acknowledgedBy == "-"
+                                    ? "-"
+                                    : activity.acknowledgedBy),
+                            const SizedBox(height: 16),
                             _buildDetailItem('Payment Type', activity.paymentType),
                             const SizedBox(height: 16),
                             _buildAssignedToSection(activity),
@@ -4234,7 +4245,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               const SizedBox(height: 16),
               Expanded(child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
-              const Expanded(child: SizedBox()),
+              const SizedBox(height: 16),
+              Expanded(child: _buildDetailItem('Rescheduled Date',activity.rescheduledDate,)),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
             ],
@@ -4348,7 +4360,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       activity.assignedStaffName.isNotEmpty
                           ? activity.assignedStaffName.join(', ')
                           : '-')),
-              const Expanded(child: SizedBox()),
+              Expanded(
+                  child: _buildDetailItem('Rescheduled Date', activity.rescheduledDate,)),
             ],
           ),
         ],
@@ -4494,6 +4507,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             ),
                           ),
                         ),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Rescheduled Date', activity.rescheduledDate,),
                     ],
                   ),
                 ),
@@ -4732,6 +4747,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     _buildDetailItem('Booking Agent', activity.agentName),
                     const SizedBox(height: 8),
                     _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                  const SizedBox(height: 8),
+                    _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
                   ],
                 ),
               ),
@@ -4891,7 +4908,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 Expanded(child: _buildDetailItem('Image', 'No image')),
 
               // Empty spaces to maintain layout consistency
-              const Expanded(child: SizedBox()),
+              _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
             ],

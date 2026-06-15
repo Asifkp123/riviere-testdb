@@ -18,7 +18,7 @@ import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
-const String localStoreManagerVersion = "1.0.0";
+const String localStoreManagerVersion = "1";
 
 class Sidebar extends StatelessWidget {
   String? regionId;

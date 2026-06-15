@@ -4025,7 +4025,7 @@ print("processedDocIds");
       case 'cancelledByName': return model.cancelledByName;
       case 'rescheduledByName': return model.rescheduledByName;
       case 'rescheduledById': return model.rescheduledById;
-      case 'rescheduledDate': return model.rescheduledDate; // already formatted string
+      case 'rescheduledDate': return model.phoneOrderRescheduledDate; // already formatted string
       case 'rescheduledRemark':
         return "-";
       default: return "";
