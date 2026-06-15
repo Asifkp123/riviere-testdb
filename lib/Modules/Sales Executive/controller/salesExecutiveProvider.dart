@@ -8271,15 +8271,13 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           querySnapshot = uniqueDocs;
           break;
-
         case "SAVED":
           final snap = await db
               .collection("ENQUIRIES")
               .where("ADDED_BY_ID", isEqualTo: userId)
               .where("REGION_ID", isEqualTo: regionId)
               .where("ROUTE_NUMBER", isEqualTo: route)
-              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-              // .where("ENQUIRY_STATUS", isEqualTo: 'SAVED',)
+              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP', 'CANCELLED'])
               .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
               .orderBy("ENQUIRY_DATE", descending: true)
