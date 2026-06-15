@@ -2084,7 +2084,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
-      ThreeitemfilteractivityLogsList[index].rescheduledDate = newDate;
+      ThreeitemfilteractivityLogsList[index].phoneOrderRescheduledDate = newDate;
       ThreeitemfilteractivityLogsList[index].customerMessage = message;
       ThreeitemfilteractivityLogsList[index].remarks = message;
       ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
@@ -2252,7 +2252,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
-      ThreeitemfilteractivityLogsList[index].rescheduledDate = newDate;
+      ThreeitemfilteractivityLogsList[index].phoneOrderRescheduledDate = newDate;
       ThreeitemfilteractivityLogsList[index].customerMessage = message;
       ThreeitemfilteractivityLogsList[index].remarks = message;
       ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
@@ -2269,7 +2269,7 @@ class ActivityLogsProvider with ChangeNotifier {
         ThreeitemfilteractivityLogsList[index].complaintStatus = "Rescheduled";
       }
 
-      pendingTasksProvider.pendingTaskList[index].rescheduledDate = newDate;
+      pendingTasksProvider.pendingTaskList[index].phoneOrderRescheduledDate = newDate;
       finish(context);
       print("Rescheduled log $logId to $newDate with message $message");
     } catch (e) {

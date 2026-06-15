@@ -50,7 +50,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
         onBackPressed: () {
           back(context);
         },
-        title: "Phone Orders",
+        title: "Phones Orders",
       ),
       body: SafeArea(
         child: Padding(

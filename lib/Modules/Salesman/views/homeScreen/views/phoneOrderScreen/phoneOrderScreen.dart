@@ -55,6 +55,7 @@ class PhoneOrderScreen extends StatelessWidget {
                 FloatingActionButton(
               onPressed: () {
                 salesmanPro.clearPhoneOrderControllers();
+                salesmanPro.clearPhoneOrderSearchResultList();
                 callNext(
                   CreatePhoneOrderScreen(
                     addedByPhone: addedByPhone,

@@ -22,7 +22,7 @@ class VacationEndDateWidget extends StatelessWidget {
             border: InputBorder.none,
             hintText: provider.vacationToDate != null
                 ? DateFormat('dd-MM-yyyy').format(provider.vacationToDate!)
-                : 'To Date *',
+                : '',
             hintStyle: TextStyle(
               color: provider.vacationToDate == null ? Colors.red : null,
             ),
@@ -36,9 +36,9 @@ class VacationEndDateWidget extends StatelessWidget {
             ),
           ),
           validator: (value) {
-            if (provider.vacationToDate == null) {
-              return 'Please select an end date';
-            }
+            // if (provider.vacationToDate == null) {
+            //   return 'Please select an end date';
+            // }
             if (provider.vacationFromDate != null &&
                 provider.vacationToDate != null &&
                 provider.vacationToDate!.isBefore(provider.vacationFromDate!)) {

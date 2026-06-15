@@ -411,7 +411,7 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                                   },
                                   children: List.generate(tValue.pendingTaskList.length, (index) {
                                     ActivityModel activity = tValue.pendingTaskList[index];
-                                    print(activity.rescheduledDate);
+                                    print(activity.phoneOrderRescheduledDate);
                                     Color colorRow = index.isEven ? Colors.white : whiteF4F4;
 print( activity.calledStatus );
 print(" activity.calledStatus ");
@@ -586,9 +586,9 @@ print(" activity.calledStatus ");
                                             alignment: Alignment.centerLeft,
                                             height: height / 15, // Consistent height with other cells
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                            child: activity.rescheduledDate.isNotEmpty
+                                            child: activity.phoneOrderRescheduledDate.isNotEmpty
                                                 ? Text(
-                                              activity.rescheduledDate,
+                                              activity.phoneOrderRescheduledDate,
                                               style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -603,8 +603,8 @@ print(" activity.calledStatus ");
                                                   builder: (context) {
                                                     return Reschedule_ShowDialogForTableRechedule(
                                                       docID: activity.id,
-                                                      date: activity.rescheduledDate.isNotEmpty
-                                                          ? activity.rescheduledDate
+                                                      date: activity.phoneOrderRescheduledDate.isNotEmpty
+                                                          ? activity.phoneOrderRescheduledDate
                                                           : DateFormat('dd-MM-yyyy').format(DateTime.now()),
                                                       index: index,
                                                     );

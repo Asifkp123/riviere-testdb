@@ -4524,8 +4524,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
           map["PAYMENT_MODE"] = paymentMode;
           map["PAYMENT_TERM"] = paymentTerm;
-          print(
-              "💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
+          print("💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
           print(
               "   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
@@ -5085,11 +5084,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CUSTOMER_ID"] = connectionAddedBy;
         }
         map["ROUTE"] = _selectedRoutes ?? "";
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        if (designationID == selectedJobRoll.jobRollID) {
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+        } else {
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+        }
       }
       print(currentSupplierController.text);
       print("currentSupplierController.text");
@@ -10191,6 +10198,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else if (type == "On Vacation") {
       type = "MARK VACATION";
     }
+    else if (type == "Existing Customer") {
+      type = "EXISTING CUSTOMER";
+    }
 
     resetActivityFilters();
     applyInitialActivityFilter(type);
@@ -11710,19 +11720,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
         // Handle SCHEDULED DATE
-        String rescheduledDate = "-";
+        String phoneRescheduledDate = "-";
         if (map["PHONE_ORDER_SCHEDULED_DATE"] != null &&
             map["PHONE_ORDER_SCHEDULED_DATE"] != null) {
           if (map["PHONE_ORDER_SCHEDULED_DATE"] is Timestamp) {
-            rescheduledDate = DateFormat('dd-MM-yyyy').format(
+            phoneRescheduledDate = DateFormat('dd-MM-yyyy').format(
                 (map["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate());
           } else if (map["PHONE_ORDER_SCHEDULED_DATE"] is String) {
             try {
               DateTime parsedDate =
                   DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
+              phoneRescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              phoneRescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
+            }
+          }
+        }
+        String rescheduledDate = "-";
+        if (map["RESCHEDULED_DATE"] != null &&
+            map["RESCHEDULED_DATE"] != null) {
+          if (map["RESCHEDULED_DATE"] is Timestamp) {
+            rescheduledDate = DateFormat('dd-MM-yyyy').format(
+                (map["RESCHEDULED_DATE"] as Timestamp).toDate());
+          } else if (map["RESCHEDULED_DATE"] is String) {
+            try {
+              DateTime parsedDate =
+                  DateTime.parse(map["RESCHEDULED_DATE"]);
               rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
-              rescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
+              rescheduledDate = map["RESCHEDULED_DATE"];
             }
           }
         }
@@ -11942,6 +11968,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
           map["VACATION_STATUS"]?.toString() ?? "",
           map["COMPLAINT_STATUS"]?.toString() ?? "",
+          phoneRescheduledDate,
           rescheduledDate,
           int.tryParse(map["DSR_BOTTLES"]?.toString() ?? "0") ?? 0,
           map["ATTENDED_BY_NAME"]?.toString() ?? "",
@@ -14196,7 +14223,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void clearVacationData() {
-    vacationFromDate = DateTime.now().add(Duration(days: 1));
+    vacationFromDate = DateTime.now();
     vacationToDate = null;
     vacationNextDeliveryDate = null;
     vacationRemarkController.clear();
@@ -14429,8 +14456,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required BuildContext context,
   }) async {
     markLoadingFun(true);
-    if (vacationFromDate == null ||
-        vacationToDate == null
+    if (vacationFromDate == null
+        // ||
+        // vacationToDate == null
      // || vacationNextDeliveryDate == null
     ) {
       debugPrint('Vacation dates not set');
@@ -14451,19 +14479,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Update customer status
       final customerRef = db.collection('CUSTOMERS').doc(customerId);
 
-      batch.update(customerRef, {
+      final Map<String, dynamic> customerUpdate = {
         // 'VACATION_STATUS': 'YES',
         // 'CUSTOMER_STATUS': 'VACATION',
         'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
-        'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        // 'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         // 'VACATION_NEXT_DELIVERY_DATE':
         //     Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
-      });
+      };
+      if (vacationToDate != null) {
+        customerUpdate['VACATION_TO'] = Timestamp.fromDate(vacationToDate!);
+      }
+      batch.update(customerRef, customerUpdate);
 
       // Fetch customer data
       DocumentSnapshot customerDoc = await customerRef.get();
@@ -14523,7 +14555,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_STATUS': 'ON_VACATION',
         'EFFECTIVE_DATE': vacationFromDate,
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
-        'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        // 'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         // 'VACATION_NEXT_DELIVERY_DATE':
         //     Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
@@ -14532,12 +14564,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_ADMIN_TYPE': type,
         'SELECTED_CHANNEL': selectedActionLabel,
       };
-
+      if (vacationToDate != null) {
+        ticketData['VACATION_TO'] = Timestamp.fromDate(vacationToDate!);
+      }
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Add ticket data to collections
 
-      print(key);
       batch.set(db.collection("MARK VACATION").doc(key), ticketData,
           SetOptions(merge: true));
       batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,
@@ -14548,8 +14581,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "VACATION";
       customerDetailsForExistingCustomer!['VACATION_FROM'] =
           Timestamp.fromDate(vacationFromDate!);
-      customerDetailsForExistingCustomer!['VACATION_TO'] =
-          Timestamp.fromDate(vacationToDate!);
+      if (vacationToDate != null) {
+        customerDetailsForExistingCustomer!['VACATION_TO'] =
+            Timestamp.fromDate(vacationToDate!);
+      }
 
       // Commit the batch
       await batch.commit();
