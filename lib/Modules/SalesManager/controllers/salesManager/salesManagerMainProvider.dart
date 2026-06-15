@@ -11277,6 +11277,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime startDate,
       DateTime endDate,
       ) async {
+    print("dwkjhfbvjwhfbv "+regionId);
 
     isEnquiryLoading = true;
     selectedEnquiryRegionId = regionId;
@@ -11324,6 +11325,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         docs = querySnapshot.docs;
       }
+
 
       // =========================================================
       // SALE TAB

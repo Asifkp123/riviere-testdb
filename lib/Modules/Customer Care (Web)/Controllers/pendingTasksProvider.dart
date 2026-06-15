@@ -468,6 +468,7 @@ print("hrer reachedddddd calltype= $type");
       "Return Product": "PRODUCT RETURN",
       "Service Request": "SERVICE_REQUEST",
       "New Customer": "NEW CUSTOMER",
+      "Existing Customer": "EXISTING CUSTOMER",
       "New Connection": "NEW_CONNECTION",
       "Other": "OTHERCALL",
       "On Vacation": "MARK VACATION",
@@ -874,6 +875,7 @@ print("hrer reachedddddd calltype= $type");
         fetchAllPendingTaskPhoneOrderCount(),
         fetchAllPendingTaskLocationShiftedCount(),
         fetchAllPendingTaskNewCustomerCount(),
+        fetchAllPendingTaskExistingCustomerCount(),
         fetchAllPendingServiceRequestCount(),
         fetchAllPendingOtherCallCount(),
         fetchAllPendingReturnProductCount(),
@@ -4025,7 +4027,7 @@ print("processedDocIds");
       case 'cancelledByName': return model.cancelledByName;
       case 'rescheduledByName': return model.rescheduledByName;
       case 'rescheduledById': return model.rescheduledById;
-      case 'rescheduledDate': return model.rescheduledDate; // already formatted string
+      case 'rescheduledDate': return model.phoneOrderRescheduledDate; // already formatted string
       case 'rescheduledRemark':
         return "-";
       default: return "";
@@ -5135,6 +5137,11 @@ finish(context);
   int newCustomer_PendingCount = 0;
   int newCustomer_AttendingCount = 0;
 
+  ///Pending task existing customer counts
+  int existingCustomer_ActiveCount = 0;
+  int existingCustomer_PendingCount = 0;
+  int existingCustomer_AttendingCount = 0;
+
   ///Pending task service request counts
   int serviceRequest_ResolvedCount = 0;
   int serviceRequest_PendingCount = 0;
@@ -5347,6 +5354,31 @@ finish(context);
 
      newCustomer_PendingCount = results[0].count??0;
      newCustomer_AttendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllPendingTaskExistingCustomerCount() async {
+     existingCustomer_PendingCount = 0;
+     existingCustomer_AttendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .count()
+          .get(),
+    ]);
+
+     existingCustomer_PendingCount = results[0].count??0;
+     existingCustomer_AttendingCount = results[1].count??0;
 
     notifyListeners();
   }

@@ -2333,79 +2333,83 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   //   return null;
   // }
-  Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query) async {
+  List<CustomerDetailsModel> phoneOrderSearchResultList = [];
+
+  void setPhoneOrderSearchResultList(List<CustomerDetailsModel> list) {
+    phoneOrderSearchResultList = list;
+    notifyListeners();
+  }
+
+  void clearPhoneOrderSearchResultList() {
+    phoneOrderSearchResultList = [];
+    notifyListeners();
+  }
+  bool isPhoneOrderSearchLoading = false;
+
+  void setPhoneOrderSearchLoading(bool value) {
+    isPhoneOrderSearchLoading = value;
+    notifyListeners();
+  }
+  Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
+      String fromWhere, String route, String regionId, String query)
+  async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
 
     print("jnfjffnfnjfnfjfnfjn : $route");
     print("regionId : $regionId");
     print("queryquery : $query");
+    List<CustomerDetailsModel> customerList = [];
+
     try {
       var phoneSnapshot;
       if (fromWhere != 'SALES_EXECUTIVE') {
         phoneSnapshot = await db
             .collection('CUSTOMERS')
-            // .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
       } else {
         phoneSnapshot = await db
             .collection('CUSTOMERS')
-            // .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", whereIn: routes)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
       }
 
-      if (phoneSnapshot.docs.isNotEmpty && phoneSnapshot.docs.first.exists) {
-        debugPrint('Document data: ${phoneSnapshot.docs.first.data()}');
-        debugPrint('Customer with phone exist');
+      for (var doc in phoneSnapshot.docs) {
         try {
-          final data = phoneSnapshot.docs.first.data();
-          final id = phoneSnapshot.docs.first.id;
-          // debugPrint('Document data: $data'); // Log the document data for debugging
+          final data = doc.data();
+          final id = doc.id;
           CustomerDetailsModel customerModel =
-              CustomerDetailsModel.fromMap(data, id);
+          CustomerDetailsModel.fromMap(data, id);
 
-          // Fetch coupons from COUPONS subcollection
-          try {
-            final customerId = customerModel.customerId;
-            if (customerId.isNotEmpty) {
-              final couponSnapshot = await db
-                  .collection('CUSTOMERS')
-                  .doc(customerId)
-                  .collection('COUPONS')
-                  .get();
+          final customerId = customerModel.customerId;
+          if (customerId.isNotEmpty) {
+            final couponSnapshot = await db
+                .collection('CUSTOMERS')
+                .doc(customerId)
+                .collection('COUPONS')
+                .get();
 
-              if (couponSnapshot.docs.isNotEmpty) {
-                Map<String, dynamic> couponsMap = {};
-                for (var doc in couponSnapshot.docs) {
-                  couponsMap[doc.id] = CouponModel.fromJson(doc.data());
-                }
-                customerModel = customerModel.copyWith(coupons: couponsMap);
-                debugPrint(
-                    'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+            if (couponSnapshot.docs.isNotEmpty) {
+              Map<String, dynamic> couponsMap = {};
+              for (var c in couponSnapshot.docs) {
+                couponsMap[c.id] = CouponModel.fromJson(c.data());
               }
+              customerModel = customerModel.copyWith(coupons: couponsMap);
             }
-          } catch (e) {
-            debugPrint('Error fetching coupons subcollection: $e');
           }
 
-          return customerModel;
-        } catch (e, stackTrace) {
-          debugPrint(
-              'Error parsing customer data: $e, StackTrace: $stackTrace');
-          return null; // Explicitly return null after logging the error
+          customerList.add(customerModel);
+        } catch (e, st) {
+          debugPrint('Error parsing customer data: $e, StackTrace: $st');
         }
-      } else {
-        debugPrint('Customer with phone does not exist');
-        return null;
       }
-    } catch (e, stackTrace) {
-      debugPrint('Error getting customer profile: $e, StackTrace: $stackTrace');
-      return null;
+      return customerList;
+    } catch (e, st) {
+      debugPrint('Error getting customer list: $e, StackTrace: $st');
+      return customerList;
     }
   }
 

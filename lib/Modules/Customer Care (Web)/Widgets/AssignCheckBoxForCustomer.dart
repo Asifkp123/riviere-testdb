@@ -68,6 +68,8 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                   // if (newValue == true) {
 
                     provider.selectedAgents.clear();
+                    provider.selectedExecutive.clear();
+                    provider.selectedPhoneOrderRouteId = null;
                     provider. selectedAll = false;
                     provider.notifyListeners();
                     provider.selectSingleRole(index);
@@ -76,6 +78,16 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
                       hideLoader(context);
                       selectStaffList(context,'');
+                    }
+
+                    else if(provider.jobRollsList[index].jobRollName=='Route'){
+                      await provider.fetchRoutesData(context);
+                      hideLoader(context);
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (context.mounted) {
+                          showRouteSelectionAlert(context, provider);
+                        }
+                      });
                     }
 
                     else if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
