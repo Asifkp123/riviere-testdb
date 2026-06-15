@@ -125,6 +125,19 @@ class PendingTaskProviderNew extends ChangeNotifier {
       },
     },
     {
+      'label': 'Existing Customer',
+      'Image': 'assets/icons/newCustomerBlkColor.png',
+      'tab': 'EXISTING CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
+        carePro.fetchActivityRegions();
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("EXISTING CUSTOMER", context),
+          pendingPro.fetchAllPendingTaskExistingCustomerCount(),
+        ]);
+      },
+    },
+    {
       'label': 'Return Product',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'PRODUCT RETURN',
@@ -337,6 +350,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         return 'assets/icons/otherIconBlkColor.png';
       case 'NEW CUSTOMER':
         return 'assets/icons/newCusBlkColor.jpg';
+      case 'EXISTING CUSTOMER':
+        return 'assets/icons/newCustomerBlkColor.png';
       case 'PRODUCT RETURN':
         return 'assets/icons/return_product_img.png';
       case 'SERVICE_REQUEST':
@@ -369,6 +384,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         return cl000000;
       case 'NEW CUSTOMER':
         return Colors.blue[600]!;
+      case 'EXISTING CUSTOMER':
+        return Colors.blue[600]!;
       case 'PRODUCT RETURN':
         return Color(0xff00DA30);
       case 'SERVICE_REQUEST':
@@ -399,6 +416,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         return 'Other';
       case 'NEW CUSTOMER':
         return 'New Customer';
+      case 'EXISTING CUSTOMER':
+        return 'Existing Customer';
       case 'PRODUCT RETURN':
         return 'Return Product';
       case 'SERVICE_REQUEST':
@@ -426,6 +445,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'OTHERCALL':
         return 'assets/customer_care/otherIcon.png';
       case 'NEW CUSTOMER':
+        return 'assets/icons/newCustomerBlkColor.png';
+      case 'EXISTING CUSTOMER':
         return 'assets/icons/newCustomerBlkColor.png';
       case 'PRODUCT RETURN':
         return 'assets/icons/return_product_img.png';
@@ -1352,6 +1373,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'NEW CUSTOMER':
         _handleNewCustomerEdit(activity, context, provider);
         break;
+      case 'EXISTING CUSTOMER':
+        _handleExistingCustomerEdit(activity, context, provider);
+        break;
       case 'PRODUCT RETURN':
         _handleProductReturnEdit(activity, context, provider);
         break;
@@ -1559,6 +1583,41 @@ provider.fetchPhoneOrderJobRoles();
         builder: (context) => CustomerFormScreen(
           id: activity.customerId,
           from: "New",
+          isEditing: true,
+          existingMobileNumbers: provider.fetchedMobileNumbers,
+          existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+          existingManualWhatsApp: provider.fetchedWhatsAppNumbers,
+        ),
+      ),
+    );
+  }
+
+  // Existing Customer edit flow - using CustomerFormScreen
+  void _handleExistingCustomerEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) async {
+    // Fetch data for editing the customer
+    provider.getCoupenProducts(activity.customerRegion);
+
+    await provider.fetchDataForEdit(context, activity.customerId);
+
+    // Print debug information
+    print(
+        "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
+
+    // Fetch routes for the selected region
+    provider.fetchRoutes(context, provider.regionName);
+
+    // Fetch bottle price calculation based on weekly consumption
+    provider
+        .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+
+    // Navigate to CustomerFormScreen for editing
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CustomerFormScreen(
+          id: activity.customerId,
+          from: "Existing",
           isEditing: true,
           existingMobileNumbers: provider.fetchedMobileNumbers,
           existingWhatsAppIndexes: {}, // First mobile number is WhatsApp

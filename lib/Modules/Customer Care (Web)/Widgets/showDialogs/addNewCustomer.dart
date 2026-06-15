@@ -3100,9 +3100,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 child: Text('No job roles available'));
                           }
 
-                          return log.selectedIndex == 0
-                              ? _buildAssignmentSection(provider)
-                              : const SizedBox(); // pass provider to use the list
+                          return _buildAssignmentSection(provider);
                         },
                       ),
 
@@ -4420,7 +4418,7 @@ Map<String, dynamic> validateForm(
   //   validationResult['errors']['currentPrice'] =
   //   'Current Price is required';
   // }
-  if (log.selectedIndex == 0) {
+  if (log.selectedIndex == 0 || log.selectedIndex == 1) {
     if (!assignTo.any((e) => e.isJobRollSelected)) {
       validationResult['isValid'] = false;
       validationResult['errors']['Assigned'] = 'Assigned to is required';

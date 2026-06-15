@@ -417,6 +417,20 @@ class LeftSidebar extends StatelessWidget {
                             .resetAndFetchActivities(carePro.selectedCategory);
                       },
                     ),
+                    _buildMenuItem(
+                      icon: "assets/icons/personBlkColor.jpg",
+                      title: 'Existing Customer',
+                      count: 10,
+                      isSelected: provider.selectedCategory == 'Existing Customer',
+                      onTap: () => provider.selectCategory('Existing Customer'),
+                      onTapExtra: () {
+                        final carePro =
+                        context.read<CustomerCareWebMainProvider>();
+                        carePro.clearActivityController();
+                        carePro
+                            .resetAndFetchActivities(carePro.selectedCategory);
+                      },
+                    ),
 
                     // _buildMenuItem(
                     //   icon: "assets/icons/all.png",
@@ -6081,7 +6095,7 @@ Future<void> handleSearchForCustomerMaster(
 
       print("Calling fetchCustomerDetailsNewStructure with: $searchText");
       var customers =
-      await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+      await carePro.fetchCustomerDetailsNewStructure(searchText, context, navigateOnEmpty: false);
       print("Customers returned: $customers");
       print("Customers fetched: ${customers?.length ?? 0}");
 

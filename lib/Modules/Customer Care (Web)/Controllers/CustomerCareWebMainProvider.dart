@@ -4524,8 +4524,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final paymentTerm = selectedPaymentTerm ?? paymentTermOptions.first;
           map["PAYMENT_MODE"] = paymentMode;
           map["PAYMENT_TERM"] = paymentTerm;
-          print(
-              "💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
+          print("💾 Saving Payment Mode: $paymentMode, Payment Term: $paymentTerm");
           print(
               "   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
@@ -5085,11 +5084,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CUSTOMER_ID"] = connectionAddedBy;
         }
         map["ROUTE"] = _selectedRoutes ?? "";
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc(id),
-          map,
-          SetOptions(merge: true),
-        );
+        if (designationID == selectedJobRoll.jobRollID) {
+          batch.set(
+            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+        } else {
+          batch.set(
+            db.collection("CUSTOMER_CARE_LOGS").doc(id),
+            map,
+            SetOptions(merge: true),
+          );
+        }
       }
       print(currentSupplierController.text);
       print("currentSupplierController.text");
@@ -10190,6 +10197,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       type = "OTHERCALL";
     } else if (type == "On Vacation") {
       type = "MARK VACATION";
+    }
+    else if (type == "Existing Customer") {
+      type = "EXISTING CUSTOMER";
     }
 
     resetActivityFilters();
