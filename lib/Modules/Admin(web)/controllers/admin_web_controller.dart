@@ -1555,7 +1555,12 @@ class AdminWebProvider with ChangeNotifier {
             (map['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
         final dynamic phoneData = map['CUSTOMER_PHONE'];
         final List<String> customerPhone = _parseStringList(phoneData) ?? [];
-
+        print('----------------');
+        print('Doc ID: ${doc.id}');
+        print('REQUIRED_BOTTLES: ${map["REQUIRED_BOTTLES"]} (${map["REQUIRED_BOTTLES"].runtimeType})');
+        print('CUSTOMER_PRICE: ${map["CUSTOMER_PRICE"]} (${map["CUSTOMER_PRICE"].runtimeType})');
+        print('CURRENT_PRICE: ${map["CURRENT_PRICE"]} (${map["CURRENT_PRICE"].runtimeType})');
+        print('CURRENT_WEEKLY_CONSUMPTION: ${map["CURRENT_WEEKLY_CONSUMPTION"]} (${map["CURRENT_WEEKLY_CONSUMPTION"].runtimeType})');
         newEnquiries.add(AdminEnquiryModel(
           1,
           doc.id,
@@ -1575,8 +1580,8 @@ class AdminWebProvider with ChangeNotifier {
           map["FOLLOWUP_STATUS"] ?? '',
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
-          map["REQUIRED_BOTTLES"] ?? 0,
-          map["REQUIRED_BOTTLES"] ?? 0,
+            _parseInt(map["REQUIRED_BOTTLES"]),
+                _parseInt(map["REQUIRED_BOTTLES"]),
           map["CUSTOMER_PRICE"] ?? 0,
           enquiryDate,
           followUpDate,
