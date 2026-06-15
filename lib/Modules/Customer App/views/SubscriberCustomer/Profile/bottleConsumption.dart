@@ -289,6 +289,7 @@ class bottleConsumption extends StatelessWidget {
                                         sizedBoxHT10,
                                         Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
                                             builder: (ctx, salesmanPro, agreementPro, _) {
+                                          final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" || (customerData.creditCustomerStatus?.isEmpty ?? true));
                                           return TextButton.icon(
                                             onPressed: () {
                                               if (agreementPro.isGeneratePdf) {
@@ -302,14 +303,17 @@ class bottleConsumption extends StatelessWidget {
                                                     customerData: customerData,
                                                     billId: item.billId,
                                                     consumption: item,
+                                                    showDeliveryNote: showDeliveryNote,
                                                   );
                                                 },
                                               );
                                             },
                                             icon: const Icon(Icons.download, color: Color(0xFF3949AB)),
-                                            label: const Text(
-                                              'Download Invoice',
-                                              style: TextStyle(
+                                            label: Text(
+                                              showDeliveryNote
+                                                  ? 'Download Delivery Note'
+                                                  : 'Download Invoice',
+                                              style: const TextStyle(
                                                   color: Color(0xFF3949AB)),
                                             ),
                                           );

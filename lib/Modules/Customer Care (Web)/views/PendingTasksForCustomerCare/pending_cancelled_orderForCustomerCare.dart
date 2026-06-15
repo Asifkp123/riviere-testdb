@@ -584,7 +584,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                                                 builder: (context) {
                                                   return Reschedule_ShowDialog(
                                                     docID: activity.id,
-                                                    date: activity.rescheduledDate,
+                                                    date: activity.phoneOrderRescheduledDate,
                                                     index: index,
                                                   );
                                                 },

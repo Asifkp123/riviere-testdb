@@ -1033,7 +1033,7 @@ Widget ServiceAgreementForAdmin(BuildContext context) {
           ? ListView.builder(
               itemCount: adminPro.serviceAgreementsByAdmin.length,
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              // physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 var item = adminPro.serviceAgreementsByAdmin[index];
                 return InkWell(

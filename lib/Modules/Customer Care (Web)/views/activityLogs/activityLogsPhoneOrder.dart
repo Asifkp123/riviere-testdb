@@ -895,91 +895,7 @@ class Activitylogsphoneorder extends StatelessWidget {
 
                                                 for (var product
                                                     in activity.productModel) {
-                                                  if (product.productCategory
-                                                              ?.toLowerCase() ==
-                                                          'accessories' &&
-                                                      product.quantity !=
-                                                          null &&
-                                                      product.quantity! > 0) {
-                                                    productsList.add({
-                                                      'name':
-                                                          product.productName,
-                                                      'quantity': product
-                                                          .quantity
-                                                          .toString(),
-                                                    });
-
-                                                    print(
-                                                        "🟢 Added accessory: ${product.productName}");
-                                                  }
-                                                }
-                                                for (var product in tValue
-                                                    .petBottlesListNew) {
-                                                  var matchedProduct = activity
-                                                      .productModel
-                                                      .firstWhere(
-                                                    (p) =>
-                                                        p.productID ==
-                                                        product.productId,
-                                                    orElse: () =>
-                                                        SelectedProduct(
-                                                            productID: '',
-                                                            productName: '',
-                                                            productCategory: '',
-                                                            price: '',
-                                                            quantity: 0),
-                                                  );
-                                                  if (matchedProduct.quantity >
-                                                      0) {
-                                                    productsList.add({
-                                                      'name':
-                                                          product.productName,
-                                                      'quantity': matchedProduct
-                                                          .quantity
-                                                          .toString(),
-                                                    });
-                                                  }
-                                                }
-
-                                                for (var product
-                                                    in activity.productModel) {
-                                                  if (product.productCategory
-                                                              ?.toLowerCase()
-                                                              .contains(
-                                                                  'gallon') ==
-                                                          true &&
-                                                      product.quantity !=
-                                                          null &&
-                                                      product.quantity! > 0) {
-                                                    productsList.add({
-                                                      'name':
-                                                          product.productName,
-                                                      'quantity': product
-                                                          .quantity
-                                                          .toString(),
-                                                    });
-
-                                                    print(
-                                                        "🟢 Added five gallon: ${product.productName}");
-                                                  }
-                                                }
-
-                                                for (var product
-                                                    in activity.productModel) {
-                                                  String? category = product
-                                                      .productCategory
-                                                      ?.toLowerCase();
-                                                  bool isCoupon =
-                                                      (category == 'coupons' ||
-                                                              category ==
-                                                                  'coupon') ||
-                                                          (product.couponId !=
-                                                                  null &&
-                                                              product.couponId!
-                                                                  .isNotEmpty);
-
-                                                  if (isCoupon &&
-                                                      product.quantity !=
+                                                  if (product.quantity !=
                                                           null &&
                                                       product.quantity! > 0) {
                                                     bool alreadyAdded =
@@ -995,8 +911,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                             .quantity
                                                             .toString(),
                                                       });
-                                                      print(
-                                                          "🟢 Added coupon to table in activityLogsPhoneOrder: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
                                                     }
                                                   }
                                                 }

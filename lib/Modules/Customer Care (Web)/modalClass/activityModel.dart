@@ -92,6 +92,7 @@ class ActivityModel {
   String addedByBuildingNumber;
   String vacationStatus;
   String complaintStatus;
+  String phoneOrderRescheduledDate;
   String rescheduledDate;
   int customerDsrBottles;
   String attentingBy;
@@ -234,6 +235,7 @@ class ActivityModel {
     this.addedByBuildingNumber,
     this.vacationStatus,
     this.complaintStatus,
+    this.phoneOrderRescheduledDate,
     this.rescheduledDate,
     this.customerDsrBottles,
     this.attentingBy,
@@ -521,19 +523,36 @@ class ActivityModel {
       }
     }
     // Handle SCHEDULED DATE
-    String scheduledDate = "";
+    String phoneScheduledDate = "";
     if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null &&
         map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
       if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
-        scheduledDate = DateFormat('dd-MM-yyyy').format(
+        phoneScheduledDate = DateFormat('dd-MM-yyyy').format(
             (map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
       } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
         try {
           DateTime parsedDate =
               DateTime.parse(map["PHONE_ORDER_RESCHEDULED_DATE"]);
-          scheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
         } catch (e) {
-          scheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
+          phoneScheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
+        }
+      }
+    }
+
+    String reScheduledDate = "";
+    if (map["RESCHEDULED_DATE"] != null &&
+        map["RESCHEDULED_DATE"] != null) {
+      if (map["RESCHEDULED_DATE"] is Timestamp) {
+        reScheduledDate = DateFormat('dd-MM-yyyy').format(
+            (map["RESCHEDULED_DATE"] as Timestamp).toDate());
+      } else if (map["RESCHEDULED_DATE"] is String) {
+        try {
+          DateTime parsedDate =
+          DateTime.parse(map["RESCHEDULED_DATE"]);
+          reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          reScheduledDate = map["RESCHEDULED_DATE"];
         }
       }
     }
@@ -899,7 +918,8 @@ class ActivityModel {
       addedByBuildingNumber,
       map["VACATION_STATUS"]?.toString() ?? "-",
       map["COMPLAINT_STATUS"]?.toString() ?? "-",
-      scheduledDate,
+      phoneScheduledDate,
+      reScheduledDate,
       int.tryParse(map["DSR_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["ATTENDED_BY"] ?? "",
       cancelledOrderStatus,
@@ -975,7 +995,7 @@ class ActivityModel {
         'newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate,'
         ' calledTime: $calledTime, subIssue: $subIssue, subDetailIssue: $subDetailIssue, mainIssue: $mainIssue, createdDateTime: $createdDateTime, phoneOrderDeliveryStatus: $phoneOrderDeliveryStatus, phoneOrderTransactionStatus: $phoneOrderTransactionStatus,'
         ' customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute,'
-        ' addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, acknowledgedBy: $acknowledgedBy, completedBy: $completedBy, remarks: $remarks)';
+        ' addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $phoneOrderRescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, acknowledgedBy: $acknowledgedBy, completedBy: $completedBy, remarks: $remarks)';
   }
 
   String get correspondedStatus {

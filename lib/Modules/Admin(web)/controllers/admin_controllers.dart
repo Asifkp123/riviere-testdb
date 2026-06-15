@@ -16625,7 +16625,8 @@ class AdminProvider with ChangeNotifier {
 
   void clearRoutePagination() {
     _selectedRouteNoForReport = "";
-
+    _selectedRegions='All';
+    searchRouteController.clear();
     routePages.clear();
     routeCurrentPageIndex = 0;
     routeLastDocument = null;

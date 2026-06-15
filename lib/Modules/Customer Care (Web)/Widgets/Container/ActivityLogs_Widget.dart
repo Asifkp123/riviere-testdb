@@ -74,7 +74,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
-                              value.resetFilterActivityLogsFilters();
+                              value.resetActivityLogsFilters();
                               value.applyInitalActivityLogs("ALL");
                               // value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
@@ -1083,9 +1083,10 @@ class ActivityLogs_Widget extends StatelessWidget {
               ],
             ),
             sizedBoxHT15,
-            log.vacationStatus == 'ON_VACATION' &&
-                (log.vacationToDate_dateTime?.isAfter(DateTime.now()) ??
-                    false)
+            log.vacationStatus == 'ON_VACATION'
+          // &&
+                // (log.vacationToDate_dateTime?.isAfter(DateTime.now()) ??
+                //     false)
                 ? Consumer<ActivityLogsProvider>(
                 builder: (context1, value10, child) {
                   return Align(

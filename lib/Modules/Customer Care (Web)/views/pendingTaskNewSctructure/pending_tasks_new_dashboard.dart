@@ -426,6 +426,25 @@ class LeftSidebar extends StatelessWidget {
                     Consumer<PendingTasksProvider>(
                         builder: (context, pendingTasksProvider, child) {
                       return _buildMenuItem(
+                        icon: "assets/icons/newCustomerBlkColor.png",
+                        title: 'Existing Customer',
+                        count: pendingTasksProvider
+                            .getCountForCallType('EXISTING CUSTOMER'),
+                        isSelected: provider.selectedCategory == 'Existing Customer',
+                        onTap: ()  =>  provider.selectCategory(
+                            'Existing Customer', context),
+                        onTapExtra: () {
+                          final carePro =
+                              context.read<CustomerCareWebMainProvider>();
+                          carePro.clearActivityController();
+                          carePro.resetAndFetchActivities(
+                              carePro.selectedCategory);
+                        },
+                      );
+                    }),
+                    Consumer<PendingTasksProvider>(
+                        builder: (context, pendingTasksProvider, child) {
+                      return _buildMenuItem(
                         icon: "assets/icons/newCusBlkColor.jpg",
                         title: 'New Connection',
                         count: pendingTasksProvider
@@ -1938,6 +1957,16 @@ class StatusSummaryBar extends StatelessWidget {
               provider.newCustomer_PendingCount,
         };
 
+      case 'Existing Customer':
+        return {
+          'completed': provider.existingCustomer_ActiveCount,
+          'attending': provider.existingCustomer_AttendingCount,
+          'pending': provider.existingCustomer_PendingCount,
+          'total': provider.existingCustomer_ActiveCount +
+              provider.existingCustomer_AttendingCount +
+              provider.existingCustomer_PendingCount,
+        };
+
       case 'New Connection':
         return {
           'completed': 0, // No completed count available
@@ -1989,6 +2018,7 @@ class StatusSummaryBar extends StatelessWidget {
           'total': (provider.ticketRaised_ResolvedCount +
                   provider.callBack_ResolvedCount +
                   provider.newCustomer_ActiveCount +
+                  provider.existingCustomer_ActiveCount +
                   provider.locationShifted_VerifiedCount +
                   provider.serviceRequest_ResolvedCount) +
               provider.otherCall_CompletedCount +
@@ -1997,6 +2027,7 @@ class StatusSummaryBar extends StatelessWidget {
                   provider.phoneOrders_AttendingCount +
                   provider.locationShifted_AttentingCount +
                   provider.newCustomer_AttendingCount +
+                  provider.existingCustomer_AttendingCount +
                   provider.serviceRequest_AttendingCount +
                   provider.otherCall_AttentingCount +
                   provider.returnProduct_AttentingCount +
@@ -2006,6 +2037,7 @@ class StatusSummaryBar extends StatelessWidget {
                   provider.phoneOrders_PendingCount +
                   provider.locationShifted_PendingCount +
                   provider.newCustomer_PendingCount +
+                  provider.existingCustomer_PendingCount +
                   provider.serviceRequest_PendingCount +
                   provider.otherCall_PendingCount +
                   provider.returnProduct_PendingCount +
@@ -2014,6 +2046,7 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.ticketRaised_ResolvedCount +
               provider.callBack_ResolvedCount +
               provider.newCustomer_ActiveCount +
+              provider.existingCustomer_ActiveCount +
               provider.locationShifted_VerifiedCount +
               provider.serviceRequest_ResolvedCount +
               provider.otherCall_CompletedCount,
@@ -2023,6 +2056,7 @@ class StatusSummaryBar extends StatelessWidget {
               provider.phoneOrders_AttendingCount +
               provider.locationShifted_AttentingCount +
               provider.newCustomer_AttendingCount +
+              provider.existingCustomer_AttendingCount +
               provider.serviceRequest_AttendingCount +
               provider.otherCall_AttentingCount +
               provider.returnProduct_AttentingCount +
@@ -2032,6 +2066,7 @@ class StatusSummaryBar extends StatelessWidget {
               provider.phoneOrders_PendingCount +
               provider.locationShifted_PendingCount +
               provider.newCustomer_PendingCount +
+              provider.existingCustomer_PendingCount +
               provider.serviceRequest_PendingCount +
               provider.otherCall_PendingCount +
               provider.returnProduct_PendingCount +

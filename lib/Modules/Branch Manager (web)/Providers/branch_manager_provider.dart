@@ -1046,19 +1046,35 @@ class BranchManagerProvider extends ChangeNotifier {
         String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
         // Handle SCHEDULED DATE
-        String rescheduledDate = "-";
+        String phoneRescheduledDate = "-";
         if (map["PHONE_ORDER_SCHEDULED_DATE"] != null &&
             map["PHONE_ORDER_SCHEDULED_DATE"] != null) {
           if (map["PHONE_ORDER_SCHEDULED_DATE"] is Timestamp) {
-            rescheduledDate = DateFormat('dd-MM-yyyy').format(
+            phoneRescheduledDate = DateFormat('dd-MM-yyyy').format(
                 (map["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate());
           } else if (map["PHONE_ORDER_SCHEDULED_DATE"] is String) {
             try {
               DateTime parsedDate =
                   DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
+              phoneRescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              phoneRescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
+            }
+          }
+        }
+        String rescheduledDate = "-";
+        if (map["RESCHEDULED_DATE"] != null &&
+            map["RESCHEDULED_DATE"] != null) {
+          if (map["RESCHEDULED_DATE"] is Timestamp) {
+            rescheduledDate = DateFormat('dd-MM-yyyy').format(
+                (map["RESCHEDULED_DATE"] as Timestamp).toDate());
+          } else if (map["RESCHEDULED_DATE"] is String) {
+            try {
+              DateTime parsedDate =
+                  DateTime.parse(map["RESCHEDULED_DATE"]);
               rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
-              rescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
+              rescheduledDate = map["RESCHEDULED_DATE"];
             }
           }
         }
@@ -1226,6 +1242,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
           map["VACATION_STATUS"]?.toString() ?? "",
           map["COMPLAINT_STATUS"]?.toString() ?? "",
+          phoneRescheduledDate,
           rescheduledDate,
           int.tryParse(map["DSR_BOTTLES"]?.toString() ?? "0") ?? 0,
           map["ATTENDED_BY_NAME"]?.toString() ?? "",

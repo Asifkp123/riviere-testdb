@@ -2495,8 +2495,8 @@ print(" task.selectedChannel");
             ),
             const SizedBox(height: 16),
             Text(
-              task.rescheduledDate.isNotEmpty
-                  ? 'Order rescheduled to ${task.rescheduledDate}'
+              task.phoneOrderRescheduledDate.isNotEmpty
+                  ? 'Order rescheduled to ${task.phoneOrderRescheduledDate}'
                   : 'No reschedule reason provided',
               style: GoogleFonts.poppins(
                 color: black1111,

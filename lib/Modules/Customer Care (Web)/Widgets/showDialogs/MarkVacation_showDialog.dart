@@ -133,24 +133,24 @@ class MarkVacation_showDialog extends StatelessWidget {
               ),
 
               sizedBoxHT10,
-              Row(
-                children: [
-                  Text_Widget(
-                    text: "Add Vacation Date",
-                    fontSize: font10,
-                    fontweight: wt400,
-                    color: grey9B9B,
-                  ),
-                  Text(
-                    ' *',
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontSize: font10,
-                    ),
-                  ),
-                ],
-              ),
-              sizedBoxHT5,
+              // Row(
+              //   children: [
+              //     Text_Widget(
+              //       text: "Add Vacation Date",
+              //       fontSize: font10,
+              //       fontweight: wt400,
+              //       color: grey9B9B,
+              //     ),
+              //     Text(
+              //       ' *',
+              //       style: TextStyle(
+              //         color: Colors.red,
+              //         fontSize: font10,
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              // sizedBoxHT5,
               SizedBox(
                 width: double.infinity,
                 child: Column(
@@ -159,25 +159,60 @@ class MarkVacation_showDialog extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.only(left: 12, top: 2),
-                          height: height / 15,
-                          width: width / 3.9,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: VacationStartDateWidget(),
+                        Column(
+                          crossAxisAlignment:CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text_Widget(
+                                  text: "Add Vacation Date",
+                                  fontSize: font10,
+                                  fontweight: wt400,
+                                  color: grey9B9B,
+                                ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: font10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT5,
+                            Container(
+                              padding: const EdgeInsets.only(left: 12, top: 2),
+                              height: height / 15,
+                              width: width / 3.9,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
+                              ),
+                              child: VacationStartDateWidget(),
+                            ),
+                          ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.only(left: 12, top: 2),
-                          height: height / 15,
-                          width: width / 3.9,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: VacationEndDateWidget(),
+                        Column(
+                          crossAxisAlignment:CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Add To Date",
+                              fontSize: font10,
+                              fontweight: wt400,
+                              color: grey9B9B,
+                            ),
+                            sizedBoxHT5,
+                            Container(
+                              padding: const EdgeInsets.only(left: 12, top: 2),
+                              height: height / 15,
+                              width: width / 3.9,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
+                              ),
+                              child: VacationEndDateWidget(),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -252,8 +287,9 @@ class MarkVacation_showDialog extends StatelessWidget {
                         SizedBox(width: 15),
                         Selector<CustomerCareWebMainProvider, bool>(
                           selector: (_, provider) =>
-                          provider.vacationFromDate != null &&
-                              provider.vacationToDate != null,
+                          provider.vacationFromDate != null ,
+                              // &&
+                              // provider.vacationToDate != null,
                               // &&provider.vacationNextDeliveryDate != null,
                           builder: (context, isEnabled, child) {
                             final provider = context.watch<CustomerCareWebMainProvider>();
@@ -432,17 +468,17 @@ class EditMarkVacation_showDialog extends StatelessWidget {
           ),
 
           sizedBoxHT10,
-          Row(
-            children: [
-              Text_Widget(
-                text: "Add Vacation Date",
-                fontSize: font10,
-                fontweight: wt400,
-                color: grey9B9B,
-              ),
-            ],
-          ),
-          sizedBoxHT5,
+          // Row(
+          //   children: [
+          //     Text_Widget(
+          //       text: "Add Vacation Date",
+          //       fontSize: font10,
+          //       fontweight: wt400,
+          //       color: grey9B9B,
+          //     ),
+          //   ],
+          // ),
+          // sizedBoxHT5,
           SizedBox(
             width: double.infinity,
             child: Column(
@@ -451,25 +487,49 @@ class EditMarkVacation_showDialog extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.only(left: 12, top: 2),
-                      height: height / 15,
-                      width: width / 3.9,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: VacationStartDateWidget(),
+                    Column(
+                      crossAxisAlignment:CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Add Vacation Date",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxHT5,
+                        Container(
+                          padding: const EdgeInsets.only(left: 12, top: 2),
+                          height: height / 15,
+                          width: width / 3.9,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: VacationStartDateWidget(),
+                        ),
+                      ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.only(left: 12, top: 2),
-                      height: height / 15,
-                      width: width / 3.9,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: VacationEndDateWidget(),
+                    Column(
+                      crossAxisAlignment:CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Add To Date",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxHT5,
+                        Container(
+                          padding: const EdgeInsets.only(left: 12, top: 2),
+                          height: height / 15,
+                          width: width / 3.9,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: VacationEndDateWidget(),
+                        ),
+                      ],
                     ),
                   ],
                 ),
