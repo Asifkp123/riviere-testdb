@@ -74,7 +74,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
-                              value.resetFilterActivityLogsFilters();
+                              value.resetActivityLogsFilters();
                               value.applyInitalActivityLogs("ALL");
                               // value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);

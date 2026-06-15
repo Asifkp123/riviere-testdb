@@ -1005,8 +1005,13 @@ class ActivityLogsProvider with ChangeNotifier {
         59,
       );
     } else {
-      fromDate = DateTime.now().subtract(const Duration(days: 180));
-      toDate = DateTime.now();
+      if (selectedCustomerID.isNotEmpty) {
+        fromDate = null;
+        toDate = null;
+      } else {
+        fromDate = DateTime.now().subtract(const Duration(days: 180));
+        toDate = DateTime.now();
+      }
     }
     print(fromDate);
     print(toDate);
@@ -1055,8 +1060,13 @@ class ActivityLogsProvider with ChangeNotifier {
   void selectMonth(String month) {
     selectedMonth = month;
     if (selectedMonth == "Select Month") {
-      fromDate = DateTime.now().subtract(const Duration(days: 180));
-      toDate = DateTime.now();
+      if (selectedCustomerID.isNotEmpty) {
+        fromDate = null;
+        toDate = null;
+      } else {
+        fromDate = DateTime.now().subtract(const Duration(days: 180));
+        toDate = DateTime.now();
+      }
     } else {
       int monthIndex = _getMonthIndex(month);
       fromDate = DateTime(DateTime.now().year, monthIndex, 1);
@@ -1944,8 +1954,13 @@ class ActivityLogsProvider with ChangeNotifier {
     print("======= RESETTING FILTERS =======");
 
     // Reset date filters
-    fromDate = DateTime.now().subtract(const Duration(days: 180));
-    toDate = DateTime.now();
+    if (selectedCustomerID.isNotEmpty) {
+      fromDate = null;
+      toDate = null;
+    } else {
+      fromDate = DateTime.now().subtract(const Duration(days: 180));
+      toDate = DateTime.now();
+    }
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
 
@@ -3380,18 +3395,13 @@ class ActivityLogsProvider with ChangeNotifier {
   // }
 
   void resetFilterActivityLogsFilters() {
-    isActivityLogsFilterActive = false;
-    DateTime day = DateTime.now();
-    DateTime firstDate = day.subtract(const Duration(days: 180));
-
-    fromDate = firstDate;
-    toDate = day;
-    notifyListeners();
+    resetActivityLogsFilters();
   }
 
   setSecondFilter(int index) {
     selectedTabIndex = index;
-    selectedWeek = 'Select Month';
+    selectedWeek = 'Select Week';
+    selectedMonth = 'Select Month';
 
     notifyListeners();
   }
