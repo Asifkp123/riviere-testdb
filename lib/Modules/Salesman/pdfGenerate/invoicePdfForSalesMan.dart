@@ -402,9 +402,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20App/Models/myOrdersModel.dart';
 
 import '../../../Constants/my_functions.dart';
-import '../../Customer App/Models/myOrdersModel.dart';
+
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
@@ -1522,27 +1523,22 @@ class InvoicePdfExport {
     final fontMedium = await PdfGoogleFonts.interMedium();
 
     final List<_PdfItem> tableItems = [];
-    if (showDeliveryNote) {
-      tableItems.addAll(
-          _getPdfTableItems(salesmanPro, customerData, isDeliveryNote: true));
-    } else {
-      for (final item in billedProduct) {
-        double rate = item.plan == "Facility" ? 0.0 : item.price;
-        tableItems.add(
-          _PdfItem(
-            itemName: item.category.isNotEmpty
-                ? "${item.name} (${item.category})"
-                : item.name,
-            saleType: item.plan == "Facility" ? "Facility" : "Sale",
-            price: rate,
-            quantity: item.quantity,
-            amount: rate * item.quantity,
-            uom: item.piecesCount != null && item.piecesCount! > 0
-                ? "${item.piecesCount} PCS"
-                : "1 PCS",
-          ),
-        );
-      }
+    for (final item in billedProduct) {
+      double rate = item.plan == "Facility" ? 0.0 : item.price;
+      tableItems.add(
+        _PdfItem(
+          itemName: item.category.isNotEmpty
+              ? "${item.name} (${item.category})"
+              : item.name,
+          saleType: item.plan == "Facility" ? "Facility" : "Sale",
+          price: rate,
+          quantity: item.quantity,
+          amount: rate * item.quantity,
+          uom: item.piecesCount != null && item.piecesCount! > 0
+              ? "${item.piecesCount} PCS"
+              : "1 PCS",
+        ),
+      );
     }
 
     pdf.addPage(
@@ -1715,6 +1711,7 @@ class InvoicePdfExport {
     required ConsumptionModel consumption,
     required CustomerDetailsModel customerData,
     required String billId,
+    bool showDeliveryNote = false,
   }) async {
     final pdf = pw.Document();
     final logoImage = await _loadLogoImage();
@@ -1776,7 +1773,7 @@ class InvoicePdfExport {
           return _buildInvoicePdfPage(
             customerData: customerData,
             billId: billId,
-            title: "Tax Invoice",
+            title: showDeliveryNote ? "Delivery Note" : "Tax Invoice",
             tableItems: tableItems,
             logoImage: logoImage,
             font: font,
