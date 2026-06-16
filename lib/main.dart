@@ -22,7 +22,6 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inv
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
-import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
@@ -73,12 +72,14 @@ import 'Constants/navigator_key.dart';
 import 'Constants/web_splashscreen.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'Modules/Branch Manager (web)/views/SplashScreen/splashScreenForBM.dart';
 import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
+import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
@@ -93,8 +94,10 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
+import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
@@ -112,6 +115,7 @@ import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
 import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 
@@ -486,18 +490,10 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => AuthProviderForServiceTechnician(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => MapProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => Servicerequestcontrollers(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => FinanaceManagerMainProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => StoreManagerNotificationProvider(),
-    ),
+    ChangeNotifierProvider(create: (context) => MapProvider(),),
+    ChangeNotifierProvider(create: (context) => Servicerequestcontrollers(),),
+    ChangeNotifierProvider(create: (context) => FinanaceManagerMainProvider(),),
+    ChangeNotifierProvider(create: (context) => StoreManagerNotificationProvider(),),
     ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
@@ -570,7 +566,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            // home: SplashScreenForBranchManager(),
+            home: SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),

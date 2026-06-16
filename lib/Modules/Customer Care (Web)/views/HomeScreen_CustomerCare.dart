@@ -1220,92 +1220,6 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                       const SizedBox(
                         height: 67,
                       ),
-                      // Row(
-                      //   mainAxisAlignment: MainAxisAlignment.center,
-                      //   children: context.read<CustomerCareWebMainProvider>().recentSearches.asMap().entries.map((entry) {
-                      //     int index = entry.key;
-                      //     CustomerSearch customer = entry.value;
-                      //
-                      //     return InkWell(
-                      //       onTap: () async {
-                      //
-                      //         handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
-                      //       },
-                      //       child: Padding(
-                      //         padding: const EdgeInsets.only(right: 20, top: 20),
-                      //         child: Stack(
-                      //           children: [
-                      //             Container(
-                      //               width: width / 4.6,
-                      //               height: height / 11,
-                      //               decoration: BoxDecoration(
-                      //                 color: whiteFFFF,
-                      //                 borderRadius: BorderRadius.circular(8),
-                      //                 boxShadow: [
-                      //                   BoxShadow(
-                      //                     color: Colors.grey.withOpacity(0.5),
-                      //                     spreadRadius: -4,
-                      //                     blurRadius: 13,
-                      //                     offset: const Offset(0, 5),
-                      //                   ),
-                      //                 ],
-                      //               ),
-                      //               child: Row(
-                      //                 mainAxisAlignment: MainAxisAlignment.start,
-                      //                 children: [
-                      //                   const Padding(
-                      //                     padding: EdgeInsets.all(8.0),
-                      //                     child: CircleAvatar(
-                      //                       backgroundColor: blue3F9D,
-                      //                       radius: 15,
-                      //                       child: Icon(
-                      //                         Icons.person_2_outlined,
-                      //                         color: whiteFFFF,
-                      //                         size: 20,
-                      //                       ),
-                      //                     ),
-                      //                   ),
-                      //                   sizedBoxWT5,
-                      //                   Column(
-                      //                     mainAxisAlignment: MainAxisAlignment.center,
-                      //                     crossAxisAlignment: CrossAxisAlignment.start,
-                      //                     children: [
-                      //                       Text_Widget(
-                      //                         text: customer.custId,
-                      //                         fontSize: font12,
-                      //                         fontweight: wt500,
-                      //                         color: blue3F9D,
-                      //                       ),
-                      //                       Text_Widget(
-                      //                         text: customer.customerName,
-                      //                         fontSize: font10,
-                      //                         fontweight: wt500,
-                      //                         color: blue3F9D,
-                      //                       ),
-                      //                     ],
-                      //                   )
-                      //                 ],
-                      //               ),
-                      //             ),
-                      //             Positioned(
-                      //               right: 8,
-                      //               top: 8,
-                      //               child: GestureDetector(
-                      //                 onTap: () {
-                      //                   context.read<CustomerCareWebMainProvider>().removeRecentSearch(index);
-                      //                 },
-                      //                 child: const Icon(
-                      //                   Icons.cancel,
-                      //                   color: blue8ED0,
-                      //                 ),
-                      //               ),
-                      //             ),
-                      //           ],
-                      //         ),
-                      //       ),
-                      //     );
-                      //   }).toList(),
-                      // )
 
                       Container(
                         // color: Colors.red,
@@ -1332,9 +1246,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                               .map((entry) {
                             int index = entry.key;
                             CustomerSearch customer = entry.value;
-                            // print("Index: $index, Total: ${context.read<CustomerCareWebMainProvider>().recentSearches.length}, Customer: ${customer.customerName}");
-                            // print( width / 4.6);
-                            // print( height / 20);
+                          
                             return Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 10),
@@ -1551,15 +1463,20 @@ Future<void> handleSearch(
     carePro.notifyListeners();
 
     try {
+      final collectionName = searchText.toUpperCase().startsWith("EN") ? "ENQUIRIES" : "CUSTOMERS";
       var customers =
-          await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+          await carePro.fetchCustomerDetailsNewStructure(
+        searchText,
+        context,
+        collectionName: collectionName,
+      );
       print(customers);
       print("Customers fetched: $customers");
       if (customers != null && customers.isNotEmpty) {
         String? customerStatus =
-            customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+            (customers.first['CUSTOMER_STATUS'] ?? customers.first['ENQUIRY_STATUS'])?.toString() ?? '-';
         String? region = customers.first['REGION']?.toString() ?? '-';
-        String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+        String? cusID = (customers.first['CUSTOMER_ID'] ?? customers.first['ENQUIRY_ID'])?.toString() ?? '-';
         String? routeID = (customers.first['ROUTE_ID'] != null &&
                 customers.first['ROUTE_ID'].toString().isNotEmpty)
             ? customers.first['ROUTE_ID'].toString()

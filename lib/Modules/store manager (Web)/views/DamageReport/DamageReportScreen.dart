@@ -700,6 +700,17 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                           ),
                         ),
                       ):SizedBox(width: 0,),
+
+                      provider.selectedCategory!="Vehicle Damage"?SizedBox(
+                        width: 200,
+                        child: Text(
+                          'Customer Code' ,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ):SizedBox(width: 0,),
                       // Type Column
                       SizedBox(
                         width: 250,
@@ -804,6 +815,13 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               style: TextStyle(fontSize: 14),
             ),
           ):SizedBox(width: 0,),
+          provider.selectedCategory!="Vehicle Damage"?SizedBox(
+            width: 200,
+            child: Text(
+              damage.customerData.customerCode,
+              style: TextStyle(fontSize: 14),
+            ),
+          ):SizedBox(width: 0,),
           // Type Column
           SizedBox(
             width: 250,
@@ -899,6 +917,12 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           SizedBox(width: 200,
             child: Text(
               damage.customerData.customerName,
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
+          SizedBox(width: 200,
+            child: Text(
+              damage.customerData.customerCode,
               style: TextStyle(fontSize: 14),
             ),
           ),

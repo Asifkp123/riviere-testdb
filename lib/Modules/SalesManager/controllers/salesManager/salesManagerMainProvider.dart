@@ -11434,21 +11434,15 @@ class SalesManagerMainProvider with ChangeNotifier {
       List<EnquiryModel> tempEnquiryList = [];
 
       for (var doc in docs) {
-
         var map = doc.data();
 
         String customerPhone = "";
 
         if (map["CUSTOMER_PHONE"] is String) {
-
           customerPhone = map["CUSTOMER_PHONE"] ?? "";
-
         } else if (map["CUSTOMER_PHONE"] is List) {
-
           customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
-              ? (map["CUSTOMER_PHONE"] as List)
-              .first
-              .toString()
+              ? (map["CUSTOMER_PHONE"] as List).first.toString()
               : "";
         }
 
@@ -11458,7 +11452,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["BUILDING_ID"] ?? "",
-            map["SORT_NUMBER"] ?? 0,
+            _parseToInt(map["SORT_NUMBER"]),
             map["CUSTOMER_NAME"] ?? "",
             customerPhone,
             map["CUSTOMER_ID"] ?? "",
@@ -11474,15 +11468,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["FLOOR"] ?? "",
             _parseToInt(map["REQUIRED_BOTTLES"]),
             _parseToInt(map["DSR_BOTTLES"]),
-            (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-            (map["ENQUIRY_DATE"] as Timestamp?)
-                ?.toDate() ??
-                DateTime.now(),
-            (map["FOLLOW_UP_DATE"] as Timestamp?)
-                ?.toDate() ??
-                DateTime.now(),
-            (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)
-                ?.toDate() ??
+            _parseToDouble(map["CUSTOMER_PRICE"]),
+            (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
                 DateTime.now(),
             map["WHATSAPP_NUMBER"] ?? "",
             map["DELIVERY_DAY"] != null
@@ -11494,8 +11483,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["MAIN_ROAD"] ?? "",
             map["ADDED_BY_NAME"] ?? "",
             "",
-            map["LATITUDE"] ?? 0,
-            map["LONGITUDE"] ?? 0,
+            _parseToDouble(map["LATITUDE"]),
+            _parseToDouble(map["LONGITUDE"]),
             map["ADDED_ADMIN_TYPE"] ?? "",
             map["REGION"] ?? "",
             map["LAND_MARK"] ?? "",
@@ -11516,7 +11505,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       enquirySM.addAll(tempEnquiryList);
 
       _applyLocalEnquiryFilter();
-
     } catch (e) {
 
       debugPrint("Error: $e");

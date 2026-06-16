@@ -7766,17 +7766,23 @@ class CashierProvider with ChangeNotifier {
     final searchText = creditSearchController.text.toLowerCase().trim();
 
     filteredSettlements = creditSettlements.where((e) {
-      final name = e.addedByName?.toLowerCase() ?? '';
-      final routeNo = e.salesmanRoute ?? '';
-      final date = e.addedByDate; // adjust field name if different
+      final cashierName = e.addedByName?.toLowerCase() ?? '';
+      final salesmanName = e.salesmanName?.toLowerCase() ?? '';
+      final routeNo = e.salesmanRoute?.toLowerCase() ?? '';
+      final salesmanId = e.salesmanId?.toLowerCase() ?? '';
+      final date = e.addedByDate;
 
-      // Staff name filter
-      final matchesName = searchText.isEmpty || name.contains(searchText);
+      // Search by cashier name, salesman name, route, or salesman ID
+      final matchesName = searchText.isEmpty ||
+          cashierName.contains(searchText) ||
+          salesmanName.contains(searchText) ||
+          routeNo.contains(searchText) ||
+          salesmanId.contains(searchText);
 
-      // Route filter
+      // Route dropdown filter
       final matchesRoute = selectedRouteNo == "Select Route" ||
           selectedRouteNo.isEmpty ||
-          routeNo == selectedRouteNo;
+          e.salesmanRoute == selectedRouteNo;
 
       DateTime dateOnly = DateTime(date.year, date.month, date.day);
 

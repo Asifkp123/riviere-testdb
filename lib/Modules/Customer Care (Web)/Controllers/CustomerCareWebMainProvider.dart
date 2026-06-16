@@ -6151,6 +6151,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       searchLoader = true;
       notifyListeners();
 
+      // Determine the correct ID field based on the search type and prefix
+      String idField = 'CUSTOMER_ID';
+      if (selectedSearchType == "ENQUIRY" && customerIdQuery != null) {
+        if (customerIdQuery.trim().toUpperCase().startsWith('EN')) {
+          idField = 'ENQUIRY_ID';
+        }
+      }
+
       /// ✅ FILTERABLE FIELDS
       final filterableFields = {
         'CUSTOMER_NAME': nameQuery,
@@ -6168,7 +6176,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DELIVERY_DAY': serviceDayQuery,
         'LOCATION': locationNameQuery,
         'CUSTOMER_CATEGORY_LOWERCASE': customerCategoryQuery?.toLowerCase(),
-        'CUSTOMER_ID': customerIdQuery,
+        idField: customerIdQuery,
         'MAIN_ROAD': mainRoadQuery,
         'BUILDING_NUMBER': buildingNoQuery,
       };
@@ -6268,9 +6276,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final targetPage = page ?? searchCurrentPage;
 
+      final indexToUse = selectedSearchType == "ENQUIRY"
+          ? 'enquiry filters'
+          : 'customer care advanced search';
+
       /// ✅ SEARCH PARAMS
       final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
+        indexName: indexToUse,
         query: queryText,
         hitsPerPage: pageSize,
         page: targetPage,
@@ -6289,7 +6301,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final hits = result['hits'] as List;
 
-      print("✅ CUSTOMER SEARCH SUCCESS");
+      print("✅ CUSTOMER/ENQUIRY SEARCH SUCCESS");
 
       /// ✅ PAGINATION
       totalSearchCount = result['nbHits'] ?? hits.length;
@@ -7696,17 +7708,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       errorMessage = '';
       notifyListeners();
 
-      // First, try to find the customer by CUSTOMER_ID
-      // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
-
-      // If no customer found by ID, try finding by phone number
-      // if (querySnapshot.docs.isEmpty) {
+      final idField = (collectionName == "ENQUIRIES" && cusID.toUpperCase().startsWith("EN"))
+          ? "ENQUIRY_ID"
+          : "CUSTOMER_ID";
       var querySnapshot = await db
           .collection(collectionName)
-          .where("CUSTOMER_ID", isEqualTo: cusID)
+          .where(idField, isEqualTo: cusID)
           .get();
-      // }
-
+ 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
@@ -7715,11 +7724,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         remarkSavedBool = tempRemarkController.text.isNotEmpty;
         isEnableRemarkFeild = !remarkSavedBool;
         print(
-            "Customer found in $collectionName with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
-
+            "Customer found in $collectionName with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"] ?? customerDetailsForExistingCustomer!["ENQUIRY_ID"]}");
+ 
         // Clear and fetch coupons from subcollection
         couponData = {};
-        final customerId = data['CUSTOMER_ID']?.toString() ?? '';
+        final customerId = (data['CUSTOMER_ID'] ?? data['ENQUIRY_ID'])?.toString() ?? '';
         couponData = await fetchCouponsForCustomer(customerId,
             collectionName: collectionName);
 
@@ -7773,8 +7782,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
                   DateTime.now(),
 
-          customerId: data['CUSTOMER_ID']?.toString() ?? '-',
-          customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
+          customerId: (data['CUSTOMER_ID'] ?? data['ENQUIRY_ID'])?.toString() ?? '-',
+          customerStatus: (data['CUSTOMER_STATUS'] ?? data['ENQUIRY_STATUS'])?.toString() ?? '-',
           addedById: data['ADDED_BY_ID']?.toString() ?? '-',
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
           addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
@@ -7789,7 +7798,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
 
         print(
-            "Customer found with IDadddddddd: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
+            "Customer found with IDadddddddd: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"] ?? customerDetailsForExistingCustomer!["ENQUIRY_ID"]}");
 
         customerDataListForExistingCustomer.add(customer);
 
@@ -8103,6 +8112,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {String collectionName = "CUSTOMERS",
       bool navigateOnEmpty = true}) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    print("🚀 fetchCustomerDetailsNewStructure Entry: input=$phoneNumber, collection=$collectionName");
     try {
       errorMessage = '';
       isLoadingCustomerData = true;
@@ -8137,13 +8147,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerDataForNewStructireHome = querySnapshot.docs
               .map((doc) {
-                var data = doc.data() as Map<String, dynamic>;
-                if (data.containsKey('CUSTOMER_PHONE') &&
-                    data.containsKey('CUSTOMER_NAME')) {
-                  existingDocIds.add(doc.id);
-                  return data;
-                }
-                return null;
+                var data = Map<String, dynamic>.from(doc.data() as Map);
+                existingDocIds.add(doc.id);
+                return data;
               })
               .whereType<Map<String, dynamic>>()
               .toList();
@@ -8159,35 +8165,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // If no results from phone search (or not a phone pattern), try customer ID search
       if (customerDataForNewStructireHome.isEmpty) {
-        print("hii1111 - Searching by customer ID in $collectionName");
+        final idField = (collectionName == "ENQUIRIES" && phoneNumber.toUpperCase().startsWith("EN"))
+            ? "ENQUIRY_ID"
+            : "CUSTOMER_ID";
+        print("hii1111 - Searching by ID ($idField) in $collectionName");
 
         querySnapshot = await db
             .collection(collectionName)
-            .where("CUSTOMER_ID", isEqualTo: phoneNumber.toUpperCase())
+            .where(idField, isEqualTo: phoneNumber.toUpperCase())
             .get();
 
         print("here1111111144444");
         if (querySnapshot.docs.isNotEmpty) {
-          print("here2222222s - Found results by customer ID");
+          print("here2222222s - Found results by ID");
 
           customerDataForNewStructireHome = querySnapshot.docs
               .map((doc) {
-                var data = doc.data() as Map<String, dynamic>;
-                if (data.containsKey('CUSTOMER_PHONE') &&
-                    data.containsKey('CUSTOMER_NAME')) {
-                  existingDocIds.add(doc.id);
-                  return data;
-                }
-                return null;
+                var data = Map<String, dynamic>.from(doc.data() as Map);
+                existingDocIds.add(doc.id);
+                return data;
               })
               .whereType<Map<String, dynamic>>()
               .toList();
 
+          print("🔍 ID Search returned: ${customerDataForNewStructireHome.length} items");
           // Fetch coupons from subcollection for each customer found by ID
           for (var customerMap in customerDataForNewStructireHome) {
-            final custId = customerMap['CUSTOMER_ID']?.toString() ?? '';
+            final custId = (customerMap['CUSTOMER_ID'] ?? customerMap['ENQUIRY_ID'])?.toString() ?? '';
+            print("🔍 Fetching coupons for ID search item: $custId in $collectionName");
             customerMap['COUPONS'] = await fetchCouponsForCustomer(custId,
                 collectionName: collectionName);
+            print("🔍 Coupons fetched successfully for ID search item: $custId");
           }
         }
       }
@@ -8205,14 +8213,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerDataForNewStructireHome = querySnapshot.docs
               .map((doc) {
-                var data = doc.data() as Map<String, dynamic>;
-                if (data.containsKey('CUSTOMER_PHONE') &&
-                    data.containsKey('CUSTOMER_NAME')) {
-                  existingDocIds.add(doc.id);
-                  return data;
-                }
-                return null;
-              })
+            var data = Map<String, dynamic>.from(doc.data() as Map);
+            existingDocIds.add(doc.id);
+            return data;
+          })
               .whereType<Map<String, dynamic>>()
               .toList();
 
@@ -8224,75 +8228,140 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       }
+      // If still no results, try the other collection as fallback
+        if (customerDataForNewStructireHome.isEmpty) {
+          final fallbackCollection = collectionName == "CUSTOMERS"
+              ? "ENQUIRIES"
+              : "CUSTOMERS";
+          print(
+              "⚠️ Not found in $collectionName. Trying fallback collection: $fallbackCollection");
 
-      // If still no results, show advanced search
-      if (customerDataForNewStructireHome.isEmpty && navigateOnEmpty) {
-        loadMoreCount = 10;
-        callNext(const AdvancedSearch(), context);
-      }
-
-      if (customerDataForNewStructireHome.isNotEmpty) {
-        List<String> customerIds = customerDataForNewStructireHome
-            .map((customer) => customer['CUSTOMER_ID']?.toString() ?? '')
-            .where((id) => id.isNotEmpty)
-            .toList();
-
-        for (var i = 0; i < customerIds.length; i += 10) {
-          var chunk = customerIds.sublist(
-              i, i + 10 > customerIds.length ? customerIds.length : i + 10);
-
-          var connectionIdsQuerySnapshot = await db
-              .collection(collectionName)
-              .where("CONNECTION_IDS", arrayContainsAny: chunk)
-              .get();
-
-          if (connectionIdsQuerySnapshot.docs.isNotEmpty) {
-            customerDataForNewStructireHome.addAll(
-              connectionIdsQuerySnapshot.docs
-                  .where((doc) => !existingDocIds.contains(doc.id))
-                  .map((doc) {
-                    var data = doc.data();
-                    if (data.containsKey('CUSTOMER_PHONE') &&
-                        data.containsKey('CUSTOMER_NAME')) {
-                      existingDocIds.add(doc.id);
-                      return data;
-                    }
-                    return null;
-                  })
+          final isPhone = RegExp(r'^\d{5,12}$').hasMatch(phoneNumber);
+          if (isPhone) {
+            querySnapshot = await db
+                .collection(fallbackCollection)
+                .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+                .get();
+            if (querySnapshot.docs.isNotEmpty) {
+              customerDataForNewStructireHome = querySnapshot.docs
+                  .map((doc) => Map<String, dynamic>.from(doc.data() as Map))
                   .whereType<Map<String, dynamic>>()
-                  .toList(),
-            );
+                  .toList();
+            }
+          }
+
+          if (customerDataForNewStructireHome.isEmpty) {
+            final idField = (fallbackCollection == "ENQUIRIES" &&
+                phoneNumber.toUpperCase().startsWith("EN"))
+                ? "ENQUIRY_ID"
+                : "CUSTOMER_ID";
+            querySnapshot = await db
+                .collection(fallbackCollection)
+                .where(idField, isEqualTo: phoneNumber.toUpperCase())
+                .get();
+            if (querySnapshot.docs.isNotEmpty) {
+              customerDataForNewStructireHome = querySnapshot.docs
+                  .map((doc) => Map<String, dynamic>.from(doc.data() as Map))
+                  .whereType<Map<String, dynamic>>()
+                  .toList();
+            }
+          }
+
+          if (customerDataForNewStructireHome.isEmpty) {
+            querySnapshot = await db
+                .collection(fallbackCollection)
+                .where("CUSTOMER_CODE", isEqualTo: phoneNumber.toUpperCase())
+                .get();
+            if (querySnapshot.docs.isNotEmpty) {
+              customerDataForNewStructireHome = querySnapshot.docs
+                  .map((doc) => Map<String, dynamic>.from(doc.data() as Map))
+                  .whereType<Map<String, dynamic>>()
+                  .toList();
+            }
+          }
+
+          if (customerDataForNewStructireHome.isNotEmpty) {
+            collectionName = fallbackCollection;
+            // Fetch coupons from subcollection for fallback
+            for (var customerMap in customerDataForNewStructireHome) {
+              final custId = (customerMap['CUSTOMER_ID'] ??
+                  customerMap['ENQUIRY_ID'])?.toString() ?? '';
+              customerMap['COUPONS'] = await fetchCouponsForCustomer(custId,
+                  collectionName: collectionName);
+            }
           }
         }
-      }
 
-      if (customerDataForNewStructireHome.isNotEmpty) {
-        print("opopopopopopoopopo");
-        setSelectedIndexNewStructure(0);
-        pro.selectedCustomerID =
-            customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
-        pro.selectedCustomerRegion =
-            customerDataForNewStructireHome[0]['REGION'] ?? '';
+        // If still no results, show advanced search
+        if (customerDataForNewStructireHome.isEmpty && navigateOnEmpty) {
+          loadMoreCount = 10;
+          callNext(const AdvancedSearch(), context);
+        }
 
-        await fetchCustomerDetailsForExistingCus(pro.selectedCustomerID,
-            collectionName: collectionName);
-      } else {
-        pro.selectedCustomerID = '';
-        setSelectedIndexNewStructure(-1);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Colors.red,
-            content: Text('No customers found for the provided data.'),
-            duration: Duration(seconds: 3),
-          ),
-        );
-      }
-      // print("Fetched customer data length: ${customerDataForNewStructireHome.length}");
-      // print("Fetched customer data : ${customerDataForNewStructireHome}");
-      notifyListeners();
-      return customerDataForNewStructireHome;
-    } catch (e) {
-      print(e);
+        if (customerDataForNewStructireHome.isNotEmpty) {
+          List<String> customerIds = customerDataForNewStructireHome
+              .map((customer) => customer['CUSTOMER_ID']?.toString() ?? '')
+              .where((id) => id.isNotEmpty)
+              .toList();
+
+          for (var i = 0; i < customerIds.length; i += 10) {
+            var chunk = customerIds.sublist(
+                i, i + 10 > customerIds.length ? customerIds.length : i + 10);
+
+            var connectionIdsQuerySnapshot = await db
+                .collection(collectionName)
+                .where("CONNECTION_IDS", arrayContainsAny: chunk)
+                .get();
+
+            if (connectionIdsQuerySnapshot.docs.isNotEmpty) {
+              customerDataForNewStructireHome.addAll(
+                connectionIdsQuerySnapshot.docs
+                    .where((doc) => !existingDocIds.contains(doc.id))
+                    .map((doc) {
+                  var data = Map<String, dynamic>.from(doc.data() as Map);
+                  existingDocIds.add(doc.id);
+                  return data;
+                })
+                    .whereType<Map<String, dynamic>>()
+                    .toList(),
+              );
+            }
+          }
+        }
+
+        print("🔍 final list size: ${customerDataForNewStructireHome.length}");
+        if (customerDataForNewStructireHome.isNotEmpty) {
+          print("opopopopopopoopopo");
+          setSelectedIndexNewStructure(0);
+          pro.selectedCustomerID =
+              customerDataForNewStructireHome[0]['CUSTOMER_ID'] ??
+                  customerDataForNewStructireHome[0]['ENQUIRY_ID'] ?? '';
+          pro.selectedCustomerRegion =
+              customerDataForNewStructireHome[0]['REGION'] ?? '';
+
+          print("🔍 Calling fetchCustomerDetailsForExistingCus for selectedCustomerID: ${pro.selectedCustomerID} inside $collectionName");
+          await fetchCustomerDetailsForExistingCus(pro.selectedCustomerID,
+              collectionName: collectionName);
+          print("🔍 Completed fetchCustomerDetailsForExistingCus");
+        } else {
+          print("🔍 final list is empty!");
+          pro.selectedCustomerID = '';
+          setSelectedIndexNewStructure(-1);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text('No customers found for the provided data.'),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+        // print("Fetched customer data length: ${customerDataForNewStructireHome.length}");
+        // print("Fetched customer data : ${customerDataForNewStructireHome}");
+        notifyListeners();
+        return customerDataForNewStructireHome;
+    } catch (e, st) {
+      print("❌ CRASH ERROR: $e");
+      print(st);
       print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
       errorMessage = "Unable to fetch customer details: ${e.toString()}";
       setSelectedIndexNewStructure(-1);
@@ -24719,6 +24788,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Region detected: ${regionName}");
       fetchFiveGallonBottlePrice(regionName);
 
+      // Fetch products and accessories region-wise
+      await getAllProducts(regionName, "");
+      await salesProvider.fetchPetBottlesAndAccessories(regionName);
+
       // -------------------------------
       // 🔹 Process Five Gallon Bottle Data
       // -------------------------------
@@ -24814,6 +24887,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedPaymentTerm = data["PAYMENT_TERM"];
         }
       }
+
+      // -------------------------------
+      // 🔹 Populate Existing Accessories (In Hand Products)
+      // -------------------------------
+      if (productsMap.isNotEmpty && salesProvider.existingAccessoriesList.isNotEmpty) {
+        // Normalize productsMap keys for matching
+        final normalizedProductsMap = <String, Map<String, dynamic>>{};
+        productsMap.forEach((key, val) {
+          if (val is Map) {
+            final valMap = Map<String, dynamic>.from(val);
+            final normalizedKey = key.trim().toLowerCase();
+            normalizedProductsMap[normalizedKey] = valMap;
+            final nameKey = (valMap['NAME']?.toString() ?? key).trim().toLowerCase();
+            normalizedProductsMap[nameKey] = valMap;
+          }
+        });
+
+        for (var product in salesProvider.existingAccessoriesList) {
+          int saleQty = 0;
+          int facilityQty = 0;
+          List<String> plansList = [];
+
+          final prodNameLower = product.productName.trim().toLowerCase();
+          
+          if (normalizedProductsMap.containsKey(prodNameLower)) {
+            final matchedVal = normalizedProductsMap[prodNameLower]!;
+            final qty = int.tryParse(matchedVal['QUANTITY']?.toString() ?? '0') ?? 0;
+            final plan = (matchedVal['PLAN']?.toString() ?? 'sale').trim().toLowerCase();
+
+            if (plan == 'sale') {
+              saleQty = qty;
+              product.productSaleQuantity.text = qty.toString();
+              if (qty > 0) plansList.add('Sale');
+            } else if (plan == 'facility') {
+              facilityQty = qty;
+              product.productFacilityQuantity.text = qty.toString();
+              if (qty > 0) plansList.add('Facility');
+            }
+          }
+
+          product.salesCount = saleQty + facilityQty;
+          product.isSelected = saleQty > 0 || facilityQty > 0;
+          product.plans = plansList.isEmpty ? '' : plansList.join(',');
+        }
+      }
+
+      salesProvider.notifyListeners();
 
       // -------------------------------
       // 🔹 Final Logging
@@ -27209,6 +27329,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void clearAllDeliveryDays() {
     _selectedDeliveryDays.clear();
     customerDeliveryDayNameController.text = '';
+    notifyListeners();
+  }
+
+  void addAllDeliveryDays(List<String> days) {
+    _selectedDeliveryDays.clear();
+    _selectedDeliveryDays.addAll(days);
+    customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
     notifyListeners();
   }
 

@@ -5333,7 +5333,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<ProductSummary> dailyProductSummaryList = [];
   Future<void> fetchDailyFinalClosingCounts({
     required String routeNumber,
-  }) async {
+  })
+  async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5607,7 +5608,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> fetchDailyFinalClosingCountsExecutive({
     required String executiveId,
-  }) async {
+  })
+  async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
