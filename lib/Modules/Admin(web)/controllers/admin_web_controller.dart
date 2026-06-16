@@ -346,7 +346,7 @@ class AdminWebProvider with ChangeNotifier {
         routeQuery: selectedRoute,
         addedByType: selectedEnquiryBy,
         salesExecutive: selectedExecutive,
-        statusQuery: 'SAVED',
+        statusQuery: 'All',
         buildingNameQuery: selectedEnquiryBuildingName,
         buildingNumberQuery: selectedEnquiryBuildingNumber,
         locationQuery: selectedEnquiryLocation,
@@ -433,7 +433,7 @@ class AdminWebProvider with ChangeNotifier {
       regionQuery: selectedCityRegion,
       addedByType: selectedEnquiryBy,
       salesExecutive: selectedExecutive,
-      statusQuery: 'SAVED',
+      statusQuery: 'All',
       buildingNameQuery: selectedEnquiryBuildingName,
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
@@ -566,7 +566,7 @@ class AdminWebProvider with ChangeNotifier {
       regionQuery: selectedCityRegion,
       addedByType: selectedEnquiryBy,
       salesExecutive: selectedExecutive,
-      statusQuery: 'SAVED',
+      statusQuery: 'All',
       buildingNameQuery: selectedEnquiryBuildingName,
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
@@ -583,7 +583,7 @@ class AdminWebProvider with ChangeNotifier {
       regionQuery: selectedCityRegion,
       addedByType: selectedEnquiryBy,
       salesExecutive: selectedExecutive,
-      statusQuery: 'SAVED',
+      statusQuery: 'All',
       buildingNameQuery: selectedEnquiryBuildingName,
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
@@ -610,7 +610,7 @@ class AdminWebProvider with ChangeNotifier {
       routeQuery: selectedRoute,
       addedByType: selectedEnquiryBy,
       salesExecutive: selectedExecutive,
-      statusQuery: 'SAVED',
+      statusQuery: 'All',
       buildingNameQuery: selectedEnquiryBuildingName,
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
@@ -660,7 +660,7 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
 
     await fetchInitialEnquiriesAlgolia(
-        fromDate: fromEnquiryDate, toDate: toEnquiryDate, statusQuery: 'SAVED');
+        fromDate: fromEnquiryDate, toDate: toEnquiryDate, statusQuery: 'All');
 
     print('Refreshing with selectedCityRegion: $selectedCityRegion');
 
@@ -971,6 +971,8 @@ class AdminWebProvider with ChangeNotifier {
     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
     if (isUsingAlgoliaForEnquiries) {
+      print("jhiiiii11111");
+
       try {
         List<AdminEnquiryModel> allEnquiries = [];
         int page = 0;
@@ -1074,16 +1076,19 @@ class AdminWebProvider with ChangeNotifier {
         print("Error fetching all enquiries from Algolia for export: $e");
       }
     } else {
+      print("jhiiiii");
       try {
         String regionId = currentRegionId ?? '';
         String routeNo = currentRouteNo ?? '';
 
+        print(regionId);
+        print(routeNo);
+        print("routeNo123");
         if (regionId.isNotEmpty && routeNo.isNotEmpty) {
           Query query = db
               .collection('ENQUIRIES')
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ROUTE_NUMBER', isEqualTo: routeNo)
-              .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+              .where('ROUTE_NUMBER', isEqualTo: routeNo);
 
           if (currentStartDate != null && currentEndDate != null) {
             query = query
@@ -1220,7 +1225,7 @@ class AdminWebProvider with ChangeNotifier {
       routeQuery: selectedRoute,
       addedByType: selectedEnquiryBy,
       salesExecutive: selectedExecutive,
-      statusQuery: 'SAVED',
+      statusQuery: 'All',
       buildingNameQuery: selectedEnquiryBuildingName,
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
@@ -1243,7 +1248,7 @@ class AdminWebProvider with ChangeNotifier {
       routeQuery: selectedRoute,
       addedByType: selectedEnquiryBy,
       salesExecutive: selectedExecutive,
-      statusQuery: 'SAVED',
+      statusQuery: 'All',
       buildingNameQuery: selectedEnquiryBuildingName,
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
@@ -1273,7 +1278,7 @@ class AdminWebProvider with ChangeNotifier {
       routeQuery: selectedRoute,
       addedByType: selectedEnquiryBy,
       salesExecutive: selectedExecutive,
-      statusQuery: 'SAVED',
+      statusQuery: 'All',
       buildingNameQuery: selectedEnquiryBuildingName,
       buildingNumberQuery: selectedEnquiryBuildingNumber,
       locationQuery: selectedEnquiryLocation,
@@ -1502,8 +1507,7 @@ class AdminWebProvider with ChangeNotifier {
       Query query = db
           .collection('ENQUIRIES')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ROUTE_NUMBER', isEqualTo: routeNo)
-          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+          .where('ROUTE_NUMBER', isEqualTo: routeNo);
 
       if (startDate != null && endDate != null) {
         query = query
@@ -1885,6 +1889,9 @@ class AdminWebProvider with ChangeNotifier {
   }) async {
     final effectiveFromDate = fromDate ?? fromEnquiryDate;
     final effectiveToDate = toDate ?? toEnquiryDate;
+    
+    print("📢 fetchInitialEnquiriesAlgolia called with statusQuery: '$statusQuery'");
+    print("📢 StackTrace:\n${StackTrace.current.toString().split('\n').take(5).join('\n')}");
 
     if (isLazy) {
       if (isFetchingNextPage || !hasMoreEnquiries) return;
@@ -2105,7 +2112,7 @@ class AdminWebProvider with ChangeNotifier {
         routeQuery: selectedRoute,
         addedByType: selectedEnquiryBy,
         salesExecutive: selectedExecutive,
-        statusQuery: 'SAVED',
+        statusQuery: 'All',
         buildingNameQuery: selectedEnquiryBuildingName,
         buildingNumberQuery: selectedEnquiryBuildingNumber,
         locationQuery: selectedEnquiryLocation,
@@ -2138,6 +2145,7 @@ class AdminWebProvider with ChangeNotifier {
     bool isForExport = false,
   }) async {
     print('$statusQuery $regionQuery  $routeQuery $addedByType');
+    print('called here');
     try {
       final filterableFields = {
         'ENQUIRY_STATUS':
@@ -2178,6 +2186,8 @@ class AdminWebProvider with ChangeNotifier {
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      print("🔍 ALGOLIA FILTERS: $filters");
+      print("🔍 ALGOLIA QUERY: '${queryText?.trim() ?? ""}'");
 
       if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print(" No filters or queryText — skipping Algolia request.");
@@ -2198,6 +2208,10 @@ class AdminWebProvider with ChangeNotifier {
 
       final result = response.results.first;
       final hits = result['hits'] as List;
+      print("🔍 ALGOLIA RETURNED ${hits.length} HITS");
+      for (var hit in hits.take(5)) {
+        print("🔍 HIT STATUS: ${hit['ENQUIRY_STATUS']} | ID: ${hit['ENQUIRY_ID']}");
+      }
 
       if (!isForExport) {
         enquiryDocCount = result['nbHits'] ?? hits.length;
@@ -2208,67 +2222,6 @@ class AdminWebProvider with ChangeNotifier {
       // map hits to your existing AdminEnquiryModel constructor
       List<AdminEnquiryModel> tempList = [];
 
-      // for (final element in hits) {
-      //   final map = Map<String, dynamic>.from(element as Map);
-      //   DateTime enquiryDate =
-      //       (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
-      //           ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
-      //           : DateTime.now();
-      //
-      //   DateTime followUpDate =
-      //       (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
-      //           ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
-      //           : DateTime.now();
-      //
-      //   final int bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
-      //   final dynamic phoneData = map["CUSTOMER_PHONE"];
-      //   final List<String> customerPhone = _parseStringList(phoneData) ?? [];
-      //
-      //   tempList.add(AdminEnquiryModel(
-      //     1,
-      //     map["ENQUIRY_ID"] ?? "",
-      //     map["CUSTOMER_CATEGORY"] ?? "",
-      //     map["BUILDING_NAME"] ?? "",
-      //     map["BUILDING_ID"] ?? "",
-      //     map["CUSTOMER_NAME"] ?? "",
-      //     customerPhone,
-      //     map["CUSTOMER_ID"] ?? "",
-      //     map["ROUTE_NUMBER"] ?? "",
-      //     map["BUILDING_NUMBER"] ?? "",
-      //     map["BUILDING_LOCATION"] ?? "",
-      //     map["DND_STATUS"] ?? "",
-      //     map["RECENTLY_ADDED"] ?? "",
-      //     map["VACATION_STATUS"] ?? "",
-      //     map["ENQUIRY_STATUS"] ?? '',
-      //     map["FOLLOWUP_STATUS"] ?? '',
-      //     map["ROOM_NUMBER"] ?? '',
-      //     map["FLOOR"] ?? '',
-      //     bottleCount,
-      //     bottleCount,
-      //     map["CUSTOMER_PRICE"] ?? 0,
-      //     enquiryDate,
-      //     followUpDate,
-      //     map["WHATSAPP_NUMBER"] ?? "",
-      //     map["DELIVERY_DAY"] ?? "",
-      //     map["EMAIL_ID"] ?? "",
-      //     map["LOCATION"] ?? "",
-      //     map["STREET_NAME"] ?? "",
-      //     map["MAIN_ROAD"] ?? "",
-      //     map["ADDED_BY_NAME"] ?? "",
-      //     map["ADDED_BY_NAME"] ?? "",
-      //     _parseDouble(map["LATITUDE"]),
-      //     _parseDouble(map["LONGITUDE"]),
-      //     map["ADDED_ADMIN_TYPE"] ?? "",
-      //     map["REGION"] ?? "",
-      //     map["LAND_MARK"] ?? "",
-      //     map["ADDED_BY_NAME"] ?? "",
-      //     map["REMARKS"] ?? "",
-      //     map["CUSTOMER_STATUS"] ?? "",
-      //     _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
-      //     map['CURRENT_SUPPLIER']??"",
-      //     _parseInt(map["CURRENT_PRICE"]),
-      //   ));
-      // }
       for (final element in hits) {
         final map = Map<String, dynamic>.from(element as Map);
 
@@ -2614,7 +2567,7 @@ class AdminWebProvider with ChangeNotifier {
           regionQuery: selectedCityRegion,
           addedByType: selectedEnquiryBy,
           salesExecutive: selectedExecutive,
-          statusQuery: 'SAVED');
+          statusQuery: 'All');
     }
   }
 
@@ -2648,7 +2601,7 @@ class AdminWebProvider with ChangeNotifier {
           regionQuery: selectedCityRegion,
           addedByType: selectedEnquiryBy,
           salesExecutive: selectedExecutive,
-          statusQuery: 'SAVED');
+          statusQuery: 'All');
     }
   }
 
@@ -2774,7 +2727,7 @@ class AdminWebProvider with ChangeNotifier {
                         regionQuery: selectedCityRegion,
                         addedByType: selectedEnquiryBy,
                         salesExecutive: selectedExecutive,
-                        statusQuery: 'SAVED',
+                        statusQuery: 'All',
                       );
                     }
 
@@ -2854,7 +2807,7 @@ class AdminWebProvider with ChangeNotifier {
                           regionQuery: selectedCityRegion,
                           addedByType: selectedEnquiryBy,
                           salesExecutive: selectedExecutive,
-                          statusQuery: 'SAVED',
+                          statusQuery: 'All',
                         );
                       }
                     }

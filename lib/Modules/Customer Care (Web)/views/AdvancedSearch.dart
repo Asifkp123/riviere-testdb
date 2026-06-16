@@ -37,6 +37,81 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   final formFocusNode = FocusNode();
   // Removed local searchResults and displayedResultsCount - using provider's state instead
 
+  Widget _buildTypeButton({
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+    required double height,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: color, width: 1.5),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectedType({
+    required String label,
+    required Color color,
+    required VoidCallback onClose,
+    required double height,
+  }) {
+    return Container(
+      height: height,
+      padding: const EdgeInsets.only(left: 14, right: 4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.3),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: onClose,
+            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            splashRadius: 18,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -412,6 +487,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final formWidth = (width - 80) / 3;
+    final carePro = Provider.of<CustomerCareWebMainProvider>(context);
 
     return KeyboardListener(
       autofocus: true,
@@ -503,8 +579,46 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                   child: Column(
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (carePro.selectedSearchType.isEmpty) ...[
+                                _buildTypeButton(
+                                  label: "Customer",
+                                  color: const Color(0xFF2C3F9D),
+                                  onTap: () {
+                                    carePro.setSearchType("CUSTOMER");
+                                    carePro.clearSearchResults();
+                                  },
+                                  height: height / 18,
+                                ),
+                                const SizedBox(width: 8),
+                                _buildTypeButton(
+                                  label: "Enquiry",
+                                  color: const Color(0xFF2C3F9D),
+                                  onTap: () {
+                                    carePro.setSearchType("ENQUIRY");
+                                    carePro.clearSearchResults();
+                                  },
+                                  height: height / 18,
+                                ),
+                              ] else ...[
+                                _buildSelectedType(
+                                  label: carePro.selectedSearchType == "CUSTOMER"
+                                      ? "Customer"
+                                      : "Enquiry",
+                                  color: const Color(0xFF2C3F9D),
+                                  onClose: () {
+                                    carePro.setSearchType("");
+                                    carePro.clearSearchResults();
+                                  },
+                                  height: height / 18,
+                                ),
+                              ],
+                            ],
+                          ),
                           InkWell(
                             onTap: () {
                               setState(() {
@@ -1083,8 +1197,13 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
                                           var customers = await carePro
                                               .fetchCustomerDetailsNewStructure(
-                                            customer.customerPhone!,
+                                            carePro.selectedSearchType == "CUSTOMER"
+                                                ? (customer.customerPhone ?? '')
+                                                : customer.id,
                                             context,
+                                            collectionName: carePro.selectedSearchType == "CUSTOMER"
+                                                ? "CUSTOMERS"
+                                                : "ENQUIRIES",
                                             navigateOnEmpty: false,
                                           );
 
@@ -1092,20 +1211,20 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                               customers.isNotEmpty) {
                                             salesExePro
                                                 .weeklyAverageConsumption(
-                                                    customers
-                                                        .first['CUSTOMER_ID']
+                                                    (customers.first['CUSTOMER_ID'] ??
+                                                     customers.first['ENQUIRY_ID'] ?? '')
                                                         .toString());
 
                                             String? region = customers
                                                     .first['REGION']
                                                     ?.toString() ??
                                                 '-';
-                                            String? cusID = customers
-                                                    .first['CUSTOMER_ID']
+                                            String? cusID = (customers.first['CUSTOMER_ID'] ??
+                                                     customers.first['ENQUIRY_ID'])
                                                     ?.toString() ??
                                                 '-';
-                                            String? customerStatus = customers
-                                                    .first['CUSTOMER_STATUS']
+                                            String? customerStatus = (customers.first['CUSTOMER_STATUS'] ??
+                                                     customers.first['ENQUIRY_STATUS'])
                                                     ?.toString() ??
                                                 '-';
 
