@@ -58,9 +58,7 @@ class Customer {
       buildingName: _safeString(map['BUILDING_NAME']),
       floor: _safeString(map['FLOOR']),
       roomNumber: _safeString(map['ROOM_NUMBER']),
-      location: (map['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
-          ? map['BUILDING_LOCATION'].toString().trim()
-          : (map['LOCATION']?.toString().trim().isNotEmpty ?? false)
+      location: (map['LOCATION']?.toString().trim().isNotEmpty ?? false)
               ? map['LOCATION'].toString().trim()
               : '-',
       region: _safeString(map['REGION']),

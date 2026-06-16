@@ -6266,13 +6266,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       /// ✅ EMPTY SEARCH PREVENT
       if (queryText.isEmpty && filters == null) {
-        print("⚠️ No customer search filters");
         return [];
       }
 
-      print("📌 QUERY TEXT: $queryText");
-      print("📌 SEARCHABLE ATTRIBUTES: $searchableAttributes");
-      print("📌 FILTERS: $filters");
 
       final targetPage = page ?? searchCurrentPage;
 

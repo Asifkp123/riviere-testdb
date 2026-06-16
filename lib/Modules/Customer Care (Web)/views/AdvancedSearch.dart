@@ -1275,8 +1275,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                               dstBottles,
                                             );
 
-                                            print(
-                                                "Customer ID set: ${activityLogPro.selectedCustomerID}");
+
                                             // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
                                             await carePro
                                                 .fetchLast3ConsumptionHistory(
