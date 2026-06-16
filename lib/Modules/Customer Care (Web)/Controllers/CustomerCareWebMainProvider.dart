@@ -13214,7 +13214,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             filledFiveGallonDeposit = {
               'product': 'Five Gallon (Deposit)',
               'quantity': depositCount.toStringAsFixed(0),
-              'saleType': 'Deposit',
+              'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Deposit',
               'amount': totalPrice.toStringAsFixed(2),
             };
             productsList.add(filledFiveGallonDeposit);
@@ -13256,7 +13256,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               productsList.add({
                 'product': 'Five Gallon (Deposit)',
                 'quantity': count.toStringAsFixed(0),
-                'saleType': 'Deposit',
+                'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Deposit',
                 'amount': calculatedPrice.toStringAsFixed(2),
               });
             } else {
@@ -13284,7 +13284,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             productsList.add({
               'product': product.productName,
               'quantity': product.quantity.toStringAsFixed(0),
-              'saleType': product.productPlan ?? 'Facility',
+              'saleType': product.productPlan == 'Facility'
+                  ? 'Facility'
+                  : (activity.paymentType.isNotEmpty
+                      ? activity.paymentType
+                      : (product.productPlan ?? 'Deposit')),
               'amount': amount,
             });
           }
@@ -13296,7 +13300,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             productsList.add({
               'product': coupon.name,
               'quantity': coupon.quantity.toString(),
-              'saleType': 'Deposit',
+              'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Deposit',
               'amount': (coupon.quantity * coupon.price).toStringAsFixed(2),
             });
           }
@@ -23492,7 +23496,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String paymentType = '';
       if (map['PAYMENT_TYPE'] != null) {
-        paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+        if (map['PAYMENT_TYPE'] is List) {
+          paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+        } else {
+          paymentType = map['PAYMENT_TYPE'].toString();
+        }
       }
 
       // Handle TIME
@@ -23785,7 +23793,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           String paymentType = '';
           if (map['PAYMENT_TYPE'] != null) {
-            paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            if (map['PAYMENT_TYPE'] is List) {
+              paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            } else {
+              paymentType = map['PAYMENT_TYPE'].toString();
+            }
           }
 
           // Handle TIME
@@ -23909,7 +23921,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           String paymentType = '';
           if (map['PAYMENT_TYPE'] != null) {
-            paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            if (map['PAYMENT_TYPE'] is List) {
+              paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            } else {
+              paymentType = map['PAYMENT_TYPE'].toString();
+            }
           }
 
           // Handle TIME
