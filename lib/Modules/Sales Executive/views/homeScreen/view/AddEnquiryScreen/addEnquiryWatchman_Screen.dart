@@ -44,6 +44,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
       userId,
       userName,
       userPhone,
+      customerPhone,
       region,
       regionId,
       fromWhere,
@@ -65,6 +66,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
     required this.userId,
     required this.userName,
     required this.userPhone,
+    required this.customerPhone,
     required this.region,
     required this.regionId,
     required this.fromWhere,
@@ -1890,6 +1892,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                         value3
                                                             .fetchFocRequestStatus(
                                                                 customerId);
+                                                        salesmanPro.resetSaleState();
                                                         callNext(
                                                             SalesDetailsScreen_AddEnquirySE(
                                                                 callType: callType ,
@@ -1899,6 +1902,9 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                                     userName,
                                                                 userPhone:
                                                                     userPhone,
+                                                                customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
+                                                                    ? provider.enquiryCustomerWhatsappCt.text
+                                                                    : provider.customerPhoneControllers[0].text,
                                                                 region: region,
                                                                 regionId:
                                                                     regionId,
@@ -1955,6 +1961,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                           value3
                                                               .fetchFocRequestStatus(
                                                                   customerId);
+                                                          salesmanPro.resetSaleState();
                                                           callNext(
                                                               SalesDetailsScreen_AddEnquirySE(
                                                                   docId: key,
@@ -1964,6 +1971,9 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                                       userName,
                                                                   userPhone:
                                                                       userPhone,
+                                                                  customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
+                                                                      ? provider.enquiryCustomerWhatsappCt.text
+                                                                      : provider.customerPhoneControllers[0].text,
                                                                   region:
                                                                       region,
                                                                   regionId:

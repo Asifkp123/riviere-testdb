@@ -41,6 +41,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("ffffffffffffffffffffffffffffffffffffff");
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 56,
@@ -106,7 +107,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                     ),
                     sizedBoxHT8,
                     Text_Widget(
-                      text: phoneNumber,
+                      text: customerDetailsModel.customerPhone,
                       fontSize: font12,
                       textAlign: TextAlign.center,
                     ),

@@ -23,7 +23,8 @@ class PendingTaskReturnProuct extends StatefulWidget {
   PendingTaskReturnProuct({super.key});
 
   @override
-  State<PendingTaskReturnProuct> createState() => _PhoneordersForAssignedtabsState();
+  State<PendingTaskReturnProuct> createState() =>
+      _PhoneordersForAssignedtabsState();
 }
 
 class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
@@ -142,7 +143,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                     fontweight: FontWeight.w500),
                                 sizedBoxWT30,
                                 Text_Widget(
-                                  text: value.returnProduct_PendingCount.toString(),
+                                  text: value.returnProduct_PendingCount
+                                      .toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -170,7 +172,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                     fontweight: FontWeight.w500),
                                 sizedBoxWT30,
                                 Text_Widget(
-                                  text: value.returnProduct_AttentingCount.toString(),
+                                  text: value.returnProduct_AttentingCount
+                                      .toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -210,7 +213,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                         sizedBoxWT5,
                         InkWell(
                           onTap: () {
-                            value.exportActivityReportToExcel("PHONEORDER",context);
+                            value.exportActivityReportToExcel(
+                                "PHONEORDER", context);
                           },
                           child: Container(
                             height: height / 16.5,
@@ -262,7 +266,10 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                       children: [
                         Container(
                           height: height / 1.65,
-                          child: Consumer3<PendingTasksProvider, CustomerCareWebMainProvider, ActivityLogsProvider>(
+                          child: Consumer3<
+                              PendingTasksProvider,
+                              CustomerCareWebMainProvider,
+                              ActivityLogsProvider>(
                             builder: (context, val, val2, val3, child) {
                               return SingleChildScrollView(
                                 scrollDirection: Axis.vertical,
@@ -273,13 +280,15 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                       child: SingleChildScrollView(
                                         scrollDirection: Axis.horizontal,
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             // Header Row
                                             Container(
                                               decoration: BoxDecoration(
                                                 color: tableblue,
-                                                borderRadius: BorderRadius.circular(8),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
                                               ),
                                               height: 54,
                                               child: Row(
@@ -288,9 +297,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 19,
                                                     child: Text(
                                                       "SL.No",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -299,9 +310,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 8,
                                                     child: Text(
                                                       "Region",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -310,9 +323,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9,
                                                     child: Text(
                                                       "Route",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -321,9 +336,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9,
                                                     child: Text(
                                                       "Agent Name",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -332,9 +349,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 7,
                                                     child: Text(
                                                       "Customer type",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -343,9 +362,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Customer Name",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -354,9 +375,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9,
                                                     child: Text(
                                                       "Customer ID",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -365,9 +388,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9,
                                                     child: Text(
                                                       "Mobile Number",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -376,9 +401,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9.5,
                                                     child: Text(
                                                       "Service Day",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -387,9 +414,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9.5,
                                                     child: Text(
                                                       "DSR Bottles",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -398,9 +427,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9,
                                                     child: Text(
                                                       "Building Name",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -409,9 +440,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 8,
                                                     child: Text(
                                                       "Floor Number",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -420,9 +453,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 9,
                                                     child: Text(
                                                       "Room Number",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -431,9 +466,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Payment Type",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -442,9 +479,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Urgent Order",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -453,9 +492,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Date Of Order",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -464,9 +505,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Time Of Order",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -475,9 +518,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Customer Message",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -486,9 +531,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Assigned To",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -497,9 +544,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                     width: width / 10,
                                                     child: Text(
                                                       "Date Of Return",
-                                                      style: GoogleFonts.poppins(
+                                                      style:
+                                                          GoogleFonts.poppins(
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: width / 120,
                                                       ),
                                                     ),
@@ -507,12 +556,16 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                   SizedBox(
                                                     width: width / 10,
                                                     child: Container(
-                                                      padding: const EdgeInsets.only(left: 56),
+                                                      padding:
+                                                          const EdgeInsets.only(
+                                                              left: 56),
                                                       child: Text(
                                                         "Edit",
-                                                        style: GoogleFonts.poppins(
+                                                        style:
+                                                            GoogleFonts.poppins(
                                                           color: Colors.black,
-                                                          fontWeight: FontWeight.w500,
+                                                          fontWeight:
+                                                              FontWeight.w500,
                                                           fontSize: width / 120,
                                                         ),
                                                       ),
@@ -521,17 +574,23 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                   SizedBox(
                                                     width: width / 9,
                                                     child: Row(
-                                                      mainAxisAlignment: MainAxisAlignment.start,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .start,
                                                       children: [
                                                         Text(
                                                           "Delivery Status",
-                                                          style: GoogleFonts.poppins(
+                                                          style: GoogleFonts
+                                                              .poppins(
                                                             color: Colors.black,
-                                                            fontWeight: FontWeight.w500,
-                                                            fontSize: width / 120,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 120,
                                                           ),
                                                         ),
-                                                        const SizedBox(width: 8),
+                                                        const SizedBox(
+                                                            width: 8),
                                                         Image.asset(
                                                           "assets/images/sort icon.png",
                                                           scale: height / 125,
@@ -544,34 +603,47 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                             ),
                                             Consumer<PendingTasksProvider>(
                                               builder: (context, tValue, _) {
-                                                if (tValue.isLoadingFetchpendingTask) {
+                                                if (tValue
+                                                    .isLoadingFetchpendingTask) {
                                                   return Container(
                                                     height: height / 2,
                                                     width: width,
                                                     alignment: Alignment.center,
                                                     child: const Column(
-                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
                                                       children: [
                                                         Center(
-                                                          child: CircularProgressIndicator(color: Colors.blue),
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                                  color: Colors
+                                                                      .blue),
                                                         ),
                                                       ],
                                                     ),
                                                   );
-                                                } else if (tValue.pendingTaskList.isEmpty) {
+                                                } else if (tValue
+                                                    .pendingTaskList.isEmpty) {
                                                   return Container(
                                                     height: height / 2,
                                                     width: width,
                                                     alignment: Alignment.center,
                                                     child: Column(
-                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
                                                       children: [
                                                         Text(
                                                           "No records found",
-                                                          style: GoogleFonts.poppins(
-                                                            color: Colors.black54,
-                                                            fontWeight: FontWeight.w500,
-                                                            fontSize: width / 80,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color:
+                                                                Colors.black54,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize:
+                                                                width / 80,
                                                           ),
                                                         ),
                                                       ],
@@ -580,279 +652,576 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                 } else {
                                                   return SizedBox(
                                                     child: Column(
-                                                      children: List.generate(tValue.pendingTaskList.length, (index) {
-                                                        var activity = tValue.pendingTaskList[index];
-                                                        Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                      children: List.generate(
+                                                          tValue.pendingTaskList
+                                                              .length, (index) {
+                                                        var activity = tValue
+                                                                .pendingTaskList[
+                                                            index];
+                                                        Color colorRow =
+                                                            index.isEven
+                                                                ? Colors.white
+                                                                : whiteF4F4;
 
                                                         return Container(
-                                                          decoration: BoxDecoration(color: colorRow),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                                  color:
+                                                                      colorRow),
                                                           child: Row(
                                                             children: [
                                                               Container(
-                                                                width: width / 19,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 19,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  (activity.sl).toString(),
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  (activity.sl)
+                                                                      .toString(),
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 8,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 8,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerRegion,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerRegion,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerRoute,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerRoute,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.agentName,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .agentName,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 7,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 7,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerCategory,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerCategory,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerName,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerName,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerId,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerId,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerPhoneNumber.isNotEmpty
+                                                                  activity.customerPhoneNumber
+                                                                          .isNotEmpty
                                                                       ? "${activity.customerPhoneNumber[0]}"
                                                                       : "N/A",
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9.5,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9.5,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.deliveryDay.join(', '),
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .deliveryDay
+                                                                      .join(
+                                                                          ', '),
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9.5,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9.5,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerDsrBottles.toString(),
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerDsrBottles
+                                                                      .toString(),
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerBuildingName,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerBuildingName,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 8,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 8,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerFloorNo,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerFloorNo,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 9,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 9,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerRoomNo,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerRoomNo,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.paymentType,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .paymentType,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.urgentOrder ? "Yes" : "No",
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity.urgentOrder
+                                                                      ? "Yes"
+                                                                      : "No",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
                                                                   activity.date,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
                                                                   activity.time,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.customerMessage,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .customerMessage,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                  activity.assignedTo,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  activity
+                                                                      .assignedTo,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
@@ -885,35 +1254,69 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                               //   ),
                                                               // ),
                                                               Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                width:
+                                                                    width / 10,
+                                                                height:
+                                                                    height / 15,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        4),
                                                                 child: Text(
-                                                                      () {
-                                                                        try {
-                                                                          if (activity.returnDate != null) {
-                                                                            return DateFormat('dd-MM-yyyy').format(activity.returnDate!);
-                                                                          } else {
-                                                                            return "N/A";
-                                                                          }
-                                                                        } catch (e) {
-                                                                          print('Error formatting returnDate: ${activity.returnDate}, Error: $e');
-                                                                          return "Invalid Date";
-                                                                        }
+                                                                  () {
+                                                                    try {
+                                                                      if (activity
+                                                                              .returnDate !=
+                                                                          null) {
+                                                                        return DateFormat('dd-MM-yyyy')
+                                                                            .format(activity.returnDate!);
+                                                                      } else {
+                                                                        return "N/A";
+                                                                      }
+                                                                    } catch (e) {
+                                                                      print(
+                                                                          'Error formatting returnDate: ${activity.returnDate}, Error: $e');
+                                                                      return "Invalid Date";
+                                                                    }
                                                                   }(),
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
                                                                   ),
                                                                 ),
                                                               ),
 
-                                                              activity.phoneOrderDeliveryStatus.toUpperCase()=="COMPLETED"?
-                                                              SizedBox(width: width*.1,): _buildEditCell(activity, width, height, context),
+                                                              activity.phoneOrderDeliveryStatus
+                                                                          .toUpperCase() ==
+                                                                      "COMPLETED"
+                                                                  ? SizedBox(
+                                                                      width:
+                                                                          width *
+                                                                              .1,
+                                                                    )
+                                                                  : _buildEditCell(
+                                                                      activity,
+                                                                      width,
+                                                                      height,
+                                                                      context),
                                                               //  _buildEditCell(activity, width, height, context),
-                                                              _buildStatusCell(activity, width, height, context, colorRow),
+                                                              _buildStatusCell(
+                                                                  activity,
+                                                                  width,
+                                                                  height,
+                                                                  context,
+                                                                  colorRow),
                                                             ],
                                                           ),
                                                         );
@@ -933,7 +1336,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                             },
                           ),
                         ),
-                        PaginationForPendingTaskWidget(callType: "PRODUCT RETURN")
+                        PaginationForPendingTaskWidget(
+                            callType: "PRODUCT RETURN")
                       ],
                     ),
                   ),
@@ -946,7 +1350,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
     );
   }
 
-  Widget _buildStatusCell(ActivityModel activity, double width, double height, BuildContext context, Color colorRow) {
+  Widget _buildStatusCell(ActivityModel activity, double width, double height,
+      BuildContext context, Color colorRow) {
     String currentStatus = activity.calledStatus.toUpperCase();
     print("Current status for activity ID ${activity.id}: $currentStatus");
     if (!["PENDING", "ATTENDING"].contains(currentStatus)) {
@@ -956,7 +1361,6 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
     //   currentStatus = "PENDING";
     // }
     final List<String> statusOptions = ["PENDING", "ATTENDING"];
-
 
     return Center(
       child: Column(
@@ -978,11 +1382,13 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                 ),
                 dropdownColor: Colors.white,
                 isExpanded: true,
-                items: statusOptions.map<DropdownMenuItem<String>>((String value) {
+                items:
+                    statusOptions.map<DropdownMenuItem<String>>((String value) {
                   return DropdownMenuItem<String>(
                     value: value,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: value == "PENDING"
                             ? Colors.red.shade100
@@ -1025,12 +1431,14 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                               ),
                               sizedBoxHT20,
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   InkWell(
                                     onTap: () => Navigator.pop(context),
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 25, vertical: 8),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(63),
                                         color: clFFFFFF,
@@ -1049,14 +1457,22 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                   ),
                                   sizedBoxWT10,
                                   InkWell(
-                                    onTap: () async{
-                                      final provider = Provider.of<PendingTasksProvider>(context, listen: false);
-                                      print("Updating status to $newValue for activity ID: ${activity.id}");
-                                      await  provider.updatePhoneOrderStatus(activity.id, newValue);
-                                      await  provider.fetchAllPendingReturnProductCount();
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                    onTap: () async {
+                                      final provider =
+                                          Provider.of<PendingTasksProvider>(
+                                              context,
+                                              listen: false);
+                                      print(
+                                          "Updating status to $newValue for activity ID: ${activity.id}");
+                                      await provider.updatePhoneOrderStatus(
+                                          activity.id, newValue);
+                                      await provider
+                                          .fetchAllPendingReturnProductCount();
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
                                         const SnackBar(
-                                          content: Text('Status changed successfully'),
+                                          content: Text(
+                                              'Status changed successfully'),
                                           duration: Duration(seconds: 2),
                                           backgroundColor: Colors.green,
                                           behavior: SnackBarBehavior.floating,
@@ -1065,7 +1481,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                       Navigator.pop(context);
                                     },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 25, vertical: 8),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(63),
                                         color: blue2C3F,
@@ -1092,7 +1509,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                 selectedItemBuilder: (BuildContext context) {
                   return statusOptions.map<Widget>((String value) {
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: value == "PENDING"
                             ? Colors.red.shade100
@@ -1119,7 +1537,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
     );
   }
 
-  Widget _buildEditCell(ActivityModel activity, double width, double height, BuildContext context) {
+  Widget _buildEditCell(ActivityModel activity, double width, double height,
+      BuildContext context) {
     return SizedBox(
       width: width / 10,
       height: height / 15,
@@ -1127,10 +1546,12 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
         builder: (context, provider1, child) {
           return InkWell(
             onTap: () async {
-              if (activity.phoneOrderDeliveryStatus.toUpperCase() == "COMPLETED") {
+              if (activity.phoneOrderDeliveryStatus.toUpperCase() ==
+                  "COMPLETED") {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Text("Editing is not allowed for completed orders."),
+                    content: const Text(
+                        "Editing is not allowed for completed orders."),
                     backgroundColor: Colors.redAccent,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
@@ -1142,9 +1563,11 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                 return; // Exit early
               }
 
-              final custPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+              final custPro =
+                  Provider.of<CustomerDetailsProvider>(context, listen: false);
               await custPro.loadInHandProductData(activity.customerId);
-              provider1.initializeReturnProduct(activity.customerId, activity.id, activity);
+              provider1.initializeReturnProduct(
+                  activity.customerId, activity.id, activity);
 
               showDialog(
                 context: context,

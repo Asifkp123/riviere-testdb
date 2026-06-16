@@ -3957,6 +3957,11 @@ class mobileNumber extends StatelessWidget {
     final int currentIndex = int.tryParse(index) ?? -1;
     // bool? selectedValue;
     return Consumer<MobileNumberProvider>(builder: (context, provider, _) {
+      if (index == '0' &&
+          provider.mobileController.text.trim().isNotEmpty &&
+          provider.mobile1Controller.text.trim() == provider.mobileController.text.trim()) {
+        return const SizedBox.shrink();
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

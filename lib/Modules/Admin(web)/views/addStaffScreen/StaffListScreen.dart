@@ -76,63 +76,26 @@ class StaffListPage extends StatelessWidget {
                     fontweight: wt500,
                   ),
                   Spacer(),
-                  Container(
-                    width: 180,
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(30.0)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.5),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: TextField(
-                      controller: adminValue.searchStaffController,
-                      // focusNode: focusNode,
-                      decoration: InputDecoration(
-                        fillColor: whiteFFFF,
-                        filled: true,
-                        hintText: 'Search Here',
-                        prefixIcon: const Padding(
-                          padding: EdgeInsets.only(left: 10.0),
-                          child: Icon(Icons.search),
-                        ),
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: grey5454),
-                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: grey5454),
-                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                        ),
-                        disabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: grey5454),
-                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                        ),
-                        focusedBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                        ),
-                      ),
-                    ),
+                  CustomSearchField(
+                    controller: adminValue.searchStaffController,
+                    hintText: 'Search Name, ID, Phone',
                   ),
                   sizedBoxWT10,
                   SearchButton(
                     onTap: () {
-                      adminValue.fetchStaffDetails(
-                          staffRole: adminValue.selectedStaffRole,
-                          regionId: adminValue.selectedRegionId,
-                          status: adminValue.selectedStatuss,
-                          staffRoute: adminValue.selectedRouteNoForReport);
+                      adminValue.fetchInitialStaffReport(
+                        queryText: adminValue.searchStaffController.text,
+                        regionQuery: adminValue.selectedRegionId,
+                        staffRoleQuery: adminValue.selectedStaffRole,
+                        routeNumber: adminValue.selectedRouteNoForReport,
+                        statusQuery: adminValue.selectedStatuss,
+                      );
                     },
                   ),
                   sizedBoxWT10,
                   RefreshButton(
                     onTap: () {
-                      adminValue.staffClear();
+                      adminValue.staffClearAlgolia();
                     },
                   ),
                   // AutoComplete Function...........
@@ -456,8 +419,12 @@ class StaffListPage extends StatelessWidget {
                           selectedValue: staffValue.selectedRegions,
                           onChanged: (val) async {
                             staffValue.setSelectedRegion(val!);
-                            staffValue.onFilterChanged(
-                              newRegionId: val == 'All' ? 'All' : val,
+                            staffValue.fetchInitialStaffReport(
+                              regionQuery: val == 'All' ? 'All' : val,
+                              queryText: staffValue.searchStaffController.text,
+                              staffRoleQuery: staffValue.selectedStaffRole,
+                              routeNumber: staffValue.selectedRouteNoForReport,
+                              statusQuery: staffValue.selectedStatuss,
                             );
                           },
                           items: staffValue.regionListForRepost,
@@ -472,15 +439,30 @@ class StaffListPage extends StatelessWidget {
                           initialValue: adminPro.selectedRouteNoForReport,
                           width: 110,
                           key: ValueKey(adminPro.selectedRegionName),
-                          onChanged: (v) => adminPro
-                              .setSelectedRouteForCustomerReport(v ?? 'Route'),
+                          onChanged: (v) {
+                            final route = v ?? 'Route';
+                            adminPro.setSelectedRouteForCustomerReport(route);
+                            adminPro.fetchInitialStaffReport(
+                              routeNumber: route,
+                              queryText: adminPro.searchStaffController.text,
+                              regionQuery: adminPro.selectedRegionId,
+                              staffRoleQuery: adminPro.selectedStaffRole,
+                              statusQuery: adminPro.selectedStatuss,
+                            );
+                          },
                           hintText: "Route",
                           options: adminPro.getRoutesByRegion(
                               context, adminPro.selectedRegionName),
                           onSelected: (String? selection) {
                             if (selection != null) {
-                              adminPro
-                                  .setSelectedRouteForCustomerReport(selection);
+                              adminPro.setSelectedRouteForCustomerReport(selection);
+                              adminPro.fetchInitialStaffReport(
+                                routeNumber: selection,
+                                queryText: adminPro.searchStaffController.text,
+                                regionQuery: adminPro.selectedRegionId,
+                                staffRoleQuery: adminPro.selectedStaffRole,
+                                statusQuery: adminPro.selectedStatuss,
+                              );
                             }
                           },
                         );
@@ -550,12 +532,13 @@ class StaffListPage extends StatelessWidget {
 
                       if (adminValue.selectedIndex != index) {
                         adminValue.setSelectedStaffIndex(index);
-
-                        adminValue.setActiveVaction(item.name);
-                        print(adminValue.selectedStaffRole);
-                        print(adminValue.selectedRegionId);
-                        print(adminValue.selectedStatuss);
-                        print("adminValue.selectedStatuss");
+                        adminValue.fetchInitialStaffReport(
+                          statusQuery: item.name,
+                          queryText: adminValue.searchStaffController.text,
+                          regionQuery: adminValue.selectedRegionId,
+                          staffRoleQuery: adminValue.selectedStaffRole,
+                          routeNumber: adminValue.selectedRouteNoForReport,
+                        );
                       } else {
                         print('Skipping redundant call for index=$index');
                       }
@@ -1342,7 +1325,13 @@ Widget buildStaffDesignationDropdown() {
           showShadow: true,
           onChanged: (String? val) {
             if (val == null || val.isEmpty) return;
-            provider.onFilterChanged(newStaffRole: val);
+            provider.fetchInitialStaffReport(
+              staffRoleQuery: val,
+              queryText: provider.searchStaffController.text,
+              regionQuery: provider.selectedRegionId,
+              routeNumber: provider.selectedRouteNoForReport,
+              statusQuery: provider.selectedStatuss,
+            );
           },
         ),
       );

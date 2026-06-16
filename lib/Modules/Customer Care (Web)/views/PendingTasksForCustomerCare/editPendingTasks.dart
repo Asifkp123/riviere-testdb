@@ -97,13 +97,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         if (mobileNumbersToUse.isNotEmpty) {
           for (int i = 0; i < mobileNumbersToUse.length; i++) {
             String number = mobileNumbersToUse[i];
-            if (number.length == 10) {
+            if (number.length <= 13 && number.isNotEmpty) {
               mobPro.addMobileNumber(number);
             }
           }
 
           // After all numbers are added, ensure all controllers are populated
-          if (mobPro.mobileNumbers.length > 0) {
+          if (mobPro.mobileNumbers.isNotEmpty) {
             mobPro.mobile1Controller.text = mobPro.mobileNumbers[0];
             mobPro.mobileController.text =
                 mobPro.mobileNumbers[0]; // Set primary controller too
@@ -129,7 +129,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         if (manualWhatsappToUse.isNotEmpty) {
           // If there are manual WhatsApp numbers, use the first one
           String whatsapp = manualWhatsappToUse.first;
-          if (whatsapp.isNotEmpty && whatsapp.length == 10) {
+          if (whatsapp.isNotEmpty && whatsapp.length <= 13) {
             mobPro.setManualWhatsApp(whatsapp);
             // Also set the WhatsApp controller in CustomerCareWebMainProvider
             provider.whatsAppNumberController.text = whatsapp;
@@ -146,6 +146,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             }
           }
         }
+
+        // Sync initialized numbers to CustomerCareWebMainProvider
+        provider.updateMobileNumbers(
+          mobPro.mobileNumbers,
+          mobPro.selectedWhatsAppIndexes,
+          mobPro.manualWhatsappNumber != null ? [mobPro.manualWhatsappNumber!] : [],
+        );
       });
     }
   }
@@ -231,123 +238,131 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Row 1: Customer/Company Name, Mobile Number Form, WhatsApp Input
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildFormField(
-                                controller: log.customerNameController,
-                                label: isCorporate ? "Company Name" : "Customer Name",
-                                hint: isCorporate ? "Enter company name" : "Enter customer name",
-                                focusNode: isCorporate
-                                    ? _customerFormData.companyNameFocus
-                                    : _customerFormData.customerNameFocus,
-                                nextFocus: isCorporate
-                                    ? _customerFormData.authorityNameFocus
-                                    : _customerFormData.mobileNumberFocus,
-                                isRequired: true,
-                                keyboardType: TextInputType.text,
-                              ),
-                              Row(
+                    Consumer<MobileNumberProvider>(
+                      builder: (context, value, child) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Checkbox(
-                                        value: _isBachelor,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _isBachelor = value ?? false;
-                                            context
-                                                .read<CustomerCareWebMainProvider>()
-                                                .toggleBachelor(value ?? false);
-                                          });
-                                        },
-                                        activeColor: const Color(0xFF3F9DD1),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      const Text(
-                                        "Bachelor",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
+                                  _buildFormField(
+                                    controller: log.customerNameController,
+                                    label: isCorporate ? "Company Name" : "Customer Name",
+                                    hint: isCorporate ? "Enter company name" : "Enter customer name",
+                                    focusNode: isCorporate
+                                        ? _customerFormData.companyNameFocus
+                                        : _customerFormData.customerNameFocus,
+                                    nextFocus: isCorporate
+                                        ? _customerFormData.authorityNameFocus
+                                        : _customerFormData.mobileNumberFocus,
+                                    isRequired: true,
+                                    keyboardType: TextInputType.text,
                                   ),
-                                  const SizedBox(width: 16),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      Checkbox(
-                                        value: _isPetBottleCustomer,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _isPetBottleCustomer = value ?? false;
-                                            context
-                                                .read<CustomerCareWebMainProvider>()
-                                                .togglePetBottleCustomer(value ?? false);
-                                          });
-                                        },
-                                        activeColor: const Color(0xFF3F9DD1),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Checkbox(
+                                            value: _isBachelor,
+                                            onChanged: (val) {
+                                              setState(() {
+                                                _isBachelor = val ?? false;
+                                                context
+                                                    .read<CustomerCareWebMainProvider>()
+                                                    .toggleBachelor(val ?? false);
+                                              });
+                                            },
+                                            activeColor: const Color(0xFF3F9DD1),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Text(
+                                            "Bachelor",
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(width: 4),
-                                      const Text(
-                                        "Pet Bottle",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                      const SizedBox(width: 16),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Checkbox(
+                                            value: _isPetBottleCustomer,
+                                            onChanged: (val) {
+                                              setState(() {
+                                                _isPetBottleCustomer = val ?? false;
+                                                context
+                                                    .read<CustomerCareWebMainProvider>()
+                                                    .togglePetBottleCustomer(val ?? false);
+                                              });
+                                            },
+                                            activeColor: const Color(0xFF3F9DD1),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Text(
+                                            "Pet Bottle",
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
                                 ],
                               ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: new_connection.MobileNumberForm(
+                                onNumbersChanged: (List<String> mobileNumbers,
+                                    Set<int> whatsappIndexes,
+                                    [List<String> manualWhatsappNumbers = const []]) {
+                                  log.updateMobileNumbers(
+                                    mobileNumbers,
+                                    whatsappIndexes,
+                                    manualWhatsappNumbers,
+                                  );
+                                },
+                              ),
+                            ),
+                            if (value.selectedWhatsAppIndexes.isEmpty) ...[
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildFormField(
+                                  controller: log.whatsAppNumberController,
+                                  label: 'WhatsApp Number',
+                                  hint: 'Enter WhatsApp number',
+                                  focusNode: _customerFormData.whatsappNumberFocus,
+                                  isRequired: true,
+                                  onChanged: (number) => value.setManualWhatsApp(number),
+                                ),
+                              ),
                             ],
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: new_connection.MobileNumberForm(
-                            onNumbersChanged: (List<String> mobileNumbers,
-                                Set<int> whatsappIndexes,
-                                [List<String> manualWhatsappNumbers = const []]) {
-                              log.updateMobileNumbers(
-                                mobileNumbers,
-                                whatsappIndexes,
-                                manualWhatsappNumbers,
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Consumer<MobileNumberProvider>(
-                            builder: (context, value, child) {
-                              return !value.mobilenumer1
-                                  ? _buildFormField(
-                                      controller: log.whatsAppNumberController,
-                                      label: 'WhatsApp Number',
-                                      hint: 'Enter WhatsApp number',
-                                      focusNode: _customerFormData.whatsappNumberFocus,
-                                      isRequired: true,
-                                      onChanged: (number) => value.setManualWhatsApp(number),
-                                    )
-                                  : const SizedBox();
-                            },
-                          ),
-                        ),
-                      ],
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
 
                     // Row 1.5: Dynamic Mobile Numbers
                     Consumer<MobileNumberProvider>(
                       builder: (context, value, child) {
-                        if (value.mobileNumbers.isEmpty) {
+                        final primaryNumber = value.mobileController.text.trim();
+                        final showMobile1 = value.mobileNumbers.isNotEmpty &&
+                            (primaryNumber.isEmpty || value.mobileNumbers[0] != primaryNumber);
+                        final showMobile2 = value.mobileNumbers.length > 1 &&
+                            (primaryNumber.isEmpty || value.mobileNumbers[1] != primaryNumber);
+                        final showMobile3 = value.mobileNumbers.length > 2 &&
+                            (primaryNumber.isEmpty || value.mobileNumbers[2] != primaryNumber);
+
+                        if (!showMobile1 && !showMobile2 && !showMobile3) {
                           return const SizedBox.shrink();
                         }
                         return Column(
@@ -355,44 +370,38 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                if (value.mobileNumbers.isNotEmpty)
+                                if (showMobile1)
                                   Expanded(
                                     child: new_connection.mobileNumber(
                                       number: value.mobileNumbers[0],
                                       lable: "Mobile Number 1",
                                       index: '0',
                                     ),
-                                  ),
-                                if (value.mobileNumbers.length > 1) ...[
-                                  const SizedBox(width: 16),
+                                  )
+                                else
+                                  const Expanded(child: SizedBox()),
+                                const SizedBox(width: 16),
+                                if (showMobile2)
                                   Expanded(
                                     child: new_connection.mobileNumber(
                                       number: value.mobileNumbers[1],
                                       lable: "Mobile Number 2",
                                       index: '1',
                                     ),
-                                  ),
-                                ],
-                                if (value.mobileNumbers.length > 2) ...[
-                                  const SizedBox(width: 16),
+                                  )
+                                else
+                                  const Expanded(child: SizedBox()),
+                                const SizedBox(width: 16),
+                                if (showMobile3)
                                   Expanded(
                                     child: new_connection.mobileNumber(
                                       number: value.mobileNumbers[2],
                                       lable: "Mobile Number 3",
                                       index: '2',
                                     ),
-                                  ),
-                                ],
-                                if (value.mobileNumbers.length == 1) ...[
-                                  const SizedBox(width: 16),
+                                  )
+                                else
                                   const Expanded(child: SizedBox()),
-                                  const SizedBox(width: 16),
-                                  const Expanded(child: SizedBox()),
-                                ],
-                                if (value.mobileNumbers.length == 2) ...[
-                                  const SizedBox(width: 16),
-                                  const Expanded(child: SizedBox()),
-                                ],
                               ],
                             ),
                             const SizedBox(height: 16),

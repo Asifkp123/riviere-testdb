@@ -1626,7 +1626,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                 value.getCustomerValue("CUSTOMER_COMMON_REMARK", "-"),
             'weekly': value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
             'isNewEnquiry':
-                value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
+                value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "TRUE"),
             'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
             'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
           };

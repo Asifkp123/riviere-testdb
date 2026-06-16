@@ -13,6 +13,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'editPendingTasks.dart';
 import 'loadMoreForPendingTask.dart';
 
@@ -666,26 +667,32 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                   // ),
 
 
-                                                                    TableCell(
-                                                                      child: InkWell( onTap: () async {
-                                                                        await val.fetchDataForEdit(context,activity.id);
-                                                                        // await val.fetchFiveGallonBottlePrice(val.regionName);
-                                                                        print("${activity.id} trestttttttttt ${val.bottlePriceController.text}  ${val.weeklyConsumptionController.text}   ${val.regionName}");
-                                                                        val.fetchRoutes(context,val.regionName);
+                                                                      TableCell(
+                                                                        child: InkWell( onTap: () async {
+                                                                          showLoaderDialog(context);
+                                                                          try {
+                                                                            await val.fetchDataForEdit(context,activity.id);
+                                                                            // await val.fetchFiveGallonBottlePrice(val.regionName);
+                                                                            print("${activity.id} trestttttttttt ${val.bottlePriceController.text}  ${val.weeklyConsumptionController.text}   ${val.regionName}");
+                                                                            await val.fetchRoutes(context,val.regionName);
+                                                                            await val.fetchBottlePriceCalculation(val.weeklyConsumptionController.text);
+                                                                          } catch (e) {
+                                                                            print("Error loading data: $e");
+                                                                          } finally {
+                                                                            hideLoader(context);
+                                                                          }
 
-                                                                        val.fetchBottlePriceCalculation(val.weeklyConsumptionController.text);
 
-
-                                                                        Navigator.push(
-                                                                          context,
-                                                                          MaterialPageRoute(
-                                                                            builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New",isEditing: true,
-                                                                                existingMobileNumbers: val.fetchedMobileNumbers,
-                                                                                existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
-                                                                                existingManualWhatsApp:val.fetchedWhatsAppNumbers),
-                                                                          ),
-                                                                        );
-                                                                      },
+                                                                          Navigator.push(
+                                                                            context,
+                                                                            MaterialPageRoute(
+                                                                              builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New",isEditing: true,
+                                                                                  existingMobileNumbers: val.fetchedMobileNumbers,
+                                                                                  existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+                                                                                  existingManualWhatsApp:val.fetchedWhatsAppNumbers),
+                                                                            ),
+                                                                          );
+                                                                        },
                                                                         child: Container(
                                                                           alignment: Alignment.centerLeft,
                                                                           height: height / 15,

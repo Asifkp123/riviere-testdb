@@ -65,24 +65,28 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                 value: provider.jobRollsList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
-                  // if (newValue == true) {
-
+                  bool loaderShown = false;
+                  try {
                     provider.selectedAgents.clear();
                     provider.selectedExecutive.clear();
                     provider.selectedPhoneOrderRouteId = null;
-                    provider. selectedAll = false;
+                    provider.selectedAll = false;
                     provider.notifyListeners();
                     provider.selectSingleRole(index);
                     showLoaderDialog(context);
+                    loaderShown = true;
+
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
                       hideLoader(context);
+                      loaderShown = false;
                       selectStaffList(context,'');
                     }
 
                     else if(provider.jobRollsList[index].jobRollName=='Route'){
                       await provider.fetchRoutesData(context);
                       hideLoader(context);
+                      loaderShown = false;
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (context.mounted) {
                           showRouteSelectionAlert(context, provider);
@@ -92,13 +96,11 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 
                     else if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
                       print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                      print(value.selectedCustomerRouteName+"dhdkfkhdfjk");
-                      print(value.selectedCustomerRouteNO+"7465783468t3u4ygu");
-                      print(value.selectedCustomerRouteId+"635gfjwefjwevfjewvfjh");
+                      print("${value.selectedCustomerRouteName}dhdkfkhdfjk");
+                      print("${value.selectedCustomerRouteNO}7465783468t3u4ygu");
+                      print("${value.selectedCustomerRouteId}635gfjwefjwevfjewvfjh");
                       if(from=="newcustomer")
-
                         {
-                            print("fghekgjhghehgiehgi");
                           await provider.fetchSalesExecitiveAddCustomer('', context);
                         }
                       else
@@ -128,18 +130,21 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                           );
                         }
 
-
-                      print("im seletceddddddd1111111111 ");
                       hideLoader(context);
+                      loaderShown = false;
                       selectStaffListShiftLocationSalesExecutive(context,'');
                     }
                     else{
                       hideLoader(context);
+                      loaderShown = false;
                     }
-
-                    print("vmbjdd "+provider.jobRollsList[index].jobRollID.toString());// Call method to select only this role
+                  } catch (e) {
+                    print("Exception in checkbox onChanged: $e");
+                    if (loaderShown) {
+                      hideLoader(context);
+                    }
                   }
-                // },
+                }
               );
             }
           ),
@@ -595,7 +600,10 @@ void selectStaffList(BuildContext context, String customer) {
                           GestureDetector(
                             onTap: () {
                               if (provider.jobRollsList.isNotEmpty) {
-                                provider.jobRollsList[0].isJobRollSelected = false;
+                                final managerRoleIndex = provider.jobRollsList.indexWhere((r) => r.jobRollName == 'Sales Manager');
+                                if (managerRoleIndex != -1) {
+                                  provider.jobRollsList[managerRoleIndex].isJobRollSelected = false;
+                                }
 
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
@@ -892,7 +900,10 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                           GestureDetector(
                             onTap: () {
                               if (provider.jobRollsList.isNotEmpty) {
-                                provider.jobRollsList[2].isJobRollSelected = false;
+                                final execRoleIndex = provider.jobRollsList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                if (execRoleIndex != -1) {
+                                  provider.jobRollsList[execRoleIndex].isJobRollSelected = false;
+                                }
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
                                 provider.selectSalesExecutiveAll = false;
@@ -1084,7 +1095,10 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                           GestureDetector(
                             onTap: () {
                               if (provider.fetchRaiseTicketJobRolesList.isNotEmpty) {
-                                provider.fetchRaiseTicketJobRolesList[2].isJobRollSelected = false;
+                                final execRoleIndex = provider.fetchRaiseTicketJobRolesList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                if (execRoleIndex != -1) {
+                                  provider.fetchRaiseTicketJobRolesList[execRoleIndex].isJobRollSelected = false;
+                                }
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
                                 provider.selectSalesExecutiveAll = false;

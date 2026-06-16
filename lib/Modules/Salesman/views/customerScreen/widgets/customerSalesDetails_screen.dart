@@ -36,6 +36,7 @@ class CustomerSalesDetailsScreen extends StatefulWidget {
   String userId,
       userName,
       userPhone,
+
       region,
       regionId,
       route,
@@ -3675,6 +3676,7 @@ class _CustomerSalesDetailsScreenState
                                               fromWhere: 'EnquiryDetails',
                                               userId: widget.userId,
                                               userName: widget.userName,
+                                              customerPhone: widget.customerData.customerPhone,
                                               userPhone: widget.userPhone,
                                               region: widget.region,
                                               regionId: widget.regionId,

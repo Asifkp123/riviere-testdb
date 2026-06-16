@@ -592,7 +592,10 @@ class AllCustomersScreen extends StatelessWidget {
                                     RefreshButton(
                                         onTap: adminPro.refreshCustomerReport),
                                     sizedBoxWT12,
-                                    ExcelDownloadButton(
+                                    adminPro.isDownloadingExcel?const Center(child: Padding(
+                                      padding: EdgeInsets.all(8.0),
+                                      child: CircularProgressIndicator(),
+                                    )):ExcelDownloadButton(
                                         onTap: () => adminPro
                                             .downloadFilteredCustomerAllReportAsExcel(
                                           fromWhere: null,

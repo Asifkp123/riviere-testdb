@@ -42,6 +42,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
   String userId,
       userName,
       userPhone,
+      customerPhone,
       region,
       regionId,
       fromWhere,
@@ -62,6 +63,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
     required this.callType,
     required this.userName,
     required this.userPhone,
+    required this.customerPhone,
     required this.region,
     required this.regionId,
     required this.fromWhere,
@@ -2331,13 +2333,16 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   }
                                                   value3
                                                       .clearCouponQRVariables();
-
+                                                  salesmanPro.resetSaleState();
                                                   callNext(
                                                       SalesDetailsScreen_AddEnquirySE(
                                                         docId: key,
                                                         userId: userId,
                                                         userName: userName,
                                                         userPhone: userPhone,
+                                                        customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
+                                                            ? provider.enquiryCustomerWhatsappCt.text
+                                                            : provider.customerPhoneControllers[0].text,
                                                         region: region,
                                                         regionId: regionId,
                                                         route: value3
@@ -2383,6 +2388,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                     }
                                                     value3
                                                         .clearCouponQRVariables();
+                                                    salesmanPro.resetSaleState();
                                                     callNext(
                                                         SalesDetailsScreen_AddEnquirySE(
                                                           callType: callType,
@@ -2390,6 +2396,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                           userId: userId,
                                                           userName: userName,
                                                           userPhone: userPhone,
+                                                          customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
+                                                              ? provider.enquiryCustomerWhatsappCt.text
+                                                              : provider.customerPhoneControllers[0].text,
                                                           region: region,
                                                           regionId: regionId,
                                                           route: value3

@@ -564,6 +564,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                       adminPro),
                                             ),
                                           ),
+                                          sizedBoxWT10,
                                           Consumer<AdminProvider>(
                                             builder: (context, adminPro, _) {
                                               return Row(
@@ -1050,7 +1051,10 @@ class ExistingCustomersScreen extends StatelessWidget {
                                     RefreshButton(
                                         onTap: adminPro.refreshCustomerReport),
                                     sizedBoxWT12,
-                                    ExcelDownloadButton(
+                                    adminPro.isDownloadingExcel?const Center(child: Padding(
+                                      padding: EdgeInsets.all(8.0),
+                                      child: CircularProgressIndicator(),
+                                    )): ExcelDownloadButton(
                                         onTap: () => adminPro
                                             .downloadFilteredCustomerAllReportAsExcel(
                                           fromWhere: "Existing",

@@ -1428,44 +1428,52 @@ class PendingTaskProviderNew extends ChangeNotifier {
       BuildContext context, CustomerCareWebMainProvider provider) async {
     print("🔵 Step 1: Starting phone order edit");
 
-    // Update phone order data in provider
-    await provider.updatePhoneOrder(activity);
-    print("🔵 Step 2: updatePhoneOrder completed");
+    showLoaderDialog(context);
+    try {
+      // Update phone order data in provider
+      await provider.updatePhoneOrder(activity);
+      print("🔵 Step 2: updatePhoneOrder completed");
 
-    // Verify the data is actually set
-    if (provider.selectedProductsForCC.isNotEmpty) {
-      for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
-        print(
-            "🔵 Product1111111 ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
+      // Verify the data is actually set
+      if (provider.selectedProductsForCC.isNotEmpty) {
+        for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
+          print(
+              "🔵 Product1111111 ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
+        }
       }
+
+      // Force multiple notifyListeners to ensure all consumers update
+      provider.notifyListeners();
+      await Future.delayed(const Duration(milliseconds: 50));
+      provider.notifyListeners();
+      await Future.delayed(const Duration(milliseconds: 50));
+      provider.notifyListeners();
+
+      print("🔵 Step 3: Multiple notifyListeners called");
+
+      // Get ActivityLogsProvider and set selected customer details
+      final activityPro =
+          Provider.of<ActivityLogsProvider>(context, listen: false);
+      activityPro.selectedCustomerRegion = activity.customerRegion;
+      activityPro.selectedCustomerID = activity.customerId;
+      activityPro.selectedCustomerRouteId = activity.customerRoute;
+
+      print("🔵 Step 4: About to navigate - final check:");
+      if (provider.selectedProductsForCC.length > 2) {
+        print(
+            "🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
+      }
+      await provider.fetchPhoneOrderJobRoles();
+      await provider.getAllProducts(
+        activity.customerRegion,
+        activity.customerPrice.toString(),
+      );
+    } catch (e) {
+      print("Error in _handlePhoneOrderEdit: $e");
+    } finally {
+      hideLoader(context);
     }
 
-    // Force multiple notifyListeners to ensure all consumers update
-    provider.notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    provider.notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    provider.notifyListeners();
-
-    print("🔵 Step 3: Multiple notifyListeners called");
-
-    // Get ActivityLogsProvider and set selected customer details
-    final activityPro =
-        Provider.of<ActivityLogsProvider>(context, listen: false);
-    activityPro.selectedCustomerRegion = activity.customerRegion;
-    activityPro.selectedCustomerID = activity.customerId;
-    activityPro.selectedCustomerRouteId = activity.customerRoute;
-
-    print("🔵 Step 4: About to navigate - final check:");
-    if (provider.selectedProductsForCC.length > 2) {
-      print(
-          "🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
-    }
-provider.fetchPhoneOrderJobRoles();
-    provider.getAllProducts(
-      activity.customerRegion,
-      activity.customerPrice.toString(),
-    );
     // Navigate to phone order edit screen
     callNext(
       PhoneOrderPage_CustomerCareWeb(
@@ -1484,7 +1492,7 @@ provider.fetchPhoneOrderJobRoles();
 
   // Shift Location edit flow - using ShiftCustomer_showDialogue
   void _handleLocationShiftEdit(ActivityModel activity, BuildContext context,
-      CustomerCareWebMainProvider provider) {
+      CustomerCareWebMainProvider provider) async {
     print("=== [DEBUG START] _handleLocationShiftEdit ===");
     print("Activity ID: ${activity.id}");
     print("Assigned To: ${activity.assignedTo}");
@@ -1492,21 +1500,28 @@ provider.fetchPhoneOrderJobRoles();
     print("Customer Region: ${activity.customerRegion}");
     print("Assigned Route: ${activity.assignedRoute}");
 
-    // 1. Trigger Data Fetching
-    print("1. Calling fetchRegionsForLocation()...");
-    provider.fetchRegionsForLocation();
+    showLoaderDialog(context);
+    try {
+      // 1. Trigger Data Fetching
+      print("1. Calling fetchRegionsForLocation()...");
+      await provider.fetchRegionsForLocation();
 
-    // 2. Map existing data to controllers/variables
-    print("2. Calling updateShiftLocation()...");
-    provider.updateShiftLocation(activity, context);
+      // 2. Map existing data to controllers/variables
+      print("2. Calling updateShiftLocation()...");
+      provider.updateShiftLocation(activity, context);
 
-    // 3. Set editing mode flag
-    provider.isEditing = true;
-    print("3. provider.isEditing set to: ${provider.isEditing}");
+      // 3. Set editing mode flag
+      provider.isEditing = true;
+      print("3. provider.isEditing set to: ${provider.isEditing}");
 
-    // 4. Fetch job roles
-    print("4. Calling fetchShiftLocationJobRoles()...");
-    provider.fetchShiftLocationJobRoles();
+      // 4. Fetch job roles
+      print("4. Calling fetchShiftLocationJobRoles()...");
+      await provider.fetchShiftLocationJobRoles();
+    } catch (e) {
+      print("Error in _handleLocationShiftEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     print("5. Attempting to open dialog...");
 
@@ -1538,9 +1553,16 @@ provider.fetchPhoneOrderJobRoles();
   // Service Request edit flow - using ServiceRequestForCustomerCare
   void _handleServiceRequestEdit(ActivityModel activity, BuildContext context,
       CustomerCareWebMainProvider provider) async {
-    // Fetch complaint categories first, then service request data for editing
-    await provider.fetchComplaintCategories();
-    await provider.fetchServiceRequestDataToEdit(activity.id);
+    showLoaderDialog(context);
+    try {
+      // Fetch complaint categories first, then service request data for editing
+      await provider.fetchComplaintCategories();
+      await provider.fetchServiceRequestDataToEdit(activity.id);
+    } catch (e) {
+      print("Error in _handleServiceRequestEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Navigate to ServiceRequestForCustomerCare screen\\
 
@@ -1560,21 +1582,28 @@ provider.fetchPhoneOrderJobRoles();
   // New Customer edit flow - using CustomerFormScreen
   void _handleNewCustomerEdit(ActivityModel activity, BuildContext context,
       CustomerCareWebMainProvider provider) async {
-    // Fetch data for editing the customer
-    provider.getCoupenProducts(activity.customerRegion);
+    showLoaderDialog(context);
+    try {
+      // Fetch data for editing the customer
+      await provider.getCoupenProducts(activity.customerRegion);
 
-    await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.fetchDataForEdit(context, activity.customerId);
 
-    // Print debug information
-    print(
-        "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
+      // Print debug information
+      print(
+          "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
 
-    // Fetch routes for the selected region
-    provider.fetchRoutes(context, provider.regionName);
+      // Fetch routes for the selected region
+      await provider.fetchRoutes(context, provider.regionName);
 
-    // Fetch bottle price calculation based on weekly consumption
-    provider
-        .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+      // Fetch bottle price calculation based on weekly consumption
+      await provider
+          .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+    } catch (e) {
+      print("Error in _handleNewCustomerEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Navigate to CustomerFormScreen for editing
     Navigator.push(
@@ -1595,21 +1624,28 @@ provider.fetchPhoneOrderJobRoles();
   // Existing Customer edit flow - using CustomerFormScreen
   void _handleExistingCustomerEdit(ActivityModel activity, BuildContext context,
       CustomerCareWebMainProvider provider) async {
-    // Fetch data for editing the customer
-    provider.getCoupenProducts(activity.customerRegion);
+    showLoaderDialog(context);
+    try {
+      // Fetch data for editing the customer
+      await provider.getCoupenProducts(activity.customerRegion);
 
-    await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.fetchDataForEdit(context, activity.customerId);
 
-    // Print debug information
-    print(
-        "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
+      // Print debug information
+      print(
+          "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
 
-    // Fetch routes for the selected region
-    provider.fetchRoutes(context, provider.regionName);
+      // Fetch routes for the selected region
+      await provider.fetchRoutes(context, provider.regionName);
 
-    // Fetch bottle price calculation based on weekly consumption
-    provider
-        .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+      // Fetch bottle price calculation based on weekly consumption
+      await provider
+          .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+    } catch (e) {
+      print("Error in _handleExistingCustomerEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Navigate to CustomerFormScreen for editing
     Navigator.push(
@@ -1670,16 +1706,23 @@ provider.fetchPhoneOrderJobRoles();
 
   // New Connection edit flow - using CustomerFormScreen
   void _handleNewConnectionEdit(ActivityModel activity, BuildContext context,
-      CustomerCareWebMainProvider provider) {
-    // Fetch data for editing the new connection
-    provider.fetchDataForEdit(context, activity.customerId);
-    provider.getCoupenProducts(activity.customerRegion);
-    // Print debug information
-    print(activity.id + "trestttttttttt");
-    print(activity.customerRegion + "eeeeeeeeeeeeee");
+      CustomerCareWebMainProvider provider) async {
+    showLoaderDialog(context);
+    try {
+      // Fetch data for editing the new connection
+      await provider.fetchDataForEdit(context, activity.customerId);
+      await provider.getCoupenProducts(activity.customerRegion);
+      // Print debug information
+      print(activity.id + "trestttttttttt");
+      print(activity.customerRegion + "eeeeeeeeeeeeee");
 
-    // Fetch bottle price calculation
-    provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
+      // Fetch bottle price calculation
+      await provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
+    } catch (e) {
+      print("Error in _handleNewConnectionEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Navigate to CustomerFormScreen for new connection editing
     Navigator.push(
@@ -1701,11 +1744,18 @@ provider.fetchPhoneOrderJobRoles();
       CustomerCareWebMainProvider provider) async {
     print("🔵 Starting other call edit for: ${activity.id}");
 
-    // Fetch job roles first
-    await provider.fetchOtherCallJobRoles();
+    showLoaderDialog(context);
+    try {
+      // Fetch job roles first
+      await provider.fetchOtherCallJobRoles();
 
-    // Fetch other call data for editing
-    await provider.fetchOtherCallDataToEdit(activity.id);
+      // Fetch other call data for editing
+      await provider.fetchOtherCallDataToEdit(activity.id);
+    } catch (e) {
+      print("Error in _handleOtherCallEdit: $e");
+    } finally {
+      hideLoader(context);
+    }
 
     // Note: Agents are loaded dynamically when job role is selected in the dialog
     // So we don't need to fetch them here - they'll be loaded when the user selects a job role

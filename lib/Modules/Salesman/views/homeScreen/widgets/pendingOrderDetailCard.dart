@@ -162,6 +162,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
                 salesmanPro.resetAllProductPrices();
+                salesmanPro.resetSaleState();
 
                 print(
                     '${(customerDetailsModel?.extraRequestedCount ?? 0)} Extraaa ');
@@ -593,6 +594,7 @@ class _PendingOrderDetailForDriverState
                   salesmanPro.fetchPetBottlesAndTissue();
                   log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
+                  salesmanPro.resetSaleState();();
                   log("Start salesDetailsGrandTotalSum");
 
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -884,7 +886,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             log("Start salesDetailsGrandTotalSum");
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
             salesmanPro.notifySalesShowCount(customerDetailsModel);
-            
+            salesmanPro.resetSaleState();
+
             if (Navigator.canPop(context)) {
               Navigator.pop(context);
             }
@@ -1780,6 +1783,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                   await salesmanPro.getFiveGallonProductId();
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
+                  salesmanPro.resetSaleState();
                   print('**********in admin pending **********');
                   if (from != 'salesman' && from != 'driver') {
                     callNext(

@@ -489,6 +489,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userId: addedById,
                                               userName: addedbyName,
                                               userPhone: addedbyPhone,
+                                              customerPhone: customerDetailsModel
+                                                  .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
@@ -558,6 +560,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userId: userId,
                                               userName: userName,
                                               userPhone: userPhone,
+                                              customerPhone: customerDetailsModel
+                                                  .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'NEW_CONNECTION',
