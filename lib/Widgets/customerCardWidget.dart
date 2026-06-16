@@ -378,10 +378,13 @@ class CustomerCardWidget extends StatelessWidget {
                                 height: 14,width:  14,
                                 child: Image.asset('assets/adminImages/locations.png')),
                             sizedBoxWT3,
-                            Text_Widget(
-                              text: enquiry.location,
-                              fontSize: font12,
-                              fontweight: wt500,
+                            SizedBox(
+                              width: width/2.36,
+                              child: Text_Widget(
+                                text: enquiry.location,
+                                fontSize: font12,
+                                fontweight: wt500,
+                              ),
                             ),
                           ],
                         ),

@@ -3523,7 +3523,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryCustomerWhatsappCt.text,
           deliveryDays,
           enquiryCustomerEmailCt.text,
-          enquiryCustomerBuildingLocationCt.text,
+          enquiryCustomerLocationCt.text,
           enquiryCustomerStreetCt.text,
           enquiryCustomerMainRoadCt.text,
           '',
@@ -20954,6 +20954,36 @@ print("ssssssssssssssssssss");
 
   String cancelledDeliveryFromDate = "";
   DateTime? cancelledFromDate;
+  String? selectedRouteForCancelledFilter;
+  String? selectedSalesmanForCancelledFilter;
+  String currentCancelledDeliveryStatus = "PENDING";
+
+  void setSelectedRouteForCancelledFilter(String? route) async {
+    selectedRouteForCancelledFilter = route;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    List<String> routeList = prefs.getStringList('routeString') ?? [];
+    String? regionId = prefs.getString('regionId') ?? '';
+    fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
+  }
+
+  void setSelectedSalesmanForCancelledFilter(String? salesman) async {
+    selectedSalesmanForCancelledFilter = salesman;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    List<String> routeList = prefs.getStringList('routeString') ?? [];
+    String? regionId = prefs.getString('regionId') ?? '';
+    fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
+  }
+
+  void clearCancelledRouteFilter() {
+    selectedRouteForCancelledFilter = null;
+    selectedSalesmanForCancelledFilter = null;
+    notifyListeners();
+  }
+
   Future<void> setCancelledDeliveryFromDate(DateTime date) async {
     cancelledFromDate = DateTime(
       date.year,
@@ -20969,7 +20999,14 @@ print("ssssssssssssssssssss");
       final prefs = await SharedPreferences.getInstance();
       List<String> routeList = prefs.getStringList('routeString') ?? [];
       String? regionId = prefs.getString('regionId') ?? '';
-      fetchCancelledDeliveries(regionId, routeList, "PENDING");
+      String region = prefs.getString('region') ?? '';
+      if (routeListForRegion.isEmpty && region.isNotEmpty) {
+        fetchRoutesByRegion(region);
+      }
+      if (salesmanByRegionList.isEmpty && regionId.isNotEmpty) {
+        fetchSalesmanByRegion(regionId);
+      }
+      fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
     }
     notifyListeners();
   }
@@ -20991,32 +21028,53 @@ print("ssssssssssssssssssss");
       final prefs = await SharedPreferences.getInstance();
       List<String> routeList = prefs.getStringList('routeString') ?? [];
       String? regionId = prefs.getString('regionId') ?? '';
-      fetchCancelledDeliveries(regionId, routeList, "PENDING");
+      String region = prefs.getString('region') ?? '';
+      if (routeListForRegion.isEmpty && region.isNotEmpty) {
+        fetchRoutesByRegion(region);
+      }
+      if (salesmanByRegionList.isEmpty && regionId.isNotEmpty) {
+        fetchSalesmanByRegion(regionId);
+      }
+      fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
     }
     notifyListeners();
   }
 
   Future<void> fetchCancelledDeliveries(
       String regionId, List<String> routeNumber, String status) async {
+    currentCancelledDeliveryStatus = status;
     cancelledDeliveriesList.clear();
 
     try {
-      final cancelQuery = await db
+      Query<Map<String, dynamic>> query = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", whereIn: routeNumber)
           .where("RESPONSE_STATUS", isEqualTo: status)
           .where("STATUS", isEqualTo: 'CANCELLED')
           .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledFromDate)
-          .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledToDate)
-          .get();
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledToDate);
+
+      if (selectedRouteForCancelledFilter != null &&
+          selectedRouteForCancelledFilter!.isNotEmpty &&
+          selectedRouteForCancelledFilter != 'Route' &&
+          selectedRouteForCancelledFilter != 'All') {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteForCancelledFilter);
+      }
+
+      if (selectedSalesmanForCancelledFilter != null &&
+          selectedSalesmanForCancelledFilter!.isNotEmpty &&
+          selectedSalesmanForCancelledFilter != 'All') {
+        query = query.where("ADDED_BY_NAME", isEqualTo: selectedSalesmanForCancelledFilter);
+      }
+
+      final cancelQuery = await query.get();
 
       if (cancelQuery.docs.isNotEmpty) {
         cancelledDeliveriesList.clear();
         for (var element in cancelQuery.docs) {
           try {
             cancelledDeliveriesList.add(
-              CancelDeliveryModel.fromMap(element.data()),
+              CancelDeliveryModel.fromMap(element.data() as Map<String, dynamic>),
             );
           } catch (e) {
             debugPrint("$e  wwwwwwwwwwwwwwwwwwwww");
@@ -23531,6 +23589,48 @@ print("ssssssssssssssssssss");
     print("🗑️ cleared all coupon QR data");
     notifyListeners();
   }
+
+  List<String> routeListForRegion = [];
+  void fetchRoutesByRegion(String regionName) async {
+    try {
+      final snapshot = await db
+          .collection('ROUTES')
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+      routeListForRegion = [];
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final name = doc.data()['ROUTE_NO'] as String?;
+          if (name != null && name.isNotEmpty) {
+            routeListForRegion.add(name);
+          }
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      routeListForRegion = ['Route'];
+    }
+  }
+
+  List<String> salesmanByRegionList = [];
+
+  Future<void> fetchSalesmanByRegion(String regionId) async {
+    salesmanByRegionList.clear();
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+        .where('STAFF_REGION_ID', isEqualTo: regionId)
+        .get();
+
+    for (var doc in snapshot.docs) {
+      salesmanByRegionList.add(doc['STAFF_NAME'] ?? '');
+    }
+
+    notifyListeners();
+  }
+
+
 }
 
 class Region {

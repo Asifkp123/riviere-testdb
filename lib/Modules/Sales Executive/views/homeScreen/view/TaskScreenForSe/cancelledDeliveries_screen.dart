@@ -14,6 +14,9 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/customerCardWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'cancelledDeliveryDetails_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/cancelledDeliveriesAdvancedSearchProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveriesAdvancedSearch.dart';
 
 class CancelledDeliveriesScreen extends StatelessWidget {
   const CancelledDeliveriesScreen({super.key});
@@ -27,7 +30,29 @@ class CancelledDeliveriesScreen extends StatelessWidget {
           fontSize: font16,
           fontWeight: wt600,
           onBackPressed: () {
+            Provider.of<SalesExecutiveProvider>(context, listen: false).clearCancelledRouteFilter();
             Navigator.pop(context);
+          },
+          actionIcon: Icons.tune,
+          onActionTap: () async {
+            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+            final prefs = await SharedPreferences.getInstance();
+            final regionId = prefs.getString('regionId') ?? '';
+            final region = prefs.getString('region') ?? '';
+            final currentRoute = salesExPro.selectedRouteForCancelledFilter ?? '';
+
+            callNext(
+              ChangeNotifierProvider(
+                create: (context) => CancelledDeliveriesAdvancedSearchProvider(),
+                child: CancelledDeliveriesAdvancedSearch(
+                  regionId: regionId,
+                  region: region,
+                  route: currentRoute,
+                  status: salesExPro.currentCancelledDeliveryStatus,
+                ),
+              ),
+              context,
+            );
           },
         ),
         body:   SafeArea(
@@ -149,6 +174,256 @@ class CancelledDeliveriesScreen extends StatelessWidget {
                         }),
                   ],
                 ),
+              ),
+              sizedBoxHT10,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context, salesExPro, child) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Autocomplete<String>(
+                              optionsBuilder: (TextEditingValue textEditingValue) {
+                                if (textEditingValue.text.isEmpty) {
+                                  return salesExPro.routeListForRegion;
+                                }
+                                return salesExPro.routeListForRegion.where((String option) {
+                                  return option
+                                      .toLowerCase()
+                                      .contains(textEditingValue.text.toLowerCase());
+                                });
+                              },
+                              onSelected: (String selection) {
+                                salesExPro.setSelectedRouteForCancelledFilter(selection);
+                                FocusScope.of(context).unfocus();
+                              },
+                              fieldViewBuilder: (BuildContext context,
+                                  TextEditingController textEditingController,
+                                  FocusNode focusNode,
+                                  VoidCallback onFieldSubmitted) {
+                                if (salesExPro.selectedRouteForCancelledFilter == null &&
+                                    textEditingController.text.isNotEmpty) {
+                                  textEditingController.clear();
+                                } else if (salesExPro.selectedRouteForCancelledFilter != null &&
+                                    salesExPro.selectedRouteForCancelledFilter !=
+                                        textEditingController.text &&
+                                    !focusNode.hasFocus) {
+                                  textEditingController.text =
+                                      salesExPro.selectedRouteForCancelledFilter!;
+                                }
+                                return Container(
+                                  height: MediaQuery.of(context).size.height / 17.5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: TextField(
+                                    controller: textEditingController,
+                                    focusNode: focusNode,
+                                    decoration: InputDecoration(
+                                      hintText: "Search Route",
+                                      hintStyle: TextStyle(
+                                        color: grey5A5A.withOpacity(0.6),
+                                        fontSize: font13,
+                                      ),
+                                      prefixIcon: const Icon(
+                                        Icons.search,
+                                        color: violet3F9D,
+                                        size: 18,
+                                      ),
+                                      suffixIcon: textEditingController.text.isNotEmpty
+                                          ? IconButton(
+                                              icon: const Icon(Icons.clear, color: Colors.grey, size: 18),
+                                              onPressed: () {
+                                                textEditingController.clear();
+                                                salesExPro.setSelectedRouteForCancelledFilter(null);
+                                                focusNode.unfocus();
+                                              },
+                                            )
+                                          : const Icon(
+                                              Icons.keyboard_arrow_down_outlined,
+                                              color: Colors.black,
+                                              size: 18,
+                                            ),
+                                      contentPadding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 10),
+                                      border: InputBorder.none,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: font13,
+                                      color: black0000,
+                                    ),
+                                  ),
+                                );
+                              },
+                              optionsViewBuilder: (BuildContext context,
+                                  AutocompleteOnSelected<String> onSelected,
+                                  Iterable<String> options) {
+                                return Align(
+                                  alignment: Alignment.topLeft,
+                                  child: Material(
+                                    elevation: 4.0,
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxHeight: 200,
+                                        maxWidth: constraints.maxWidth,
+                                      ),
+                                      child: ListView.builder(
+                                        shrinkWrap: true,
+                                        padding: const EdgeInsets.all(8.0),
+                                        itemCount: options.length,
+                                        itemBuilder: (BuildContext context, int index) {
+                                          final String option = options.elementAt(index);
+                                          return GestureDetector(
+                                            onTap: () => onSelected(option),
+                                            child: ListTile(
+                                              title: Text(
+                                                option,
+                                                style: TextStyle(
+                                                  color: black0000,
+                                                  fontSize: font13,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          }
+                        ),
+                      ),
+                      sizedBoxWT15,
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Autocomplete<String>(
+                              optionsBuilder: (TextEditingValue textEditingValue) {
+                                if (textEditingValue.text.isEmpty) {
+                                  return salesExPro.salesmanByRegionList;
+                                }
+                                return salesExPro.salesmanByRegionList.where((String option) {
+                                  return option
+                                      .toLowerCase()
+                                      .contains(textEditingValue.text.toLowerCase());
+                                });
+                              },
+                              onSelected: (String selection) {
+                                salesExPro.setSelectedSalesmanForCancelledFilter(selection);
+                                FocusScope.of(context).unfocus();
+                              },
+                              fieldViewBuilder: (BuildContext context,
+                                  TextEditingController textEditingController,
+                                  FocusNode focusNode,
+                                  VoidCallback onFieldSubmitted) {
+                                if (salesExPro.selectedSalesmanForCancelledFilter == null &&
+                                    textEditingController.text.isNotEmpty) {
+                                  textEditingController.clear();
+                                } else if (salesExPro.selectedSalesmanForCancelledFilter != null &&
+                                    salesExPro.selectedSalesmanForCancelledFilter !=
+                                        textEditingController.text &&
+                                    !focusNode.hasFocus) {
+                                  textEditingController.text =
+                                      salesExPro.selectedSalesmanForCancelledFilter!;
+                                }
+                                return Container(
+                                  height: MediaQuery.of(context).size.height / 17.5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: TextField(
+                                    controller: textEditingController,
+                                    focusNode: focusNode,
+                                    decoration: InputDecoration(
+                                      hintText: "Salesman",
+                                      hintStyle: TextStyle(
+                                        color: grey5A5A.withOpacity(0.6),
+                                        fontSize: font13,
+                                      ),
+                                      prefixIcon: const Icon(
+                                        Icons.person_search,
+                                        color: violet3F9D,
+                                        size: 18,
+                                      ),
+                                      suffixIcon: textEditingController.text.isNotEmpty
+                                          ? IconButton(
+                                              icon: const Icon(Icons.clear, color: Colors.grey, size: 18),
+                                              onPressed: () {
+                                                textEditingController.clear();
+                                                salesExPro.setSelectedSalesmanForCancelledFilter(null);
+                                                focusNode.unfocus();
+                                              },
+                                            )
+                                          : const Icon(
+                                              Icons.keyboard_arrow_down_outlined,
+                                              color: Colors.black,
+                                              size: 18,
+                                            ),
+                                      contentPadding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 10),
+                                      border: InputBorder.none,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: font13,
+                                      color: black0000,
+                                    ),
+                                  ),
+                                );
+                              },
+                              optionsViewBuilder: (BuildContext context,
+                                  AutocompleteOnSelected<String> onSelected,
+                                  Iterable<String> options) {
+                                return Align(
+                                  alignment: Alignment.topLeft,
+                                  child: Material(
+                                    elevation: 4.0,
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxHeight: 200,
+                                        maxWidth: constraints.maxWidth,
+                                      ),
+                                      child: ListView.builder(
+                                        shrinkWrap: true,
+                                        padding: const EdgeInsets.all(8.0),
+                                        itemCount: options.length,
+                                        itemBuilder: (BuildContext context, int index) {
+                                          final String option = options.elementAt(index);
+                                          return GestureDetector(
+                                            onTap: () => onSelected(option),
+                                            child: ListTile(
+                                              title: Text(
+                                                option,
+                                                style: TextStyle(
+                                                  color: black0000,
+                                                  fontSize: font13,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          }
+                        ),
+                      ),
+                    ],
+                  );
+                }),
               ),
               sizedBoxHT10,
               Expanded(
