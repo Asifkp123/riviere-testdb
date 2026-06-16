@@ -75,6 +75,7 @@ import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
+import 'Modules/Branch Manager (web)/views/SplashScreen/splashScreenForBM.dart';
 import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
@@ -565,11 +566,11 @@ class _MyAppState extends State<MyApp> {
             // home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            home: const SplashScreen(),
+            // home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            home: SplashScreenForBranchManager(),
+            // home: SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
