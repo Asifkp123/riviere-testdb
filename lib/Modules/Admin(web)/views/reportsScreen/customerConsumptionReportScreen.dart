@@ -602,6 +602,12 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   }),
                                   const SizedBox(width: 10.0),
                                   Consumer<AdminProvider>(builder: (context, adminPro, _) {
+                                    if(adminPro.isDownlodeCunsumptionExcel){
+                                      return const Center(child: Padding(
+                                        padding: EdgeInsets.all(8.0),
+                                        child: CircularProgressIndicator(),
+                                      ));
+                                    }
                                     return InkWell(
                                       onTap: () {
                                         if (adminPro.filterCustomerConsumptionReportList
@@ -1051,7 +1057,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                               ),
                             )
                           : va.filterCustomerConsumptionReportList.isNotEmpty
-                              ? const PaginationConsumptionWidget()
+                              ? Align(child: Center(child: const PaginationConsumptionWidget()))
                               : const SizedBox());
                 }),
               ],
@@ -1118,8 +1124,6 @@ class PaginationConsumptionWidget extends StatelessWidget {
                 provider.customerConsumptionReportCurrentPageIndex + 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
                 fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
-
-
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
