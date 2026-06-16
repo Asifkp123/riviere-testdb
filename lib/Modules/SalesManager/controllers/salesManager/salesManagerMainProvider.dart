@@ -736,6 +736,73 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<StaffDetailsClass> salesExecutiveListVacation = [];
   List<StaffDetailsClass> filterSalesExecutiveListVacation = [];
   List<StaffDetailsClass> salesMenList = [];
+
+  // Full list for search (no pagination limit)
+  List<StaffDetailsClass> allSalesExecutivesForSearch = [];
+  bool _isLoadingForSearch = false;
+  bool get isLoadingForSearch => _isLoadingForSearch;
+
+  Future<void> fetchAllStaffForSearch(String region, String jobRole) async {
+    if (_isLoadingForSearch) return;
+    _isLoadingForSearch = true;
+    allSalesExecutivesForSearch.clear();
+    notifyListeners();
+    try {
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
+          .where("STAFF_REGION", isEqualTo: region)
+          .get();
+
+      for (var element in datas.docs) {
+        final map = element.data();
+
+        final staff = StaffDetailsClass(
+          map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          map['SECTION'] ?? '',
+          map['TRANSFER_TO_ROUTE_ID'] ?? '',
+          map["STAFF_JOB_ROLE"]?.toString() ?? '',
+          map["STAFF_ID"]?.toString() ?? '',
+          map["STAFF_REGION"]?.toString() ?? '',
+          map["STAFF_REGION_ID"]?.toString() ?? '',
+          map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+          map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+          map["STAFF_NAME"]?.toString() ?? '',
+          map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
+          map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+          map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+          map['STAFF_LATITUDE']?.toString() ?? '',
+          map['STAFF_LONGITUDE']?.toString() ?? '',
+          (map["STAFF_ROUTE"] is List)
+              ? List<String>.from(map["STAFF_ROUTE"])
+              : (map["STAFF_ROUTE"] != null ? [map["STAFF_ROUTE"].toString()] : []),
+          (map["STAFF_ROUTE_ID"] is List)
+              ? List<String>.from(map["STAFF_ROUTE_ID"])
+              : (map["STAFF_ROUTE_ID"] != null ? [map["STAFF_ROUTE_ID"].toString()] : []),
+          map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+          map['VACATION_STATUS'] ?? '',
+          (map['ADDED_TIME'] is Timestamp)
+              ? DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate())
+              : (map['ADDED_TIME'] ?? ''),
+          (map['VACATION_FROM'] is Timestamp)
+              ? DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate())
+              : '',
+          (map['VACATION_TO'] is Timestamp)
+              ? DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate())
+              : '',
+          isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+          double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+        );
+        allSalesExecutivesForSearch.add(staff);
+      }
+    } catch (e) {
+      print("Error fetching all staff for search: $e");
+    } finally {
+      _isLoadingForSearch = false;
+      notifyListeners();
+    }
+  }
+
   bool _isLoading = false;
   bool _isLoadingEmployee = false;
 
@@ -2647,23 +2714,102 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Full list for salesman search (no pagination limit)
+  List<StaffDetailsClass> allSalesmenForSearch = [];
+  bool _isLoadingForSalesmenSearch = false;
+  bool get isLoadingForSalesmenSearch => _isLoadingForSalesmenSearch;
+
+  Future<void> fetchAllSalesmenForSearch(String region) async {
+    if (_isLoadingForSalesmenSearch) return;
+    _isLoadingForSalesmenSearch = true;
+    allSalesmenForSearch.clear();
+    notifyListeners();
+    try {
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+          .where("STAFF_REGION", isEqualTo: region)
+          .get();
+
+      for (var element in datas.docs) {
+        final map = element.data();
+        final staff = StaffDetailsClass(
+          map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          map['SECTION'] ?? '',
+          map['TRANSFER_TO_ROUTE_ID'] ?? '',
+          map["STAFF_JOB_ROLE"]?.toString() ?? '',
+          map["STAFF_ID"]?.toString() ?? '',
+          map["STAFF_REGION"]?.toString() ?? '',
+          map["STAFF_REGION_ID"]?.toString() ?? '',
+          map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+          map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+          map["STAFF_NAME"]?.toString() ?? '',
+          map["STAFF_IMAGE_BASE64"]?.toString() ?? '',
+          map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+          map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+          map['STAFF_LATITUDE']?.toString() ?? '',
+          map['STAFF_LONGITUDE']?.toString() ?? '',
+          (map["STAFF_ROUTE"] is List)
+              ? List<String>.from(map["STAFF_ROUTE"])
+              : (map["STAFF_ROUTE"] != null ? [map["STAFF_ROUTE"].toString()] : []),
+          (map["STAFF_ROUTE_ID"] is List)
+              ? List<String>.from(map["STAFF_ROUTE_ID"])
+              : (map["STAFF_ROUTE_ID"] != null ? [map["STAFF_ROUTE_ID"].toString()] : []),
+          map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+          map['VACATION_STATUS'] ?? '',
+          (map['ADDED_TIME'] is Timestamp)
+              ? DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate())
+              : (map['ADDED_TIME'] ?? ''),
+          (map['VACATION_FROM'] is Timestamp)
+              ? DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate())
+              : '',
+          (map['VACATION_TO'] is Timestamp)
+              ? DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate())
+              : '',
+          isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+          double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+        );
+        allSalesmenForSearch.add(staff);
+      }
+    } catch (e) {
+      print("Error fetching all salesmen for search: $e");
+    } finally {
+      _isLoadingForSalesmenSearch = false;
+      notifyListeners();
+    }
+  }
+
+  // Filtered result list used by the salesman search UI
+  List<StaffDetailsClass> filteredSalesmenForSearch = [];
+
   void searchSalesmanForSM(String query, String type) {
     final searchQuery = query.toLowerCase().trim();
 
+    if (searchQuery.isEmpty) {
+      // When query is cleared, restore the paginated display lists
+      if (type.toLowerCase() == 'active') {
+        filterSalesExecutiveListActive = List.from(salesExecutiveListAcitve);
+      } else {
+        filterSalesExecutiveListVacation = List.from(salesExecutiveListVacation);
+      }
+      notifyListeners();
+      return;
+    }
+
+    // Filter from the full unpagin ated list
+    final results = allSalesmenForSearch.where((enquiry) {
+      final isVacation = enquiry.vacationCustomer?.toLowerCase() == 'on vacation';
+      if (type.toLowerCase() == 'active' && isVacation) return false;
+      if (type.toLowerCase() != 'active' && !isVacation) return false;
+      return enquiry.staffName.toLowerCase().contains(searchQuery) ||
+          enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
+          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery);
+    }).toList();
+
     if (type.toLowerCase() == 'active') {
-      filterSalesExecutiveListActive = salesExecutiveListAcitve
-          .where((enquiry) =>
-              enquiry.staffName.toLowerCase().contains(searchQuery) ||
-              enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
-              enquiry.staffEmployeeId.toLowerCase().contains(searchQuery))
-          .toList();
+      filterSalesExecutiveListActive = results;
     } else {
-      filterSalesExecutiveListVacation = salesExecutiveListVacation
-          .where((enquiry) =>
-              enquiry.staffName.toLowerCase().contains(searchQuery) ||
-              enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
-              enquiry.staffEmployeeId.toLowerCase().contains(searchQuery))
-          .toList();
+      filterSalesExecutiveListVacation = results;
     }
 
     notifyListeners();
