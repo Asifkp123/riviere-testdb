@@ -8366,10 +8366,26 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
 
+      String customerDocId = customerData.customerId;
+      final customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
+      if (!customerDocCheck.exists && customerData.enquiryId.isNotEmpty) {
+        final enquiryDocCheck = await db.collection("CUSTOMERS").doc(customerData.enquiryId).get();
+        if (enquiryDocCheck.exists) {
+          customerDocId = customerData.enquiryId;
+        }
+      }
+
       await db
           .collection("CUSTOMERS")
-          .doc(customerData.customerId)
+          .doc(customerDocId)
           .update(customerUpdateMap);
+
+      if (customerData.enquiryId.isNotEmpty) {
+        await db
+            .collection("ENQUIRIES")
+            .doc(customerData.enquiryId)
+            .update({"IS_NEW_CUSTOMER_ENQUIRY": "FALSE"});
+      }
 
       updateCustomerProducts(
         customerData,

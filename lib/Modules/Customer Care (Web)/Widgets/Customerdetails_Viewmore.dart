@@ -1661,6 +1661,23 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             fontweight: wt700,
                           ),
                         ),
+                      ] else if (dataMap['isNewEnquiry'] == "FALSE" || dataMap['isNewEnquiry'] == "false" || dataMap['isNewEnquiry'] == false) ...[
+                        sizedBoxWT10,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                  color: Colors.green[900]!, width: 1)),
+                          child: Text_Widget(
+                            text: "New Customer",
+                            fontSize: font10,
+                            color: Colors.green[900],
+                            fontweight: wt700,
+                          ),
+                        ),
                       ],
                       if (dataMap['dndStatus'] == "YES") ...[
                         sizedBoxWT5,
