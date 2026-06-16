@@ -365,6 +365,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     log('Products : ${widget.customerData.products.length} IFOIERJEF ');
     log('Products : ${widget.customerData.approvedMarketingFocBottles} LKEDLEWKDEW ');
     log('Products : ${widget.customerData.approvedFocBottles} LKFNRKLJFNRLKF ');
+
     print("sdddddddddddddddddddddddddddddddddddd");
 print(widget.newfrom);
     var height = MediaQuery.of(context).size.height;
@@ -391,6 +392,7 @@ print(widget.newfrom);
                 builder: (context34, salesmanPro, child) {
               // print(widget.userDesignation);
               // print(widget.addedByPhone);
+                  print("DEBUG: isSaleInProasdasdgress = ${salesmanPro.isSaleInProgress}");
               print("widget.fromWhere");
               print(widget.fromWhere);
               return Column(
@@ -6803,6 +6805,7 @@ print(widget.newfrom);
     );
   }
   Future<void> handleSale(BuildContext context) async {
+    print("DEBUG: handleSale called");
     SalesManProvider salesmanPro =
         Provider.of<SalesManProvider>(context, listen: false);
     ServiceAgreementProviderForSE agreementPro =
@@ -6811,8 +6814,19 @@ print(widget.newfrom);
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     DriverProvider driverPro =
         Provider.of<DriverProvider>(context, listen: false);
-    if (salesmanPro.isSaleInProgress) return;
+    print("DEBUG: isSaleInProgress = ${salesmanPro.isSaleInProgress}");
+    if (salesmanPro.isSaleInProgress) {
+      print("DEBUG: BLOCKED by isSaleInProgress — returning early");
+      return;
+    }
     salesmanPro.setSaleInProgress(true);
+    print("DEBUG: setSaleInProgress = true");
+    print("DEBUG: grandTotal = ${salesmanPro.salesDetailsGrandTotal}");
+    print("DEBUG: bankTransfer = ${salesmanPro.bankTransferAmount}");
+    print("DEBUG: selectedPaymentTypes = ${salesmanPro.selectedPaymentTypes}");
+    print("DEBUG: approvedCreditCustomer = ${widget.customerData.approvedCreditCustomer}");
+    print("DEBUG: isCreditCustomer = ${widget.customerData.isCreditCustomer}");
+    print("DEBUG: checkGrandAmountEqual = ${salesmanPro.checkGrandAmountEqual}");
     if (salesmanPro.salesDetailsGrandTotal > 0 &&
         salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount >
             0) {

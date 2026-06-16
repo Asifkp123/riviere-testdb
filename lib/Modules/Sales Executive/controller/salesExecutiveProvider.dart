@@ -5207,6 +5207,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["PETBOTTLE_TOTAL_AMOUNT"] = petBottleTotalAmount;
     enquiryMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
+    enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "FALSE";
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
 
     await db

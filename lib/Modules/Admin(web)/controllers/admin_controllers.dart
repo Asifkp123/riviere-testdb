@@ -4705,6 +4705,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffEmiratesIdController = TextEditingController();
 
   bool isStaffLoading = false;
+  bool isUsingStaffAlgolia = false;
   List<String> sectionOptions = [
     "Section A",
     "Section B",
@@ -6691,6 +6692,30 @@ class AdminProvider with ChangeNotifier {
     isStaffLoading = true;
     notifyListeners();
 
+    if (isUsingStaffAlgolia) {
+      try {
+        final results = await searchStaffAlgolia(
+          queryText: searchStaffController.text,
+          regionQuery: selectedRegionId,
+          staffRoleQuery: selectedStaffRole,
+          routeNumber: _selectedRouteNoForReport,
+          statusQuery: selectedStatuss,
+          page: pageIndex,
+        );
+
+        filteredStaffList = List<StaffDetailsClass>.from(results);
+        addStaffDetailsList = List<StaffDetailsClass>.from(results);
+        staffList = List<StaffDetailsClass>.from(results);
+        staffCurrentPageIndex = pageIndex;
+      } catch (e) {
+        print("Error fetching Algolia staff page $pageIndex: $e");
+      } finally {
+        isStaffLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+
     if (pageIndex < staffPages.length) {
       staffCurrentPageIndex = pageIndex;
       _processStaffDocs(staffPages[pageIndex]);
@@ -7625,6 +7650,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    String? route,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -7638,6 +7664,7 @@ class AdminProvider with ChangeNotifier {
         queryText: queryText,
         regionQuery: regionQuery,
         statusQuery: statusQuery,
+        route: route,
         fromDate: fromDate,
         toDate: toDate,
         page: page,
@@ -7661,6 +7688,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    String? route,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -7671,6 +7699,7 @@ class AdminProvider with ChangeNotifier {
       queryText: queryText,
       regionQuery: regionQuery,
       statusQuery: statusQuery,
+      route: route,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -18451,6 +18480,195 @@ class AdminProvider with ChangeNotifier {
       'corporate customer',
     ],
   };
+
+  bool hasStaffActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+  }) {
+    if (queryText != null && queryText.trim().isNotEmpty) return true;
+    if (regionQuery != null && regionQuery != 'All' && regionQuery != 'Region' && regionQuery.trim().isNotEmpty) return true;
+    if (staffRoleQuery != null && staffRoleQuery != 'All' && staffRoleQuery != 'Designation' && staffRoleQuery.trim().isNotEmpty) return true;
+    if (routeNumber != null && routeNumber != 'Route' && routeNumber.trim().isNotEmpty) return true;
+    if (statusQuery != null && statusQuery != 'Active' && statusQuery != 'All' && statusQuery.trim().isNotEmpty) return true;
+    return false;
+  }
+
+  void staffClearAlgolia() {
+    isUsingStaffAlgolia = false;
+    searchStaffController.clear();
+    selectedRegionId = 'All';
+    _selectedRegionName = 'All';
+    selectedStaffRole = 'All';
+    _selectedRouteNoForReport = '';
+    selectedStatuss = 'Active';
+    _selectedIndex = 0;
+    fetchStaffDetails();
+    notifyListeners();
+  }
+
+  Future<void> fetchInitialStaffReport({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+  }) async {
+    isStaffLoading = true;
+    notifyListeners();
+
+    if (regionQuery != null) {
+      selectedRegionId = regionQuery;
+      _selectedRegionName = regionQuery;
+    }
+    if (staffRoleQuery != null) {
+      selectedStaffRole = staffRoleQuery;
+    }
+    if (routeNumber != null) {
+      _selectedRouteNoForReport = routeNumber;
+    }
+    if (statusQuery != null) {
+      selectedStatuss = statusQuery;
+      _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
+    }
+
+    try {
+      final hasFilters = hasStaffActiveFilters(
+        queryText: queryText ?? searchStaffController.text,
+        regionQuery: selectedRegionId,
+        staffRoleQuery: selectedStaffRole,
+        routeNumber: _selectedRouteNoForReport,
+        statusQuery: selectedStatuss,
+      );
+
+      if (!hasFilters) {
+        isUsingStaffAlgolia = false;
+        await fetchStaffDetails(
+          regionId: selectedRegionId,
+          staffRole: selectedStaffRole,
+          staffRoute: _selectedRouteNoForReport,
+          status: selectedStatuss,
+        );
+      } else {
+        isUsingStaffAlgolia = true;
+        staffCurrentPageIndex = 0;
+
+        final results = await searchStaffAlgolia(
+          queryText: queryText ?? searchStaffController.text,
+          regionQuery: selectedRegionId,
+          staffRoleQuery: selectedStaffRole,
+          routeNumber: _selectedRouteNoForReport,
+          statusQuery: selectedStatuss,
+          page: 0,
+        );
+
+        filteredStaffList = List<StaffDetailsClass>.from(results);
+        addStaffDetailsList = List<StaffDetailsClass>.from(results);
+        staffList = List<StaffDetailsClass>.from(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialStaffReport: $e\n$st");
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<StaffDetailsClass>> searchStaffAlgolia({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+    int page = 0,
+    bool isForExcel = false,
+  }) async {
+    try {
+      print("Querying Algolia staff index with query: $queryText");
+
+      String? mappedStatusQuery = statusQuery;
+      if (statusQuery != null) {
+        final trimmed = statusQuery.trim();
+        if (trimmed.toLowerCase() == 'active') {
+          mappedStatusQuery = 'ACTIVE';
+        } else if (trimmed.toLowerCase() == 'vacation') {
+          mappedStatusQuery = 'VACATION';
+        }
+      }
+
+      List<String> filtersList = [];
+
+      if (regionQuery != null &&
+          regionQuery != 'All' &&
+          regionQuery != 'Region' &&
+          regionQuery.trim().isNotEmpty) {
+        filtersList.add('STAFF_REGION:"$regionQuery"');
+      }
+
+      if (staffRoleQuery != null &&
+          staffRoleQuery != 'All' &&
+          staffRoleQuery != 'Designation' &&
+          staffRoleQuery.trim().isNotEmpty) {
+        filtersList.add('STAFF_JOB_ROLE:"$staffRoleQuery"');
+      }
+
+      if (routeNumber != null &&
+          routeNumber != 'Route' &&
+          routeNumber.trim().isNotEmpty) {
+        filtersList.add('STAFF_ROUTE:"$routeNumber"');
+      }
+
+      if (mappedStatusQuery != null &&
+          mappedStatusQuery.trim().isNotEmpty) {
+        if (mappedStatusQuery == 'ACTIVE') {
+          filtersList.add('ACTIVE_CUSTOMER:"YES"');
+        } else if (mappedStatusQuery == 'VACATION') {
+          filtersList.add('ACTIVE_CUSTOMER:"NO"');
+        }
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      final searchParams = SearchForHits(
+        indexName: 'staff_details',
+        query: (queryText != null && queryText.trim().isNotEmpty)
+            ? queryText.trim()
+            : "",
+        hitsPerPage: staffPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia staff request.");
+        return [];
+      }
+
+      final response = await _staff.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      if (!isForExcel) {
+        staffDocCount = result['nbHits'] ?? hits.length;
+        staffTotalPages = result['nbPages'] ?? 1;
+        staffCurrentPageIndex = result['page'] ?? 0;
+      }
+
+      return hits
+          .map((hit) => StaffDetailsClass.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
+          .toList();
+    } catch (e, st) {
+      print("Algolia staff search error: $e\n$st");
+      return [];
+    }
+  }
+
   Future<List<CustomerReportModel>> searchAllCustomers({
     String? fromWhere,
     String? fromPetBottle,

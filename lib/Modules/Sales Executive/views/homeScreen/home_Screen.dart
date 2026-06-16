@@ -703,6 +703,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                       );
 
                                       salesManPro.updatePhoneOrderDate(now);
+                                      salesManPro.resetSaleState();
+
                                       await salesExecutiveProvider.fetchCouponRegionWise(region);
 
                                       await salesManPro.fetchPhoneOrdersForSalesMan(
@@ -904,6 +906,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               userId: userId,
                               userName: userName,
                               userPhone: userPhone,
+                              customerPhone: "customerPhone",
                               region: region,
                               regionId: regionId,
                               fromWhere: 'NEW',

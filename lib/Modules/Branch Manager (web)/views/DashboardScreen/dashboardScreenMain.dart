@@ -309,7 +309,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
     final List<Widget> sections = [
       HomeScreenForBranchManager(regionId: widget.regionId,regionName: widget.regionName,),
-     ReportScreen_BM(userRole: 'Branch Manager'),
+      ReportScreen_BM(
+        userRole: 'Branch Manager',
+        regionId: widget.regionId,
+        regionName: widget.regionName,
+      ),
       NormalAndStatic(regionId:widget.regionId,),
       SalesExecutiveToggle(),
       SalesMenToggle(),

@@ -39,7 +39,8 @@ import '../modalClass/customerSearch.dart';
 import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
 // Current local app version (increment this to e.g. "2" before building and deploying)
-const String localCCVersion = "12";
+const String localCCVersion = "13";
+///cc_version asif lock
 
 class HomeScreen_CustomerCare extends StatefulWidget {
   HomeScreen_CustomerCare({super.key});

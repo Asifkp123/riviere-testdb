@@ -21,86 +21,122 @@ import '../drivers/views/ActiveDrivers.dart';
 import '../drivers/widgets/driversTabbar.dart';
 import 'active_screen_for_executive.dart';
 
-class SalesManagerSalesExecutiveScreen extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String addedregion;
-   SalesManagerSalesExecutiveScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
+class SalesManagerSalesExecutiveScreen extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String addedregion;
+
+  const SalesManagerSalesExecutiveScreen({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedregion,
+  });
+
+  @override
+  State<SalesManagerSalesExecutiveScreen> createState() =>
+      _SalesManagerSalesExecutiveScreenState();
+}
+
+class _SalesManagerSalesExecutiveScreenState
+    extends State<SalesManagerSalesExecutiveScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Fetch ALL sales executives (no pagination) so the search bar can find any record
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final admin =
+          Provider.of<SalesManagerMainProvider>(context, listen: false);
+      admin.fetchAllStaffForSearch(widget.addedregion, "Sales Executive");
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final admin = Provider.of<SalesManagerMainProvider>(context,listen: false);
-
     final mprovider = Provider.of<MainProvider>(context);
     final selectedCategory = mprovider.selectedCategoryExecutive;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
+
     return Consumer<SalesManagerMainProvider>(
-      builder: (context1,admin,child) {
+      builder: (context1, admin, child) {
         return Scaffold(
-        backgroundColor:whiteF4F4,
+          backgroundColor: whiteF4F4,
           body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: SingleChildScrollView(
               child: Column(
                 children: [
                   CustomtabbarSalesexecutive(
                     onCategorySelected: (category) =>
-                        mprovider.setSelectedCategoryExecutive(category,),
+                        mprovider.setSelectedCategoryExecutive(category),
                   ),
                   sizedBoxHT15,
                   SalesExecutiveSearchBarForSalesManagerSalesExecutives(
-                    customersListSalesExecutive: admin.salesExecutiveListAcitve,
+                    // Use the full unfiltered list – fetched without pagination limit
+                    customersListSalesExecutive: admin.allSalesExecutivesForSearch,
                     label: "Search Name ,EMP ID",
                     textColor: grey9B9B,
                     onCustomerSelected: (salseExicutive) {
-                      admin.getPhoneOrdersCount(addedById);
+                      admin.getPhoneOrdersCount(widget.addedById);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => SaleExecutiveScreenInfo(
                             vacationStatus: salseExicutive.vacationCustomer,
-
-                            userId: addedById,
+                            userId: widget.addedById,
                             staffEMPID: salseExicutive.staffEmployeeId ?? '',
-                            staffEID: salseExicutive.staffEmiratesId??'',
-                            staffPhoneNumber: salseExicutive.staffPhoneNumber??'',
+                            staffEID: salseExicutive.staffEmiratesId ?? '',
+                            staffPhoneNumber:
+                                salseExicutive.staffPhoneNumber ?? '',
                             staffImage: salseExicutive.settingsimage,
-                            staffName: salseExicutive.staffName??'',
-                            staffRoutes: salseExicutive.staffRoute.join(",")??"",
-                            staffId: salseExicutive.staffId??'',
-                            status: salseExicutive.staffPhoneNumber??"",
-                            staffLatitude: salseExicutive.stafflatitude??"",
-                            staffLongitude: salseExicutive.stafflongitude??"",
-                            staffRegion: salseExicutive.staffRegion??"",staffRegionId:salseExicutive.staffRegionId ,
+                            staffName: salseExicutive.staffName ?? '',
+                            staffRoutes:
+                                salseExicutive.staffRoute.join(",") ?? "",
+                            staffId: salseExicutive.staffId ?? '',
+                            status: salseExicutive.staffPhoneNumber ?? "",
+                            staffLatitude: salseExicutive.stafflatitude ?? "",
+                            staffLongitude: salseExicutive.stafflongitude ?? "",
+                            staffRegion: salseExicutive.staffRegion ?? "",
+                            staffRegionId: salseExicutive.staffRegionId,
                           ),
                         ),
                       );
                     },
                   ),
                   sizedBoxHT15,
-                  _getContentForSelectedCategory(selectedCategory,context,addedById,addedByName,addedByPhone,addedregion),
+                  _getContentForSelectedCategory(
+                    selectedCategory,
+                    context,
+                    widget.addedById,
+                    widget.addedByName,
+                    widget.addedByPhone,
+                    widget.addedregion,
+                  ),
                 ],
               ),
             ),
           ),
         );
-      }
+      },
     );
   }
-  Widget _getContentForSelectedCategory(String category,BuildContext context,String addedId,String addedName,String addedPhone,String addedRegion) {
+
+  Widget _getContentForSelectedCategory(
+    String category,
+    BuildContext context,
+    String addedId,
+    String addedName,
+    String addedPhone,
+    String addedRegion,
+  ) {
     switch (category) {
       case "Active":
-        return activeExecutive(context,addedId,addedName,addedPhone,addedRegion);
+        return activeExecutive(
+            context, addedId, addedName, addedPhone, addedRegion);
       case "Vacation":
-        return VacationExecutive(context,addedId,addedName,addedPhone,addedRegion);
+        return VacationExecutive(
+            context, addedId, addedName, addedPhone, addedRegion);
       default:
         return const Center(child: Text("Not Available"));
     }
