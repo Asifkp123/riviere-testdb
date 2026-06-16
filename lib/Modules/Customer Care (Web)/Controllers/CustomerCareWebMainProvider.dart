@@ -24687,6 +24687,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     salesProvider.existingAccessoriesList.clear();
 
     try {
+      await fetchJobRolesForNewConnection();
+
       final doc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
@@ -24713,6 +24715,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 ? [data["CUSTOMER_WHATSAP"]]
                 : []),
       );
+
+      customerMobileNumbers = List<String>.from(fetchedMobileNumbers);
+      whatsappNumbers = List<String>.from(fetchedWhatsAppNumbers);
 
       for (int i = 0; i < fetchedMobileNumbers.length; i++) {
         if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
@@ -24769,19 +24774,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       toggleDND(data["DND_STATUS"] ?? "yes");
       toggleUrgency(data['URGENT_ORDER'] ?? false);
       selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
+      isBachelor = data["CUSTOMER_BACHELOR"] == "YES" || data["BACHELOR"] == "YES";
+      isPetBottleCustomer = data["PET_BOTTLE_CUSTOMER"] == "YES";
 
-      // if (data["ASSIGNED_STAFF_ID"] != null) {
-      //   selectedAgents = List<String>.from(data["ASSIGNED_STAFF_ID"]);
-      // }
-      // if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
-      //   selectedAgents = List.generate(
-      //     data["ASSIGNED_STAFF_ID"].length,
-      //         (i) => Callbackmodel(
-      //       agentID: data["ASSIGNED_STAFF_ID"][i] ?? '',
-      //       agentName: data["ASSIGNED_STAFF_NAME"][i] ?? '',
-      //     ),
-      //   );
-      // }
+      selectedAgents.clear();
+      selectedExecutive.clear();
+      selectedPhoneOrderRouteId = null;
+
+      final assignedTo = data['ASSIGNED_TO']?.toString();
+      if (assignedTo == 'Sales Manager') {
+        if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
+          final List ids = data["ASSIGNED_STAFF_ID"] is List 
+              ? data["ASSIGNED_STAFF_ID"] 
+              : [data["ASSIGNED_STAFF_ID"]];
+          final List names = data["ASSIGNED_STAFF_NAME"] is List 
+              ? data["ASSIGNED_STAFF_NAME"] 
+              : [data["ASSIGNED_STAFF_NAME"]];
+          final length = ids.length < names.length ? ids.length : names.length;
+          selectedAgents = List.generate(
+            length,
+            (i) => Callbackmodel(
+              agentID: ids[i]?.toString() ?? '',
+              agentName: names[i]?.toString() ?? '',
+              agentPhone: '',
+            ),
+          );
+        }
+      } else if (assignedTo == 'Sales Executive') {
+        if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
+          final List ids = data["ASSIGNED_STAFF_ID"] is List 
+              ? data["ASSIGNED_STAFF_ID"] 
+              : [data["ASSIGNED_STAFF_ID"]];
+          final List names = data["ASSIGNED_STAFF_NAME"] is List 
+              ? data["ASSIGNED_STAFF_NAME"] 
+              : [data["ASSIGNED_STAFF_NAME"]];
+          final length = ids.length < names.length ? ids.length : names.length;
+          selectedExecutive = List.generate(
+            length,
+            (i) => Callbackmodel(
+              agentID: ids[i]?.toString() ?? '',
+              agentName: names[i]?.toString() ?? '',
+              agentPhone: '',
+            ),
+          );
+        }
+      } else if (assignedTo == 'Route') {
+        selectedPhoneOrderRouteId = data["ROUTE_NUMBER"]?.toString();
+      }
+
       updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
       if (data["ROUTE_NUMBER"] is String) {
@@ -24796,6 +24836,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       if (data["REGION"] is String) _regionName = data["REGION"];
       if (data["REGION_ID"] is String) _regionId = data["REGION_ID"];
+
+      // Fetch locations and buildings for this route/location/region
+      if (_routeNo.isNotEmpty) {
+        await getLocationByRoutesCC(context, _routeNo);
+      }
+      if (_regionName.isNotEmpty && _routeNo.isNotEmpty && locationController.text.isNotEmpty) {
+        await getBuldingNameByLocationCCForNew(_regionName, _routeNo, locationController.text);
+      }
 
       print("Region detected: ${regionName}");
       fetchFiveGallonBottlePrice(regionName);
