@@ -1657,6 +1657,151 @@ class ReportsProvider with ChangeNotifier {
 
   bool _isDownloadingLostAdjustmentExcel = false;
 
+  Future<void> exportAllLostAdjustmentExcel({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloadingLostAdjustmentExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingLostAdjustmentExcel = true;
+    notifyListeners();
+
+    try {
+      List<LostAdjustmentCustomerReportModel> allData = [];
+      int page = 0;
+      bool hasMore = true;
+
+      while (hasMore) {
+        final results = await searchLostAdjustment(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          customerTypeQuery: customerTypeQuery,
+          routeNumber: routeNumber,
+          deliveryDay: deliveryDay,
+          staff: staff,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: page,
+        );
+
+        allData.addAll(results);
+
+        if (results.length < lostAdjustmentPageSize) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      assignLostSerialNumbers(allData, start: 1);
+
+      final excel = Excel.createExcel();
+      final customSheet = excel['Sheet1'];
+
+      // Headers
+      final headers = [
+        'SL',
+        'Date & Time',
+        'Region',
+        'Route',
+        'Staff Type',
+        'Staff Name',
+        'Customer Name',
+        'Customer ID',
+        'Phone Number',
+        'Product',
+        'Quantity',
+      ];
+
+      // Header styling
+      for (int i = 0; i < headers.length; i++) {
+        final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 3,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+      }
+
+      // Fill data rows
+      int row = 4;
+      int serial = 1;
+
+      for (var item in allData) {
+        if (item.lostProducts.isEmpty) {
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial.toString();
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = item.region;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = item.route;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = item.staff;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = item.salesExecutive;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = item.customerName;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = item.customerId;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = item.phoneNumber;
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = '-';
+          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = '-';
+          row++;
+          serial++;
+        } else {
+          for (int i = 0; i < item.lostProducts.length; i++) {
+            final p = item.lostProducts[i];
+            int quantity = p.quantity ?? 0;
+
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = i == 0 ? serial.toString() : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime) : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = i == 0 ? item.region : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = i == 0 ? item.route : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = i == 0 ? item.staff : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = i == 0 ? item.salesExecutive : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = i == 0 ? item.customerName : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = i == 0 ? item.customerId : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = i == 0 ? item.phoneNumber : '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = p.productName ?? '';
+            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = quantity.toString();
+            row++;
+          }
+          serial++;
+        }
+      }
+
+      // Column widths
+      for (int i = 0; i < headers.length; i++) {
+        customSheet.setColWidth(i, 20);
+      }
+
+      // Download
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final blob = html.Blob([bytes]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "Lost_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint('❌ Error exporting excel: $e');
+    } finally {
+      _isDownloadingLostAdjustmentExcel = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> downloadLostAdjustmentAsExcel(
     List<LostAdjustmentCustomerReportModel> reportList,
     DateTime? fromDate,
@@ -2003,6 +2148,60 @@ class ReportsProvider with ChangeNotifier {
       print("Algolia search error dsr clearance: $e");
       return [];
     }
+  }
+
+  Future<List<DsrClearanceRequestsModelForAdmin>> fetchAllDsrClearanceForExcel({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<DsrClearanceRequestsModelForAdmin> allData = [];
+    int page = 0;
+    bool hasMore = true;
+
+    while (hasMore) {
+      final results = await searchAllDsrClearance(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+
+      allData.addAll(results);
+
+      if (results.length < dsrClearanceReportPageSize) {
+        hasMore = false;
+      } else {
+        page++;
+      }
+    }
+
+    print("Total records fetched for Excel Dsr Clearance: ${allData.length}");
+    return allData;
+  }
+
+  Future<void> exportAllDsrClearanceExcel({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required AdminProvider adminPro,
+  }) async {
+    print("Fetching all data for Dsr Clearance Excel...");
+    List<DsrClearanceRequestsModelForAdmin> allData = await fetchAllDsrClearanceForExcel(
+      queryText: queryText,
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+
+    await adminPro.generateDsrClearanceExcel(allData);
   }
 
   void clearDsrClearanceFilters(AdminProvider provider) {

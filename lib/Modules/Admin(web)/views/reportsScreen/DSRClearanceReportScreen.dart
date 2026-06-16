@@ -21,7 +21,9 @@ import '../../../../Widgets/firestore_pagination_widget.dart';
 import '../../models/adminModels.dart';
 
 class DSRClearanceReportScreen extends StatelessWidget {
-  DSRClearanceReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  DSRClearanceReportScreen({super.key, this.userRole, this.branchRegion});
 
   List<String> headingsForCustomerConsumption = [
     'SL',
@@ -305,6 +307,24 @@ class DSRClearanceReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final adminProForInit = Provider.of<AdminProvider>(context, listen: false);
+    final reportsProForInit = Provider.of<ReportsProvider>(context, listen: false);
+    if (userRole == 'Branch Manager' && branchRegion != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (adminProForInit.selectedRegionForCustomerReport != branchRegion) {
+          adminProForInit.selectedRegionForCustomerReport = branchRegion!;
+          adminProForInit.getRoutesByRegion(context, branchRegion!);
+          reportsProForInit.fetchInitialDsrClearance(
+            queryText: reportsProForInit.dsrClearanceSearchQuery.text,
+            toDate: adminProForInit.toCustomerReportDate,
+            fromDate: adminProForInit.fromCustomerReportDate,
+            route: adminProForInit.selectedRouteNoForReport,
+            regionQuery: branchRegion,
+          );
+        }
+      });
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Column(
@@ -452,29 +472,30 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                             }
                                         ),
 
-                                        Consumer<AdminProvider>(
-                                            builder: (ctx, ad, child) {
-                                          print("=== REGION DEBUG ===");
-                                          print(
-                                              "regionListForRepost: ${ad.regionListForRepost}");
-                                          print(
-                                              "regionListForRepost length: ${ad.regionListForRepost.length}");
-                                          print(
-                                              "selectedRegionForCustomerReport: ${ad.selectedRegionForCustomerReport}");
-                                          print("====================");
+                                        if (userRole != 'Branch Manager')
+                                          Consumer<AdminProvider>(
+                                              builder: (ctx, ad, child) {
+                                            print("=== REGION DEBUG ===");
+                                            print(
+                                                "regionListForRepost: ${ad.regionListForRepost}");
+                                            print(
+                                                "regionListForRepost length: ${ad.regionListForRepost.length}");
+                                            print(
+                                                "selectedRegionForCustomerReport: ${ad.selectedRegionForCustomerReport}");
+                                            print("====================");
 
-                                          return CustomDropdownButton(
-                                            options: ad.regionListForRepost,
-                                            initialValue: ad
-                                                .selectedRegionForCustomerReport,
-                                            hintText: "Region",
-                                            width: 120,
-                                            onSelected: (String value) {
-                                              print("Region Selected: $value");
-                                              ad.onRegionChanged(value);
-                                            },
-                                          );
-                                        }),
+                                            return CustomDropdownButton(
+                                              options: ad.regionListForRepost,
+                                              initialValue: ad
+                                                  .selectedRegionForCustomerReport,
+                                              hintText: "Region",
+                                              width: 120,
+                                              onSelected: (String value) {
+                                                print("Region Selected: $value");
+                                                ad.onRegionChanged(value);
+                                              },
+                                            );
+                                          }),
                                         Consumer<AdminProvider>(
                                             builder: (ctx, adPro, child) {
                                           return CustomDropdownButton(
@@ -487,8 +508,10 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                             hintText: "Route",
                                             options: adPro.getRoutesByRegion(
                                                 context,
-                                                adPro
-                                                    .selectedRegionForCustomerReport),
+                                                userRole == 'Branch Manager'
+                                                    ? branchRegion!
+                                                    : adPro
+                                                        .selectedRegionForCustomerReport),
                                             onSelected: (String? selection) {
                                               if (selection != null) {
                                                 adPro
@@ -514,8 +537,10 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                                 adminPro.fromCustomerReportDate,
                                             route: adminPro
                                                 .selectedRouteNoForReport,
-                                            regionQuery: adminPro
-                                                .selectedRegionForCustomerReport);
+                                            regionQuery: userRole == 'Branch Manager'
+                                                ? branchRegion
+                                                : adminPro
+                                                    .selectedRegionForCustomerReport);
                                       }),
                                       sizedBoxWT12,
                                       RefreshButton(onTap: () {
@@ -523,8 +548,16 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                       }),
                                       sizedBoxWT12,
                                       ExcelDownloadButton(onTap: () async {
-                                        await adminPro.generateDsrClearanceExcel(
-                                            rp.filterDsrClearanceReportListAdmin);
+                                        await rp.exportAllDsrClearanceExcel(
+                                          queryText: rp.dsrClearanceSearchQuery.text,
+                                          regionQuery: userRole == 'Branch Manager'
+                                              ? branchRegion
+                                              : adminPro.selectedRegionForCustomerReport,
+                                          statusQuery: adminPro.selectedRouteNoForReport,
+                                          fromDate: adminPro.fromCustomerReportDate,
+                                          toDate: adminPro.toCustomerReportDate,
+                                          adminPro: adminPro,
+                                        );
                                       }),
                                       // sizedBoxWT12,
                                       // InkWell(
@@ -587,7 +620,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
           Consumer<ReportsProvider>(builder: (context, va, child) {
             return Padding(
                 padding: const EdgeInsets.all(16),
-                child: va.isLoadingDsrClearanceReport
+                  child: va.isLoadingDsrClearanceReport
                     ? const SizedBox(
                         width: 24,
                         height: 24,
@@ -596,7 +629,10 @@ class DSRClearanceReportScreen extends StatelessWidget {
                           // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                         ),
                       )
-                    : PaginationDsrWidget());
+                    : PaginationDsrWidget(
+                        userRole: userRole,
+                        branchRegion: branchRegion,
+                      ));
           }),
         ],
       ),
@@ -605,7 +641,9 @@ class DSRClearanceReportScreen extends StatelessWidget {
 }
 
 class PaginationDsrWidget extends StatelessWidget {
-  const PaginationDsrWidget({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  const PaginationDsrWidget({super.key, this.userRole, this.branchRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -621,27 +659,33 @@ class PaginationDsrWidget extends StatelessWidget {
             rp.fetchDsrClearanceAtPage(
               pageIndex,
               statusQuery: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
+              regionQuery: userRole == 'Branch Manager'
+                  ? branchRegion
+                  : provider.selectedRegionForCustomerReport,
               queryText: rp.dsrClearanceSearchQuery.text,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
             );
           },
           onPreviousPage: () {
-            provider.fetchCustomersReportAtPage(
+            rp.fetchDsrClearanceAtPage(
               rp.dsrClearanceReportCurrentPageIndex - 1,
               statusQuery: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
+              regionQuery: userRole == 'Branch Manager'
+                  ? branchRegion
+                  : provider.selectedRegionForCustomerReport,
               queryText: rp.dsrClearanceSearchQuery.text,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
             );
           },
           onNextPage: (callType) {
-            provider.fetchCustomersReportAtPage(
+            rp.fetchDsrClearanceAtPage(
               rp.dsrClearanceReportCurrentPageIndex + 1,
               statusQuery: provider.selectedRouteNoForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
+              regionQuery: userRole == 'Branch Manager'
+                  ? branchRegion
+                  : provider.selectedRegionForCustomerReport,
               queryText: rp.dsrClearanceSearchQuery.text,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,

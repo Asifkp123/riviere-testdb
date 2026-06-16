@@ -21,7 +21,7 @@ import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
-const localAdminVersion = "1.0.0";
+const localAdminVersion = "1";
 const int _adminCouponTabIndex = 6;
 
 class SidebarForAdmin extends StatelessWidget {
@@ -408,15 +408,14 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.clearDsrClearanceFilters();
                 adminProvider.fetchAllRegions();
                 adminProvider.fetchInitialDsrClearance(
-                  queryText: adminProvider.dsrClearanceSearchQuery.text,
-                  regionQuery: adminProvider.selectedRegionForDSR == "All"
-                      ? null
-                      : adminProvider.selectedRegionForDSR,
-                  statusQuery: adminProvider.selectedDsrStatus,
-                  fromDate: adminProvider.fromDate,
-                  toDate: adminProvider.toDate,
-                  route: adminProvider.selectedRouteNoForDsr
-                );
+                    queryText: adminProvider.dsrClearanceSearchQuery.text,
+                    regionQuery: adminProvider.selectedRegionForDSR == "All"
+                        ? null
+                        : adminProvider.selectedRegionForDSR,
+                    statusQuery: adminProvider.selectedDsrStatus,
+                    fromDate: adminProvider.fromDate,
+                    toDate: adminProvider.toDate,
+                    route: adminProvider.selectedRouteNoForDsr);
               },
             ),
             SidebarItemForAdmin(

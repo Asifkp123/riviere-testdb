@@ -7625,6 +7625,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    String? route,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -7638,6 +7639,7 @@ class AdminProvider with ChangeNotifier {
         queryText: queryText,
         regionQuery: regionQuery,
         statusQuery: statusQuery,
+        route: route,
         fromDate: fromDate,
         toDate: toDate,
         page: page,
@@ -7661,6 +7663,7 @@ class AdminProvider with ChangeNotifier {
     String? queryText,
     String? regionQuery,
     String? statusQuery,
+    String? route,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -7671,6 +7674,7 @@ class AdminProvider with ChangeNotifier {
       queryText: queryText,
       regionQuery: regionQuery,
       statusQuery: statusQuery,
+      route: route,
       fromDate: fromDate,
       toDate: toDate,
     );
