@@ -2555,6 +2555,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                                     value.addCustomerComplaint(
                                       widget.data!.customerId,
                                       widget.data!.customerName,
+                                      widget.data!.customerCode,
                                       selectedComplaints,
                                       selectedBottleType!,
                                       isReplacementSelected ||

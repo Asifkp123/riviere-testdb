@@ -4858,6 +4858,7 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                                     value.addCustomerComplaint(
                                       customerData.customerId,
                                       customerData.customerName,
+                                      customerData.customerCode,
                                       selectedComplaint,
                                       selectedBottleType ?? '',
                                       (isReplacementSelected ||
@@ -9117,6 +9118,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                                     value.addCustomerComplaint(
                                       customerData.customerId,
                                       customerData.customerName,
+                                      customerData.customerCode,
                                       selectedComplaint,
                                       selectedBottleType ?? '',
                                       isReplacementSelected ? bottleCount : 0,

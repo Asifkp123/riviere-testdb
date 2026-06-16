@@ -12,6 +12,7 @@ class TicketModelSm {
   final String customerId;
   final String customerName;
   final String customerPhone;
+  final String customerCode;
   final String mainIssue;
   final String region;
   final String regionId;
@@ -86,6 +87,7 @@ class TicketModelSm {
     required this.customerId,
     required this.customerName,
     required this.customerPhone,
+    this.customerCode = '',
     required this.mainIssue,
     required this.region,
     required this.regionId,
@@ -168,6 +170,7 @@ class TicketModelSm {
       customerId:map['CUSTOMER_ID']?.toString()??'',
       customerName: map['CUSTOMER_NAME']?.toString() ?? '',
       customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
+      customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
       mainIssue: map['MAIN_ISSUE']?.toString() ?? '',
       region: map['REGION']?.toString() ?? '',
       regionId: map['REGION_ID']?.toString() ?? '',
@@ -272,6 +275,7 @@ class TicketModelSm {
       'CUSTOMER_ID': customerId,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_CODE': customerCode,
       'MAIN_ISSUE': mainIssue,
       'REGION': region,
       'REGION_ID': regionId,

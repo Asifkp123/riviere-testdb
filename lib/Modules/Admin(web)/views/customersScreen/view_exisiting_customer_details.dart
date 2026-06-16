@@ -2294,6 +2294,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     value.addCustomerComplaint(
                                       data!.customerId,
                                       data!.customerName,
+                                      data!.customerCode,
                                       selectedComplaints,
                                       selectedBottleType!,
                                       isReplacementSelected ||

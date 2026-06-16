@@ -2886,6 +2886,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       //   addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
       // }
       enquiryMap["CUSTOMER_TAX_CATEGORY"] = customerVatType;
+      enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
 
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       enquiryMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
@@ -5206,6 +5207,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["PETBOTTLE_TOTAL_AMOUNT"] = petBottleTotalAmount;
     enquiryMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
+    enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "FALSE";
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
 
     await db
@@ -5917,8 +5919,23 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     ///
     // Save to Firestore...
+    String customerDocId = customerData.customerId;
+    final customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
+    if (!customerDocCheck.exists && customerData.enquiryId.isNotEmpty) {
+      final enquiryDocCheck = await db.collection("CUSTOMERS").doc(customerData.enquiryId).get();
+      if (enquiryDocCheck.exists) {
+        customerDocId = customerData.enquiryId;
+      }
+    }
+
+    Map<String, dynamic> customerUpdates = {
+      "IS_NEW_CUSTOMER_ENQUIRY": "FALSE",
+      "LAST_SERVICE_DATE": DateTime.now(),
+      "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
+    };
+
     if ((approvedMarketingFocBottles ?? 0) > 0) {
-      await db.collection("CUSTOMERS").doc(customerData.customerId).update({
+      customerUpdates.addAll({
         "APPROVED_MARKETING_FOC_BOTTLES": approvedMarketingFocBottles,
         "APPROVED_FOC_BOTTLES": approvedFocBottles,
         "EXTRA_MFOC_REQUESTED": 0,
@@ -5926,6 +5943,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         "EXTRA_APPROVED_FOC_COUNT": 0,
       });
     }
+
+    await db.collection("CUSTOMERS").doc(customerDocId).update(customerUpdates);
     await db
         .collection("BILLS")
         .doc("${customerData.route}_$documentId")
@@ -8271,15 +8290,13 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           querySnapshot = uniqueDocs;
           break;
-
         case "SAVED":
           final snap = await db
               .collection("ENQUIRIES")
               .where("ADDED_BY_ID", isEqualTo: userId)
               .where("REGION_ID", isEqualTo: regionId)
               .where("ROUTE_NUMBER", isEqualTo: route)
-              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-              // .where("ENQUIRY_STATUS", isEqualTo: 'SAVED',)
+              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP', 'CANCELLED'])
               .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
               .orderBy("ENQUIRY_DATE", descending: true)

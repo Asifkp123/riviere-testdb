@@ -15,7 +15,10 @@ import '../../controllers/admin_web_controller.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
 
 class StoreReportScreen extends StatelessWidget {
-  StoreReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegionId;
+  final String? branchRegionName;
+  StoreReportScreen({super.key, this.userRole, this.branchRegionId, this.branchRegionName});
 
   final ValueNotifier<bool> _isLoadingMore = ValueNotifier(false);
 
@@ -1023,6 +1026,17 @@ class StoreReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (userRole == 'Branch Manager' && branchRegionId != null) {
+      final storeProvider = Provider.of<AdminProviderTwo>(context, listen: false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (storeProvider.selectedRegionId != branchRegionId) {
+          storeProvider.setSelectedRegion(branchRegionId!, branchRegionName ?? '');
+          storeProvider.fetchSalesExecutives();
+          storeProvider.applyAllFiltersUniformly();
+        }
+      });
+    }
+
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
@@ -1323,15 +1337,20 @@ class StoreReportScreen extends StatelessWidget {
                                     child: productionUnitDropdown("From"),
                                   ),
                                   sizedBoxWT10,
-                                  Expanded(
-                                    child: RegionFilterDropdown("To"),
-                                  ),
-                                  sizedBoxWT10,
+                                  if (userRole != 'Branch Manager') ...[
+                                    Expanded(
+                                      child: RegionFilterDropdown("To"),
+                                    ),
+                                    sizedBoxWT10,
+                                  ],
                                 ] else ...[
-                                  Expanded(
-                                    child:
-                                        RegionFilterDropdown("Select Region"),
-                                  ),
+                                  if (userRole != 'Branch Manager') ...[
+                                    Expanded(
+                                      child:
+                                          RegionFilterDropdown("Select Region"),
+                                    ),
+                                    sizedBoxWT10,
+                                  ],
                                 ],
                                 sizedBoxWT10,
 

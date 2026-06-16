@@ -156,11 +156,12 @@ class CashierSettlementReport extends StatelessWidget {
                               contentPadding:
                                   const EdgeInsets.only(left: 10, bottom: 8),
                               border: InputBorder.none,
-                              hintText: "Search Name",
+                              prefixIcon: Icon(Icons.search, color: grey9B9B, size: 18),
+                              hintText: "Search by Cashier or Staff Name",
                               hintStyle: GoogleFonts.poppins(
                                 color: grey5454,
                                 fontWeight: FontWeight.w400,
-                                fontSize: 14,
+                                fontSize: 12,
                               ),
                             ),
                             onChanged: (value) {
@@ -172,6 +173,7 @@ class CashierSettlementReport extends StatelessWidget {
                         );
                       },
                     ),
+
 
                     SizedBox(width: width / 80),
                     const DatePickersettlement(),
@@ -1199,9 +1201,32 @@ class CashierSettlementReport extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const PaginationForSettlementWidget(
-                        from: "cashier",
+                      Consumer<CashierSettlementProvider>(
+                        builder: (context, provider, _) {
+                          if (provider.isSearchActive) {
+                            // Show result count during search instead of pagination
+                            return Container(
+                              height: MediaQuery.of(context).size.height / 12,
+                              alignment: Alignment.center,
+                              color: Colors.white,
+                              child: Text(
+                                provider.isLoading
+                                    ? "Searching..."
+                                    : "${provider.filteredCount} result${provider.filteredCount == 1 ? '' : 's'} found",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: grey5454,
+                                ),
+                              ),
+                            );
+                          }
+                          return const PaginationForSettlementWidget(
+                            from: "cashier",
+                          );
+                        },
                       ),
+
                     ],
                   ),
                 ),

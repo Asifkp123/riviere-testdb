@@ -47,7 +47,7 @@ class Customer {
 
   factory Customer.fromMap(Map<String, dynamic> map) {
     return Customer(
-      id: _safeString(map['CUSTOMER_ID']),
+      id: _safeString(map['CUSTOMER_ID'] ?? map['ENQUIRY_ID']),
       customerCode: _safeString(map['CUSTOMER_CODE']),
       customerName: _safeString(map['CUSTOMER_NAME']),
       customerPhone: _safeString(map['CUSTOMER_PHONE']),
@@ -58,14 +58,12 @@ class Customer {
       buildingName: _safeString(map['BUILDING_NAME']),
       floor: _safeString(map['FLOOR']),
       roomNumber: _safeString(map['ROOM_NUMBER']),
-      location: (map['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
-          ? map['BUILDING_LOCATION'].toString().trim()
-          : (map['LOCATION']?.toString().trim().isNotEmpty ?? false)
+      location: (map['LOCATION']?.toString().trim().isNotEmpty ?? false)
               ? map['LOCATION'].toString().trim()
               : '-',
       region: _safeString(map['REGION']),
       customer_category: _safeString(map['CUSTOMER_CATEGORY']),
-      customer_status: _safeString(map['CUSTOMER_STATUS']),
+      customer_status: _safeString(map['CUSTOMER_STATUS'] ?? map['ENQUIRY_STATUS']),
       route_number: _safeString(map['ROUTE_NUMBER']),
       weekly_consumption: _safeString(map['CURRENT_WEEKLY_CONSUMPTION'] ?? map['WEEKLY_CONSUMPTION']),
       custWhatsppNumber: _safeString(map['WHATSAPP_NUMBER'] ?? map['CUSTOMER_WHATSAP']),

@@ -1052,7 +1052,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                     sizedBoxWT12,
                                     ExcelDownloadButton(
                                         onTap: () => adminPro
-                                            .downloadFilteredCustomerReportAsExcel(
+                                            .downloadFilteredCustomerAllReportAsExcel(
                                           fromWhere: "Existing",
                                           staffId: adminPro.selectedStaffForPhoneOrder,
                                           productQuery: adminPro.selectedProductFilter,

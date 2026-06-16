@@ -60,7 +60,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
           regionQuery: adminController.selectedCityRegion,
           routeQuery: adminController.selectedRoute,
           addedByType: adminController.selectedEnquiryBy,
-          statusQuery: 'SAVED',
+          statusQuery: 'All',
           salesExecutive: adminController.selectedExecutive,
           buildingNameQuery: adminController.selectedEnquiryBuildingName,
           buildingNumberQuery: adminController.selectedEnquiryBuildingNumber,
@@ -515,7 +515,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                       regionQuery: adWebPro.selectedCityRegion,
                                       routeQuery: adWebPro.selectedRoute,
                                       addedByType: adWebPro.selectedEnquiryBy,
-                                      statusQuery: 'SAVED',
+                                      statusQuery: 'All',
                                       salesExecutive:
                                           adWebPro.selectedExecutive,
                                       buildingNameQuery:

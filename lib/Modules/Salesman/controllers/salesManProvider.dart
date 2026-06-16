@@ -1149,6 +1149,7 @@ class SalesManProvider extends ChangeNotifier {
         customerId: existing.customerId,
         customerName: existing.customerName,
         customerPhone: existing.customerPhone,
+        customerCode: existing.customerCode,
         mainIssue: existing.mainIssue,
         region: existing.region,
         regionId: existing.regionId,
@@ -8369,10 +8370,26 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
 
+      String customerDocId = customerData.customerId;
+      final customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
+      if (!customerDocCheck.exists && customerData.enquiryId.isNotEmpty) {
+        final enquiryDocCheck = await db.collection("CUSTOMERS").doc(customerData.enquiryId).get();
+        if (enquiryDocCheck.exists) {
+          customerDocId = customerData.enquiryId;
+        }
+      }
+
       await db
           .collection("CUSTOMERS")
-          .doc(customerData.customerId)
+          .doc(customerDocId)
           .update(customerUpdateMap);
+
+      if (customerData.enquiryId.isNotEmpty) {
+        await db
+            .collection("ENQUIRIES")
+            .doc(customerData.enquiryId)
+            .update({"IS_NEW_CUSTOMER_ENQUIRY": "FALSE"});
+      }
 
       updateCustomerProducts(
         customerData,
@@ -17657,6 +17674,7 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> addCustomerComplaint(
     String userId,
     String userName,
+    String customerCode,
     String selectedComplaints,
     String bottleType,
     int bottleCount,
@@ -17695,6 +17713,7 @@ class SalesManProvider extends ChangeNotifier {
       "CALL_TYPE_STATUS": "PENDING",
       "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
+      "CUSTOMER_CODE": customerCode,
       "ADDED_DATE": DateTime.now(),
       "ADDED_BY": userId,
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
@@ -17725,6 +17744,7 @@ class SalesManProvider extends ChangeNotifier {
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
         'CUSTOMER_NAME': customerDataSalesMan.customerName,
         'CUSTOMER_ID': customerDataSalesMan.customerId,
+        'CUSTOMER_CODE': customerDataSalesMan.customerCode,
         // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
         'BUILDING_NAME': customerDataSalesMan.buildingName,
         'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
@@ -17809,6 +17829,7 @@ class SalesManProvider extends ChangeNotifier {
       'FLOOR': customerData['FLOOR'] ?? '',
       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
       'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
       'REGION': customerData['REGION'] ?? '',
       'REGION_ID': customerData['REGION_ID'] ?? '',

@@ -2542,6 +2542,7 @@ class BMCustomerDetailsScreenForSalesman extends StatelessWidget {
                                         value.addCustomerComplaint(
                                           customerData.customerId,
                                           customerData.customerName,
+                                          customerData.customerCode,
                                           selectedComplaints,
                                           selectedBottleType!,
                                           isReplacementSelected || (isQualitySelected && selectedBottleType != 'Water Quality')
