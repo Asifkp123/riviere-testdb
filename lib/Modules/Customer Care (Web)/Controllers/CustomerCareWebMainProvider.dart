@@ -24719,6 +24719,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Region detected: ${regionName}");
       fetchFiveGallonBottlePrice(regionName);
 
+      // Fetch products and accessories region-wise
+      await getAllProducts(regionName, "");
+      await salesProvider.fetchPetBottlesAndAccessories(regionName);
+
       // -------------------------------
       // 🔹 Process Five Gallon Bottle Data
       // -------------------------------
@@ -24814,6 +24818,53 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedPaymentTerm = data["PAYMENT_TERM"];
         }
       }
+
+      // -------------------------------
+      // 🔹 Populate Existing Accessories (In Hand Products)
+      // -------------------------------
+      if (productsMap.isNotEmpty && salesProvider.existingAccessoriesList.isNotEmpty) {
+        // Normalize productsMap keys for matching
+        final normalizedProductsMap = <String, Map<String, dynamic>>{};
+        productsMap.forEach((key, val) {
+          if (val is Map) {
+            final valMap = Map<String, dynamic>.from(val);
+            final normalizedKey = key.trim().toLowerCase();
+            normalizedProductsMap[normalizedKey] = valMap;
+            final nameKey = (valMap['NAME']?.toString() ?? key).trim().toLowerCase();
+            normalizedProductsMap[nameKey] = valMap;
+          }
+        });
+
+        for (var product in salesProvider.existingAccessoriesList) {
+          int saleQty = 0;
+          int facilityQty = 0;
+          List<String> plansList = [];
+
+          final prodNameLower = product.productName.trim().toLowerCase();
+          
+          if (normalizedProductsMap.containsKey(prodNameLower)) {
+            final matchedVal = normalizedProductsMap[prodNameLower]!;
+            final qty = int.tryParse(matchedVal['QUANTITY']?.toString() ?? '0') ?? 0;
+            final plan = (matchedVal['PLAN']?.toString() ?? 'sale').trim().toLowerCase();
+
+            if (plan == 'sale') {
+              saleQty = qty;
+              product.productSaleQuantity.text = qty.toString();
+              if (qty > 0) plansList.add('Sale');
+            } else if (plan == 'facility') {
+              facilityQty = qty;
+              product.productFacilityQuantity.text = qty.toString();
+              if (qty > 0) plansList.add('Facility');
+            }
+          }
+
+          product.salesCount = saleQty + facilityQty;
+          product.isSelected = saleQty > 0 || facilityQty > 0;
+          product.plans = plansList.isEmpty ? '' : plansList.join(',');
+        }
+      }
+
+      salesProvider.notifyListeners();
 
       // -------------------------------
       // 🔹 Final Logging
@@ -27209,6 +27260,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void clearAllDeliveryDays() {
     _selectedDeliveryDays.clear();
     customerDeliveryDayNameController.text = '';
+    notifyListeners();
+  }
+
+  void addAllDeliveryDays(List<String> days) {
+    _selectedDeliveryDays.clear();
+    _selectedDeliveryDays.addAll(days);
+    customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
     notifyListeners();
   }
 
