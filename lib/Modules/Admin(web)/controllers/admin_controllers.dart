@@ -18672,7 +18672,6 @@ class AdminProvider with ChangeNotifier {
           filtersList.add(subFilters.first);
         }
       }
-      print("============================================");
 
       /// ✅ FOC FILTER
       // if (foc != null && foc != "FOC" && foc.trim().isNotEmpty) {
@@ -18726,9 +18725,6 @@ class AdminProvider with ChangeNotifier {
       //   print("⚠️ No filters and no queryText — skipping Algolia request.");
       //   return [];
       // }
-
-      print("📌 Final Filters sent to Algolia: $filters");
-
       // Step 5: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
@@ -18760,11 +18756,6 @@ class AdminProvider with ChangeNotifier {
         customersTotalPages = result['nbPages'] ?? 1;
         customersCurrentPageIndex = result['page'] ?? 0;
       }
-      print("Algolia returned page = ${result['page']}");
-      print("Algolia returned nbPages = ${result['nbPages']}");
-      print("Algolia returned nbPages = ${result['nbHits']}");
-      print("Algolia returned nbPages = ${hits.length}");
-
       // Step 7: Map results
       return hits
           .map((hit) => CustomerReportModel.fromMap(
@@ -22381,6 +22372,218 @@ class AdminProvider with ChangeNotifier {
           hitsPerPageLimit: 10000,
           isForExcel: true,
         );
+      } else {
+        excelDataList = filterCustomersReportList;
+      }
+
+      var excel = Excel.createExcel();
+      Sheet sheetObject = excel['Customer Report'];
+      excel.setDefaultSheet('Customer Report');
+
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          excel.delete('Sheet1');
+        } catch (e) {
+          print("Error deleting Sheet1 => $e");
+        }
+      }
+
+      final dateRange = fromCustomerReportDate != null &&
+              toCustomerReportDate != null
+          ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}'
+          : 'All Dates';
+
+      sheetObject.appendRow(['All Customers Report']);
+      sheetObject.appendRow(['Date Range: $dateRange']);
+      sheetObject.appendRow([]);
+
+      final headers = [
+        'SL',
+        'ADDED DATE',
+        'REGION',
+        'ROUTE',
+        'CUSTOMER ID',
+        'CUSTOMER CODE',
+        'CUSTOMER NAME',
+        'PHONE NUMBER',
+        'LOCATION',
+        'BUILDING NAME',
+        'BUILDING NUMBER',
+        'FLOOR',
+        'ROOM',
+        'SERVICE DAY',
+        'ENQUIRY ADDED BY ',
+        'DSR BOTTLES',
+        'Deposit Gallon Bottle',
+        'Facility Gallon Bottle',
+        'Facility Hot & Cool Dispenser',
+        'joined DATE',
+        'VAT CATEGORY',
+        'STATUS',
+        'INACTIVE DATE',
+      ];
+
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        fontFamily: getFontFamily(FontFamily.Calibri),
+        backgroundColorHex: '#E0E0E0',
+        horizontalAlign: HorizontalAlign.Center,
+      );
+
+      sheetObject.appendRow(headers);
+
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheetObject.cell(
+          CellIndex.indexByColumnRow(rowIndex: 3, columnIndex: i),
+        );
+        cell.cellStyle = headerStyle;
+      }
+
+      int serial = 1;
+      for (var settlement in excelDataList) {
+        final serviceDayText = settlement.serviceDay
+            .map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .join(', ');
+
+        final vatCategoryText = settlement.taxCategory.toUpperCase().contains('INC')
+            ? 'Including'
+            : (settlement.taxCategory.toUpperCase().contains('EXC') ? 'Excluding' : settlement.taxCategory);
+
+        final statusText = settlement.customerStatus.toUpperCase() == 'ACTIVE'
+            ? 'Active'
+            : (settlement.customerStatus.toUpperCase() == 'INACTIVE'
+                ? 'Inactive'
+                : (settlement.customerStatus.toUpperCase() == 'VACATION'
+                    ? 'Vacation'
+                    : settlement.customerStatus));
+
+        final inactiveDateText = settlement.customerStatus.toUpperCase() == 'INACTIVE' && settlement.inactiveDate != null
+            ? DateFormat('dd/MM/yyyy').format(settlement.inactiveDate!)
+            : '';
+
+        sheetObject.appendRow([
+          serial++, // SL
+          settlement.addedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.addedDate!)
+              : '', // ADDED DATE
+          settlement.region, // REGION
+          settlement.route, // ROUTE
+          settlement.customerId, // CUSTOMER ID
+          settlement.customerCode, // CUSTOMER CODE
+          settlement.customerName, // CUSTOMER NAME
+          settlement.customerPhone, // PHONE NUMBER
+          settlement.location, // LOCATION
+          settlement.buildingName, // BUILDING NAME
+          settlement.buildingNumber, // BUILDING NUMBER
+          settlement.floor, // FLOOR
+          settlement.roomNumber, // ROOM
+          serviceDayText, // SERVICE DAY
+          settlement.addedBy.isNotEmpty
+              ? settlement.addedBy
+              : (settlement.salesexecutive.isNotEmpty ? settlement.salesexecutive : ''), // ENQUIREY ADDED BY (ADDED_BY_NAMEIN DATABSE )
+          settlement.dsrBottles, // DSR BOTTLES
+          settlement.depositCount, // Deposit Gallon Bottle
+          settlement.facilityCount, // Facility Gallon Bottle
+          settlement.hotAndCoolDispenserCount, // Facility Hot & Cool Dispenser
+          settlement.addedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.addedDate!)
+              : '', // joined DATE
+          vatCategoryText, // VAT CATEGORY (include or exculude)
+          statusText, // STATUS (activve or inactive)
+          inactiveDateText, // INACTIVE DATE (when ststuas inactive show the inactived date )
+        ]);
+      }
+
+      for (int i = 0; i < headers.length; i++) {
+        sheetObject.setColWidth(i, 25);
+      }
+
+      if (kIsWeb) {
+        final fileBytes = excel.save();
+
+        if (fileBytes == null) {
+          print("ERROR => Excel bytes are NULL");
+          return;
+        }
+
+        // Clean readable file name with date
+        final fileName =
+            "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [Uint8List.fromList(fileBytes)],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+
+        print("========== EXCEL DOWNLOAD COMPLETED ==========");
+      }
+    } catch (e, stackTrace) {
+      print("========== EXCEL DOWNLOAD ERROR ==========");
+      print("Error => $e");
+      print("StackTrace => $stackTrace");
+    } finally {
+      _isDownloadingExcel = false;
+    }
+  }
+  Future<void> downloadFilteredCustomerAllReportAsExcel({
+    String? fromWhere,
+    String? staffId,
+    String? productQuery,
+  }) async {
+    if (_isDownloadingExcel) return;
+    _isDownloadingExcel = true;
+    try {
+      List<CustomerReportModel> excelDataList = [];
+
+      if (isUsingAlgolia) {
+        // ── Paginate through ALL Algolia pages ──────────────────────────
+        const int pageSize = 1000; // Algolia's max hitsPerPage
+        int currentPage = 0;
+        int totalPages = 1; // will be updated after first response
+
+        do {
+          final result = await searchAllCustomers(
+            fromWhere: fromWhere,
+            fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
+            fromPetBottleFoc: isPetBottleFocFilterClicked ? "All" : null,
+            queryText: searchControllerforCustomerReport.text,
+            regionQuery: selectedRegionForCustomerReport,
+            salesExecutiveQuery: selectedValueforreport,
+            customerTypeQuery: selectedCustomerTypeForReport,
+            serviceDayQuery: selectedServiceDayForReport,
+            statusQuery: selectedCustomerStatus,
+            routeNumber: selectedRouteNoForReport,
+            dsrBottlesQuery: dsrbottlecontroller.text,
+            fromDate: fromCustomerReportDate,
+            toDate: toCustomerReportDate,
+            mFoc: selectedMFocForReport,
+            foc: selectedFocForReport,
+            staffId: staffId,
+            productQuery: productQuery,
+            hitsPerPageLimit: pageSize,
+            page: currentPage,        // ← pass current page
+            isForExcel: true,
+          );
+
+          excelDataList.addAll(result);       // append this page's hits
+          totalPages = customersTotalPages;             // update total from response
+          currentPage++;
+
+        } while (currentPage < totalPages);
+        // ────────────────────────────────────────────────────────────────
+
       } else {
         excelDataList = filterCustomersReportList;
       }

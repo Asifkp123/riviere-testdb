@@ -14,6 +14,14 @@ class PaginationForSettlementWidget extends StatelessWidget {
 
     return Consumer<CashierSettlementProvider>(
       builder: (context, provider, child) {
+
+        // ── Hide pagination completely during search ──────────────────────
+        // When search is active, totalDocs is the full unfiltered count.
+        // Showing page buttons would navigate away from search results.
+        if (provider.isSearchActive) {
+          return const SizedBox.shrink();
+        }
+
         int totalPages = (provider.totalDocs / provider.pageSize).ceil();
         int currentPage = provider.currentPageIndex;
 
@@ -116,6 +124,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
       },
     );
   }
+
 
   // Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, CashierSettlementProvider provider) {
   //   print(pageNum+currentPage);

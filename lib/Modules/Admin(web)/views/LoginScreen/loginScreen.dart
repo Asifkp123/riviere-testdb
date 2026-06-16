@@ -100,9 +100,7 @@ class _LoginForm extends StatelessWidget {
               //   ),
               // const SizedBox(height: 20),
               Consumer<LoginProvider>(builder: (context45, logPro, child) {
-                final timestamp = DateTime.now().toString();
-                print(
-                    "[$timestamp] OTP Field Visibility Check - showOtpWidForAdmin: ${logPro.showOtpWidForAdmin}");
+
                 return logPro.showOtpWidForAdmin
                     ? _buildOtpFields(logPro, context)
                     : SizedBox();

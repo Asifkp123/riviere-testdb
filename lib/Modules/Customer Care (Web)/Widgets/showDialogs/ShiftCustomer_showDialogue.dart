@@ -13,6 +13,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/GoogleMapLocation/locationPicker.dart';
 import 'package:riviere/GoogleMapLocation/locationPickerWeb.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/mapProvider.dart';
 import '../PaymentType_Widget.dart';
 import '../assignto_chckbox.dart';
@@ -194,6 +195,118 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT10,
+
+                                Consumer<CustomerDetailsProvider>(
+                                  builder: (context, custPro, child) {
+                                    if (custPro.inHandProductIsLoading) {
+                                      return const Center(
+                                        child: Padding(
+                                          padding: EdgeInsets.all(20.0),
+                                          child: CircularProgressIndicator(
+                                              color: blue3F9D),
+                                        ),
+                                      );
+                                    }
+                                    if (custPro.inHandProductData.isEmpty) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    final List<Widget> items = [];
+
+                                    // Five Gallon Bottle
+                                    if (custPro.inHandProductData['fiveGallonBottle'] != null) {
+                                      final double depositNet = custPro.inHandProductData['fiveGallonBottle']['deposit']?['net']?.toDouble() ?? 0.0;
+                                      final double facilityNet = custPro.inHandProductData['fiveGallonBottle']['facility']?['net']?.toDouble() ?? 0.0;
+                                      final double holding = depositNet + facilityNet;
+                                      if (holding > 0) {
+                                        items.add(
+                                          Container(
+                                            margin: const EdgeInsets.only(bottom: 10),
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: Colors.black12),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: "Five Gallon Bottle",
+                                                  fontSize: font10,
+                                                  fontweight: wt500,
+                                                  color: black1111,
+                                                ),
+                                                Text_Widget(
+                                                  text: "Holding: ${holding.toStringAsFixed(0)}",
+                                                  fontSize: font10,
+                                                  fontweight: wt600,
+                                                  color: grey9B9B,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    }
+
+                                    // Other products
+                                    if (custPro.inHandProductData['products'] != null &&
+                                        custPro.inHandProductData['products'].isNotEmpty) {
+                                      custPro.inHandProductData['products'].entries.forEach((entry) {
+                                        final productData = entry.value;
+                                        final totalCount = (productData['totalCount'] ?? 0.0).toDouble();
+                                        if (totalCount > 0) {
+                                          items.add(
+                                            Container(
+                                              margin: const EdgeInsets.only(bottom: 10),
+                                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                              decoration: BoxDecoration(
+                                                color: whiteFFFF,
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: Colors.black12),
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: productData['name'] ?? 'Unknown Product',
+                                                    fontSize: font10,
+                                                    fontweight: wt500,
+                                                    color: black1111,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: "Holding: ${totalCount.toStringAsFixed(0)}",
+                                                    fontSize: font10,
+                                                    fontweight: wt600,
+                                                    color: grey9B9B,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      });
+                                    }
+
+                                    if (items.isEmpty) return const SizedBox.shrink();
+
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        sizedBoxHT15,
+                                        Text_Widget(
+                                          text: "In-Hand Products",
+                                          fontSize: font10,
+                                          fontweight: wt400,
+                                          color: grey9B9B,
+                                        ),
+                                        sizedBoxHT5,
+                                        ...items,
+                                      ],
+                                    );
+                                  },
+                                ),
                                 Row(
                                   children: [
                                     Checkbox(
@@ -666,6 +779,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ),
                                       ),
                                       sizedBoxHT5,
+
                                     ],
                                   ),
                                 ),

@@ -18,12 +18,9 @@ import 'new_enquires_for_admin.dart';
 
 Widget allContent(BuildContext context, String selectedCity,
     [ScrollController? scrollController]) {
-  final provider =
-      Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+
   final adminPro = Provider.of<AdminWebProvider>(context, listen: false);
-  final paginationProvider =
-      Provider.of<PaginationProvider>(context, listen: false);
-  print("listtttttttttt "+adminPro.filteradminEnquiriesList.length.toString());
+
 
   // final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
   // print('Rendering allContent for city: $selectedCity, paginated enquiries: ${paginatedData.length}');
@@ -200,13 +197,8 @@ Widget allContent(BuildContext context, String selectedCity,
                                                       color: grey5454,
                                                       fontWeight:
                                                           FontWeight.w400))),
-                                          sizedBoxWT3,
-                                          Text(enquiry.enquiryStatus,
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: const TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w500))),
+                                          sizedBoxWT5,
+                                          statusBadge(enquiry.enquiryStatus),
                                           sizedBoxWT10,
                                           Text('Customer Code -',
                                               style: GoogleFonts.poppins(
@@ -273,17 +265,6 @@ Widget allContent(BuildContext context, String selectedCity,
                                           color: black1111,
                                         ),
                                         sizedBoxHT5,
-                                        Text_Widget(
-                                          text: enquiry.enquiryStatus ==
-                                                  "CANCELLED"
-                                              ? "Cancelled"
-                                              : enquiry.enquiryStatus == "SALE"
-                                                  ? "Sale"
-                                                  : "",
-                                          fontSize: 14,
-                                          fontweight: wt400,
-                                          color: black1111,
-                                        ),
                                       ],
                                     ),
                                   ],
@@ -392,4 +373,64 @@ List<Widget> _buildDetailsRow(double width, AdminEnquiryModel enquiry) {
             sizedBoxWT5,
           ])
       .toList();
+}
+
+Widget statusBadge(String status) {
+  Color bgColor;
+  Color textColor;
+  String displayName;
+
+  switch (status.toUpperCase()) {
+    case 'SALE':
+      bgColor = const Color(0xFFE8F5E9);
+      textColor = const Color(0xFF2E7D32);
+      displayName = 'Saled';
+      break;
+    case 'SAVED':
+      bgColor = const Color(0xFFE3F2FD);
+      textColor = const Color(0xFF1565C0);
+      displayName = 'Saved';
+      break;
+    case 'FOLLOW_UP':
+      bgColor = const Color(0xFFFFF3E0);
+      textColor = const Color(0xFFE65100);
+      displayName = 'Follow Up';
+      break;
+    case 'CANCELLED':
+      bgColor = const Color(0xFFFFEBEE);
+      textColor = const Color(0xFFC62828);
+      displayName = 'Cancelled';
+      break;
+    case 'NOT_REQUIRED':
+      bgColor = const Color(0xFFECEFF1);
+      textColor = const Color(0xFF37474F);
+      displayName = 'Not Required';
+      break;
+    case 'COMPLETED':
+      bgColor = const Color(0xFFE8F5E9);
+      textColor = const Color(0xFF2E7D32);
+      displayName = 'Completed';
+      break;
+    default:
+      bgColor = const Color(0xFFF5F5F5);
+      textColor = const Color(0xFF616161);
+      displayName = status;
+  }
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: textColor.withOpacity(0.3)),
+    ),
+    child: Text(
+      displayName,
+      style: GoogleFonts.poppins(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+      ),
+    ),
+  );
 }
