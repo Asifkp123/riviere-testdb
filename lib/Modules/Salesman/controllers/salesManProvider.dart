@@ -7441,6 +7441,10 @@ class SalesManProvider extends ChangeNotifier {
     isSaleInProgress = value;
     notifyListeners();
   }
+  void resetSaleState() {
+    isSaleInProgress = false;
+    notifyListeners();
+  }
   Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
@@ -8450,6 +8454,7 @@ class SalesManProvider extends ChangeNotifier {
       debugPrint(
           "Sales added successfully for customer: ${customerData.customerId}");
       loadingSales(false);
+      isSaleInProgress = false;
       notifyListeners();
     } catch (e) {
       debugPrint("Error adding daily sales: $e");
@@ -12037,6 +12042,7 @@ class SalesManProvider extends ChangeNotifier {
           callNext(
               NewAgreementOtpScreenForSalesScreen(
                 phoneNumber: phoneNumber,
+                customerPhone: customerData?.customerPhone ?? '',
                 docId: docId,
                 customerId: customerId,
                 fromWhere: fromWhere,
@@ -12048,6 +12054,7 @@ class SalesManProvider extends ChangeNotifier {
                 route: route,
                 taskId: taskId,
                 enquiryId: '',
+
                 isFromTask: isFromTask,
                 callType: '',
               ),
@@ -12056,6 +12063,7 @@ class SalesManProvider extends ChangeNotifier {
           callNext(
               NewAgreementOtpScreenForSalesScreen(
                 phoneNumber: phoneNumber,
+                customerPhone: customerData?.customerPhone ?? '',
                 docId: docId,
                 customerId: customerId,
                 fromWhere: fromWhere,

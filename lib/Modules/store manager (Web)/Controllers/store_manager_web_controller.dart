@@ -14757,7 +14757,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         print("Debug: Processing document ID: ${docSnapshot.id}");
 
-        await docRef.update({
+        await docRef.set({
           'CLOSED_BY_ID': currentStaffDetails!.staffId,
           'CLOSED_BY_NAME': currentStaffDetails!.staffName,
           'CLOSED_BY_PHONE': currentStaffDetails!.staffPhoneNumber,
@@ -14765,7 +14765,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
           'CLOSED_BY_DATE': FieldValue.serverTimestamp(),
           'STATUS': 'Closed',
-        });
+        }, SetOptions(merge: true));
         print(
             "Executive Daily Closing updated successfully for document ID: ${docSnapshot.id}");
       }

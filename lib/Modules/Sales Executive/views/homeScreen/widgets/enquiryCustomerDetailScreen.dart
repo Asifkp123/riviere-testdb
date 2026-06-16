@@ -269,6 +269,7 @@ class _EnquiryCustomerDetailsScreenState
                                                                 widget.userName,
                                                             userPhone: widget
                                                                 .userPhone,
+                                                            customerPhone: "widget.customerPhone",
                                                             region:
                                                                 widget.region,
                                                             regionId:

@@ -199,7 +199,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
 
                                             salesManPro.buildingSearchClear();
                                             salesManPro.updatePhoneOrderDate(now);
-
+                                            salesManPro.resetSaleState();
                                             await salesManPro.fetchPhoneOrdersForSalesMan(
                                               regionId!,
                                               jobRole!,

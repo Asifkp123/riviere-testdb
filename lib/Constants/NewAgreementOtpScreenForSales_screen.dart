@@ -25,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
   String callType;
   String phoneNumber,
+      customerPhone,
       docId,
       customerId,
       fromWhere,
@@ -41,6 +42,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     super.key,
     required this.callType,
     required this.phoneNumber,
+    required this.customerPhone,
     required this.docId,
     required this.customerId,
     required this.fromWhere,
@@ -57,6 +59,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(customerPhone);
+    print("adssssssssssssssssssss");
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 56,
@@ -123,7 +127,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                       ),
                       sizedBoxHT8,
                       Text_Widget(
-                        text: phoneNumber,
+                        text: customerPhone,
                         fontSize: font12,
                         textAlign: TextAlign.center,
                       ),
