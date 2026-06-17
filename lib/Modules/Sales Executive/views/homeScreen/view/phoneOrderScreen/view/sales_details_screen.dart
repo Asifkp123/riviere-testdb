@@ -6805,6 +6805,7 @@ print(widget.newfrom);
     );
   }
   Future<void> handleSale(BuildContext context) async {
+
     print("DEBUG: handleSale called");
     SalesManProvider salesmanPro =
         Provider.of<SalesManProvider>(context, listen: false);
@@ -6814,12 +6815,17 @@ print(widget.newfrom);
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     DriverProvider driverPro =
         Provider.of<DriverProvider>(context, listen: false);
+    final isBackendOk = await salesmanPro.checkBackendConnection();
+    if (!isBackendOk) {
+      showSnackbar(context, "Server unavailable. Please try again.");
+      return;
+    }
     print("DEBUG: isSaleInProgress = ${salesmanPro.isSaleInProgress}");
     if (salesmanPro.isSaleInProgress) {
       print("DEBUG: BLOCKED by isSaleInProgress — returning early");
       return;
     }
-    salesmanPro.setSaleInProgress(true);
+
     print("DEBUG: setSaleInProgress = true");
     print("DEBUG: grandTotal = ${salesmanPro.salesDetailsGrandTotal}");
     print("DEBUG: bankTransfer = ${salesmanPro.bankTransferAmount}");
@@ -6851,6 +6857,7 @@ print(widget.newfrom);
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
     showConfirmationDialog(context);
+    salesmanPro.setSaleInProgress(true);
     try {
        salesmanPro.addDailySales(
         context,

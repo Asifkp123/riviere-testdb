@@ -14428,7 +14428,16 @@ class SalesManProvider extends ChangeNotifier {
 //       rethrow;
 //     }
 //   }
-
+  Future<bool> checkBackendConnection() async {
+    try {
+      final url = Uri.parse("$backendUrl/api/health");
+      final response = await http.get(url).timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (e) {
+      log("Backend unreachable: $e");
+      return false;
+    }
+  }
   Future<void> decrementInStocks(
     String routeId,
     String regionId,
@@ -17672,18 +17681,20 @@ class SalesManProvider extends ChangeNotifier {
 
   ///addCustomer Complaint
   Future<void> addCustomerComplaint(
-    String userId,
-    String userName,
-    String customerCode,
-    String selectedComplaints,
-    String bottleType,
-    int bottleCount,
-    String mainSubIssue,
-    String complaintDetails,
-    String fiveGallonId, {
-    Map<String, dynamic>? additionalData,
-    CustomerDetailsModel? customerDataSalesMan,
-  }) async {
+      String userId,
+      String userName,
+      String customerCode,
+      String selectedComplaints,
+      String bottleType,
+      int bottleCount,
+      String mainSubIssue,
+      String complaintDetails,
+      String fiveGallonId, {
+        Map<String, dynamic>? additionalData,
+        CustomerDetailsModel? customerDataSalesMan,
+        List<Map<String, dynamic>>? damageItems,
+      })
+  async {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
@@ -17717,6 +17728,7 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_DATE": DateTime.now(),
       "ADDED_BY": userId,
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      "DAMAGE_ITEMS": damageItems ?? [],
     };
     Map<String, dynamic> complaintDataSalesMan = {
       "COMPLAINT_ID": complaintIdSale,
@@ -17732,6 +17744,7 @@ class SalesManProvider extends ChangeNotifier {
       "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
       "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
       "COMPLAINT_DETAILS": complaintDetails,
+      "DAMAGE_ITEMS": damageItems ?? [],
       "CALL_TYPE_STATUS": "PENDING",
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
@@ -21384,5 +21397,27 @@ print("🔍 setFacilityQtyDirectly - stockId: $stockId, fiveGallonProductId: $fi
         break;
       }
     }
+  }
+
+
+  List<ComplaintProductModel> complaintReasonProducts = [];
+  bool isFetchingComplaintProducts = false;
+
+  Future<void> fetchComplaintReasonProducts() async {
+    isFetchingComplaintProducts = true;
+    notifyListeners();
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Five Gallon Filled Damage Bottle')
+          .get();
+      complaintReasonProducts = snapshot.docs
+          .map((doc) => ComplaintProductModel.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint('fetchComplaintReasonProducts error: $e');
+    }
+    isFetchingComplaintProducts = false;
+    notifyListeners();
   }
 }
