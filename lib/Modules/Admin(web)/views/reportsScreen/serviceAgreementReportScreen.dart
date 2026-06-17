@@ -550,6 +550,12 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                             sizedBoxWT10,
                             Consumer<AdminProvider>(
                                 builder: (context1,adminPro,_) {
+                                  if(adminPro.isDownlodeServiceAgreementExcel){
+                                    return const Center(child: Padding(
+                                      padding: EdgeInsets.all(8.0),
+                                      child: CircularProgressIndicator(),
+                                    ));
+                                  }
                                   return InkWell(
                                     onTap: (){
                                       adminPro.getDownLoadExcelForFilter(adminPro.selectedServiceAgreementFilter,context);

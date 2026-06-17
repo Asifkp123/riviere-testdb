@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/createPhoneOrderScreen.dart';
@@ -12,12 +14,8 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.d
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
-import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/advancedCreatePhoneOrderScreen.dart';
-import '../../widgets/service_request_orderlist.dart';
 
+import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
   String addedById;
@@ -41,40 +39,41 @@ class PhoneOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
-        context, listen: false);
+    BranchManagerSalesProvider bmSalesProvider =
+        Provider.of<BranchManagerSalesProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton:  Visibility(visible: fromWhere!='BRANCH_MANAGER',
+      floatingActionButton: Visibility(
+        visible: fromWhere != 'BRANCH_MANAGER',
         child: Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
           builder: (context25, salesmanPro, salesHomePro, child) {
             return salesHomePro.currentTabPhoneOrder == "Pending"
                 ?
-            // fromWhere == "SALES_EXECUTIVE"
-            //     ? const SizedBox.shrink()
+                // fromWhere == "SALES_EXECUTIVE"
+                //     ? const SizedBox.shrink()
                 FloatingActionButton(
-              onPressed: () {
-                salesmanPro.clearPhoneOrderControllers();
-                salesmanPro.clearPhoneOrderSearchResultList();
-                callNext(
-                  CreatePhoneOrderScreen(
-                    addedByPhone: addedByPhone,
-                    addedById: addedById,
-                    addedByName: addedByName,
-                    userRouteNumber: userRouteNumber,
-                    fromWhere: fromWhere,
-                    userDesignation: userDesignation,
-                  ),
-                  context,
-                );
-              },
-              backgroundColor: blue3F9D,
-              shape: const CircleBorder(),
-              child: const Icon(
-                Icons.add,
-                color: whiteFFFF,
-              ),
-            )
+                    onPressed: () {
+                      salesmanPro.clearPhoneOrderControllers();
+                      salesmanPro.clearPhoneOrderSearchResultList();
+                      callNext(
+                        CreatePhoneOrderScreen(
+                          addedByPhone: addedByPhone,
+                          addedById: addedById,
+                          addedByName: addedByName,
+                          userRouteNumber: userRouteNumber,
+                          fromWhere: fromWhere,
+                          userDesignation: userDesignation,
+                        ),
+                        context,
+                      );
+                    },
+                    backgroundColor: blue3F9D,
+                    shape: const CircleBorder(),
+                    child: const Icon(
+                      Icons.add,
+                      color: whiteFFFF,
+                    ),
+                  )
                 : const SizedBox.shrink();
           },
         ),
@@ -102,11 +101,13 @@ class PhoneOrderScreen extends StatelessWidget {
           builder: (context, constraints) {
             // Determine if we're on a mobile, tablet, or desktop layout
             final isMobile = constraints.maxWidth < 600;
-            final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 1024;
+            final isTablet =
+                constraints.maxWidth >= 600 && constraints.maxWidth < 1024;
             final isDesktop = constraints.maxWidth >= 1024;
 
             // Calculate responsive padding
-            final horizontalPadding = isMobile ? 15.0 : (isTablet ? 30.0 : 60.0);
+            final horizontalPadding =
+                isMobile ? 15.0 : (isTablet ? 30.0 : 60.0);
             final verticalPadding = isMobile ? 15.0 : 20.0;
 
             return ConstrainedBox(
@@ -128,30 +129,49 @@ class PhoneOrderScreen extends StatelessWidget {
                           return CustomTabBarPhoneOrder(
                             showServiceTab: true,
                             onCategorySelected: (category) async {
-                              print("kfidfnuvniuen : ${category.toUpperCase()}");
-                              final prefs = await SharedPreferences.getInstance();
-                              final String? regionId = prefs.getString('regionId');
+                              print(
+                                  "kfidfnuvniuen : ${category.toUpperCase()}");
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              final String? regionId =
+                                  prefs.getString('regionId');
                               print("Region ID: $regionId");
-                              final String categoryUpper = category.toUpperCase();
+                              final String categoryUpper =
+                                  category.toUpperCase();
 
                               if (regionId == null) return;
-
-                              final DateTime now = DateTime.now();
-                              final DateTime startOfDay = DateTime(now.year, now.month, now.day);
-                              final DateTime endOfDay =
-                              startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              DateTime filterDate;
+                              try {
+                                filterDate = DateFormat('dd-MM-yyyy')
+                                    .parse(salesmanPro.phoneOrderDate);
+                              } catch (e) {
+                                filterDate = DateTime.now();
+                                salesmanPro.updatePhoneOrderDate(filterDate);
+                              }
+                              final DateTime startOfDay = DateTime(
+                                  filterDate.year,
+                                  filterDate.month,
+                                  filterDate.day);
+                              final DateTime endOfDay = startOfDay.add(
+                                  const Duration(
+                                      hours: 23, minutes: 59, seconds: 59));
 
                               salesHomePro.selectCategoryPhoneOrder(category);
-                              salesmanPro.updatePhoneOrderDate(now);
-
                               // 🟦 Case 1: Regular Sales Executive
                               if (fromWhere != 'BRANCH_MANAGER') {
-                                final String? jobRole = prefs.getString('job_role');
-                                final String? routeName = prefs.getString('route');
+                                final String? jobRole =
+                                    prefs.getString('job_role');
+                                final String? routeName =
+                                    prefs.getString('route');
                                 final String? routeId =
-                                (prefs.getStringList('routeId') ?? []).isNotEmpty ? prefs.getStringList('routeId')!.first : null;
+                                    (prefs.getStringList('routeId') ?? [])
+                                            .isNotEmpty
+                                        ? prefs.getStringList('routeId')!.first
+                                        : null;
 
-                                if (jobRole == null || routeName == null || routeId == null) return;
+                                if (jobRole == null ||
+                                    routeName == null ||
+                                    routeId == null) return;
 
                                 print("🔹 Selected Category: $categoryUpper");
 
@@ -164,24 +184,30 @@ class PhoneOrderScreen extends StatelessWidget {
                                   endOfDay,
                                 );
                               } else {
-                                final String designation = userDesignation.toUpperCase();
+                                final String designation =
+                                    userDesignation.toUpperCase();
 
                                 print("🔸 Designation: $designation");
 
                                 if (designation != 'SALES EXECUTIVE') {
                                   await salesmanPro.fetchPhoneOrdersForSalesMan(
                                     regionId,
-                                    bmSalesProvider.salesmanDetails.staffJobRole,
-                                    bmSalesProvider.salesmanDetails.routeNumber.first,
+                                    bmSalesProvider
+                                        .salesmanDetails.staffJobRole,
+                                    bmSalesProvider
+                                        .salesmanDetails.routeNumber.first,
                                     categoryUpper,
                                     startOfDay,
                                     endOfDay,
                                   );
                                 } else {
-                                  await salesmanPro.fetchBranchWisePhoneOrdersForSalesMan(
+                                  await salesmanPro
+                                      .fetchBranchWisePhoneOrdersForSalesMan(
                                     regionId,
-                                    bmSalesProvider.bmSalesExcecutiveData.jobRole,
-                                    bmSalesProvider.bmSalesExcecutiveData.routeNo,
+                                    bmSalesProvider
+                                        .bmSalesExcecutiveData.jobRole,
+                                    bmSalesProvider
+                                        .bmSalesExcecutiveData.routeNo,
                                     categoryUpper,
                                     startOfDay,
                                     endOfDay,
@@ -200,16 +226,16 @@ class PhoneOrderScreen extends StatelessWidget {
                         builder: (context23, salesmanPro, salesHomePro, child) {
                           return isMobile
                               ? _buildMobileSearchAndFilter(
-                            context,
-                            salesmanPro,
-                            salesHomePro,
-                          )
+                                  context,
+                                  salesmanPro,
+                                  salesHomePro,
+                                )
                               : _buildDesktopSearchAndFilter(
-                            context,
-                            salesmanPro,
-                            salesHomePro,
-                            isTablet,
-                          );
+                                  context,
+                                  salesmanPro,
+                                  salesHomePro,
+                                  isTablet,
+                                );
                         },
                       ),
                       sizedBoxHT10,
@@ -235,10 +261,10 @@ class PhoneOrderScreen extends StatelessWidget {
 
   // Mobile layout: Stack search and filter vertically
   Widget _buildMobileSearchAndFilter(
-      BuildContext context,
-      SalesManProvider salesmanPro,
-      SalesmenHomescreenProvider salesHomePro,
-      ) {
+    BuildContext context,
+    SalesManProvider salesmanPro,
+    SalesmenHomescreenProvider salesHomePro,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -249,7 +275,7 @@ class PhoneOrderScreen extends StatelessWidget {
             },
           ),
         ),
-    sizedBoxWT5,
+        sizedBoxWT5,
         _buildDateFilter(context, salesmanPro, salesHomePro),
       ],
     );
@@ -257,11 +283,11 @@ class PhoneOrderScreen extends StatelessWidget {
 
   // Desktop/Tablet layout: Place search and filter side by side
   Widget _buildDesktopSearchAndFilter(
-      BuildContext context,
-      SalesManProvider salesmanPro,
-      SalesmenHomescreenProvider salesHomePro,
-      bool isTablet,
-      ) {
+    BuildContext context,
+    SalesManProvider salesmanPro,
+    SalesmenHomescreenProvider salesHomePro,
+    bool isTablet,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -284,10 +310,10 @@ class PhoneOrderScreen extends StatelessWidget {
 
   // Date Filter Widget
   Widget _buildDateFilter(
-      BuildContext context,
-      SalesManProvider salesmanPro,
-      SalesmenHomescreenProvider salesHomePro,
-      ) {
+    BuildContext context,
+    SalesManProvider salesmanPro,
+    SalesmenHomescreenProvider salesHomePro,
+  ) {
     return InkWell(
       onTap: () {
         salesmanPro.selectDateDialogue(
@@ -299,35 +325,39 @@ class PhoneOrderScreen extends StatelessWidget {
           onDateSelected: (DateTime selectedDate) async {
             final prefs = await SharedPreferences.getInstance();
             final BranchManagerSalesProvider bmSalesProvider =
-            Provider.of<BranchManagerSalesProvider>(context, listen: false);
+                Provider.of<BranchManagerSalesProvider>(context, listen: false);
 
             final String regionId = prefs.getString('regionId') ?? '';
-            final String currentTab = salesHomePro.currentTabPhoneOrder.toUpperCase();
+            final String currentTab =
+                salesHomePro.currentTabPhoneOrder.toUpperCase();
             final String designation = userDesignation.toUpperCase();
             final bool isBranchManager = fromWhere == 'BRANCH_MANAGER';
 
             // Common date setup
-            final DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-            final DateTime endOfDay =
-            startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+            final DateTime startOfDay = DateTime(
+                selectedDate.year, selectedDate.month, selectedDate.day);
+            final DateTime endOfDay = startOfDay
+                .add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
             salesmanPro.updatePhoneOrderDate(selectedDate);
 
-            print(isBranchManager.toString()+' RKFMRKFMRFR ');
+            print(isBranchManager.toString() + ' RKFMRKFMRFR ');
             // 🟦 Case 1: Regular Sales Executive
             if (!isBranchManager) {
               final String? jobRole = prefs.getString('job_role');
               final String? routeNumber = prefs.getString('route');
-              final String routeId = (prefs.getStringList('routeId') ?? []).isNotEmpty
-                  ? prefs.getStringList('routeId')!.first
-                  : '';
+              final String routeId =
+                  (prefs.getStringList('routeId') ?? []).isNotEmpty
+                      ? prefs.getStringList('routeId')!.first
+                      : '';
 
               if (regionId.isEmpty || jobRole == null || routeNumber == null) {
                 print("⚠️ Missing sales data in SharedPreferences.");
                 return;
               }
 
-              print("📅 Fetching Phone Orders for: $currentTab on $selectedDate");
+              print(
+                  "📅 Fetching Phone Orders for: $currentTab on $selectedDate");
 
               await salesmanPro.fetchPhoneOrdersForSalesMan(
                 regionId,
@@ -364,8 +394,7 @@ class PhoneOrderScreen extends StatelessWidget {
                 );
               }
             }
-          }
-,
+          },
         );
       },
       child: Container(
@@ -430,6 +459,7 @@ class PhoneOrderScreen extends StatelessWidget {
     }
   }
 }
+
 class PhoneOrderScreenGM extends StatelessWidget {
   String addedById;
   String addedByName;
@@ -458,38 +488,39 @@ class PhoneOrderScreenGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
-        context, listen: false);
+    BranchManagerSalesProvider bmSalesProvider =
+        Provider.of<BranchManagerSalesProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton:  Visibility(visible: fromWhere!='GM',
+      floatingActionButton: Visibility(
+        visible: fromWhere != 'GM',
         child: Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
           builder: (context25, salesmanPro, salesHomePro, child) {
             return salesHomePro.currentTabPhoneOrder == "Pending"
                 ? fromWhere == "SALES_EXECUTIVE"
-                ? const SizedBox.shrink()
-                : FloatingActionButton(
-              onPressed: () {
-                salesmanPro.clearPhoneOrderControllers();
-                callNext(
-                  CreatePhoneOrderScreen(
-                    addedByPhone: addedByPhone,
-                    addedById: addedById,
-                    addedByName: addedByName,
-                    userRouteNumber: userRouteNumber,
-                    fromWhere: fromWhere,
-                    userDesignation: userDesignation,
-                  ),
-                  context,
-                );
-              },
-              backgroundColor: blue3F9D,
-              shape: const CircleBorder(),
-              child: const Icon(
-                Icons.add,
-                color: whiteFFFF,
-              ),
-            )
+                    ? const SizedBox.shrink()
+                    : FloatingActionButton(
+                        onPressed: () {
+                          salesmanPro.clearPhoneOrderControllers();
+                          callNext(
+                            CreatePhoneOrderScreen(
+                              addedByPhone: addedByPhone,
+                              addedById: addedById,
+                              addedByName: addedByName,
+                              userRouteNumber: userRouteNumber,
+                              fromWhere: fromWhere,
+                              userDesignation: userDesignation,
+                            ),
+                            context,
+                          );
+                        },
+                        backgroundColor: blue3F9D,
+                        shape: const CircleBorder(),
+                        child: const Icon(
+                          Icons.add,
+                          color: whiteFFFF,
+                        ),
+                      )
                 : const SizedBox.shrink();
           },
         ),
@@ -517,11 +548,13 @@ class PhoneOrderScreenGM extends StatelessWidget {
           builder: (context, constraints) {
             // Determine if we're on a mobile, tablet, or desktop layout
             final isMobile = constraints.maxWidth < 600;
-            final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 1024;
+            final isTablet =
+                constraints.maxWidth >= 600 && constraints.maxWidth < 1024;
             final isDesktop = constraints.maxWidth >= 1024;
 
             // Calculate responsive padding
-            final horizontalPadding = isMobile ? 15.0 : (isTablet ? 30.0 : 60.0);
+            final horizontalPadding =
+                isMobile ? 15.0 : (isTablet ? 30.0 : 60.0);
             final verticalPadding = isMobile ? 15.0 : 20.0;
 
             return ConstrainedBox(
@@ -543,18 +576,28 @@ class PhoneOrderScreenGM extends StatelessWidget {
                           return CustomTabBarPhoneOrder(
                             showServiceTab: true,
                             onCategorySelected: (category) async {
-
-                              final String categoryUpper = category.toUpperCase();
+                              final String categoryUpper =
+                                  category.toUpperCase();
 
                               if (regionId == null) return;
 
-                              final DateTime now = DateTime.now();
-                              final DateTime startOfDay = DateTime(now.year, now.month, now.day);
-                              final DateTime endOfDay =
-                              startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              DateTime filterDate;
+                              try {
+                                filterDate = DateFormat('dd-MM-yyyy')
+                                    .parse(salesmanPro.phoneOrderDate);
+                              } catch (e) {
+                                filterDate = DateTime.now();
+                                salesmanPro.updatePhoneOrderDate(filterDate);
+                              }
+                              final DateTime startOfDay = DateTime(
+                                  filterDate.year,
+                                  filterDate.month,
+                                  filterDate.day);
+                              final DateTime endOfDay = startOfDay.add(
+                                  const Duration(
+                                      hours: 23, minutes: 59, seconds: 59));
 
                               salesHomePro.selectCategoryPhoneOrder(category);
-                              salesmanPro.updatePhoneOrderDate(now);
 
                               // 🟦 Case 1: Regular Sales Executive
                               if (fromWhere != 'GM') {
@@ -570,12 +613,14 @@ class PhoneOrderScreenGM extends StatelessWidget {
                                   endOfDay,
                                 );
                               } else {
-                                final String designation = userDesignation.toUpperCase();
+                                final String designation =
+                                    userDesignation.toUpperCase();
 
                                 print("🔸 Designation: $designation");
 
                                 if (designation != 'SALES EXECUTIVE') {
-                                  await salesmanPro.fetchPhoneOrdersForSalesManGM(
+                                  await salesmanPro
+                                      .fetchPhoneOrdersForSalesManGM(
                                     regionId,
                                     staffId,
                                     jobRole,
@@ -585,10 +630,13 @@ class PhoneOrderScreenGM extends StatelessWidget {
                                     endOfDay,
                                   );
                                 } else {
-                                  await salesmanPro.fetchBranchWisePhoneOrdersForSalesMan(
+                                  await salesmanPro
+                                      .fetchBranchWisePhoneOrdersForSalesMan(
                                     regionId,
-                                    bmSalesProvider.bmSalesExcecutiveData.jobRole,
-                                    bmSalesProvider.bmSalesExcecutiveData.routeNo,
+                                    bmSalesProvider
+                                        .bmSalesExcecutiveData.jobRole,
+                                    bmSalesProvider
+                                        .bmSalesExcecutiveData.routeNo,
                                     categoryUpper,
                                     startOfDay,
                                     endOfDay,
@@ -607,16 +655,16 @@ class PhoneOrderScreenGM extends StatelessWidget {
                         builder: (context23, salesmanPro, salesHomePro, child) {
                           return isMobile
                               ? _buildMobileSearchAndFilter(
-                            context,
-                            salesmanPro,
-                            salesHomePro,
-                          )
+                                  context,
+                                  salesmanPro,
+                                  salesHomePro,
+                                )
                               : _buildDesktopSearchAndFilter(
-                            context,
-                            salesmanPro,
-                            salesHomePro,
-                            isTablet,
-                          );
+                                  context,
+                                  salesmanPro,
+                                  salesHomePro,
+                                  isTablet,
+                                );
                         },
                       ),
                       sizedBoxHT10,
@@ -642,10 +690,10 @@ class PhoneOrderScreenGM extends StatelessWidget {
 
   // Mobile layout: Stack search and filter vertically
   Widget _buildMobileSearchAndFilter(
-      BuildContext context,
-      SalesManProvider salesmanPro,
-      SalesmenHomescreenProvider salesHomePro,
-      ) {
+    BuildContext context,
+    SalesManProvider salesmanPro,
+    SalesmenHomescreenProvider salesHomePro,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -656,7 +704,7 @@ class PhoneOrderScreenGM extends StatelessWidget {
             },
           ),
         ),
-    sizedBoxWT5,
+        sizedBoxWT5,
         _buildDateFilter(context, salesmanPro, salesHomePro),
       ],
     );
@@ -664,11 +712,11 @@ class PhoneOrderScreenGM extends StatelessWidget {
 
   // Desktop/Tablet layout: Place search and filter side by side
   Widget _buildDesktopSearchAndFilter(
-      BuildContext context,
-      SalesManProvider salesmanPro,
-      SalesmenHomescreenProvider salesHomePro,
-      bool isTablet,
-      ) {
+    BuildContext context,
+    SalesManProvider salesmanPro,
+    SalesmenHomescreenProvider salesHomePro,
+    bool isTablet,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -691,10 +739,10 @@ class PhoneOrderScreenGM extends StatelessWidget {
 
   // Date Filter Widget
   Widget _buildDateFilter(
-      BuildContext context,
-      SalesManProvider salesmanPro,
-      SalesmenHomescreenProvider salesHomePro,
-      ) {
+    BuildContext context,
+    SalesManProvider salesmanPro,
+    SalesmenHomescreenProvider salesHomePro,
+  ) {
     return InkWell(
       onTap: () {
         salesmanPro.selectDateDialogue(
@@ -705,22 +753,25 @@ class PhoneOrderScreenGM extends StatelessWidget {
           iconColor: blue3F9D,
           onDateSelected: (DateTime selectedDate) async {
             final BranchManagerSalesProvider bmSalesProvider =
-            Provider.of<BranchManagerSalesProvider>(context, listen: false);
-            final String currentTab = salesHomePro.currentTabPhoneOrder.toUpperCase();
+                Provider.of<BranchManagerSalesProvider>(context, listen: false);
+            final String currentTab =
+                salesHomePro.currentTabPhoneOrder.toUpperCase();
             final String designation = userDesignation.toUpperCase();
             final bool isBranchManager = fromWhere == 'GM';
 
             // Common date setup
-            final DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-            final DateTime endOfDay =
-            startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+            final DateTime startOfDay = DateTime(
+                selectedDate.year, selectedDate.month, selectedDate.day);
+            final DateTime endOfDay = startOfDay
+                .add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
             salesmanPro.updatePhoneOrderDate(selectedDate);
 
-            print(isBranchManager.toString()+' RKFMRKFMRFR ');
+            print(isBranchManager.toString() + ' RKFMRKFMRFR ');
             // 🟦 Case 1: Regular Sales Executive
             if (!isBranchManager) {
-              print("📅 Fetching Phone Orders for: $currentTab on $selectedDate");
+              print(
+                  "📅 Fetching Phone Orders for: $currentTab on $selectedDate");
 
               await salesmanPro.fetchPhoneOrdersForSalesManGM(
                 regionId,
@@ -759,8 +810,7 @@ class PhoneOrderScreenGM extends StatelessWidget {
                 );
               }
             }
-          }
-,
+          },
         );
       },
       child: Container(

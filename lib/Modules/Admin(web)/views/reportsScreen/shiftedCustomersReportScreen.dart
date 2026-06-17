@@ -251,14 +251,23 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                       });
                                     }),
                                     sizedBoxWT12,
-                                    ExcelDownloadButton(onTap: () {
-                                      adminPro
-                                          .downloadFilteredShiftedCustomerAsExcel(
-                                              adminPro
-                                                  .filterShiftedCustomerReportList,
-                                              adminPro.fromEnquiryReportDate,
-                                              adminPro.toEnquiryReportDate);
-                                    }),
+                                    Consumer<AdminProvider>(
+                                        builder: (ctx, ap, child) {
+                                          if(adminPro.isDownloadShiftCustomerExcel){
+                                            return const Center(child: Padding(
+                                              padding: EdgeInsets.all(8.0),
+                                              child: CircularProgressIndicator(),
+                                            ));
+                                          }
+                                        return ExcelDownloadButton(onTap: () {
+                                          adminPro
+                                              .downloadFilteredShiftedCustomerAsExcel(
+                                              adminPro.filterShiftedCustomerReportList,
+                                                  adminPro.fromEnquiryReportDate,
+                                                  adminPro.toEnquiryReportDate);
+                                        });
+                                      }
+                                    ),
                                   ],
                                 ),
                               ],

@@ -2752,7 +2752,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  ) async {
+  )
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3205,35 +3206,93 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
+      // bool changed = checkWaterPriceChange();
+      // if (changed) {
+      //   print(enquiryId);
+      //   print("Water price has been changed — update in data");
+      //   double discountPrice =
+      //       double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+      //   await db
+      //       .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+      //       .doc(enquiryId)
+      //       .set({
+      //     ...enquiryMap,
+      //     "ADDED_DATE": now,
+      //     "ADDED_BY_ID": loginUserId,
+      //     "ADDED_BY_NAME": loginUserName,
+      //     "ADDED_BY_PHONE": loginPhoneNumber,
+      //     "ADDED_ADMIN_TYPE": loginJobRole.toLowerCase(),
+      //     "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      //     "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      //     "DISCOUNT_PRICE": discountPrice,
+      //     "APPROVAL_STATUS": 'PENDING',
+      //     "UPDATED_CUSTOMER_PRICE": discountPrice,
+      //     "PREVIOUS_CUSTOMER_PRICE":
+      //         double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+      //     "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
+      //     "ENQUIRY_DETAILS": enquiryMap,
+      //     "ENQUIRY_ID": enquiryId,
+      //   }, SetOptions(merge: true));
+      //   print("Water price has been changed — update in data");
+      // }
       bool changed = checkWaterPriceChange();
       if (changed) {
         print(enquiryId);
         print("Water price has been changed — update in data");
         double discountPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
-        await db
-            .collection("WATER_PRICE_DISCOUNT_APPROVALS")
-            .doc(enquiryId)
-            .set({
-          ...enquiryMap,
-          "ADDED_DATE": now,
-          "ADDED_BY_ID": loginUserId,
-          "ADDED_BY_NAME": loginUserName,
-          "ADDED_BY_PHONE": loginPhoneNumber,
-          "ADDED_ADMIN_TYPE": loginJobRole.toLowerCase(),
-          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-          "DISCOUNT_PRICE": discountPrice,
-          "APPROVAL_STATUS": 'PENDING',
-          "UPDATED_CUSTOMER_PRICE": discountPrice,
-          "PREVIOUS_CUSTOMER_PRICE":
-              double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
-          "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
-          "ENQUIRY_DETAILS": enquiryMap,
-          "ENQUIRY_ID": enquiryId,
-        }, SetOptions(merge: true));
-        print("Water price has been changed — update in data");
-      } else if (!changed) {
+        try {
+          await db
+              .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+              .doc(enquiryId)
+              .set({
+            ...enquiryMap,
+            "ADDED_DATE": now,
+            "ADDED_BY_ID": loginUserId,
+            "ADDED_BY_NAME": loginUserName,
+            "ADDED_BY_PHONE": loginPhoneNumber,
+            "ADDED_ADMIN_TYPE": loginJobRole.toLowerCase(),
+            "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+            "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+            "DISCOUNT_PRICE": discountPrice,
+            "APPROVAL_STATUS": 'PENDING',
+            "UPDATED_CUSTOMER_PRICE": discountPrice,
+            "PREVIOUS_CUSTOMER_PRICE":
+            double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+            "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
+            "ENQUIRY_DETAILS": enquiryMap,
+            "ENQUIRY_ID": enquiryId,
+          }, SetOptions(merge: true));
+          print("Water price has been changed — update in data");
+        } catch (e) {
+          print("❌ WATER_PRICE_DISCOUNT_APPROVALS failed: $e");
+          try {
+            await FirebaseFirestore.instance
+                .collection('STOCK_NOT_UPDATING')
+                .doc(enquiryId)
+                .set({
+              "ENQUIRY_ID": enquiryId,
+              "CUSTOMER_ID": customerId,
+              "CUSTOMER_NAME": enquiryCustomerNameCt.text,
+              "CUSTOMER_PHONE": customerPhoneControllers.first.text.trim(),
+              "DISCOUNT_PRICE": discountPrice,
+              "PREVIOUS_PRICE": double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+              "APPROVAL_STATUS": "PENDING",
+              "ERROR": e.toString(),
+              "ISSUE_TYPE": "WATER_PRICE_DISCOUNT_APPROVAL_FAILED",
+              "ADDED_DATE": DateTime.now().toString(),
+              "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+              "FROM_WHERE": fromWhere,
+              "ROUTE": route,
+              "REGION": region,
+              "REGION_ID": regionId,
+            }, SetOptions(merge: true));
+          } catch (e2) {
+            print("❌ Safety net also failed: $e2");
+          }
+        }
+      }
+      else if (!changed) {
         final docRef =
             db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId);
         final docSnapshot = await docRef.get();
@@ -16472,6 +16531,7 @@ print("ssssssssssssssssssss");
               'STOCK_DOC_ID': stockDocId,
               'USER_ID': userId,
               'ADDED_DATE': DateTime.now().toIso8601String(),
+              'ADDED_DATE_INDIA': DateTime.now(),
               'REASON': 'PRODUCT doc not found in STOCKS subcollection',
             }, SetOptions(merge: true));
           }
