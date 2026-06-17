@@ -123,6 +123,10 @@ class CompletedOrderDetailCard extends StatelessWidget {
                         )
                       ],
                     ),
+                    customerData.isPetBottleCustomer == 'YES'? Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,),
+                    ):SizedBox(),
                     Expanded(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,

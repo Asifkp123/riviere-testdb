@@ -56,6 +56,7 @@ class EnquiryModel {
   String paymentTerm;
   String currentSupplier;
   String orderStatus;
+  String isPetBottleCustomer;
 
   EnquiryModel(
     this.enquiryId,
@@ -104,6 +105,7 @@ class EnquiryModel {
     this.paymentTerm,
     this.currentSupplier,
     this.orderStatus,
+    this.isPetBottleCustomer,
   );
 
   // Dummy Data Constructor
@@ -154,7 +156,9 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.fromSalesManPhoneOrder(SalesManPhoneOrderModel order) {
@@ -215,7 +219,8 @@ class EnquiryModel {
         '',
         '',
         '',
-        ''
+        '',
+        '',
         // Safely parse longitude
 
         );
@@ -268,7 +273,9 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.fromDSRClearanceRequestModel(
@@ -319,7 +326,9 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.convertToEnquiryModel(
@@ -370,7 +379,9 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+    );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
     return EnquiryModel(
@@ -420,7 +431,9 @@ class EnquiryModel {
         '',
         '',
         '',
-        '');
+        '',
+        '',
+    );
   }
 
   factory EnquiryModel.fromCustomer(CustomerModel customer) {
@@ -472,7 +485,9 @@ class EnquiryModel {
             : "", // Join paymentType list
         "",
         '',
-        '' // Default, as CustomerModel doesn't have paymentTerm
+        '',
+        '',
+      // Default, as CustomerModel doesn't have paymentTerm
         );
   }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
@@ -527,6 +542,7 @@ class EnquiryModel {
         _parseString(map["PAYMENT_TERM"]),
         _parseString(map["CURRENT_SUPPLIER"]),
         _parseString(map["ORDER_STATUS"]),
+        _parseString(map["PET_BOTTLE_CUSTOMER"]),
       );
     } catch (e) {
       print("EnquiryModel.fromMap error: $e");

@@ -325,6 +325,23 @@ class AllCustomersScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                SizedBox(
+                  child: Row(
+                    children: [
+                      const Image(
+                        image: AssetImage('assets/petBottles/petBottleCustomerIcon.png'),
+                        width: 13,
+                      ),
+                      SizedBox(width: 2),
+                      Text_Widget(
+                        text: 'PET',
+                        fontSize: font12,
+                        color: grey8181,
+                      ),
+                    ],
+                  ),
+                ),
+
                 sizedBoxWT5,
                 // IconTextButton_Widget(
                 //   image: 'assets/icons/order.png',

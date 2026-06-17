@@ -34,52 +34,58 @@ class EnquiryHomeContainer_Widget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: items.customerCategory == 'Residence Customer'
-                            ? const ImageIcon(
-                                AssetImage('assets/icons/person.png'),
-                                color: blue3F9D,
-                                size: 13,
-                              )
-                            : items.customerCategory == 'Corporate Customer'
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: items.customerCategory == 'Residence Customer'
                                 ? const ImageIcon(
-                                    AssetImage('assets/icons/corporate.png'),
+                                    AssetImage('assets/icons/person.png'),
                                     color: blue3F9D,
                                     size: 13,
                                   )
-                                : items.customerCategory == 'Shop'
+                                : items.customerCategory == 'Corporate Customer'
                                     ? const ImageIcon(
-                                        AssetImage('assets/icons/shop.png'),
+                                        AssetImage('assets/icons/corporate.png'),
                                         color: blue3F9D,
                                         size: 13,
                                       )
-                                    : const ImageIcon(
-                                        AssetImage('assets/icons/watchman.png'),
-                                        color: blue3F9D,
-                                        size: 13,
-                                      ),
+                                    : items.customerCategory == 'Shop'
+                                        ? const ImageIcon(
+                                            AssetImage('assets/icons/shop.png'),
+                                            color: blue3F9D,
+                                            size: 13,
+                                          )
+                                        : const ImageIcon(
+                                            AssetImage('assets/icons/watchman.png'),
+                                            color: blue3F9D,
+                                            size: 13,
+                                          ),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            child: Text_Widget(
+                              text: items.customerCategory,
+                              fontSize: font11,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ],
                       ),
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                        child: Text_Widget(
-                          text: items.customerCategory,
-                          fontSize: font11,
-                          color: blue3F9D,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                    items.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                    items.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
+                  ],
                 ),
                 items.dndStatus=="YES"?const Icon(
                   Icons.remove_circle,

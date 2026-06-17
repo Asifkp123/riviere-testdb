@@ -37,51 +37,57 @@ class SalesmanOrderCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerData.customerCategory == "Residence Customer"
-                            ? const Icon(
-                                CupertinoIcons.person,
-                                color: Colors
-                                    .blue, // Replace with your blue3F9D color
-                                size: 13,
-                              )
-                            : customerData.customerCategory == "Corporate Customer"
-                                ? Image.asset(
-                                    "assets/icons/corporate.png",
-                                    scale: 2.5,
-                                    color: blue3F9D,
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: customerData.customerCategory == "Residence Customer"
+                                ? const Icon(
+                                    CupertinoIcons.person,
+                                    color: Colors
+                                        .blue, // Replace with your blue3F9D color
+                                    size: 13,
                                   )
-                                : customerData.customerCategory == "Shop"
+                                : customerData.customerCategory == "Corporate Customer"
                                     ? Image.asset(
-                                        "assets/icons/shop.png",
+                                        "assets/icons/corporate.png",
                                         scale: 2.5,
                                         color: blue3F9D,
                                       )
-                                    : Image.asset(
-                                        "assets/icons/watchman.png",
-                                        scale: 2.5,
-                                        color: blue3F9D,
-                                      )),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                      child: Text_Widget(
-                        text: customerData.customerCategory,
-                        fontSize: font11,
-                        color: blue3F9D,
-                      ),
+                                    : customerData.customerCategory == "Shop"
+                                        ? Image.asset(
+                                            "assets/icons/shop.png",
+                                            scale: 2.5,
+                                            color: blue3F9D,
+                                          )
+                                        : Image.asset(
+                                            "assets/icons/watchman.png",
+                                            scale: 2.5,
+                                            color: blue3F9D,
+                                          )),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          child: Text_Widget(
+                            text: customerData.customerCategory,
+                            fontSize: font11,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  enquiry?.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                  enquiry?.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
+                ],
               ),
                 const Spacer(),
                 customerData.dndStatus=="YES"?

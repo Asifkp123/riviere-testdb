@@ -1745,6 +1745,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               (map["PAYMENT_TERM"] ?? "").toString(),
               (map["CURRENT_SUPPLIER"] ?? "").toString(),
               (map["ORDER_STATUS"] ?? "").toString(),
+              (map["PET_BOTTLE_CUSTOMER"] ?? "").toString(),
 
             ),
           );
@@ -11643,6 +11644,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
             map["ORDER_STATUS"] ?? "",
+            map["PET_BOTTLE_CUSTOMER"] ?? "",
           ),
         );
       }
@@ -11923,6 +11925,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               map["PAYMENT_TERM"] ?? "",
               map["CURRENT_SUPPLIER"] ?? "",
               map["ORDER_STATUS"] ?? "",
+              map["PET_BOTTLE_CUSTOMER"] ?? "",
             ));
           }
         }

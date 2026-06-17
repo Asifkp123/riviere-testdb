@@ -313,78 +313,80 @@ class _EnquiryCustomerDetailsScreenState
                                     ],
                                   ),
                                    SizedBox(height: isWeb?8:0,),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: blueF3FF,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.person_2_outlined,
-                                          color: blue3F9D,
-                                          size: 12,
+                                       Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: blueF3FF,
+                                          borderRadius: BorderRadius.circular(20),
                                         ),
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.only(left: 2),
-                                          child: Text_Widget(
-                                            text: widget
-                                                .customerData.classification,
-                                            fontSize: font10,
-                                            color: blue3F9D,
-                                          ),
-                                        ),
-                                        widget.customerData.customerTaxCategory!
-                                                .isNotEmpty
-                                            ? Container(
-                                                margin: const EdgeInsets.only(
-                                                    left: 10),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 5,
-                                                        horizontal: 8),
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  color: const Color.fromARGB(
-                                                      125, 244, 244, 245),
-                                                ),
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceAround,
-                                                  children: [
-                                                    Image.asset(
-                                                      "assets/icons/tax.png",
-                                                      scale: 33,
-                                                      color: blue3F9D,
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.person_2_outlined,
+                                              color: blue3F9D,
+                                              size: 12,
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.only(left: 2),
+                                              child: Text_Widget(
+                                                text: widget
+                                                    .customerData.classification,
+                                                fontSize: font10,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                            widget.customerData.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                                            widget.customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 29,):SizedBox(),
+                                            widget.customerData.customerTaxCategory!
+                                                    .isNotEmpty
+                                                ? Container(
+                                                    margin: const EdgeInsets.only(
+                                                        left: 10),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                            vertical: 5,
+                                                            horizontal: 8),
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(12),
+                                                      color: const Color.fromARGB(
+                                                          125, 244, 244, 245),
                                                     ),
-                                                    const SizedBox(
-                                                      width: 2,
-                                                    ),
-                                                    Text_Widget(
-                                                      text: widget.customerData
-                                                                  .customerTaxCategory ==
-                                                              "EXCLUDING"
-                                                          ? "EXCL VAT"
-                                                          : widget.customerData
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceAround,
+                                                      children: [
+                                                        Image.asset(
+                                                          "assets/icons/tax.png",
+                                                          scale: 33,
+                                                          color: blue3F9D,
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 2,
+                                                        ),
+                                                        Text_Widget(
+                                                          text: widget.customerData
                                                                       .customerTaxCategory ==
-                                                                  "INCLUDING"
-                                                              ? "INC VAT"
-                                                              : "",
-                                                      fontSize: font10,
-                                                      color: blue3F9D,
+                                                                  "EXCLUDING"
+                                                              ? "EXCL VAT"
+                                                              : widget.customerData
+                                                                          .customerTaxCategory ==
+                                                                      "INCLUDING"
+                                                                  ? "INC VAT"
+                                                                  : "",
+                                                          fontSize: font10,
+                                                          color: blue3F9D,
+                                                        ),
+                                                      ],
                                                     ),
-                                                  ],
-                                                ),
-                                              )
-                                            : const SizedBox.shrink(),
-                                      ],
-                                    ),
-                                  ),
+                                                  )
+                                                : const SizedBox.shrink(),
+                                          ],
+                                        ),
+                                      ),
                                 ],
                               ),
                             ),

@@ -1629,6 +1629,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                 value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "TRUE"),
             'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
             'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
+            'isPetBottleCustomer': value.getCustomerValue("PET_BOTTLE_CUSTOMER", "-"),
           };
 
           return Column(
@@ -1698,6 +1699,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                         ),
                       ],
+                      dataMap['isPetBottleCustomer'] == "YES"?sizedBoxWT10:SizedBox(),
+                      dataMap['isPetBottleCustomer'] == "YES"?Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 25,):SizedBox(),
                       sizedBoxWT10,
                       InkWell(
                         onTap: () {

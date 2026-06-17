@@ -71,33 +71,39 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 3),
-                        child: Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                        child: Text_Widget(
-                          text: customerData.classification,
-                          fontSize: font11,
-                          color: blue3F9D,
-                        ),
+                      child: Row(
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 3),
+                            child: Icon(
+                              CupertinoIcons.person,
+                              color: blue3F9D,
+                              size: 13,
+                            ),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            child: Text_Widget(
+                              text: customerData.classification,
+                              fontSize: font11,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    customerData.isPetBottleCustomer == 'YES'?sizedBoxWT3:SizedBox(),
+                    customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
+                  ],
                 ),
                 SizedBox(
                   child: Row(

@@ -128,29 +128,36 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                                 text: widget.data!.customerPhone,
                                 fontSize: font14,
                               ),
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.person_2_outlined,
-                                      color: blue3F9D,
-                                      size: 12,
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius: BorderRadius.circular(20),
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 2),
-                                      child: Text_Widget(
-                                        text: widget.data!.classification,
-                                        fontSize: font10,
-                                        color: blue3F9D,
-                                      ),
-                                    )
-                                  ],
-                                ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.person_2_outlined,
+                                          color: blue3F9D,
+                                          size: 12,
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 2),
+                                          child: Text_Widget(
+                                            text: widget.data!.classification,
+                                            fontSize: font10,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  widget.data!.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                                  widget.data!.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
+
+                                ],
                               ),
                             ],
                           ),

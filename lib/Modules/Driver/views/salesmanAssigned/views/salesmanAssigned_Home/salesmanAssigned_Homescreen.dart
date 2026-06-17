@@ -204,6 +204,17 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                       color: grey8181,
                     ),
                     sizedBoxWT5,
+                    const Image(
+                      image: AssetImage('assets/petBottles/petBottleCustomerIcon.png'),
+                      width: 13,
+                    ),
+                    sizedBoxWT3,
+                    Text_Widget(
+                      text: 'PET',
+                      fontSize: font12,
+                      color: grey8181,
+                    ),
+                    sizedBoxWT5,
                   ],
                 ),
                 sizedBoxHT28,

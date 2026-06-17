@@ -53,6 +53,8 @@ class SalesmanEnquiriesList extends StatelessWidget {
                   _legendItem(Icons.layers_outlined, 'Floor', black0000, isImage: true),
                   _legendItem(Icons.circle, 'New', greenCF08),
                   _legendItem(Icons.remove_circle, 'DND', red30000),
+                  _legendImageItem('PET', 'assets/petBottles/petBottleCustomerIcon.png'),
+
                 ],
               ),
               sizedBoxHT10,
@@ -219,6 +221,20 @@ class SalesmanEnquiriesList extends StatelessWidget {
           color: black0000,
         )
             : Icon(icon, size: 12, color: color),
+        sizedBoxWT3,
+        Text_Widget(
+          text: label,
+          fontSize: font12,
+          color: grey8181,
+        ),
+      ],
+    );
+  }
+  Widget _legendImageItem(String label,String image) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(image,scale: 37,),
         sizedBoxWT3,
         Text_Widget(
           text: label,

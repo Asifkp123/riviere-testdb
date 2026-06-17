@@ -274,30 +274,36 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Left Section: Customer Category
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        Padding(
-                          padding:
-                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                          child: Text_Widget(
-                            text: widget.items.customerCategory,
-                            fontSize: font11,
-                            color: blue3F9D,
-                          ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              CupertinoIcons.person,
+                              color: blue3F9D,
+                              size: 13,
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                              child: Text_Widget(
+                                text: widget.items.customerCategory,
+                                fontSize: font11,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      widget.items.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                      widget.items.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
+                    ],
                   ),
 
                   // Right Section: Icons Row
@@ -684,30 +690,36 @@ class _PendingOrderDetailForDriverState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Left Section: Customer Category
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        Padding(
-                          padding:
-                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                          child: Text_Widget(
-                            text: widget.items.customerCategory,
-                            fontSize: font11,
-                            color: blue3F9D,
-                          ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              CupertinoIcons.person,
+                              color: blue3F9D,
+                              size: 13,
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                              child: Text_Widget(
+                                text: widget.items.customerCategory,
+                                fontSize: font11,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      widget.items.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                      widget.items.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
+                    ],
                   ),
 
                   // Right Section: Icons Row
@@ -1000,6 +1012,11 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                       )
                     ],
                   ),
+                  customerData.isPetBottleCustomer == 'YES'? Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,),
+                  ):SizedBox(),
+
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
