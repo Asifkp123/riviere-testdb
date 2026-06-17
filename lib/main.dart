@@ -97,6 +97,7 @@ import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
 import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
@@ -570,11 +571,12 @@ class _MyAppState extends State<MyApp> {
             home: SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
-            // home: SplashScreenForHeadCashier(),
+            home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: LoginScreen(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
+            // home: AgreementIntegrityPortal(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),

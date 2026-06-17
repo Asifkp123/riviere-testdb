@@ -75,69 +75,86 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                   children: [
                     // Header with title and action buttons
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            "Tax Invoice",
-                            style: GoogleFonts.inter(
-                              fontSize: 18,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w800,
-                            ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Image.asset(
+                                "assets/images/agitha.png",
+                                width: 140,
+                                height: 50,
+                                fit: BoxFit.contain,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "RIVIERE MINERAL WATER DESALINATION",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 10,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    Text(
+                                      "AND FILLING FACTORY - L.L.C - S.P.C",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 10,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 9,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    Text(
+                                      "Tel: +9712500280",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 9,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    Text(
+                                      "email: accounts.riviere@agthia.com",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 9,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    Text(
+                                      "TRN: 100264623800003",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 9,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Image.asset(
-                              "assets/images/Logo.png",
-                              scale: 4,
-                            ),
-                            const SizedBox(
-                              height: 2,
-                            ),
-                            Text(
-                              "Mineral-Water",
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              "Desalination & Filling Factory ",
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Text(
-                              "Toll Free 800 50005",
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Text(
-                              "E-mail: info@rivierewater.com",
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Text(
-                              'TRN: 100264623800003',
-                              style: GoogleFonts.inter(
-                                fontSize: 10,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ],
+                        const SizedBox(width: 20),
+                        Text(
+                          "Tax Invoice",
+                          style: GoogleFonts.inter(
+                            fontSize: 24,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ],
                     ),
@@ -154,73 +171,89 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           flex: 4,
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: grey9B9B.withOpacity(0.3),
-                                width: 1,
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Bill to:",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w600,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    width: 1,
                                   ),
                                 ),
-                                sizedBoxHT3,
-                                Consumer<SalesManProvider>(
-                                    builder: (context34, salesmanPro, child) {
-                                      return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            customerData.customerName,
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                child: Text(
+                                  "Bill to",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Consumer<SalesManProvider>(
+                                  builder: (context34, salesmanPro, child) {
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          customerData.customerName,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 13,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w800,
                                           ),
-                                          Text(
-                                            "${customerData.buildingName}, ${customerData.buildingNumber}",
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          "${customerData.buildingName}, ${customerData.buildingNumber}",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 11,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
                                           ),
-                                          Text(
-                                            "TEL: ${customerData.customerPhone}",
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                        ),
+                                        Text(
+                                          "TEL: ${customerData.customerPhone}",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 11,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
                                           ),
-                                          Text(
-                                            "${customerData.region}, ${customerData.route}",
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                        ),
+                                        Text(
+                                          "${customerData.region}, ${customerData.route}",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 11,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
                                           ),
-                                          Text(
-                                            "${customerData.location}, ${customerData.mainRoad}",
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                        ),
+                                        Text(
+                                          "${customerData.location},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 11,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
                                           ),
+                                        ),
+                                        if (customerData.trnNumber.isNotEmpty) ...[
+                                          const SizedBox(height: 2),
                                           Text(
                                             "TRN : ${customerData.trnNumber}",
                                             style: GoogleFonts.inter(
@@ -230,10 +263,12 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                                             ),
                                           ),
                                         ],
-                                      );
-                                    }),
-                              ],
-                            ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
                         ),
 

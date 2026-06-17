@@ -530,29 +530,67 @@ class InvoicePdfNewExport {
   // === HEADER (ONLY ON PAGE 1) ===
   static pw.Widget _buildHeader(pw.ImageProvider? logoImage, pw.Font boldFont) {
     return pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.center,
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Expanded(
-          child: pw.Text(
-            "Tax Invoice",
-            style: pw.TextStyle(
-                font: boldFont, fontSize: 18, color: PdfColors.black),
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              if (logoImage != null)
+                pw.Image(logoImage, width: 100, height: 40, fit: pw.BoxFit.contain),
+              pw.SizedBox(width: 8),
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      "RIVIERE MINERAL WATER DESALINATION",
+                      style: pw.TextStyle(
+                          font: boldFont,
+                          fontSize: 8,
+                          fontWeight: pw.FontWeight.bold,
+                          color: PdfColors.black),
+                    ),
+                    pw.Text(
+                      "AND FILLING FACTORY - L.L.C - S.P.C",
+                      style: pw.TextStyle(
+                          font: boldFont,
+                          fontSize: 8,
+                          fontWeight: pw.FontWeight.bold,
+                          color: PdfColors.black),
+                    ),
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      "Plot No 504, ICAD 1, Mussaffah, 9745, Abu Dhabi",
+                      style: const pw.TextStyle(fontSize: 7, color: PdfColors.black),
+                    ),
+                    pw.Text(
+                      "Tel: +9712500280",
+                      style: const pw.TextStyle(fontSize: 7, color: PdfColors.black),
+                    ),
+                    pw.Text(
+                      "email: accounts.riviere@agthia.com",
+                      style: const pw.TextStyle(fontSize: 7, color: PdfColors.black),
+                    ),
+                    pw.Text(
+                      "TRN: 100264623800003",
+                      style: pw.TextStyle(
+                          font: boldFont,
+                          fontSize: 7,
+                          fontWeight: pw.FontWeight.bold,
+                          color: PdfColors.black),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.end,
-          children: [
-            if (logoImage != null) pw.Image(logoImage, width: 70, height: 70),
-            pw.SizedBox(height: 4),
-            pw.Text("Mineral-Water",
-                style: pw.TextStyle(font: boldFont, fontSize: 10)),
-            pw.Text("Desalination & Filling Factory",
-                style: pw.TextStyle(fontSize: 10)),
-            pw.Text("Toll Free 800 50005", style: pw.TextStyle(fontSize: 10)),
-            pw.Text("E-mail: info@rivierewater.com",
-                style: pw.TextStyle(fontSize: 10)),
-            pw.Text("TRN: 100264623800003", style: pw.TextStyle(fontSize: 10)),
-          ],
+        pw.SizedBox(width: 20),
+        pw.Text(
+          "Tax Invoice",
+          style: pw.TextStyle(
+              font: boldFont, fontSize: 18, color: PdfColors.black),
         ),
       ],
     );
@@ -566,34 +604,64 @@ class InvoicePdfNewExport {
       children: [
         pw.Expanded(
           flex: 4,
-          child: pw.Container(
-            padding: const pw.EdgeInsets.all(10),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
-              borderRadius: pw.BorderRadius.circular(6),
-            ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text("Bill to:",
-                    style: pw.TextStyle(font: boldFont, fontSize: 11)),
-                pw.SizedBox(height: 4),
-                pw.Text(customerData.customerName,
-                    style: pw.TextStyle(font: font, fontSize: 11)),
-                pw.Text(
-                    "${customerData.buildingName}, ${customerData.buildingNumber}",
-                    style: pw.TextStyle(font: font, fontSize: 11)),
-                pw.Text("TEL: ${customerData.customerPhone}",
-                    style: pw.TextStyle(font: font, fontSize: 11)),
-                pw.Text("${customerData.region}, ${customerData.route}",
-                    style: pw.TextStyle(font: font, fontSize: 11)),
-                pw.Text("${customerData.location}, ${customerData.mainRoad}",
-                    style: pw.TextStyle(font: font, fontSize: 11)),
-                if (customerData.trnNumber.isNotEmpty)
-                  pw.Text("TRN : ${customerData.trnNumber}",
-                      style: pw.TextStyle(font: font, fontSize: 11)),
-              ],
-            ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
+                  borderRadius: pw.BorderRadius.circular(6),
+                ),
+                child: pw.Text(
+                  "Bill to",
+                  style: pw.TextStyle(font: boldFont, fontSize: 11, fontWeight: pw.FontWeight.bold),
+                ),
+              ),
+              pw.SizedBox(height: 6),
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.all(10),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
+                  borderRadius: pw.BorderRadius.circular(6),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      customerData.customerName,
+                      style: pw.TextStyle(font: boldFont, fontSize: 11, fontWeight: pw.FontWeight.bold),
+                    ),
+                    pw.SizedBox(height: 3),
+                    pw.Text(
+                      "${customerData.buildingName}, ${customerData.buildingNumber}",
+                      style: pw.TextStyle(font: font, fontSize: 10),
+                    ),
+                    pw.Text(
+                      "TEL: ${customerData.customerPhone}",
+                      style: pw.TextStyle(font: font, fontSize: 10),
+                    ),
+                    pw.Text(
+                      "${customerData.region}, ${customerData.route}",
+                      style: pw.TextStyle(font: font, fontSize: 10),
+                    ),
+                    pw.Text(
+                      "${customerData.location},Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},",
+                      style: pw.TextStyle(font: font, fontSize: 10),
+                    ),
+                    if (customerData.trnNumber.isNotEmpty) ...[
+                      pw.SizedBox(height: 2),
+                      pw.Text(
+                        "TRN : ${customerData.trnNumber}",
+                        style: pw.TextStyle(font: font, fontSize: 10),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         pw.SizedBox(width: 10),
