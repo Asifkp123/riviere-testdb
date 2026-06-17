@@ -19619,6 +19619,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
+    bool isFromExcel=false,
   }) async {
     try {
       // Build a map of filters with non-null values
@@ -19677,11 +19678,12 @@ class AdminProvider with ChangeNotifier {
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
-      // Update pagination variables
-      shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
-      shiftedCustomerTotalPages = result['nbPages'] ?? 1;
-      shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
+if(!isFromExcel) {
+  // Update pagination variables
+  shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
+  shiftedCustomerTotalPages = result['nbPages'] ?? 1;
+  shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
+}
 
       // Map hits to models
       return hits
@@ -19717,6 +19719,7 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         page: page,
+        isFromExcel: true,
       );
 
       allData.addAll(data);
@@ -19729,6 +19732,7 @@ class AdminProvider with ChangeNotifier {
   }
   bool isDownloadShiftCustomerExcel=false;
   Future<void> downloadFilteredShiftedCustomerAsExcel(
+  List<ShiftedCustomerReportModel> list,
     DateTime? fromDate,
     DateTime? toDate
   ) async {
@@ -19740,17 +19744,18 @@ class AdminProvider with ChangeNotifier {
 
     // Title
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 0))
         .value = 'Shifted Customer Report';
 
     // Date Range
     customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 1))
             .value =
         'Date Range: ${fromDate != null && toDate != null ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}' : '-'}';
 
     // Headers
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Date & Time',
@@ -19787,11 +19792,11 @@ class AdminProvider with ChangeNotifier {
       customSheet.setColAutoFit(i);
     }
     final allData = await getAllFilteredShiftedCustomers(
+      routeNumber: selectedRouteNoForReport,
+      customerTypeQuery: selectedCustomerTypeForReport,
+      regionQuery: selectedRegionForCustomerReport,
+      queryText: shiftedCustomerSearchController.text,
       callType: 'SHIFT_LOCATION',
-      queryText: searchController.text,
-      regionQuery: selectedRegion,
-      customerTypeQuery: selectedCustomerType,
-      routeNumber: selectedRoute,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -19800,66 +19805,69 @@ class AdminProvider with ChangeNotifier {
     for (var item in allData) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = item.region;
+          .value=(row-3).toString();
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = item.route;
+          .value = item.region;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy hh:mm a').format(item.dateTime);
+          .value = item.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = item.staff;
+          .value = DateFormat('dd/MM/yyyy hh:mm a').format(item.dateTime);
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = item.salesExecutive;
+          .value = item.staff;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = item.customerType;
+          .value = item.salesExecutive;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = item.customerName;
+          .value = item.customerType;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = item.customerId;
+          .value = item.customerName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = item.phoneNumber;
+          .value = item.customerId;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = item.serviceDay;
+          .value = item.phoneNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = item.dsrBottles.toString();
+          .value = item.serviceDay;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = item.buildingName;
+          .value = item.dsrBottles.toString();
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = item.floor;
+          .value = item.buildingName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = item.roomNumber;
+          .value = item.floor;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = item.shiftedRegion;
+          .value = item.roomNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = item.shiftedRoute;
+          .value = item.shiftedRegion;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = item.shiftedAddress;
+          .value = item.shiftedRoute;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = item.shiftedBuildingName;
+          .value = item.shiftedAddress;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row))
-          .value = item.shiftedBuildingNumber;
+          .value = item.shiftedBuildingName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row))
-          .value = item.shiftedFloor;
+          .value = item.shiftedBuildingNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row))
+          .value = item.shiftedFloor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row))
           .value = item.shiftedRoomNumber;
 
       row++;
@@ -26744,9 +26752,6 @@ class AdminProvider with ChangeNotifier {
           'ADDED_BY_DATE_MILLIS >= $fromMillis AND ADDED_BY_DATE_MILLIS <= $toMillis',
         );
 
-        print(
-          'Date Filter => ADDED_BY_DATE_MILLIS >= $fromMillis AND ADDED_BY_DATE_MILLIS <= $toMillis',
-        );
       }
 
       final filters =
@@ -26772,13 +26777,6 @@ class AdminProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      print("Total Hits => ${hits.length}");
-
-      if (hits.isNotEmpty) {
-        print(
-          "ADDED_BY_DATE_MILLIS => ${hits.first['ADDED_BY_DATE_MILLIS']}",
-        );
-      }
 if(!isFromExcel) {
   serviceAgreementDocCount =
       result['nbHits'] ?? hits.length;
