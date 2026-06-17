@@ -13187,105 +13187,103 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Collect all products/items for this consumption record
         List<Map<String, dynamic>> productsList = [];
 
-        // Handle Five Gallon Bottle - Deposit
-        Map<String, dynamic>? filledFiveGallonDeposit;
-        if (activity.fiveGallonBottle != null &&
-            activity.fiveGallonBottle!.isNotEmpty) {
-          if (activity.fiveGallonBottle!.containsKey('DEPOSIT') &&
-              (double.tryParse(
-                          activity.fiveGallonBottle!['DEPOSIT']?.toString() ??
-                              '0') ??
-                      0) >
-                  0) {
-            double depositCount = (double.tryParse(
-                    activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ??
-                0);
-            double depositPrice = (double.tryParse(
-                    activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ??
-                        '0') ??
-                0);
-            double facilityPrice = (double.tryParse(
-                    activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ??
-                        '0') ??
-                0);
-            double totalPrice =
-                (depositPrice * depositCount) + (facilityPrice * depositCount);
+        // Separate filled five gallon by Deposit and Facility
+        Map<String, dynamic> filledFiveGallonDeposit = {};
+        Map<String, dynamic> filledFiveGallonFacility = {};
+        Map<String, dynamic> waterProduct = {};
 
+        // EXACTLY LIKE SERVICE AGREEMENT: Check fiveGallonBottle map first
+        if (activity.fiveGallonBottle != null && activity.fiveGallonBottle!.isNotEmpty) {
+          // Check for DEPOSIT
+          if (activity.fiveGallonBottle!.containsKey('DEPOSIT') &&
+              (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']!.toString() ?? '0') ?? 0) > 0) {
+            double depositCount = double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0;
+            double depositPrice = double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0;
             filledFiveGallonDeposit = {
               'product': 'Five Gallon (Deposit)',
               'quantity': depositCount.toStringAsFixed(0),
+              'amount': (depositPrice * depositCount).toStringAsFixed(2),
               'saleType': 'Deposit',
-              'amount': totalPrice.toStringAsFixed(2),
             };
-            productsList.add(filledFiveGallonDeposit);
           }
 
-          // Handle Five Gallon Bottle - Facility
+          // Check for FACILITY
           if (activity.fiveGallonBottle!.containsKey('FACILITY') &&
-              (double.tryParse(
-                          activity.fiveGallonBottle!['FACILITY']?.toString() ??
-                              '0') ??
-                      0) >
-                  0) {
-            double facilityCount = (double.tryParse(
-                    activity.fiveGallonBottle!['FACILITY']?.toString() ??
-                        '0') ??
-                0);
-            double facilityPrice = (double.tryParse(
-                    activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ??
-                        '0') ??
-                0);
-            double totalPrice = facilityPrice * facilityCount;
-
-            productsList.add({
+              (double.tryParse(activity.fiveGallonBottle!['FACILITY']!.toString() ?? '0') ?? 0) > 0) {
+            double facilityCount = double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0;
+            filledFiveGallonFacility = {
               'product': 'Five Gallon (Facility)',
               'quantity': facilityCount.toStringAsFixed(0),
+              'amount': '0.00',
               'saleType': 'Facility',
-              'amount': totalPrice.toStringAsFixed(2),
-            });
+            };
+          }
+
+          // Add Water row if TOTAL_COUNT exists and > 0
+          if (activity.fiveGallonBottle!.containsKey('TOTAL_COUNT') &&
+              (double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0) > 0) {
+            double totalCount = double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
+            double customerPrice = double.tryParse(activity.customerPrice) ?? 0;
+            double filledFiveGallonCount = double.tryParse(activity.filledFiveGallonCount) ?? 0;
+            waterProduct = {
+              'product': 'Water',
+              'quantity': filledFiveGallonCount.toStringAsFixed(0),
+              'amount': (customerPrice * totalCount).toStringAsFixed(2),
+              'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Sale',
+            };
           }
         } else {
           // Fallback: Use filledFiveGallonCount if fiveGallonBottle map doesn't exist
-          if (activity.filledFiveGallonCount != "" &&
-              activity.filledFiveGallonCount != '0') {
-            double count = double.tryParse(activity.filledFiveGallonCount) ?? 0;
-            double price = double.tryParse(activity.customerPrice) ?? 0;
-            double calculatedPrice = price * count;
+          if (activity.filledFiveGallonCount != "" && activity.filledFiveGallonCount != '0') {
+            double calculatedPrice = ((double.tryParse(activity.customerPrice) ?? 0) *
+                                     (double.tryParse(activity.filledFiveGallonCount) ?? 0));
 
             if (calculatedPrice > 0) {
-              productsList.add({
-                'product': 'Five Gallon (Deposit)',
-                'quantity': count.toStringAsFixed(0),
-                'saleType': 'Deposit',
+              // Has price = Deposit
+              filledFiveGallonDeposit = {
+                'product': 'Water',
+                'quantity': activity.filledFiveGallonCount.toString(),
                 'amount': calculatedPrice.toStringAsFixed(2),
-              });
+                'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Deposit',
+              };
             } else {
-              productsList.add({
+              // No price = Facility
+              filledFiveGallonFacility = {
                 'product': 'Five Gallon (Facility)',
-                'quantity': count.toStringAsFixed(0),
+                'quantity': activity.filledFiveGallonCount.toString(),
+                'amount': '0.00',
                 'saleType': 'Facility',
-                'amount': '0',
-              });
+              };
             }
           }
         }
 
+        // Add Five Gallon details to productsList if populated
+        if (filledFiveGallonDeposit.isNotEmpty) {
+          productsList.add(filledFiveGallonDeposit);
+        }
+        if (filledFiveGallonFacility.isNotEmpty) {
+          productsList.add(filledFiveGallonFacility);
+        }
+        if (waterProduct.isNotEmpty) {
+          productsList.add(waterProduct);
+        }
+
         // Add all OTHER products from activity.productModel (excluding Five Gallon bottles)
         for (var product in activity.productModel) {
-          bool isFiveGallon =
-              product.productName.toUpperCase().contains('FIVE GALLON') ||
-                  product.productCategory.toUpperCase().contains('FIVE GALLON');
+          bool isFiveGallon = product.productName.toUpperCase().contains('FIVE GALLON') ||
+                              product.productCategory.toUpperCase().contains('FIVE GALLON');
 
           if (product.quantity > 0 && !isFiveGallon) {
-            String amount = product.productPlan == 'Facility'
-                ? '0'
-                : (product.quantity * product.productPrice).toStringAsFixed(2);
-
             productsList.add({
               'product': product.productName,
-              'quantity': product.quantity.toStringAsFixed(0),
-              'saleType': product.productPlan ?? 'Facility',
-              'amount': amount,
+              'quantity': product.quantity.toString(),
+              'amount': product.productPlan == 'Facility'
+                  ? '0.00'
+                  : '${(product.quantity * product.productPrice).toStringAsFixed(2)}',
+              'saleType': product.productPlan == 'Facility'
+                  ? 'Facility'
+                  : (activity.paymentType.isNotEmpty ? activity.paymentType : (product.productPlan ?? 'Deposit')),
             });
           }
         }
@@ -13296,10 +13294,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             productsList.add({
               'product': coupon.name,
               'quantity': coupon.quantity.toString(),
-              'saleType': 'Deposit',
               'amount': (coupon.quantity * coupon.price).toStringAsFixed(2),
+              'saleType': activity.paymentType.isNotEmpty ? activity.paymentType : 'Sale',
             });
           }
+        }
+
+        // Add FOC Bottles if exists
+        if (activity.focBottles != null && activity.focBottles > 0) {
+          productsList.add({
+            'product': 'FOC Bottles',
+            'quantity': activity.focBottles.toString(),
+            'amount': '0.00',
+            'saleType': 'FOC',
+          });
         }
 
         // Create one row per product/item
@@ -13314,13 +13322,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             } else if (modelField == "product") {
               value = productItem['product'] ?? "";
             } else if (modelField == "quantity") {
-              value = productItem['quantity'] ?? "";
+              value = double.tryParse(productItem['quantity']?.toString() ?? '') ?? productItem['quantity'] ?? "";
             } else if (modelField == "saleType") {
               value = productItem['saleType'] ?? "";
             } else if (modelField == "amount") {
-              value = productItem['amount'] ?? "";
+              value = double.tryParse(productItem['amount']?.toString() ?? '') ?? productItem['amount'] ?? "";
             } else {
               value = _getValueByFieldNameForCunsumption(activity, modelField);
+              // Also format totalAmount to numeric if it's parsed from string
+              if (modelField == "totalAmount") {
+                value = double.tryParse(value?.toString() ?? '') ?? value;
+              }
             }
 
             if (value is num) {
@@ -21357,7 +21369,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
             tempFiveGallon.add(fiveGallonProduct);
             tempAccessories.add(fiveGallonProduct); // Logic preserved
-            tempAllProductNames.add(ProductSelection(
+            tempAllProductNames.insert(0, ProductSelection(
               productId: fiveGallonProduct.productId,
               productName: fiveGallonProduct.productName,
             ));
@@ -23197,18 +23209,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .where("STATUS", isEqualTo: "COMPLETED");
 
       if (fromDate != null) {
+        String fromDateStr =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
         query = query.where("ADDED_BY_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+            isGreaterThanOrEqualTo: fromDateStr);
       }
 
       if (toDate != null) {
+        String toDateStr =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
         query = query.where("ADDED_BY_DATE",
-            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            isLessThanOrEqualTo: toDateStr);
       }
       if (selectedProductName.value != null) {
+        print(selectedProductName.value);
+        print("selectedProductName");
+        String filterValue;
+        String productId = selectedProductName.value!.productId;
+        String productName = selectedProductName.value!.productName;
+
+        print("productId => $productId");
+        print("productName => $productName");
+
+        if (productId.startsWith('FIVE_GALLON_BOTTLE')) {
+          filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
+        } else {
+          bool isCoupon = couponsListNewForPhoneOrder.any((c) => c.documentId == productId) ||
+                          couponsListNew.any((c) => c.productId == productId);
+          if (isCoupon) {
+            filterValue = productName;
+          } else {
+            filterValue = productId;
+          }
+        }
+        print("here reached");
+        print(filterValue);
         query = query.where(
           "PRODUCT_CATEGORIES",
-          arrayContains: selectedProductName.value!.productName,
+          arrayContains: filterValue,
         );
       }
 
@@ -23314,17 +23352,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
 
       if (fromDate != null) {
+        String fromDateStr =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
         query = query.where("ADDED_BY_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+            isGreaterThanOrEqualTo: fromDateStr);
       }
       if (toDate != null) {
+        String toDateStr =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
         query = query.where("ADDED_BY_DATE",
-            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            isLessThanOrEqualTo: toDateStr);
       }
       if (selectedProductName.value != null) {
+        String filterValue;
+        String productId = selectedProductName.value!.productId;
+        String productName = selectedProductName.value!.productName;
+
+        if (productId.startsWith('FIVE_GALLON_BOTTLE')) {
+          filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
+        } else {
+          bool isCoupon = couponsListNewForPhoneOrder.any((c) => c.documentId == productId) ||
+                          couponsListNew.any((c) => c.productId == productId);
+          if (isCoupon) {
+            filterValue = productName;
+          } else {
+            filterValue = productId;
+          }
+        }
         query = query.where(
           "PRODUCT_CATEGORIES",
-          arrayContains: selectedProductName.value!.productName,
+          arrayContains: filterValue,
         );
       }
 
@@ -23407,12 +23464,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
 
       if (fromDate != null) {
+        String fromDateStr =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
         query = query.where("ADDED_BY_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+            isGreaterThanOrEqualTo: fromDateStr);
       }
       if (toDate != null) {
+        String toDateStr =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
         query = query.where("ADDED_BY_DATE",
-            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            isLessThanOrEqualTo: toDateStr);
+      }
+      if (selectedProductName.value != null) {
+        String filterValue;
+        String productId = selectedProductName.value!.productId;
+        String productName = selectedProductName.value!.productName;
+
+        if (productId.startsWith('FIVE_GALLON_BOTTLE')) {
+          filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
+        } else {
+          bool isCoupon = couponsListNewForPhoneOrder.any((c) => c.documentId == productId) ||
+                          couponsListNew.any((c) => c.productId == productId);
+          if (isCoupon) {
+            filterValue = productName;
+          } else {
+            filterValue = productId;
+          }
+        }
+        query = query.where(
+          "PRODUCT_CATEGORIES",
+          arrayContains: filterValue,
+        );
       }
 
       final querySnapshot = await query
@@ -23492,7 +23574,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String paymentType = '';
       if (map['PAYMENT_TYPE'] != null) {
-        paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+        if (map['PAYMENT_TYPE'] is List) {
+          paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+        } else {
+          paymentType = map['PAYMENT_TYPE'].toString();
+        }
       }
 
       // Handle TIME
@@ -23609,12 +23695,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
 
       if (fromDate != null) {
+        String fromDateStr =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
         query = query.where("ADDED_BY_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+            isGreaterThanOrEqualTo: fromDateStr);
       }
       if (toDate != null) {
+        String toDateStr =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
         query = query.where("ADDED_BY_DATE",
-            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            isLessThanOrEqualTo: toDateStr);
+      }
+      if (selectedProductName.value != null) {
+        String filterValue;
+        String productId = selectedProductName.value!.productId;
+        String productName = selectedProductName.value!.productName;
+
+        if (productId.startsWith('FIVE_GALLON_BOTTLE')) {
+          filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
+        } else {
+          bool isCoupon = couponsListNewForPhoneOrder.any((c) => c.documentId == productId) ||
+                          couponsListNew.any((c) => c.productId == productId);
+          if (isCoupon) {
+            filterValue = productName;
+          } else {
+            filterValue = productId;
+          }
+        }
+        query = query.where(
+          "PRODUCT_CATEGORIES",
+          arrayContains: filterValue,
+        );
       }
 
       query = query.orderBy("ADDED_BY_DATE", descending: true);
@@ -23785,7 +23896,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           String paymentType = '';
           if (map['PAYMENT_TYPE'] != null) {
-            paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            if (map['PAYMENT_TYPE'] is List) {
+              paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            } else {
+              paymentType = map['PAYMENT_TYPE'].toString();
+            }
           }
 
           // Handle TIME
@@ -23909,7 +24024,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           String paymentType = '';
           if (map['PAYMENT_TYPE'] != null) {
-            paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            if (map['PAYMENT_TYPE'] is List) {
+              paymentType = (map['PAYMENT_TYPE'] as List).join(", ");
+            } else {
+              paymentType = map['PAYMENT_TYPE'].toString();
+            }
           }
 
           // Handle TIME
@@ -24671,6 +24790,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     salesProvider.existingAccessoriesList.clear();
 
     try {
+      await fetchJobRolesForNewConnection();
+
       final doc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
@@ -24697,6 +24818,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 ? [data["CUSTOMER_WHATSAP"]]
                 : []),
       );
+
+      customerMobileNumbers = List<String>.from(fetchedMobileNumbers);
+      whatsappNumbers = List<String>.from(fetchedWhatsAppNumbers);
 
       for (int i = 0; i < fetchedMobileNumbers.length; i++) {
         if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
@@ -24753,19 +24877,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       toggleDND(data["DND_STATUS"] ?? "yes");
       toggleUrgency(data['URGENT_ORDER'] ?? false);
       selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
+      isBachelor = data["CUSTOMER_BACHELOR"] == "YES" || data["BACHELOR"] == "YES";
+      isPetBottleCustomer = data["PET_BOTTLE_CUSTOMER"] == "YES";
 
-      // if (data["ASSIGNED_STAFF_ID"] != null) {
-      //   selectedAgents = List<String>.from(data["ASSIGNED_STAFF_ID"]);
-      // }
-      // if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
-      //   selectedAgents = List.generate(
-      //     data["ASSIGNED_STAFF_ID"].length,
-      //         (i) => Callbackmodel(
-      //       agentID: data["ASSIGNED_STAFF_ID"][i] ?? '',
-      //       agentName: data["ASSIGNED_STAFF_NAME"][i] ?? '',
-      //     ),
-      //   );
-      // }
+      selectedAgents.clear();
+      selectedExecutive.clear();
+      selectedPhoneOrderRouteId = null;
+
+      final assignedTo = data['ASSIGNED_TO']?.toString();
+      if (assignedTo == 'Sales Manager') {
+        if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
+          final List ids = data["ASSIGNED_STAFF_ID"] is List 
+              ? data["ASSIGNED_STAFF_ID"] 
+              : [data["ASSIGNED_STAFF_ID"]];
+          final List names = data["ASSIGNED_STAFF_NAME"] is List 
+              ? data["ASSIGNED_STAFF_NAME"] 
+              : [data["ASSIGNED_STAFF_NAME"]];
+          final length = ids.length < names.length ? ids.length : names.length;
+          selectedAgents = List.generate(
+            length,
+            (i) => Callbackmodel(
+              agentID: ids[i]?.toString() ?? '',
+              agentName: names[i]?.toString() ?? '',
+              agentPhone: '',
+            ),
+          );
+        }
+      } else if (assignedTo == 'Sales Executive') {
+        if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
+          final List ids = data["ASSIGNED_STAFF_ID"] is List 
+              ? data["ASSIGNED_STAFF_ID"] 
+              : [data["ASSIGNED_STAFF_ID"]];
+          final List names = data["ASSIGNED_STAFF_NAME"] is List 
+              ? data["ASSIGNED_STAFF_NAME"] 
+              : [data["ASSIGNED_STAFF_NAME"]];
+          final length = ids.length < names.length ? ids.length : names.length;
+          selectedExecutive = List.generate(
+            length,
+            (i) => Callbackmodel(
+              agentID: ids[i]?.toString() ?? '',
+              agentName: names[i]?.toString() ?? '',
+              agentPhone: '',
+            ),
+          );
+        }
+      } else if (assignedTo == 'Route') {
+        selectedPhoneOrderRouteId = data["ROUTE_NUMBER"]?.toString();
+      }
+
       updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
       if (data["ROUTE_NUMBER"] is String) {
@@ -24780,6 +24939,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       if (data["REGION"] is String) _regionName = data["REGION"];
       if (data["REGION_ID"] is String) _regionId = data["REGION_ID"];
+
+      // Fetch locations and buildings for this route/location/region
+      if (_routeNo.isNotEmpty) {
+        await getLocationByRoutesCC(context, _routeNo);
+      }
+      if (_regionName.isNotEmpty && _routeNo.isNotEmpty && locationController.text.isNotEmpty) {
+        await getBuldingNameByLocationCCForNew(_regionName, _routeNo, locationController.text);
+      }
 
       print("Region detected: ${regionName}");
       fetchFiveGallonBottlePrice(regionName);

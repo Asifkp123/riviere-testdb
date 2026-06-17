@@ -13,6 +13,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../newConnectionScreen.dart';
+import '../PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'editPendingTasks.dart';
 import 'loadMoreForPendingTask.dart';
 
@@ -586,10 +587,17 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                       alignment: Alignment.centerLeft,
                                                                       height: height / 15,
                                                                       child: InkWell(
-                                                                        onTap: () {
-                                                                          value.fetchDataForEdit(context,activity.id);
-                                                                          print(activity.id+"trestttttttttt");
-                                                                          value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+                                                                        onTap: () async {
+                                                                          showLoaderDialog(context);
+                                                                          try {
+                                                                            await value.fetchDataForEdit(context,activity.id);
+                                                                            print(activity.id+"trestttttttttt");
+                                                                            await value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+                                                                          } catch (e) {
+                                                                            print("Error loading data: $e");
+                                                                          } finally {
+                                                                            hideLoader(context);
+                                                                          }
 
 
                                                                           Navigator.push(

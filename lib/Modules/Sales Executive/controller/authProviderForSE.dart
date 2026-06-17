@@ -632,7 +632,9 @@ userAuthorizedForSE(phoneNumber, context);
       if (staffId != null && staffId.isNotEmpty) {
         salesManProvider.fetchCouponsStaff(staffId);
       }
+      salesExecutiveProvider.fetchRoutesByRegion(staffRegion);
       salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion,);
+      salesExecutiveProvider.fetchSalesmanByRegion(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                     // await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();

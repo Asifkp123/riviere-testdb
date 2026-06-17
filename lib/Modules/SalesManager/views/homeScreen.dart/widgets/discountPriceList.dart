@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
@@ -32,25 +33,23 @@ class DiscountPriceWidget extends StatelessWidget {
                 selectedCategory: smHPro.discountPriceStatus,
                 onCategorySelected: (subTab) {
                   smHPro.updateDiscountPrice(subTab);
-                  DateTime day=DateTime.now();
-                  smHPro.setDpFromDate(day);
-                  smHPro.setDpTODate(day);
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = smHPro.dpFromDateTime ?? DateTime(day.year, day.month, day.day);
+                  DateTime endDate = smHPro.dpToDateTime ?? firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  if (smHPro.dpFromDateTime == null) {
+                    smHPro.setDpFromDate(firstDate);
+                  }
+                  if (smHPro.dpToDateTime == null) {
+                    smHPro.setDpTODate(endDate);
+                  }
+                  DateTime calculatedEndDate = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
                   if(subTab=="Pending"){
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
+                    smHPro.fetchDiscountPrice('PENDING', firstDate, calculatedEndDate);
                   }
                   else if(subTab=="Approved"){
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    smHPro.fetchDiscountPrice('APPROVED',firstDate,endDate);
+                    smHPro.fetchDiscountPrice('APPROVED', firstDate, calculatedEndDate);
                   }else{
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    smHPro.fetchDiscountPrice('REJECTED',firstDate,endDate);
+                    smHPro.fetchDiscountPrice('REJECTED', firstDate, calculatedEndDate);
                   }
                 },
                 onToggleIndexChanged: (index) {
@@ -292,12 +291,13 @@ class DetailCard extends StatelessWidget {
                 child: Text_Widget(
                   text: () {
                     final status = customerType.approvalStatus;
+                    final DateFormat customDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm a');
                     if (status == "PENDING") {
-                      return outputDateFormat.format(customerType.enquiryDate);
+                      return customDateTimeFormat.format(customerType.enquiryDate);
                     } else if (status == "APPROVED") {
-                      return outputDateFormat.format(customerType.approvedDate);
+                      return customDateTimeFormat.format(customerType.approvedDate);
                     } else {
-                      return outputDateFormat.format(customerType.rejectedDate);
+                      return customDateTimeFormat.format(customerType.rejectedDate);
                     }
                   }(),
                   fontSize: font11,

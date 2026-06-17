@@ -154,21 +154,44 @@ class StaffDetailsClass {
       routeIds = [map["STAFF_ROUTE_ID"].toString()];
     }
 
-    String addedDate = '';
-    if (map['ADDED_TIME'] is Timestamp) {
-      addedDate = DateFormat('dd-MM-yyyy')
-          .format((map['ADDED_TIME'] as Timestamp).toDate());
+    String formatTimestamp(dynamic val) {
+      if (val == null) return '';
+      if (val is Timestamp) {
+        return DateFormat('dd-MM-yyyy').format(val.toDate());
+      }
+      if (val is Map) {
+        final sec = val['_seconds'] ?? val['seconds'];
+        if (sec != null) {
+          final ms = sec is int ? sec * 1000 : (double.tryParse(sec.toString()) ?? 0.0).toInt() * 1000;
+          return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+        }
+      }
+      if (val is int) {
+        final ms = val < 10000000000 ? val * 1000 : val;
+        return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+      }
+      if (val is double) {
+        final ms = val < 10000000000 ? (val * 1000).toInt() : val.toInt();
+        return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+      }
+      if (val is String) {
+        if (val.contains('-')) return val;
+        final parsedInt = int.tryParse(val);
+        if (parsedInt != null) {
+          final ms = parsedInt < 10000000000 ? parsedInt * 1000 : parsedInt;
+          return DateFormat('dd-MM-yyyy').format(DateTime.fromMillisecondsSinceEpoch(ms));
+        }
+        final parsedDate = DateTime.tryParse(val);
+        if (parsedDate != null) {
+          return DateFormat('dd-MM-yyyy').format(parsedDate);
+        }
+      }
+      return '';
     }
 
-    String vacationFrom = '', vacationTo = '';
-    if (map['VACATION_FROM'] is Timestamp) {
-      vacationFrom = DateFormat('dd-MM-yyyy')
-          .format((map['VACATION_FROM'] as Timestamp).toDate());
-    }
-    if (map['VACATION_TO'] is Timestamp) {
-      vacationTo = DateFormat('dd-MM-yyyy')
-          .format((map['VACATION_TO'] as Timestamp).toDate());
-    }
+    String addedDate = formatTimestamp(map['ADDED_TIME']);
+    String vacationFrom = formatTimestamp(map['VACATION_FROM']);
+    String vacationTo = formatTimestamp(map['VACATION_TO']);
 
     return StaffDetailsClass(
       map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',

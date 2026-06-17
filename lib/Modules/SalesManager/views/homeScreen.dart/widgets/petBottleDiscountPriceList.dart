@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
@@ -32,18 +33,23 @@ class PetBottleDiscountPriceWidget extends StatelessWidget {
                 selectedCategory: smHPro.petBottleDiscountStatus,
                 onCategorySelected: (subTab) {
                   smHPro.updatePetBottleDiscountStatus(subTab);
-                  DateTime day= DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  smHPro.setPbFromDate(firstDate);
-                  smHPro.setPbTODate(endDate);
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = smHPro.pbFromDateTime ?? DateTime(day.year, day.month, day.day);
+                  DateTime endDate = smHPro.pbToDateTime ?? firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  if (smHPro.pbFromDateTime == null) {
+                    smHPro.setPbFromDate(firstDate);
+                  }
+                  if (smHPro.pbToDateTime == null) {
+                    smHPro.setPbTODate(endDate);
+                  }
+                  DateTime calculatedEndDate = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
                   if(subTab=="Pending"){
-                    smHPro.fetchPetBottleDiscountApprovals('PENDING',firstDate,endDate);
+                    smHPro.fetchPetBottleDiscountApprovals('PENDING', firstDate, calculatedEndDate);
                   }
                   else if(subTab=="Approved"){
-                    smHPro.fetchPetBottleDiscountApprovals('APPROVED',firstDate,endDate);
+                    smHPro.fetchPetBottleDiscountApprovals('APPROVED', firstDate, calculatedEndDate);
                   }else{
-                    smHPro.fetchPetBottleDiscountApprovals('REJECTED',firstDate,endDate);
+                    smHPro.fetchPetBottleDiscountApprovals('REJECTED', firstDate, calculatedEndDate);
                   }
                 },
                 onToggleIndexChanged: (index) {
@@ -287,12 +293,13 @@ class DetailCardForPb extends StatelessWidget {
                 child: Text_Widget(
                   text: () {
                     final status = customerType.approvalStatus;
+                    final DateFormat customDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm a');
                     if (status == "PENDING") {
-                      return outputDateFormat.format(customerType.addedByDate!);
+                      return customDateTimeFormat.format(customerType.addedByDate!);
                     } else if (status == "APPROVED") {
-                      return outputDateFormat.format(customerType.addedByDate!);
+                      return customDateTimeFormat.format(customerType.addedByDate!);
                     } else {
-                      return outputDateFormat.format(customerType.addedByDate!);
+                      return customDateTimeFormat.format(customerType.addedByDate!);
                     }
                   }(),
                   fontSize: font11,

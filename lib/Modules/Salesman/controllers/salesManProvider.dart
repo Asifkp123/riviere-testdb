@@ -834,6 +834,7 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["ROUTE_NUMBER"] = customerData.route;
     cancelMap["BUILDING_NAME"] = customerData.buildingName;
     cancelMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+    cancelMap["LOCATION"] = customerData.location;
     cancelMap["SECTION"] = customerData.section ?? "";
     cancelMap["BUILDING_ID"] = customerData.buildingId;
     cancelMap["BUILDING_LOCATION"] = customerData.buildingLocation;

@@ -219,6 +219,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     // final prefs = await SharedPreferences.getInstance();
                     // List<String> routeList =
                     //     prefs.getStringList('routeString') ?? [];
+                    salesExe.clearCancelledRouteFilter();
                     await salesExe.setCancelledDeliveryFromDate(DateTime.now());
                     await salesExe.setCancelledDeliveryToDate(DateTime.now());
                     // salesExe.fetchCancelledDeliveries(
@@ -1368,6 +1369,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                   final prefs = await SharedPreferences.getInstance();
                   List<String> routeList =
                       prefs.getStringList('routeString') ?? [];
+                  salesExe.clearCancelledRouteFilter();
                   salesExe.fetchCancelledDeliveries(
                       regionId, routeList, "COMPLETED");
                   callNext(const CancelledDeliveriesScreen(), context);

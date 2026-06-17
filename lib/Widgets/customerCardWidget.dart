@@ -1,18 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
-import 'package:riviere/Modules/SalesManager/modalClass/modalClass.dart';
-import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Modules/Sales Executive/models/EnquiryModel.dart';
-import '../Modules/SalesManager/Widgets/customerCardWidget.dart';
 import '../Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
@@ -74,7 +71,7 @@ class CustomerCardWidget extends StatelessWidget {
                                 : enquiry.floor.toString();
                             final shortText = displayText.substring(
                                 0, displayText.length.clamp(0, 5));
-                            return  Text_Widget(
+                            return Text_Widget(
                               text: shortText,
                               fontSize: 20,
                               fontweight: wt700,
@@ -320,110 +317,148 @@ class CustomerCardWidget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT5,
-                  fromPhoneOrder?Align(
-                    // alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color.fromARGB(125, 244, 244, 245),
-                      ),
-                    // width: width/2.5,
-                      child:
-                          SizedBox(
-                            width: width/1.8,
-                            child: Text_Widget(
-                              text: enquiry.serviceDay.isNotEmpty
-                                  ? enquiry.serviceDay
-                                  .map((day) {
-                                final d = day.toString().toUpperCase();
-                                const map = {
-                                  'MONDAY': 'Mon',
-                                  'TUESDAY': 'Tue',
-                                  'WEDNESDAY': 'Wed',
-                                  'THURSDAY': 'Thu',
-                                  'FRIDAY': 'Fri',
-                                  'SATURDAY': 'Sat',
-                                  'SUNDAY': 'Sun',
-                                };
-                                return map[d] ?? d;
-                              })
-                                  .join(', ')
-                                  : '',
-                              fontSize: font12,
-                              fontweight: wt500,
+                  fromPhoneOrder
+                      ? Align(
+                          // alignment: Alignment.centerLeft,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: const Color.fromARGB(125, 244, 244, 245),
+                            ),
+                            // width: width/2.5,
+                            child: SizedBox(
+                              width: width / 1.8,
+                              child: Text_Widget(
+                                text: enquiry.serviceDay.isNotEmpty
+                                    ? enquiry.serviceDay.map((day) {
+                                        final d = day.toString().toUpperCase();
+                                        const map = {
+                                          'MONDAY': 'Mon',
+                                          'TUESDAY': 'Tue',
+                                          'WEDNESDAY': 'Wed',
+                                          'THURSDAY': 'Thu',
+                                          'FRIDAY': 'Fri',
+                                          'SATURDAY': 'Sat',
+                                          'SUNDAY': 'Sun',
+                                        };
+                                        return map[d] ?? d;
+                                      }).join(', ')
+                                    : '',
+                                fontSize: font12,
+                                fontweight: wt500,
+                              ),
                             ),
                           ),
-
-                    ),
-                  ):
-                  Align(
-                    // alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color.fromARGB(125, 244, 244, 245),
-                      ),
-                      // width: width/2.5,
-                      child:
-                      SizedBox(
-                        width: width/1.8,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                                height: 14,width:  14,
-                                child: Image.asset('assets/adminImages/locations.png')),
-                            sizedBoxWT3,
-                            Text_Widget(
-                              text: enquiry.location,
-                              fontSize: font12,
-                              fontweight: wt500,
-                            ),
-                          ],
-                        ),
-                      ),
-
-                    ),
-                  ),
-                  sizedBoxHT5,
-                  if(fromPhoneOrder)Align(
-                    // alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color.fromARGB(125, 244, 244, 245),
-                      ),
-                    // width: width/2.5,
-                      child:
-                          SizedBox(
-                            width: width/1.8,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                SizedBox(
-                                  height: 14,width:  14,
-                                    child: Image.asset('assets/adminImages/locations.png')),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: enquiry.location,
-                                  fontSize: font12,
-                                  fontweight: wt500,
+                        )
+                      : Align(
+                          // alignment: Alignment.centerLeft,
+                          child: Column(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color:
+                                      const Color.fromARGB(125, 244, 244, 245),
                                 ),
-                              ],
+                                // width: width/2.5,
+                                child: SizedBox(
+                                  width: width / 1.8,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                          height: 14,
+                                          width: 14,
+                                          child: Image.asset(
+                                              'assets/adminImages/locations.png')),
+                                      sizedBoxWT3,
+                                      SizedBox(
+                                        width: width / 2.36,
+                                        child: Text_Widget(
+                                          text: enquiry.location,
+                                          fontSize: font12,
+                                          fontweight: wt500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    DateFormat('dd/MM/yyyy, hh:mm a').format(
+                                      DateTime.parse(
+                                          enquiry.enquiryDate.toString()),
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
+                        ),
+                  sizedBoxHT5,
+                  if (fromPhoneOrder)
+                    Align(
+                      // alignment: Alignment.centerLeft,
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: const Color.fromARGB(125, 244, 244, 245),
+                            ),
+                            // width: width/2.5,
+                            child: SizedBox(
+                              width: width / 1.8,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                      height: 14,
+                                      width: 14,
+                                      child: Image.asset(
+                                          'assets/adminImages/locations.png')),
+                                  sizedBoxWT3,
+                                  Text_Widget(
+                                    text: enquiry.location,
+                                    fontSize: font12,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-
+                          sizedBoxHT10,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(
+                                DateFormat('dd/MM/yyyy hh:mm a').format(
+                                  DateTime.parse(
+                                      enquiry.enquiryDate.toString()),
+                                ),
+                                style: TextStyle(fontSize: 10),
+                              ),
+                            ],
+                          )
+                        ],
+                      ),
                     ),
-                  ),
-                  if(fromPhoneOrder)sizedBoxHT5,
+                  if (fromPhoneOrder) sizedBoxHT5,
                   SizedBox(
-                    height:16,
+                    height: 16,
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Text(
@@ -462,7 +497,9 @@ class CustomerCardWidgetAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enquiry = items != null ? EnquiryModel.fromCustomer(items!) : EnquiryModel.dummy();
+    final enquiry = items != null
+        ? EnquiryModel.fromCustomer(items!)
+        : EnquiryModel.dummy();
     final width = MediaQuery.of(context).size.width;
 
     return Padding(

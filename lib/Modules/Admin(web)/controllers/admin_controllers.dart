@@ -36,6 +36,7 @@ import 'package:universal_html/html.dart' as web_file;
 import '../../../Constants/my_functions.dart';
 import '../../../Models/productModel.dart' as pm;
 import '../../../Providers/MainProvider.dart';
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
@@ -4705,6 +4706,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffEmiratesIdController = TextEditingController();
 
   bool isStaffLoading = false;
+  bool isUsingStaffAlgolia = false;
   List<String> sectionOptions = [
     "Section A",
     "Section B",
@@ -6690,6 +6692,30 @@ class AdminProvider with ChangeNotifier {
 
     isStaffLoading = true;
     notifyListeners();
+
+    if (isUsingStaffAlgolia) {
+      try {
+        final results = await searchStaffAlgolia(
+          queryText: searchStaffController.text,
+          regionQuery: selectedRegionId,
+          staffRoleQuery: selectedStaffRole,
+          routeNumber: _selectedRouteNoForReport,
+          statusQuery: selectedStatuss,
+          page: pageIndex,
+        );
+
+        filteredStaffList = List<StaffDetailsClass>.from(results);
+        addStaffDetailsList = List<StaffDetailsClass>.from(results);
+        staffList = List<StaffDetailsClass>.from(results);
+        staffCurrentPageIndex = pageIndex;
+      } catch (e) {
+        print("Error fetching Algolia staff page $pageIndex: $e");
+      } finally {
+        isStaffLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
 
     if (pageIndex < staffPages.length) {
       staffCurrentPageIndex = pageIndex;
@@ -18455,6 +18481,195 @@ class AdminProvider with ChangeNotifier {
       'corporate customer',
     ],
   };
+
+  bool hasStaffActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+  }) {
+    if (queryText != null && queryText.trim().isNotEmpty) return true;
+    if (regionQuery != null && regionQuery != 'All' && regionQuery != 'Region' && regionQuery.trim().isNotEmpty) return true;
+    if (staffRoleQuery != null && staffRoleQuery != 'All' && staffRoleQuery != 'Designation' && staffRoleQuery.trim().isNotEmpty) return true;
+    if (routeNumber != null && routeNumber != 'Route' && routeNumber.trim().isNotEmpty) return true;
+    if (statusQuery != null && statusQuery != 'Active' && statusQuery != 'All' && statusQuery.trim().isNotEmpty) return true;
+    return false;
+  }
+
+  void staffClearAlgolia() {
+    isUsingStaffAlgolia = false;
+    searchStaffController.clear();
+    selectedRegionId = 'All';
+    _selectedRegionName = 'All';
+    selectedStaffRole = 'All';
+    _selectedRouteNoForReport = '';
+    selectedStatuss = 'Active';
+    _selectedIndex = 0;
+    fetchStaffDetails();
+    notifyListeners();
+  }
+
+  Future<void> fetchInitialStaffReport({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+  }) async {
+    isStaffLoading = true;
+    notifyListeners();
+
+    if (regionQuery != null) {
+      selectedRegionId = regionQuery;
+      _selectedRegionName = regionQuery;
+    }
+    if (staffRoleQuery != null) {
+      selectedStaffRole = staffRoleQuery;
+    }
+    if (routeNumber != null) {
+      _selectedRouteNoForReport = routeNumber;
+    }
+    if (statusQuery != null) {
+      selectedStatuss = statusQuery;
+      _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
+    }
+
+    try {
+      final hasFilters = hasStaffActiveFilters(
+        queryText: queryText ?? searchStaffController.text,
+        regionQuery: selectedRegionId,
+        staffRoleQuery: selectedStaffRole,
+        routeNumber: _selectedRouteNoForReport,
+        statusQuery: selectedStatuss,
+      );
+
+      if (!hasFilters) {
+        isUsingStaffAlgolia = false;
+        await fetchStaffDetails(
+          regionId: selectedRegionId,
+          staffRole: selectedStaffRole,
+          staffRoute: _selectedRouteNoForReport,
+          status: selectedStatuss,
+        );
+      } else {
+        isUsingStaffAlgolia = true;
+        staffCurrentPageIndex = 0;
+
+        final results = await searchStaffAlgolia(
+          queryText: queryText ?? searchStaffController.text,
+          regionQuery: selectedRegionId,
+          staffRoleQuery: selectedStaffRole,
+          routeNumber: _selectedRouteNoForReport,
+          statusQuery: selectedStatuss,
+          page: 0,
+        );
+
+        filteredStaffList = List<StaffDetailsClass>.from(results);
+        addStaffDetailsList = List<StaffDetailsClass>.from(results);
+        staffList = List<StaffDetailsClass>.from(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialStaffReport: $e\n$st");
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<StaffDetailsClass>> searchStaffAlgolia({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+    int page = 0,
+    bool isForExcel = false,
+  }) async {
+    try {
+      print("Querying Algolia staff index with query: $queryText");
+
+      String? mappedStatusQuery = statusQuery;
+      if (statusQuery != null) {
+        final trimmed = statusQuery.trim();
+        if (trimmed.toLowerCase() == 'active') {
+          mappedStatusQuery = 'ACTIVE';
+        } else if (trimmed.toLowerCase() == 'vacation') {
+          mappedStatusQuery = 'VACATION';
+        }
+      }
+
+      List<String> filtersList = [];
+
+      if (regionQuery != null &&
+          regionQuery != 'All' &&
+          regionQuery != 'Region' &&
+          regionQuery.trim().isNotEmpty) {
+        filtersList.add('STAFF_REGION:"$regionQuery"');
+      }
+
+      if (staffRoleQuery != null &&
+          staffRoleQuery != 'All' &&
+          staffRoleQuery != 'Designation' &&
+          staffRoleQuery.trim().isNotEmpty) {
+        filtersList.add('STAFF_JOB_ROLE:"$staffRoleQuery"');
+      }
+
+      if (routeNumber != null &&
+          routeNumber != 'Route' &&
+          routeNumber.trim().isNotEmpty) {
+        filtersList.add('STAFF_ROUTE:"$routeNumber"');
+      }
+
+      if (mappedStatusQuery != null &&
+          mappedStatusQuery.trim().isNotEmpty) {
+        if (mappedStatusQuery == 'ACTIVE') {
+          filtersList.add('ACTIVE_CUSTOMER:"YES"');
+        } else if (mappedStatusQuery == 'VACATION') {
+          filtersList.add('ACTIVE_CUSTOMER:"NO"');
+        }
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      final searchParams = SearchForHits(
+        indexName: 'staff_details',
+        query: (queryText != null && queryText.trim().isNotEmpty)
+            ? queryText.trim()
+            : "",
+        hitsPerPage: staffPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia staff request.");
+        return [];
+      }
+
+      final response = await _staff.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      if (!isForExcel) {
+        staffDocCount = result['nbHits'] ?? hits.length;
+        staffTotalPages = result['nbPages'] ?? 1;
+        staffCurrentPageIndex = result['page'] ?? 0;
+      }
+
+      return hits
+          .map((hit) => StaffDetailsClass.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
+          .toList();
+    } catch (e, st) {
+      print("Algolia staff search error: $e\n$st");
+      return [];
+    }
+  }
+
   Future<List<CustomerReportModel>> searchAllCustomers({
     String? fromWhere,
     String? fromPetBottle,
@@ -19404,6 +19619,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
+    bool isFromExcel=false,
   }) async {
     try {
       // Build a map of filters with non-null values
@@ -19462,11 +19678,12 @@ class AdminProvider with ChangeNotifier {
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
-      // Update pagination variables
-      shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
-      shiftedCustomerTotalPages = result['nbPages'] ?? 1;
-      shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
+if(!isFromExcel) {
+  // Update pagination variables
+  shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
+  shiftedCustomerTotalPages = result['nbPages'] ?? 1;
+  shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
+}
 
       // Map hits to models
       return hits
@@ -19478,28 +19695,67 @@ class AdminProvider with ChangeNotifier {
       return [];
     }
   }
-
-  Future<void> downloadFilteredShiftedCustomerAsExcel(
-    List<ShiftedCustomerReportModel> shiftedList,
+  Future<List<ShiftedCustomerReportModel>> getAllFilteredShiftedCustomers({
+    String? callType,
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
     DateTime? fromDate,
     DateTime? toDate,
+  }) async {
+    List<ShiftedCustomerReportModel> allData = [];
+
+    int page = 0;
+    int totalPages = 1;
+
+    do {
+      final data = await searchShiftedCustomer(
+        callType: callType,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+        isFromExcel: true,
+      );
+
+      allData.addAll(data);
+
+      totalPages = shiftedCustomerTotalPages;
+      page++;
+    } while (page < totalPages);
+
+    return allData;
+  }
+  bool isDownloadShiftCustomerExcel=false;
+  Future<void> downloadFilteredShiftedCustomerAsExcel(
+  List<ShiftedCustomerReportModel> list,
+    DateTime? fromDate,
+    DateTime? toDate
   ) async {
+    if(isDownloadShiftCustomerExcel)return;
+    isDownloadShiftCustomerExcel=true;
+    notifyListeners();
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
     // Title
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 0))
         .value = 'Shifted Customer Report';
 
     // Date Range
     customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 1))
             .value =
         'Date Range: ${fromDate != null && toDate != null ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}' : '-'}';
 
     // Headers
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Date & Time',
@@ -19535,72 +19791,83 @@ class AdminProvider with ChangeNotifier {
       );
       customSheet.setColAutoFit(i);
     }
-
+    final allData = await getAllFilteredShiftedCustomers(
+      routeNumber: selectedRouteNoForReport,
+      customerTypeQuery: selectedCustomerTypeForReport,
+      regionQuery: selectedRegionForCustomerReport,
+      queryText: shiftedCustomerSearchController.text,
+      callType: 'SHIFT_LOCATION',
+      fromDate: fromDate,
+      toDate: toDate,
+    );
     // Fill Data Rows
     var row = 4;
-    for (var item in shiftedList) {
+    for (var item in allData) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = item.region;
+          .value=(row-3).toString();
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = item.route;
+          .value = item.region;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy hh:mm a').format(item.dateTime);
+          .value = item.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = item.staff;
+          .value = DateFormat('dd/MM/yyyy hh:mm a').format(item.dateTime);
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = item.salesExecutive;
+          .value = item.staff;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = item.customerType;
+          .value = item.salesExecutive;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = item.customerName;
+          .value = item.customerType;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = item.customerId;
+          .value = item.customerName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = item.phoneNumber;
+          .value = item.customerId;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = item.serviceDay;
+          .value = item.phoneNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = item.dsrBottles.toString();
+          .value = item.serviceDay;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = item.buildingName;
+          .value = item.dsrBottles.toString();
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = item.floor;
+          .value = item.buildingName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = item.roomNumber;
+          .value = item.floor;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value = item.shiftedRegion;
+          .value = item.roomNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-          .value = item.shiftedRoute;
+          .value = item.shiftedRegion;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-          .value = item.shiftedAddress;
+          .value = item.shiftedRoute;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-          .value = item.shiftedBuildingName;
+          .value = item.shiftedAddress;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row))
-          .value = item.shiftedBuildingNumber;
+          .value = item.shiftedBuildingName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row))
-          .value = item.shiftedFloor;
+          .value = item.shiftedBuildingNumber;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row))
+          .value = item.shiftedFloor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row))
           .value = item.shiftedRoomNumber;
 
       row++;
@@ -19620,7 +19887,11 @@ class AdminProvider with ChangeNotifier {
           ..click();
         html.Url.revokeObjectUrl(url);
       }
+      isDownloadShiftCustomerExcel=false;
+      notifyListeners();
     } catch (e) {
+      isDownloadShiftCustomerExcel=false;
+      notifyListeners();
       print('❌ Error generating Excel: $e');
     }
   }
@@ -22336,7 +22607,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   bool _isDownloadingExcel = false;
-
+  bool get isDownloadingExcel => _isDownloadingExcel;
   Future<void> downloadFilteredCustomerReportAsExcel({
     String? fromWhere,
     String? staffId,
@@ -22543,72 +22814,81 @@ class AdminProvider with ChangeNotifier {
     String? productQuery,
   }) async {
     if (_isDownloadingExcel) return;
+
     _isDownloadingExcel = true;
+    notifyListeners();
+
     try {
       List<CustomerReportModel> excelDataList = [];
 
+      /// ---------------- GET DATA ----------------
       if (isUsingAlgolia) {
-        // ── Paginate through ALL Algolia pages ──────────────────────────
-        const int pageSize = 1000; // Algolia's max hitsPerPage
+        const int pageSize = 1000;
+
         int currentPage = 0;
-        int totalPages = 1; // will be updated after first response
+        int totalPages = 1;
 
         do {
           final result = await searchAllCustomers(
             fromWhere: fromWhere,
             fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
-            fromPetBottleFoc: isPetBottleFocFilterClicked ? "All" : null,
-            queryText: searchControllerforCustomerReport.text,
-            regionQuery: selectedRegionForCustomerReport,
-            salesExecutiveQuery: selectedValueforreport,
-            customerTypeQuery: selectedCustomerTypeForReport,
-            serviceDayQuery: selectedServiceDayForReport,
-            statusQuery: selectedCustomerStatus,
-            routeNumber: selectedRouteNoForReport,
-            dsrBottlesQuery: dsrbottlecontroller.text,
-            fromDate: fromCustomerReportDate,
-            toDate: toCustomerReportDate,
-            mFoc: selectedMFocForReport,
-            foc: selectedFocForReport,
+            fromPetBottleFoc:
+            isPetBottleFocFilterClicked ? "All" : null,
+            queryText:
+            searchControllerforCustomerReport.text,
+            regionQuery:
+            selectedRegionForCustomerReport,
+            salesExecutiveQuery:
+            selectedValueforreport,
+            customerTypeQuery:
+            selectedCustomerTypeForReport,
+            serviceDayQuery:
+            selectedServiceDayForReport,
+            statusQuery:
+            selectedCustomerStatus,
+            routeNumber:
+            selectedRouteNoForReport,
+            dsrBottlesQuery:
+            dsrbottlecontroller.text,
+            fromDate:
+            fromCustomerReportDate,
+            toDate:
+            toCustomerReportDate,
+            mFoc:
+            selectedMFocForReport,
+            foc:
+            selectedFocForReport,
             staffId: staffId,
             productQuery: productQuery,
             hitsPerPageLimit: pageSize,
-            page: currentPage,        // ← pass current page
+            page: currentPage,
             isForExcel: true,
           );
 
-          excelDataList.addAll(result);       // append this page's hits
-          totalPages = customersTotalPages;             // update total from response
+          excelDataList.addAll(result);
+
+          totalPages = customersTotalPages;
           currentPage++;
-
         } while (currentPage < totalPages);
-        // ────────────────────────────────────────────────────────────────
-
       } else {
         excelDataList = filterCustomersReportList;
       }
 
-      var excel = Excel.createExcel();
-      Sheet sheetObject = excel['Customer Report'];
-      excel.setDefaultSheet('Customer Report');
+      /// ---------------- WORKBOOK ----------------
+      final xls.Workbook workbook = xls.Workbook();
+      final xls.Worksheet sheet =
+      workbook.worksheets[0];
 
-      if (excel.tables.keys.contains('Sheet1')) {
-        try {
-          excel.delete('Sheet1');
-        } catch (e) {
-          print("Error deleting Sheet1 => $e");
-        }
-      }
+      sheet.name = 'Customer Report';
 
-      final dateRange = fromCustomerReportDate != null &&
-              toCustomerReportDate != null
+      /// ---------------- DATE RANGE ----------------
+      final dateRange =
+      fromCustomerReportDate != null &&
+          toCustomerReportDate != null
           ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}'
           : 'All Dates';
 
-      sheetObject.appendRow(['All Customers Report']);
-      sheetObject.appendRow(['Date Range: $dateRange']);
-      sheetObject.appendRow([]);
-
+      /// ---------------- HEADERS ----------------
       final headers = [
         'SL',
         'ADDED DATE',
@@ -22624,129 +22904,221 @@ class AdminProvider with ChangeNotifier {
         'FLOOR',
         'ROOM',
         'SERVICE DAY',
-        'ENQUIRY ADDED BY ',
+        'ENQUIRY ADDED BY',
         'DSR BOTTLES',
         'Deposit Gallon Bottle',
         'Facility Gallon Bottle',
         'Facility Hot & Cool Dispenser',
-        'joined DATE',
+        'JOINED DATE',
         'VAT CATEGORY',
         'STATUS',
         'INACTIVE DATE',
       ];
 
-      final CellStyle headerStyle = CellStyle(
-        bold: true,
-        fontFamily: getFontFamily(FontFamily.Calibri),
-        backgroundColorHex: '#E0E0E0',
-        horizontalAlign: HorizontalAlign.Center,
+      /// ---------------- TITLE ----------------
+      final lastColumn =
+      _getExcelColumnName(headers.length);
+
+      sheet
+          .getRangeByName(
+        'A1:${lastColumn}1',
+      )
+          .merge();
+
+      sheet.getRangeByName('A1').setText(
+        'All Customers Report',
       );
 
-      sheetObject.appendRow(headers);
+      sheet.getRangeByName('A1').cellStyle.bold =
+      true;
 
+      sheet.getRangeByName('A1').cellStyle.fontSize =
+      14;
+
+      /// ---------------- DATE RANGE ROW ----------------
+      sheet
+          .getRangeByName(
+        'A2:${lastColumn}2',
+      )
+          .merge();
+
+      sheet.getRangeByName('A2').setText(
+        'Date Range: $dateRange',
+      );
+
+      sheet.getRangeByName('A2').cellStyle.bold =
+      true;
+
+      /// ---------------- HEADER ROW ----------------
       for (int i = 0; i < headers.length; i++) {
-        final cell = sheetObject.cell(
-          CellIndex.indexByColumnRow(rowIndex: 3, columnIndex: i),
+        final cell = sheet.getRangeByIndex(
+          4,
+          i + 1,
         );
-        cell.cellStyle = headerStyle;
+
+        cell.setText(headers[i]);
+
+        cell.cellStyle.bold = true;
+        cell.cellStyle.backColor = '#D9EAD3';
       }
 
+      /// ---------------- DATA ----------------
+      int rowIndex = 5;
       int serial = 1;
+
       for (var settlement in excelDataList) {
         final serviceDayText = settlement.serviceDay
             .map((e) => e.toString())
             .where((e) => e.isNotEmpty)
             .join(', ');
 
-        final vatCategoryText = settlement.taxCategory.toUpperCase().contains('INC')
+        final vatCategoryText = settlement
+            .taxCategory
+            .toUpperCase()
+            .contains('INC')
             ? 'Including'
-            : (settlement.taxCategory.toUpperCase().contains('EXC') ? 'Excluding' : settlement.taxCategory);
+            : settlement.taxCategory
+            .toUpperCase()
+            .contains('EXC')
+            ? 'Excluding'
+            : settlement.taxCategory;
 
-        final statusText = settlement.customerStatus.toUpperCase() == 'ACTIVE'
+        final statusText = settlement
+            .customerStatus
+            .toUpperCase() ==
+            'ACTIVE'
             ? 'Active'
-            : (settlement.customerStatus.toUpperCase() == 'INACTIVE'
-                ? 'Inactive'
-                : (settlement.customerStatus.toUpperCase() == 'VACATION'
-                    ? 'Vacation'
-                    : settlement.customerStatus));
+            : settlement.customerStatus
+            .toUpperCase() ==
+            'INACTIVE'
+            ? 'Inactive'
+            : settlement.customerStatus
+            .toUpperCase() ==
+            'VACATION'
+            ? 'Vacation'
+            : settlement.customerStatus;
 
-        final inactiveDateText = settlement.customerStatus.toUpperCase() == 'INACTIVE' && settlement.inactiveDate != null
-            ? DateFormat('dd/MM/yyyy').format(settlement.inactiveDate!)
+        final inactiveDateText =
+        settlement.customerStatus
+            .toUpperCase() ==
+            'INACTIVE' &&
+            settlement.inactiveDate != null
+            ? DateFormat(
+          'dd/MM/yyyy',
+        ).format(
+          settlement.inactiveDate!,
+        )
             : '';
 
-        sheetObject.appendRow([
-          serial++, // SL
+        final rowData = [
+          serial.toString(),
           settlement.addedDate != null
-              ? DateFormat('dd/MM/yyyy').format(settlement.addedDate!)
-              : '', // ADDED DATE
-          settlement.region, // REGION
-          settlement.route, // ROUTE
-          settlement.customerId, // CUSTOMER ID
-          settlement.customerCode, // CUSTOMER CODE
-          settlement.customerName, // CUSTOMER NAME
-          settlement.customerPhone, // PHONE NUMBER
-          settlement.location, // LOCATION
-          settlement.buildingName, // BUILDING NAME
-          settlement.buildingNumber, // BUILDING NUMBER
-          settlement.floor, // FLOOR
-          settlement.roomNumber, // ROOM
-          serviceDayText, // SERVICE DAY
+              ? DateFormat(
+            'dd/MM/yyyy',
+          ).format(
+            settlement.addedDate!,
+          )
+              : '',
+          settlement.region,
+          settlement.route,
+          settlement.customerCode==''? settlement.customerCode:settlement.customerId,
+          settlement.customerCode,
+          settlement.customerName,
+          settlement.customerPhone,
+          settlement.location,
+          settlement.buildingName,
+          settlement.buildingNumber,
+          settlement.floor,
+          settlement.roomNumber,
+          serviceDayText,
           settlement.addedBy.isNotEmpty
               ? settlement.addedBy
-              : (settlement.salesexecutive.isNotEmpty ? settlement.salesexecutive : ''), // ENQUIREY ADDED BY (ADDED_BY_NAMEIN DATABSE )
-          settlement.dsrBottles, // DSR BOTTLES
-          settlement.depositCount, // Deposit Gallon Bottle
-          settlement.facilityCount, // Facility Gallon Bottle
-          settlement.hotAndCoolDispenserCount, // Facility Hot & Cool Dispenser
+              : settlement.salesexecutive,
+          settlement.dsrBottles.toString(),
+          settlement.depositCount.toString(),
+          settlement.facilityCount.toString(),
+          settlement.hotAndCoolDispenserCount
+              .toString(),
           settlement.addedDate != null
-              ? DateFormat('dd/MM/yyyy').format(settlement.addedDate!)
-              : '', // joined DATE
-          vatCategoryText, // VAT CATEGORY (include or exculude)
-          statusText, // STATUS (activve or inactive)
-          inactiveDateText, // INACTIVE DATE (when ststuas inactive show the inactived date )
-        ]);
-      }
+              ? DateFormat(
+            'dd/MM/yyyy',
+          ).format(
+            settlement.addedDate!,
+          )
+              : '',
+          vatCategoryText,
+          statusText,
+          inactiveDateText,
+        ];
 
-      for (int i = 0; i < headers.length; i++) {
-        sheetObject.setColWidth(i, 25);
-      }
-
-      if (kIsWeb) {
-        final fileBytes = excel.save();
-
-        if (fileBytes == null) {
-          print("ERROR => Excel bytes are NULL");
-          return;
+        for (int col = 0;
+        col < rowData.length;
+        col++) {
+          sheet
+              .getRangeByIndex(
+            rowIndex,
+            col + 1,
+          )
+              .setText(
+            rowData[col] ?? '',
+          );
         }
 
-        // Clean readable file name with date
+        rowIndex++;
+        serial++;
+      }
+
+      /// ---------------- AUTO FIT ----------------
+      for (int i = 1;
+      i <= headers.length;
+      i++) {
+        sheet.autoFitColumn(i);
+      }
+
+      /// ---------------- SAVE ----------------
+      final List<int> bytes =
+      workbook.saveAsStream();
+
+      workbook.dispose();
+
+      if (kIsWeb) {
         final fileName =
-            "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+            fromWhere=='Existing'?'Existing_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx':'all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
 
         final blob = html.Blob(
-          [Uint8List.fromList(fileBytes)],
+          [Uint8List.fromList(bytes)],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
 
-        final url = html.Url.createObjectUrlFromBlob(blob);
+        final url =
+        html.Url.createObjectUrlFromBlob(
+          blob,
+        );
 
-        final anchor = html.AnchorElement(href: url)
-          ..style.display = 'none'
-          ..download = fileName;
+        html.AnchorElement(
+          href: url,
+        )
+          ..setAttribute(
+            'download',
+            fileName,
+          )
+          ..click();
 
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        anchor.remove();
         html.Url.revokeObjectUrl(url);
 
-        print("========== EXCEL DOWNLOAD COMPLETED ==========");
+        print(
+            '========== EXCEL DOWNLOAD COMPLETED =========='
+        );
       }
     } catch (e, stackTrace) {
-      print("========== EXCEL DOWNLOAD ERROR ==========");
-      print("Error => $e");
-      print("StackTrace => $stackTrace");
+      print(
+          '========== EXCEL DOWNLOAD ERROR =========='
+      );
+      print('Error => $e');
+      print('StackTrace => $stackTrace');
     } finally {
       _isDownloadingExcel = false;
+      notifyListeners();
     }
   }
 
@@ -26308,6 +26680,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? serviceAgreementType,
     int page = 0,
+    isFromExcel=false,
   }) async {
     try {
       final filterableFields = {
@@ -26379,9 +26752,6 @@ class AdminProvider with ChangeNotifier {
           'ADDED_BY_DATE_MILLIS >= $fromMillis AND ADDED_BY_DATE_MILLIS <= $toMillis',
         );
 
-        print(
-          'Date Filter => ADDED_BY_DATE_MILLIS >= $fromMillis AND ADDED_BY_DATE_MILLIS <= $toMillis',
-        );
       }
 
       final filters =
@@ -26395,6 +26765,7 @@ class AdminProvider with ChangeNotifier {
         hitsPerPage: serviceAgreementPageSize,
         page: page,
         filters: filters,
+
       );
 
       final response = await _service.search(
@@ -26406,23 +26777,16 @@ class AdminProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      print("Total Hits => ${hits.length}");
+if(!isFromExcel) {
+  serviceAgreementDocCount =
+      result['nbHits'] ?? hits.length;
 
-      if (hits.isNotEmpty) {
-        print(
-          "ADDED_BY_DATE_MILLIS => ${hits.first['ADDED_BY_DATE_MILLIS']}",
-        );
-      }
+  serviceAgreementTotalPages =
+      result['nbPages'] ?? 1;
 
-      serviceAgreementDocCount =
-          result['nbHits'] ?? hits.length;
-
-      serviceAgreementTotalPages =
-          result['nbPages'] ?? 1;
-
-      serviceAgreementCurrentPageIndex =
-          result['page'] ?? 0;
-
+  serviceAgreementCurrentPageIndex =
+      result['page'] ?? 0;
+}
       return hits.asMap().entries.map((entry) {
         final index = entry.key;
         final hit = entry.value as Map;
@@ -26544,20 +26908,51 @@ class AdminProvider with ChangeNotifier {
     }
     return 0;
   }
+  Future<List<ServiceAgreementModel>> getAllServiceAgreementsForExport(BuildContext context) async {
+    List<ServiceAgreementModel> allData = [];
+    int page = 0;
+    final custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
+    while (true) {
+      final results = await searchAllServiceAgreements(
+          customerTypeQuery:selectedCustomerTypeForReport,
+        queryText:agreementSearchController.text,
+        regionQuery: selectedRegionForCustomerReport,
+        routeNumber: selectedRouteNoForReport,
+        serviceDayQuery: selectedServiceDayForReport,
+        staffType: selectedStaffTypeReport,
+        productName: custPro.selectedProductName.value?.productId,
+        fromDate: fromCustomerReportDate,
+        toDate: toCustomerReportDate,
+        serviceAgreementType:selectedServiceAgreementFilter,
+        isFromExcel:true,
+        page: page,
+      );
 
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForNew() async {
+      if (results.isEmpty) break;
+
+      allData.addAll(results);
+      page++;
+    }
+
+    return allData;
+  }
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForNew(BuildContext context) async {
+    if(isDownlodeServiceAgreementExcel)return;
+    isDownlodeServiceAgreementExcel=true;
+    notifyListeners();
     final csvBuffer = StringBuffer();
 
     // ---- TITLE ----
     csvBuffer.writeln('Service Agreement Report');
     csvBuffer.writeln('Agreement Type: New');
     csvBuffer.writeln();
-
+    final exportData = await getAllServiceAgreementsForExport(context);
     final uniqueProducts =
-        getUniqueProductNames(filterServiceAgreementReportList);
+        getUniqueProductNames(exportData);
 
     // ---- HEADERS ----
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Date & Time',
@@ -26579,12 +26974,13 @@ class AdminProvider with ChangeNotifier {
     ];
 
     csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
-
     // ---- ROWS ----
-    for (var settlement in filterServiceAgreementReportList) {
+    for (int i = 0; i < exportData.length; i++) {
+      final settlement = exportData[i];
       final dateTimeStr = settlement.addedByDateString;
 
       final row = [
+        (i + 1).toString(),
         settlement.region ?? '',
         settlement.route ?? '',
         dateTimeStr,
@@ -26629,24 +27025,32 @@ class AdminProvider with ChangeNotifier {
 
         html.Url.revokeObjectUrl(url);
       }
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
     } catch (e) {
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
       print('Error generating CSV: $e');
     }
   }
 
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForExtra() async {
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForExtra(BuildContext context) async {
+    if(isDownlodeServiceAgreementExcel)
+    isDownlodeServiceAgreementExcel=true;
+    notifyListeners();
     final csvBuffer = StringBuffer();
 
     // ---- TITLE ----
     csvBuffer.writeln('Service Agreement Report');
     csvBuffer.writeln('Agreement Type: Extra');
     csvBuffer.writeln();
-
+    final exportData = await getAllServiceAgreementsForExport(context);
     final uniqueProducts =
-        getUniqueProductNames(filterServiceAgreementReportList);
+        getUniqueProductNames(exportData);
 
     // ---- HEADERS ----
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Extra bottles',
@@ -26670,10 +27074,12 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
-    for (var settlement in filterServiceAgreementReportList) {
+    for (int i = 0; i < exportData.length; i++) {
+      final settlement = exportData[i];
       final dateTimeStr = settlement.addedByDateString;
 
       final row = [
+        (i + 1).toString(),
         settlement.region ?? '',
         settlement.route ?? '',
         (settlement.extraDeposit + settlement.extraFacility).toString(),
@@ -26718,24 +27124,32 @@ class AdminProvider with ChangeNotifier {
 
         html.Url.revokeObjectUrl(url);
       }
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
     } catch (e) {
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
       print('Error generating CSV: $e');
     }
   }
 
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForReturn() async {
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForReturn(BuildContext context) async {
+    if(isDownlodeServiceAgreementExcel)return;
+    isDownlodeServiceAgreementExcel=true;
+    notifyListeners();
     final csvBuffer = StringBuffer();
 
     // ---- TITLE ----
     csvBuffer.writeln('Service Agreement Report');
     csvBuffer.writeln('Agreement Type: Return');
     csvBuffer.writeln();
-
+    final exportData = await getAllServiceAgreementsForExport(context);
     final uniqueProducts =
-        getUniqueProductNames(filterServiceAgreementReportList);
+        getUniqueProductNames(exportData);
 
     // ---- HEADERS ----
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Date & Time',
@@ -26760,10 +27174,12 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
-    for (var settlement in filterServiceAgreementReportList) {
+    for (int i = 0; i < exportData.length; i++) {
+      final settlement = exportData[i];
       final dateTimeStr = settlement.addedByDateString;
 
       final row = [
+        (i + 1).toString(),
         settlement.region ?? '',
         settlement.route ?? '',
         dateTimeStr,
@@ -26812,7 +27228,11 @@ class AdminProvider with ChangeNotifier {
 
         html.Url.revokeObjectUrl(url);
       }
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
     } catch (e) {
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
       print('Error generating CSV: $e');
     }
   }
@@ -26946,19 +27366,23 @@ class AdminProvider with ChangeNotifier {
   //     print('Error generating Excel: $e');
   //   }
   // }
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForLost() async {
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForLost(BuildContext context) async {
+    if(isDownlodeServiceAgreementExcel)return;
+    isDownlodeServiceAgreementExcel=true;
+    notifyListeners();
     final csvBuffer = StringBuffer();
 
     // ---- TITLE ----
     csvBuffer.writeln('Service Agreement Report');
     csvBuffer.writeln('Agreement Type: Lost');
     csvBuffer.writeln();
-
+    final exportData = await getAllServiceAgreementsForExport(context);
     final uniqueProducts =
-        getUniqueProductNames(filterServiceAgreementReportList);
+        getUniqueProductNames(exportData);
 
     // ---- HEADERS ----
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Date & Time',
@@ -26983,10 +27407,12 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
-    for (var settlement in filterServiceAgreementReportList) {
+    for (int i = 0; i < exportData.length; i++) {
+      final settlement = exportData[i];
       final dateTimeStr = settlement.addedByDateString;
 
       final row = [
+        (i + 1).toString(),
         settlement.region ?? '',
         settlement.route ?? '',
         dateTimeStr,
@@ -27035,25 +27461,33 @@ class AdminProvider with ChangeNotifier {
 
         html.Url.revokeObjectUrl(url);
       }
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
     } catch (e) {
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
       print('Error generating CSV: $e');
     }
   }
 
   Future<void>
-      downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
+      downloadFilteredServiceAgreementReportAsExcelForCancelled(BuildContext context) async {
+    if(isDownlodeServiceAgreementExcel)return;
+    isDownlodeServiceAgreementExcel=true;
+    notifyListeners();
     final csvBuffer = StringBuffer();
 
     // ---- TITLE ----
     csvBuffer.writeln('Service Agreement Report');
     csvBuffer.writeln('Agreement Type: Cancelled');
     csvBuffer.writeln();
-
+    final exportData = await getAllServiceAgreementsForExport(context);
     final uniqueProducts =
-        getUniqueProductNames(filterServiceAgreementReportList);
+        getUniqueProductNames(exportData);
 
     // ---- HEADERS ----
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Date & Time',
@@ -27078,10 +27512,12 @@ class AdminProvider with ChangeNotifier {
     csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
 
     // ---- ROWS ----
-    for (var settlement in filterServiceAgreementReportList) {
+    for (int i = 0; i < exportData.length; i++) {
+      final settlement = exportData[i];
       final dateTimeStr = settlement.addedByDateString;
 
       final row = [
+        (i + 1).toString(),
         settlement.region ?? '',
         settlement.route ?? '',
         dateTimeStr,
@@ -27130,7 +27566,11 @@ class AdminProvider with ChangeNotifier {
 
         html.Url.revokeObjectUrl(url);
       }
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
     } catch (e) {
+      isDownlodeServiceAgreementExcel=false;
+      notifyListeners();
       print('Error generating CSV: $e');
     }
   }
@@ -27258,21 +27698,21 @@ class AdminProvider with ChangeNotifier {
   //     print('Error generating Excel: $e');
   //   }
   // }
-
+bool isDownlodeServiceAgreementExcel=false;
   Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) {
     switch (filter) {
       case 'NEW':
-        return downloadFilteredServiceAgreementReportAsExcelForNew();
+        return downloadFilteredServiceAgreementReportAsExcelForNew(context);
       case 'EXTRA':
-        return downloadFilteredServiceAgreementReportAsExcelForExtra();
+        return downloadFilteredServiceAgreementReportAsExcelForExtra(context);
       case 'RETURN':
-        return downloadFilteredServiceAgreementReportAsExcelForReturn();
+        return downloadFilteredServiceAgreementReportAsExcelForReturn(context);
       case 'LOST':
-        return downloadFilteredServiceAgreementReportAsExcelForLost();
+        return downloadFilteredServiceAgreementReportAsExcelForLost(context);
       case 'CANCEL':
-        return downloadFilteredServiceAgreementReportAsExcelForCancelled();
+        return downloadFilteredServiceAgreementReportAsExcelForCancelled(context);
       default:
-        return downloadFilteredServiceAgreementReportAsExcelForNew();
+        return downloadFilteredServiceAgreementReportAsExcelForNew(context);
     }
   }
 
@@ -28687,6 +29127,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     bool? consumptionStatus,
     int page = 0,
+    bool isForExcel = false,
   }) async {
     try {
       final filterableFields = {
@@ -28787,15 +29228,16 @@ class AdminProvider with ChangeNotifier {
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-
-      customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
-      customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
-      customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
-      print("Requested Page Size: $customerConsumptionReportPageSize");
-      print("Actual hits returned: ${hits.length}");
-      print("nbHits: ${result['nbHits']}");
-      print("nbPages: ${result['nbPages']}");
-      print("page: ${result['page']}");
+if(!isForExcel) {
+  customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
+  customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
+  customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
+  print("Requested Page Size: $customerConsumptionReportPageSize");
+  print("Actual hits returned: ${hits.length}");
+  print("nbHits: ${result['nbHits']}");
+  print("nbPages: ${result['nbPages']}");
+  print("page: ${result['page']}");
+}
       return hits.map((hit) {
         final data = Map<String, dynamic>.from(hit as Map);
         data.forEach((key, value) {
@@ -28906,10 +29348,51 @@ class AdminProvider with ChangeNotifier {
     filterCustomerConsumptionReportList.clear();
     notifyListeners();
   }
-
-  Future<void>
-      downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
+bool isDownlodeCunsumptionExcel=false;
+  Future<void> downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
     try {
+      isDownlodeCunsumptionExcel=true;
+      notifyListeners();
+      List<CustomerConsumptionReportModel> excelDataList = [];
+
+      int currentPage = 0;
+      int totalPages = 1;
+
+      do {
+        final result = await searchAllCustomerConsumptionReport(
+            productCategory: selectedProductFilter,
+          fromPetBottle:
+          isPetBottleFilterClicked ? "Yes" : null,
+          fromPetBottleFoc:
+          isPetBottleFocFilterClicked ? "All" : null,
+          foc: selectedFocForReport,
+          mFoc: selectedMFocForReport,
+          queryText:
+          customerConsumptionReportSearchQuery.text,
+          customerTypeQuery:
+          selectedCustomerTypeForReport,
+          regionQuery:
+          selectedRegionForCustomerReport,
+          routeQuery:
+          selectedRouteNoForReport,
+          serviceDay:
+          selectedServiceDayForReport,
+          fromDate:
+          fromCustomerReportDate,
+          toDate:
+          toCustomerReportDate,
+          consumptionStatus:
+          showConsumptionStatus,
+          page: currentPage,
+            isForExcel: true,
+        );
+
+        excelDataList.addAll(result);
+
+        totalPages = customerConsumptionReportTotalPages;
+        currentPage++;
+      } while (currentPage < totalPages);
+
       final xls.Workbook workbook = xls.Workbook();
       final xls.Worksheet sheet = workbook.worksheets[0];
       sheet.name = 'Customer Consumption Report';
@@ -28917,7 +29400,7 @@ class AdminProvider with ChangeNotifier {
       /// ---------------- FIND ALL UNIQUE PRODUCT NAMES ----------------
       Set<String> allProductNames = {};
 
-      for (var settlement in filterCustomerConsumptionReportList) {
+      for (var settlement in excelDataList) {
         final int fiveGallonCount =
             settlement.fiveGallonBottle?.totalCount ?? 0;
 
@@ -29013,9 +29496,9 @@ class AdminProvider with ChangeNotifier {
       /// ---------------- DATA ROWS ----------------
       int rowIndex = 4;
 
-      for (var settlement in filterCustomerConsumptionReportList) {
+      for (var settlement in excelDataList) {
         final rowData = [
-          settlement.serialNumber.toString(),
+        (rowIndex - 3).toString(),
           settlement.region ?? '',
           settlement.route ?? '',
           settlement.totalConsumption?.toString() ?? '',
@@ -29128,7 +29611,11 @@ class AdminProvider with ChangeNotifier {
 
         html.Url.revokeObjectUrl(url);
       }
+      isDownlodeCunsumptionExcel=false;
+      notifyListeners();
     } catch (e) {
+      isDownlodeCunsumptionExcel=false;
+      notifyListeners();
       print(
         'Excel export error: $e',
       );

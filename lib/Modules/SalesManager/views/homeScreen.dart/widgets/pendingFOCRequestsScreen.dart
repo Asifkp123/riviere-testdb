@@ -1331,73 +1331,83 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                       sizedBoxHT5,
                       Row(
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: customerPhone ?? "",
-                                fontSize: font13,
-                                color: grey5A5A,
-                              ),
-                              Text_Widget(
-                                text: customerId ?? "",
-                                fontSize: font13,
-                                color: grey5A5A,
-                              ),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: customerPhone ?? "",
+                                  fontSize: font13,
+                                  color: grey5A5A,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  maxLine: 1,
+                                ),
+                                Text_Widget(
+                                  text: customerId ?? "",
+                                  fontSize: font13,
+                                  color: grey5A5A,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  maxLine: 1,
+                                ),
+                              ],
+                            ),
                           ),
                           showContactButtons == true
-                              ? Expanded(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      InkWell(
-                                        onTap: () {
-                                          print('map Button clicked');
-                                          final double latitude =
-                                              double.tryParse(
-                                                      customerlat.toString()) ??
-                                                  0.0;
-                                          final double longitude =
-                                              double.tryParse(customerlong
-                                                      .toString()) ??
-                                                  0.0;
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        print('map Button clicked');
+                                        final double latitude =
+                                            double.tryParse(
+                                                    customerlat.toString()) ??
+                                                0.0;
+                                        final double longitude =
+                                            double.tryParse(customerlong
+                                                    .toString()) ??
+                                                0.0;
 
-                                          launchMaps(latitude, longitude);
-                                        },
+                                        launchMaps(latitude, longitude);
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8.0),
                                         child: Image.asset(
                                           'assets/mapButton.png',
                                           scale: 2.7,
                                         ),
                                       ),
-                                      //sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          whatsappLaunch(
-                                              number: customerPhone,
-                                              message: '');
-                                        },
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        whatsappLaunch(
+                                            number: customerPhone,
+                                            message: '');
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8.0),
                                         child: Image.asset(
                                           'assets/whatsAppButton.png',
                                           scale: 2.8,
                                         ),
                                       ),
-                                      //sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          launchUrl(
-                                              Uri.parse("tel:$customerPhone"));
-                                        },
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        launchUrl(
+                                            Uri.parse("tel:$customerPhone"));
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8.0),
                                         child: Image.asset(
                                           'assets/callButton.png',
                                           scale: 2.6,
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 )
-                              : SizedBox()
+                              : const SizedBox()
                         ],
                       ),
                     ],

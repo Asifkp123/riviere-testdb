@@ -6,10 +6,10 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/approvedFOCRequestsScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingFOCRequestsScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/approvedFOCRequestsScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -36,7 +36,7 @@ class FocRequestsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    var isWeb=width>600;
+    var isWeb = width > 600;
     return Scaffold(
       appBar: Appbar_Widget(
         title: "FOC Requests",
@@ -202,9 +202,10 @@ class FocRequestsScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 8, horizontal: 4),
                                 decoration: BoxDecoration(
-                                  color: salesManagerPro.selectedFocType == 'FOC'
-                                      ? blue3F9D
-                                      : whiteFFFF,
+                                  color:
+                                      salesManagerPro.selectedFocType == 'FOC'
+                                          ? blue3F9D
+                                          : whiteFFFF,
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(color: blue3F9D),
                                 ),
@@ -213,11 +214,13 @@ class FocRequestsScreen extends StatelessWidget {
                                     child: Text(
                                       'Standard FOC',
                                       style: TextStyle(
-                                          color: salesManagerPro.selectedFocType == 'FOC'
-                                              ? whiteFFFF
-                                              : blue3F9D,
+                                          color:
+                                              salesManagerPro.selectedFocType ==
+                                                      'FOC'
+                                                  ? whiteFFFF
+                                                  : blue3F9D,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isWeb?14:10),
+                                          fontSize: isWeb ? 14 : 10),
                                     ),
                                   ),
                                 ),
@@ -228,7 +231,6 @@ class FocRequestsScreen extends StatelessWidget {
                           Expanded(
                             child: InkWell(
                               onTap: () {
-                                salesManagerPro.resetFocDate();
                                 salesManagerPro
                                     .setSelectedFocType('MARKETING_FOC');
                                 salesManagerPro.selectRouteNumber("All",
@@ -254,12 +256,13 @@ class FocRequestsScreen extends StatelessWidget {
                                     child: Text(
                                       'Marketing FOC',
                                       style: TextStyle(
-                                          color: salesManagerPro.selectedFocType ==
-                                                  'MARKETING_FOC'
-                                              ? whiteFFFF
-                                              : blue3F9D,
+                                          color:
+                                              salesManagerPro.selectedFocType ==
+                                                      'MARKETING_FOC'
+                                                  ? whiteFFFF
+                                                  : blue3F9D,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isWeb?14:10),
+                                          fontSize: isWeb ? 14 : 10),
                                     ),
                                   ),
                                 ),
@@ -293,12 +296,13 @@ class FocRequestsScreen extends StatelessWidget {
                                     child: Text(
                                       'Pet Bottle FOC',
                                       style: TextStyle(
-                                          color: salesManagerPro.selectedFocType ==
-                                                  'PETBOTTLE_FOC'
-                                              ? whiteFFFF
-                                              : blue3F9D,
+                                          color:
+                                              salesManagerPro.selectedFocType ==
+                                                      'PETBOTTLE_FOC'
+                                                  ? whiteFFFF
+                                                  : blue3F9D,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isWeb?14:10),
+                                          fontSize: isWeb ? 14 : 10),
                                     ),
                                   ),
                                 ),
@@ -371,7 +375,8 @@ class FocRequestsScreen extends StatelessWidget {
         print("Still loading... ignoring duplicate click");
         // return;
       }
-      print("🔴 _fetchDataForCategory CALLED - type: ${salesManagerPro.selectedFocType}, category: $category");
+      print(
+          "🔴 _fetchDataForCategory CALLED - type: ${salesManagerPro.selectedFocType}, category: $category");
       salesManagerPro.setLoading(true);
       salesManagerPro.clearFocData(); // Clear previous data
       print("🔴 After clearFocData - originalList length: ????");
@@ -381,7 +386,8 @@ class FocRequestsScreen extends StatelessWidget {
       DateTime? toDate = salesManagerPro.salesReportToDateTime;
       DateTime day = DateTime.now();
       DateTime firstDate = fromDate ?? DateTime(day.year, day.month, day.day);
-      DateTime endDate = toDate ?? firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime endDate = toDate ??
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       salesManagerPro.selectedRoute = '';
       salesManagerPro.selectedName = '';
@@ -393,21 +399,11 @@ class FocRequestsScreen extends StatelessWidget {
 
       if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
         await salesManagerPro.fetchMarketingFOCStatusWiseData(
-          addedRegion,
-          category.toUpperCase(),
-          firstDate,
-          endDate,
-          context
-        );
+            addedRegion, category.toUpperCase(), firstDate, endDate, context);
       } else if (salesManagerPro.selectedFocType == 'PETBOTTLE_FOC') {
         print("🔴 Calling fetchPetBottleFOCStatusWiseData");
         await salesManagerPro.fetchPetBottleFOCStatusWiseData(
-          addedRegion,
-          category.toUpperCase(),
-          firstDate,
-          endDate,
-          context
-        );
+            addedRegion, category.toUpperCase(), firstDate, endDate, context);
       } else {
         await salesManagerPro.fetchFOCStatusWiseData(
             addedRegion, category.toUpperCase(), firstDate, endDate, context);
@@ -652,71 +648,81 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                       sizedBoxHT5,
                       Row(
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: customerPhone ?? "",
-                                fontSize: font13,
-                                color: grey5A5A,
-                              ),
-                              Text_Widget(
-                                text: customerId ?? "",
-                                fontSize: font13,
-                                color: grey5A5A,
-                              ),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: customerPhone ?? "",
+                                  fontSize: font13,
+                                  color: grey5A5A,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  maxLine: 1,
+                                ),
+                                Text_Widget(
+                                  text: customerId ?? "",
+                                  fontSize: font13,
+                                  color: grey5A5A,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  maxLine: 1,
+                                ),
+                              ],
+                            ),
                           ),
                           showContactButtons == true
-                              ? Expanded(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      InkWell(
-                                        onTap: () {
-                                          print('map Button clicked');
-                                          final double latitude =
-                                              double.tryParse(
-                                                      customerlat.toString()) ??
-                                                  0.0;
-                                          final double longitude =
-                                              double.tryParse(customerlong
-                                                      .toString()) ??
-                                                  0.0;
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        print('map Button clicked');
+                                        final double latitude =
+                                            double.tryParse(
+                                                    customerlat.toString()) ??
+                                                0.0;
+                                        final double longitude =
+                                            double.tryParse(customerlong
+                                                    .toString()) ??
+                                                0.0;
 
-                                          launchMaps(latitude, longitude);
-                                        },
+                                        launchMaps(latitude, longitude);
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8.0),
                                         child: Image.asset(
                                           'assets/mapButton.png',
                                           scale: 2.7,
                                         ),
                                       ),
-                                      //sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          whatsappLaunch(
-                                              number: customerPhone,
-                                              message: '');
-                                        },
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        whatsappLaunch(
+                                            number: customerPhone,
+                                            message: '');
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8.0),
                                         child: Image.asset(
                                           'assets/whatsAppButton.png',
                                           scale: 2.8,
                                         ),
                                       ),
-                                      //sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          launchUrl(Uri.parse(
-                                              "tel://$customerPhone"));
-                                        },
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        launchUrl(Uri.parse(
+                                            "tel://$customerPhone"));
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 8.0),
                                         child: Image.asset(
                                           'assets/callButton.png',
                                           scale: 2.6,
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 )
                               : const SizedBox()
                         ],

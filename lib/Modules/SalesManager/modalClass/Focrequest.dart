@@ -16,7 +16,6 @@ class FOCCombinedModel {
   final String? status;
   final String? addedByType;
 
-
   // From ENQUIRIES
   final String? buildingName;
   final String? roomNumber;
@@ -62,14 +61,13 @@ class FOCCombinedModel {
     this.addedByType,
   });
 
-
   factory FOCCombinedModel.fromData({
     required String id,
     required Map<String, dynamic> focData,
     String? filterByApprovalStatus,
   }) {
     Map<String, dynamic>? rawProducts =
-    focData['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>?;
+        focData['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>?;
 
     Map<String, dynamic>? filteredProducts;
 
@@ -97,8 +95,20 @@ class FOCCombinedModel {
       region: focData['REGION'] as String?,
       regionId: focData['REGION_ID'] as String?,
       remarks: focData['REMARKS'] as String?,
-      addedDate: (focData['ADDED_DATE'] is Timestamp) ? _formatDate((focData['ADDED_DATE'] as Timestamp).toDate()) : null,
-      requestedDate: (focData['REQUESTED_TIME'] is Timestamp) ? _formatDate((focData['REQUESTED_TIME'] as Timestamp).toDate()) : null,
+      addedDate: (focData['ADDED_DATE'] is Timestamp)
+          ? _formatDate((focData['ADDED_DATE'] as Timestamp).toDate())
+          : null,
+      requestedDate: (focData['REQUESTED_TIME'] is Timestamp)
+          ? _formatDate((focData['REQUESTED_TIME'] as Timestamp).toDate())
+          : (focData['REJECTED_TIME'] is Timestamp)
+              ? _formatDate((focData['REJECTED_TIME'] as Timestamp).toDate())
+              : (focData['APPROVED_TIME'] is Timestamp)
+                  ? _formatDate(
+                      (focData['APPROVED_TIME'] as Timestamp).toDate())
+                  : (focData['ADDED_DATE'] is Timestamp)
+                      ? _formatDate(
+                          (focData['ADDED_DATE'] as Timestamp).toDate())
+                      : null,
       routeNumber: focData['ROUTE_NUMBER'] as String? ??
           focData?['ROUTE_NUMBER'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,
@@ -118,11 +128,11 @@ class FOCCombinedModel {
       petBottleProducts: filteredProducts,
       addedByType: focData?['ADDED_ADMIN_TYPE']?.toString(),
     );
-
   }
 
   static String _formatDate(DateTime date) {
-    final hour = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final hour =
+        date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
     final period = date.hour >= 12 ? 'PM' : 'AM';
     final minute = date.minute.toString().padLeft(2, '0');
     return '${date.day.toString().padLeft(2, '0')}/'
