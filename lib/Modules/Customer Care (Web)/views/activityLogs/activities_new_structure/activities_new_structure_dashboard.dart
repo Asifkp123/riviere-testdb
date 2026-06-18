@@ -2435,7 +2435,7 @@ class TaskListItem extends StatelessWidget {
                 // ),
                 Text(
                   task.effectiveDate != null
-                      ? DateFormat('dd MMMM yyyy').format(task.effectiveDate!)
+                      ? DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!)
                       : 'N/A',
                   style: GoogleFonts.poppins(
                     color: Colors.grey[600],
@@ -3564,7 +3564,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem('Booking Agent', _getAgentName(task))),
             Expanded(
-                child: _buildDetailItem('Booking Date',  DateFormat('dd MMM yyyy').format(DateTime.parse(task.createdAt)))),
+                child: _buildDetailItem('Booking Date',  DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(task.createdAt)))),
             Expanded(
                 child: _buildAssignedToSection(task)),
             Expanded(
@@ -3845,7 +3845,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem('Booking Agent', activity.agentName),
                             const SizedBox(height: 16),
-                            _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                            _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
                             const SizedBox(height: 16),
                             _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
                           ],
@@ -4258,7 +4258,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               const SizedBox(height: 16),
-              Expanded(child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
+              Expanded(child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
               const SizedBox(height: 16),
               Expanded(child: _buildDetailItem('Rescheduled Date',activity.rescheduledDate,)),
               const Expanded(child: SizedBox()),
@@ -4365,7 +4365,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
-                  child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
+                  child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
               Expanded(
                   child: _buildAssignedToSection(activity)),
               Expanded(
@@ -4537,7 +4537,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     children: [
                       _buildDetailItem('Booking Agent', activity.agentName),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                      _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
                       const SizedBox(height: 16),
                       _buildAssignedToSection(activity),
                     ],
@@ -4760,7 +4760,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   children: [
                     _buildDetailItem('Booking Agent', activity.agentName),
                     const SizedBox(height: 8),
-                    _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                    _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
                   const SizedBox(height: 8),
                     _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
                   ],
@@ -4881,7 +4881,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   children: [
                     _buildDetailItem('Booking Agent', activity.agentName),
                     const SizedBox(height: 8),
-                    _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt))),
+                    _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
                   ],
                 ),
               ),
@@ -4996,7 +4996,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
-                  child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
+                  child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
@@ -5518,7 +5518,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem('Booking Agent', activity.agentName)),
             Expanded(
-                child: _buildDetailItem('Booking Date', DateFormat('dd MMM yyyy').format(DateTime.parse(activity.createdAt)))),
+                child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
             const Expanded(child: SizedBox()),
 

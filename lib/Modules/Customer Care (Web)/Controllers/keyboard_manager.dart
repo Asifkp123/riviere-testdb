@@ -40,18 +40,14 @@ class _KeyboardManagerState
     focusNode.dispose();
     super.dispose();
   }
-
   void openAdvancedSearchWindow() {
-
     focusNode.unfocus();
-
-    final currentUrl =
-        html.window.location.origin;
+    final currentUrl = html.window.location.origin;
 
     html.window.open(
-      '$currentUrl/?screen=advancedSearch#/advancedSearch',
+      '$currentUrl/?screen=advancedSearch',
       '_blank',
-      'width=1200,height=700',
+      // 'width=1200,height=700',
     );
   }
 
