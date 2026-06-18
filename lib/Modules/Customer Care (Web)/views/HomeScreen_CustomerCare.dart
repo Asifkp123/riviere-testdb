@@ -57,6 +57,10 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final params = Uri.base.queryParameters;
+      if (params['screen'] == 'advancedSearch') {
+        _autoOpenAdvancedSearch();
+      }
       final dbProvider =
           Provider.of<PendingTasksProvider>(context, listen: false);
       // final careProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -71,7 +75,14 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
       alertProvider.callbackAssignedListenAlert(homeProvider.agentId);
     });
   }
-
+  void _autoOpenAdvancedSearch() {
+    final careProRead = context.read<CustomerCareWebMainProvider>();
+    careProRead.loadMoreCount = 10;
+    clearProValues(context);
+    careProRead.setDeliveryDayName(null, -1);
+    careProRead.toggleRegion('', '');
+    callNext(const AdvancedSearch(), context);
+  }
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

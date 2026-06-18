@@ -1110,23 +1110,23 @@ class StandbyVerifyOtpPage extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 25),
-              TextButton(
-                onPressed: () {},
-                child: Text(
-                  'Resend OTP',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.blue,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Colors.blue,
-                      decorationThickness: 2,
-                      decorationStyle: TextDecorationStyle.solid,
-                    ),
-                  ),
-                ),
-              ),
+              // TextButton(
+              //   onPressed: () {},
+              //   child: Text(
+              //     'Resend OTP',
+              //     style: GoogleFonts.poppins(
+              //       textStyle: const TextStyle(
+              //         fontSize: 14,
+              //         fontWeight: FontWeight.w500,
+              //         color: Colors.blue,
+              //         decoration: TextDecoration.underline,
+              //         decorationColor: Colors.blue,
+              //         decorationThickness: 2,
+              //         decorationStyle: TextDecorationStyle.solid,
+              //       ),
+              //     ),
+              //   ),
+              // ),
             ],
           ),
         ],

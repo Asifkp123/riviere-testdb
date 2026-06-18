@@ -171,27 +171,27 @@ class _OtpVerificationScreenDriverState
                       },
                     ),
                     sizedBoxHT25,
-                    TextButton(
-                      onPressed: authProvider.canResendOtp
-                          ? () => authProvider.sendOTP(context)
-                          : null,
-                      child: Text('Resend OTP',
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              fontWeight: wt500,
-                              color: authProvider.canResendOtp
-                                  ? blue8ED0
-                                  : Colors.grey,
-                              decoration: TextDecoration.underline,
-                              decorationColor: authProvider.canResendOtp
-                                  ? blue8ED0
-                                  : Colors.grey,
-                              decorationThickness: 2,
-                              decorationStyle: TextDecorationStyle.solid,
-                            ),
-                          )),
-                    ),
+                    // TextButton(
+                    //   onPressed: authProvider.canResendOtp
+                    //       ? () => authProvider.sendOTP(context)
+                    //       : null,
+                    //   child: Text('Resend OTP',
+                    //       style: GoogleFonts.poppins(
+                    //         textStyle: TextStyle(
+                    //           fontSize: font14,
+                    //           fontWeight: wt500,
+                    //           color: authProvider.canResendOtp
+                    //               ? blue8ED0
+                    //               : Colors.grey,
+                    //           decoration: TextDecoration.underline,
+                    //           decorationColor: authProvider.canResendOtp
+                    //               ? blue8ED0
+                    //               : Colors.grey,
+                    //           decorationThickness: 2,
+                    //           decorationStyle: TextDecorationStyle.solid,
+                    //         ),
+                    //       )),
+                    // ),
                     sizedBoxHT25,
                   ],
                 ),

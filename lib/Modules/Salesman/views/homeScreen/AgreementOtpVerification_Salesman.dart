@@ -211,35 +211,35 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                 );
               }),
               sizedBoxHT25,
-              Consumer<SalesManProvider>(
-                  builder: (context21, salesmanPro, child) {
-                return TextButton(
-                  onPressed: !salesmanPro.canResendOtp
-                      ? () => salesmanPro.sendOTPForAgreement(
-                          context,
-                          phoneNumber,
-                          'ResendOtp',
-                          customerDetailsModel,
-                          fromWhere,
-                          phoneOrderId,
-                          fromShiftLocation)
-                      : null,
-                  child: Text(
-                    'Resend OTP',
-                    style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        fontWeight: wt500,
-                        color: blue8ED0,
-                        decoration: TextDecoration.underline,
-                        decorationColor: blue8ED0,
-                        decorationThickness: 2,
-                        decorationStyle: TextDecorationStyle.solid,
-                      ),
-                    ),
-                  ),
-                );
-              }),
+              // Consumer<SalesManProvider>(
+              //     builder: (context21, salesmanPro, child) {
+              //   return TextButton(
+              //     onPressed: !salesmanPro.canResendOtp
+              //         ? () => salesmanPro.sendOTPForAgreement(
+              //             context,
+              //             phoneNumber,
+              //             'ResendOtp',
+              //             customerDetailsModel,
+              //             fromWhere,
+              //             phoneOrderId,
+              //             fromShiftLocation)
+              //         : null,
+              //     child: Text(
+              //       'Resend OTP',
+              //       style: GoogleFonts.poppins(
+              //         textStyle: TextStyle(
+              //           fontSize: font14,
+              //           fontWeight: wt500,
+              //           color: blue8ED0,
+              //           decoration: TextDecoration.underline,
+              //           decorationColor: blue8ED0,
+              //           decorationThickness: 2,
+              //           decorationStyle: TextDecorationStyle.solid,
+              //         ),
+              //       ),
+              //     ),
+              //   );
+              // }),
             ],
           ),
         ],
@@ -577,35 +577,35 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                 );
               }),
               sizedBoxHT25,
-              Consumer<SalesManProvider>(
-                  builder: (context21, salesmanPro, child) {
-                return TextButton(
-                  onPressed: !salesmanPro.canResendOtp
-                      ? () => salesmanPro.sendOTPForAgreement(
-                          context,
-                          phoneNumber,
-                          'ResendOtp',
-                          customerDetailsModel,
-                          fromWhere,
-                          phoneOrderId,
-                          fromShiftLocation)
-                      : null,
-                  child: Text(
-                    'Resend OTP',
-                    style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        fontWeight: wt500,
-                        color: blue8ED0,
-                        decoration: TextDecoration.underline,
-                        decorationColor: blue8ED0,
-                        decorationThickness: 2,
-                        decorationStyle: TextDecorationStyle.solid,
-                      ),
-                    ),
-                  ),
-                );
-              }),
+              // Consumer<SalesManProvider>(
+              //     builder: (context21, salesmanPro, child) {
+              //   return TextButton(
+              //     onPressed: !salesmanPro.canResendOtp
+              //         ? () => salesmanPro.sendOTPForAgreement(
+              //             context,
+              //             phoneNumber,
+              //             'ResendOtp',
+              //             customerDetailsModel,
+              //             fromWhere,
+              //             phoneOrderId,
+              //             fromShiftLocation)
+              //         : null,
+              //     child: Text(
+              //       'Resend OTP',
+              //       style: GoogleFonts.poppins(
+              //         textStyle: TextStyle(
+              //           fontSize: font14,
+              //           fontWeight: wt500,
+              //           color: blue8ED0,
+              //           decoration: TextDecoration.underline,
+              //           decorationColor: blue8ED0,
+              //           decorationThickness: 2,
+              //           decorationStyle: TextDecorationStyle.solid,
+              //         ),
+              //       ),
+              //     ),
+              //   );
+              // }),
             ],
           ),
         ],

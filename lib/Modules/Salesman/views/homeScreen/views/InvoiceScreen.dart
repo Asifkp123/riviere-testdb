@@ -59,15 +59,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
       ServiceAgreementProviderForSE provider =
           Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
 
-      // 🔍 DEBUG PRINTS
-      print("🔍 DEBUG InvoiceScreenForSalesMan initState:");
-      print("   isAgreementGenerated: ${salesmanPro.isAgreementGenerated}");
-      print(
-          "   selectedSaleAgreements.length: ${salesmanPro.selectedSaleAgreements.length}");
-      print(
-          "   Current selectedIndexforinvoice: ${provider.selectedIndexforinvoice}");
 
-      // If there's an agreement (isAgreementGenerated == true), show Service Agreements
       // If no agreement (isAgreementGenerated == false), show Tax Invoice only
       bool hasNewAgreement = salesmanPro.isAgreementGenerated;
 
@@ -152,11 +144,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
         Provider.of<SalesManProvider>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
-    print("🔴 Lost facility: ${salesmanPro.fiveGallonLostFacility}");
-    print("🔴 Lost deposit: ${salesmanPro.fiveGallonLostDeposit}");
-    print(
-        "🔴 Lost items: ${salesmanPro.getSelectedLostAgreementItems().length}");
-    print("🔴 lostFocQuantity: ${salesmanPro.lostFocQuantity}");
+
     return PopScope(
       canPop: false,
       child: Consumer2<ServiceAgreementProviderForSE, SalesManProvider>(
@@ -185,9 +173,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                 title: appBarTitle,
                 fontSize: 16,
                 fontWeight: wt500,
-                onBackPressed: () {
-                  Navigator.pop(context);
-                },
+                // onBackPressed: () {
+                //   Navigator.pop(context);
+                // },
               ),
               body: Padding(
                 padding: const EdgeInsets.all(15.0),
@@ -1134,7 +1122,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                   children: [
                     Image.asset(
                       "assets/images/agitha.png",
-                      scale: 4,
+                      scale: 14,
                     ),
                     const SizedBox(
                       height: 2,
@@ -2462,9 +2450,11 @@ class InvoiceDocumentLayout extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.start,
               children: [
                   Container(
                     width: 175,
@@ -2622,42 +2612,42 @@ class InvoiceDocumentLayout extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  "Total Amount",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.black,
+                                  Text(
+                                    "Total Amount",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  "AED ${netTotal.toStringAsFixed(2)}",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.black,
+                                  Text(
+                                    "AED ${netTotal.toStringAsFixed(2)}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 6.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: 175,
-                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black, width: 0.8),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                        child: Text(
-                          amountToWords(netTotal),
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(
-                            fontSize: 7,
+                      const SizedBox(height: 8),
+                      Container(
+                        width: 140,
+                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.black, width: 0.8),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text(
+                            amountToWords(netTotal),
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              fontSize: 7,
                             fontWeight: FontWeight.w700,
                             color: Colors.black,
                           ),

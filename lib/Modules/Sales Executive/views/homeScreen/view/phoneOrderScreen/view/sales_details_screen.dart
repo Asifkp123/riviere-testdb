@@ -6859,7 +6859,7 @@ print(widget.newfrom);
     showConfirmationDialog(context);
     salesmanPro.setSaleInProgress(true);
     try {
-       salesmanPro.addDailySales(
+      await salesmanPro.addDailySales(
         context,
         widget.customerData,
         key,
