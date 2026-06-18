@@ -831,6 +831,7 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["CUSTOMER_PHONE"] = customerData.customerPhone;
     cancelMap["CUSTOMER_NAME"] = customerData.customerName;
     cancelMap["CUSTOMER_NAME"] = customerData.customerName;
+    cancelMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
     cancelMap["ROUTE_NUMBER"] = customerData.route;
     cancelMap["BUILDING_NAME"] = customerData.buildingName;
     cancelMap["BUILDING_NUMBER"] = customerData.buildingNumber;
@@ -2507,6 +2508,7 @@ class SalesManProvider extends ChangeNotifier {
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
             map["ORDER_STATUS"] ?? "",
+            map["PET_BOTTLE_CUSTOMER"] ?? "",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -4806,6 +4808,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneMap["CUSTOMER_CODE"] = customerData.customerCode;
     phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
     phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
+    phoneMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
     phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
     phoneMap["BUILDING_NAME"] = customerData.buildingName;
     phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;

@@ -654,44 +654,44 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   );
                 }),
                 sizedBoxHT25,
-                Consumer<SalesManProvider>(
-                    builder: (context21, salesmanPro, child) {
-                  return TextButton(
-                    // onPressed: (){},
-                    onPressed: !salesmanPro.canResendOtp
-                        ? () => salesmanPro.sendOTPForNewAgreement(
-                            context,
-                            phoneNumber,
-                            'ResendOtp',
-                            docId,
-                            customerId,
-                            fromWhere,
-                            userId,
-                            userName,
-                            userPhone,
-                            region,
-                            regionId,
-                            route,
-                            taskId,
-                            isFromTask,
-                            null)
-                        : null,
-                    child: Text(
-                      'Resend OTP',
-                      style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                          fontSize: font14,
-                          fontWeight: wt500,
-                          color: blue8ED0,
-                          decoration: TextDecoration.underline,
-                          decorationColor: blue8ED0,
-                          decorationThickness: 2,
-                          decorationStyle: TextDecorationStyle.solid,
-                        ),
-                      ),
-                    ),
-                  );
-                }),
+                // Consumer<SalesManProvider>(
+                //     builder: (context21, salesmanPro, child) {
+                //   return TextButton(
+                //     // onPressed: (){},
+                //     onPressed: !salesmanPro.canResendOtp
+                //         ? () => salesmanPro.sendOTPForNewAgreement(
+                //             context,
+                //             phoneNumber,
+                //             'ResendOtp',
+                //             docId,
+                //             customerId,
+                //             fromWhere,
+                //             userId,
+                //             userName,
+                //             userPhone,
+                //             region,
+                //             regionId,
+                //             route,
+                //             taskId,
+                //             isFromTask,
+                //             null)
+                //         : null,
+                //     child: Text(
+                //       'Resend OTP',
+                //       style: GoogleFonts.poppins(
+                //         textStyle: TextStyle(
+                //           fontSize: font14,
+                //           fontWeight: wt500,
+                //           color: blue8ED0,
+                //           decoration: TextDecoration.underline,
+                //           decorationColor: blue8ED0,
+                //           decorationThickness: 2,
+                //           decorationStyle: TextDecorationStyle.solid,
+                //         ),
+                //       ),
+                //     ),
+                //   );
+                // }),
               ],
             ),
           ],

@@ -84,7 +84,10 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-               // RescheduleDeliveryButton(phoneOrderId: customerData.phoneOrderId,)
+              customerData.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+              customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
+
+              // RescheduleDeliveryButton(phoneOrderId: customerData.phoneOrderId,)
             ],
           ),
           Row(
@@ -199,6 +202,9 @@ class RescheduledOrderCard extends StatelessWidget {
                   ],
                 ),
               ),
+              customerData.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+              customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
+
               // RescheduleDeliveryButton(phoneOrderId: customerData.phoneOrderId,)
             ],
           ),

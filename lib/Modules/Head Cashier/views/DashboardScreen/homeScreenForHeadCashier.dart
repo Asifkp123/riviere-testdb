@@ -56,7 +56,7 @@ import '../Cashiers/widgets/salesByCouponScreen.dart'
     show SalesByCouponDetailScreenForHeadCashier;
 import '../LoginScreen/loginScreenForHC.dart';
 
-const String localHeadCashierVersion = "1.0.0";
+const String localHeadCashierVersion = "1";
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;
@@ -328,12 +328,11 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       : SizedBox.shrink(),
                   const Spacer(),
                   sidebarProvider.selectedIndex == 0 ||
-                          sidebarProvider.selectedIndex == 4 &&
-                              sidebarProvider.showPaymentHistoryScreen ==
-                                  true &&
+                          sidebarProvider.showPaymentHistoryScreen ==
+                                  true ||
                               sidebarProvider
                                       .showCorporateCustomer2DetailScreen ==
-                                  true &&
+                                  true ||
                               sidebarProvider
                                       .showCorporateCustomerInvoiceScreen ==
                                   true

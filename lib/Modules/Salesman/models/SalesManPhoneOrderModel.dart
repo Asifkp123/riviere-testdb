@@ -42,6 +42,7 @@ class SalesManPhoneOrderModel {
   DateTime rescheduleDate;
   String customerMessage;
   String acknowledgmentStatus;
+  String isPetBottleCustomer;
 
 
   SalesManPhoneOrderModel(
@@ -84,6 +85,7 @@ class SalesManPhoneOrderModel {
       this.rescheduleDate,
       this.customerMessage,
       this.acknowledgmentStatus,
+      this.isPetBottleCustomer,
       );
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -164,6 +166,7 @@ class SalesManPhoneOrderModel {
       rescheduledDate,
       map["CUSTOMER_MESSAGE"] ?? "",
       map["ACKNOWLEDGMENT_STATUS"] ?? "PENDING",
+      map["PET_BOTTLE_CUSTOMER"] ?? "",
     );
   }
 }

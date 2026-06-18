@@ -34,39 +34,45 @@ class HomeContainer_Widget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Image.asset(
-                        items!.customerCategory == "Normal Customer"
-                            ? "assets/icons/user.png"
-                            : items!.customerCategory == "Corporate Customer"
-                                ? "assets/icons/corporate_cust.png"
-                                : items!.customerCategory == "Watchman"
-                                    ? "assets/icons/watchman_cust.png"
-                                    : "assets/icons/shop_cust.png",
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 3),
+                          child: Image.asset(
+                            items!.customerCategory == "Normal Customer"
+                                ? "assets/icons/user.png"
+                                : items!.customerCategory == "Corporate Customer"
+                                    ? "assets/icons/corporate_cust.png"
+                                    : items!.customerCategory == "Watchman"
+                                        ? "assets/icons/watchman_cust.png"
+                                        : "assets/icons/shop_cust.png",
 
-                        scale: 4, // Adjust scale as necessary
-                      ),
+                            scale: 4, // Adjust scale as necessary
+                          ),
+                        ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          child: Text_Widget(
+                            text: items!.customerCategory,
+                            fontSize: font11,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ],
                     ),
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                      child: Text_Widget(
-                        text: items!.customerCategory,
-                        fontSize: font11,
-                        color: blue3F9D,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  items!.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
+                  items!.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
+                ],
               ),
               const SizedBox(
                 child: Row(

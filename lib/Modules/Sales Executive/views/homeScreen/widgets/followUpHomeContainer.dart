@@ -188,22 +188,27 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
             sizedBoxHT8,
             Row(
               children: [
-                const Icon(
-                  Icons.corporate_fare_outlined,
-                  color: black0000,
-                  size: 24,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: SizedBox(
-                    width: width/1.35,
-                    child: Text_Widget(
-                      text: data!.buildingName,
-                      fontSize: font14,
-                      fontweight: wt500,
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.corporate_fare_outlined,
+                      color: black0000,
+                      size: 24,
                     ),
-                  ),
-                )
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: SizedBox(
+                        width: width/1.45,
+                        child: Text_Widget(
+                          text: data!.buildingName,
+                          fontSize: font14,
+                          fontweight: wt500,
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+                data!.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
               ],
             ),
             sizedBoxHT15,

@@ -606,7 +606,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               ),
                               sizedBoxWT3,
                               Text_Widget(
-                                text: 'Building',
+                                text: 'BLD',
                                 fontSize: font12,
                                 color: grey8181,
                               ),
@@ -665,6 +665,23 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             ),
                           ],
                         )),
+                        sizedBoxWT3,
+                        SizedBox(
+                          child: Row(
+                            children: [
+                              const Image(
+                                image: AssetImage('assets/petBottles/petBottleCustomerIcon.png'),
+                                width: 13,
+                              ),
+                              sizedBoxWT3,
+                              Text_Widget(
+                                text: 'PET',
+                                fontSize: font12,
+                                color: grey8181,
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
 

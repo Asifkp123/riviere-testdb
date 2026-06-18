@@ -190,27 +190,27 @@ class _OtpVerificationScreenStoreOperatorState
                       sizedBoxHT25,
 
                       // Resend OTP Button
-                      TextButton(
-                        onPressed: authProvider.canResendOtp
-                            ? () => authProvider.sendOTP(context,widget.addedById,widget.addedByName,widget.addedByPhone)
-                            : null,
-                        child: Text('Resend OTP',
-                            style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                fontSize: font14,
-                                fontWeight: wt500,
-                                color: authProvider.canResendOtp
-                                    ? blue8ED0
-                                    : Colors.grey,
-                                decoration: TextDecoration.underline,
-                                decorationColor: authProvider.canResendOtp
-                                    ? blue8ED0
-                                    : Colors.grey,
-                                decorationThickness: 2,
-                                decorationStyle: TextDecorationStyle.solid,
-                              ),
-                            )),
-                      ),
+                      // TextButton(
+                      //   onPressed: authProvider.canResendOtp
+                      //       ? () => authProvider.sendOTP(context,widget.addedById,widget.addedByName,widget.addedByPhone)
+                      //       : null,
+                      //   child: Text('Resend OTP',
+                      //       style: GoogleFonts.poppins(
+                      //         textStyle: TextStyle(
+                      //           fontSize: font14,
+                      //           fontWeight: wt500,
+                      //           color: authProvider.canResendOtp
+                      //               ? blue8ED0
+                      //               : Colors.grey,
+                      //           decoration: TextDecoration.underline,
+                      //           decorationColor: authProvider.canResendOtp
+                      //               ? blue8ED0
+                      //               : Colors.grey,
+                      //           decorationThickness: 2,
+                      //           decorationStyle: TextDecorationStyle.solid,
+                      //         ),
+                      //       )),
+                      // ),
 
                       sizedBoxHT25,
                     ],
