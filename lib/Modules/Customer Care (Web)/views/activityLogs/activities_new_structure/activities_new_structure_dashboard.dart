@@ -3564,7 +3564,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem('Booking Agent', _getAgentName(task))),
             Expanded(
-                child: _buildDetailItem('Booking Date',  DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(task.createdAt)))),
+                child: _buildDetailItem('Booking Date',  getBookingDateTime(task))),
             Expanded(
                 child: _buildAssignedToSection(task)),
             Expanded(
@@ -3845,7 +3845,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem('Booking Agent', activity.agentName),
                             const SizedBox(height: 16),
-                            _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
+                            _buildDetailItem('Booking Date',getBookingDateTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
                           ],
@@ -4258,7 +4258,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               const SizedBox(height: 16),
-              Expanded(child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
+              Expanded(child: _buildDetailItem('Booking Date', getBookingDateTime(activity))),
               const SizedBox(height: 16),
               Expanded(child: _buildDetailItem('Rescheduled Date',activity.rescheduledDate,)),
               const Expanded(child: SizedBox()),
@@ -4365,7 +4365,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
-                  child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
+                  child: _buildDetailItem('Booking Date',getBookingDateTime(activity))),
               Expanded(
                   child: _buildAssignedToSection(activity)),
               Expanded(
@@ -4537,7 +4537,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     children: [
                       _buildDetailItem('Booking Agent', activity.agentName),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
+                      _buildDetailItem('Booking Date', getBookingDateTime(activity)),
                       const SizedBox(height: 16),
                       _buildAssignedToSection(activity),
                     ],
@@ -4760,7 +4760,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   children: [
                     _buildDetailItem('Booking Agent', activity.agentName),
                     const SizedBox(height: 8),
-                    _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
+                    _buildDetailItem('Booking Date', getBookingDateTime(activity)),
                   const SizedBox(height: 8),
                     _buildDetailItem('Rescheduled Date', activity.rescheduledDate),
                   ],
@@ -4881,7 +4881,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   children: [
                     _buildDetailItem('Booking Agent', activity.agentName),
                     const SizedBox(height: 8),
-                    _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt))),
+                    _buildDetailItem('Booking Date', getBookingDateTime(activity)),
                   ],
                 ),
               ),
@@ -4996,7 +4996,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
-                  child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
+                  child: _buildDetailItem('Booking Date',getBookingDateTime(activity))),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
@@ -5518,7 +5518,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem('Booking Agent', activity.agentName)),
             Expanded(
-                child: _buildDetailItem('Booking Date', DateFormat('dd MMMM yyyy  hh:mm a').format(DateTime.parse(activity.createdAt)))),
+                child: _buildDetailItem('Booking Date', getBookingDateTime(activity))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
             const Expanded(child: SizedBox()),
 
@@ -5851,7 +5851,32 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       ),
     );
   }
+  String getBookingDateTime(ActivityModel task) {
+    try {
+      final dateTs = int.tryParse(task.date.toString());
+      final timeTs = int.tryParse(task.time.toString());
 
+      DateTime? dateTime;
+
+      if (dateTs != null) {
+        dateTime = dateTs.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(dateTs * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(dateTs);
+      } else if (timeTs != null) {
+        dateTime = timeTs.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(timeTs * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(timeTs);
+      }
+
+      if (dateTime != null) {
+        return DateFormat('d M yyyy  hh:mm a').format(dateTime);
+      }
+
+      return '${task.date}  ${task.time}';
+    } catch (e) {
+      return '${task.date}  ${task.time}';
+    }
+  }
   Widget _buildDetailItemList(
       String label,
       List<String> values, {
