@@ -19485,9 +19485,11 @@ class AdminProvider with ChangeNotifier {
   bool hasShiftedCustomerActiveFilters({
     String? queryText,
     String? regionQuery,
+    String? shiftedRegionQuery,
     String? callType,
     String? customerTypeQuery,
     String? routeNumber,
+    String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -19499,6 +19501,8 @@ class AdminProvider with ChangeNotifier {
       routeNumber,
       fromDate,
       toDate,
+      shiftedRegionQuery,
+      shiftedRouteNumber
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -19520,8 +19524,10 @@ class AdminProvider with ChangeNotifier {
   Future<void> fetchInitialShiftedCustomerReport({
     String? queryText,
     String? regionQuery,
+    String? shiftedRegionQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -19558,6 +19564,8 @@ class AdminProvider with ChangeNotifier {
           routeNumber: routeNumber,
           fromDate: fromDate,
           toDate: toDate,
+          shiftedRegionQuery: shiftedRegionQuery,
+          shiftedRouteNumber: shiftedRouteNumber,
           page: 0,
         );
         print(results);
@@ -19576,10 +19584,12 @@ class AdminProvider with ChangeNotifier {
   Future<void> fetchShiftedCustomerReportAtPage(
     int pageIndex, {
     String? queryText,
+    String? shiftedRegionQuery,
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -19596,6 +19606,8 @@ class AdminProvider with ChangeNotifier {
         queryText: queryText,
         routeNumber: routeNumber,
         regionQuery: regionQuery,
+        shiftedRouteNumber: shiftedRouteNumber,
+        shiftedRegionQuery: shiftedRegionQuery,
         customerTypeQuery: customerTypeQuery,
         fromDate: fromDate,
         toDate: toDate,
@@ -19614,8 +19626,10 @@ class AdminProvider with ChangeNotifier {
     String? callType,
     String? queryText,
     String? regionQuery,
+    String? shiftedRegionQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -19629,6 +19643,9 @@ class AdminProvider with ChangeNotifier {
         'REGION': (regionQuery != null && regionQuery != "Region")
             ? regionQuery
             : null,
+        'SHIFTED_REGION': (shiftedRegionQuery != null && shiftedRegionQuery != "Region")
+            ? shiftedRegionQuery
+            : null,
         'CUSTOMER_CATEGORY':
             (customerTypeQuery != null && customerTypeQuery != "Customer Type")
                 ? customerTypeQuery
@@ -19637,6 +19654,11 @@ class AdminProvider with ChangeNotifier {
                 routeNumber.trim().isNotEmpty &&
                 routeNumber != "Route")
             ? routeNumber
+            : null,
+        'SHIFTED_ROUTE': (shiftedRouteNumber != null &&
+            shiftedRouteNumber.trim().isNotEmpty &&
+            shiftedRouteNumber != "Route")
+            ? shiftedRouteNumber
             : null,
       };
 
@@ -19699,8 +19721,10 @@ if(!isFromExcel) {
     String? callType,
     String? queryText,
     String? regionQuery,
+    String? shiftedRegionQuery,
     String? customerTypeQuery,
     String? routeNumber,
+    String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -19714,8 +19738,10 @@ if(!isFromExcel) {
         callType: callType,
         queryText: queryText,
         regionQuery: regionQuery,
+        shiftedRegionQuery: shiftedRegionQuery,
         customerTypeQuery: customerTypeQuery,
         routeNumber: routeNumber,
+        shiftedRouteNumber: shiftedRouteNumber,
         fromDate: fromDate,
         toDate: toDate,
         page: page,
@@ -19793,8 +19819,10 @@ if(!isFromExcel) {
     }
     final allData = await getAllFilteredShiftedCustomers(
       routeNumber: selectedRouteNoForReport,
+      shiftedRouteNumber: selectedShiftedRouteNoForReport,
       customerTypeQuery: selectedCustomerTypeForReport,
       regionQuery: selectedRegionForCustomerReport,
+      shiftedRegionQuery: selectedShiftedRegionForCustomerReport,
       queryText: shiftedCustomerSearchController.text,
       callType: 'SHIFT_LOCATION',
       fromDate: fromDate,
@@ -19899,6 +19927,8 @@ if(!isFromExcel) {
   void refreshShiftedCustomerReport() {
     selectedRegionForCustomerReport = '';
     _selectedRouteNoForReport = '';
+    selectedShiftedRegionForCustomerReport = '';
+    _selectedShiftedRouteNoForReport = '';
     selectedCustomerTypeForReport = '';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
@@ -21589,6 +21619,7 @@ if(!isFromExcel) {
   }
 
   String selectedRegionForCustomerReport = 'Region';
+  String selectedShiftedRegionForCustomerReport = '';
   List<String> availableRoutes = [];
   List<String> regionListForRepost = ['Region'];
 
@@ -21811,6 +21842,12 @@ if(!isFromExcel) {
     notifyListeners(); // ✅ This tells all listeners to rebuild
     print('$selectedRegionForCustomerReport regionnnn');
   }
+  void onShiftedRegionChanged(String region) {
+    selectedShiftedRegionForCustomerReport = region;
+    _selectedShiftedRouteNoForReport = '';
+    notifyListeners(); // ✅ This tells all listeners to rebuild
+    print('$selectedShiftedRegionForCustomerReport regionnnn');
+  }
 
   void onRegionNewEnquiryChanged(String region) {
     selectedRegionForCustomerReport = region;
@@ -21827,16 +21864,24 @@ if(!isFromExcel) {
   }
 
   String _selectedRouteNoForReport = 'Route';
+  String _selectedShiftedRouteNoForReport = 'Route';
   String _selectedRouteNoForDsr = 'Route';
 
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
+  String get selectedShiftedRouteNoForReport => _selectedShiftedRouteNoForReport;
   String get selectedRouteNoForDsr => _selectedRouteNoForDsr;
 
   void setSelectedRouteForCustomerReport(String route) {
     routeNumberController.clear();
     _selectedRouteNoForReport = route;
     notifyListeners();
-  }  void setSelectedRouteForDsr(String route) {
+  }
+  void setSelectedShiftedRouteForCustomerReport(String route) {
+    routeNumberController.clear();
+    _selectedShiftedRouteNoForReport = route;
+    notifyListeners();
+  }
+  void setSelectedRouteForDsr(String route) {
     routeNumberController.clear();
     _selectedRouteNoForDsr = route;
     notifyListeners();
