@@ -5854,6 +5854,7 @@ class CashierProvider with ChangeNotifier {
       Set<String> allPrices = {};
       Set<String> allCoupons = {};
       Set<String> allCouponBookHeaders = {};
+      Set<String> allProducts = {};
 
       for (var staff in staffToProcess) {
         staffData[staff.staffId] = {
@@ -5865,10 +5866,14 @@ class CashierProvider with ChangeNotifier {
           'lossChargesAmnt': 0.0,
           'coolerQty': 0.0,
           'coolerAmnt': 0.0,
+          'pumpQty': 0.0,
           'pumpAmnt': 0.0,
+          'dispenserQty': 0.0,
           'dispenserAmnt': 0.0,
+          'petBottleTissueQty': 0.0,
           'petBottleTissueAmnt': 0.0,
           'totalSalesAmount': 0.0,
+          'products': <String, Map<String, double>>{},
         };
       }
 
@@ -6109,11 +6114,17 @@ class CashierProvider with ChangeNotifier {
               allCoupons.add(couponName);
               var staffEntry = staffData[staffId]!;
               if (!staffEntry.containsKey('coupons')) {
-                staffEntry['coupons'] = <String, double>{};
+                staffEntry['coupons'] = <String, Map<String, double>>{};
               }
-              var coupons = staffEntry['coupons'] as Map<String, double>;
-              coupons[couponName] =
-                  (coupons[couponName] ?? 0) + redeemedCount.toDouble();
+              var coupons = staffEntry['coupons'] as Map<String, Map<String, double>>;
+              if (!coupons.containsKey(couponName)) {
+                coupons[couponName] = {'QTY': 0.0, 'AMT': 0.0};
+              }
+              double leafPrice = double.tryParse(couponData["leaf_price"]?.toString() ?? "0") ?? 0.0;
+              double totalAmount = double.tryParse(couponData["total_amount"]?.toString() ?? "0") ?? (leafPrice * redeemedCount);
+
+              coupons[couponName]!['QTY'] = coupons[couponName]!['QTY']! + redeemedCount.toDouble();
+              coupons[couponName]!['AMT'] = coupons[couponName]!['AMT']! + totalAmount;
             }
           }
         } else if (data.containsKey("COUPON_DATA") &&
@@ -6129,10 +6140,17 @@ class CashierProvider with ChangeNotifier {
               allCoupons.add(couponName);
               var staffEntry = staffData[staffId]!;
               if (!staffEntry.containsKey('coupons')) {
-                staffEntry['coupons'] = <String, double>{};
+                staffEntry['coupons'] = <String, Map<String, double>>{};
               }
-              var coupons = staffEntry['coupons'] as Map<String, double>;
-              coupons[couponName] = (coupons[couponName] ?? 0) + qty;
+              var coupons = staffEntry['coupons'] as Map<String, Map<String, double>>;
+              if (!coupons.containsKey(couponName)) {
+                coupons[couponName] = {'QTY': 0.0, 'AMT': 0.0};
+              }
+              double price = double.tryParse(couponData["PRICE"]?.toString() ?? "0") ?? 0.0;
+              double totalAmount = double.tryParse(couponData["COUPON_VAT_AMOUNT_TOTAL"]?.toString() ?? "0") ?? (price * qty);
+
+              coupons[couponName]!['QTY'] = coupons[couponName]!['QTY']! + qty;
+              coupons[couponName]!['AMT'] = coupons[couponName]!['AMT']! + totalAmount;
             }
           }
         } else if (coupon > 0) {
@@ -6141,10 +6159,17 @@ class CashierProvider with ChangeNotifier {
           allCoupons.add(couponName);
           var staffEntry = staffData[staffId]!;
           if (!staffEntry.containsKey('coupons')) {
-            staffEntry['coupons'] = <String, double>{};
+            staffEntry['coupons'] = <String, Map<String, double>>{};
           }
-          var coupons = staffEntry['coupons'] as Map<String, double>;
-          coupons[couponName] = (coupons[couponName] ?? 0) + coupon;
+          var coupons = staffEntry['coupons'] as Map<String, Map<String, double>>;
+          if (!coupons.containsKey(couponName)) {
+            coupons[couponName] = {'QTY': 0.0, 'AMT': 0.0};
+          }
+          double price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+          double totalAmount = coupon * price;
+
+          coupons[couponName]!['QTY'] = coupons[couponName]!['QTY']! + coupon;
+          coupons[couponName]!['AMT'] = coupons[couponName]!['AMT']! + totalAmount;
         }
 
         // Process Coupon Book Data
@@ -6166,11 +6191,15 @@ class CashierProvider with ChangeNotifier {
                 allCouponBookHeaders.add(header);
                 var staffEntry = staffData[staffId]!;
                 if (!staffEntry.containsKey('couponBooks')) {
-                  staffEntry['couponBooks'] = <String, double>{};
+                  staffEntry['couponBooks'] = <String, Map<String, double>>{};
                 }
                 var couponBooks =
-                    staffEntry['couponBooks'] as Map<String, double>;
-                couponBooks[header] = (couponBooks[header] ?? 0) + 1;
+                    staffEntry['couponBooks'] as Map<String, Map<String, double>>;
+                if (!couponBooks.containsKey(header)) {
+                  couponBooks[header] = {'QTY': 0.0, 'AMT': 0.0};
+                }
+                couponBooks[header]!['QTY'] = couponBooks[header]!['QTY']! + 1;
+                couponBooks[header]!['AMT'] = couponBooks[header]!['AMT']! + price;
               }
             }
           }
@@ -6235,23 +6264,18 @@ class CashierProvider with ChangeNotifier {
                 String nameUpper = name.toUpperCase();
                 String categoryUpper = category.toUpperCase();
 
-                if (nameUpper.contains("MANUAL PUMP")) {
-                  staffEntry['pumpAmnt'] =
-                      (staffEntry['pumpAmnt'] as double) + vatAmount;
-                } else if (nameUpper.contains("MINI WATER DISPENSER")) {
-                  staffEntry['dispenserAmnt'] =
-                      (staffEntry['dispenserAmnt'] as double) + vatAmount;
-                } else if (categoryUpper
-                        .replaceAll(" ", "")
-                        .contains("PETBOTTLE") ||
-                    categoryUpper.contains("TISSUE")) {
-                  staffEntry['petBottleTissueAmnt'] =
-                      (staffEntry['petBottleTissueAmnt'] as double) + vatAmount;
-                } else if (nameUpper.contains("HOT & COOL DISPENSER")) {
-                  staffEntry['coolerQty'] =
-                      (staffEntry['coolerQty'] as double) + qty;
-                  staffEntry['coolerAmnt'] =
-                      (staffEntry['coolerAmnt'] as double) + vatAmount;
+                String prodName = name.trim().toUpperCase();
+                if (prodName.isNotEmpty && qty > 0) {
+                  allProducts.add(prodName);
+                  if (!staffEntry.containsKey('products')) {
+                    staffEntry['products'] = <String, Map<String, double>>{};
+                  }
+                  var prods = staffEntry['products'] as Map<String, Map<String, double>>;
+                  if (!prods.containsKey(prodName)) {
+                    prods[prodName] = {'QTY': 0.0, 'AMT': 0.0};
+                  }
+                  prods[prodName]!['QTY'] = prods[prodName]!['QTY']! + qty;
+                  prods[prodName]!['AMT'] = prods[prodName]!['AMT']! + vatAmount;
                 }
               }
             }
@@ -6270,14 +6294,30 @@ class CashierProvider with ChangeNotifier {
       List<String> sortedCouponBookHeaders = List.from(allCouponBookHeaders);
       sortedCouponBookHeaders.sort();
 
+      List<String> sortedProductHeaders = List.from(allProducts);
+      sortedProductHeaders.sort();
+
       List<Map<String, dynamic>> dataRows = [];
       Map<String, double> columnTotals = {};
 
       // Initialize Totals
       columnTotals['total'] = 0;
-      for (var price in sortedPrices) columnTotals[price] = 0;
-      for (var cpn in sortedCouponHeaders) columnTotals[cpn] = 0;
-      for (var cbk in sortedCouponBookHeaders) columnTotals[cbk] = 0;
+      for (var price in sortedPrices) {
+        columnTotals['${price}_QTY'] = 0;
+        columnTotals['${price}_AMT'] = 0;
+      }
+      for (var cpn in sortedCouponHeaders) {
+        columnTotals['${cpn}_QTY'] = 0;
+        columnTotals['${cpn}_AMT'] = 0;
+      }
+      for (var cbk in sortedCouponBookHeaders) {
+        columnTotals['${cbk}_QTY'] = 0;
+        columnTotals['${cbk}_AMT'] = 0;
+      }
+      for (var prod in sortedProductHeaders) {
+        columnTotals['${prod}_QTY'] = 0;
+        columnTotals['${prod}_AMT'] = 0;
+      }
       List<String> focHeaders = ['OTHER FOC', 'M-FOC'];
       for (var foc in focHeaders) columnTotals[foc] = 0;
 
@@ -6286,22 +6326,6 @@ class CashierProvider with ChangeNotifier {
       columnTotals['DEPOSIT_AMNT'] = 0;
       columnTotals['LOSS_QTY'] = 0;
       columnTotals['LOSS_AMNT'] = 0;
-      columnTotals['COOLER_QTY'] = 0;
-      columnTotals['COOLER_AMNT'] = 0;
-      columnTotals['PUMP_AMNT'] = 0;
-      columnTotals['DISPENSER_AMNT'] = 0;
-      columnTotals['PET_TISSUE_QTY'] = 0;
-      columnTotals['TOTAL_SALES'] = 0;
-
-      columnTotals['DEPOSIT_QTY'] = 0;
-      columnTotals['DEPOSIT_AMNT'] = 0;
-      columnTotals['LOSS_QTY'] = 0;
-      columnTotals['LOSS_AMNT'] = 0;
-      columnTotals['COOLER_QTY'] = 0;
-      columnTotals['COOLER_AMNT'] = 0;
-      columnTotals['PUMP_AMNT'] = 0;
-      columnTotals['DISPENSER_AMNT'] = 0;
-      columnTotals['PET_TISSUE_QTY'] = 0;
       columnTotals['TOTAL_SALES'] = 0;
 
       for (var staff in staffToProcess) {
@@ -6320,35 +6344,38 @@ class CashierProvider with ChangeNotifier {
         double total5GallonSalesAmount = 0.0;
         for (var price in sortedPrices) {
           double qty = prices[price] ?? 0;
-          row[price] = qty;
-          columnTotals[price] = (columnTotals[price]!) + qty;
-
           double numericPrice = double.tryParse(price) ?? 0.0;
-          total5GallonSalesAmount += (qty * numericPrice);
+          double amt = qty * numericPrice;
+          row['${price}_QTY'] = qty;
+          row['${price}_AMT'] = amt;
+          columnTotals['${price}_QTY'] = (columnTotals['${price}_QTY']!) + qty;
+          columnTotals['${price}_AMT'] = (columnTotals['${price}_AMT']!) + amt;
+
+          total5GallonSalesAmount += amt;
         }
 
-        Map<String, double> coupons =
-            (entry['coupons'] as Map<String, double>?) ?? {};
+        Map<String, Map<String, double>> coupons =
+            (entry['coupons'] as Map<String, Map<String, double>>?) ?? {};
         for (var cpn in sortedCouponHeaders) {
-          double qty = coupons[cpn] ?? 0;
-          row[cpn] = qty;
-          columnTotals[cpn] = (columnTotals[cpn]!) + qty;
+          double qty = coupons[cpn]?['QTY'] ?? 0;
+          double amt = coupons[cpn]?['AMT'] ?? 0;
+          row['${cpn}_QTY'] = qty;
+          row['${cpn}_AMT'] = amt;
+          columnTotals['${cpn}_QTY'] = (columnTotals['${cpn}_QTY']!) + qty;
+          columnTotals['${cpn}_AMT'] = (columnTotals['${cpn}_AMT']!) + amt;
         }
 
-        Map<String, double> couponBooks =
-            (entry['couponBooks'] as Map<String, double>?) ?? {};
+        Map<String, Map<String, double>> couponBooks =
+            (entry['couponBooks'] as Map<String, Map<String, double>>?) ?? {};
         double totalCouponBookAmount = 0;
         for (var cbk in sortedCouponBookHeaders) {
-          double qty = couponBooks[cbk] ?? 0;
-          row[cbk] = qty;
-          columnTotals[cbk] = (columnTotals[cbk]!) + qty;
-          try {
-            var parts = cbk.split(' - ');
-            if (parts.length > 1) {
-              double price = double.parse(parts.last.trim());
-              totalCouponBookAmount += (qty * price);
-            }
-          } catch (e) {}
+          double qty = couponBooks[cbk]?['QTY'] ?? 0;
+          double amt = couponBooks[cbk]?['AMT'] ?? 0;
+          row['${cbk}_QTY'] = qty;
+          row['${cbk}_AMT'] = amt;
+          columnTotals['${cbk}_QTY'] = (columnTotals['${cbk}_QTY']!) + qty;
+          columnTotals['${cbk}_AMT'] = (columnTotals['${cbk}_AMT']!) + amt;
+          totalCouponBookAmount += amt;
         }
 
         Map<String, double> focs = (entry['foc'] as Map<String, double>?) ?? {};
@@ -6362,20 +6389,25 @@ class CashierProvider with ChangeNotifier {
         double depositAmnt = (entry['depositAmount'] as double?) ?? 0;
         double lossQty = (entry['lossChargesQty'] as double?) ?? 0;
         double lossAmnt = (entry['lossChargesAmnt'] as double?) ?? 0;
-        double coolerQty = (entry['coolerQty'] as double?) ?? 0;
-        double coolerAmnt = (entry['coolerAmnt'] as double?) ?? 0;
-        double pumpAmnt = (entry['pumpAmnt'] as double?) ?? 0;
-        double dispenserAmnt = (entry['dispenserAmnt'] as double?) ?? 0;
-        double petTissueAmnt = (entry['petBottleTissueAmnt'] as double?) ?? 0;
+
+        Map<String, Map<String, double>> prods =
+            (entry['products'] as Map<String, Map<String, double>>?) ?? {};
+        double totalProductsAmount = 0.0;
+        for (var prod in sortedProductHeaders) {
+          double qty = prods[prod]?['QTY'] ?? 0;
+          double amt = prods[prod]?['AMT'] ?? 0;
+          row['${prod}_QTY'] = qty;
+          row['${prod}_AMT'] = amt;
+          columnTotals['${prod}_QTY'] = (columnTotals['${prod}_QTY']!) + qty;
+          columnTotals['${prod}_AMT'] = (columnTotals['${prod}_AMT']!) + amt;
+          totalProductsAmount += amt;
+        }
 
         double finalTotal = total5GallonSalesAmount +
             totalCouponBookAmount +
             depositAmnt +
             lossAmnt +
-            coolerAmnt +
-            pumpAmnt +
-            dispenserAmnt +
-            petTissueAmnt;
+            totalProductsAmount;
 
         row['DEPOSIT_QTY'] = depositQty;
         row['DEPOSIT_AMNT'] = depositAmnt;
@@ -6389,23 +6421,6 @@ class CashierProvider with ChangeNotifier {
         columnTotals['LOSS_QTY'] = (columnTotals['LOSS_QTY']!) + lossQty;
         columnTotals['LOSS_AMNT'] = (columnTotals['LOSS_AMNT']!) + lossAmnt;
 
-        row['COOLER_QTY'] = coolerQty;
-        row['COOLER_AMNT'] = coolerAmnt;
-        columnTotals['COOLER_QTY'] = (columnTotals['COOLER_QTY']!) + coolerQty;
-        columnTotals['COOLER_AMNT'] =
-            (columnTotals['COOLER_AMNT']!) + coolerAmnt;
-
-        row['PUMP_AMNT'] = pumpAmnt;
-        columnTotals['PUMP_AMNT'] = (columnTotals['PUMP_AMNT']!) + pumpAmnt;
-
-        row['DISPENSER_AMNT'] = dispenserAmnt;
-        columnTotals['DISPENSER_AMNT'] =
-            (columnTotals['DISPENSER_AMNT']!) + dispenserAmnt;
-
-        row['PET_TISSUE_QTY'] = petTissueAmnt;
-        columnTotals['PET_TISSUE_QTY'] =
-            (columnTotals['PET_TISSUE_QTY']!) + petTissueAmnt;
-
         row['TOTAL_SALES'] = finalTotal;
         columnTotals['TOTAL_SALES'] =
             (columnTotals['TOTAL_SALES']!) + finalTotal;
@@ -6418,6 +6433,7 @@ class CashierProvider with ChangeNotifier {
           couponHeaders: sortedCouponHeaders,
           couponBookHeaders: sortedCouponBookHeaders,
           focHeaders: focHeaders,
+          productHeaders: sortedProductHeaders,
           dataRows: dataRows,
           columnTotals: columnTotals);
     } catch (e) {
@@ -6475,6 +6491,7 @@ class CashierProvider with ChangeNotifier {
           couponHeaders: data['couponHeaders'],
           couponBookHeaders: data['couponBookHeaders'],
           focHeaders: data['focHeaders'],
+          productHeaders: data['productHeaders'],
           dataRows: data['dataRows'],
           columnTotals: data['columnTotals'],
         );
@@ -6895,6 +6912,7 @@ class CashierProvider with ChangeNotifier {
       Set<String> allPrices = {};
       Set<String> allCoupons = {};
       Set<String> allCouponBookHeaders = {};
+      Set<String> allProducts = {};
 
       Map<String, String> executiveNames = {};
       Map<String, String> executiveIds = {};
@@ -6939,15 +6957,18 @@ class CashierProvider with ChangeNotifier {
             'lossChargesAmnt': 0.0,
             'coolerQty': 0.0,
             'coolerAmnt': 0.0,
+            'pumpQty': 0.0,
             'pumpAmnt': 0.0,
+            'dispenserQty': 0.0,
             'dispenserAmnt': 0.0,
             'petBottleTissueQty': 0.0,
             'petBottleTissueAmount': 0.0,
             'totalSalesAmount': 0.0,
             'depositQty': 0.0,
             'depositAmount': 0.0,
-            'coupons': <String, double>{},
-            'couponBooks': <String, double>{},
+            'coupons': <String, Map<String, double>>{},
+            'couponBooks': <String, Map<String, double>>{},
+            'products': <String, Map<String, double>>{},
             'foc': {
               'OTHER FOC': 0.0,
               'M-FOC': 0.0,
@@ -7087,8 +7108,15 @@ class CashierProvider with ChangeNotifier {
             if (name.isNotEmpty && qty > 0) {
               allCoupons.add(name);
 
-              var coupons = entry['coupons'] as Map<String, double>;
-              coupons[name] = (coupons[name] ?? 0) + qty;
+              var coupons = entry['coupons'] as Map<String, Map<String, double>>;
+              if (!coupons.containsKey(name)) {
+                coupons[name] = {'QTY': 0.0, 'AMT': 0.0};
+              }
+              double leafPrice = double.tryParse(cDoc["leaf_price"]?.toString() ?? "0") ?? 0.0;
+              double totalAmount = double.tryParse(cDoc["total_amount"]?.toString() ?? "0") ?? (leafPrice * qty);
+
+              coupons[name]!['QTY'] = coupons[name]!['QTY']! + qty;
+              coupons[name]!['AMT'] = coupons[name]!['AMT']! + totalAmount;
             }
           }
         }
@@ -7114,8 +7142,12 @@ class CashierProvider with ChangeNotifier {
 
                 allCouponBookHeaders.add(header);
 
-                var cbs = entry['couponBooks'] as Map<String, double>;
-                cbs[header] = (cbs[header] ?? 0) + 1;
+                var cbs = entry['couponBooks'] as Map<String, Map<String, double>>;
+                if (!cbs.containsKey(header)) {
+                  cbs[header] = {'QTY': 0.0, 'AMT': 0.0};
+                }
+                cbs[header]!['QTY'] = cbs[header]!['QTY']! + 1;
+                cbs[header]!['AMT'] = cbs[header]!['AMT']! + price;
               }
             }
           }
@@ -7166,18 +7198,18 @@ class CashierProvider with ChangeNotifier {
                 double vat =
                     ((prod["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0) as num).toDouble();
 
-                if (name.contains("MANUAL PUMP")) {
-                  entry['pumpAmnt'] += vat;
-                } else if (name.contains("MINI WATER DISPENSER")) {
-                  entry['dispenserAmnt'] += vat;
-                } else if (cat.contains("PET") ||
-                    name.contains("PET") ||
-                    name.contains("TISSUE")) {
-                  entry['petBottleTissueQty'] += q;
-                  entry['petBottleTissueAmount'] += vat;
-                } else if (name.contains("HOT & COOL DISPENSER")) {
-                  entry['coolerQty'] += q;
-                  entry['coolerAmnt'] += vat;
+                final prodName = name.trim().toUpperCase();
+                if (prodName.isNotEmpty && q > 0) {
+                  allProducts.add(prodName);
+                  if (!entry.containsKey('products')) {
+                    entry['products'] = <String, Map<String, double>>{};
+                  }
+                  final prods = entry['products'] as Map<String, Map<String, double>>;
+                  if (!prods.containsKey(prodName)) {
+                    prods[prodName] = {'QTY': 0.0, 'AMT': 0.0};
+                  }
+                  prods[prodName]!['QTY'] = prods[prodName]!['QTY']! + q;
+                  prods[prodName]!['AMT'] = prods[prodName]!['AMT']! + vat;
                 }
               }
             }
@@ -7191,6 +7223,7 @@ class CashierProvider with ChangeNotifier {
 
       List<String> sortedCoupons = allCoupons.toList()..sort();
       List<String> sortedCouponBooks = allCouponBookHeaders.toList()..sort();
+      List<String> sortedProductHeaders = allProducts.toList()..sort();
       List<String> focHeaders = ['OTHER FOC', 'M-FOC'];
 
       List<Map<String, dynamic>> finalRows = [];
@@ -7200,17 +7233,24 @@ class CashierProvider with ChangeNotifier {
         'DEPOSIT_AMNT': 0.0,
         'LOSS_QTY': 0.0,
         'LOSS_AMNT': 0.0,
-        'COOLER_QTY': 0.0,
-        'COOLER_AMNT': 0.0,
-        'PUMP_AMNT': 0.0,
-        'DISPENSER_AMNT': 0.0,
-        'PET_TISSUE_QTY': 0.0,
-        'PET_TISSUE_AMNT': 0.0,
         'TOTAL_SALES': 0.0,
       };
-      for (var p in sortedPrices) colTotals[p] = 0.0;
-      for (var c in sortedCoupons) colTotals[c] = 0.0;
-      for (var cb in sortedCouponBooks) colTotals[cb] = 0.0;
+      for (var p in sortedPrices) {
+        colTotals['${p}_QTY'] = 0.0;
+        colTotals['${p}_AMT'] = 0.0;
+      }
+      for (var c in sortedCoupons) {
+        colTotals['${c}_QTY'] = 0.0;
+        colTotals['${c}_AMT'] = 0.0;
+      }
+      for (var cb in sortedCouponBooks) {
+        colTotals['${cb}_QTY'] = 0.0;
+        colTotals['${cb}_AMT'] = 0.0;
+      }
+      for (var prod in sortedProductHeaders) {
+        colTotals['${prod}_QTY'] = 0.0;
+        colTotals['${prod}_AMT'] = 0.0;
+      }
       for (var f in focHeaders) colTotals[f] = 0.0;
 
       for (var entry in routeData.values) {
@@ -7222,28 +7262,36 @@ class CashierProvider with ChangeNotifier {
 
         for (var p in sortedPrices) {
           double val = entry['prices'][p] ?? 0;
-          row[p] = val;
-          colTotals[p] = (colTotals[p]!) + val;
+          double price = double.tryParse(p) ?? 0.0;
+          double amt = val * price;
+          row['${p}_QTY'] = val;
+          row['${p}_AMT'] = amt;
+          colTotals['${p}_QTY'] = (colTotals['${p}_QTY']!) + val;
+          colTotals['${p}_AMT'] = (colTotals['${p}_AMT']!) + amt;
         }
 
+        Map<String, Map<String, double>> coupons =
+            (entry['coupons'] as Map<String, Map<String, double>>?) ?? {};
         for (var c in sortedCoupons) {
-          double val = entry['coupons'][c] ?? 0;
-          row[c] = val;
-          colTotals[c] = (colTotals[c]!) + val;
+          double qty = coupons[c]?['QTY'] ?? 0;
+          double amt = coupons[c]?['AMT'] ?? 0;
+          row['${c}_QTY'] = qty;
+          row['${c}_AMT'] = amt;
+          colTotals['${c}_QTY'] = (colTotals['${c}_QTY']!) + qty;
+          colTotals['${c}_AMT'] = (colTotals['${c}_AMT']!) + amt;
         }
 
+        Map<String, Map<String, double>> couponBooks =
+            (entry['couponBooks'] as Map<String, Map<String, double>>?) ?? {};
         double cbAmt = 0;
         for (var cb in sortedCouponBooks) {
-          double val = entry['couponBooks'][cb] ?? 0;
-          row[cb] = val;
-          colTotals[cb] = (colTotals[cb]!) + val;
-
-          try {
-            var parts = cb.split(' - ');
-            if (parts.length > 1) {
-              cbAmt += (val * double.parse(parts.last));
-            }
-          } catch (_) {}
+          double qty = couponBooks[cb]?['QTY'] ?? 0;
+          double amt = couponBooks[cb]?['AMT'] ?? 0;
+          row['${cb}_QTY'] = qty;
+          row['${cb}_AMT'] = amt;
+          colTotals['${cb}_QTY'] = (colTotals['${cb}_QTY']!) + qty;
+          colTotals['${cb}_AMT'] = (colTotals['${cb}_AMT']!) + amt;
+          cbAmt += amt;
         }
 
         for (var f in focHeaders) {
@@ -7252,36 +7300,34 @@ class CashierProvider with ChangeNotifier {
           colTotals[f] = (colTotals[f]!) + val;
         }
 
+        Map<String, Map<String, double>> prods =
+            (entry['products'] as Map<String, Map<String, double>>?) ?? {};
+        double totalProductsAmount = 0.0;
+        for (var prod in sortedProductHeaders) {
+          double qty = prods[prod]?['QTY'] ?? 0;
+          double amt = prods[prod]?['AMT'] ?? 0;
+          row['${prod}_QTY'] = qty;
+          row['${prod}_AMT'] = amt;
+          colTotals['${prod}_QTY'] = (colTotals['${prod}_QTY']!) + qty;
+          colTotals['${prod}_AMT'] = (colTotals['${prod}_AMT']!) + amt;
+          totalProductsAmount += amt;
+        }
+
         row['DEPOSIT_QTY'] = entry['depositQty'];
         row['DEPOSIT_AMNT'] = entry['depositAmount'];
         row['LOSS_QTY'] = entry['lossChargesQty'];
         row['LOSS_AMNT'] = entry['lossChargesAmnt'];
-        row['COOLER_QTY'] = entry['coolerQty'];
-        row['COOLER_AMNT'] = entry['coolerAmnt'];
-        row['PUMP_AMNT'] = entry['pumpAmnt'];
-        row['DISPENSER_AMNT'] = entry['dispenserAmnt'];
-        row['PET_TISSUE_QTY'] = entry['petBottleTissueQty'];
-        row['PET_TISSUE_AMNT'] = entry['petBottleTissueAmount'];
 
         colTotals['DEPOSIT_QTY'] = (colTotals['DEPOSIT_QTY']!) + entry['depositQty'];
         colTotals['DEPOSIT_AMNT'] = (colTotals['DEPOSIT_AMNT']!) + entry['depositAmount'];
         colTotals['LOSS_QTY'] = (colTotals['LOSS_QTY']!) + entry['lossChargesQty'];
         colTotals['LOSS_AMNT'] = (colTotals['LOSS_AMNT']!) + entry['lossChargesAmnt'];
-        colTotals['COOLER_QTY'] = (colTotals['COOLER_QTY']!) + entry['coolerQty'];
-        colTotals['COOLER_AMNT'] = (colTotals['COOLER_AMNT']!) + entry['coolerAmnt'];
-        colTotals['PUMP_AMNT'] = (colTotals['PUMP_AMNT']!) + entry['pumpAmnt'];
-        colTotals['DISPENSER_AMNT'] = (colTotals['DISPENSER_AMNT']!) + entry['dispenserAmnt'];
-        colTotals['PET_TISSUE_QTY'] = (colTotals['PET_TISSUE_QTY']!) + entry['petBottleTissueQty'];
-        colTotals['PET_TISSUE_AMNT'] = (colTotals['PET_TISSUE_AMNT']!) + entry['petBottleTissueAmount'];
 
         double finalTotal = entry['totalSalesAmount'] +
             cbAmt +
             entry['depositAmount'] +
             entry['lossChargesAmnt'] +
-            entry['coolerAmnt'] +
-            entry['pumpAmnt'] +
-            entry['dispenserAmnt'] +
-            entry['petBottleTissueAmount'];
+            totalProductsAmount;
 
         row['TOTAL_SALES'] = finalTotal;
         colTotals['TOTAL_SALES'] = (colTotals['TOTAL_SALES']!) + finalTotal;
@@ -7302,6 +7348,7 @@ class CashierProvider with ChangeNotifier {
         'couponHeaders': sortedCoupons,
         'couponBookHeaders': sortedCouponBooks,
         'focHeaders': focHeaders,
+        'productHeaders': sortedProductHeaders,
         'dataRows': finalRows,
         'columnTotals': colTotals,
       };

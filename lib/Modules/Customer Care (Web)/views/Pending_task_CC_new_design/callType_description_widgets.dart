@@ -2851,18 +2851,37 @@ print(" task.selectedChannel");
     }
   }
   String _getBookingDate(ActivityModel task) {
-    final rawDate = task.createdDateTime;
+    final rawDate = task.date;
 
     try {
-      return DateFormat('d MMMM yyyy').format(rawDate);
+      final timestamp = int.tryParse(rawDate.toString());
+
+      if (timestamp != null) {
+        return DateFormat('d MMMM yyyy')
+            .format(DateTime.fromMillisecondsSinceEpoch(timestamp));
+      }
+
+      return rawDate.toString();
     } catch (e) {
       return rawDate.toString();
     }
   }
-  String _getBookingTime(ActivityModel task) {
-    final rawDate = task.createdDateTime;
 
-    return DateFormat('hh:mm a').format(rawDate);
+  String _getBookingTime(ActivityModel task) {
+    final rawTime = task.time;
+
+    try {
+      final timestamp = int.tryParse(rawTime.toString());
+
+      if (timestamp != null) {
+        return DateFormat('hh:mm a')
+            .format(DateTime.fromMillisecondsSinceEpoch(timestamp));
+      }
+
+      return rawTime.toString();
+    } catch (e) {
+      return rawTime.toString();
+    }
   }
   // String _getDeliveryDate(ActivityModel task) {
   //   switch (task.callType.toUpperCase()) {

@@ -219,6 +219,38 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                           },
                                         );
                                       }),
+                                      Consumer<AdminProvider>(
+                                          builder: (ctx, p, child) {
+                                            return CustomDropdownButton(
+                                                options: p.regionListForRepost,
+                                                initialValue: p
+                                                    .selectedShiftedRegionForCustomerReport,
+                                                hintText: "Shifted Region",
+                                                width: 180,
+                                                onSelected: (String value) {
+                                                  p.onShiftedRegionChanged(value);
+                                                });
+                                          }),
+                                      Consumer<AdminProvider>(
+                                          builder: (ctx, p, child) {
+                                            return CustomDropdownButton(
+                                              width: 160,
+                                              key: ValueKey(p
+                                                  .selectedShiftedRegionForCustomerReport),
+                                              onChanged: (v) => p
+                                                  .setSelectedShiftedRouteForCustomerReport(
+                                                  v ?? 'Route'),
+                                              hintText: "Shifted Route",
+                                              options: p.getRoutesByRegion(context,
+                                                  p.selectedShiftedRegionForCustomerReport),
+                                              onSelected: (String? selection) {
+                                                if (selection != null) {
+                                                  p.setSelectedShiftedRouteForCustomerReport(
+                                                      selection);
+                                                }
+                                              },
+                                            );
+                                          }),
                                     ],
                                   ),
                                 ),
@@ -232,6 +264,8 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                                   .selectedCustomerTypeForReport,
                                               regionQuery: adminPro
                                                   .selectedRegionForCustomerReport,
+                                          shiftedRegionQuery: adminPro
+                                                  .selectedShiftedRegionForCustomerReport,
                                               queryText:
                                                   adminPro
                                                       .shiftedCustomerSearchController
@@ -241,7 +275,10 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                               toDate:
                                                   adminPro.toEnquiryReportDate,
                                               routeNumber: adminPro
-                                                  .selectedRouteNoForReport),
+                                                  .selectedRouteNoForReport,
+                                        shiftedRouteNumber: adminPro
+                                                  .selectedShiftedRouteNoForReport,
+                                      ),
                                     ),
                                     sizedBoxWT12,
                                     Consumer<AdminProvider>(
@@ -506,6 +543,8 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+              shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
+              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport
             );
           },
           onPreviousPage: () {
@@ -517,6 +556,8 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+                shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
+                shiftedRouteNumber: provider.selectedShiftedRouteNoForReport
             );
           },
           onNextPage: (callType) {
@@ -528,6 +569,8 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+                shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
+                shiftedRouteNumber: provider.selectedShiftedRouteNoForReport
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

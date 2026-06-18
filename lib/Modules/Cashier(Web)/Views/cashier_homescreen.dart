@@ -1359,9 +1359,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                         ],
                       ),
                       SizedBox(width: 15),
-
-
-
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [

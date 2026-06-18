@@ -647,9 +647,11 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
 
                     const SizedBox(height: 12),
 
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                     Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.start,
                       children: [
                         Container(
                           width: 250,
@@ -829,7 +831,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             Container(
-                              width: 250,
+                              width: 220,
                               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                               decoration: BoxDecoration(
                                 border: Border.all(color: Colors.black, width: 0.8),
