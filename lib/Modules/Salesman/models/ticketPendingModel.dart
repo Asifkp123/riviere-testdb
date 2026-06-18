@@ -350,6 +350,7 @@ class ComplaintProductModel {
   final String docId;
   final String productCategoryId;
   final String productCategoryName;
+  final String productName;
   final String productDescription;
   final int piecesCount;
 
@@ -357,15 +358,17 @@ class ComplaintProductModel {
     required this.docId,
     required this.productCategoryId,
     required this.productCategoryName,
+    required this.productName,
     required this.productDescription,
     required this.piecesCount,
   });
 
   factory ComplaintProductModel.fromMap(Map<String, dynamic> map) {
     return ComplaintProductModel(
-      docId: map['DOC_ID'] ?? '',
+      docId: map['PRODUCT_ID'] ?? '',
       productCategoryId: map['PRODUCT_CATEGORY_ID'] ?? '',
       productCategoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+      productName: map['PRODUCT_NAME'] ?? '',
       productDescription: map['PRODUCT_DESCRIPTION'] ?? '',
       piecesCount: map['PIECES_COUNT'] ?? 0,
     );
