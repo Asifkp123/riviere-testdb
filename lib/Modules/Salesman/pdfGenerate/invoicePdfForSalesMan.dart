@@ -424,96 +424,359 @@ class InvoicePdfNewExport {
     required String billId,
     required List<SummaryDetailsModel> summaryData,
   }) async {
-    final pdf = pw.Document();
-    final boldFont = await PdfGoogleFonts.interBold();
-    final regularFont = await PdfGoogleFonts.interRegular();
-    final logoImage = await _loadLogoImage();
+    try {
+      debugPrint("PDF_GEN: Starting generation...");
+      final pdf = pw.Document();
+      debugPrint("PDF_GEN: Loading fonts...");
+      final boldFont = await PdfGoogleFonts.interBold();
+      final regularFont = await PdfGoogleFonts.interRegular();
+      debugPrint("PDF_GEN: Loading logo...");
+      final logoImage = await _loadLogoImage();
 
-    final tableItems = _processSummaryData(summaryData, customerData);
+      debugPrint("PDF_GEN: Processing summary data...");
+      final tableItems = _processSummaryData(summaryData, customerData);
 
-    pdf.addPage(
-      pw.MultiPage(
-        pageTheme: await _buildPageTheme(),
-        header: (context) {
-          if (context.pageNumber == 1) {
-            return _buildHeader(logoImage, boldFont);
-          }
-          return pw.Container();
-        },
-        footer: (context) => pw.Container(),
-        build: (context) => [
-          pw.SizedBox(height: 8),
-          pw.Divider(color: PdfColors.grey400, thickness: 0.5),
-          pw.SizedBox(height: 10),
-          _buildBillToAndInvoiceInfo(
-              customerData, billId, regularFont, boldFont),
-          pw.SizedBox(height: 16),
-          pw.Container(
-            padding: const pw.EdgeInsets.all(1),
-            decoration: pw.BoxDecoration(
-              borderRadius: const pw.BorderRadius.only(
-                  topLeft: pw.Radius.circular(5),
-                  topRight: pw.Radius.circular(5)),
-              border: pw.Border.all(color: PdfColors.grey300),
+      debugPrint("PDF_GEN: Adding page...");
+      pdf.addPage(
+        pw.MultiPage(
+          pageTheme: await _buildPageTheme(),
+          header: (context) {
+            if (context.pageNumber == 1) {
+              return _buildHeader(logoImage, boldFont);
+            }
+            return pw.Container();
+          },
+          footer: (context) => pw.Container(),
+          build: (context) => [
+            pw.SizedBox(height: 8),
+            pw.Divider(color: PdfColors.grey400, thickness: 0.5),
+            pw.SizedBox(height: 10),
+            _buildBillToAndInvoiceInfo(
+                customerData, billId, regularFont, boldFont),
+            pw.SizedBox(height: 16),
+            pw.Container(
+              padding: const pw.EdgeInsets.all(1),
+              decoration:  pw.BoxDecoration(
+                borderRadius: pw.BorderRadius.all(pw.Radius.circular(5)),
+                border: pw.Border.all(color: PdfColors.grey300),
+              ),
+              child: pw.Partition(
+                child: _buildInvoicePdfTable(tableItems, regularFont, boldFont),
+              ),
             ),
-            child: pw.Partition(
-              child: _buildInvoicePdfTable(tableItems, regularFont, boldFont),
+            _buildBottomSection(tableItems, regularFont, boldFont),
+          ],
+        ),
+      );
+
+      debugPrint("PDF_GEN: Saving document...");
+      final Uint8List pdfBytes = await pdf.save();
+
+      debugPrint("PDF_GEN: Exporting/saving on device...");
+      if (kIsWeb) {
+        await Printing.layoutPdf(onLayout: (format) => pdfBytes, name: 'Invoice_$billId');
+      } else {
+        await _saveOnMobile(pdfBytes, billId);
+      }
+      debugPrint("PDF_GEN: Completed successfully!");
+    } catch (e, stack) {
+      debugPrint("PDF_GEN: ERROR: $e");
+      debugPrint("PDF_GEN: STACKTRACE: $stack");
+    }
+  }
+
+  static pw.Widget _buildBottomSection(
+      List<_PdfTableRow> items, pw.Font font, pw.Font boldFont) {
+    final double totalGross =
+        items.fold(0.0, (sum, r) => sum + double.parse(r.gross));
+    final double totalVat = items.fold(0.0,
+        (sum, r) => sum + (r.vatPercent == "5%" ? double.parse(r.vatAmt) : 0));
+    final double totalNet = totalGross + totalVat;
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.SizedBox(height: 12),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            // Left Box: Bank Details
+            pw.Container(
+              width: 250,
+              padding: const pw.EdgeInsets.all(8),
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
+                borderRadius: pw.BorderRadius.circular(4),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    "Please make your payments in favour of:",
+                    style: pw.TextStyle(
+                      font: boldFont,
+                      fontSize: 8.5,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                  pw.SizedBox(height: 4),
+                  pw.Text(
+                    "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
+                    "Account Number: 0004269398061\n"
+                    "Swift Code: NRAKAEAK\n"
+                    "IBAN: AE330400000004269398061\n"
+                    "Bank Name: RAK bank\n"
+                    "Address: Abu Dhabi Branch",
+                    style: pw.TextStyle(
+                      font: font,
+                      fontSize: 8,
+                      lineSpacing: 1.3,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          pw.Container(
-            height: 30,
-            padding: const pw.EdgeInsets.only(right: 8),
-            decoration: pw.BoxDecoration(
-              borderRadius: const pw.BorderRadius.only(
-                  bottomRight: pw.Radius.circular(5),
-                  bottomLeft: pw.Radius.circular(5)),
-              border: pw.Border.all(color: PdfColors.grey300),
-            ),
-            child: pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.end,
+            
+            // Right Box: Totals & Amount in words
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
-                pw.RichText(
-                  text: pw.TextSpan(
+                pw.Container(
+                  width: 220,
+                  child: pw.Column(
                     children: [
-                      pw.TextSpan(
-                        text: "Total Amount: ",
-                        style: pw.TextStyle(
-                            font: boldFont,
-                            fontSize: 9,
-                            fontWeight: pw.FontWeight.bold),
+                      // Subtotal (bordered)
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                        ),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text(
+                              "Subtotal:",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 9.5,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              "AED ${totalGross.toStringAsFixed(2)}",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 9.5,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      pw.TextSpan(
-                        text:
-                            "${tableItems.fold(0.0, (sum, r) => sum + double.parse(r.net)).toStringAsFixed(2)} AED",
-                        style: pw.TextStyle(
-                            font: boldFont,
-                            fontSize: 9,
-                            fontWeight: pw.FontWeight.bold),
+                      pw.SizedBox(height: 4),
+                      // Rounding
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text(
+                              "Rounding:",
+                              style: pw.TextStyle(
+                                font: font,
+                                fontSize: 9.5,
+                              ),
+                            ),
+                            pw.Text(
+                              "AED 0.00",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 9.5,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      // Total Before Tax
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text(
+                              "Total Before Tax:",
+                              style: pw.TextStyle(
+                                font: font,
+                                fontSize: 9.5,
+                              ),
+                            ),
+                            pw.Text(
+                              "AED ${totalGross.toStringAsFixed(2)}",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 9.5,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      // Total Tax Amount
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text(
+                              "Total Tax Amount:",
+                              style: pw.TextStyle(
+                                font: font,
+                                fontSize: 9.5,
+                              ),
+                            ),
+                            pw.Text(
+                              "AED ${totalVat.toStringAsFixed(2)}",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 9.5,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      pw.SizedBox(height: 4),
+                      // Total Amount (bordered)
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                        ),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text(
+                              "Total Amount",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 9.5,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              "AED ${totalNet.toStringAsFixed(2)}",
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 9.5,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
+                pw.SizedBox(height: 12),
+                // Converted Amount in Words box
+                pw.Container(
+                  width: 250,
+                  padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                  decoration: pw.BoxDecoration(
+                    border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                    borderRadius: pw.BorderRadius.circular(8),
+                  ),
+                  child: pw.Center(
+                    child: pw.Text(
+                      _pdfAmountToWords(totalNet),
+                      textAlign: pw.TextAlign.center,
+                      style: pw.TextStyle(
+                        font: boldFont,
+                        fontSize: 9,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-          ),
-          pw.SizedBox(height: 40),
-          pw.Center(
-            child: pw.Text(
-              "Thank you",
-              style: pw.TextStyle(font: boldFont, fontSize: 12),
+          ],
+        ),
+        
+        pw.SizedBox(height: 35),
+
+        // Signatures Row
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              children: [
+                pw.Container(
+                  width: 150,
+                  height: 0.8,
+                  color: PdfColors.black,
+                ),
+                pw.SizedBox(height: 4),
+                pw.Text(
+                  "Customer Signature",
+                  style: pw.TextStyle(
+                    font: boldFont,
+                    fontSize: 10,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              children: [
+                pw.Container(
+                  width: 150,
+                  height: 0.8,
+                  color: PdfColors.black,
+                ),
+                pw.SizedBox(height: 4),
+                pw.Text(
+                  "For Riviere Mineral Water",
+                  style: pw.TextStyle(
+                    font: boldFont,
+                    fontSize: 10,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+                pw.SizedBox(height: 2),
+                pw.Text(
+                  "Carry Over: 0.00",
+                  style: pw.TextStyle(
+                    font: font,
+                    fontSize: 9,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        pw.SizedBox(height: 20),
+        pw.Divider(color: PdfColors.grey400, thickness: 0.5),
+        pw.SizedBox(height: 8),
+
+        // Disclaimer Note
+        pw.Text(
+          "Note: If no comments Received from customer within 15 days, the invoice is deemed to be accepted and the amount is due as per the credit terms.",
+          style: pw.TextStyle(
+            font: font,
+            fontSize: 9,
+            color: PdfColors.grey700,
           ),
-        ],
-      ),
+        ),
+      ],
     );
-
-    final Uint8List pdfBytes = await pdf.save();
-
-    if (kIsWeb) {
-      _downloadOnWeb(pdfBytes, billId);
-    } else {
-      await _saveOnMobile(pdfBytes, billId);
-    }
   }
 
   // === PAGE THEME ===
@@ -766,6 +1029,7 @@ class InvoicePdfNewExport {
           ? DateFormat("dd/MM/yyyy").format(data.addedDate!)
           : DateFormat("dd/MM/yyyy").format(DateTime.now());
 
+      final doNoStr = data.billId;
       bool firstItemInDocument = true;
 
       if (data.filledfivegallonbottle != 0) {
@@ -779,6 +1043,7 @@ class InvoicePdfNewExport {
         rows.add(_PdfTableRow(
           firstItemInDocument ? "$documentSerial" : "",
           dateStr,
+          firstItemInDocument ? doNoStr : "",
           "Water",
           qty.toStringAsFixed(0),
           rate.toStringAsFixed(2),
@@ -858,6 +1123,7 @@ class InvoicePdfNewExport {
             rows.add(_PdfTableRow(
               firstItemInDocument ? "$documentSerial" : "",
               dateStr,
+              firstItemInDocument ? doNoStr : "",
               name,
               qty.toString(),
               displayPrice.toStringAsFixed(2),
@@ -871,6 +1137,7 @@ class InvoicePdfNewExport {
               rows.add(_PdfTableRow(
                 firstItemInDocument ? "$documentSerial" : "",
                 dateStr,
+                firstItemInDocument ? doNoStr : "",
                 "$name (FOC)",
                 focQty.toString(),
                 "0.0",
@@ -890,6 +1157,7 @@ class InvoicePdfNewExport {
         rows.add(_PdfTableRow(
           firstItemInDocument ? "$documentSerial" : "",
           dateStr,
+          firstItemInDocument ? doNoStr : "",
           "Water (FOC)",
           data.focBottles.toStringAsFixed(0),
           "0.0",
@@ -904,6 +1172,7 @@ class InvoicePdfNewExport {
         rows.add(_PdfTableRow(
           firstItemInDocument ? "$documentSerial" : "",
           dateStr,
+          firstItemInDocument ? doNoStr : "",
           "Water (M-FOC)",
           data.mFocBottles.toStringAsFixed(0),
           "0.0",
@@ -938,6 +1207,7 @@ class InvoicePdfNewExport {
             rows.add(_PdfTableRow(
               firstItemInDocument ? "$documentSerial" : "",
               dateStr,
+              firstItemInDocument ? doNoStr : "",
               name,
               qty.toString(),
               price.toStringAsFixed(2),
@@ -976,6 +1246,7 @@ class InvoicePdfNewExport {
     tableRows.add(pw.TableRow(
       children: [
         _text("Sl No", boldFont, 9, bold: true),
+        _text("D.O.No.", boldFont, 9, bold: true, align: pw.TextAlign.center),
         _text("D.O Date", boldFont, 9, bold: true, align: pw.TextAlign.center),
         _text("Description", boldFont, 9, bold: true),
         _text("Qty", boldFont, 9, bold: true, align: pw.TextAlign.center),
@@ -1000,6 +1271,7 @@ class InvoicePdfNewExport {
       tableRows.add(pw.TableRow(
         children: [
           _text(item.slNo, font, 8, align: pw.TextAlign.center),
+          _text(item.doNo, font, 8, align: pw.TextAlign.center),
           _text(item.date, font, 8, align: pw.TextAlign.center),
           _text(item.description, font, 8),
           _text(item.qty, font, 8, align: pw.TextAlign.center),
@@ -1017,29 +1289,7 @@ class InvoicePdfNewExport {
       ));
     }
 
-    // Subtotal
-    tableRows.add(pw.TableRow(
-      children: [
-        pw.Text(''),
-        _text('Subtotal', boldFont, 9, bold: true, align: pw.TextAlign.center),
-        pw.Text(''),
-        _text(totalQty.toStringAsFixed(0), boldFont, 9,
-            bold: true, align: pw.TextAlign.center),
-        pw.Text(''),
-        _text(totalGross.toStringAsFixed(2), boldFont, 9,
-            bold: true, align: pw.TextAlign.center),
-        pw.Text(''),
-        _text(totalVat.toStringAsFixed(2), boldFont, 9,
-            bold: true, align: pw.TextAlign.center),
-        _text(totalNet.toStringAsFixed(2), boldFont, 9,
-            bold: true, align: pw.TextAlign.center),
-      ]
-          .map((cell) => pw.Padding(
-              padding:
-                  const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-              child: cell))
-          .toList(),
-    ));
+    // Subtotal row removed from PDF table since it's displayed below.
 
     return pw.Table(
       border: pw.TableBorder(
@@ -1051,15 +1301,16 @@ class InvoicePdfNewExport {
         verticalInside: pw.BorderSide.none,
       ),
       columnWidths: {
-        0: const pw.FixedColumnWidth(35),
-        1: pw.FixedColumnWidth(60),
-        2: pw.FixedColumnWidth(130),
-        3: pw.FixedColumnWidth(40),
-        4: pw.FixedColumnWidth(60),
-        5: pw.FixedColumnWidth(65),
-        6: pw.FixedColumnWidth(40),
-        7: pw.FixedColumnWidth(55),
-        8: pw.FixedColumnWidth(70),
+        0: const pw.FixedColumnWidth(25),
+        1: const pw.FixedColumnWidth(65),
+        2: const pw.FixedColumnWidth(55),
+        3: const pw.FixedColumnWidth(110),
+        4: const pw.FixedColumnWidth(35),
+        5: const pw.FixedColumnWidth(55),
+        6: const pw.FixedColumnWidth(60),
+        7: const pw.FixedColumnWidth(35),
+        8: const pw.FixedColumnWidth(50),
+        9: const pw.FixedColumnWidth(60),
       },
       children: tableRows,
     );
@@ -1111,6 +1362,10 @@ class InvoicePdfNewExport {
     final output = await getApplicationDocumentsDirectory();
     final file = File("${output.path}/Invoice_$billId.pdf");
     await file.writeAsBytes(bytes);
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: 'Invoice_$billId.pdf',
+    );
   }
 }
 
@@ -1118,6 +1373,7 @@ class InvoicePdfNewExport {
 class _PdfTableRow {
   final String slNo,
       date,
+      doNo,
       description,
       qty,
       unitPrice,
@@ -1125,7 +1381,7 @@ class _PdfTableRow {
       vatPercent,
       vatAmt,
       net;
-  _PdfTableRow(this.slNo, this.date, this.description, this.qty, this.unitPrice,
+  _PdfTableRow(this.slNo, this.date, this.doNo, this.description, this.qty, this.unitPrice,
       this.gross, this.vatPercent, this.vatAmt, this.net);
 }
 
