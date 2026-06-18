@@ -1251,57 +1251,57 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              Consumer<CashierProvider>(
-                                  builder: (ctx, cashierPro, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        cashierPro
-                                            .downloadSalesByCashSummaryPDF(
-                                          staffName: widget.staffName,
-                                          fromWhere: widget.fromWhere,
-                                          staffId: widget.docId,
-                                          routeNumber: widget.routeNumber,
-                                          regionId: widget.regionId,
-                                        );
-                                      },
-                                      child: Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                          BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                              Colors.black.withOpacity(0.2),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 8,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                            child: cashierPro
-                                                .isSalesByCashPdfLoading
-                                                ? const Padding(
-                                              padding:
-                                              EdgeInsets.all(8.0),
-                                              child:
-                                              CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                                : Image.asset(
-                                              "assets/images/vscode-icons_file-type-pdf2.png",
-                                              scale: 4,
-                                            )),
-                                      ),
-                                    );
-                                  }),
-                              SizedBox(
-                                width: 15,
-                              ),
+                              // Consumer<CashierProvider>(
+                              //     builder: (ctx, cashierPro, child) {
+                              //       return GestureDetector(
+                              //         onTap: () {
+                              //           cashierPro
+                              //               .downloadSalesByCashSummaryPDF(
+                              //             staffName: widget.staffName,
+                              //             fromWhere: widget.fromWhere,
+                              //             staffId: widget.docId,
+                              //             routeNumber: widget.routeNumber,
+                              //             regionId: widget.regionId,
+                              //           );
+                              //         },
+                              //         child: Container(
+                              //           width: 44,
+                              //           height: 44,
+                              //           decoration: BoxDecoration(
+                              //             color: Colors.white,
+                              //             borderRadius:
+                              //             BorderRadius.circular(8),
+                              //             boxShadow: [
+                              //               BoxShadow(
+                              //                 color:
+                              //                 Colors.black.withOpacity(0.2),
+                              //                 offset: Offset(0, 4),
+                              //                 blurRadius: 8,
+                              //                 spreadRadius: 0,
+                              //               ),
+                              //             ],
+                              //           ),
+                              //           child: Center(
+                              //               child: cashierPro
+                              //                   .isSalesByCashPdfLoading
+                              //                   ? const Padding(
+                              //                 padding:
+                              //                 EdgeInsets.all(8.0),
+                              //                 child:
+                              //                 CircularProgressIndicator(
+                              //                   strokeWidth: 2,
+                              //                 ),
+                              //               )
+                              //                   : Image.asset(
+                              //                 "assets/images/vscode-icons_file-type-pdf2.png",
+                              //                 scale: 4,
+                              //               )),
+                              //         ),
+                              //       );
+                              //     }),
+                              // SizedBox(
+                              //   width: 15,
+                              // ),
                               Consumer<CashierProvider>(
                                   builder: (ctx, cashierPro, child) {
                                     return GestureDetector(
@@ -1367,54 +1367,54 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                         children: [
                           Row(
                             children: [
-                              Consumer<CashierProvider>(
-                                  builder: (context, cashierPro, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-
-                                        cashierPro.downloadCashierHomePDF(
-                                          context,
-                                          staffName: widget.staffName,
-                                          fromWhere: widget.fromWhere,
-                                          staffId: widget.docId,
-                                          regionId: widget.regionId,
-                                        );
-                                      },
-                                      child: Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                              Colors.black.withOpacity(0.2),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 8,
-                                              spreadRadius: 0,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                            child: cashierPro.isLoading
-                                                ? const Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child:
-                                              CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                                : Image.asset(
-                                              "assets/images/vscode-icons_file-type-pdf2.png",
-                                              scale: 4,
-                                            )),
-                                      ),
-                                    );
-                                  }),
-                              SizedBox(
-                                width: 15,
-                              ),
+                              // Consumer<CashierProvider>(
+                              //     builder: (context, cashierPro, child) {
+                              //       return GestureDetector(
+                              //         onTap: () {
+                              //
+                              //           cashierPro.downloadCashierHomePDF(
+                              //             context,
+                              //             staffName: widget.staffName,
+                              //             fromWhere: widget.fromWhere,
+                              //             staffId: widget.docId,
+                              //             regionId: widget.regionId,
+                              //           );
+                              //         },
+                              //         child: Container(
+                              //           width: 44,
+                              //           height: 44,
+                              //           decoration: BoxDecoration(
+                              //             color: Colors.white,
+                              //             borderRadius: BorderRadius.circular(8),
+                              //             boxShadow: [
+                              //               BoxShadow(
+                              //                 color:
+                              //                 Colors.black.withOpacity(0.2),
+                              //                 offset: Offset(0, 4),
+                              //                 blurRadius: 8,
+                              //                 spreadRadius: 0,
+                              //               ),
+                              //             ],
+                              //           ),
+                              //           child: Center(
+                              //               child: cashierPro.isLoading
+                              //                   ? const Padding(
+                              //                 padding: EdgeInsets.all(8.0),
+                              //                 child:
+                              //                 CircularProgressIndicator(
+                              //                   strokeWidth: 2,
+                              //                 ),
+                              //               )
+                              //                   : Image.asset(
+                              //                 "assets/images/vscode-icons_file-type-pdf2.png",
+                              //                 scale: 4,
+                              //               )),
+                              //         ),
+                              //       );
+                              //     }),
+                              // SizedBox(
+                              //   width: 15,
+                              // ),
                               Consumer<CashierProvider>(
                                   builder: (context, cashierPro, child) {
                                     return GestureDetector(
