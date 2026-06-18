@@ -1097,9 +1097,11 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.start,
             children: [
               Container(
                 width: 175,
@@ -1281,7 +1283,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    width: 175,
+                    width: 140,
                     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.black, width: 0.8),
