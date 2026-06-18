@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -9,9 +10,8 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberC
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -1299,8 +1299,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(15)),
-                  image: DecorationImage(
-                      image: imageProvider, fit: BoxFit.fill),
+                  image:
+                      DecorationImage(image: imageProvider, fit: BoxFit.fill),
                 ),
               ),
               placeholder: (context, url) => Shimmer.fromColors(
@@ -1310,7 +1310,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                   height: 120,
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(15)),
                   ),
                 ),
               ),
@@ -1325,48 +1326,48 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 ),
               ),
             ),
-              // child: Stack(
-              //   children: [
-              //     // Positioned(
-              //     //   right: -10,
-              //     //   bottom: -10,
-              //     //   child: Image.network(item.couponImage, width: 120, errorBuilder: (c, e, s) => SizedBox()),
-              //     // ),
-              //     // Padding(
-              //     //   padding: EdgeInsets.all(12),
-              //     //   child: Column(
-              //     //     crossAxisAlignment: CrossAxisAlignment.start,
-              //     //     children: [
-              //     //       Text("Special Rate Coupons", style: GoogleFonts.poppins(color: Colors.white, fontSize: 10)),
-              //     //       SizedBox(height: 5),
-              //     //       Row(
-              //     //         crossAxisAlignment: CrossAxisAlignment.center,
-              //     //         children: [
-              //     //           Padding(padding: EdgeInsets.only(top: 8), child: Text("AED", style: GoogleFonts.poppins(color: Colors.yellow, fontSize: 10, fontWeight: FontWeight.bold))),
-              //     //           SizedBox(width: 2),
-              //     //           Text("${item.couponPrice}", style: GoogleFonts.poppins(color: Colors.yellow, fontSize: 24, fontWeight: FontWeight.bold)),
-              //     //         ],
-              //     //       ),
-              //     //       Spacer(),
-              //     //       ElevatedButton(
-              //     //         onPressed: () {
-              //     //            if(custPro.similarCouponLoader) return;
-              //     //            custPro.fetchSimilarCoupons(item.couponId);
-              //     //            callNext(BestOfferScreen(couponData: item,), context);
-              //     //         },
-              //     //         style: ElevatedButton.styleFrom(
-              //     //           minimumSize: Size(90, 25),
-              //     //           padding: EdgeInsets.symmetric(horizontal: 10),
-              //     //           backgroundColor: Colors.white.withOpacity(0.9),
-              //     //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))
-              //     //         ),
-              //     //         child: Text("USE COUPON", style: GoogleFonts.poppins(color: Color(0xff2C3F9D), fontSize: 10, fontWeight: FontWeight.bold)),
-              //     //       )
-              //     //     ]
-              //     //   )
-              //     // )
-              //   ]
-              // )
+            // child: Stack(
+            //   children: [
+            //     // Positioned(
+            //     //   right: -10,
+            //     //   bottom: -10,
+            //     //   child: Image.network(item.couponImage, width: 120, errorBuilder: (c, e, s) => SizedBox()),
+            //     // ),
+            //     // Padding(
+            //     //   padding: EdgeInsets.all(12),
+            //     //   child: Column(
+            //     //     crossAxisAlignment: CrossAxisAlignment.start,
+            //     //     children: [
+            //     //       Text("Special Rate Coupons", style: GoogleFonts.poppins(color: Colors.white, fontSize: 10)),
+            //     //       SizedBox(height: 5),
+            //     //       Row(
+            //     //         crossAxisAlignment: CrossAxisAlignment.center,
+            //     //         children: [
+            //     //           Padding(padding: EdgeInsets.only(top: 8), child: Text("AED", style: GoogleFonts.poppins(color: Colors.yellow, fontSize: 10, fontWeight: FontWeight.bold))),
+            //     //           SizedBox(width: 2),
+            //     //           Text("${item.couponPrice}", style: GoogleFonts.poppins(color: Colors.yellow, fontSize: 24, fontWeight: FontWeight.bold)),
+            //     //         ],
+            //     //       ),
+            //     //       Spacer(),
+            //     //       ElevatedButton(
+            //     //         onPressed: () {
+            //     //            if(custPro.similarCouponLoader) return;
+            //     //            custPro.fetchSimilarCoupons(item.couponId);
+            //     //            callNext(BestOfferScreen(couponData: item,), context);
+            //     //         },
+            //     //         style: ElevatedButton.styleFrom(
+            //     //           minimumSize: Size(90, 25),
+            //     //           padding: EdgeInsets.symmetric(horizontal: 10),
+            //     //           backgroundColor: Colors.white.withOpacity(0.9),
+            //     //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))
+            //     //         ),
+            //     //         child: Text("USE COUPON", style: GoogleFonts.poppins(color: Color(0xff2C3F9D), fontSize: 10, fontWeight: FontWeight.bold)),
+            //     //       )
+            //     //     ]
+            //     //   )
+            //     // )
+            //   ]
+            // )
             Padding(
                 padding: const EdgeInsets.all(6),
                 child: Column(
@@ -1790,10 +1791,11 @@ class ServiceInfoCard extends StatelessWidget {
                     child: _buildInfoTile(
                       icon: "assets/CustomerApp/img.png",
                       label: 'Service Day',
-                      value: customerPro.customer.serviceDay
-                          .split(',')
-                          .map((day) => day.trim().substring(0, 3))
-                          .join(', '),
+                      value:
+                          customerPro.customer.serviceDay.split(',').map((day) {
+                        final d = day.trim();
+                        return d.substring(0, d.length < 3 ? d.length : 3);
+                      }).join(', '),
                     ),
                   ),
                   Container(
