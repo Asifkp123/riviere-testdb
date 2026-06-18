@@ -73,8 +73,8 @@ class TicketModelSm {
   final String customerMessage;
   final String acknowledgmentStatus;
   String? rejectionRemark; 
-  List<dynamic>? shiftedDeliveryDay; 
-
+  List<dynamic>? shiftedDeliveryDay;
+  List<dynamic>? damageItems;
   TicketModelSm({
     required this.docId,
     required this.assignedRoute,
@@ -149,9 +149,12 @@ class TicketModelSm {
     this.rescheduledDate,
     this.rescheduledRemark,
     this.shiftedDeliveryDay,
+    this.damageItems,
   });
 
   factory TicketModelSm.fromMap(Map<String, dynamic> map, String docId) {
+    print("🔥 DAMAGE_ITEMS raw from Firestore: ${map['DAMAGE_ITEMS']}");
+    print("Type: ${map['DAMAGE_ITEMS']?.runtimeType}");
     DateTime? resDate;
     if (map['RESCHEDULED_DATE'] != null && map['RESCHEDULED_DATE'] is Timestamp) {
       resDate = (map['RESCHEDULED_DATE'] as Timestamp).toDate();
@@ -259,10 +262,13 @@ class TicketModelSm {
         rescheduledDate: resDate,
         rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
         shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
+        damageItems: map['DAMAGE_ITEMS'] is List ? List<dynamic>.from(map['DAMAGE_ITEMS']) : [],
     );
 
   }
   Map<String, dynamic> toMap() {
+    print("🚀 Saving DAMAGE_ITEMS: ${damageItems?.length ?? 0}");
+    print("Content: $damageItems");
     return {
       'DOC_ID': docId,
       'ASSIGNED_ROUTE': assignedRoute,
@@ -328,6 +334,7 @@ class TicketModelSm {
       'RESCHEDULED_DATE': rescheduledDate != null ? Timestamp.fromDate(rescheduledDate!) : null,
       'RESCHEDULED_REMARK': rescheduledRemark,
       'DELIVERY_DAY': shiftedDeliveryDay,
+      'DAMAGE_ITEMS': damageItems ?? [],
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)

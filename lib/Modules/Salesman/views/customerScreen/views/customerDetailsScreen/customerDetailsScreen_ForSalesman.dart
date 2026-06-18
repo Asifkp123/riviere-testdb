@@ -1805,6 +1805,7 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
     String? selectedSubIssue = '';
     String selectedDamageProductId = '';
     String selectedDamageProductCategory = '';
+    String selectedReasonType = '';
     TextEditingController complaintDetailsController = TextEditingController();
     showDialog(
       context: context,
@@ -1893,6 +1894,7 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                             selectedSubIssue = issue;
                             selectedDamageProductId = docId;
                             selectedDamageProductCategory = categoryName;
+                            selectedReasonType = issue;
                           });
                         },
                         child: Container(
@@ -1910,7 +1912,7 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                 );
               }
 
-              Widget buildBottleQualityOption(String issue) {
+              Widget buildBottleQualityOption(String issue, {String docId = '', String categoryName = ''}) {
                 bool isSelected = selectedBottleQualityIssue == issue;
                 return Container(
                   width: width,
@@ -2245,13 +2247,14 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                               ...value.complaintReasonProducts
                                   .where((p) => ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
                                   .map((product) {
-                                bool isSelected = selectedBottleType == product.productName;
+                                bool isSelected = selectedReasonType == product.productName;
                                 return Column(children: [
                                   InkWell(
                                     onTap: () {
                                       setState(() {
-                                        selectedBottleType = product.productName;
-                                        selectedBottleProductId = product.docId;
+                                        selectedReasonType = product.productName;
+                                        selectedDamageProductId = product.docId;
+                                        selectedDamageProductCategory = product.productCategoryName;
                                       });
                                     },
                                     child: Container(
@@ -2550,7 +2553,11 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                           ...value.complaintReasonProducts
                               .where((p) => ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
                               .map((product) => Column(children: [
-                            buildBottleQualityOption(product.productName),
+                            buildBottleQualityOption(
+                              product.productName,
+                              docId: product.docId,
+                              categoryName: product.productCategoryName,
+                            ),
                             sizedBoxHT10,
                           ]))
                               .toList(),
@@ -3230,7 +3237,7 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                                         {
                                           'productCategory': selectedDamageProductCategory,
                                           'productId': selectedDamageProductId,
-                                          'productName': selectedBottleType ?? '',
+                                          'productName': selectedReasonType,
                                           'quantity': bottleCount,
                                         }
                                       ]
@@ -4443,6 +4450,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
     String? selectedSubIssue = '';
     String selectedDamageProductId = '';
     String selectedDamageProductCategory = '';
+    String selectedReasonType = '';
     TextEditingController complaintDetailsController = TextEditingController();
     showDialog(
       context: context,
@@ -4531,6 +4539,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                             selectedSubIssue = issue;
                             selectedDamageProductId = docId;
                             selectedDamageProductCategory = categoryName;
+                            selectedReasonType = issue;
                           });
                         },
                         child: Container(
@@ -4548,7 +4557,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                 );
               }
 
-              Widget buildBottleQualityOption(String issue) {
+              Widget buildBottleQualityOption(String issue, {String docId = '', String categoryName = ''}) {
                 bool isSelected = selectedBottleQualityIssue == issue;
                 return Container(
                   width: width,
@@ -4879,13 +4888,14 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                               ...value.complaintReasonProducts
                                   .where((p) => ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
                                   .map((product) {
-                                bool isSelected = selectedBottleType == product.productName;
+                                bool isSelected = selectedReasonType == product.productName;
                                 return Column(children: [
                                   InkWell(
                                     onTap: () {
                                       setState(() {
-                                        selectedBottleType = product.productName;
-                                        selectedBottleProductId = product.docId;
+                                        selectedReasonType = product.productName;
+                                        selectedDamageProductId = product.docId;
+                                        selectedDamageProductCategory = product.productCategoryName;
                                       });
                                     },
                                     child: Container(
@@ -5169,7 +5179,11 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                           ...value.complaintReasonProducts
                               .where((p) => ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
                               .map((product) => Column(children: [
-                            buildBottleQualityOption(product.productName),
+                            buildBottleQualityOption(
+                              product.productName,
+                              docId: product.docId,
+                              categoryName: product.productCategoryName,
+                            ),
                             sizedBoxHT10,
                           ]))
                           // buildBottleQualityOption('Leakage'),
@@ -5845,7 +5859,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                                         {
                                           'productCategory': selectedDamageProductCategory,
                                           'productId': selectedDamageProductId,
-                                          'productName': selectedBottleType ?? '',
+                                          'productName': selectedReasonType,
                                           'quantity': bottleCount,
                                         }
                                       ]

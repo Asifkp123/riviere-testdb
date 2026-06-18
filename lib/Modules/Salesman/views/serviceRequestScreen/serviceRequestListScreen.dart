@@ -677,14 +677,16 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                       break;
 
-                                    // case "Replacement":
-                                    //   provider.weeklyAverageConsumption(myTicketModelSm.customerId);
-                                    //   provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
-                                    //   callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
-                                    //   break;
                                     case "Replacement":
                                       if (myTicketModelSm.callTypeStatus ==
                                           "APPROVED") {
+                                        final freshTicket = await sPro.fetchSingleTicket(myTicketModelSm.docId);
+                                        if (freshTicket == null) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text("Failed to load ticket data")),
+                                          );
+                                          return;
+                                        }
                                         provider.weeklyAverageConsumption(
                                             myTicketModelSm.customerId);
                                         provider.setInitialCount(myTicketModelSm
@@ -692,7 +694,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             .toInt());
                                         callNext(
                                           SalesDetailsContainer_Widget_forReplacement(
-                                            customerData: myTicketModelSm,
+                                            customerData: freshTicket,
                                           ),
                                           context,
                                         );
@@ -709,6 +711,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     case "Quality":
                                       if (myTicketModelSm.callTypeStatus ==
                                           "APPROVED") {
+                                        final freshTicket = await sPro.fetchSingleTicket(myTicketModelSm.docId);
+                                        if (freshTicket == null) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text("Failed to load ticket data")),
+                                          );
+                                          return;
+                                        }
                                         provider.weeklyAverageConsumption(
                                             myTicketModelSm.customerId);
                                         provider.setInitialCount(myTicketModelSm
@@ -716,7 +725,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             .toInt());
                                         callNext(
                                           SalesDetailsContainer_Widget_forReplacement(
-                                            customerData: myTicketModelSm,
+                                            customerData: freshTicket,
                                           ),
                                           context,
                                         );

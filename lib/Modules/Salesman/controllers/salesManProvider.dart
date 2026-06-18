@@ -15809,7 +15809,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromWhere,
     String userId, {
     String status = "Pending",
-  }) async {
+  })
+  async {
     print("--- fetchAssignedPendingTasks DEBUG ---");
     print("Status requested: '$status'");
     print("RegionId: '$regionId'");
@@ -16046,7 +16047,13 @@ class SalesManProvider extends ChangeNotifier {
     ticketPendingTasks.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     notifyListeners();
   }
-
+  Future<TicketModelSm?> fetchSingleTicket(String docId) async {
+    final doc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+    if (doc.exists) {
+      return TicketModelSm.fromMap(doc.data()!, doc.id);
+    }
+    return null;
+  }
   List<TicketModelSm> shiftedLocationTasks = [];
   bool shiftedCustomerLoader = false;
 

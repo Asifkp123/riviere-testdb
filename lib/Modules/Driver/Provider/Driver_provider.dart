@@ -9148,7 +9148,8 @@ class DriverProvider with ChangeNotifier {
     required String routeId,
     required Map<String, dynamic> customerData,
     required BuildContext context,
-  }) async {
+  })
+  async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9198,6 +9199,7 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         "CUSTOMER_DATA": customerData,
+        "DAMAGE_ITEMS": customerData['DAMAGE_ITEMS'] ?? [],
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -9223,7 +9225,8 @@ class DriverProvider with ChangeNotifier {
     required String staffId,
     required BuildContext context,
     required Map<String, dynamic> customerData,
-  }) async {
+  })
+  async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9275,6 +9278,7 @@ class DriverProvider with ChangeNotifier {
             ? value.fiveGallonList.first.productId
             : '',
         "CUSTOMER_DATA": customerData,
+        "DAMAGE_ITEMS": customerData['DAMAGE_ITEMS'] ?? [],
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);

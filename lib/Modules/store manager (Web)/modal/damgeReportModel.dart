@@ -187,7 +187,7 @@ class CustomerDamageModel {
   final String unloaded;
   final String? addedByName;
   final TicketModelSm customerData;
-
+  final List<Map<String, dynamic>> damageItems;
   CustomerDamageModel({
     required this.id,
     required this.addedBy,
@@ -202,6 +202,7 @@ class CustomerDamageModel {
     required this.unloaded,
     this.addedByName,
     required this.customerData,
+    required this.damageItems,
   });
 
   factory CustomerDamageModel.fromJson(Map<String, dynamic> json) {
@@ -267,6 +268,10 @@ class CustomerDamageModel {
         customerMessage: '',
         acknowledgmentStatus: 'PENDING',
       ),
+      damageItems: json['DAMAGE_ITEMS'] != null
+          ? List<Map<String, dynamic>>.from(
+          (json['DAMAGE_ITEMS'] as List).map((e) => Map<String, dynamic>.from(e)))
+          : [],
     );
   }
 }

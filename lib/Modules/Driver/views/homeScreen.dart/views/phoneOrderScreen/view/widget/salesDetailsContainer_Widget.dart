@@ -830,65 +830,7 @@ Widget _buildSelectableComplaintType(BuildContext context, StateSetter setState,
   );
 }
 
-Widget _buildWaterQualityOption(BuildContext context, StateSetter setState,
-    List<String> selectedIssues, String issue) {
-  bool isSelected = selectedIssues.contains(issue);
 
-  return InkWell(
-    onTap: () {
-      // setState(() {
-      //   if (isSelected) {
-      //     selectedIssues.remove(issue);
-      //   } else {
-      //     selectedIssues.add(issue);
-      //   }
-      // });
-
-      setState(() {
-        if (isSelected) {
-          selectedIssues.clear(); // unselect if tapped again
-        } else {
-          selectedIssues
-            ..clear() // remove old selection
-            ..add(issue); // add only the new one
-        }
-      });
-    },
-    child: Container(
-      width: MediaQuery.of(context).size.width,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: whiteFFFF,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text_Widget(
-            text: issue,
-            fontSize: 14,
-            fontweight: wt400,
-            color: black1111,
-          ),
-          const SizedBox(width: 8),
-          Container(
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: blue3F9D,
-                width: 1,
-              ),
-              shape: BoxShape.circle,
-              color: isSelected ? blue3F9D : Colors.transparent,
-            ),
-          )
-        ],
-      ),
-    ),
-  );
-}
 
 /// single selection ui
 
@@ -911,6 +853,7 @@ void showRegisterComplaintDialog(
   String? selectedSubIssue = '';
   String selectedDamageProductId = '';
   String selectedDamageProductCategory = '';
+  String selectedReasonType = '';
   TextEditingController complaintDetailsController = TextEditingController();
   showDialog(
     context: context,
@@ -937,6 +880,9 @@ void showRegisterComplaintDialog(
                     selectedSubscriptionIssue = '';
                     selectedCoolerProblem = '';
                     selectedBottleDispenserIssueStr = '';
+                    selectedReasonType = '';
+                    selectedDamageProductId = '';
+                    selectedDamageProductCategory = '';
                   });
                 },
                 child: Container(
@@ -971,7 +917,7 @@ void showRegisterComplaintDialog(
               );
             }
 
-            Widget buildWaterQualityOption(String issue) {
+            Widget buildWaterQualityOption(String issue, {String docId = '', String categoryName = ''}) {
               bool isSelected = selectedWaterQualityIssue == issue;
               return Container(
                 width: width,
@@ -997,6 +943,8 @@ void showRegisterComplaintDialog(
                         setState(() {
                           selectedWaterQualityIssue = issue;
                           selectedSubIssue = issue;
+                          selectedDamageProductId = docId;
+                          selectedDamageProductCategory = categoryName;
                         });
                       },
                       child: Container(
@@ -1040,6 +988,8 @@ void showRegisterComplaintDialog(
                         setState(() {
                           selectedBottleQualityIssue = issue;
                           selectedSubIssue = issue;
+                          selectedDamageProductId = docId;
+                          selectedDamageProductCategory = categoryName;
                         });
                       },
                       child: Container(
@@ -1350,14 +1300,16 @@ void showRegisterComplaintDialog(
                                     ...value.complaintReasonProducts
                                         .where((p) => ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
                                         .map((product) {
-                                      bool isSelected = selectedBottleType == product.productName;
+                                      // bool isSelected = selectedBottleType == product.productName;
+                                      bool isSelected = selectedReasonType == product.productName;
                                       return Column(
                                         children: [
                                           InkWell(
                                             onTap: () {
                                               setState(() {
-                                                selectedBottleType = product.productName;
-                                                selectedBottleProductId = product.docId;
+                                                selectedReasonType = product.productName;
+                                                selectedDamageProductId = product.docId;
+                                                selectedDamageProductCategory = product.productCategoryName;
                                               });
                                             },
                                             child: Container(
@@ -1645,7 +1597,11 @@ void showRegisterComplaintDialog(
                                   .where((p) => ['Taste Difference', 'Expiry bottle'].contains(p.productName))
                                   .map((product) {
                                 return Column(children: [
-                                  buildWaterQualityOption(product.productName),
+                                  buildWaterQualityOption(
+                                    product.productName,
+                                    docId: product.docId,
+                                    categoryName: product.productCategoryName,
+                                  ),
                                   sizedBoxHT10,
                                 ]);
                               }).toList(),
@@ -1662,7 +1618,11 @@ void showRegisterComplaintDialog(
                                   .where((p) => ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
                                   .map((product) {
                                 return Column(children: [
-                                  buildBottleQualityOption(product.productName),
+                                  buildBottleQualityOption(
+                                    product.productName,
+                                    docId: product.docId,
+                                    categoryName: product.productCategoryName,
+                                  ),
                                   sizedBoxHT10,
                                 ]);
                               }).toList(),
@@ -2298,7 +2258,7 @@ void showRegisterComplaintDialog(
                                           {
                                             'productCategory': selectedDamageProductCategory,
                                             'productId': selectedDamageProductId,
-                                            'productName': selectedBottleType ?? '',
+                                            'productName': selectedReasonType,
                                             'quantity': bottleCount,
                                           }
                                         ]

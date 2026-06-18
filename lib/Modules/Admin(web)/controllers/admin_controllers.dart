@@ -13611,7 +13611,10 @@ class AdminProvider with ChangeNotifier {
       String complaintDetails,
       String fiveGallonId,
       {Map<String, dynamic>? additionalData,
-      CustomerDetailsModel? customerDataSalesMan}) async {
+      CustomerDetailsModel? customerDataSalesMan,
+      List<Map<String, dynamic>>? damageItems
+})
+  async {
     try {
       print("addCustomerComplaint");
       print("hrer1111111");
@@ -13636,9 +13639,12 @@ class AdminProvider with ChangeNotifier {
       Map<String, dynamic> complaintData = {
         "COMPLAINT_ID": complaintId,
         "COMPLAINT_TYPES": selectedComplaints,
-        "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement' ? bottleType : '',
-        "BOTTLE_COUNT":
-            selectedComplaintsStr == 'Replacement' ? bottleCount : '',
+        "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'
+            ? bottleType
+            : selectedComplaintsStr == 'Quality'
+            ? 'Five Gallon Bottle'   // ← hardcode
+            : '',
+        "BOTTLE_COUNT": (selectedComplaintsStr == 'Replacement' || selectedComplaintsStr == 'Quality') ? bottleCount : '',
         "MAIN_ISSUE": selectedComplaintsStr != 'Replacement' ? bottleType : '',
         "SUB_ISSUE": selectedComplaintsStr != 'Replacement' ? mainSubIssue : '',
         "COMPLAINT_DETAILS": complaintDetails,
@@ -13650,6 +13656,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_DATE": DateTime.now(),
         "ADDED_BY": userId,
         'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+        "DAMAGE_ITEMS": damageItems ?? [],
       };
 
       if (jobRole == "Sales Executive") {
@@ -13669,9 +13676,12 @@ class AdminProvider with ChangeNotifier {
         "CALL_TYPE": selectedComplaintsStr == "Other"
             ? "OTHERCALL"
             : selectedComplaintsStr,
-        "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement' ? bottleType : '',
-        "BOTTLE_COUNT":
-            selectedComplaintsStr == 'Replacement' ? bottleCount : '',
+        "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'
+            ? bottleType
+            : selectedComplaintsStr == 'Quality'
+            ? 'Five Gallon Bottle'   // ← hardcode
+            : '',
+        "BOTTLE_COUNT": (selectedComplaintsStr == 'Replacement' || selectedComplaintsStr == 'Quality') ? bottleCount : '',
         "MAIN_ISSUE": selectedComplaintsStr != 'Replacement' ? bottleType : '',
         "SUB_ISSUE": selectedComplaintsStr != 'Replacement' ? mainSubIssue : '',
         "COMPLAINT_DETAILS": complaintDetails,
@@ -13680,6 +13690,7 @@ class AdminProvider with ChangeNotifier {
         "CREATED_AT": DateTime.now(),
         'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
         "ASSIGNED_ROUTE": customerDataSalesMan?.route ?? '',
+        "DAMAGE_ITEMS": damageItems ?? [],
         if (customerDataSalesMan != null) ...{
           'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
           'CUSTOMER_NAME': customerDataSalesMan.customerName,

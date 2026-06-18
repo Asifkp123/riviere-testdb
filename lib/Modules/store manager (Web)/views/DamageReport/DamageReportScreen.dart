@@ -146,7 +146,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
             children: [
               // Route/Staff Dropdown
               Expanded(
-                flex: 2,
+                flex: 1,
                 child: provider.selectedTabIndex == 0
                     ? _buildRouteDropdown(provider)
                     : _buildStaffDropdown(provider),
@@ -158,7 +158,10 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                 child: _buildCategoryDropdown(provider),
               ),
               SizedBox(width: 16),
-
+              Expanded(
+                child: _buildReasonDropdown(provider),
+              ),
+              SizedBox(width: 16),
               // Date Picker
               Expanded(
                 child: _buildDatePicker(provider),
@@ -500,7 +503,48 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
       ],
     );
   }
-
+  Widget _buildReasonDropdown(StoreManagerNotificationProvider provider) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Reason',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        SizedBox(height: 8),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey[300]!),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: provider.selectedReason,
+              hint: Text('All Reasons'),
+              items: [
+                DropdownMenuItem(value: null, child: Text('All')),
+                ...provider.complaintReasonProducts.map((p) =>
+                    DropdownMenuItem(
+                      value: p.productName,
+                      child: Text(p.productName),
+                    ),
+                ),
+              ],
+              onChanged: (value) {
+                provider.setSelectedReason(value);
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
   Widget _buildDatePicker(StoreManagerNotificationProvider provider) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -947,9 +991,19 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           ),
           SizedBox(
             width: 400,
-            child: Text(
-              'Filled 5 Gallon Bottles',
-              style: TextStyle(fontSize: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 400,
+                  child: Text(
+                    damage.damageItems.isNotEmpty
+                        ? 'Filled 5 Gallon Bottles - ${damage.damageItems.map((e) => e['productName'] ?? '').where((n) => n.isNotEmpty).join(', ')}'
+                        : 'Filled 5 Gallon Bottles',
+                    style: TextStyle(fontSize: 14),
+                  ),
+                ),
+              ],
             ),
           ),
           // NEW: Quantity Column
