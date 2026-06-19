@@ -1420,8 +1420,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           staffName: widget.staffName,
                                           fromWhere: widget.fromWhere,
                                           staffId: widget.docId,
-                                          regionId: widget.regionId,
-                                        );
+                                          regionId: widget.regionId,);
                                       },
                                       child: Container(
                                         width: 44,
