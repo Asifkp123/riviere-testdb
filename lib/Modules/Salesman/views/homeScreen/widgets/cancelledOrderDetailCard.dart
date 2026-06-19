@@ -143,7 +143,10 @@ class CancelledOrderDetailCard extends StatelessWidget {
               ),
             ],
           ),
-          CustomerCardWidget(items:EnquiryModel.fromSalesManPhoneOrder(customerData))
+          CustomerCardWidget(
+            items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+            fromPhoneOrder: true,
+          )
         ],
       ),
     );
@@ -261,7 +264,10 @@ class RescheduledOrderCard extends StatelessWidget {
               ),
             ],
           ),
-          CustomerCardWidget(items:EnquiryModel.fromSalesManPhoneOrder(customerData)),
+          CustomerCardWidget(
+            items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+            fromPhoneOrder: true,
+          ),
           sizedBoxHT8,
            Row(
              mainAxisAlignment: MainAxisAlignment.spaceBetween,
