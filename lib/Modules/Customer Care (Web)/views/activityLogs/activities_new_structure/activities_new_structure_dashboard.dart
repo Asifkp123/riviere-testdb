@@ -1450,7 +1450,7 @@ class StatusSummaryBar extends StatelessWidget {
         // Special handling for On Vacation category
         if (selectedCategory == 'On Vacation') {
           return Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.only(left: 16,right: 16,bottom: 16),
             color: Colors.white,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1532,7 +1532,7 @@ class StatusSummaryBar extends StatelessWidget {
 
         return Container(
           width: context.width,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.only(left: 16,right: 16,bottom: 16),
           color: Colors.white,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,

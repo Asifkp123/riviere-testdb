@@ -2443,6 +2443,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isPetBottleCustomer = false;
     isCreditCustomer = false;
     _selectedCustomerType = '';
+    _selectedActionIndex=0;
     selectedProductsForCC.clear();
     couponSelections.clear();
     _isDoNotDisturb = 'no';
