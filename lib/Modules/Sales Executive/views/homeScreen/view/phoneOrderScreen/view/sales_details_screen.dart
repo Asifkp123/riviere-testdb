@@ -3189,19 +3189,7 @@ print(widget.newfrom);
                               builder: (context23, salesmanPro, child) {
                             return InkWell(
                               onTap: () => runOnce(() {
-                                // if (widget.newfrom == "SALES_EXECUTIVE") {
-                                //   ScaffoldMessenger.of(context).showSnackBar(
-                                //     const SnackBar(
-                                //       content: Text(
-                                //         "Sales Executive can't do agreement, coming soon",
-                                //         style: TextStyle(color: Colors.white),
-                                //       ),
-                                //       backgroundColor: Colors.red,
-                                //       duration: Duration(seconds: 2),
-                                //     ),
-                                //   );
-                                //   return;
-                                // }
+
                                 ServiceAgreementProviderForSalesMan
                                     agreementPro = Provider.of<
                                             ServiceAgreementProviderForSalesMan>(

@@ -8336,7 +8336,6 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> customerUpdateMap = {
         'LAST_SERVICE_DATE': DateTime.now(),
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
-        "IS_NEW_CUSTOMER_ENQUIRY": "FALSE",
       };
 
       final int extraFoc = customerData.extraRequestedCount ?? 0;
@@ -8375,13 +8374,26 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       String customerDocId = customerData.customerId;
-      final customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
+      DocumentSnapshot customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
       if (!customerDocCheck.exists && customerData.enquiryId.isNotEmpty) {
         final enquiryDocCheck = await db.collection("CUSTOMERS").doc(customerData.enquiryId).get();
         if (enquiryDocCheck.exists) {
           customerDocId = customerData.enquiryId;
+          customerDocCheck = enquiryDocCheck;
         }
       }
+
+      String enquiryStatus = "FALSE";
+      if (customerDocCheck.exists) {
+        final customerDocData = customerDocCheck.data() as Map<String, dynamic>?;
+        if (customerDocData != null) {
+          final currentStatus = customerDocData["IS_NEW_CUSTOMER_ENQUIRY"];
+          if (currentStatus == "FALSE" || currentStatus == "NO") {
+            enquiryStatus = "NO";
+          }
+        }
+      }
+      customerUpdateMap["IS_NEW_CUSTOMER_ENQUIRY"] = enquiryStatus;
 
       await db
           .collection("CUSTOMERS")
