@@ -1457,12 +1457,11 @@ class StatusSummaryBar extends StatelessWidget {
               children: [
                 // On Vacation Container
                 Container(
-                  height: height / 16.5,
-                  width: width / 5,
+                  height: height / 20,
                   decoration: BoxDecoration(
                       color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                   child: Padding(
-                    padding: const EdgeInsets.all(5),
+                    padding: const EdgeInsets.all(8),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -1470,13 +1469,13 @@ class StatusSummaryBar extends StatelessWidget {
                         Center(
                             child: Text_Widget(
                               text: "On Vacation",
-                              fontSize: width / 100,
+                              fontSize: width / 120,
                               fontweight: FontWeight.w500,
                             )),
-                        sizedBoxWT30,
+                        sizedBoxWT15,
                         Text_Widget(
                           text: counts['onVacation'].toString(),
-                          fontSize: width / 98,
+                          fontSize: width / 120,
                           fontweight: FontWeight.w700,
                           color: blue3F9D,
                         ),
@@ -1496,8 +1495,7 @@ class StatusSummaryBar extends StatelessWidget {
                             provider.selectedCategory, context);
                       },
                       child: Container(
-                        height: height / 16.5,
-                        width: width / 10,
+                        height: height / 20,
                         decoration: BoxDecoration(
                           color: clFFFFFF,
                           borderRadius: BorderRadius.circular(8),
@@ -1515,22 +1513,13 @@ class StatusSummaryBar extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/excel icon.png",
-                              scale: 4.5,
-                              color: const Color(0xff238D3E),
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: "Download",
-                              fontSize: width / 108,
-                              fontweight: wt500,
-                              color: const Color(0xff238D3E),
-                            ),
-                          ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Image.asset(
+                            "assets/images/excel icon.png",
+                            scale: 4.5,
+                            color: const Color(0xff238D3E),
+                          ),
                         ),
                       ),
                     );
@@ -1552,12 +1541,11 @@ class StatusSummaryBar extends StatelessWidget {
               children: [
                 // Pending Container
                 Container(
-                  height: height / 16.5,
-                  width: width / 6,
+                  height: height / 20,
                   decoration: BoxDecoration(
                       color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                   child: Padding(
-                    padding: const EdgeInsets.all(5),
+                    padding: const EdgeInsets.all(8),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -1565,13 +1553,13 @@ class StatusSummaryBar extends StatelessWidget {
                         Center(
                             child: Text_Widget(
                               text: "Pending",
-                              fontSize: width / 100,
+                              fontSize: width / 120,
                               fontweight: FontWeight.w500,
                               )),
-                        sizedBoxWT30,
+                        sizedBoxWT15,
                         Text_Widget(
                           text: counts['pending'].toString(),
-                          fontSize: width / 98,
+                          fontSize: width / 120,
                           fontweight: FontWeight.w700,
                           color: blue3F9D,
                         ),
@@ -1583,12 +1571,11 @@ class StatusSummaryBar extends StatelessWidget {
 
                 // Completed/Resolved/Delivered Container
                 Container(
-                  height: height / 16.5,
-                  width: width / 5,
+                  height: height /20,
                   decoration: BoxDecoration(
                       color: blueF3FF, borderRadius: BorderRadius.circular(8)),
                   child: Padding(
-                    padding: const EdgeInsets.all(5),
+                    padding: const EdgeInsets.all(8),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -1597,13 +1584,13 @@ class StatusSummaryBar extends StatelessWidget {
                             child: Text_Widget(
                               text: selectedCategory == 'All'?'Completed':counts['completedLabel'],
                               // text: counts['completedLabel'],
-                              fontSize: width / 100,
+                              fontSize: width / 120,
                               fontweight: FontWeight.w500,
                             )),
-                        sizedBoxWT30,
+                        sizedBoxWT15,
                         Text_Widget(
                           text: counts['completed'].toString(),
-                          fontSize: width / 98,
+                          fontSize: width / 120,
                           fontweight: FontWeight.w700,
                           color: blue3F9D,
                         ),
@@ -1615,13 +1602,12 @@ class StatusSummaryBar extends StatelessWidget {
 
                 if (selectedCategory == 'All')
                   Container(
-                    height: height / 16.5,
-                    width: width / 5,
+                    height: height / 20,
                     decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(8)),
                     child: Padding(
-                      padding: const EdgeInsets.all(5),
+                      padding: const EdgeInsets.all(8),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1629,13 +1615,13 @@ class StatusSummaryBar extends StatelessWidget {
                           Center(
                               child: Text_Widget(
                                 text: "On Vacation",
-                                fontSize: width / 100,
+                                fontSize: width / 120,
                                 fontweight: FontWeight.w500,
                               )),
-                          sizedBoxWT30,
+                          sizedBoxWT15,
                           Text_Widget(
                             text: counts['onVacation'].toString(),
-                            fontSize: width / 98,
+                            fontSize: width / 120,
                             fontweight: FontWeight.w700,
                             color: blue3F9D,
                           ),
@@ -1649,13 +1635,12 @@ class StatusSummaryBar extends StatelessWidget {
                     // selectedCategory == 'Tickets Raised' ||
                     selectedCategory == 'All')
                     ? Container(
-                  height: height / 16.5,
-                  width: width / 5,
+                  height: height / 20,
                   decoration: BoxDecoration(
                       color: blueF3FF,
                       borderRadius: BorderRadius.circular(8)),
                   child: Padding(
-                    padding: const EdgeInsets.all(5),
+                    padding: const EdgeInsets.all(8),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -1663,13 +1648,13 @@ class StatusSummaryBar extends StatelessWidget {
                         Center(
                             child: Text_Widget(
                               text: "Requested",
-                              fontSize: width / 100,
+                              fontSize: width / 120,
                               fontweight: FontWeight.w500,
                             )),
-                        sizedBoxWT30,
+                        sizedBoxWT15,
                         Text_Widget(
                           text: counts['requested'].toString(),
-                          fontSize: width / 98,
+                          fontSize: width / 120,
                           fontweight: FontWeight.w700,
                           color: blue3F9D,
                         ),
@@ -1686,13 +1671,12 @@ class StatusSummaryBar extends StatelessWidget {
                 // Attending Container (if applicable)
                 if (counts['showAttending'])
                   Container(
-                    height: height / 16.5,
-                    width: width / 6,
+                    height: height / 20,
                     decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(8)),
                     child: Padding(
-                      padding: const EdgeInsets.all(5),
+                      padding: const EdgeInsets.all(8),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1700,13 +1684,13 @@ class StatusSummaryBar extends StatelessWidget {
                           Center(
                               child: Text_Widget(
                                 text: "Attending",
-                                fontSize: width / 100,
+                                fontSize: width / 120,
                                 fontweight: FontWeight.w500,
                               )),
-                          sizedBoxWT30,
+                          sizedBoxWT15,
                           Text_Widget(
                             text: counts['attending'].toString(),
-                            fontSize: width / 98,
+                            fontSize: width / 120,
                             fontweight: FontWeight.w700,
                             color: blue3F9D,
                           ),
@@ -1719,13 +1703,12 @@ class StatusSummaryBar extends StatelessWidget {
                 // Cancelled Container (if applicable for Phone Orders)
                 if (counts['showCancelled'] == true)
                   Container(
-                    height: height / 16.5,
-                    width: width / 6,
+                    height: height / 20,
                     decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(8)),
                     child: Padding(
-                      padding: const EdgeInsets.all(5),
+                      padding: const EdgeInsets.all(8),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1733,13 +1716,13 @@ class StatusSummaryBar extends StatelessWidget {
                           Center(
                               child: Text_Widget(
                                 text: "Cancelled",
-                                fontSize: width / 100,
+                                fontSize: width / 120,
                                 fontweight: FontWeight.w500,
                               )),
-                          sizedBoxWT30,
+                          sizedBoxWT15,
                           Text_Widget(
                             text: counts['cancelled'].toString(),
-                            fontSize: width / 98,
+                            fontSize: width / 120,
                             fontweight: FontWeight.w700,
                             color: blue3F9D,
                           ),
@@ -1752,13 +1735,12 @@ class StatusSummaryBar extends StatelessWidget {
                 // Rescheduled Container (if applicable for Phone Orders)
                 if (counts['showRescheduled'] == true)
                   Container(
-                    height: height / 16.5,
-                    width: width / 6,
+                    height: height / 20,
                     decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(8)),
                     child: Padding(
-                      padding: const EdgeInsets.all(5),
+                      padding: const EdgeInsets.all(8),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1766,13 +1748,13 @@ class StatusSummaryBar extends StatelessWidget {
                           Center(
                               child: Text_Widget(
                                 text: "Rescheduled",
-                                fontSize: width / 100,
+                                fontSize: width / 120,
                                 fontweight: FontWeight.w500,
                               )),
-                          sizedBoxWT30,
+                          sizedBoxWT15,
                           Text_Widget(
                             text: counts['rescheduled'].toString(),
-                            fontSize: width / 98,
+                            fontSize: width /120,
                             fontweight: FontWeight.w700,
                             color: blue3F9D,
                           ),
@@ -1793,8 +1775,7 @@ class StatusSummaryBar extends StatelessWidget {
                             provider.selectedCategory, context);
                       },
                       child: Container(
-                        height: height / 16.5,
-                        width: width / 10,
+                        height: height / 20,
                         decoration: BoxDecoration(
                           color: clFFFFFF,
                           borderRadius: BorderRadius.circular(8),
@@ -1812,22 +1793,13 @@ class StatusSummaryBar extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/excel icon.png",
-                              scale: 4.5,
-                              color: const Color(0xff238D3E),
-                            ),
-                            sizedBoxWT5,
-                            Text_Widget(
-                              text: "Download",
-                              fontSize: width / 108,
-                              fontweight: wt500,
-                              color: const Color(0xff238D3E),
-                            ),
-                          ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Image.asset(
+                            "assets/images/excel icon.png",
+                            scale: 4.5,
+                            color: const Color(0xff238D3E),
+                          ),
                         ),
                       ),
                     );
