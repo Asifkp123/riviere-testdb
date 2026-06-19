@@ -379,6 +379,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                         color: Colors.black,
                                       ),
                                       TextFormField(
+                                          enabled: false,
                                         controller: provider.messageController,
                                         decoration: textFieldDecoration.copyWith(
                                           contentPadding: const EdgeInsets.only(top: 5),
@@ -748,33 +749,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           ),
                                         ],
                                         sizedBoxHT10,
-                                        Text_Widget(
-                                          text: "Route",
-                                          fontSize: font10 + 2,
-                                          fontweight: wt400,
-                                          color: grey9B9B,
-                                        ),
-                                        const SizedBox(height: 5),
-                                        Container(
-                                          alignment: Alignment.centerLeft,
-                                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                                          height: height / 22,
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            color: Colors.grey.shade200,
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Text(
-                                            provider.routeController.text.isNotEmpty
-                                                ? provider.routeController.text
-                                                : (provider.routeNo ?? "N/A"),
-                                            style: TextStyle(
-                                              fontSize: font10 + 2,
-                                              fontWeight: wt400,
-                                              color: grey5454,
-                                            ),
-                                          ),
-                                        ),
+                                        const RouteSelectorSalesManager(),
                                         sizedBoxHT10,
                                         // Location
                                         Text_Widget(
@@ -1205,33 +1180,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                      child: Column(
                                                        crossAxisAlignment: CrossAxisAlignment.start,
                                                        children: [
-                                                         Text_Widget(
-                                                           text: "Route",
-                                                           fontSize: font10 + 2,
-                                                           fontweight: wt400,
-                                                           color: grey9B9B,
-                                                         ),
-                                                         const SizedBox(height: 5),
-                                                         Container(
-                                                           alignment: Alignment.centerLeft,
-                                                           padding: const EdgeInsets.symmetric(horizontal: 10),
-                                                           height: height / 22,
-                                                           width: double.infinity,
-                                                           decoration: BoxDecoration(
-                                                             color: Colors.grey.shade200,
-                                                             borderRadius: BorderRadius.circular(12),
-                                                           ),
-                                                           child: Text(
-                                                             provider.routeController.text.isNotEmpty
-                                                                 ? provider.routeController.text
-                                                                 : (provider.routeNo ?? "N/A"),
-                                                             style: TextStyle(
-                                                               fontSize: font10 + 2,
-                                                               fontWeight: wt400,
-                                                               color: grey5454,
-                                                             ),
-                                                           ),
-                                                         ),
+                                                         const RouteSelectorSalesManager(),
                                                        ],
                                                      ),
                                                    ),

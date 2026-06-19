@@ -19411,15 +19411,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> updateCustomerRoutes(
     String customerId,
     String newRoute,
-    String newRegion,
-  ) async {
+    String newRegion, {
+    Map<String, dynamic>? existingData,
+  }) async {
     final custRef = db.collection('CUSTOMERS').doc(customerId);
-    final snap = await custRef.get();
 
     // Build a clean List<Map<String,dynamic>>
     final List<Map<String, dynamic>> routes = [];
 
-    final existing = snap.data()?['previousRoutes'];
+    final existing = existingData != null
+        ? existingData['previousRoutes']
+        : (await custRef.get()).data()?['previousRoutes'];
     if (existing is List) {
       for (final r in existing) {
         if (r is Map) {
@@ -19482,10 +19484,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final selectedRole = selectedJobRoll.jobRollName;
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    // Get customer snapshot
-    final customerDoc =
-        await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+    // Get customer snapshot and find route ID in parallel
+    final customerFuture = db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+
+    final resolvedRouteNo = routeNo?.trim() ?? "";
+    Future<String> routeIdFuture;
+    if (resolvedRouteNo.isNotEmpty) {
+      routeIdFuture = () async {
+        try {
+          var routeDoc = await db
+              .collection("ROUTES")
+              .where("ROUTE_NO", isEqualTo: resolvedRouteNo)
+              .limit(1)
+              .get();
+          if (routeDoc.docs.isEmpty) {
+            final parsedInt = int.tryParse(resolvedRouteNo);
+            if (parsedInt != null) {
+              routeDoc = await db
+                  .collection("ROUTES")
+                  .where("ROUTE_NO", isEqualTo: parsedInt)
+                  .limit(1)
+                  .get();
+            }
+          }
+          if (routeDoc.docs.isNotEmpty) {
+            return routeDoc.docs.first.id;
+          }
+        } catch (e) {
+          print("Error fetching ROUTE_ID: $e");
+        }
+        return "";
+      }();
+    } else {
+      routeIdFuture = Future.value("");
+    }
+
+    final results = await Future.wait([customerFuture, routeIdFuture]);
+    final customerDoc = results[0] as DocumentSnapshot;
+    final routeIdValue = results[1] as String;
+
     if (!customerDoc.exists) {
+      isShiftLocationLoading = false;
       return TicketResult(success: false, message: 'Customer not found');
     }
     final customerData = customerDoc.data() as Map<String, dynamic>;
@@ -19628,53 +19667,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     ticketData['DSR_IN_SHIFT'] =
         bottlesCarriedShiftCustomerController.text.trim();
 
-    // REQUIRED_BOTTLES should always be an int (0 if empty)
-    final parsedBottles =
+    final requiredBottles =
         int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
-    ticketData['REQUIRED_BOTTLES'] = parsedBottles;
-
-    // SHIFTED_REGION and SHIFTED_REGION_ID
-    if (regionList.any((r) => r.isSelected)) {
-      final selectedRegion = regionList.firstWhere((r) => r.isSelected);
-      ticketData['SHIFTED_REGION'] = selectedRegion.regionName;
-      ticketData['SHIFTED_REGION_ID'] = selectedRegion.regionId;
-    } else {
-      ticketData['SHIFTED_REGION'] = "";
-      ticketData['SHIFTED_REGION_ID'] = "";
-    }
+    ticketData['REQUIRED_BOTTLES'] = requiredBottles;
 
     // SHIFTED_ROUTE (always set, even if empty)
     ticketData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
-
-    // SHIFTED_ROUTE_ID (get from route if available, otherwise empty)
-    String? routeIdValue = "";
-    final resolvedRouteNo = routeNo?.trim() ?? "";
-    if (resolvedRouteNo.isNotEmpty) {
-      // Try to get ROUTE_ID from ROUTES collection
-      try {
-        var routeDoc = await db
-            .collection("ROUTES")
-            .where("ROUTE_NO", isEqualTo: resolvedRouteNo)
-            .limit(1)
-            .get();
-        if (routeDoc.docs.isEmpty) {
-          final parsedInt = int.tryParse(resolvedRouteNo);
-          if (parsedInt != null) {
-            routeDoc = await db
-                .collection("ROUTES")
-                .where("ROUTE_NO", isEqualTo: parsedInt)
-                .limit(1)
-                .get();
-          }
-        }
-        if (routeDoc.docs.isNotEmpty) {
-          routeIdValue = routeDoc.docs.first.id;
-        }
-      } catch (e) {
-        print("Error fetching ROUTE_ID: $e");
-      }
-    }
     ticketData['SHIFTED_ROUTE_ID'] = routeIdValue;
+
+    // SHIFTED_REGION and SHIFTED_REGION_ID
+    final selectedShiftedRegion = regionName.isNotEmpty ? regionName : (customerData['REGION']?.toString() ?? "");
+    ticketData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
+    if (selectedShiftedRegion.isNotEmpty) {
+      final selectedRegionObj = regionList.firstWhere(
+        (r) => r.regionName == selectedShiftedRegion,
+        orElse: () => RegionModel("", "", false),
+      );
+      ticketData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty
+          ? selectedRegionObj.regionId
+          : "";
+    } else {
+      ticketData['SHIFTED_REGION_ID'] = "";
+    }
 
     // SHIFTED_BUILDING_ID (use building document ID if available)
     if (selectedBuilding != null && selectedBuilding!.id.isNotEmpty) {
@@ -19699,29 +19713,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("DSR_IN_SHIFT: ${ticketData['DSR_IN_SHIFT']}");
     print("REQUIRED_BOTTLES: ${ticketData['REQUIRED_BOTTLES']}");
     print("---------------------------------------");
+
+    final writes = <Future>[];
     if (designationID == selectedJobRoll.jobRollID) {
-      await db
+      writes.add(db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
-          .set(ticketData, SetOptions(merge: true));
+          .set(ticketData, SetOptions(merge: true)));
     } else {
-      await db
+      writes.add(db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(key)
-          .set(ticketData, SetOptions(merge: true));
+          .set(ticketData, SetOptions(merge: true)));
     }
 
-    await db
+    writes.add(db
         .collection("CUSTOMER_LOGS")
         .doc(key)
-        .set(ticketData, SetOptions(merge: true));
+        .set(ticketData, SetOptions(merge: true)));
 
-    // âœ… Update the route history AFTER ticket is saved
-    await updateCustomerRoutes(
+    // ✅ Update the route history AFTER ticket is saved (using cached data to avoid redundant get)
+    writes.add(updateCustomerRoutes(
       pro.selectedCustomerID,
       routeId,
       customerData['REGION'] ?? '',
-    );
+      existingData: customerData,
+    ));
+
+    await Future.wait(writes);
 
     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
@@ -19992,9 +20011,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
       print(
-          "[DEBUG] STEP 1: Fetching CUSTOMERS document using customerId: '$customerId'");
-      DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(customerId).get();
+          "[DEBUG] STEP 1: Fetching documents in parallel...");
+      final customerFuture = db.collection("CUSTOMERS").doc(customerId).get();
+      final pendingDocFuture = db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+      final logsDocFuture = db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+
+      final results = await Future.wait([customerFuture, pendingDocFuture, logsDocFuture]);
+      final customerDoc = results[0] as DocumentSnapshot;
+      final pendingDocSnap = results[1] as DocumentSnapshot;
+      final logsDocSnap = results[2] as DocumentSnapshot;
 
       print("[DEBUG] Customer Doc Exists? : ${customerDoc.exists}");
       if (!customerDoc.exists) {
@@ -20010,11 +20035,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "[DEBUG] Customer Data fetched successfully. Name: ${customerData['CUSTOMER_NAME']}");
 
-      DocumentSnapshot oldDoc =
-          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
-      if (!oldDoc.exists) {
-        oldDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
-      }
+      DocumentSnapshot oldDoc = pendingDocSnap.exists ? pendingDocSnap : logsDocSnap;
       Map<String, dynamic>? oldDocData = oldDoc.data() as Map<String, dynamic>?;
 
       // ✅ updatedData with CUSTOMER_MESSAGE fix
@@ -20089,15 +20110,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       updatedData['ORDERED_PRODUCTS'] =
           convertProductsToMap(selectedProductsForCC);
 
-      // ✅ FIX 1: Update CUSTOMERS using customerId (not docId)
-      print(
-          "[DEBUG] STEP 2: Updating CUSTOMERS collection using customerId: '$customerId'");
-      await db
-          .collection("CUSTOMERS")
-          .doc(customerId) // ✅ customerId, not docId
-          .set(updatedData, SetOptions(merge: true));
-      print("[DEBUG] CUSTOMERS document updated successfully.");
-
       // ✅ FIX 2: Use existing docId + preserve CUSTOMER_STATUS
       final fullTicketData = {
         ...customerData,
@@ -20129,42 +20141,48 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "[DEBUG] STEP 3: Managing Pending Tasks and Logs. designationID: '$designationID', selectedJobRollID: '$selectedJobRollID'");
 
+      final writes = <Future>[];
+
+      // Update CUSTOMERS
+      writes.add(db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(updatedData, SetOptions(merge: true)));
+
       if (designationID != selectedJobRoll.jobRollID) {
         print(
             "[DEBUG] Designation mismatch. Moving task from PENDING_TASKS to LOGS for docId: '$docId'");
-        final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+        final pendingData = pendingDocSnap.data() as Map<String, dynamic>? ?? {};
 
-        final pendingData = pendingDoc.data() ?? {};
-
-        await db
+        writes.add(db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(docId)
-            .set(pendingData, SetOptions(merge: true));
+            .set(pendingData, SetOptions(merge: true)));
 
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete();
-        print("[DEBUG] Moved and deleted from PENDING_TASKS.");
+        writes.add(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).delete());
       }
 
       if (designationID == selectedJobRoll.jobRollID) {
         print(
             "[DEBUG] Writing to CUSTOMER_CARE_PENDING_TASKS for docId: '$docId'");
-        await db
+        writes.add(db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(docId) // ✅ existing docId
-            .set(fullTicketData, SetOptions(merge: true));
+            .set(fullTicketData, SetOptions(merge: true)));
       } else {
         print("[DEBUG] Writing to CUSTOMER_CARE_LOGS for docId: '$docId'");
-        await db
+        writes.add(db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(docId) // ✅ existing docId
-            .set(fullTicketData, SetOptions(merge: true));
+            .set(fullTicketData, SetOptions(merge: true)));
       }
 
-      await db
+      writes.add(db
           .collection("CUSTOMER_LOGS")
           .doc(docId)
-          .set(fullTicketData, SetOptions(merge: true));
+          .set(fullTicketData, SetOptions(merge: true)));
+
+      await Future.wait(writes);
 
       print("[DEBUG] STEP 4: Refreshing UI Providers & Activities...");
       fetchInitalActivities(callType);
@@ -20718,11 +20736,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     routeController.clear();
     routeNo = '';
     buildingNumberShiftCustomerController.clear();
-    buildingNumberAutoController.clear();
+    try {
+      buildingNumberAutoController.clear();
+    } catch (_) {}
     streetNameForShiftCustomerController.clear();
     landmarkShiftCustomerController.clear();
     buildingNameShiftCustomerController.clear();
-    buildingNameAutoController.clear();
+    try {
+      buildingNameAutoController.clear();
+    } catch (_) {}
     mapPro.clearMapControllers();
     isSameBuilding = false;
     notifyListeners();
@@ -20737,8 +20759,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     landmarkShiftCustomerController.clear();
     buildingNameShiftCustomerController.clear();
     buildingNumberShiftCustomerController.clear();
-    buildingNameAutoController.clear();
-    buildingNumberAutoController.clear();
+    // Autocomplete fieldViewBuilder exposes text controllers that are disposed automatically by the widget tree.
+    // We must check if they are disposed/used in active elements before calling clear().
+    try {
+      buildingNameAutoController.clear();
+    } catch (_) {}
+    try {
+      buildingNumberAutoController.clear();
+    } catch (_) {}
     floorNumberShiftCustomerController.clear();
     roomNumberShiftCustomerController.clear();
     bottlesCarriedShiftCustomerController.clear();

@@ -1447,7 +1447,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                           return Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              DeliveryDaySelectionButton_Widget(provider: salesExPro),
+                                              DeliveryDaySelectionButton_Widget(
+                                                provider: salesExPro,
+                                                isMandatory: false,
+                                              ),
                                               SelectedDeliveryDaysChips_Widget(provider: salesExPro),
                                             ],
                                           );
@@ -2293,9 +2296,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                 currentRouteId,
                                               );
                                             } else {
+                                              final currentRouteId =
+                                                  value10.routeNo?.isNotEmpty ==
+                                                          true
+                                                      ? value10.routeNo!
+                                                      : routeId;
                                               result = await value10
                                                   .addShiftLocation(
-                                                      cusID, context, routeId);
+                                                      cusID, context, currentRouteId);
                                             }
 
                                             ScaffoldMessenger.of(context)
