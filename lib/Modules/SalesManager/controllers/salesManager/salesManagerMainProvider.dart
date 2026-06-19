@@ -1753,6 +1753,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               (map["CURRENT_SUPPLIER"] ?? "").toString(),
               (map["ORDER_STATUS"] ?? "").toString(),
               (map["PET_BOTTLE_CUSTOMER"] ?? "").toString(),
+              (map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "").toString(),
 
             ),
           );
@@ -11665,6 +11666,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["CURRENT_SUPPLIER"] ?? "",
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
+            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
           ),
         );
       }
@@ -11944,6 +11946,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               map["CURRENT_SUPPLIER"] ?? "",
               map["ORDER_STATUS"] ?? "",
               map["PET_BOTTLE_CUSTOMER"] ?? "",
+              map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
             ));
           }
         }
