@@ -5979,22 +5979,21 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     print("FINAL PRODUCT_CATEGORIES: $productCategories");
 
-    ///
-    // Save to Firestore...
     String customerDocId = customerData.customerId;
     final customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
-    if (!customerDocCheck.exists && customerData.enquiryId.isNotEmpty) {
-      final enquiryDocCheck = await db.collection("CUSTOMERS").doc(customerData.enquiryId).get();
-      if (enquiryDocCheck.exists) {
-        customerDocId = customerData.enquiryId;
-      }
-    }
+
+    final customerDocData = customerDocCheck.data();
+
+    log("CUSTOMER DOC DATA: $customerDocData");
+
+    String enquiryStatus = "FALSE";
 
     Map<String, dynamic> customerUpdates = {
-      "IS_NEW_CUSTOMER_ENQUIRY": "FALSE",
+      "IS_NEW_CUSTOMER_ENQUIRY": enquiryStatus,
       "LAST_SERVICE_DATE": DateTime.now(),
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
     };
+
 
     if ((approvedMarketingFocBottles ?? 0) > 0) {
       customerUpdates.addAll({
