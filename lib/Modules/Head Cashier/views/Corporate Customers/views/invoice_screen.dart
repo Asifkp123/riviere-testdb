@@ -236,6 +236,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       totalVat += vatAmt;
     }
     double grandTotal = subtotal + totalVat;
+    final docWidth = MediaQuery.of(context).size.width - 62;
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -654,7 +655,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.start,
                       children: [
                         Container(
-                          width: 250,
+                          width: docWidth > 500 ? 250 : docWidth * 0.53,
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             border: Border.all(color: grey9B9B.withOpacity(0.3)),
@@ -693,7 +694,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             SizedBox(
-                              width: 220,
+                              width: docWidth > 500 ? 220 : docWidth * 0.42,
                               child: Column(
                                 children: [
                                   Container(
@@ -831,7 +832,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             Container(
-                              width: 220,
+                              width: docWidth > 500 ? 220 : docWidth * 0.42,
                               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                               decoration: BoxDecoration(
                                 border: Border.all(color: Colors.black, width: 0.8),

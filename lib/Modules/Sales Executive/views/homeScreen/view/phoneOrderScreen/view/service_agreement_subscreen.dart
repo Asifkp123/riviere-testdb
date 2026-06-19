@@ -304,11 +304,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                               final authPro =
                               Provider.of<AuthProviderForSalesMan>(context,
                                   listen: false);
-                              print("clikeddddddddddddddddddddddddddddddddd");
-                              print("clikeddddddddddddddddddddddddddddddddd"+provider.serviceAgreementCategory);
-                              print("clikeddddddddddddddddddddddddddddddddd"+fromWhere);
-                              print("clikeddddddddddddddddddddddddddddddddd"+phoneOrderId);
-                              print("clikeddddddddddddddddddddddddddddddddd"+fromShiftLocation);
+
                               final service = AgreementService(
                                   salesmanPro, authPro, salesExPro);
                               await service.handleAgreement(

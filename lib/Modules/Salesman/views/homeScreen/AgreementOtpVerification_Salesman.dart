@@ -60,11 +60,21 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: AppBar(
         backgroundColor: whiteFFFF,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+        leading: Consumer<SalesManProvider>(
+          builder: (context,salesmanPro,child) {
+            return IconButton(
+              onPressed: () {
+                salesmanPro.clearLostControllers();
+                salesmanPro.clearReturnControllers();
+                salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearCancelAgreement();
+
+                // finish(context);
+                Navigator.pop(context);
+              },
+              icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+            );
+          }
         ),
         title: const Text(
           "OTP Verification",
