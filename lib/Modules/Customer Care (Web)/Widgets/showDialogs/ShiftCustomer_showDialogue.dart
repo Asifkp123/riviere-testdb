@@ -2208,53 +2208,20 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               provider
                                                   .setShiftingDateError(null);
                                             }
-                                            final jobRoleError = provider
-                                                .jobRollValidationShiftLocations();
+                                            final jobRoleError = provider.validateJobAssignment(
+                                              rolesList: provider.fetchShiftLocationJobRolesList,
+                                              selectedAgents: provider.selectedAgents,
+                                              selectedExecutive: provider.selectedExecutive,
+                                              selectedRouteId: provider.selectedPhoneOrderRouteId,
+                                            );
                                             if (jobRoleError != null) {
-                                              showDialog(
-                                                context: context,
-                                                builder: (context) =>
-                                                    AlertDialog(
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            15),
-                                                  ),
-                                                  backgroundColor: Colors.white,
-                                                  title: const Row(
-                                                    children: [
-                                                      Icon(
-                                                          Icons
-                                                              .warning_amber_rounded,
-                                                          color: Colors.orange),
-                                                    ],
-                                                  ),
-                                                  content: Text(
-                                                    jobRoleError,
-                                                    style: const TextStyle(
-                                                        fontSize: 14,
-                                                        color: Colors.black87,
-                                                        fontWeight:
-                                                            FontWeight.bold),
-                                                  ),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () =>
-                                                          Navigator.pop(
-                                                              context),
-                                                      child: const Text(
-                                                        "OK",
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          color: Colors.blue,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(jobRoleError),
+                                                  backgroundColor: Colors.red,
+                                                  duration: const Duration(seconds: 2),
                                                 ),
                                               );
-
                                               return;
                                             }
                                             final selectedRegion = provider
@@ -2273,11 +2240,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                               );
                                               return;
                                             }
-
-                                            String? error = value10
-                                                .jobRollValidationShiftLocation(
-                                                    selectedAgents: provider
-                                                        .selectedAgents);
 
                                             TicketResult result;
                                             if (isEditing) {
@@ -2912,7 +2874,17 @@ void showRouteSelectionAlertForShiftCustomer(
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
+                    final routeIndex = provider.fetchShiftLocationJobRolesList.indexWhere((r) => r.jobRollName == 'Route');
+                    if (routeIndex != -1) {
+                      provider.fetchShiftLocationJobRolesList[routeIndex].isJobRollSelected = false;
+                    }
+                  }
+                  provider.selectedPhoneOrderRouteId = null;
+                  provider.notifyListeners();
+                  Navigator.pop(context);
+                },
                 child: const Text('Cancel'),
               ),
             ],
@@ -2960,8 +2932,10 @@ void selectStaffListShiftLocation(BuildContext context, String customer) {
                         onTap: () {
                           if (provider
                               .fetchShiftLocationJobRolesList.isNotEmpty) {
-                            provider.fetchShiftLocationJobRolesList[0]
-                                .isJobRollSelected = false;
+                            final managerRoleIndex = provider.fetchShiftLocationJobRolesList.indexWhere((r) => r.jobRollName == 'Sales Manager');
+                            if (managerRoleIndex != -1) {
+                              provider.fetchShiftLocationJobRolesList[managerRoleIndex].isJobRollSelected = false;
+                            }
                             provider.selectedAgents.clear();
                             provider.selectedAll = false;
                             provider.notifyListeners();
@@ -3254,10 +3228,11 @@ void selectStaffListShiftLocationSalesExecutive(
                           ),
                           GestureDetector(
                             onTap: () {
-                              if (provider
-                                  .fetchShiftLocationJobRolesList.isNotEmpty) {
-                                provider.fetchShiftLocationJobRolesList[0]
-                                    .isJobRollSelected = false;
+                              if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
+                                final execRoleIndex = provider.fetchShiftLocationJobRolesList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                if (execRoleIndex != -1) {
+                                  provider.fetchShiftLocationJobRolesList[execRoleIndex].isJobRollSelected = false;
+                                }
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
                                 provider.selectSalesExecutiveAll = false;

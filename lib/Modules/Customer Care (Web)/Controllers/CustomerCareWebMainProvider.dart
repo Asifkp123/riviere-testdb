@@ -20846,6 +20846,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return "Please select a job role.";
   }
 
+  String? validateJobAssignment({
+    required List<JobRolls> rolesList,
+    required List<Callbackmodel> selectedAgents,
+    required List<Callbackmodel> selectedExecutive,
+    required String? selectedRouteId,
+  }) {
+    final selectedRole = rolesList.firstWhere(
+      (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+        isJobRollSelected: false,
+        jobRollID: "",
+        jobRollName: 'No Role',
+      ),
+    );
+
+    if (!selectedRole.isJobRollSelected) {
+      return "Please select a job role.";
+    }
+
+    if (selectedRole.jobRollName == 'Route') {
+      if (selectedRouteId == null || selectedRouteId.isEmpty) {
+        return "Please select a Route.";
+      }
+    } else if (selectedRole.jobRollName == 'Sales Manager') {
+      if (selectedAgents.isEmpty) {
+        return "Please assign to at least one staff for Sales Manager.";
+      }
+    } else if (selectedRole.jobRollName == 'Sales Executive') {
+      if (selectedExecutive.isEmpty) {
+        return "Please assign to at least one staff for Sales Executive.";
+      }
+    }
+    return null; // Valid
+  }
+
   void jobrollSelectionFalse() {
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;

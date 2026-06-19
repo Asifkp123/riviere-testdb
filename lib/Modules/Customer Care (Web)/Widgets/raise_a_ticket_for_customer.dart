@@ -308,11 +308,11 @@ class RaiseATicketForCustomer extends StatelessWidget {
                                   print("value10.selectedAgents");
 
                                   final jobRoleError =
-                                      value10.jobRollValidation(
-                                          selectedAgents:
-                                              value10.selectedAgents,
-                                          rolesList: value10
-                                              .fetchRaiseTicketJobRolesList);
+                                      value10.validateJobAssignment(
+                                          rolesList: value10.fetchRaiseTicketJobRolesList,
+                                          selectedAgents: value10.selectedAgents,
+                                          selectedExecutive: value10.selectedExecutive,
+                                          selectedRouteId: value10.selectedPhoneOrderRouteId);
 
                                   if (jobRoleError != null) {
                                     ScaffoldMessenger.of(context).showSnackBar(
