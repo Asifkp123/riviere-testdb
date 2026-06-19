@@ -4102,7 +4102,8 @@ class CashierProvider with ChangeNotifier {
   double cardToCashTransfer = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
     // ✅ Convert to String
@@ -15477,13 +15478,13 @@ class CashierProvider with ChangeNotifier {
 
   /// fetch shortage and excess........
   Future<void> fetchShortageOrExcessByRoute(
-      String routeId, regionId, String type) async {
+      String routeId, regionId, String type,{DateTime? selectedDate}) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
-    DateTime day = DateTime.now();
+    DateTime day = selectedDate ?? DateTime.now();   // ←←← Important
+
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
     // DateTime firstDate = DateTime(day.year, day.month, day.day);
     //
     // DateTime endDate =
@@ -15503,7 +15504,7 @@ class CashierProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", arrayContains: routeId)
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: type)
-          // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -15546,24 +15547,13 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchShortageOrExcess(String staffId, String type) async {
+  Future<void> fetchShortageOrExcess(String staffId, String type,{DateTime? selectedDate}) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
-    DateTime day = DateTime.now();
+    DateTime day = selectedDate ?? DateTime.now();   // ←←← Important
+
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-    // DateTime day = DateTime.now();
-    //
-    // DateTime firstDate = DateTime(day.year, day.month, day.day);
-    //
-    // DateTime endDate =
-    //     firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-    //
-    // final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-    //
-    // String startDateStr = formatter.format(firstDate);
-    // String endDateStr = formatter.format(endDate);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     print("Fetching $type for staffId: $staffId from $firstDate to $endDate");
 
@@ -15572,7 +15562,7 @@ class CashierProvider with ChangeNotifier {
           .collection('SHORTAGE_OR_EXCESS')
           .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: type)
-          // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -15623,6 +15613,8 @@ class CashierProvider with ChangeNotifier {
     // ✅ Convert to String
     String startDateStr = formatter.format(startDate);
     String endDateStr = formatter.format(endDate);
+    DateTime startDateTime = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endDateTime = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
 
     print(
         "fetchSeOrRouteSalesReport called with ROUTE : $routeID $regionId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
@@ -16001,11 +15993,12 @@ class CashierProvider with ChangeNotifier {
           .where('ADDED_BY_TYPE', whereIn: ["Sales Executive", 'Driver'])
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateTime)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDateTime)
           .get();
 
       for (var doc in shortageSnapshot.docs) {
+        print("Total shortageeeeeeee documents: ${shortageSnapshot.docs.length}");
         final data = doc.data();
         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
 
@@ -16023,8 +16016,8 @@ class CashierProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", arrayContains: routeID)
           .where('ADDED_BY_TYPE', whereIn: ["Sales Executive", 'Driver'])
           .where("TYPE", isEqualTo: "Excess")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateTime)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDateTime)
           .get();
       print("Total excess documents: ${excessSnapshot.docs.length}");
       for (var doc in excessSnapshot.docs) {
@@ -18788,18 +18781,23 @@ class CashierProvider with ChangeNotifier {
       isSubmittingCouponTransfer = false;
       notifyListeners();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Coupon transfer submitted successfully')),
-      );
-
-      Navigator.pop(context);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Coupon transfer submitted successfully')),
+        );
+      }
+      if (context.mounted) {
+        Navigator.pop(context);
+      }
     } catch (e) {
       isSubmittingCouponTransfer = false;
       notifyListeners();
       print('Error submitting transfer: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
     }
   }
 

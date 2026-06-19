@@ -1,4 +1,4 @@
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -42,13 +42,13 @@ class _KeyboardManagerState
   }
   void openAdvancedSearchWindow() {
     focusNode.unfocus();
-    final currentUrl = html.window.location.origin;
-
-    html.window.open(
-      '$currentUrl/?screen=advancedSearch',
-      '_blank',
-      // 'width=1200,height=700',
-    );
+    // final currentUrl = html.window.location.origin;
+    //
+    // html.window.open(
+    //   '$currentUrl/?screen=advancedSearch',
+    //   '_blank',
+    //   // 'width=1200,height=700',
+    // );
   }
 
   @override

@@ -1144,7 +1144,7 @@ class shortageExcess extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    final headers = ['SL No.', 'Route', 'Product', 'Quantity', 'Amount'];
+    final headers = ['SL No.', 'Route', 'Product', 'Quantity', 'Amount', 'Total Amount'];
 
     return Container(
       color: blueF3FF,
@@ -1175,6 +1175,9 @@ class shortageExcess extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    double qty = (row['quantity'] ?? 0).toDouble();
+    double amount = (row['price'] ?? 0).toDouble();
+    double totalAmount = qty * amount;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
@@ -1251,6 +1254,21 @@ class shortageExcess extends StatelessWidget {
                 textStyle: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ),
+
+          Expanded(
+            flex: 1,
+            child: Text(
+              '${totalAmount.toStringAsFixed(2)} AED',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
               ),
