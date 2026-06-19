@@ -943,6 +943,22 @@ class _PhoneOrderPageCustomerCareWebState
                                           ),
                                         );
                                       } else {
+                                        final jobRoleError = value.validateJobAssignment(
+                                            rolesList: value.fetchPhoneOrderJobRolesList,
+                                            selectedAgents: value.selectedAgents,
+                                            selectedExecutive: value.selectedExecutive,
+                                            selectedRouteId: value.selectedPhoneOrderRouteId,
+                                        );
+                                        if (jobRoleError != null) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(jobRoleError),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
+
                                         print("isEdit ${widget.isEdit}");
                                         value.addCustomerPhoneOrder(
                                             isEditDetails: widget.isEditDetails,
@@ -1077,14 +1093,14 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                     provider.notifyListeners();
                   }
                   hideLoader(context);
-                  showRouteSelectionAlert(context, provider);
+                  showRouteSelectionAlert(context, provider, jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else if (provider
                         .fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Sales Manager') {
                   await provider.fetchSalesMangerData(
                       '', context, value.selectedCustomerRouteId);
                   hideLoader(context);
-                  selectStaffList(context, '');
+                  selectStaffList(context, '', jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else if (provider
                         .fetchPhoneOrderJobRolesList[index].jobRollName ==
                     'Sales Executive') {
@@ -1111,7 +1127,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   await provider.fetchSalesExecitiveDataByRegion(
                       '', context, regionId ?? '');
                   hideLoader(context);
-                  selectStaffListPhoneOrderSalesExecutive(context, '');
+                  selectStaffListPhoneOrderSalesExecutive(context, '', jobRolesList: provider.fetchPhoneOrderJobRolesList);
                 } else {
                   hideLoader(context);
                 }
@@ -1316,7 +1332,7 @@ void showRouteSelectionNewAlert(
 }
 
 void showRouteSelectionAlert(
-    BuildContext context, CustomerCareWebMainProvider provider) {
+    BuildContext context, CustomerCareWebMainProvider provider, {List<JobRolls>? jobRolesList}) {
   showDialog(
     context: context,
     builder: (context) {
@@ -1463,7 +1479,20 @@ void showRouteSelectionAlert(
                 ),
                 actions: [
                   TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      final activeList = jobRolesList ?? provider.fetchPhoneOrderJobRolesList;
+                      if (activeList.isNotEmpty) {
+                        final routeIndex = activeList.indexWhere((r) => r.jobRollName == 'Route');
+                        if (routeIndex != -1) {
+                          activeList[routeIndex].isJobRollSelected = false;
+                        }
+                      }
+                      provider.selectedPhoneOrderRouteId = null;
+                      provider.selectedPhoneOrderRegionId = '';
+                      provider.selectedPhoneOrderRegionName = '';
+                      provider.notifyListeners();
+                      Navigator.pop(context);
+                    },
                     child: const Text('Cancel'),
                   ),
                 ],

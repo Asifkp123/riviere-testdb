@@ -389,20 +389,6 @@ class CustomerCardWidget extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxHT10,
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    DateFormat('dd/MM/yyyy, hh:mm a').format(
-                                      DateTime.parse(
-                                          enquiry.enquiryDate.toString()),
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ],
-                              )
                             ],
                           ),
                         ),

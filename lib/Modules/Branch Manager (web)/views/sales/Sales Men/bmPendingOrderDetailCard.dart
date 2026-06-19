@@ -619,6 +619,7 @@ class BMPendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   ),
                   CustomerCardWidget(
                     items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+                    fromPhoneOrder: true,
                     // customereName: customerName,
                   ),
                   sizedBoxHT5,

@@ -163,7 +163,10 @@ class CompletedOrderDetailCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                CustomerCardWidget(items:EnquiryModel.fromSalesManPhoneOrder(customerData),),
+                CustomerCardWidget(
+                  items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+                  fromPhoneOrder: true,
+                ),
                 Align(
                     alignment: Alignment.topLeft,
                     child: customerData.customerMessage != ''

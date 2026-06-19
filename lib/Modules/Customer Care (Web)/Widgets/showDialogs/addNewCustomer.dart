@@ -26,6 +26,7 @@ import '../../../Store Operator/modals/staffDetails.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/mapProvider.dart';
 import '../../modalClass/jobRoles.dart';
+import '../../views/ExistingCustomer_Details.dart';
 import '../../views/widgets/customerFormData.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../appbarWidget/navigation_row_widget.dart';
@@ -1094,7 +1095,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
+                        SizedBox(width:width*0.5
+                            ,child: SelectableActionRow()),
+                        const SizedBox(height: 8),
                         Consumer<CustomerCareWebMainProvider>(
                           builder: (context, tabProvider, child) {
                             return Container(

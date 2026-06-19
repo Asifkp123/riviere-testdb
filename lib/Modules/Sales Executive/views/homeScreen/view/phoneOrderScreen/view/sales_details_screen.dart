@@ -362,12 +362,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    log('Products : ${widget.customerData.products.length} IFOIERJEF ');
-    log('Products : ${widget.customerData.approvedMarketingFocBottles} LKEDLEWKDEW ');
-    log('Products : ${widget.customerData.approvedFocBottles} LKFNRKLJFNRLKF ');
 
-    print("sdddddddddddddddddddddddddddddddddddd");
-print(widget.newfrom);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
@@ -392,9 +387,7 @@ print(widget.newfrom);
                 builder: (context34, salesmanPro, child) {
               // print(widget.userDesignation);
               // print(widget.addedByPhone);
-                  print("DEBUG: isSaleInProasdasdgress = ${salesmanPro.isSaleInProgress}");
-              print("widget.fromWhere");
-              print(widget.fromWhere);
+
               return Column(
                 children: [
                   SalesDetailsContainer_Widget(

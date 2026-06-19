@@ -56,254 +56,264 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: AppBar(
-        backgroundColor: whiteFFFF,
-        leading: Consumer<SalesManProvider>(
-          builder: (context,salesmanPro,child) {
-            return IconButton(
-              onPressed: () {
-                salesmanPro.clearLostControllers();
-                salesmanPro.clearReturnControllers();
-                salesmanPro.clearExtraAgreementControllers();
-                salesmanPro.clearCancelAgreement();
-
-                // finish(context);
-                Navigator.pop(context);
-              },
-              icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
-            );
-          }
-        ),
-        title: const Text(
-          "OTP Verification",
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+    return WillPopScope(
+      onWillPop: () async {
+        final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+        salesmanPro.clearLostControllers();
+        salesmanPro.clearReturnControllers();
+        salesmanPro.clearExtraAgreementControllers();
+        salesmanPro.clearCancelAgreement();
+        return true;
+      },
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        appBar: AppBar(
+          backgroundColor: whiteFFFF,
+          leading: Consumer<SalesManProvider>(
+            builder: (context,salesmanPro,child) {
+              return IconButton(
+                onPressed: () {
+                  salesmanPro.clearLostControllers();
+                  salesmanPro.clearReturnControllers();
+                  salesmanPro.clearExtraAgreementControllers();
+                  salesmanPro.clearCancelAgreement();
+  
+                  // finish(context);
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+              );
+            }
           ),
+          title: const Text(
+            "OTP Verification",
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ListView(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              sizedBoxHT35,
-              Container(
-                // color: Colors.red,
-                padding: EdgeInsets.symmetric(horizontal: width / 30),
-                child: Column(
-                  children: [
-                    Consumer<SalesManProvider>(
-                        builder: (context51, salesmanPro, child) {
-                      return Text_Widget(
-                        text: "Detecting OTP (${salesmanPro.otpValidity} s)",
-                        fontSize: font14,
-                        fontweight: wt500,
-                      );
-                    }),
-                    sizedBoxHT25,
-                    Text_Widget(
-                      text:
-                          'We have sent a 6-digit password on your mobile number',
-                      fontSize: font12,
-                      textAlign: TextAlign.center,
-                    ),
-                    sizedBoxHT8,
-                    Text_Widget(
-                      text: customerDetailsModel.customerPhone,
-                      fontSize: font12,
-                      textAlign: TextAlign.center,
-                    ),
-                    sizedBoxHT25,
-                  ],
-                ),
-              ),
-              Consumer2<SalesManProvider, AuthProviderForSalesMan>(
-                  builder: (context21, salesmanPro, authProvider, child) {
-                return Pinput(
-                  length: 6,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(6)
-                  ],
-                  defaultPinTheme: defaultPinTheme.copyWith(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(50),
-                    ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                sizedBoxHT35,
+                Container(
+                  // color: Colors.red,
+                  padding: EdgeInsets.symmetric(horizontal: width / 30),
+                  child: Column(
+                    children: [
+                      Consumer<SalesManProvider>(
+                          builder: (context51, salesmanPro, child) {
+                        return Text_Widget(
+                          text: "Detecting OTP (${salesmanPro.otpValidity} s)",
+                          fontSize: font14,
+                          fontweight: wt500,
+                        );
+                      }),
+                      sizedBoxHT25,
+                      Text_Widget(
+                        text:
+                            'We have sent a 6-digit password on your mobile number',
+                        fontSize: font12,
+                        textAlign: TextAlign.center,
+                      ),
+                      sizedBoxHT8,
+                      Text_Widget(
+                        text: customerDetailsModel.customerPhone,
+                        fontSize: font12,
+                        textAlign: TextAlign.center,
+                      ),
+                      sizedBoxHT25,
+                    ],
                   ),
-                  focusedPinTheme: defaultPinTheme.copyWith(
+                ),
+                Consumer2<SalesManProvider, AuthProviderForSalesMan>(
+                    builder: (context21, salesmanPro, authProvider, child) {
+                  return Pinput(
+                    length: 6,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6)
+                    ],
+                    defaultPinTheme: defaultPinTheme.copyWith(
                       height: 40,
                       width: 40,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50),
                         color: whiteFFFF,
-                      )),
-                  pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                  showCursor: true,
-                  onChanged: (String pin) async {
-                    if (pin.length == 6) {
-                      // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
-                      if (fromWhere == "RETURN_PRODUCT") {
-                        print("entered to return product otp : ");
-                        salesmanPro.setReturnProductTotal();
-                        final billId =
-                            DateTime.now().microsecondsSinceEpoch.toString();
-                        final userData = await salesmanPro.getUserData();
-                        salesmanPro.productReturnAgreement(
-                            customerDetailsModel,
-                            billId,
-                            phoneOrderId,
-                            "RETURN_PRODUCT",
-                            "RETURN",
-                            ServiceProductModel.empty());
-                        salesmanPro.notifyAgreementPdf(true);
-                        ServiceAgreementProviderForSalesMan agreementPro =
-                            Provider.of<ServiceAgreementProviderForSalesMan>(
-                                context,
-                                listen: false);
-                        agreementPro.onCategorySelected('Return');
-                        salesmanPro.productReturnSuccessAlert(
-                            context,
-                            customerDetailsModel,
-                            billId,
-                            userData["phoneNumber"] ?? "",
-                            userData["job_role"] ?? "");
-                      } else {
-                        if (authProvider.fixedOtpList.contains("8590022047")) {
-                          // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
-                          print("entered to fixed otp : ");
-                          String agreementText =
-                              getAgreementTextForCategory(category);
-                          _showCustomBottomSheetAndNavigate(
-                              context, agreementText);
-                          salesmanPro.verifyAgreementFixedOtp(
-                              context,
-                              category,
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                    ),
+                    focusedPinTheme: defaultPinTheme.copyWith(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(50),
+                          color: whiteFFFF,
+                        )),
+                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                    showCursor: true,
+                    onChanged: (String pin) async {
+                      if (pin.length == 6) {
+                        // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
+                        if (fromWhere == "RETURN_PRODUCT") {
+                          print("entered to return product otp : ");
+                          salesmanPro.setReturnProductTotal();
+                          final billId =
+                              DateTime.now().microsecondsSinceEpoch.toString();
+                          final userData = await salesmanPro.getUserData();
+                          salesmanPro.productReturnAgreement(
                               customerDetailsModel,
-                              fromWhere,
+                              billId,
                               phoneOrderId,
-                              phoneNumber,
-                              fromShiftLocation,'');
-                          salesmanPro
-                              .salesDetailsGrandTotalSum(customerDetailsModel);
+                              "RETURN_PRODUCT",
+                              "RETURN",
+                              ServiceProductModel.empty());
+                          salesmanPro.notifyAgreementPdf(true);
+                          ServiceAgreementProviderForSalesMan agreementPro =
+                              Provider.of<ServiceAgreementProviderForSalesMan>(
+                                  context,
+                                  listen: false);
+                          agreementPro.onCategorySelected('Return');
+                          salesmanPro.productReturnSuccessAlert(
+                              context,
+                              customerDetailsModel,
+                              billId,
+                              userData["phoneNumber"] ?? "",
+                              userData["job_role"] ?? "");
                         } else {
-                          print("entered to fixed otp else : ");
-                          // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
-                          String agreementText = getAgreementTextForCategory(category);
-                          _showCustomBottomSheetAndNavigate(
-                              context, agreementText);
-                          salesmanPro.verifyAgreementOtp(
-                              context,
-                              pin,
-                              category,
-                              phoneNumber,
-                              customerDetailsModel,
-                              fromWhere,
-                              phoneOrderId,
-                              fromShiftLocation, "task.callType",);
-                          salesmanPro
-                              .salesDetailsGrandTotalSum(customerDetailsModel);
+                          if (authProvider.fixedOtpList.contains("8590022047")) {
+                            // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
+                            print("entered to fixed otp : ");
+                            String agreementText =
+                                getAgreementTextForCategory(category);
+                            _showCustomBottomSheetAndNavigate(
+                                context, agreementText);
+                            salesmanPro.verifyAgreementFixedOtp(
+                                context,
+                                category,
+                                customerDetailsModel,
+                                fromWhere,
+                                phoneOrderId,
+                                phoneNumber,
+                                fromShiftLocation,'');
+                            salesmanPro
+                                .salesDetailsGrandTotalSum(customerDetailsModel);
+                          } else {
+                            print("entered to fixed otp else : ");
+                            // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
+                            String agreementText = getAgreementTextForCategory(category);
+                            _showCustomBottomSheetAndNavigate(
+                                context, agreementText);
+                            salesmanPro.verifyAgreementOtp(
+                                context,
+                                pin,
+                                category,
+                                phoneNumber,
+                                customerDetailsModel,
+                                fromWhere,
+                                phoneOrderId,
+                                fromShiftLocation, "task.callType",);
+                            salesmanPro
+                                .salesDetailsGrandTotalSum(customerDetailsModel);
+                          }
                         }
                       }
-                    }
-                  },
-                );
-              }),
-              sizedBoxHT25,
-              // Consumer<SalesManProvider>(
-              //     builder: (context21, salesmanPro, child) {
-              //   return TextButton(
-              //     onPressed: !salesmanPro.canResendOtp
-              //         ? () => salesmanPro.sendOTPForAgreement(
-              //             context,
-              //             phoneNumber,
-              //             'ResendOtp',
-              //             customerDetailsModel,
-              //             fromWhere,
-              //             phoneOrderId,
-              //             fromShiftLocation)
-              //         : null,
-              //     child: Text(
-              //       'Resend OTP',
-              //       style: GoogleFonts.poppins(
-              //         textStyle: TextStyle(
-              //           fontSize: font14,
-              //           fontWeight: wt500,
-              //           color: blue8ED0,
-              //           decoration: TextDecoration.underline,
-              //           decorationColor: blue8ED0,
-              //           decorationThickness: 2,
-              //           decorationStyle: TextDecorationStyle.solid,
-              //         ),
-              //       ),
-              //     ),
-              //   );
-              // }),
-            ],
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
-          child: Row(
-            children: [
-            category=="Extra"?SizedBox.shrink():  Expanded(
-                child: Consumer<SalesManProvider>(
-                    builder: (context43, salesmanPro, child) {
-                  return SecondaryButton_Widget(
-                    text: "Skip",
+                    },
+                  );
+                }),
+                sizedBoxHT25,
+                // Consumer<SalesManProvider>(
+                //     builder: (context21, salesmanPro, child) {
+                //   return TextButton(
+                //     onPressed: !salesmanPro.canResendOtp
+                //         ? () => salesmanPro.sendOTPForAgreement(
+                //             context,
+                //             phoneNumber,
+                //             'ResendOtp',
+                //             customerDetailsModel,
+                //             fromWhere,
+                //             phoneOrderId,
+                //             fromShiftLocation)
+                //         : null,
+                //     child: Text(
+                //       'Resend OTP',
+                //       style: GoogleFonts.poppins(
+                //         textStyle: TextStyle(
+                //           fontSize: font14,
+                //           fontWeight: wt500,
+                //           color: blue8ED0,
+                //           decoration: TextDecoration.underline,
+                //           decorationColor: blue8ED0,
+                //           decorationThickness: 2,
+                //           decorationStyle: TextDecorationStyle.solid,
+                //         ),
+                //       ),
+                //     ),
+                //   );
+                // }),
+              ],
+            ),
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+            child: Row(
+              children: [
+              category=="Extra"?SizedBox.shrink():  Expanded(
+                  child: Consumer<SalesManProvider>(
+                      builder: (context43, salesmanPro, child) {
+                    return SecondaryButton_Widget(
+                      text: "Skip",
+                      fontSize: 16,
+                      width: width / 1.15,
+                      height: height / 17,
+                      onPressed: () {
+                        print("sdssdsdssss");
+                        String agreementText =
+                            getAgreementTextForCategory(category);
+                        _showCustomBottomSheetAndNavigate(context, agreementText);
+                        salesmanPro.skipButtonFunction(
+                            context,
+                            category,
+                            phoneNumber,
+                            customerDetailsModel,
+                            fromWhere,
+                            phoneOrderId,
+                          fromShiftLocation ,"task.callType",);
+          
+                        salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                        // String agreementText = getAgreementTextForCategory(category);
+                        // _showCustomBottomSheetAndNavigate(context, agreementText);
+                      },
+                    );
+                  }),
+                ),
+                category=="Extra"?SizedBox.shrink(): SizedBox(
+                  width: 20,
+                ),
+                Expanded(
+                  child: PrimaryButton_Widget(
+                    text: "Verify",
                     fontSize: 16,
                     width: width / 1.15,
                     height: height / 17,
                     onPressed: () {
-                      print("sdssdsdssss");
-                      String agreementText =
-                          getAgreementTextForCategory(category);
-                      _showCustomBottomSheetAndNavigate(context, agreementText);
-                      salesmanPro.skipButtonFunction(
-                          context,
-                          category,
-                          phoneNumber,
-                          customerDetailsModel,
-                          fromWhere,
-                          phoneOrderId,
-                        fromShiftLocation ,"task.callType",);
-        
-                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       // String agreementText = getAgreementTextForCategory(category);
                       // _showCustomBottomSheetAndNavigate(context, agreementText);
                     },
-                  );
-                }),
-              ),
-              category=="Extra"?SizedBox.shrink(): SizedBox(
-                width: 20,
-              ),
-              Expanded(
-                child: PrimaryButton_Widget(
-                  text: "Verify",
-                  fontSize: 16,
-                  width: width / 1.15,
-                  height: height / 17,
-                  onPressed: () {
-                    // String agreementText = getAgreementTextForCategory(category);
-                    // _showCustomBottomSheetAndNavigate(context, agreementText);
-                  },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -431,243 +441,261 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: AppBar(
-        backgroundColor: whiteFFFF,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
-        ),
-        title: const Text(
-          "OTP Verification",
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+    return WillPopScope(
+      onWillPop: () async {
+        final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+        salesmanPro.clearLostControllers();
+        salesmanPro.clearReturnControllers();
+        salesmanPro.clearExtraAgreementControllers();
+        salesmanPro.clearCancelAgreement();
+        return true;
+      },
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        appBar: AppBar(
+          backgroundColor: whiteFFFF,
+          leading: Consumer<SalesManProvider>(
+            builder: (context, salesmanPro, child) {
+              return IconButton(
+                onPressed: () {
+                  salesmanPro.clearLostControllers();
+                  salesmanPro.clearReturnControllers();
+                  salesmanPro.clearExtraAgreementControllers();
+                  salesmanPro.clearCancelAgreement();
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+              );
+            }
           ),
+          title: const Text(
+            "OTP Verification",
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ListView(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              sizedBoxHT35,
-              Container(
-                // color: Colors.red,
-                padding: EdgeInsets.symmetric(horizontal: width / 30),
-                child: Column(
-                  children: [
-                    Consumer<SalesManProvider>(
-                        builder: (context51, salesmanPro, child) {
-                      return Text_Widget(
-                        text: "Detecting OTP (${salesmanPro.otpValidity} s)",
-                        fontSize: font14,
-                        fontweight: wt500,
-                      );
-                    }),
-                    sizedBoxHT25,
-                    Text_Widget(
-                      text:
-                          'We have sent a 6-digit password on your mobile number',
-                      fontSize: font12,
-                      textAlign: TextAlign.center,
-                    ),
-                    sizedBoxHT8,
-                    Text_Widget(
-                      text: phoneNumber,
-                      fontSize: font12,
-                      textAlign: TextAlign.center,
-                    ),
-                    sizedBoxHT25,
-                  ],
-                ),
-              ),
-              Consumer2<SalesManProvider, AuthProviderForSalesMan>(
-                  builder: (context21, salesmanPro, authProvider, child) {
-                return Pinput(
-                  length: 6,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(6)
-                  ],
-                  defaultPinTheme: defaultPinTheme.copyWith(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(50),
-                    ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                sizedBoxHT35,
+                Container(
+                  // color: Colors.red,
+                  padding: EdgeInsets.symmetric(horizontal: width / 30),
+                  child: Column(
+                    children: [
+                      Consumer<SalesManProvider>(
+                          builder: (context51, salesmanPro, child) {
+                        return Text_Widget(
+                          text: "Detecting OTP (${salesmanPro.otpValidity} s)",
+                          fontSize: font14,
+                          fontweight: wt500,
+                        );
+                      }),
+                      sizedBoxHT25,
+                      Text_Widget(
+                        text:
+                            'We have sent a 6-digit password on your mobile number',
+                        fontSize: font12,
+                        textAlign: TextAlign.center,
+                      ),
+                      sizedBoxHT8,
+                      Text_Widget(
+                        text: phoneNumber,
+                        fontSize: font12,
+                        textAlign: TextAlign.center,
+                      ),
+                      sizedBoxHT25,
+                    ],
                   ),
-                  focusedPinTheme: defaultPinTheme.copyWith(
+                ),
+                Consumer2<SalesManProvider, AuthProviderForSalesMan>(
+                    builder: (context21, salesmanPro, authProvider, child) {
+                  return Pinput(
+                    length: 6,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6)
+                    ],
+                    defaultPinTheme: defaultPinTheme.copyWith(
                       height: 40,
                       width: 40,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50),
                         color: whiteFFFF,
-                      )),
-                  pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                  showCursor: true,
-                  onChanged: (String pin) async {
-                    if (pin.length == 6) {
-                      salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
-                      // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
-                      if (fromWhere == "RETURN_PRODUCT") {
-                        salesmanPro.setReturnProductTotal();
-                        final billId =
-                            DateTime.now().microsecondsSinceEpoch.toString();
-                        final userData = await salesmanPro.getUserData();
-                        salesmanPro.productReturnAgreement(
-                            customerDetailsModel,
-                            billId,
-                            phoneOrderId,
-                            "RETURN_PRODUCT",
-                            "RETURN",
-                            ServiceProductModel.empty());
-                        salesmanPro.notifyAgreementPdf(true);
-                        ServiceAgreementProviderForSalesMan agreementPro =
-                            Provider.of<ServiceAgreementProviderForSalesMan>(
-                                context,
-                                listen: false);
-                        agreementPro.onCategorySelected('Return');
-                        salesmanPro.productReturnSuccessAlert(
-                            context,
-                            customerDetailsModel,
-                            billId,
-                            userData["phoneNumber"] ?? "",
-                            userData["job_role"] ?? "");
-                      } else {
-                        if (authProvider.fixedOtpList.contains("8590022047")) {
-                          // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
-                          print("entered to fixed otp : ");
-                          String agreementText =
-                              getAgreementTextForCategory(category);
-                          _showCustomBottomSheetAndNavigate(
-                              context, agreementText);
-                          salesmanPro.verifyAgreementFixedOtp(
-                              context,
-                              category,
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                    ),
+                    focusedPinTheme: defaultPinTheme.copyWith(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(50),
+                          color: whiteFFFF,
+                        )),
+                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                    showCursor: true,
+                    onChanged: (String pin) async {
+                      if (pin.length == 6) {
+                        salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
+                        // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
+                        if (fromWhere == "RETURN_PRODUCT") {
+                          salesmanPro.setReturnProductTotal();
+                          final billId =
+                              DateTime.now().microsecondsSinceEpoch.toString();
+                          final userData = await salesmanPro.getUserData();
+                          salesmanPro.productReturnAgreement(
                               customerDetailsModel,
-                              fromWhere,
+                              billId,
                               phoneOrderId,
-                              phoneNumber,
-                              fromShiftLocation,task.callType);
-                          salesmanPro
-                              .salesDetailsGrandTotalSum(customerDetailsModel);
+                              "RETURN_PRODUCT",
+                              "RETURN",
+                              ServiceProductModel.empty());
+                          salesmanPro.notifyAgreementPdf(true);
+                          ServiceAgreementProviderForSalesMan agreementPro =
+                              Provider.of<ServiceAgreementProviderForSalesMan>(
+                                  context,
+                                  listen: false);
+                          agreementPro.onCategorySelected('Return');
+                          salesmanPro.productReturnSuccessAlert(
+                              context,
+                              customerDetailsModel,
+                              billId,
+                              userData["phoneNumber"] ?? "",
+                              userData["job_role"] ?? "");
                         } else {
-                          print("entered to fixed otp else : ");
-                          // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
-                          String agreementText =
-                              getAgreementTextForCategory(category);
-                          _showCustomBottomSheetAndNavigate(
-                              context, agreementText);
-                          salesmanPro.verifyAgreementOtp(
-                              context,
-                              pin,
-                              category,
-                              phoneNumber,
-                              customerDetailsModel,
-                              fromWhere,
-                              phoneOrderId,
-                              fromShiftLocation ,task.callType,);
-                          salesmanPro
-                              .salesDetailsGrandTotalSum(customerDetailsModel);
+                          if (authProvider.fixedOtpList.contains("8590022047")) {
+                            // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
+                            print("entered to fixed otp : ");
+                            String agreementText =
+                                getAgreementTextForCategory(category);
+                            _showCustomBottomSheetAndNavigate(
+                                context, agreementText);
+                            salesmanPro.verifyAgreementFixedOtp(
+                                context,
+                                category,
+                                customerDetailsModel,
+                                fromWhere,
+                                phoneOrderId,
+                                phoneNumber,
+                                fromShiftLocation,task.callType);
+                            salesmanPro
+                                .salesDetailsGrandTotalSum(customerDetailsModel);
+                          } else {
+                            print("entered to fixed otp else : ");
+                            // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
+                            String agreementText =
+                                getAgreementTextForCategory(category);
+                            _showCustomBottomSheetAndNavigate(
+                                context, agreementText);
+                            salesmanPro.verifyAgreementOtp(
+                                context,
+                                pin,
+                                category,
+                                phoneNumber,
+                                customerDetailsModel,
+                                fromWhere,
+                                phoneOrderId,
+                                fromShiftLocation ,task.callType,);
+                            salesmanPro
+                                .salesDetailsGrandTotalSum(customerDetailsModel);
+                          }
                         }
                       }
-                    }
-                  },
-                );
-              }),
-              sizedBoxHT25,
-              // Consumer<SalesManProvider>(
-              //     builder: (context21, salesmanPro, child) {
-              //   return TextButton(
-              //     onPressed: !salesmanPro.canResendOtp
-              //         ? () => salesmanPro.sendOTPForAgreement(
-              //             context,
-              //             phoneNumber,
-              //             'ResendOtp',
-              //             customerDetailsModel,
-              //             fromWhere,
-              //             phoneOrderId,
-              //             fromShiftLocation)
-              //         : null,
-              //     child: Text(
-              //       'Resend OTP',
-              //       style: GoogleFonts.poppins(
-              //         textStyle: TextStyle(
-              //           fontSize: font14,
-              //           fontWeight: wt500,
-              //           color: blue8ED0,
-              //           decoration: TextDecoration.underline,
-              //           decorationColor: blue8ED0,
-              //           decorationThickness: 2,
-              //           decorationStyle: TextDecorationStyle.solid,
-              //         ),
-              //       ),
-              //     ),
-              //   );
-              // }),
-            ],
-          ),
-        ],
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
-        child: Row(
-          children: [
-          category=="Extra"?SizedBox.shrink():  Expanded(
-              child: Consumer<SalesManProvider>(
-                  builder: (context43, salesmanPro, child) {
-                return SecondaryButton_Widget(
-                  text: "Skip",
+                    },
+                  );
+                }),
+                sizedBoxHT25,
+                // Consumer<SalesManProvider>(
+                //     builder: (context21, salesmanPro, child) {
+                //   return TextButton(
+                //     onPressed: !salesmanPro.canResendOtp
+                //         ? () => salesmanPro.sendOTPForAgreement(
+                //             context,
+                //             phoneNumber,
+                //             'ResendOtp',
+                //             customerDetailsModel,
+                //             fromWhere,
+                //             phoneOrderId,
+                //             fromShiftLocation)
+                //         : null,
+                //     child: Text(
+                //       'Resend OTP',
+                //       style: GoogleFonts.poppins(
+                //         textStyle: TextStyle(
+                //           fontSize: font14,
+                //           fontWeight: wt500,
+                //           color: blue8ED0,
+                //           decoration: TextDecoration.underline,
+                //           decorationColor: blue8ED0,
+                //           decorationThickness: 2,
+                //           decorationStyle: TextDecorationStyle.solid,
+                //         ),
+                //       ),
+                //     ),
+                //   );
+                // }),
+              ],
+            ),
+          ],
+        ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+          child: Row(
+            children: [
+            category=="Extra"?SizedBox.shrink():  Expanded(
+                child: Consumer<SalesManProvider>(
+                    builder: (context43, salesmanPro, child) {
+                  return SecondaryButton_Widget(
+                    text: "Skip",
+                    fontSize: 16,
+                    width: width / 1.15,
+                    height: height / 17,
+                    onPressed: () {
+                      salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
+                      String agreementText = getAgreementTextForCategory(category);
+                      _showCustomBottomSheetAndNavigate(context, agreementText);
+                      salesmanPro.skipButtonFunction(
+                          context,
+                          category,
+                          phoneNumber,
+                          customerDetailsModel,
+                          fromWhere,
+                          phoneOrderId,
+                        fromShiftLocation ,task.callType,);
+  
+                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                      // String agreementText = getAgreementTextForCategory(category);
+                      // _showCustomBottomSheetAndNavigate(context, agreementText);
+                    },
+                  );
+                }),
+              ),
+              category=="Extra"?SizedBox.shrink(): SizedBox(
+                width: 20,
+              ),
+              Expanded(
+                child: PrimaryButton_Widget(
+                  text: "Verify",
                   fontSize: 16,
                   width: width / 1.15,
                   height: height / 17,
                   onPressed: () {
-                    salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
-                    String agreementText = getAgreementTextForCategory(category);
-                    _showCustomBottomSheetAndNavigate(context, agreementText);
-                    salesmanPro.skipButtonFunction(
-                        context,
-                        category,
-                        phoneNumber,
-                        customerDetailsModel,
-                        fromWhere,
-                        phoneOrderId,
-                      fromShiftLocation ,task.callType,);
-
-                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     // String agreementText = getAgreementTextForCategory(category);
                     // _showCustomBottomSheetAndNavigate(context, agreementText);
                   },
-                );
-              }),
-            ),
-            category=="Extra"?SizedBox.shrink(): SizedBox(
-              width: 20,
-            ),
-            Expanded(
-              child: PrimaryButton_Widget(
-                text: "Verify",
-                fontSize: 16,
-                width: width / 1.15,
-                height: height / 17,
-                onPressed: () {
-                  // String agreementText = getAgreementTextForCategory(category);
-                  // _showCustomBottomSheetAndNavigate(context, agreementText);
-                },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

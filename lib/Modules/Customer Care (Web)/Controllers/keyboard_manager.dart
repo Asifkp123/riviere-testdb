@@ -1,7 +1,7 @@
-// import 'dart:html' as html;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'keyboard_helper_stub.dart'
+    if (dart.library.html) 'keyboard_helper_web.dart' as helper;
 
 class KeyboardManager extends StatefulWidget {
   final Widget child;
@@ -42,13 +42,7 @@ class _KeyboardManagerState
   }
   void openAdvancedSearchWindow() {
     focusNode.unfocus();
-    // final currentUrl = html.window.location.origin;
-    //
-    // html.window.open(
-    //   '$currentUrl/?screen=advancedSearch',
-    //   '_blank',
-    //   // 'width=1200,height=700',
-    // );
+    helper.openAdvancedSearchWindow();
   }
 
   @override

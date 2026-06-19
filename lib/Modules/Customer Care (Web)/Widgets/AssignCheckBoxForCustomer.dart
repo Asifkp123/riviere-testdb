@@ -10,6 +10,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
+import '../modalClass/jobRoles.dart';
 import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class Assigncheckboxforcustomer extends StatelessWidget {
@@ -80,7 +81,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
                       hideLoader(context);
                       loaderShown = false;
-                      selectStaffList(context,'');
+                      selectStaffList(context,'', jobRolesList: provider.jobRollsList);
                     }
 
                     else if(provider.jobRollsList[index].jobRollName=='Route'){
@@ -89,7 +90,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       loaderShown = false;
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (context.mounted) {
-                          showRouteSelectionAlert(context, provider);
+                          showRouteSelectionAlert(context, provider, jobRolesList: provider.jobRollsList);
                         }
                       });
                     }
@@ -132,7 +133,7 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 
                       hideLoader(context);
                       loaderShown = false;
-                      selectStaffListShiftLocationSalesExecutive(context,'');
+                      selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.jobRollsList);
                     }
                     else{
                       hideLoader(context);
@@ -231,7 +232,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                         await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
                         hideLoader(context);
 
-                        selectStaffList(context,'');
+                        selectStaffList(context,'', jobRolesList: provider.fetchOtherCallJobRolesList);
                       }
                         else  if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Route'  ) {
                         print("efffffffffff");
@@ -249,7 +250,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
                         print("ssssssssssss");
 
-                        showRouteSelectionAlert(context23, provider);
+                        showRouteSelectionAlert(context23, provider, jobRolesList: provider.fetchOtherCallJobRolesList);
                         // }
                         // });
                       }
@@ -292,7 +293,7 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                         print("im seletceddddddd1111111111 ");
                         hideLoader(context);
 
-                        selectStaffListShiftLocationSalesExecutive(context,'');
+                        selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.fetchOtherCallJobRolesList);
                       }   else{
                           hideLoader(context);
                         }
@@ -499,14 +500,14 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                     // Show route selection alert only once when checkbox is checked
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (context.mounted) {
-                        showRouteSelectionAlert(context, provider);
+                        showRouteSelectionAlert(context, provider, jobRolesList: provider.fetchRaiseTicketJobRolesList);
                       }
                     });
                   }
 
                   if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Manager') {
                     await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId);
-                    selectStaffList(context, '');
+                    selectStaffList(context, '', jobRolesList: provider.fetchRaiseTicketJobRolesList);
                   } else if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Executive') {
                     if (from == "newcustomer") {
                       await provider.fetchSalesExecitiveAddCustomer('', context);
@@ -535,7 +536,7 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                         selectedRouteNo,
                       );
                     }
-                    selectStaffListRaiseTicketSalesExecutive(context, '');
+                    selectStaffListRaiseTicketSalesExecutive(context, '', jobRolesList: provider.fetchRaiseTicketJobRolesList);
                   }
 
                   print("Selected JobRoleID: ${provider.fetchRaiseTicketJobRolesList[index].jobRollID}");
@@ -556,7 +557,7 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
 
 }
 
-void selectStaffList(BuildContext context, String customer) {
+void selectStaffList(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
   var height = MediaQuery.of(context).size.height;
 
   showDialog(
@@ -599,10 +600,11 @@ void selectStaffList(BuildContext context, String customer) {
                           ),
                           GestureDetector(
                             onTap: () {
-                              if (provider.jobRollsList.isNotEmpty) {
-                                final managerRoleIndex = provider.jobRollsList.indexWhere((r) => r.jobRollName == 'Sales Manager');
+                              final activeList = jobRolesList ?? provider.jobRollsList;
+                              if (activeList.isNotEmpty) {
+                                final managerRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Manager');
                                 if (managerRoleIndex != -1) {
-                                  provider.jobRollsList[managerRoleIndex].isJobRollSelected = false;
+                                  activeList[managerRoleIndex].isJobRollSelected = false;
                                 }
 
                                 provider.selectedAgents.clear();
@@ -855,7 +857,7 @@ void selectStaffList(BuildContext context, String customer) {
 
 
 
-void selectStaffListShiftLocationSalesExecutive(BuildContext context, String customer) {
+void selectStaffListShiftLocationSalesExecutive(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
   print("asfdsacxzasdzxzxc");
   var height = MediaQuery.of(context).size.height;
 
@@ -899,10 +901,11 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                           ),
                           GestureDetector(
                             onTap: () {
-                              if (provider.jobRollsList.isNotEmpty) {
-                                final execRoleIndex = provider.jobRollsList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                              final activeList = jobRolesList ?? provider.jobRollsList;
+                              if (activeList.isNotEmpty) {
+                                final execRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Executive');
                                 if (execRoleIndex != -1) {
-                                  provider.jobRollsList[execRoleIndex].isJobRollSelected = false;
+                                  activeList[execRoleIndex].isJobRollSelected = false;
                                 }
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
@@ -1050,7 +1053,7 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
   );
 }
 
-void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String customer) {
+void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
   print("asfdsacxzasdzxzxc");
   var height = MediaQuery.of(context).size.height;
 
@@ -1094,10 +1097,11 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
                           ),
                           GestureDetector(
                             onTap: () {
-                              if (provider.fetchRaiseTicketJobRolesList.isNotEmpty) {
-                                final execRoleIndex = provider.fetchRaiseTicketJobRolesList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                              final activeList = jobRolesList ?? provider.fetchRaiseTicketJobRolesList;
+                              if (activeList.isNotEmpty) {
+                                final execRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Executive');
                                 if (execRoleIndex != -1) {
-                                  provider.fetchRaiseTicketJobRolesList[execRoleIndex].isJobRollSelected = false;
+                                  activeList[execRoleIndex].isJobRollSelected = false;
                                 }
                                 provider.selectedAgents.clear();
                                 provider.selectedAll = false;
@@ -1245,7 +1249,7 @@ void selectStaffListRaiseTicketSalesExecutive(BuildContext context, String custo
   );
 }
 
-void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String customer) {
+void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String customer, {List<JobRolls>? jobRolesList}) {
   print("asfdsacxzasdzxzxc");
   var height = MediaQuery.of(context).size.height;
 
@@ -1289,16 +1293,13 @@ void selectStaffListPhoneOrderSalesExecutive(BuildContext context, String custom
                           ),
                           GestureDetector(
                             onTap: () {
-                              // if (provider.fetchPhoneOrderJobRolesList.isNotEmpty) {
-                              //   provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected = false;
-                              //   provider.selectedExecutive.clear();
-                              //   provider.selectSalesExecutiveAll = false;
-                              //   provider.notifyListeners();
-                              // }
-                              provider.fetchPhoneOrderJobRolesList[1].isJobRollSelected=false;
-                              provider.fetchPhoneOrderJobRolesList[2].isJobRollSelected=false;
-                              provider.fetchPhoneOrderJobRolesList[0].isJobRollSelected=false;
-                              provider.fetchPhoneOrderJobRolesList[3].isJobRollSelected=false;
+                              final activeList = jobRolesList ?? provider.fetchPhoneOrderJobRolesList;
+                              if (activeList.isNotEmpty) {
+                                final execRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Executive');
+                                if (execRoleIndex != -1) {
+                                  activeList[execRoleIndex].isJobRollSelected = false;
+                                }
+                              }
                               provider.selectedExecutive.clear();
                               provider.selectSalesExecutiveAll = false;
                               provider.notifyListeners();
