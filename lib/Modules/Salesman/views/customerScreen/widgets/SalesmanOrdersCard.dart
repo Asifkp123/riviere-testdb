@@ -90,6 +90,12 @@ class SalesmanOrderCard extends StatelessWidget {
                 ],
               ),
                 const Spacer(),
+              if (customerData.isNewCustomerEnquiry == "FALSE")
+                const Icon(
+                  Icons.circle,
+                  size: 13.5,
+                  color: greenCF08,
+                ),
                 customerData.dndStatus=="YES"?
                 const Row(
                  children: [

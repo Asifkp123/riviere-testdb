@@ -23975,7 +23975,7 @@ if(!isFromExcel) {
       final headers = [
         'Sl', 'Customer Name', 'Phone', 'Building Name', 'Building Number',
         'Floor', 'Room', 'Region', 'Route', 'Customer ID',
-        'Price (AED)', 'In-Hand Product', 'In-Hand Qty',
+        'Price (AED)',"FOC",'MFOC', 'In-Hand Product', 'In-Hand Qty',
       ];
 
       final CellStyle headerStyle = CellStyle(
@@ -24124,6 +24124,8 @@ if(!isFromExcel) {
             settlement.route,
             settlement.customerId,
             settlement.customerPrice,
+            settlement.foc,
+            settlement.mFoc,
             prod['name'],
             prod['quantity'] == 0 ? '-' : prod['quantity'],
           ]);

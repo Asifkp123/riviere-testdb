@@ -362,12 +362,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    log('Products : ${widget.customerData.products.length} IFOIERJEF ');
-    log('Products : ${widget.customerData.approvedMarketingFocBottles} LKEDLEWKDEW ');
-    log('Products : ${widget.customerData.approvedFocBottles} LKFNRKLJFNRLKF ');
 
-    print("sdddddddddddddddddddddddddddddddddddd");
-print(widget.newfrom);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
@@ -392,9 +387,7 @@ print(widget.newfrom);
                 builder: (context34, salesmanPro, child) {
               // print(widget.userDesignation);
               // print(widget.addedByPhone);
-                  print("DEBUG: isSaleInProasdasdgress = ${salesmanPro.isSaleInProgress}");
-              print("widget.fromWhere");
-              print(widget.fromWhere);
+
               return Column(
                 children: [
                   SalesDetailsContainer_Widget(
@@ -3189,19 +3182,7 @@ print(widget.newfrom);
                               builder: (context23, salesmanPro, child) {
                             return InkWell(
                               onTap: () => runOnce(() {
-                                // if (widget.newfrom == "SALES_EXECUTIVE") {
-                                //   ScaffoldMessenger.of(context).showSnackBar(
-                                //     const SnackBar(
-                                //       content: Text(
-                                //         "Sales Executive can't do agreement, coming soon",
-                                //         style: TextStyle(color: Colors.white),
-                                //       ),
-                                //       backgroundColor: Colors.red,
-                                //       duration: Duration(seconds: 2),
-                                //     ),
-                                //   );
-                                //   return;
-                                // }
+
                                 ServiceAgreementProviderForSalesMan
                                     agreementPro = Provider.of<
                                             ServiceAgreementProviderForSalesMan>(

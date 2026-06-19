@@ -170,12 +170,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
           return Scaffold(
               backgroundColor: whiteF7F7,
               appBar: Appbar_Widget(
+                showBackButton: false,
                 title: appBarTitle,
                 fontSize: 16,
                 fontWeight: wt500,
-                // onBackPressed: () {
-                //   Navigator.pop(context);
-                // },
               ),
               body: Padding(
                 padding: const EdgeInsets.all(15.0),
@@ -1090,9 +1088,7 @@ class ServiceAgreementContainer extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     // Note: This is a StatelessWidget, so use customerData directly, not widget.customerData
 
-    return AspectRatio(
-      aspectRatio: 1 / 1.41,
-      child: Container(
+    return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
         decoration: const BoxDecoration(
@@ -1856,7 +1852,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                 ],
               ),
             ),
-            const Spacer(),
+            const SizedBox(height: 25),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1891,8 +1887,7 @@ class ServiceAgreementContainer extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -2017,6 +2012,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final docWidth = MediaQuery.of(context).size.width - 60;
     final bool isDeliveryNote = title == "Delivery Note";
     final String poNumber = (customerData.poNumber != null && customerData.poNumber!.isNotEmpty)
         ? customerData.poNumber!
@@ -2046,9 +2042,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
     }
     double netTotal = subtotal + vatTotal;
 
-    return AspectRatio(
-      aspectRatio: 1 / 1.41,
-      child: Container(
+    return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
         decoration: const BoxDecoration(
@@ -2377,75 +2371,73 @@ class InvoiceDocumentLayout extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: Colors.grey.shade300, width: 0.5),
-                ),
-                child: SingleChildScrollView(
-                  child: DataTable(
-                    border: TableBorder(
-                      verticalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
-                    ),
-                    columnSpacing: 4,
-                    horizontalMargin: 4,
-                    dataRowMinHeight: 12,
-                    dataRowMaxHeight: 22,
-                    headingRowHeight: 28,
-                    headingRowColor: MaterialStateColor.resolveWith((states) => Colors.grey.shade100),
-                    dividerThickness: 0.5,
-                    showBottomBorder: true,
-                    columns: isDeliveryNote
-                        ? [
-                            DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Qty", textAlign: TextAlign.center, style: _headerStyle))),
-                          ]
-                        : [
-                            DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("UOM", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Quantity", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Price\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Taxable\nValue\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Vat Rate\n(%)", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("VAT Amt.\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                            DataColumn(label: Center(child: Text("Total\nAmount\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
-                          ],
-                    rows: tableItems.asMap().entries.map((entry) {
-                      int index = entry.key;
-                      var item = entry.value;
-                      double quantity = item.quantity.toDouble();
-                      double rate = item.price;
-                      double unitPrice = customerData.customerTaxCategory == "INCLUDING" ? rate / 1.05 : rate;
-                      double grossAmount = quantity * unitPrice;
-                      double vatPercentage = 5.0;
-                      double vatAmount = grossAmount * 0.05;
-                      double netAmount = grossAmount + vatAmount;
-
-                      return DataRow(
-                        cells: isDeliveryNote
-                            ? [
-                                DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
-                                DataCell(Text(item.itemName, style: _cellStyle)),
-                                DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
-                              ]
-                            : [
-                                DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
-                                DataCell(Text(item.itemName, style: _cellStyle)),
-                                DataCell(Center(child: Text(item.uom, style: _cellStyle))),
-                                DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
-                                DataCell(Center(child: Text(unitPrice.toStringAsFixed(4), style: _cellStyle))),
-                                DataCell(Center(child: Text(grossAmount.toStringAsFixed(2), style: _cellStyle))),
-                                DataCell(Center(child: Text(vatPercentage.toStringAsFixed(2), style: _cellStyle))),
-                                DataCell(Center(child: Text(vatAmount.toStringAsFixed(2), style: _cellStyle))),
-                                DataCell(Center(child: Text(netAmount.toStringAsFixed(2), style: _cellStyle))),
-                              ],
-                      );
-                    }).toList(),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: Colors.grey.shade300, width: 0.5),
+              ),
+              child: SingleChildScrollView(
+                child: DataTable(
+                  border: TableBorder(
+                    verticalInside: BorderSide(color: Colors.grey.shade300, width: 0.5),
                   ),
+                  columnSpacing: 4,
+                  horizontalMargin: 4,
+                  dataRowMinHeight: 12,
+                  dataRowMaxHeight: 22,
+                  headingRowHeight: 28,
+                  headingRowColor: MaterialStateColor.resolveWith((states) => Colors.grey.shade100),
+                  dividerThickness: 0.5,
+                  showBottomBorder: true,
+                  columns: isDeliveryNote
+                      ? [
+                          DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Qty", textAlign: TextAlign.center, style: _headerStyle))),
+                        ]
+                      : [
+                          DataColumn(label: Center(child: Text("S.No", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Description", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("UOM", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Quantity", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Price\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Taxable\nValue\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Vat Rate\n(%)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("VAT Amt.\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                          DataColumn(label: Center(child: Text("Total\nAmount\n(AED)", textAlign: TextAlign.center, style: _headerStyle))),
+                        ],
+                  rows: tableItems.asMap().entries.map((entry) {
+                    int index = entry.key;
+                    var item = entry.value;
+                    double quantity = item.quantity.toDouble();
+                    double rate = item.price;
+                    double unitPrice = customerData.customerTaxCategory == "INCLUDING" ? rate / 1.05 : rate;
+                    double grossAmount = quantity * unitPrice;
+                    double vatPercentage = 5.0;
+                    double vatAmount = grossAmount * 0.05;
+                    double netAmount = grossAmount + vatAmount;
+
+                    return DataRow(
+                      cells: isDeliveryNote
+                          ? [
+                              DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
+                              DataCell(Text(item.itemName, style: _cellStyle)),
+                              DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
+                            ]
+                          : [
+                              DataCell(Center(child: Text("${index + 1}", style: _cellStyle))),
+                              DataCell(Text(item.itemName, style: _cellStyle)),
+                              DataCell(Center(child: Text(item.uom, style: _cellStyle))),
+                              DataCell(Center(child: Text(quantity.toStringAsFixed(0), style: _cellStyle))),
+                              DataCell(Center(child: Text(unitPrice.toStringAsFixed(4), style: _cellStyle))),
+                              DataCell(Center(child: Text(grossAmount.toStringAsFixed(2), style: _cellStyle))),
+                              DataCell(Center(child: Text(vatPercentage.toStringAsFixed(2), style: _cellStyle))),
+                              DataCell(Center(child: Text(vatAmount.toStringAsFixed(2), style: _cellStyle))),
+                              DataCell(Center(child: Text(netAmount.toStringAsFixed(2), style: _cellStyle))),
+                            ],
+                    );
+                  }).toList(),
                 ),
               ),
             ),
@@ -2457,7 +2449,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.start,
               children: [
                   Container(
-                    width: 175,
+                    width: docWidth * 0.53,
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
                       border: Border.all(color: grey9B9B.withOpacity(0.3)),
@@ -2496,7 +2488,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     SizedBox(
-                      width: 140,
+                      width: docWidth * 0.42,
                       child: Column(
                         children: [
                           if (!isDeliveryNote) ...[
@@ -2636,7 +2628,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Container(
-                        width: 140,
+                        width: docWidth * 0.42,
                         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                         decoration: BoxDecoration(
                           border: Border.all(color: Colors.black, width: 0.8),
@@ -2734,8 +2726,7 @@ class InvoiceDocumentLayout extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 

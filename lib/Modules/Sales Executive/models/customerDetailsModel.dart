@@ -94,6 +94,7 @@ class CustomerDetailsModel {
   final String? productStatus;
   final String orderStatus;
   final String oneTimeCustomer;
+  final String isNewCustomerEnquiry;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -186,6 +187,7 @@ class CustomerDetailsModel {
     this.productStatus,
     this.orderStatus = '',
     this.oneTimeCustomer = '',
+    this.isNewCustomerEnquiry = '',
 
   });
 
@@ -225,6 +227,7 @@ class CustomerDetailsModel {
       sameCustomerStatus: "",
       petBottleProducts: order.petBottleProducts ?? {},
       orderStatus: '',
+      isNewCustomerEnquiry: '',
     );
   }
 
@@ -429,6 +432,7 @@ class CustomerDetailsModel {
     int? extraRequestedMFOCCount,
     Map<String, dynamic>? petBottleProducts,
     String? orderStatus,
+    String? isNewCustomerEnquiry,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -526,6 +530,7 @@ class CustomerDetailsModel {
           extraRequestedMFOCCount ?? this.extraRequestedMFOCCount, // ✅ FIXED
       petBottleProducts: petBottleProducts ?? this.petBottleProducts,
       orderStatus: orderStatus ?? this.orderStatus,
+      isNewCustomerEnquiry: isNewCustomerEnquiry ?? this.isNewCustomerEnquiry,
     );
   }
 
@@ -694,6 +699,7 @@ class CustomerDetailsModel {
       extraRequestedMFOCCount: extraRequestedMFOCCount, // ✅ ADDED
       petBottleProducts: Map.from(petBottleProducts),
       orderStatus: orderStatus,
+      isNewCustomerEnquiry: isNewCustomerEnquiry,
     );
   }
 
@@ -941,6 +947,7 @@ class CustomerDetailsModel {
       productStatus: map['PRODUCT_STATUS'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
       oneTimeCustomer: map['ONE_TIME'] ?? 'NO',
+      isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
     );
   }
 
@@ -1049,6 +1056,7 @@ class CustomerDetailsModel {
       'PRODUCT_STATUS': productStatus,
       'ORDER_STATUS': orderStatus,
       'ONE_TIME_CUSTOMER': oneTimeCustomer,
+      'IS_NEW_CUSTOMER_ENQUIRY': isNewCustomerEnquiry,
     };
   }
 }

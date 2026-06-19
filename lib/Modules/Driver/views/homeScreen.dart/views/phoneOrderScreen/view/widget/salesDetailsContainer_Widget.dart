@@ -108,6 +108,12 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 SizedBox(
                   child: Row(
                     children: [
+                      if (customerData.isNewCustomerEnquiry == "FALSE")
+                        const Icon(
+                          Icons.circle,
+                          size: 13.5,
+                          color: greenCF08,
+                        ),
                       if (customerData.dndStatus == "YES")
                         const Icon(
                           Icons.remove_circle,

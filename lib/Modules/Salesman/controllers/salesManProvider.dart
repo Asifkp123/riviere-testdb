@@ -2509,6 +2509,7 @@ class SalesManProvider extends ChangeNotifier {
             map["CURRENT_SUPPLIER"] ?? "",
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
+            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -4809,6 +4810,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
     phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
     phoneMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
+    phoneMap["IS_NEW_CUSTOMER_ENQUIRY"] = customerData.isNewCustomerEnquiry;
     phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
     phoneMap["BUILDING_NAME"] = customerData.buildingName;
     phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;
@@ -7521,6 +7523,7 @@ class SalesManProvider extends ChangeNotifier {
         // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
         double grandTotalAmount = salesDetailsGrandTotal;
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
+          "IS_NEW_CUSTOMER_ENQUIRY": "NO",
           "PHONE_ORDER_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
@@ -8336,7 +8339,6 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> customerUpdateMap = {
         'LAST_SERVICE_DATE': DateTime.now(),
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
-        "IS_NEW_CUSTOMER_ENQUIRY": "FALSE",
       };
 
       final int extraFoc = customerData.extraRequestedCount ?? 0;
@@ -8375,13 +8377,26 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       String customerDocId = customerData.customerId;
-      final customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
+      DocumentSnapshot customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
       if (!customerDocCheck.exists && customerData.enquiryId.isNotEmpty) {
         final enquiryDocCheck = await db.collection("CUSTOMERS").doc(customerData.enquiryId).get();
         if (enquiryDocCheck.exists) {
           customerDocId = customerData.enquiryId;
+          customerDocCheck = enquiryDocCheck;
         }
       }
+
+      String enquiryStatus = "FALSE";
+      if (customerDocCheck.exists) {
+        final customerDocData = customerDocCheck.data() as Map<String, dynamic>?;
+        if (customerDocData != null) {
+          final currentStatus = customerDocData["IS_NEW_CUSTOMER_ENQUIRY"];
+          if (currentStatus == "FALSE" || currentStatus == "NO") {
+            enquiryStatus = "NO";
+          }
+        }
+      }
+      customerUpdateMap["IS_NEW_CUSTOMER_ENQUIRY"] = enquiryStatus;
 
       await db
           .collection("CUSTOMERS")

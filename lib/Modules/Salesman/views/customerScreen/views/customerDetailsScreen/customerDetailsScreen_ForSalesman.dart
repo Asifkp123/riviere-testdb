@@ -212,6 +212,13 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                           const Spacer(),
                           widget.customerData.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
                           widget.customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
+                          sizedBoxWT3,
+                          if (widget.customerData.isNewCustomerEnquiry == "FALSE")
+                            const Icon(
+                              Icons.circle,
+                              size: 13.5,
+                              color: greenCF08,
+                            ),
                           // Consumer<SalesExecutiveProvider>(
                           //   builder: (context, value, child) {
                           //     if (value.isEditFOC) return const SizedBox();
