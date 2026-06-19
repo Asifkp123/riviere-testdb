@@ -191,7 +191,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           ),
                                           sizedBoxWT10,
                                           Text(
-                                            "${((double.tryParse(item.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0) * (double.tryParse(item.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0)).toStringAsFixed(0)} AED",
+                                            "${((double.tryParse(item.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0) * (double.tryParse(item.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0)).toStringAsFixed(2)} AED",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -251,7 +251,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           ),
                                           sizedBoxWT10,
                                           Text(
-                                            "0 AED",
+                                            "0.00 AED",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -311,7 +311,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           ),
                                           sizedBoxWT10,
                                           Text(
-                                            "${((double.tryParse(item.customerPrice) ?? 0) * (double.tryParse(item.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0)).toStringAsFixed(0)} AED",
+                                            "${((double.tryParse(item.customerPrice) ?? 0) * (double.tryParse(item.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0)).toStringAsFixed(2)} AED",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -366,10 +366,10 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           height: 15,
                                           width: 1,
                                           color: grey5454,
-                                        ),
+                                          ),
                                         sizedBoxWT10,
                                         Text(
-                                          "${double.parse(item.filledFiveGallonCount) * double.parse(item.customerPrice)} AED",
+                                          "${(double.parse(item.filledFiveGallonCount) * double.parse(item.customerPrice)).toStringAsFixed(2)} AED",
                                           style: GoogleFonts.poppins(
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500,
@@ -427,7 +427,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                         ),
                                         sizedBoxWT10,
                                         Text(
-                                          "0 AED",
+                                          "0.00 AED",
                                           style: GoogleFonts.poppins(
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500,
@@ -491,7 +491,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                             padding: const EdgeInsets.symmetric(vertical: 3),
                                             child: Text(
                                               product.productPlan == 'Facility'
-                                                  ? '0 AED'
+                                                  ? '0.00 AED'
                                                   : '${(product.quantity * product.productPrice).toStringAsFixed(2)} AED',
                                               style: GoogleFonts.poppins(
                                                 color: Colors.black,
@@ -556,7 +556,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                           ),
                                           sizedBoxWT10,
                                           Text(
-                                            "${coupon.price} AED",
+                                            "${coupon.price.toStringAsFixed(2)} AED",
                                             style: GoogleFonts.poppins(
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
@@ -589,7 +589,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                       color: grey5454,
                                     ),
                                     Text_Widget(
-                                      text: "${_shouldShowZeroForFOC(item) ? '0' : item.totalAmount}AED",
+                                      text: "${_shouldShowZeroForFOC(item) ? '0.00' : (double.tryParse(item.totalAmount.toString()) ?? 0.0).toStringAsFixed(2)} AED",
                                       fontSize: font14,
                                       fontweight: wt500,
                                       color: black1111,
