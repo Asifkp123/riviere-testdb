@@ -1,0 +1,579 @@
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:excel/excel.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../Cashier(Web)/models/staff.dart';
+import '../../Salesman/models/ticketPendingModel.dart';
+
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+
+import '../../store manager (Web)/modal/damgeReportModel.dart';
+// import 'dart:html' as html;
+class Damagecontroller with ChangeNotifier {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  /// Damage Report all funtoins.................
+
+  int _selectedTabIndex = 0;
+  int get selectedTabIndex => _selectedTabIndex;
+
+  void setSelectedTab(int index) {
+    _selectedTabIndex = index;
+    clearFilters();
+    notifyListeners();
+  }
+
+  bool _isLoadingRoutes = false;
+  bool _isLoadingStaff = false;
+  bool _isLoadingDamageData = false;
+
+  bool get isLoadingRoutes => _isLoadingRoutes;
+  bool get isLoadingStaff => _isLoadingStaff;
+  bool get isLoadingDamageData => _isLoadingDamageData;
+
+  List<RouteModel> _routes = [];
+  List<StaffModel> _staffList = [];
+  List<VehicleDamageModel> _vehicleDamageList = [];
+  List<CustomerDamageModel> _customerDamageList = [];
+
+  List<RouteModel> get routes => _routes;
+  List<StaffModel> get staffList => _staffList;
+  List<VehicleDamageModel> get vehicleDamageList => _vehicleDamageList;
+  List<CustomerDamageModel> get customerDamageList => _customerDamageList;
+
+  RouteModel? _selectedRoute;
+  StaffModel? _selectedStaff;
+  String _selectedCategory = 'All';
+  DateTime? _selectedDate;
+
+  RouteModel? get selectedRoute => _selectedRoute;
+  StaffModel? get selectedStaff => _selectedStaff;
+  String get selectedCategory => _selectedCategory;
+  DateTime? get selectedDate => _selectedDate;
+  final List<String> categoryOptions = [
+    'All',
+    'Vehicle Damage',
+    'Customer Damage'
+  ];
+
+  Future<void> fetchRoutes() async {
+    try {
+      _isLoadingRoutes = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+      print('Fetching routes for regionId: $regionId');
+      if (regionId == null || regionId.isEmpty) {
+        _routes = [];
+        _isLoadingRoutes = false;
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot snapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      _routes = snapshot.docs
+          .map((doc) => RouteModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      _isLoadingRoutes = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching routes: $e');
+      _routes = [];
+      _isLoadingRoutes = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchStaff() async {
+    try {
+      _isLoadingStaff = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+
+      if (regionId == null || regionId.isEmpty) {
+        _staffList = [];
+        _isLoadingStaff = false;
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot snapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
+
+      _staffList = snapshot.docs
+          .map((doc) => StaffModel.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      _isLoadingStaff = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching staff: $e');
+      _staffList = [];
+      _isLoadingStaff = false;
+      notifyListeners();
+    }
+  }
+
+  void setSelectedRoute(RouteModel? route) {
+    _selectedRoute = route;
+    fetchDamageData();
+  }
+
+  void setSelectedStaff(StaffModel? staff) {
+    _selectedStaff = staff;
+    fetchDamageData();
+  }
+
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
+    fetchDamageData();
+  }
+  DateTime? startDate;
+  DateTime? endDate;
+  void setSelectedDate(DateTime? date) {
+    _selectedDate = date;
+    fetchDamageData();
+  }
+
+  void clearFilters() {
+    _selectedRoute = null;
+    _selectedStaff = null;
+    _selectedCategory = 'All';
+    _selectedDate = null;
+    selectedReason = null;
+    startDate=null;
+    endDate=null;
+    notifyListeners();
+    fetchDamageData();
+  }  void clearFiltersRRRR() {
+    _selectedRoute = null;
+    _selectedStaff = null;
+    _selectedCategory = 'All';
+    _selectedDate = null;
+    selectedReason = null;
+    startDate=null;
+    endDate=null;
+    notifyListeners();
+    // fetchDamageData();
+  }
+
+  List<ComplaintProductModel> complaintReasonProducts = [];
+  bool isFetchingComplaintProducts = false;
+  String? selectedReason;
+
+  Future<void> fetchComplaintReasonProducts() async {
+    isFetchingComplaintProducts = true;
+    notifyListeners();
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Five Gallon Filled Damage Bottle')
+          .get();
+      complaintReasonProducts = snapshot.docs
+          .map((doc) => ComplaintProductModel.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint('fetchComplaintReasonProducts error: $e');
+    }
+    isFetchingComplaintProducts = false;
+    notifyListeners();
+  }
+
+  void setSelectedReason(String? reason) {
+    selectedReason = reason;
+    fetchDamageData();
+  }
+  Future<void> fetchDamageData() async {
+    try {
+      _isLoadingDamageData = true;
+      _vehicleDamageList = [];
+      _customerDamageList = [];
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+
+      if (regionId == null || regionId.isEmpty) {
+        _isLoadingDamageData = false;
+        notifyListeners();
+        return;
+      }
+
+      if (_selectedTabIndex == 0) {
+        await fetchRouteBasedDamage(regionId);
+      } else {
+        await fetchExecutiveBasedDamage(regionId);
+      }
+
+      _isLoadingDamageData = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching damage data: $e');
+      _isLoadingDamageData = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchRouteBasedDamage(String regionId) async {
+    Query query = db.collection('MARK_DAMAGE');
+
+    query = query.where('REGION_ID', isEqualTo: regionId);
+
+    if (_selectedRoute != null) {
+      query =
+          query.where('ROUTE_NUMBER', arrayContains: _selectedRoute!.routeNo);
+    }
+    if (startDate != null&&endDate!=null) {
+      String startOfDay = "${startDate!.year}-${startDate!.month.toString().padLeft(2, '0')}-${startDate!.day.toString().padLeft(2, '0')} 00:00:00";
+
+      String endOfDay = "${endDate!.year}-${endDate!.month.toString().padLeft(2, '0')}-${endDate!.day.toString().padLeft(2, '0')} 23:59:59";
+
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThan: endOfDay);
+    }
+
+    QuerySnapshot snapshot = await query.get();
+
+    for (var doc in snapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
+        if (_selectedCategory == 'All' ||
+            _selectedCategory == 'Vehicle Damage') {
+          final damageItems = data['DAMAGE_ITEMS'] as List? ?? [];
+          if (selectedReason == null || selectedReason!.isEmpty) {
+            _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+          } else {
+            final filteredItems = damageItems
+                .where((item) => item['productName'] == selectedReason)
+                .toList();
+            if (filteredItems.isNotEmpty) {
+              final filteredData = Map<String, dynamic>.from(data);
+              filteredData['DAMAGE_ITEMS'] = filteredItems;
+              _vehicleDamageList.add(VehicleDamageModel.fromJson(filteredData));
+            }
+          }
+        }
+      } else if (data.containsKey('FROM')) {
+        String fromValue = data['FROM'] ?? '';
+        if (fromValue == 'SALESMAN_REPLACE') {
+          if (_selectedCategory == 'All' ||
+              _selectedCategory == 'Customer Damage') {
+            final damageItems = data['DAMAGE_ITEMS'] as List? ?? [];
+            if (selectedReason == null || selectedReason!.isEmpty) {
+              _customerDamageList.add(CustomerDamageModel.fromJson(data));
+            } else {
+              final filteredItems = damageItems
+                  .where((item) => item['productName'] == selectedReason)
+                  .toList();
+              if (filteredItems.isNotEmpty) {
+                final filteredData = Map<String, dynamic>.from(data);
+                filteredData['DAMAGE_ITEMS'] = filteredItems;
+                _customerDamageList.add(CustomerDamageModel.fromJson(filteredData));
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  Future<void> fetchExecutiveBasedDamage(String regionId) async {
+    Query query = db.collection('MARK_DAMAGE');
+    query = query.where('REGION_ID', isEqualTo: regionId);
+    if (_selectedStaff != null) {
+      query = query.where('ADDED_BY', isEqualTo: _selectedStaff!.staffId);
+    } else {
+      query = query.where('ADDED_BY_TYPE', isEqualTo: 'Sales Executive');
+    }
+
+    if (_selectedDate != null) {
+      String startOfDay = "${startDate!.year}-${startDate!.month.toString().padLeft(2, '0')}-${startDate!.day.toString().padLeft(2, '0')} 00:00:00";
+
+      String endOfDay = "${endDate!.year}-${endDate!.month.toString().padLeft(2, '0')}-${endDate!.day.toString().padLeft(2, '0')} 23:59:59";
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThan: endOfDay);
+    }
+
+    QuerySnapshot snapshot = await query.get();
+
+    for (var doc in snapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+      if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
+        if (_selectedCategory == 'All' ||
+            _selectedCategory == 'Vehicle Damage') {
+          _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+        }
+      } else if (data.containsKey('FROM')) {
+        String fromValue = data['FROM'] ?? '';
+        if (fromValue == 'SALES_EXECUTIVE_REPLACE') {
+          if (_selectedCategory == 'All' ||
+              _selectedCategory == 'Customer Damage') {
+            final damageItems = data['DAMAGE_ITEMS'] as List? ?? [];
+            if (selectedReason == null || selectedReason!.isEmpty) {
+              _customerDamageList.add(CustomerDamageModel.fromJson(data));
+            } else {
+              final filteredItems = damageItems
+                  .where((item) => item['productName'] == selectedReason)
+                  .toList();
+              if (filteredItems.isNotEmpty) {
+                final filteredData = Map<String, dynamic>.from(data);
+                filteredData['DAMAGE_ITEMS'] = filteredItems;
+                _customerDamageList.add(CustomerDamageModel.fromJson(filteredData));
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  Future<void> exportDamageToExcel(
+      List<VehicleDamageModel> vehicleDamageList,
+      List<CustomerDamageModel> customerDamageList,
+      int selectedTabIndex,
+      ) async {
+    final excel = Excel.createExcel();
+    final Sheet sheet = excel['Sheet1'];
+    // removed: excel.delete('Sheet1')
+
+    final headers = [
+      'SL No',
+      'Date & Time',
+      selectedTabIndex == 0 ? 'Route' : 'Staff',
+      'Type',
+      'Damage Items',
+      'Quantity',
+    ];
+    for (int i = 0; i < headers.length; i++) {
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0))
+          .value = headers[i];
+    }
+
+    int rowIdx = 1;
+    int slNo = 1;
+
+    for (final damage in vehicleDamageList) {
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+      final itemNames = damage.damageItems
+          .map((i) =>
+      'Filled 5 Gallon Bottles - ${i.productName.replaceAll('Filled Damage Bottle - ', '')}')
+          .join('\n');
+      final itemQtys =
+      damage.damageItems.map((i) => i.quantity.toString()).join('\n');
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
+          .value = slNo;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
+          .value = dateStr;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
+          .value = routeStaff;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
+          .value = 'Vehicle Damage';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
+          .value = itemNames;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
+          .value = itemQtys;
+      rowIdx++;
+      slNo++;
+    }
+
+    for (final damage in customerDamageList) {
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
+          .value = slNo;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
+          .value = dateStr;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
+          .value = routeStaff;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
+          .value = 'Customer Damage';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
+          .value = 'Filled 5 Gallon Bottles';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
+          .value = damage.filledFiveGallonBottle;
+      rowIdx++;
+      slNo++;
+    }
+
+    final bytes = excel.save();
+    if (bytes != null) {
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/damage_report.xlsx');
+      await file.writeAsBytes(bytes);
+    }
+  }
+
+  Future<void> exportDamageToPdf(
+      List<VehicleDamageModel> vehicleDamageList,
+      List<CustomerDamageModel> customerDamageList,
+      int selectedTabIndex,
+      ) async {
+    final pdf = pw.Document();
+
+    // Build all rows
+    final List<List<String>> rows = [];
+
+    for (int i = 0; i < vehicleDamageList.length; i++) {
+      final damage = vehicleDamageList[i];
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+      final itemNames = damage.damageItems
+          .map((item) =>
+      'Filled 5 Gallon Bottles - ${item.productName.replaceAll('Filled Damage Bottle - ', '')}')
+          .join('\n');
+      final itemQtys =
+      damage.damageItems.map((item) => item.quantity.toString()).join('\n');
+
+      rows.add([
+        (i + 1).toString(),
+        dateStr,
+        routeStaff,
+        'Vehicle Damage',
+        itemNames,
+        itemQtys,
+      ]);
+    }
+
+    for (int i = 0; i < customerDamageList.length; i++) {
+      final damage = customerDamageList[i];
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+
+      rows.add([
+        (vehicleDamageList.length + i + 1).toString(),
+        dateStr,
+        routeStaff,
+        'Customer Damage',
+        'Filled 5 Gallon Bottles',
+        damage.filledFiveGallonBottle.toString(),
+      ]);
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape,
+        build: (context) => [
+          pw.Text('Damage Report',
+              style:
+              pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 12),
+          pw.Table(
+            border: pw.TableBorder.all(color: PdfColors.grey400),
+            columnWidths: {
+              0: const pw.FixedColumnWidth(35),
+              1: const pw.FixedColumnWidth(90),
+              2: const pw.FixedColumnWidth(80),
+              3: const pw.FixedColumnWidth(90),
+              4: const pw.FlexColumnWidth(),
+              5: const pw.FixedColumnWidth(50),
+            },
+            children: [
+              // Header row
+              pw.TableRow(
+                decoration:
+                const pw.BoxDecoration(color: PdfColors.blueGrey700),
+                children: [
+                  'SL No',
+                  'Date & Time',
+                  selectedTabIndex == 0 ? 'Route' : 'Staff',
+                  'Type',
+                  'Damage Items',
+                  'Quantity',
+                ]
+                    .map((h) => pw.Padding(
+                  padding: const pw.EdgeInsets.all(6),
+                  child: pw.Text(h,
+                      style: pw.TextStyle(
+                          color: PdfColors.white,
+                          fontWeight: pw.FontWeight.bold,
+                          fontSize: 10)),
+                ))
+                    .toList(),
+              ),
+              // Data rows
+              ...rows.map((row) => pw.TableRow(
+                children: row
+                    .map((cell) => pw.Padding(
+                  padding: const pw.EdgeInsets.all(6),
+                  child: pw.Text(cell,
+                      style: const pw.TextStyle(fontSize: 9)),
+                ))
+                    .toList(),
+              )),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    // final bytes = await pdf.save();
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
+  }
+
+  Future<void> initialize() async {
+
+    await fetchRoutes();
+    await fetchStaff();
+    await fetchComplaintReasonProducts();
+    await fetchDamageData();
+  }
+
+
+
+}

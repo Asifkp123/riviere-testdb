@@ -292,7 +292,7 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
-
+print('Fetching routes for regionId: $regionId');
       if (regionId == null || regionId.isEmpty) {
         _routes = [];
         _isLoadingRoutes = false;

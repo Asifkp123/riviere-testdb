@@ -17793,7 +17793,6 @@ class SalesManProvider extends ChangeNotifier {
         'ROOM_NUMBER': customerDataSalesMan.roomNumber,
         'MAIN_ROAD': customerDataSalesMan.mainRoad,
         'LAND_MARK': customerDataSalesMan.landMark,
-
         'EMAIL_ID': customerDataSalesMan.email,
         'STREET_NAME': customerDataSalesMan.streetName,
         'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
