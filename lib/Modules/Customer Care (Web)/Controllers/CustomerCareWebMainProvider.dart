@@ -20329,11 +20329,84 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         debugPrint(
             "DEBUG: Saving DELIVERY_DAY to Firestore: $selectedShiftDeliveryDays");
       } else {
-        debugPrint("âš ï¸  No delivery days selected for shift");
+        debugPrint("⚠️  No delivery days selected for shift");
       }
 
       if (updatedData.isEmpty) {
         return TicketResult(success: false, message: 'Nothing to update');
+      }
+
+      // Auto-register location under route and region if not already registered
+      try {
+        final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+        final locationName = salesExPro.enquiryCustomerLocationCt.text.trim();
+        if (locationName.isNotEmpty && selectedRoute.isNotEmpty && selectedShiftedRegion.isNotEmpty) {
+          // Format location name to match DB capitalization format (first letter capitalized)
+          String formattedLocationName = locationName.trim();
+          if (formattedLocationName.isNotEmpty) {
+            formattedLocationName = formattedLocationName[0].toUpperCase() + formattedLocationName.substring(1);
+          }
+
+          final List<DocumentSnapshot> allDocs = [];
+          final locQueryStr = await db
+              .collection("LOCATIONS")
+              .where("LOCATION_ROUTE", isEqualTo: selectedRoute)
+              .where("LOCATION_NAME", isEqualTo: formattedLocationName)
+              .get();
+          allDocs.addAll(locQueryStr.docs);
+
+          final routeInt = int.tryParse(selectedRoute);
+          if (routeInt != null) {
+            final locQueryInt = await db
+                .collection("LOCATIONS")
+                .where("LOCATION_ROUTE", isEqualTo: routeInt)
+                .where("LOCATION_NAME", isEqualTo: formattedLocationName)
+                .get();
+            allDocs.addAll(locQueryInt.docs);
+          }
+
+          bool exists = false;
+          for (var doc in allDocs) {
+            final data = doc.data() as Map<String, dynamic>;
+            final String locName = data["LOCATION_NAME"]?.toString() ?? "";
+            final String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
+            if (locName.trim().toLowerCase() == locationName.toLowerCase() &&
+                locRegion.trim().toLowerCase() == selectedShiftedRegion.toLowerCase()) {
+              exists = true;
+              break;
+            }
+          }
+
+          if (!exists) {
+            print(locationName +"lcoation going to add");
+            final userData = await salesExPro.getUserData();
+            final String userId = userData["userId"] ?? "";
+            final String userName = userData["userName"] ?? "";
+            final String userPhone = userData["userPhone"] ?? "";
+            
+            final String key = DateTime.now().microsecondsSinceEpoch.toString();
+            final Map<String, dynamic> addMap = {
+              "LOCATION_ID": "L$key",
+              "ADDED_BY": userName,
+              "ADDED_BY_NAME": userName,
+              "ADDED_BY_PHONE": userPhone,
+              "ADDED_BY_ID": userId,
+              "ADDED_BY_TYPE": userData["job_role"] ?? "",
+              "ADDED_DATE": DateTime.now(),
+              "ADDED_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
+              "LOCATION_NAME": locationName,
+              "LOCATION_REGION": selectedShiftedRegion,
+              "LOCATION_REGION_ID": updatedData['SHIFTED_REGION_ID'] ?? "",
+              "LOCATION_ROUTE": selectedRoute,
+              "LOCATION_ROUTE_ID": routeIdValue ?? "",
+            };
+            
+            await db.collection("LOCATIONS").doc(key).set(addMap);
+            print("✅ Added new location to DB: $locationName");
+          }
+        }
+      } catch (e) {
+        print("Error auto-registering location: $e");
       }
 
       print("--- EDIT SHIFT_LOCATION Updated Details ---");

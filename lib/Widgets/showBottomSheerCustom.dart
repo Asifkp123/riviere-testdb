@@ -397,8 +397,8 @@ void addNewLocationBottomSheet(BuildContext context, String route,
                               onTap: () {
                                 if (localFormKey.currentState!.validate()) {
                                   provider.setLocation(searchController.text);
+                                  provider.addNewLocationToList(searchController.text, route, region);
                                   finish(context);
-                                  // finish(context);
                                 }
                               },
                               child: Container(

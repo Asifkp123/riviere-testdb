@@ -127,53 +127,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
                               Expanded(
                                 child:Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
                                     builder: (context58, salesManPro, salesHomePro, child) {
-                                      // return InkWell(
-                                      //   onTap: () async {
-                                      //     final prefs = await SharedPreferences.getInstance();
-                                      //     String? region =   prefs.getString('region');
-                                      //     String? regionId = prefs.getString('regionId');
-                                      //     String? routeNumber = prefs.getString('route');
-                                      //     String? jobRole = prefs.getString('job_role');
-                                      //     DateTime now = DateTime.now();
-                                      //     DateTime firstDate = DateTime(now.year, now.month, now.day);
-                                      //     DateTime endDate =
-                                      //     firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                                      //     salesManPro.buildingSearchClear();
-                                      //     salesManPro.updatePhoneOrderDate(now);
-                                      //     await salesManPro.fetchPhoneOrdersForSalesMan(regionId!,jobRole!,routeNumber??"", "PENDING",firstDate,endDate);
-                                      //     salesHomePro.selectCategoryPhoneOrder('Pending');
-                                      //     callNext(PhoneOrderScreen(
-                                      //       addedByName: userName,
-                                      //       addedById: userId,
-                                      //       addedByPhone: userPhone,
-                                      //       userRouteNumber: route, fromWhere: 'SALESMAN', userDesignation: userDesignation,
-                                      //     ), context);
-                                      //     await salesManPro.markOrdersAsViewed(userId);
-                                      //   },
-                                      //   child: Container(
-                                      //     padding: const EdgeInsets.symmetric(vertical: 10),
-                                      //     decoration: BoxDecoration(
-                                      //       color: blue8ED0,
-                                      //       borderRadius: BorderRadius.circular(12),
-                                      //     ),
-                                      //     child: Row(
-                                      //       mainAxisAlignment: MainAxisAlignment.center,
-                                      //       children: [
-                                      //         Image.asset(
-                                      //           'assets/icons/order.png',
-                                      //           scale: 1.5,
-                                      //         ),
-                                      //         const SizedBox(width: 8),
-                                      //         Text_Widget(
-                                      //           text: "Phone Orders",
-                                      //           fontSize: 14,
-                                      //           fontweight: wt400,
-                                      //           color: whiteFFFF,
-                                      //         ),
-                                      //       ],
-                                      //     ),
-                                      //   ),
-                                      // );
                                       return InkWell(
                                         onTap: () async {
                                           showDialog(

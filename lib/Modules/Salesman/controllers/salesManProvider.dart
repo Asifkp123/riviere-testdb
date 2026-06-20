@@ -7301,6 +7301,8 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedBuildingId,
     List<dynamic>? shiftedDeliveryDay,
   }) async {
+    print("shiftedLocation");
+    print(shiftedLocation);
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -7374,10 +7376,12 @@ class SalesManProvider extends ChangeNotifier {
         updateData['LONGITUDE'] = shiftedStreetLong;
       }
 
-      if (shiftedLocation != null) {
+      if (shiftedLocation != null &&
+          shiftedLocation.trim().isNotEmpty &&
+          shiftedLocation.trim().toLowerCase() != 'unknown address' &&
+          shiftedLocation.trim().toLowerCase() != 'error retrieving address') {
         updateData['LOCATION'] = shiftedLocation;
-        updateData['LOCATION_LOWERCASE'] =
-            shiftedLocation.isEmpty ? '' : shiftedLocation.toLowerCase();
+        updateData['LOCATION_LOWERCASE'] = shiftedLocation.toLowerCase();
       }
 
       if (shiftedMainRoad != null) {
@@ -7429,6 +7433,9 @@ class SalesManProvider extends ChangeNotifier {
       updateData['EDITED_DATE'] = Timestamp.fromDate(now);
       updateData['LAST_UPDATED'] = Timestamp.fromDate(now);
 
+
+      print(updateData);
+      print("updateData maap");
       // Update the customer document
       await db
           .collection('CUSTOMERS')
@@ -7464,6 +7471,7 @@ class SalesManProvider extends ChangeNotifier {
   })
   async {
     try {
+      print(ticketData);
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
