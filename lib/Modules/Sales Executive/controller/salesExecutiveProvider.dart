@@ -8100,22 +8100,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     _priceValidationDebounce = Timer(const Duration(milliseconds: 1000), () {
       double? p = double.tryParse(value);
       if (p != null) {
-        double fetched = item.fetchedPrice ?? item.price;
+        // double fetched = item.fetchedPrice ?? item.price;
 
-        if (p > fetched) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            item.priceController.text = fetched.toStringAsFixed(2);
-            item.priceController.selection = TextSelection.fromPosition(
-              TextPosition(offset: item.priceController.text.length),
-            );
-          });
-        } else {
+        // if (p > fetched) {
+        //   WidgetsBinding.instance.addPostFrameCallback((_) {
+        //     item.priceController.text = fetched.toStringAsFixed(2);
+        //     item.priceController.selection = TextSelection.fromPosition(
+        //       TextPosition(offset: item.priceController.text.length),
+        //     );
+        //   });
+        // } else {
           item.price = p;
           item.priceController.text = p.toStringAsFixed(2);
           _syncDiscountList(item);
           calculateOrderTotalDebounced(context);
           notifyListeners();
-        }
+        // }
       }
     });
   }
@@ -21350,10 +21350,9 @@ print("ssssssssssssssssssss");
 
     final originalPrice = product.editedPrice;
     final minAllowed = originalPrice * 0.8;
-    final maxAllowed = originalPrice;
     final currentPrice = product.price;
 
-    final isValid = currentPrice >= minAllowed && currentPrice <= maxAllowed;
+    final isValid = currentPrice >= minAllowed;
 
     return isValid;
   }
@@ -21379,9 +21378,8 @@ print("ssssssssssssssssssss");
           hasMatchInProducts ? matchedProduct.price : product.editedPrice;
 
       final minAllowed = originalPrice * 0.8;
-      final maxAllowed = originalPrice;
 
-      if (product.price < minAllowed || product.price > maxAllowed) {
+      if (product.price < minAllowed) {
         print(
             'Resettinggg ${product.productName}: ${product.price} → $originalPrice, ${product.approvalStatus}');
 
@@ -21425,9 +21423,8 @@ print("ssssssssssssssssssss");
     for (var product in petBottleList) {
       final originalPrice = product.editedPrice;
       final minAllowed = originalPrice * 0.8;
-      final maxAllowed = originalPrice;
 
-      if (product.price < minAllowed || product.price > maxAllowed) {
+      if (product.price < minAllowed) {
         print(
             'Resetting ${product.productName}: ${product.price} → $originalPrice');
 

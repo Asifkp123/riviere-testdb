@@ -5796,15 +5796,13 @@ class SalesManProvider extends ChangeNotifier {
 
     final originalPrice = product.editedPrice;
     final minAllowed = originalPrice * 0.8;
-    final maxAllowed = originalPrice;
     final currentPrice = product.price;
 
     // print('Original Price (editedPrice): $originalPrice');
     // print('Current Typed Price (price): $currentPrice');
     // print('Min Allowed: $minAllowed');
-    // print('Max Allowed: $maxAllowed');
 
-    final isValid = currentPrice >= minAllowed && currentPrice <= maxAllowed;
+    final isValid = currentPrice >= minAllowed;
     // print(isValid ? ' VALIDATION PASSED' : ' VALIDATION FAILED');
 
     return isValid;
@@ -5816,9 +5814,8 @@ class SalesManProvider extends ChangeNotifier {
     for (var product in petBottlesWithTissueList) {
       final originalPrice = product.editedPrice;
       final minAllowed = originalPrice * 0.8;
-      final maxAllowed = originalPrice;
 
-      if (product.price < minAllowed || product.price > maxAllowed) {
+      if (product.price < minAllowed) {
         print(
             'Resetting ${product.productName}: ${product.price} → $originalPrice');
 

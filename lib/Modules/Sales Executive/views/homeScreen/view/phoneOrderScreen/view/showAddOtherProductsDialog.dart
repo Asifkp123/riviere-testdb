@@ -78,13 +78,12 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
 
                                 if (!salesmanPro.validateEditedPrice(item.productId)) {
                                   final minAllowed = item.editedPrice * 0.8;
-                                  final maxAllowed = item.editedPrice;
                                   print(' BLOCKING SELECTION - Invalid price');
 
                                   print('Resetting ${item.productName}: ${item.price} → ${item.editedPrice}');
                                   salesmanPro.resetSingleProductPrice(item.productId);
 
-                                  showToast('⚠️ Price must be between $minAllowed and $maxAllowed AED');
+                                  showToast('⚠️ Price must be at least $minAllowed AED');
                                   return;
                                 }
 
