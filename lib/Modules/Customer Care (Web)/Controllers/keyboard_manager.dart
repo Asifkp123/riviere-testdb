@@ -30,7 +30,6 @@ class _KeyboardManagerState
   @override
   void initState() {
     super.initState();
-    _loadDesignation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
 
       if (mounted) {
@@ -39,11 +38,13 @@ class _KeyboardManagerState
     });
   }
   Future<void> _loadDesignation() async {
+    print('Laoding Designation');
     final prefs = await SharedPreferences.getInstance();
 
     if (mounted) {
       setState(() {
         designation = prefs.getString("Designation")?.trim().toLowerCase();
+        print(designation);
       });
     }
   }
@@ -72,7 +73,7 @@ class _KeyboardManagerState
           if (event.logicalKey ==
               LogicalKeyboardKey.f9 &&
               !isF9Pressed) {
-
+            _loadDesignation();
             isF9Pressed = true;
             print("F9 clicked at designation $designation");
             if (designation == "customer care") {
