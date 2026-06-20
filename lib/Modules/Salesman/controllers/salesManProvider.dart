@@ -7456,7 +7456,7 @@ class SalesManProvider extends ChangeNotifier {
     isSaleInProgress = false;
     notifyListeners();
   }
-  Future<void> addDailySales(
+  Future<void>  addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
     String key,
@@ -7880,6 +7880,8 @@ class SalesManProvider extends ChangeNotifier {
           "leaf_price": c.leafPrice,
           "redeemed_count": c.redeemedCount,
           "total_amount": c.redeemedCount * c.leafPrice,
+          'isCustomerCoupon':c.isCustomerCoupon
+
         };
       }).toList();
 
@@ -8179,6 +8181,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> couponBookDate = {};
 
       for (var coupon in getSelectedCouponItems()) {
+
         if (existingCouponIds.contains(coupon.couponId)) {
           log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
           // Existing coupon — add new leafCount to existing totals
@@ -8196,6 +8199,7 @@ class SalesManProvider extends ChangeNotifier {
             'CURRENT_STOCK': newCurrentStock,
           };
         } else {
+          print("NEW COUPON STCOK ${coupon.leafCount} ${coupon.selectedQuantity}");
           // New coupon — store the full map
           int totalLeaf = (coupon.leafCount * coupon.selectedQuantity).toInt();
           updatedTotalLeafMap[coupon.couponId] = totalLeaf;
@@ -8250,6 +8254,9 @@ class SalesManProvider extends ChangeNotifier {
           if (couponDetails != null) {
             for (final detail in couponDetails) {
               if (detail is Map<String, dynamic>) {
+                final isCustomerCoupon =
+                    detail["isCustomerCoupon"] as bool? ?? false;
+                if (!isCustomerCoupon) continue;
                 final couponId = detail["coupon_id"] as String?;
                 final redeemedCount =
                     (detail["redeemed_count"] as num?)?.toInt() ?? 0;

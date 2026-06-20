@@ -5531,7 +5531,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ? null
                                 :
                                 () => salesManProvider.saleRunOnce(() async {
-                                      log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
+                                      log("Submit button pressed sales cusromer id "
+                                          "${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
                                       ServiceAgreementProviderForSE
                                           agreementPro = Provider.of<
                                                   ServiceAgreementProviderForSE>(
@@ -5587,7 +5588,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
 
                                       print(
-                                          '${salesManProvider.itemSelectedOrNot()} KMRFKRMFRKF ${salesManProvider.selectedSaleAgreements.isEmpty} $focCount');
+                                          '${salesManProvider.itemSelectedOrNot()} KMRFKRMFRKF '
+                                              '${salesManProvider.selectedSaleAgreements.isEmpty} $focCount');
                                       if (!salesManProvider.itemSelectedOrNot()) {
                                         showSnackbar(context,
                                             "Please select a product or agreement");
@@ -6841,6 +6843,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final key = DateTime.now().microsecondsSinceEpoch.toString();
     showConfirmationDialog(context);
     salesmanPro.setSaleInProgress(true);
+
     try {
       await salesmanPro.addDailySales(
         context,

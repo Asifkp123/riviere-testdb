@@ -71,7 +71,8 @@ class CouponTransferScreen extends StatelessWidget {
                                     await provider.fetchCoupons(savedRegionId!);
                                     print(savedRegionId);
                                     print("ffffffffffffffffffff");
-                                    provider.selectedReportDate = DateTime.now();
+                                    provider.reportStartDate = DateTime.now();
+                                    provider.reportEndDate = DateTime.now();
                                     provider.selectedReportCoupon = 'All';
                                     await provider.fetchCouponTransferReport( savedRegionId!);
                                     Navigator.pop(context);
