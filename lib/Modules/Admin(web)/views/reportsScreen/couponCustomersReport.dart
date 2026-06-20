@@ -241,7 +241,7 @@ class CouponCustomersReport extends StatelessWidget {
                         ),
                         CustomDropdownButton(
                           width: 150,
-                          options: reportsPro.uniqueCouponNamesInCustomerReport,
+                          options: adminPro.uniqueCouponNamesInReport,
                           onSelected: (String? selection) {
                             if (selection != null) {
                               reportsPro.setSelectedCouponNameCustomerReport(

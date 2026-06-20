@@ -423,8 +423,6 @@ class ReportsProvider with ChangeNotifier {
   TextEditingController couponCustomerSearchController =
       TextEditingController();
 
-  List<CouponCustomersModel> allCouponCustomersList = [];
-  List<CouponCustomersModel> couponCustomerList = [];
   List<CouponCustomersModel> filterCouponCustomerList = [];
 
   String selectedCouponNameCustomerReport = 'Coupon Name';
@@ -432,89 +430,128 @@ class ReportsProvider with ChangeNotifier {
   void setSelectedCouponNameCustomerReport(String name) {
     selectedCouponNameCustomerReport = name;
     couponCustomerCurrentPageIndex = 0;
-    updatePageSlice();
-  }
-
-  List<CouponCustomersModel> getFilteredGroupedList() {
-    if (selectedCouponNameCustomerReport == 'Coupon Name' ||
-        selectedCouponNameCustomerReport.isEmpty) {
-      return allCouponCustomersList;
-    }
-    final List<CouponCustomersModel> filtered =
-        allCouponCustomersList.where((item) {
-      return item.couponName.trim().toLowerCase() ==
-          selectedCouponNameCustomerReport.trim().toLowerCase();
-    }).toList();
-
-    // Re-assign display helpers for the filtered list
-    final Map<String, List<CouponCustomersModel>> grouped = {};
-    for (var model in filtered) {
-      grouped.putIfAbsent(model.customerId, () => []).add(model);
-    }
-
-    List<CouponCustomersModel> finalList = [];
-    int startingSerialNo = 1;
-    grouped.forEach((customerId, coupons) {
-      final int totalCoupons = coupons.length;
-      for (int i = 0; i < coupons.length; i++) {
-        final model = coupons[i];
-        model.serialNo = startingSerialNo;
-        model.isFirstForCustomer = i == 0;
-        if (i == 0) {
-          model.totalCouponBooks = totalCoupons;
-        } else {
-          model.totalCouponBooks = 0;
-        }
-        finalList.add(model);
-      }
-      startingSerialNo++;
-    });
-
-    return finalList;
-  }
-
-  void updatePageSlice() {
-    final fullList = getFilteredGroupedList();
-
-    // Get unique customer count for totalDocCount
-    couponCustomerDocCount =
-        fullList.where((item) => item.isFirstForCustomer).length;
-    couponCustomerTotalPages =
-        (couponCustomerDocCount / couponCustomerPageSize).ceil();
-
-    final List<String> uniqueCustomerIds = [];
-    for (var item in fullList) {
-      if (item.isFirstForCustomer) {
-        uniqueCustomerIds.add(item.customerId);
-      }
-    }
-
-    final pageStartIdx =
-        couponCustomerCurrentPageIndex * couponCustomerPageSize;
-    final pageEndIdx =
-        ((couponCustomerCurrentPageIndex + 1) * couponCustomerPageSize)
-            .clamp(0, uniqueCustomerIds.length);
-    final pageCustomerIds = uniqueCustomerIds.sublist(
-        pageStartIdx.clamp(0, uniqueCustomerIds.length), pageEndIdx);
-
-    filterCouponCustomerList = fullList
-        .where((item) => pageCustomerIds.contains(item.customerId))
-        .toList();
     notifyListeners();
   }
 
-  void filterCouponCustomerListLocal() {
-    updatePageSlice();
-  }
+  Future<List<CouponCustomersModel>> searchCouponCustomers({
+    required int page,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    try {
+      final couponNameQuery = selectedCouponNameCustomerReport;
+      List<String> filtersList = [];
 
-  List<String> get uniqueCouponNamesInCustomerReport {
-    Set<String> names = {'Coupon Name'};
-    for (var report in allCouponCustomersList) {
-      if (report.couponName.trim().isNotEmpty) {
-        names.add(report.couponName.trim());
+      // Region filter
+      if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+        filtersList.add('REGION:"$regionQuery"');
       }
+
+      // Route filter
+      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+        filtersList.add('ROUTE_NUMBER:"$routeQuery"');
+      }
+
+      // Customer category filter
+      if (customerCategoryQuery != null && customerCategoryQuery.isNotEmpty && customerCategoryQuery != "Customer Type" && customerCategoryQuery != "All") {
+        filtersList.add('CUSTOMER_CATEGORY:"$customerCategoryQuery"');
+      }
+
+      // Delivery day filter
+      if (serviceDayQuery != null && serviceDayQuery.isNotEmpty && serviceDayQuery != "Service Day" && serviceDayQuery != "All") {
+        filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+      }
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to');
+      }
+
+      // Ensure we only retrieve completed bills that have coupon data
+      filtersList.add('STATUS:"COMPLETED"');
+      filtersList.add('COUPON_COUNT > 0');
+
+      final filters = filtersList.join(' AND ');
+      debugPrint("📌 UI Algolia Filters: $filters, Page: $page");
+
+      final searchParams = SearchForHits(
+        indexName: 'bills filter',
+        query: queryText ?? "",
+        hitsPerPage: couponCustomerPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _couponCustomerClient.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams],
+        ),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      // Extract totals from Algolia response
+      couponCustomerDocCount = result['nbHits'] ?? hits.length;
+      couponCustomerTotalPages = result['nbPages'] ?? 1;
+
+      List<CouponCustomersModel> rawList = [];
+      for (var hit in hits) {
+        final mapped = Map<String, dynamic>.from(hit as Map);
+        if (mapped['COUPON_DATA'] != null && mapped['COUPON_DATA'].isNotEmpty) {
+          final models = CouponCustomersModel.fromMap(mapped);
+          for (var model in models) {
+            // Apply in-memory coupon name filter if set
+            if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+              if (model.couponName.trim().toLowerCase() != couponNameQuery.trim().toLowerCase()) {
+                continue;
+              }
+            }
+            rawList.add(model);
+          }
+        }
+      }
+
+      // Sort by addedDate descending
+      rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+
+      // Group by customer to set display helpers (isFirstForCustomer, totalCouponBooks, serialNo)
+      Map<String, List<CouponCustomersModel>> grouped = {};
+      for (var model in rawList) {
+        grouped.putIfAbsent(model.customerId, () => []).add(model);
+      }
+
+      List<CouponCustomersModel> finalList = [];
+      int startingSerialNo = page * couponCustomerPageSize + 1;
+
+      grouped.forEach((customerId, coupons) {
+        final int totalCoupons = coupons.length;
+        for (int i = 0; i < coupons.length; i++) {
+          final model = coupons[i];
+          model.serialNo = startingSerialNo;
+          model.isFirstForCustomer = i == 0;
+          if (i == 0) {
+            model.totalCouponBooks = totalCoupons;
+          } else {
+            model.totalCouponBooks = 0;
+          }
+          finalList.add(model);
+        }
+        startingSerialNo++;
+      });
+
+      return finalList;
+    } catch (e, st) {
+      debugPrint("❌ Error in searchCouponCustomers: $e\n$st");
+      return [];
     }
-    return names.toList();
   }
 
   bool hasCouponCustomerActiveFilters({
@@ -569,8 +606,6 @@ class ReportsProvider with ChangeNotifier {
 
       if (!hasFilters) {
         isUsingCouponCustomerAlgolia = false;
-        allCouponCustomersList.clear();
-        couponCustomerList.clear();
         filterCouponCustomerList.clear();
         couponCustomerCurrentPageIndex = 0;
         couponCustomerTotalPages = 0;
@@ -579,14 +614,18 @@ class ReportsProvider with ChangeNotifier {
         isUsingCouponCustomerAlgolia = true;
         couponCustomerCurrentPageIndex = 0;
 
-        final results = await fetchAllCouponCustomersDataForExport(
-          regionQuery: regionQuery ?? '',
+        final results = await searchCouponCustomers(
+          page: 0,
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerCategoryQuery: customerCategoryQuery,
+          serviceDayQuery: serviceDayQuery,
           fromDate: fromDate,
           toDate: toDate,
         );
 
-        allCouponCustomersList = results;
-        updatePageSlice();
+        filterCouponCustomerList = results;
       }
     } finally {
       isLoadingCouponCustomer = false;
@@ -607,8 +646,27 @@ class ReportsProvider with ChangeNotifier {
     if (!isUsingCouponCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
 
-    couponCustomerCurrentPageIndex = pageIndex;
-    updatePageSlice();
+    isLoadingCouponCustomer = true;
+    notifyListeners();
+
+    try {
+      final results = await searchCouponCustomers(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      couponCustomerCurrentPageIndex = pageIndex;
+      filterCouponCustomerList = results;
+    } finally {
+      isLoadingCouponCustomer = false;
+      notifyListeners();
+    }
   }
 
   void refreshCouponCustomerReport(AdminProvider adminPro) {
@@ -621,9 +679,7 @@ class ReportsProvider with ChangeNotifier {
     selectedCouponCustomerForReport = 'Service Day';
     selectedCouponCustomerReport = 'Customer Type';
     couponCustomerSearchController.clear();
-    allCouponCustomersList.clear();
     filterCouponCustomerList.clear();
-    couponCustomerList.clear();
     couponCustomerCurrentPageIndex = 0;
     couponCustomerTotalPages = 0;
     couponCustomerDocCount = 0;
@@ -641,9 +697,7 @@ class ReportsProvider with ChangeNotifier {
     fromDate = null;
     toDate = null;
     couponCustomerSearchController.clear();
-    allCouponCustomersList.clear();
     filterCouponCustomerList.clear();
-    couponCustomerList.clear();
     couponCustomerCurrentPageIndex = 0;
     couponCustomerTotalPages = 0;
     couponCustomerDocCount = 0;
