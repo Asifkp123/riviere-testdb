@@ -122,6 +122,12 @@ class CancelledOrderDetailCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    if (customerData.isNewCustomerEnquiry == "FALSE")
+                      const Icon(
+                        Icons.circle,
+                        size: 13.5,
+                        color: greenCF08,
+                      ),
                     if (customerData.dndStatus == "YES")
                       const Icon(
                         Icons.remove_circle,
@@ -248,6 +254,12 @@ class RescheduledOrderCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    if (customerData.isNewCustomerEnquiry == "FALSE")
+                      const Icon(
+                        Icons.circle,
+                        size: 13.5,
+                        color: greenCF08,
+                      ),
                     if (customerData.dndStatus == "YES")
                       const Icon(
                         Icons.remove_circle,

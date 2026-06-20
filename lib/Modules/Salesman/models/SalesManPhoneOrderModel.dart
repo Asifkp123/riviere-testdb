@@ -43,6 +43,7 @@ class SalesManPhoneOrderModel {
   String customerMessage;
   String acknowledgmentStatus;
   String isPetBottleCustomer;
+  String isNewCustomerEnquiry;
 
 
   SalesManPhoneOrderModel(
@@ -86,6 +87,7 @@ class SalesManPhoneOrderModel {
       this.customerMessage,
       this.acknowledgmentStatus,
       this.isPetBottleCustomer,
+      this.isNewCustomerEnquiry,
       );
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -167,6 +169,7 @@ class SalesManPhoneOrderModel {
       map["CUSTOMER_MESSAGE"] ?? "",
       map["ACKNOWLEDGMENT_STATUS"] ?? "PENDING",
       map["PET_BOTTLE_CUSTOMER"] ?? "",
+      map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
     );
   }
 }

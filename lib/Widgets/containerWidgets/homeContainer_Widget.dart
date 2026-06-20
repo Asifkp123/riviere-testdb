@@ -74,14 +74,15 @@ class HomeContainer_Widget extends StatelessWidget {
                   items!.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox(),
                 ],
               ),
-              const SizedBox(
+               SizedBox(
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.circle,
-                      size: 14,
-                      color: greenCF08,
-                    ),
+                    if ( items!.isNewCustomerEnquiry == "FALSE")
+                      const Icon(
+                        Icons.circle,
+                        size: 13.5,
+                        color: greenCF08,
+                      ),
                     Icon(
                       Icons.remove_circle,
                       size: 14,

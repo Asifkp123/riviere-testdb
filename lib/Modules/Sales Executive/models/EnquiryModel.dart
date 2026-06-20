@@ -57,6 +57,7 @@ class EnquiryModel {
   String currentSupplier;
   String orderStatus;
   String isPetBottleCustomer;
+  String isNewCustomerEnquiry;
 
   EnquiryModel(
     this.enquiryId,
@@ -106,6 +107,7 @@ class EnquiryModel {
     this.currentSupplier,
     this.orderStatus,
     this.isPetBottleCustomer,
+    this.isNewCustomerEnquiry,
   );
 
   // Dummy Data Constructor
@@ -152,6 +154,7 @@ class EnquiryModel {
         "",
         '',
         "Section A",
+        '',
         '',
         '',
         '',
@@ -221,6 +224,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        '',
         // Safely parse longitude
 
         );
@@ -275,6 +279,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        '',
     );
   }
 
@@ -315,6 +320,7 @@ class EnquiryModel {
         '',
         0, // followUpDate
         0,
+        '',
         '',
         '',
         '',
@@ -381,6 +387,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        '',
     );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -422,6 +429,7 @@ class EnquiryModel {
         double.tryParse(order.customerlong ?? '') ?? 0.0,
         '',
         order.region ?? '',
+        '',
         '',
         '',
         '',
@@ -487,6 +495,7 @@ class EnquiryModel {
         '',
         '',
         '',
+        '',
       // Default, as CustomerModel doesn't have paymentTerm
         );
   }
@@ -543,6 +552,7 @@ class EnquiryModel {
         _parseString(map["CURRENT_SUPPLIER"]),
         _parseString(map["ORDER_STATUS"]),
         _parseString(map["PET_BOTTLE_CUSTOMER"]),
+        _parseString(map["IS_NEW_CUSTOMER_ENQUIRY"]),
       );
     } catch (e) {
       print("EnquiryModel.fromMap error: $e");

@@ -311,7 +311,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (widget.items.recentlyAdded == "YES")
+                        if (widget.items.isNewCustomerEnquiry == "FALSE")
                           const Icon(
                             Icons.circle,
                             size: 13.5,
@@ -727,7 +727,7 @@ class _PendingOrderDetailForDriverState
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (widget.items.recentlyAdded == "YES")
+                        if (widget.items.isNewCustomerEnquiry == "FALSE")
                           const Icon(
                             Icons.circle,
                             size: 13.5,
@@ -1021,6 +1021,12 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
+                        if (customerData.isNewCustomerEnquiry == "FALSE")
+                          const Icon(
+                            Icons.circle,
+                            size: 13.5,
+                            color: greenCF08,
+                          ),
                         if (customerData.dndStatus == "YES")
                           const Icon(
                             Icons.remove_circle,

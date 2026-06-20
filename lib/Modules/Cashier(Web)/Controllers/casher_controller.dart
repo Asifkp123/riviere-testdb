@@ -4102,7 +4102,8 @@ class CashierProvider with ChangeNotifier {
   double cardToCashTransfer = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
     // ✅ Convert to String
@@ -15477,13 +15478,13 @@ class CashierProvider with ChangeNotifier {
 
   /// fetch shortage and excess........
   Future<void> fetchShortageOrExcessByRoute(
-      String routeId, regionId, String type) async {
+      String routeId, regionId, String type,{DateTime? selectedDate}) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
-    DateTime day = DateTime.now();
+    DateTime day = selectedDate ?? DateTime.now();   // ←←← Important
+
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
     // DateTime firstDate = DateTime(day.year, day.month, day.day);
     //
     // DateTime endDate =
@@ -15503,7 +15504,7 @@ class CashierProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", arrayContains: routeId)
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: type)
-          // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -15546,24 +15547,13 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchShortageOrExcess(String staffId, String type) async {
+  Future<void> fetchShortageOrExcess(String staffId, String type,{DateTime? selectedDate}) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
-    DateTime day = DateTime.now();
+    DateTime day = selectedDate ?? DateTime.now();   // ←←← Important
+
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-    // DateTime day = DateTime.now();
-    //
-    // DateTime firstDate = DateTime(day.year, day.month, day.day);
-    //
-    // DateTime endDate =
-    //     firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-    //
-    // final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-    //
-    // String startDateStr = formatter.format(firstDate);
-    // String endDateStr = formatter.format(endDate);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     print("Fetching $type for staffId: $staffId from $firstDate to $endDate");
 
@@ -15572,7 +15562,7 @@ class CashierProvider with ChangeNotifier {
           .collection('SHORTAGE_OR_EXCESS')
           .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: type)
-          // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -15623,6 +15613,8 @@ class CashierProvider with ChangeNotifier {
     // ✅ Convert to String
     String startDateStr = formatter.format(startDate);
     String endDateStr = formatter.format(endDate);
+    DateTime startDateTime = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+    DateTime endDateTime = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
 
     print(
         "fetchSeOrRouteSalesReport called with ROUTE : $routeID $regionId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
@@ -16001,11 +15993,12 @@ class CashierProvider with ChangeNotifier {
           .where('ADDED_BY_TYPE', whereIn: ["Sales Executive", 'Driver'])
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateTime)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDateTime)
           .get();
 
       for (var doc in shortageSnapshot.docs) {
+        print("Total shortageeeeeeee documents: ${shortageSnapshot.docs.length}");
         final data = doc.data();
         List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
 
@@ -16023,8 +16016,8 @@ class CashierProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", arrayContains: routeID)
           .where('ADDED_BY_TYPE', whereIn: ["Sales Executive", 'Driver'])
           .where("TYPE", isEqualTo: "Excess")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateTime)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDateTime)
           .get();
       print("Total excess documents: ${excessSnapshot.docs.length}");
       for (var doc in excessSnapshot.docs) {
@@ -16350,6 +16343,7 @@ class CashierProvider with ChangeNotifier {
 
   List<Map<String, dynamic>> salesByCashSummaryRows = [];
   Map<String, double> salesByCashSummaryTotals = {};
+  List<String> salesByCashProductHeaders = [];
 
   Future<void> fetchTodayBillsToGlobalMap(
       String staffID, DateTime startOfDay, DateTime endOfDay) async {
@@ -18791,18 +18785,23 @@ class CashierProvider with ChangeNotifier {
       isSubmittingCouponTransfer = false;
       notifyListeners();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Coupon transfer submitted successfully')),
-      );
-
-      Navigator.pop(context);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Coupon transfer submitted successfully')),
+        );
+      }
+      if (context.mounted) {
+        Navigator.pop(context);
+      }
     } catch (e) {
       isSubmittingCouponTransfer = false;
       notifyListeners();
       print('Error submitting transfer: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
     }
   }
 
@@ -20683,32 +20682,6 @@ class CashierProvider with ChangeNotifier {
   //         if (sid != searchStaffId) return;
   //       }
   //
-  //       data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
-  //           data['CR_SALE_QTY'] +
-  //           data['FREE'] +
-  //           data['M_FOC'] +
-  //           data['COUPON_FOC'] +
-  //           data['COUPON_LEAF'];
-  //
-  //       data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
-  //
-  //       data['LIQUID_CASH'] = data['TOTAL_CASH'];
-  //
-  //       salesByCashSummaryRows.add(data);
-  //
-  //       totals.forEach((key, value) {
-  //         totals[key] = value + (data[key] ?? 0.0);
-  //       });
-  //     });
-  //
-  //     salesByCashSummaryTotals = totals;
-  //
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error preparing Sales By Cash summary: $e");
-  //   }
-  // }
-
   Future<void> prepareSalesByCashSummaryForScreen({
     String? staffName,
     List<String>? staffRoutes,
@@ -20719,6 +20692,31 @@ class CashierProvider with ChangeNotifier {
     if (staffRoutes != null) searchStaffRoute = staffRoutes;
 
     try {
+      Set<String> allProducts = {};
+      todayBillsMap.forEach((billId, billData) {
+        if (billData['PRODUCTS'] is Map) {
+          (billData['PRODUCTS'] as Map).forEach((key, product) {
+            if (product is Map) {
+              String name = (product['NAME'] ?? '').toString().toUpperCase().trim();
+              final agreement = (product["AGREEMENT_TYPE"] ?? "").toString();
+              final plan = (product["PLAN"] ?? "").toString();
+              final category = (product["CATEGORY"] ?? "").toString().toUpperCase();
+
+              if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL")) return;
+
+              bool isFacility = category.toLowerCase() == "facility" || plan.toLowerCase() == "facility";
+              if (isFacility) return;
+
+              if (name.isNotEmpty) {
+                allProducts.add(name);
+              }
+            }
+          });
+        }
+      });
+      List<String> sortedProductHeaders = allProducts.toList()..sort();
+      salesByCashProductHeaders = sortedProductHeaders;
+
       final Map<String, Map<String, dynamic>> salesmanGroups = {};
 
       void updateSalesmanData(
@@ -20729,11 +20727,19 @@ class CashierProvider with ChangeNotifier {
             'name': name,
             'route': route,
             'CASH_SALE_QTY': 0.0,
+            'CASH_SALE_AMT': 0.0,
+            'CARD_SALE_QTY': 0.0,
+            'CARD_SALE_AMT': 0.0,
             'CR_SALE_QTY': 0.0,
-            'FREE': 0.0,
-            'M_FOC': 0.0,
-            'COUPON_FOC': 0.0,
-            'COUPON_LEAF': 0.0,
+            'CR_SALE_AMT': 0.0,
+            'FREE_QTY': 0.0,
+            'FREE_AMT': 0.0,
+            'M_FOC_QTY': 0.0,
+            'M_FOC_AMT': 0.0,
+            'COUPON_FOC_QTY': 0.0,
+            'COUPON_FOC_AMT': 0.0,
+            'COUPON_LEAF_QTY': 0.0,
+            'COUPON_LEAF_AMT': 0.0,
             'TOTAL_BOTTLE': 0.0,
             'TOTAL_5GLN_CASH': 0.0,
             'BOTTLE_DEPOSIT': 0.0,
@@ -20745,11 +20751,14 @@ class CashierProvider with ChangeNotifier {
             'PET_TISSUE_AMNT': 0.0,
             'TOTAL_CASH_NO_VAT': 0.0,
             'VAT_COLLECTED': 0.0,
-            'CARD_SALE_QTY': 0.0,
             'TOTAL_CASH': 0.0,
             'ROUND_OFF': 0.0,
             'EXCESS_SHORT': 0.0,
           };
+          for (var prod in sortedProductHeaders) {
+            salesmanGroups[id]!['${prod}_QTY'] = 0.0;
+            salesmanGroups[id]!['${prod}_AMT'] = 0.0;
+          }
         }
 
         salesmanGroups[id]![field] =
@@ -20796,7 +20805,6 @@ class CashierProvider with ChangeNotifier {
       for (var staff in staffToProcess) {
         final sid = staff.staffId;
         final sname = staff.staffName;
-        print("wevjnbjk " + sname);
         final sroute = staff.routeNumber.isNotEmpty
             ? staff.routeNumber.first.toString()
             : '';
@@ -20845,46 +20853,47 @@ class CashierProvider with ChangeNotifier {
         if (isCash) {
           updateSalesmanData(
               sid, sname, sroute, 'CASH_SALE_QTY', filled - couponCount);
+          updateSalesmanData(
+              sid, sname, sroute, 'CASH_SALE_AMT', (filled - couponCount) * (billData['UNIT_PRICE'] ?? billData['CUSTOMER_PRICE'] ?? 0.0).toDouble());
         }
 
         if (isCredit) {
           updateSalesmanData(
               sid, sname, sroute, 'CR_SALE_QTY', filled - couponCount);
+          updateSalesmanData(
+              sid, sname, sroute, 'CR_SALE_AMT', (filled - couponCount) * (billData['UNIT_PRICE'] ?? billData['CUSTOMER_PRICE'] ?? 0.0).toDouble());
         }
 
-        updateSalesmanData(sid, sname, sroute, 'FREE', foc);
-        updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
-        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
+        updateSalesmanData(sid, sname, sroute, 'FREE_QTY', foc);
+        updateSalesmanData(sid, sname, sroute, 'FREE_AMT', 0.0);
 
-        // double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
-        //
-        // updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+        updateSalesmanData(sid, sname, sroute, 'M_FOC_QTY', mfoc);
+        updateSalesmanData(sid, sname, sroute, 'M_FOC_AMT', 0.0);
+
+        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF_QTY', couponCount);
+        
+        double couponAmt = 0.0;
+        for (var entry in couponDetailsList) {
+          if (entry is Map) {
+            double leafPrice = double.tryParse(entry['leaf_price']?.toString() ?? "0") ?? 0.0;
+            int redeemedCount = (entry['redeemed_count'] ?? 0) as int;
+            double totalAmount = double.tryParse(entry['total_amount']?.toString() ?? "0") ?? (leafPrice * redeemedCount);
+            couponAmt += totalAmount;
+          }
+        }
+        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF_AMT', couponAmt);
 
         double customerPrice = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
-
         double unitPrice = (billData['UNIT_PRICE'] ?? customerPrice).toDouble();
-
         double qty = filled - couponCount;
 
         /// VAT collected from customer
         double vat = (customerPrice - unitPrice) * qty;
 
-        updateSalesmanData(
-          sid,
-          sname,
-          sroute,
-          'VAT_COLLECTED',
-          vat,
-        );
+        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
 
         /// Total cash without VAT
-        updateSalesmanData(
-          sid,
-          sname,
-          sroute,
-          'TOTAL_CASH_NO_VAT',
-          unitPrice * qty,
-        );
+        updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH_NO_VAT', unitPrice * qty);
 
         double cashFromBill = (billData['CASH'] ?? 0).toDouble();
         if (cashFromBill > 0) {
@@ -20892,64 +20901,47 @@ class CashierProvider with ChangeNotifier {
         }
 
         if (isCash) {
-          updateSalesmanData(
-              sid, sname, sroute, 'TOTAL_5GLN_CASH', qty * unitPrice);
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', qty * unitPrice);
         }
 
-        /// ✅ NEW TOTAL CASH WITHOUT VAT USING UNIT PRICE
-        // updateSalesmanData(
-        //     sid, sname, sroute, 'TOTAL_CASH_NO_VAT', qty * unitPrice);
-
         if (isCard) {
-          updateSalesmanData(
-              sid, sname, sroute, 'CARD_SALE_QTY', filled - couponCount);
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY', filled - couponCount);
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_AMT', qty * unitPrice);
         }
 
         /// PRODUCT CATEGORY SALES
-        final String billTaxCategory =
-            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
-
         if (billData['PRODUCTS'] is Map) {
           (billData['PRODUCTS'] as Map).forEach((key, product) {
             if (product is Map) {
-              String name = (product['NAME'] ?? '').toString().toUpperCase();
+              String name = (product['NAME'] ?? '').toString().toUpperCase().trim();
               double qty = (product['QUANTITY'] ?? 0).toDouble();
-              double vatAmount =
-                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              double vatAmount = (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
               final agreement = (product["AGREEMENT_TYPE"] ?? "").toString();
               final plan = (product["PLAN"] ?? "").toString();
-              final category =
-                  (product["CATEGORY"] ?? "").toString().toUpperCase();
+              final category = (product["CATEGORY"] ?? "").toString().toUpperCase();
 
-              // Follow fetchTotalProductsByRouteFromTotalSales filtering
-              if (!(agreement == "NEW" ||
-                  agreement == "EXTRA" ||
-                  agreement == "NIL")) return;
+              if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL")) return;
 
-              bool isFacility = category.toLowerCase() == "facility" ||
-                  plan.toLowerCase() == "facility";
-
+              bool isFacility = category.toLowerCase() == "facility" || plan.toLowerCase() == "facility";
               double netAmount = isFacility ? 0 : vatAmount;
+
+              if (name.isNotEmpty && qty > 0) {
+                updateSalesmanData(sid, sname, sroute, '${name}_QTY', qty);
+                updateSalesmanData(sid, sname, sroute, '${name}_AMT', netAmount);
+              }
 
               if (name.contains('MANUAL PUMP')) {
                 updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', netAmount);
               } else if (name.contains('HOT & COOL DISPENSER')) {
-                updateSalesmanData(
-                    sid, sname, sroute, 'COOLER_SALE', netAmount);
+                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', netAmount);
               } else if (name.contains('MINI WATER DISPENSER')) {
-                updateSalesmanData(
-                    sid, sname, sroute, 'DISPENSER_AMNT', netAmount);
+                updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', netAmount);
               } else if (name.contains('COUPON BOOK')) {
-                // For coupon books inside products map, use vatAmount if available, else qty*price
                 double price = (product['PRICE'] ?? 0).toDouble();
                 double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
-                updateSalesmanData(
-                    sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
-              } else if (category.contains('PET BOTTLE') ||
-                  category.contains('TISSUE') ||
-                  name.contains('330ML')) {
-                updateSalesmanData(
-                    sid, sname, sroute, 'PET_TISSUE_AMNT', netAmount);
+                updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
+              } else if (category.contains('PET BOTTLE') || category.contains('TISSUE') || name.contains('330ML')) {
+                updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', netAmount);
               }
             }
           });
@@ -20957,13 +20949,9 @@ class CashierProvider with ChangeNotifier {
 
         /// BOTTLE DEPOSIT
         if (billData['FIVE_GALLON_BOTTLE'] is Map) {
-          double depQty =
-              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
-          double depPrice =
-              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0).toDouble();
-
-          updateSalesmanData(
-              sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
+          double depQty = (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+          double depPrice = (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0).toDouble();
+          updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
         }
       });
 
@@ -20974,62 +20962,31 @@ class CashierProvider with ChangeNotifier {
         final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
         final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
 
-        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
-            (data['TOTAL_PRICE'] ?? 0).toDouble());
+        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE', (data['TOTAL_PRICE'] ?? 0).toDouble());
       });
 
       /// ================= FINALIZE TOTALS =================
 
       salesByCashSummaryRows = [];
 
-      DateTime startDate = DateTime(selectedCashierDateTime.year,
-          selectedCashierDateTime.month, selectedCashierDateTime.day);
-      DateTime endDate = DateTime(
-          selectedCashierDateTime.year,
-          selectedCashierDateTime.month,
-          selectedCashierDateTime.day,
-          23,
-          59,
-          59,
-          999);
+      DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
+      DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
 
-      final Set<String> validStaffIds =
-          staffToProcess.map((s) => s.staffId).toSet();
+      final Set<String> validStaffIds = staffToProcess.map((s) => s.staffId).toSet();
 
       for (var sid in salesmanGroups.keys) {
         if (!validStaffIds.contains(sid)) continue;
 
         if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
           if (sid != staffId) continue;
-        } else if (!isRouteReportSelected &&
-            resolvedFilterId.isNotEmpty &&
-            resolvedFilterId != "All") {
+        } else if (!isRouteReportSelected && resolvedFilterId.isNotEmpty && resolvedFilterId != "All") {
           if (sid != resolvedFilterId) continue;
         }
 
         var results = await Future.wait([
-          db
-              .collection("SHORTAGE_OR_EXCESS")
-              .where("ADDED_BY_ID", isEqualTo: sid)
-              .where("TYPE", isEqualTo: "Shortage")
-              .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
-              .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-              .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-              .get(),
-          db
-              .collection("SHORTAGE_OR_EXCESS")
-              .where("ADDED_BY_ID", isEqualTo: sid)
-              .where("TYPE", isEqualTo: "COUPON_RECEIVED")
-              .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-              .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-              .get(),
-          db
-              .collection("SERVICE_AGREEMENTS")
-              .where("ADDED_BY_ID", isEqualTo: sid)
-              .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
-              .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-              .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-              .get()
+          db.collection("SHORTAGE_OR_EXCESS").where("ADDED_BY_ID", isEqualTo: sid).where("TYPE", isEqualTo: "Shortage").where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT']).where("ADDED_DATE", isGreaterThanOrEqualTo: startDate).where("ADDED_DATE", isLessThanOrEqualTo: endDate).get(),
+          db.collection("SHORTAGE_OR_EXCESS").where("ADDED_BY_ID", isEqualTo: sid).where("TYPE", isEqualTo: "COUPON_RECEIVED").where("ADDED_DATE", isGreaterThanOrEqualTo: startDate).where("ADDED_DATE", isLessThanOrEqualTo: endDate).get(),
+          db.collection("SERVICE_AGREEMENTS").where("ADDED_BY_ID", isEqualTo: sid).where("AGREEMENT_TYPE", isEqualTo: "RETURN").where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate).where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get()
         ]);
 
         double shortage = 0;
@@ -21057,11 +21014,19 @@ class CashierProvider with ChangeNotifier {
 
       Map<String, double> totals = {
         'CASH_SALE_QTY': 0,
+        'CASH_SALE_AMT': 0,
+        'CARD_SALE_QTY': 0,
+        'CARD_SALE_AMT': 0,
         'CR_SALE_QTY': 0,
-        'FREE': 0,
-        'M_FOC': 0,
-        'COUPON_FOC': 0,
-        'COUPON_LEAF': 0,
+        'CR_SALE_AMT': 0,
+        'FREE_QTY': 0,
+        'FREE_AMT': 0,
+        'M_FOC_QTY': 0,
+        'M_FOC_AMT': 0,
+        'COUPON_FOC_QTY': 0,
+        'COUPON_FOC_AMT': 0,
+        'COUPON_LEAF_QTY': 0,
+        'COUPON_LEAF_AMT': 0,
         'TOTAL_BOTTLE': 0,
         'TOTAL_5GLN_CASH': 0,
         'BOTTLE_DEPOSIT': 0,
@@ -21073,27 +21038,28 @@ class CashierProvider with ChangeNotifier {
         'PET_TISSUE_AMNT': 0,
         'TOTAL_CASH_NO_VAT': 0,
         'VAT_COLLECTED': 0,
-        'CARD_SALE_QTY': 0,
         'TOTAL_CASH': 0,
       };
 
+      for (var prod in sortedProductHeaders) {
+        totals['${prod}_QTY'] = 0.0;
+        totals['${prod}_AMT'] = 0.0;
+      }
+
       salesmanGroups.forEach((sid, data) {
-        print(
-            "Evaluating sid: $sid against resolvedFilterId: $resolvedFilterId, fromWhere: $fromWhere, staffId: $staffId");
         if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
           if (sid != staffId) return;
-        } else if (!isRouteReportSelected &&
-            resolvedFilterId.isNotEmpty &&
-            resolvedFilterId != "All") {
+        } else if (!isRouteReportSelected && resolvedFilterId.isNotEmpty && resolvedFilterId != "All") {
           if (sid != resolvedFilterId) return;
         }
 
         data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
+            data['CARD_SALE_QTY'] +
             data['CR_SALE_QTY'] +
-            data['FREE'] +
-            data['M_FOC'] +
-            data['COUPON_FOC'] +
-            data['COUPON_LEAF'];
+            data['FREE_QTY'] +
+            data['M_FOC_QTY'] +
+            data['COUPON_FOC_QTY'] +
+            data['COUPON_LEAF_QTY'];
 
         double totalCash = (data['TOTAL_CASH'] ?? 0.0).toDouble();
         double shortage = (data['SHORTAGE_AMNT'] ?? 0.0).toDouble();
@@ -21262,6 +21228,7 @@ class CashierProvider with ChangeNotifier {
         dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
+        productHeaders: salesByCashProductHeaders,
         staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
       );

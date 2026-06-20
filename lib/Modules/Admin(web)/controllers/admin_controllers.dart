@@ -24167,6 +24167,8 @@ class AdminProvider with ChangeNotifier {
             settlement.route,
             settlement.customerId,
             settlement.customerPrice,
+            settlement.foc,
+            settlement.mFoc,
             prod['name'],
             prod['quantity'] == 0 ? '-' : prod['quantity'],
           ]);

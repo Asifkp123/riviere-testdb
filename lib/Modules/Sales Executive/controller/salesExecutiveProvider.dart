@@ -3602,6 +3602,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           paymentTerm,
           'PENDING',
           isPetBottleCustomer ? "YES" : "NO",
+          'TRUE',
       );
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         if (filterEnquiriesList.isEmpty ||
@@ -4596,6 +4597,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerCreditLimitCt.text, paymentMode, paymentTerm, paymentTerm,
       'PENDING',
       isPetBottleCustomer ? "YES" : "NO",
+      'TRUE',
     );
     if (fromWhere == "NEW") {
       if (filterEnquiriesList.isEmpty ||
@@ -8483,6 +8485,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               map["CURRENT_SUPPLIER"] ?? "",
               map["ORDER_STATUS"] ?? "",
               map["PET_BOTTLE_CUSTOMER"] ?? "",
+              map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
             ));
           } catch (e) {
             log("Error fetching enquiry: $e");
@@ -9678,6 +9681,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["CURRENT_SUPPLIER"] ?? "",
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
+            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
           ));
         }
         filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -10031,6 +10035,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["CURRENT_SUPPLIER"] ?? "",
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
+            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
           ));
         }
       }
