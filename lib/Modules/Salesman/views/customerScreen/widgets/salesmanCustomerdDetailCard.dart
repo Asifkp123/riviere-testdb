@@ -14,7 +14,7 @@ import '../../../../Sales Executive/models/EnquiryModel.dart';
 
 class SalesManCustomerDetailCard extends StatelessWidget {
   EnquiryModel? customerData;
-   SalesManCustomerDetailCard({super.key,this.customerData});
+  SalesManCustomerDetailCard({super.key, this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +58,7 @@ class SalesManCustomerDetailCard extends StatelessWidget {
                           padding:
                               const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                           child: Text_Widget(
-                            text: customerData?.customerCategory??"test",
+                            text: customerData?.customerCategory ?? "test",
                             fontSize: font11,
                             color: blue3F9D,
                           ),
@@ -66,9 +66,15 @@ class SalesManCustomerDetailCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  customerData?.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
-                  customerData?.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
-
+                  customerData?.isPetBottleCustomer == 'YES'
+                      ? sizedBoxWT3
+                      : SizedBox(),
+                  customerData?.isPetBottleCustomer == 'YES'
+                      ? Image.asset(
+                          'assets/petBottles/petBottleCustomerIcon.png',
+                          scale: 27,
+                        )
+                      : SizedBox()
                 ],
               ),
               const Stack(
@@ -106,7 +112,7 @@ class SalesManCustomerDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text_Widget(
-                      text: customerData?.buildingName??'test',
+                      text: customerData?.buildingName ?? 'test',
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -116,7 +122,10 @@ class SalesManCustomerDetailCard extends StatelessWidget {
               Container()
             ],
           ),
-          CustomerCardWidget( showContactButtons: true,items:customerData,)
+          CustomerCardWidget(
+            showContactButtons: true,
+            items: customerData,
+          )
         ],
       ),
     );

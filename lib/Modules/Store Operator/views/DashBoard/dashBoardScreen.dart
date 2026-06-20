@@ -21,6 +21,7 @@ import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.da
 import '../../../store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import '../../Provider/damageController.dart';
 import '../../modals/class.dart';
 import '../DamageReport/DamageReportScreenForStoreOperator.dart';
 
@@ -310,13 +311,32 @@ class dashBoardScreen extends StatelessWidget {
                           ),
                           sizedBoxWT15,
                           Expanded(
-                            child: Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
+                            child: Consumer2<Damagecontroller,SalesManagerHomeScreenProvider>(
                                 builder: (context32,salesManagerPro,smPro,child) {
                                   return InkWell(
-                                    onTap: () {
-                                      salesManagerPro.clearDamageFilters();
-                                      callNext(DamageReportScreenForStoreOperator(), context);
-                                      },
+                                    onTap: () async {
+                                      // show loader
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(
+                                            child: Image.asset('assets/loading.gif', scale: 5),
+                                          );
+                                        },
+                                      );
+
+
+                                      await Future.delayed(const Duration(milliseconds: 700));
+
+                                      salesManagerPro.clearFiltersRRRR();
+
+                                      // close loader
+                                      Navigator.pop(context);
+
+                                      // navigate
+                                      callNext(DamageReportStoreOperatorScreen(), context);
+                                    },
                                     child: Container(
                                       width: width / 2.25,
                                       padding: const EdgeInsets.symmetric(

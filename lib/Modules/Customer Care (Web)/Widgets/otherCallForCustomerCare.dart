@@ -304,48 +304,32 @@ class OtherCallForCustomerCare extends StatelessWidget {
                           ? const CircularProgressIndicator()
                           : GestureDetector(
                         onTap: () async {
-                          final jobRoleError = value19.jobRollValidation(selectedAgents: value19.selectedAgents);
+                          final jobRoleError = value19.validateJobAssignment(
+                              rolesList: value19.fetchOtherCallJobRolesList,
+                              selectedAgents: value19.selectedAgents,
+                              selectedExecutive: value19.selectedExecutive,
+                              selectedRouteId: value19.selectedPhoneOrderRouteId,
+                          );
+
+                          if (jobRoleError != null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(jobRoleError),
+                                backgroundColor: Colors.red,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                            return;
+                          }
 
                           final selectedJobRoll = value19.fetchOtherCallJobRolesList.firstWhere(
-                                (role) => role.isJobRollSelected == true,
+                            (role) => role.isJobRollSelected == true,
                             orElse: () => JobRolls(
                               isJobRollSelected: false,
                               jobRollID: "",
                               jobRollName: 'No Role',
                             ),
                           );
-
-                          print("jxhvgadasdsdmmmmmmmmmmmmmmmmmmmm ${value19.radioVal}");
-                          if (!selectedJobRoll.isJobRollSelected) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please select a job role"),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-                          if (selectedJobRoll.isJobRollSelected && selectedJobRoll.jobRollName != 'Customer Care') {
-                            if (selectedJobRoll.jobRollName == 'Route') {
-                              if (value19.selectedPhoneOrderRouteId == null || value19.selectedPhoneOrderRouteId!.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Please select a Route."),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                                return;
-                              }
-                            } else if (value19.selectedAgents.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Please assign at least one ${selectedJobRoll.jobRollName}."),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                              return;
-                            }
-                          }
 
                           // if (jobRoleError == null) {
                           if (value19.messageController.text.isNotEmpty) {

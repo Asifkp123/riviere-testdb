@@ -521,6 +521,23 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               return;
                                             }
 
+                                            final jobRoleError = provider.validateJobAssignment(
+                                              rolesList: provider.fetchReturnJobRolesList,
+                                              selectedAgents: provider.selectedAgents,
+                                              selectedExecutive: provider.selectedExecutive,
+                                              selectedRouteId: provider.selectedPhoneOrderRouteId,
+                                            );
+                                            if (jobRoleError != null) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(jobRoleError),
+                                                  backgroundColor: Colors.red,
+                                                  duration: const Duration(seconds: 2),
+                                                ),
+                                              );
+                                              return;
+                                            }
+
                                             try {
                                               showDialog(
                                                 context: context,
@@ -706,7 +723,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 }
                 hideLoader(context);
                 // Show route selection alert
-                showRouteSelectionAlert(context, provider);
+                showRouteSelectionAlert(context, provider, jobRolesList: provider.fetchReturnJobRolesList);
               }
 
               else if (provider.fetchReturnJobRolesList[index].jobRollName == 'Sales Executive') {

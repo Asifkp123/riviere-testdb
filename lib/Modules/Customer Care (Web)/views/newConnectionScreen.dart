@@ -3509,6 +3509,24 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                                 2,
                                                         text: 'Submit',
                                                         onPressed: () async {
+                                                           final ccProvider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                                           final jobRoleError = ccProvider.validateJobAssignment(
+                                                               rolesList: ccProvider.jobRollsList,
+                                                               selectedAgents: ccProvider.selectedAgents,
+                                                               selectedExecutive: ccProvider.selectedExecutive,
+                                                               selectedRouteId: ccProvider.selectedPhoneOrderRouteId,
+                                                           );
+                                                           if (jobRoleError != null) {
+                                                             ScaffoldMessenger.of(context).showSnackBar(
+                                                               SnackBar(
+                                                                 content: Text(jobRoleError),
+                                                                 backgroundColor: Colors.red,
+                                                                 duration: const Duration(seconds: 2),
+                                                               ),
+                                                             );
+                                                             return;
+                                                           }
+
                                                           print(value100
                                                               .selectedCustomerID);
                                                           print(

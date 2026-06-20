@@ -2509,6 +2509,7 @@ class SalesManProvider extends ChangeNotifier {
             map["CURRENT_SUPPLIER"] ?? "",
             map["ORDER_STATUS"] ?? "",
             map["PET_BOTTLE_CUSTOMER"] ?? "",
+            map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -4809,6 +4810,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
     phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
     phoneMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
+    phoneMap["IS_NEW_CUSTOMER_ENQUIRY"] = customerData.isNewCustomerEnquiry;
     phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;
     phoneMap["BUILDING_NAME"] = customerData.buildingName;
     phoneMap["BUILDING_NUMBER"] = customerData.buildingNumber;
@@ -7521,6 +7523,7 @@ class SalesManProvider extends ChangeNotifier {
         // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
         double grandTotalAmount = salesDetailsGrandTotal;
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
+          "IS_NEW_CUSTOMER_ENQUIRY": "NO",
           "PHONE_ORDER_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
@@ -17790,7 +17793,6 @@ class SalesManProvider extends ChangeNotifier {
         'ROOM_NUMBER': customerDataSalesMan.roomNumber,
         'MAIN_ROAD': customerDataSalesMan.mainRoad,
         'LAND_MARK': customerDataSalesMan.landMark,
-
         'EMAIL_ID': customerDataSalesMan.email,
         'STREET_NAME': customerDataSalesMan.streetName,
         'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
@@ -20899,6 +20901,22 @@ class SalesManProvider extends ChangeNotifier {
     CouponPurchaseModel coupon,
     String? taxCategory,
   ) {
+    if (coupon.isCustomerCoupon) {
+      print("🧮 calculateLeafPrice CALLED (CUSTOMER COUPON)");
+      print(" couponName: ${coupon.couponName}");
+      print(" price: ${coupon.price}");
+      print(" leafCount: ${coupon.leafCount}");
+
+      if (coupon.leafCount == 0) {
+        print(" ⚠️ leafCount is 0 — returning 0.0");
+        return 0.0;
+      }
+
+      double result = coupon.price / coupon.leafCount;
+      print(" CUSTOMER COUPON → leafPrice result: $result");
+      return result;
+    }
+
     double calcPrice = coupon.leafCalculationPrice;
 
     print("🧮 calculateLeafPrice CALLED");

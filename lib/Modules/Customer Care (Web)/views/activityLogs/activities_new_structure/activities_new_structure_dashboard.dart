@@ -1254,16 +1254,14 @@ class TopHeader extends StatelessWidget {
                               const SizedBox(width: 10),
 
                               // Added By Filter
-                              buildDropdownFieldService(
+                              SearchableRouteDropdown(
                                 label: 'Added By',
-                                items: ['Added By'] + carePro.customerCareStaffNamesList,
-                                selectedValueNotifier: ValueNotifier<String>(
-                                  carePro.selectedAddedByFilter ?? 'Added By',
+                                items: carePro.customerCareStaffNamesList,
+                                selectedValueNotifier: ValueNotifier<String?>(
+                                  carePro.selectedAddedByFilter,
                                 ),
                                 onChanged: (String? value) {
-                                  carePro.setAddedByFilter(
-                                    value == 'Added By' ? null : value,
-                                  );
+                                  carePro.setAddedByFilter(value);
                                 },
                                 width: 150,
                                 height: 40,
@@ -6232,6 +6230,24 @@ class _SearchableRouteDropdownState extends State<SearchableRouteDropdown> {
   }
 
   @override
+  void didUpdateWidget(covariant SearchableRouteDropdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedValueNotifier != oldWidget.selectedValueNotifier) {
+      oldWidget.selectedValueNotifier.removeListener(_onNotifierChanged);
+      widget.selectedValueNotifier.addListener(_onNotifierChanged);
+      final newValue = widget.selectedValueNotifier.value ?? '';
+      if (_controller.text != newValue) {
+        _controller.text = newValue;
+      }
+    } else {
+      final newValue = widget.selectedValueNotifier.value ?? '';
+      if (_controller.text != newValue) {
+        _controller.text = newValue;
+      }
+    }
+  }
+
+  @override
   void dispose() {
     widget.selectedValueNotifier.removeListener(_onNotifierChanged);
     _controller.dispose();
@@ -6289,10 +6305,28 @@ class _SearchableRouteDropdownState extends State<SearchableRouteDropdown> {
                 fontWeight: FontWeight.w500,
                 fontSize: widget.fontSize,
               ),
-              suffixIcon: Icon(
-                Icons.keyboard_arrow_down,
-                size: widget.iconSize,
-                color: const Color(0xFF545454),
+              suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: fieldTextEditingController,
+                builder: (context, value, child) {
+                  return value.text.isNotEmpty
+                      ? GestureDetector(
+                          onTap: () {
+                            fieldTextEditingController.clear();
+                            widget.selectedValueNotifier.value = null;
+                            widget.onChanged(null);
+                          },
+                          child: Icon(
+                            Icons.clear,
+                            size: widget.iconSize,
+                            color: const Color(0xFF545454),
+                          ),
+                        )
+                      : Icon(
+                          Icons.keyboard_arrow_down,
+                          size: widget.iconSize,
+                          color: const Color(0xFF545454),
+                        );
+                },
               ),
             ),
             style: GoogleFonts.poppins(

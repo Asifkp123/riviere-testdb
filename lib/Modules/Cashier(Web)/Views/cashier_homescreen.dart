@@ -2498,6 +2498,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 widget.routeNumber,
                                                 widget.regionId,
                                                 'Shortage',
+                                                selectedDate: cashierPro.selectedCashierDateTime,
                                               ),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
@@ -2756,7 +2757,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               ///string changed
                                               cashierPro.fetchShortageOrExcess(
                                                   cashierPro.searchStaffId,
-                                                  'Shortage'),
+                                                  'Shortage',selectedDate: cashierPro.selectedCashierDateTime,),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
@@ -4989,7 +4990,7 @@ Map<String, dynamic> prepareTableData(
                 'item': itemName,
                 'mode': productModeOfSale,
                 'qty': qty,
-                'customerPrice': customerPrice,
+                'customerPrice': price,
                 'price': unitPrice,
                 'taxable': itemTaxable,
                 'vat': itemVat,
@@ -5159,7 +5160,7 @@ Map<String, dynamic> prepareTableData(
                 'item': itemName,
                 'mode': productMode,
                 'qty': qty,
-                'customerPrice': customerPrice,
+                'customerPrice': price,
                 'price': price,
                 'taxable': itemTaxable,
                 'vat': 0,
@@ -5212,7 +5213,7 @@ Map<String, dynamic> prepareTableData(
                   'item': itemName,
                   'mode': mode,
                   'qty': quantity,
-                  'customerPrice': customerPrice,
+                  'customerPrice': price,
                   'price': finalPrice,
                   'taxable': taxable,
                   'vat': 0,

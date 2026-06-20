@@ -1460,10 +1460,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                                             customerData
                                                                     .regionId ??
                                                                 '');
-                                                        await value.fetchExecutive(
-                                                            customerData
-                                                                    .regionId ??
-                                                                '');
+                                                        // await value.fetchExecutive(
+                                                        //     customerData
+                                                        //             .regionId ??
+                                                        //         '');
 
                                                         final result =
                                                             await Navigator
