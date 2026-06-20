@@ -152,6 +152,13 @@ class TicketModelSm {
     this.damageItems,
   });
 
+  @override
+  String toString() {
+    return toMap().entries.map((e) {
+      return '${e.key}: ${e.value}';
+    }).join('\n');
+  }
+
   factory TicketModelSm.fromMap(Map<String, dynamic> map, String docId) {
     print("🔥 DAMAGE_ITEMS raw from Firestore: ${map['DAMAGE_ITEMS']}");
     print("Type: ${map['DAMAGE_ITEMS']?.runtimeType}");
@@ -239,7 +246,11 @@ class TicketModelSm {
           ? double.tryParse(map['SHIFTED_STREET_LONG']) ?? 0.0
           : map['SHIFTED_STREET_LONG'] ?? 0.0)
           .toDouble(),
-      shiftedLocation: map['SHIFTING_LOCATION']?.toString() ?? map['SHIFTED_LOCATION']?.toString(),
+      shiftedLocation: (map['SHIFTED_LOCATION'] != null &&
+              map['SHIFTED_LOCATION'].toString().trim().isNotEmpty &&
+              map['SHIFTED_LOCATION'].toString().trim().toLowerCase() != 'unknown addresss')
+          ? map['SHIFTED_LOCATION'].toString()
+          : (map['SHIFTING_LOCATION']?.toString() ?? ''),
       shiftedMainRoad: map['SHIFTED_MAIN_ROAD']?.toString(),
       shiftedBuildingId: map['SHIFTED_BUILDING_ID']?.toString(),
       assignedRegion: map['ASSIGNED_REGION']?.toString(),
@@ -270,6 +281,8 @@ class TicketModelSm {
     print("🚀 Saving DAMAGE_ITEMS: ${damageItems?.length ?? 0}");
     print("Content: $damageItems");
     return {
+      'SHIFTED_LOCATION': shiftedLocation,
+
       'DOC_ID': docId,
       'ASSIGNED_ROUTE': assignedRoute,
       'BUILDING_NAME': buildingName,

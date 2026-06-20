@@ -144,12 +144,11 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                         onTap: () async {
                           if (!provider.validateEditedPrice(item.productId)) {
                             final minAllowed = item.editedPrice - 2;
-                            final maxAllowed = item.editedPrice;
 
                             print('BLOCKING SELECTION - Invalid price');
                             provider.resetSingleProductPrice(item.productId);
 
-                            showToast('⚠️ Price must be between $minAllowed and $maxAllowed AED');
+                            showToast('⚠️ Price must be at least $minAllowed AED');
                             return;
                           }
                           final selectedId = await PrefsHelper.getSelectedId();
