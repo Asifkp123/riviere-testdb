@@ -29,6 +29,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/route
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 import '../../../../Constants/comingSoon_view.dart';
+import '../../../Branch Manager (web)/screens/sales/BM_customer_details_view.dart';
 import '../../controllers/admin_web_controller.dart';
 import '../DSRclearanceForAdmin.dart';
 import '../SalesClearancePage.dart';
@@ -36,6 +37,7 @@ import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../bulk_change/bulk_change_screen.dart';
 import '../composition_page.dart';
+import '../customersScreen/adminCustomerDetailsPage.dart';
 import '../customersScreen/customerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
@@ -218,6 +220,16 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       case 9: // Customers
         if (adminProvider.showAddCustomer == true) {
           return ComingSoonScreen();
+        }
+        if (sidebarProvider.customerSubIndex == 1 &&
+            sidebarProvider.selectedCustomer != null&&sidebarProvider.showCustomerDetail==true) {
+          return Builder(
+            builder: (ctx) {
+              return AdminCustomerDetailsScreenForSalesman(
+              customerData:sidebarProvider.selectedCustomer!,
+              );
+            },
+          );
         }
         return sections[9];
 

@@ -18707,6 +18707,7 @@ class CashierProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
       String? regionName = prefs.getString('region');
+      String? cashierName = prefs.getString('userName');
 
       String transferId = DateTime.now().millisecondsSinceEpoch.toString();
       Timestamp getUAETimestamp() {
@@ -18740,8 +18741,10 @@ class CashierProvider with ChangeNotifier {
         'TRANSFER_TYPE': 'COUPON_TRANSFER',
         'TRANSFER_STATUS': 'Pending',
         'ADDED_BY': cashierId,
+        'ADDED_BY_NAME': cashierName ?? '',
         'ADDED_BY_TYPE': 'Cashier',
         'ADDED_DATE': addedDate,
+        'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
         'APPROVED_BY': '',
         'APPROVED_DATE': '',
         'REGION_ID': regionId,

@@ -12,11 +12,15 @@ import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScre
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Branch Manager (web)/screens/sales/BM_customer_details_view.dart';
+import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Customer Care Manager(web)/views/widgets/customDropDouwnButton.dart';
+import '../../controllers/dashboardScreenControllerForAdmin.dart';
 import '../../models/adminModels.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
+import 'adminCustomerDetailsPage.dart';
 import 'customer_edit_detail_screen.dart';
 
 class CustomerScreen extends StatelessWidget {
@@ -146,204 +150,214 @@ class CustomerScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: whiteEBEB),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              child: Consumer2<DashboardScreenProviderForAdmin,CustomerProvider>(
+                builder: (context,dashPro,customerPro,child) {
+                  return InkWell(
+                    onTap: (){
+                      customerPro.calculateNextDay(days:customer.serviceDay.join(','));
+                      dashPro.showCustomerDetailsScreen(customer);
+                    },
+                    child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: whiteEBEB),
+                                ),
+                                child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            'assets/icons/personWithCircle.png',
-                            width: 25,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            customer.customerName,
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: black0000,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Image.asset(
-                                'assets/icons/buildingblackicon.png',
-                                width: 25,
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                customer.buildingName,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: black1111,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Image.asset(
-                                'assets/icons/mage_building-b.png',
-                                width: 25,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                customer.buildingNumber,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: black1111,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Text(
-                            "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType",
-                            style: GoogleFonts.poppins(fontSize: 16),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 20,
-                        runSpacing: 8,
-                        children: [
-                          _buildDetailChip(icon:
-                          Icons.layers_outlined, 'Floor', customer.floor),
-                          _buildDetailChip(icon: Icons.meeting_room_outlined, 'Room',
-                              customer.roomNumber),
-                          _buildDetailChip(icon: Icons.location_on_outlined, 'Region',
-                              customer.region),
-                          _buildDetailChip(icon:
-                          Icons.route_outlined, 'Route', customer.route),
-                          _buildDetailChip(icon: Icons.person_add_alt_outlined,
-                              'Enquired By', customer.addedBy),
-                          customer.foc.isEmpty?SizedBox(): _buildDetailChip(
-                              'Foc', customer.foc),
-                          customer.mFoc.isEmpty?SizedBox():_buildDetailChip(
-                              'Marketing Foc', customer.mFoc),
-                          _buildDetailChip(icon:
-                              Icons.calendar_today_outlined,
-                              'Request Date',
-                              '${customer.enquiryDate.day.toString().padLeft(2, '0')}/'
-                                  '${customer.enquiryDate.month.toString().padLeft(2, '0')}/'
-                                  '${customer.enquiryDate.year}'),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  children: [
-                    Consumer<AdminProvider>(builder: (context, value10, child) {
-                      return InkWell(
-                          onTap: () async {
-                            // value10.fetchInitialCustomersDetailsReport();
-                            value10.initCustomerEdit(customer);
-                            callNext(
-                                CustomerEditDetailScreen(
-                                  customer: customer,
-                                ),
-                                context);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: blue8ED0,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisSize: MainAxisSize.min,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Image.asset('assets/icons/editbutton.png',
-                                    width: 16, height: 16, color: clFFFFFF),
-                                // Icon(Icons.edit, size: 14, color: textColor),
-                                const SizedBox(width: 4),
+                                Image.asset(
+                                  'assets/icons/personWithCircle.png',
+                                  width: 25,
+                                ),
+                                const SizedBox(width: 10),
                                 Text(
-                                  'Edit',
+                                  customer.customerName,
                                   style: GoogleFonts.poppins(
-                                    color: clFFFFFF,
-                                    fontSize: 13,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w500,
+                                    color: black0000,
                                   ),
                                 ),
                               ],
                             ),
-                          ));
-                    }),
-                    const SizedBox(height: 10),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(15),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      'assets/icons/buildingblackicon.png',
+                                      width: 25,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      customer.buildingName,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      'assets/icons/mage_building-b.png',
+                                      width: 25,
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      customer.buildingNumber,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Text(
+                                  "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType",
+                                  style: GoogleFonts.poppins(fontSize: 16),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 20,
+                              runSpacing: 8,
+                              children: [
+                                _buildDetailChip(icon:
+                                Icons.layers_outlined, 'Floor', customer.floor),
+                                _buildDetailChip(icon: Icons.meeting_room_outlined, 'Room',
+                                    customer.roomNumber),
+                                _buildDetailChip(icon: Icons.location_on_outlined, 'Region',
+                                    customer.region),
+                                _buildDetailChip(icon:
+                                Icons.route_outlined, 'Route', customer.route),
+                                _buildDetailChip(icon: Icons.person_add_alt_outlined,
+                                    'Enquired By', customer.addedBy),
+                                customer.foc.isEmpty?SizedBox(): _buildDetailChip(
+                                    'Foc', customer.foc),
+                                customer.mFoc.isEmpty?SizedBox():_buildDetailChip(
+                                    'Marketing Foc', customer.mFoc),
+                                _buildDetailChip(icon:
+                                    Icons.calendar_today_outlined,
+                                    'Request Date',
+                                    '${customer.enquiryDate.day.toString().padLeft(2, '0')}/'
+                                        '${customer.enquiryDate.month.toString().padLeft(2, '0')}/'
+                                        '${customer.enquiryDate.year}'),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 5, horizontal: 10),
-                      child: Row(
+                      Column(
                         children: [
-                          Icon(
-                            size: 14,
-                            Icons.person_outline,
-                            color: blue3F9D,
-                          ),
-                          Text(
-                            customer.customerCategory,
-                            style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              color: blue3F9D,
+                          Consumer<AdminProvider>(builder: (context, value10, child) {
+                            return InkWell(
+                                onTap: () async {
+                                  // value10.fetchInitialCustomersDetailsReport();
+                                  value10.initCustomerEdit(customer);
+                                  callNext(
+                                      CustomerEditDetailScreen(
+                                        customer: customer,
+                                      ),
+                                      context);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: blue8ED0,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Image.asset('assets/icons/editbutton.png',
+                                          width: 16, height: 16, color: clFFFFFF),
+                                      // Icon(Icons.edit, size: 14, color: textColor),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'Edit',
+                                        style: GoogleFonts.poppins(
+                                          color: clFFFFFF,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ));
+                          }),
+                          const SizedBox(height: 10),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 5, horizontal: 10),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  size: 14,
+                                  Icons.person_outline,
+                                  color: blue3F9D,
+                                ),
+                                Text(
+                                  customer.customerCategory,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    color: blue3F9D,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(height: 25),
+                          // Row(
+                          //   children: [
+                          //     Image.asset(
+                          //       'assets/mapButton.png',
+                          //       scale: 2.5,
+                          //     ),
+                          //     const SizedBox(width: 8),
+                          //     Image.asset(
+                          //       'assets/whatsAppButton.png',
+                          //       scale: 2.5,
+                          //     ),
+                          //     const SizedBox(width: 8),
+                          //     Image.asset(
+                          //       'assets/callButton.png',
+                          //       scale: 2.5,
+                          //     ),
+                          //   ],
+                          // ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 25),
-                    // Row(
-                    //   children: [
-                    //     Image.asset(
-                    //       'assets/mapButton.png',
-                    //       scale: 2.5,
-                    //     ),
-                    //     const SizedBox(width: 8),
-                    //     Image.asset(
-                    //       'assets/whatsAppButton.png',
-                    //       scale: 2.5,
-                    //     ),
-                    //     const SizedBox(width: 8),
-                    //     Image.asset(
-                    //       'assets/callButton.png',
-                    //       scale: 2.5,
-                    //     ),
-                    //   ],
-                    // ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+                    ],
+                                ),
+                              ),
+                  );
+                }
+              ),
             ),
             if (index < dbProvider.filterCustomersReportList.length - 1)
               const SizedBox(height: 16),

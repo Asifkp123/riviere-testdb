@@ -266,6 +266,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   }
 
   bool? showRouteDetail;
+  bool? showCustomerDetail;
   bool? showServiceAgreement;
   bool? showMissingAdjustment;
   bool? showProductSalesReport;
@@ -300,6 +301,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   }
 
   AdminViewRoutesModel? selectedRoute;
+  CustomerReportModel? selectedCustomer;
   void showRouteScreen(AdminViewRoutesModel route) {
     print("showRouteScreen called with route: ${route.routeName}");
     selectedRoute = route;
@@ -307,6 +309,19 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     _routeSubIndex = 1;
     print(
         "Selected route: ${selectedRoute?.routeName}, showRouteDetail: $showRouteDetail");
+    notifyListeners();
+  }
+  void showCustomerDetailsScreen(CustomerReportModel customer) {
+    print("showRouteScreen called with route: ${customer.customerName}");
+    selectedCustomer = customer;
+    showCustomerDetail = true;
+    _customerSubIndex = 1;
+    notifyListeners();
+  }
+  void closeCustomerDetailsScreen() {
+    selectedCustomer=null;
+    showCustomerDetail = false;
+    _customerSubIndex =0;
     notifyListeners();
   }
 
@@ -1003,6 +1018,9 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   int _routeSubIndex = 0;
 
   int get routeSubIndex => _routeSubIndex;
+  int _customerSubIndex = 0;
+
+  int get customerSubIndex => _customerSubIndex;
 
   void setRouteSubIndex(int index) {
     _routeSubIndex = index;

@@ -7674,8 +7674,9 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// set location
   addNewLocationToList(String location, String route, String region) {
     String key = "L${DateTime.now().microsecondsSinceEpoch}";
-
-    filteredLocationList.add(LocationModel(key, location, region, route));
+    final newLoc = LocationModel(key, location, region, route);
+    locationList.add(newLoc);
+    filteredLocationList.add(newLoc);
     notifyListeners();
   }
 

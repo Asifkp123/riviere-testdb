@@ -93,6 +93,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 // salesmanPro.initialFilterProductItem();
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
+      print(widget.ticketData);
+      print("widget.ticketData");
       // loadCoupons();
     });
   }

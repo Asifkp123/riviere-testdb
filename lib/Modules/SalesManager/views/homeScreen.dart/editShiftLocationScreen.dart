@@ -230,6 +230,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
           print("✅ Restored route: $shiftedRoute");
         }
 
+        // Fetch location list for the restored route and region to prevent false warnings on load
+        if (shiftedRoute.isNotEmpty && shiftedRegion.isNotEmpty) {
+          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+          await salesExPro.fetchLocation(shiftedRoute, shiftedRegion);
+        }
+
         // Load image if exists
         if (data['image'] != null) {
           try {
@@ -873,11 +879,24 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                         ),
                                         sizedBoxHT20,
 
-                                        Text_Widget(
-                                          text: "Delivery Days",
-                                          fontSize: font10 + 2,
-                                          fontweight: wt400,
-                                          color: grey9B9B,
+
+                                        RichText(
+                                          text: TextSpan(
+                                            text: 'Delivery Days',
+                                            style: TextStyle(
+                                              fontSize: font10 + 2,
+                                              fontWeight: wt400,
+                                              color: grey9B9B,
+                                            ),
+                                            children: const [
+                                              TextSpan(
+                                                text: ' *',
+                                                style: TextStyle(
+                                                  color: Colors.red,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                         sizedBoxHT10,
                                         SizedBox(
@@ -917,6 +936,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             },
                                           ),
                                         ),
+                                        sizedBoxHT10,
+
                                         // Street Name
                                         Text_Widget(
                                           text: "Street Name",
@@ -1186,56 +1207,56 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           ),
                                         ),
                                         sizedBoxHT10,
-                                        if (provider.buildingNameShiftCustomerController.text.isNotEmpty && !provider.buildingList.any((location) =>
-                                            location.buildingName.trim().toLowerCase() == provider.buildingNameShiftCustomerController.text.trim().toLowerCase() &&
-                                            location.buildingNumber.trim().toLowerCase() == provider.buildingNumberShiftCustomerController.text.trim().toLowerCase())) ...[
-                                          sizedBoxHT10,
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.amber.shade50,
-                                              border: Border.all(color: Colors.amber.shade300),
-                                              borderRadius: BorderRadius.circular(12),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
-                                                const SizedBox(width: 8),
-                                                Expanded(
-                                                  child: Text(
-                              "No building found with the name '${provider.buildingNameShiftCustomerController.text}' and number '${provider.buildingNumberShiftCustomerController.text}'. Please add this building first.",
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.w500,
-                                                      color: Colors.amber.shade900,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                InkWell(
-                                                  onTap: () {
-                                                    _addNewBuildingBottomSheet(
-                                                      context,
-                                                      provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
-                                                      provider.regionName ?? '',
-                                                      initialName: provider.buildingNameShiftCustomerController.text,
-                                                      initialNumber: provider.buildingNumberShiftCustomerController.text,
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    "Add Building",
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.bold,
-                                                      color: blue3F9D,
-                                                      decoration: TextDecoration.underline,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
+                              //           if (provider.buildingNameShiftCustomerController.text.isNotEmpty && !provider.buildingList.any((location) =>
+                              //               location.buildingName.trim().toLowerCase() == provider.buildingNameShiftCustomerController.text.trim().toLowerCase() &&
+                              //               location.buildingNumber.trim().toLowerCase() == provider.buildingNumberShiftCustomerController.text.trim().toLowerCase())) ...[
+                              //             sizedBoxHT10,
+                              //             Container(
+                              //               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              //               decoration: BoxDecoration(
+                              //                 color: Colors.amber.shade50,
+                              //                 border: Border.all(color: Colors.amber.shade300),
+                              //                 borderRadius: BorderRadius.circular(12),
+                              //               ),
+                              //               child: Row(
+                              //                 children: [
+                              //                   Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                              //                   const SizedBox(width: 8),
+                              //                   Expanded(
+                              //                     child: Text(
+                              // "No building found with the name '${provider.buildingNameShiftCustomerController.text}' and number '${provider.buildingNumberShiftCustomerController.text}'. Please add this building first.",
+                              //                       style: GoogleFonts.poppins(
+                              //                         fontSize: 11,
+                              //                         fontWeight: FontWeight.w500,
+                              //                         color: Colors.amber.shade900,
+                              //                       ),
+                              //                     ),
+                              //                   ),
+                              //                   const SizedBox(width: 8),
+                              //                   InkWell(
+                              //                     onTap: () {
+                              //                       _addNewBuildingBottomSheet(
+                              //                         context,
+                              //                         provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
+                              //                         provider.regionName ?? '',
+                              //                         initialName: provider.buildingNameShiftCustomerController.text,
+                              //                         initialNumber: provider.buildingNumberShiftCustomerController.text,
+                              //                       );
+                              //                     },
+                              //                     child: Text(
+                              //                       "Add Building",
+                              //                       style: GoogleFonts.poppins(
+                              //                         fontSize: 11,
+                              //                         fontWeight: FontWeight.bold,
+                              //                         color: blue3F9D,
+                              //                         decoration: TextDecoration.underline,
+                              //                       ),
+                              //                     ),
+                              //                   ),
+                              //                 ],
+                              //               ),
+                              //             ),
+                              //           ],
                                         sizedBoxHT10,
 
                                       ],

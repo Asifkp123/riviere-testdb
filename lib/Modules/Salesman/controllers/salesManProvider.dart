@@ -7298,6 +7298,8 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedBuildingId,
     List<dynamic>? shiftedDeliveryDay,
   }) async {
+    print("shiftedLocation");
+    print(shiftedLocation);
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -7371,10 +7373,12 @@ class SalesManProvider extends ChangeNotifier {
         updateData['LONGITUDE'] = shiftedStreetLong;
       }
 
-      if (shiftedLocation != null) {
+      if (shiftedLocation != null &&
+          shiftedLocation.trim().isNotEmpty &&
+          shiftedLocation.trim().toLowerCase() != 'unknown address' &&
+          shiftedLocation.trim().toLowerCase() != 'error retrieving address') {
         updateData['LOCATION'] = shiftedLocation;
-        updateData['LOCATION_LOWERCASE'] =
-            shiftedLocation.isEmpty ? '' : shiftedLocation.toLowerCase();
+        updateData['LOCATION_LOWERCASE'] = shiftedLocation.toLowerCase();
       }
 
       if (shiftedMainRoad != null) {
@@ -7426,6 +7430,9 @@ class SalesManProvider extends ChangeNotifier {
       updateData['EDITED_DATE'] = Timestamp.fromDate(now);
       updateData['LAST_UPDATED'] = Timestamp.fromDate(now);
 
+
+      print(updateData);
+      print("updateData maap");
       // Update the customer document
       await db
           .collection('CUSTOMERS')
@@ -7461,6 +7468,7 @@ class SalesManProvider extends ChangeNotifier {
   })
   async {
     try {
+      print(ticketData);
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -20898,6 +20906,22 @@ class SalesManProvider extends ChangeNotifier {
     CouponPurchaseModel coupon,
     String? taxCategory,
   ) {
+    if (coupon.isCustomerCoupon) {
+      print("🧮 calculateLeafPrice CALLED (CUSTOMER COUPON)");
+      print(" couponName: ${coupon.couponName}");
+      print(" price: ${coupon.price}");
+      print(" leafCount: ${coupon.leafCount}");
+
+      if (coupon.leafCount == 0) {
+        print(" ⚠️ leafCount is 0 — returning 0.0");
+        return 0.0;
+      }
+
+      double result = coupon.price / coupon.leafCount;
+      print(" CUSTOMER COUPON → leafPrice result: $result");
+      return result;
+    }
+
     double calcPrice = coupon.leafCalculationPrice;
 
     print("🧮 calculateLeafPrice CALLED");
