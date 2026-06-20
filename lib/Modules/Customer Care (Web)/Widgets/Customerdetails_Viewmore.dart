@@ -1533,7 +1533,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   void initState() {
     super.initState();
     // Use PostFrameCallback to ensure the first build completes before fetching names
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fetchNames());
+    // WidgetsBinding.instance.addPostFrameCallback((_) => _fetchNames());
   }
 
   void _fetchNames() {
@@ -1545,7 +1545,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
 
     // Fetch names in parallel for efficiency
     Future.wait([
-      value.fetchSalesExecutiveName(route, region),
+      // value.fetchSalesExecutiveName(route, region),
       value.fetchSalesManName(route, region, section),
     ]).then((results) {
       if (mounted) {
