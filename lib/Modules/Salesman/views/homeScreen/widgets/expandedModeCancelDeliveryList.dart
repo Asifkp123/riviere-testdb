@@ -1,14 +1,11 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/rescheduleDeliveryButton.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/saleCancelPage.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -19,10 +16,11 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  ExpandedModeCancelDeliveryList({
-    super.key,
-    required this.addedById,required this.addedByName,required this.addedByPhone
-  });
+  ExpandedModeCancelDeliveryList(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
   List<String> customerType = ["Residence Customer", "Corporate Customer"];
   List<String> customerType2 = ["Shop", "WatchMan"];
   final List<String> demoImage = [
@@ -49,11 +47,13 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
         itemBuilder: (context, index) => Column(
               children: [
                 DeliveryInfoCardWidgets(
-                    showFloorToggleButton: false,
-                    showDeliveryButton: false,
-                    locationName: buildingNames[index],
-                    bottleCount: '100',
-                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                  showFloorToggleButton: false,
+                  showDeliveryButton: false,
+                  locationName: buildingNames[index],
+                  bottleCount: '100',
+                  addedByPhone: addedByPhone,
+                  addedById: addedById,
+                  addedByName: addedByName,
                 ),
                 sizedBoxHT10,
                 FloorCard(floorCount: "1", bottleCount: "60"),
@@ -67,7 +67,11 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CancelSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+                                      CancelSalesDetailsScreen(
+                                    addedByPhone: addedByPhone,
+                                    addedById: addedById,
+                                    addedByName: addedByName,
+                                  ),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(
@@ -89,7 +93,13 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone, fromWhere: '',),
+                                      CustomerDetailsScreenForSalesman(
+                                    customerData: CustomerDetailsModel.dummy(),
+                                    addedByName: addedByName,
+                                    addedById: addedById,
+                                    addedByPhone: addedByPhone,
+                                    fromWhere: '',
+                                  ),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(

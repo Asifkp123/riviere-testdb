@@ -4,18 +4,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/rescheduleDeliveryButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
-
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/roomClipper.dart';
+
 import '../../../../../constants/my_functions.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../models/SalesManPhoneOrderModel.dart';
 
 class CancelledOrderDetailCard extends StatelessWidget {
   SalesManPhoneOrderModel customerData;
-   CancelledOrderDetailCard({super.key,required this.customerData});
+  CancelledOrderDetailCard({super.key, required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +34,13 @@ class CancelledOrderDetailCard extends StatelessWidget {
           const Align(
             alignment: Alignment.centerLeft,
             child: Text_Widget(
-              text:"Cancelled Reason",
+              text: "Cancelled Reason",
               fontSize: 10,
-              fontweight:FontWeight.w400,
+              fontweight: FontWeight.w400,
               color: grey5454,
             ),
           ),
-           Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: Text_Widget(
               text: customerData.cancelReason,
@@ -84,8 +82,15 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-              customerData.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
-              customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
+              customerData.isPetBottleCustomer == 'YES'
+                  ? sizedBoxWT3
+                  : SizedBox(),
+              customerData.isPetBottleCustomer == 'YES'
+                  ? Image.asset(
+                      'assets/petBottles/petBottleCustomerIcon.png',
+                      scale: 27,
+                    )
+                  : SizedBox()
 
               // RescheduleDeliveryButton(phoneOrderId: customerData.phoneOrderId,)
             ],
@@ -103,9 +108,9 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: SizedBox(
-                      width: width*.65,
+                      width: width * .65,
                       child: Text_Widget(
-                        text:customerData.buildingName,
+                        text: customerData.buildingName,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -123,7 +128,6 @@ class CancelledOrderDetailCard extends StatelessWidget {
                         size: 13.5,
                         color: red30000,
                       ),
-
                     if (customerData.customerStatus == "VACATION")
                       CircleAvatar(
                         radius: 6,
@@ -137,7 +141,6 @@ class CancelledOrderDetailCard extends StatelessWidget {
                           ),
                         ),
                       ),
-
                   ],
                 ),
               ),
@@ -155,7 +158,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
 
 class RescheduledOrderCard extends StatelessWidget {
   SalesManPhoneOrderModel customerData;
-  RescheduledOrderCard({super.key,required this.customerData});
+  RescheduledOrderCard({super.key, required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +198,7 @@ class RescheduledOrderCard extends StatelessWidget {
                     ),
                     Padding(
                       padding:
-                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
                         text: customerData.customerCategory,
                         fontSize: font11,
@@ -205,8 +208,15 @@ class RescheduledOrderCard extends StatelessWidget {
                   ],
                 ),
               ),
-              customerData.isPetBottleCustomer == 'YES'?  sizedBoxWT3:SizedBox(),
-              customerData.isPetBottleCustomer == 'YES'? Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 27,):SizedBox()
+              customerData.isPetBottleCustomer == 'YES'
+                  ? sizedBoxWT3
+                  : SizedBox(),
+              customerData.isPetBottleCustomer == 'YES'
+                  ? Image.asset(
+                      'assets/petBottles/petBottleCustomerIcon.png',
+                      scale: 27,
+                    )
+                  : SizedBox()
 
               // RescheduleDeliveryButton(phoneOrderId: customerData.phoneOrderId,)
             ],
@@ -224,9 +234,9 @@ class RescheduledOrderCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: SizedBox(
-                      width: width*.65,
+                      width: width * .65,
                       child: Text_Widget(
-                        text:customerData.buildingName,
+                        text: customerData.buildingName,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -244,7 +254,6 @@ class RescheduledOrderCard extends StatelessWidget {
                         size: 13.5,
                         color: red30000,
                       ),
-
                     if (customerData.customerStatus == "VACATION")
                       CircleAvatar(
                         radius: 6,
@@ -258,7 +267,6 @@ class RescheduledOrderCard extends StatelessWidget {
                           ),
                         ),
                       ),
-
                   ],
                 ),
               ),
@@ -269,29 +277,27 @@ class RescheduledOrderCard extends StatelessWidget {
             fromPhoneOrder: true,
           ),
           sizedBoxHT8,
-           Row(
-             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-             children: [
-               Expanded(
-                 child: Text_Widget(
-                   text: customerData.rescheduleRemark,
-                   // text: 'hi yasar ',
-                   fontSize: 11,
-                   fontweight: FontWeight.w400,
-                   color: redF0303,
-                 ),
-               ),
-               Text_Widget(
-                 text:outputDateFormat.format(customerData.rescheduleDate),
-                 fontSize: 12,
-                 fontweight:FontWeight.w500,
-                 color: grey5454,
-               ),
-
-             ],
-           ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text_Widget(
+                  text: customerData.rescheduleRemark,
+                  // text: 'hi yasar ',
+                  fontSize: 11,
+                  fontweight: FontWeight.w400,
+                  color: redF0303,
+                ),
+              ),
+              Text_Widget(
+                text: outputDateFormat.format(customerData.rescheduleDate),
+                fontSize: 12,
+                fontweight: FontWeight.w500,
+                color: grey5454,
+              ),
+            ],
+          ),
           sizedBoxHT8,
-
         ],
       ),
     );
