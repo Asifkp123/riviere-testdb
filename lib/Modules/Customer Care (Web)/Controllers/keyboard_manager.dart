@@ -2,6 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'keyboard_helper_stub.dart'
+if (dart.library.html) 'keyboard_helper_web.dart' as helper;
 
 class KeyboardManager extends StatefulWidget {
   final Widget child;
@@ -22,11 +25,12 @@ class _KeyboardManagerState
   final FocusNode focusNode = FocusNode();
 
   bool isF9Pressed = false;
+  String? designation;
 
   @override
   void initState() {
     super.initState();
-
+    _loadDesignation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
 
       if (mounted) {
@@ -34,7 +38,17 @@ class _KeyboardManagerState
       }
     });
   }
+  Future<void> _loadDesignation() async {
+    print('Laoding Designation');
+    final prefs = await SharedPreferences.getInstance();
 
+    if (mounted) {
+      setState(() {
+        designation = prefs.getString("Designation")?.trim().toLowerCase();
+        print(designation);
+      });
+    }
+  }
   @override
   void dispose() {
     focusNode.dispose();
@@ -42,13 +56,7 @@ class _KeyboardManagerState
   }
   void openAdvancedSearchWindow() {
     focusNode.unfocus();
-    // final currentUrl = html.window.location.origin;
-    //
-    // html.window.open(
-    //   '$currentUrl/?screen=advancedSearch',
-    //   '_blank',
-    //   // 'width=1200,height=700',
-    // );
+    helper.openAdvancedSearchWindow();
   }
 
   @override
@@ -66,10 +74,12 @@ class _KeyboardManagerState
           if (event.logicalKey ==
               LogicalKeyboardKey.f9 &&
               !isF9Pressed) {
-
+            _loadDesignation();
             isF9Pressed = true;
-
-            openAdvancedSearchWindow();
+            print("F9 clicked at designation $designation");
+            if (designation == "customer care") {
+              openAdvancedSearchWindow();
+            }
           }
         }
 

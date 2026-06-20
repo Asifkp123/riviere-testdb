@@ -197,7 +197,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
 
                     hideCustomLoader(context);
                     await Future.delayed(const Duration(milliseconds: 200));
-
+                      print("hehehehehe "+customerDetailsModel.customerId!);
                     callNext(
                       SalesDetailsScreen(
                         customerData: customerDetailsModel,

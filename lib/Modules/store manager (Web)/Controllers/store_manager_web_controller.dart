@@ -18709,6 +18709,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Map<String, TextEditingController> couponControllers = {};
   DateTime? selectedReportDate;
+  DateTime? reportStartDate;
+  DateTime? reportEndDate;
   String selectedReportCoupon = 'All';
 
   List<CouponModel> couponList = [];
@@ -18719,6 +18721,12 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isLoadingReport = false;
   void selectReportDate(DateTime date) {
     selectedReportDate = date;
+    notifyListeners();
+  }
+
+  void selectReportDateRange(DateTime start, DateTime end) {
+    reportStartDate = start;
+    reportEndDate = end;
     notifyListeners();
   }
 
@@ -18845,11 +18853,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      DateTime targetDate = selectedReportDate ?? DateTime.now();
+      DateTime targetStart = reportStartDate ?? DateTime.now();
+      DateTime targetEnd = reportEndDate ?? targetStart;
       String startDate =
-          "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 00:00:00";
+          "${targetStart.year}-${targetStart.month.toString().padLeft(2, '0')}-${targetStart.day.toString().padLeft(2, '0')} 00:00:00";
       String endDate =
-          "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 23:59:59";
+          "${targetEnd.year}-${targetEnd.month.toString().padLeft(2, '0')}-${targetEnd.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
