@@ -30,6 +30,7 @@ class _KeyboardManagerState
   @override
   void initState() {
     super.initState();
+    _loadDesignation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
 
       if (mounted) {
