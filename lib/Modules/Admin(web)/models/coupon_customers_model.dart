@@ -1,4 +1,4 @@
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 class CouponCustomersModel {
@@ -47,9 +47,20 @@ class CouponCustomersModel {
 
       // Shared fields
       final String billId = _parseString(map['BILL_ID']);
-      final DateTime addedDate = map['ADDED_BY_DATE'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(map['ADDED_BY_DATE'])
-          : DateTime.now();
+      final dynamic rawAddedDate = map['ADDED_BY_DATE'];
+      DateTime addedDate = DateTime.now();
+      if (rawAddedDate != null) {
+        if (rawAddedDate is num) {
+          addedDate = DateTime.fromMillisecondsSinceEpoch(rawAddedDate.toInt());
+        } else if (rawAddedDate is Timestamp) {
+          addedDate = rawAddedDate.toDate();
+        } else if (rawAddedDate is String) {
+          final p = int.tryParse(rawAddedDate) ?? double.tryParse(rawAddedDate)?.toInt();
+          if (p != null) {
+            addedDate = DateTime.fromMillisecondsSinceEpoch(p);
+          }
+        }
+      }
       final String regionId = _parseString(map['REGION_ID']);
       final String regionName = _parseString(map['REGION']);
       final String route = _parseString(map['ROUTE_NUMBER']);

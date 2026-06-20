@@ -234,8 +234,19 @@ class CouponIssueReport extends StatelessWidget {
                                   RefreshButton(
                                       onTap: adminPro.refreshCouponIssueReport),
                                   sizedBoxWT12,
-                                  ExcelDownloadButton(
-                                      onTap: adminPro.downloadFilteredCouponIssueReportAsExcel),
+                                  adminPro.isDownloadingCouponIssueExcel
+                                      ? const Center(
+                                          child: SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Color(0xFF2C3F9D),
+                                            ),
+                                          ),
+                                        )
+                                      : ExcelDownloadButton(
+                                          onTap: adminPro.downloadFilteredCouponIssueReportAsExcel),
                                 ],
                               ),
                             ],

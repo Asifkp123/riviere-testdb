@@ -40,8 +40,14 @@ class CouponRedemptionReportModel {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is num) return DateTime.fromMillisecondsSinceEpoch(ts.toInt());
       if (ts is DateTime) return ts;
+      if (ts is String) {
+        final parsed = DateTime.tryParse(ts);
+        if (parsed != null) return parsed;
+        final p = int.tryParse(ts) ?? double.tryParse(ts)?.toInt();
+        if (p != null) return DateTime.fromMillisecondsSinceEpoch(p);
+      }
       return null;
     }
 
@@ -181,13 +187,13 @@ class CouponIssueReportModel {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is num) return DateTime.fromMillisecondsSinceEpoch(ts.toInt());
       if (ts is DateTime) return ts;
       if (ts is String) {
         final parsed = DateTime.tryParse(ts);
         if (parsed != null) return parsed;
-        final parsedInt = int.tryParse(ts);
-        if (parsedInt != null) return DateTime.fromMillisecondsSinceEpoch(parsedInt);
+        final p = int.tryParse(ts) ?? double.tryParse(ts)?.toInt();
+        if (p != null) return DateTime.fromMillisecondsSinceEpoch(p);
       }
       return null;
     }

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
@@ -10,21 +8,12 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:universal_html/html.dart' as html;
 
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
-import '../../Cashier(Web)/models/CouponReportModel.dart';
 import '../models/adminModels.dart';
 import '../models/coupon_customers_model.dart';
 import '../models/coupon_redemption_model.dart';
 import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
-import 'dart:typed_data';
-
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-
-import 'package:printing/printing.dart';
-
-import 'package:excel/excel.dart' as excelLib;
 
 class ReportsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -49,13 +38,13 @@ class ReportsProvider with ChangeNotifier {
     selectedCouponCustomerReport = type;
     notifyListeners();
   }
+
   String selectedCouponCustomerForReport = 'Service Day';
 
   void setSelectedCouponCustomerForReport(String type) {
     selectedCouponCustomerForReport = type;
     notifyListeners();
   }
-
 
   String selectProduct = '';
   void setSelectedProduct(String route) {
@@ -434,6 +423,7 @@ class ReportsProvider with ChangeNotifier {
   TextEditingController couponCustomerSearchController =
       TextEditingController();
 
+  List<CouponCustomersModel> allCouponCustomersList = [];
   List<CouponCustomersModel> couponCustomerList = [];
   List<CouponCustomersModel> filterCouponCustomerList = [];
 
@@ -441,67 +431,90 @@ class ReportsProvider with ChangeNotifier {
 
   void setSelectedCouponNameCustomerReport(String name) {
     selectedCouponNameCustomerReport = name;
-    filterCouponCustomerListLocal();
+    couponCustomerCurrentPageIndex = 0;
+    updatePageSlice();
+  }
+
+  List<CouponCustomersModel> getFilteredGroupedList() {
+    if (selectedCouponNameCustomerReport == 'Coupon Name' ||
+        selectedCouponNameCustomerReport.isEmpty) {
+      return allCouponCustomersList;
+    }
+    final List<CouponCustomersModel> filtered =
+        allCouponCustomersList.where((item) {
+      return item.couponName.trim().toLowerCase() ==
+          selectedCouponNameCustomerReport.trim().toLowerCase();
+    }).toList();
+
+    // Re-assign display helpers for the filtered list
+    final Map<String, List<CouponCustomersModel>> grouped = {};
+    for (var model in filtered) {
+      grouped.putIfAbsent(model.customerId, () => []).add(model);
+    }
+
+    List<CouponCustomersModel> finalList = [];
+    int startingSerialNo = 1;
+    grouped.forEach((customerId, coupons) {
+      final int totalCoupons = coupons.length;
+      for (int i = 0; i < coupons.length; i++) {
+        final model = coupons[i];
+        model.serialNo = startingSerialNo;
+        model.isFirstForCustomer = i == 0;
+        if (i == 0) {
+          model.totalCouponBooks = totalCoupons;
+        } else {
+          model.totalCouponBooks = 0;
+        }
+        finalList.add(model);
+      }
+      startingSerialNo++;
+    });
+
+    return finalList;
+  }
+
+  void updatePageSlice() {
+    final fullList = getFilteredGroupedList();
+
+    // Get unique customer count for totalDocCount
+    couponCustomerDocCount =
+        fullList.where((item) => item.isFirstForCustomer).length;
+    couponCustomerTotalPages =
+        (couponCustomerDocCount / couponCustomerPageSize).ceil();
+
+    final List<String> uniqueCustomerIds = [];
+    for (var item in fullList) {
+      if (item.isFirstForCustomer) {
+        uniqueCustomerIds.add(item.customerId);
+      }
+    }
+
+    final pageStartIdx =
+        couponCustomerCurrentPageIndex * couponCustomerPageSize;
+    final pageEndIdx =
+        ((couponCustomerCurrentPageIndex + 1) * couponCustomerPageSize)
+            .clamp(0, uniqueCustomerIds.length);
+    final pageCustomerIds = uniqueCustomerIds.sublist(
+        pageStartIdx.clamp(0, uniqueCustomerIds.length), pageEndIdx);
+
+    filterCouponCustomerList = fullList
+        .where((item) => pageCustomerIds.contains(item.customerId))
+        .toList();
+    notifyListeners();
   }
 
   void filterCouponCustomerListLocal() {
-    if (selectedCouponNameCustomerReport == 'Coupon Name') {
-      filterCouponCustomerList = List<CouponCustomersModel>.from(couponCustomerList);
-    } else {
-      filterCouponCustomerList = couponCustomerList.where((report) {
-        return report.couponName.trim().toLowerCase() ==
-            selectedCouponNameCustomerReport.trim().toLowerCase();
-      }).toList();
-    }
-    notifyListeners();
+    updatePageSlice();
   }
 
   List<String> get uniqueCouponNamesInCustomerReport {
     Set<String> names = {'Coupon Name'};
-    for (var report in couponCustomerList) {
+    for (var report in allCouponCustomersList) {
       if (report.couponName.trim().isNotEmpty) {
         names.add(report.couponName.trim());
       }
     }
     return names.toList();
-  }
-
-  void _processFetchedDataForCouponCustomers(
-      List<CouponCustomersModel> results) {
-    final Map<String, List<CouponCustomersModel>> customerMap = {};
-
-    // 1️⃣ Group by customerId
-    for (final model in results) {
-      customerMap.putIfAbsent(model.customerId, () => []);
-      customerMap[model.customerId]!.add(model);
-    }
-
-    int serial = 1;
-    final List<CouponCustomersModel> processedList = [];
-
-    // 2️⃣ Process grouped customers
-    customerMap.forEach((customerId, models) {
-      final int totalCoupons = models.length;
-
-      for (int i = 0; i < models.length; i++) {
-        final model = models[i];
-
-        model.isFirstForCustomer = i == 0;
-
-        if (i == 0) {
-          model.serialNo = serial++;
-          model.totalCouponBooks = totalCoupons;
-        } else {
-          model.totalCouponBooks = 0;
-        }
-
-        processedList.add(model);
-      }
-    });
-
-    // 3️⃣ Assign to provider lists
-    couponCustomerList = processedList;
-    filterCouponCustomerListLocal();
   }
 
   bool hasCouponCustomerActiveFilters({
@@ -514,20 +527,20 @@ class ReportsProvider with ChangeNotifier {
     DateTime? toDate,
   }) {
     return [
-      queryText,
-      regionQuery,
-      routeQuery,
-      customerCategoryQuery,
-      serviceDayQuery,
-    ].any(
+          queryText,
+          regionQuery,
+          routeQuery,
+          customerCategoryQuery,
+          serviceDayQuery,
+        ].any(
           (e) =>
-      e != null &&
-          e.toString().trim().isNotEmpty &&
-          e.toString() != "Region" &&
-          e.toString() != "Route" &&
-          e.toString() != "Customer Type" &&
-          e.toString() != "Service Day",
-    ) ||
+              e != null &&
+              e.toString().trim().isNotEmpty &&
+              e.toString() != "Region" &&
+              e.toString() != "Route" &&
+              e.toString() != "Customer Type" &&
+              e.toString() != "Service Day",
+        ) ||
         (fromDate != null && toDate != null);
   }
 
@@ -540,7 +553,6 @@ class ReportsProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    print("hdfsbvjkwhfbv ");
     isLoadingCouponCustomer = true;
     notifyListeners();
 
@@ -557,6 +569,7 @@ class ReportsProvider with ChangeNotifier {
 
       if (!hasFilters) {
         isUsingCouponCustomerAlgolia = false;
+        allCouponCustomersList.clear();
         couponCustomerList.clear();
         filterCouponCustomerList.clear();
         couponCustomerCurrentPageIndex = 0;
@@ -566,18 +579,14 @@ class ReportsProvider with ChangeNotifier {
         isUsingCouponCustomerAlgolia = true;
         couponCustomerCurrentPageIndex = 0;
 
-        final results = await searchAllCouponCustomers(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerCategoryQuery: customerCategoryQuery,
-          serviceDayQuery: serviceDayQuery,
+        final results = await fetchAllCouponCustomersDataForExport(
+          regionQuery: regionQuery ?? '',
           fromDate: fromDate,
           toDate: toDate,
-          page: 0,
         );
 
-        _processFetchedDataForCouponCustomers(results);
+        allCouponCustomersList = results;
+        updatePageSlice();
       }
     } finally {
       isLoadingCouponCustomer = false;
@@ -586,42 +595,7 @@ class ReportsProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponCustomerAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? customerCategoryQuery,
-        String? serviceDayQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
-    if (!isUsingCouponCustomerAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
-
-    isLoadingCouponCustomer = true;
-    notifyListeners();
-
-    try {
-      final results = await searchAllCouponCustomers(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategoryQuery: customerCategoryQuery,
-        serviceDayQuery: serviceDayQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        page: pageIndex,
-      );
-
-      couponCustomerCurrentPageIndex = pageIndex;
-      _processFetchedDataForCouponCustomers(results);
-    } finally {
-      isLoadingCouponCustomer = false;
-      notifyListeners();
-    }
-  }
-
-  Future<List<CouponCustomersModel>> searchAllCouponCustomers({
+    int pageIndex, {
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -629,153 +603,14 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
-    int page = 0,
   }) async {
-    try {
-      List<String> filtersList = [];
+    if (!isUsingCouponCustomerAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
 
-      // REGION FILTER
-      if (regionQuery != null &&
-          regionQuery != "Region" &&
-          regionQuery.isNotEmpty) {
-        filtersList.add('REGION:"$regionQuery"');
-      }
-
-      // ROUTE FILTER
-      if (routeQuery != null &&
-          routeQuery != "Route" &&
-          routeQuery.isNotEmpty) {
-        filtersList.add('ROUTE_NUMBER:"$routeQuery"');
-      }
-
-      // CUSTOMER CATEGORY FILTER
-      if (customerCategoryQuery != null &&
-          customerCategoryQuery.isNotEmpty &&
-          customerCategoryQuery != "Customer Type") {
-        filtersList.add(
-          'CUSTOMER_CATEGORY:"$customerCategoryQuery"',
-        );
-      }
-
-      // DELIVERY DAY FILTER
-      if (serviceDayQuery != null &&
-          serviceDayQuery.isNotEmpty &&
-          serviceDayQuery != "Service Day") {
-        filtersList.add(
-          'DELIVERY_DAY:"$serviceDayQuery"',
-        );
-      }
-
-      // DATE FILTER
-      if (fromDate != null && toDate != null) {
-        final from = fromDate.millisecondsSinceEpoch;
-        final to = toDate.millisecondsSinceEpoch;
-
-        filtersList.add(
-          'ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to',
-        );
-      }
-
-      final filters = filtersList.join(' AND ');
-
-      if (filters.isEmpty &&
-          (queryText == null || queryText.trim().isEmpty)) {
-        debugPrint(
-          "⚠️ No filters and no queryText — skipping Algolia request.",
-        );
-        return [];
-      }
-
-      final searchParams = SearchForHits(
-        indexName: 'bills filter',
-        query: queryText?.trim() ?? "",
-        hitsPerPage: 1000,
-        page: 0,
-        filters: filters,
-      );
-
-      final response = await _couponCustomerClient.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams],
-        ),
-      );
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-
-      List<CouponCustomersModel> rawList = [];
-      List<String> customerIdsWithCoupons = [];
-
-      for (var hit in hits) {
-        final mapped = Map<String, dynamic>.from(hit as Map);
-
-        if (mapped['COUPON_DATA'] != null &&
-            mapped['COUPON_DATA'].isNotEmpty) {
-          rawList.addAll(
-            CouponCustomersModel.fromMap(mapped),
-          );
-
-          customerIdsWithCoupons.add(
-            mapped['CUSTOMER_ID'].toString(),
-          );
-        }
-      }
-
-      // UNIQUE CUSTOMER COUNT
-      final uniqueCustomerIds =
-      customerIdsWithCoupons.toSet().toList();
-
-      couponCustomerDocCount = uniqueCustomerIds.length;
-
-      couponCustomerTotalPages =
-          (couponCustomerDocCount / couponCustomerPageSize)
-              .ceil();
-
-      // PAGE-WISE CUSTOMER IDS
-      final startIndex = page * couponCustomerPageSize;
-
-      final endIndex = ((page + 1) * couponCustomerPageSize)
-          .clamp(0, uniqueCustomerIds.length);
-
-      final pageCustomerIds = uniqueCustomerIds.sublist(
-        startIndex.clamp(0, uniqueCustomerIds.length),
-        endIndex,
-      );
-
-      // GROUP BY CUSTOMER
-      Map<String, List<CouponCustomersModel>> grouped = {};
-
-      for (var model in rawList) {
-        if (pageCustomerIds.contains(model.customerId)) {
-          grouped.putIfAbsent(
-            model.customerId,
-                () => [],
-          ).add(model);
-        }
-      }
-
-      // SERIAL NUMBER
-      List<CouponCustomersModel> finalList = [];
-      int startingSerialNo = startIndex + 1;
-
-      grouped.forEach((customerId, coupons) {
-        for (int i = 0; i < coupons.length; i++) {
-          final model = coupons[i];
-          model.serialNo = startingSerialNo;
-          model.isFirstForCustomer = i == 0;
-          finalList.add(model);
-        }
-        startingSerialNo++;
-      });
-
-      return finalList;
-    } catch (e, st) {
-      debugPrint(
-        "❌ Algolia searchAllCouponCustomers error: $e\n$st",
-      );
-      return [];
-    }
+    couponCustomerCurrentPageIndex = pageIndex;
+    updatePageSlice();
   }
+
   void refreshCouponCustomerReport(AdminProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
@@ -786,6 +621,7 @@ class ReportsProvider with ChangeNotifier {
     selectedCouponCustomerForReport = 'Service Day';
     selectedCouponCustomerReport = 'Customer Type';
     couponCustomerSearchController.clear();
+    allCouponCustomersList.clear();
     filterCouponCustomerList.clear();
     couponCustomerList.clear();
     couponCustomerCurrentPageIndex = 0;
@@ -805,6 +641,7 @@ class ReportsProvider with ChangeNotifier {
     fromDate = null;
     toDate = null;
     couponCustomerSearchController.clear();
+    allCouponCustomersList.clear();
     filterCouponCustomerList.clear();
     couponCustomerList.clear();
     couponCustomerCurrentPageIndex = 0;
@@ -816,22 +653,185 @@ class ReportsProvider with ChangeNotifier {
   }
 
   bool _isDownloadingCustomerCsv = false;
+  bool get isDownloadingCustomerCsv => _isDownloadingCustomerCsv;
 
-  Future<void> downloadFilteredCustomerConsumptionAsCsvWeb(
-      List<CouponCustomersModel> filterCouponCustomerList,
-      ) async {
+  /// Fetches all coupon customer data from Algolia using batch pagination
+  /// while preserving all active filters (region, route, customer category, service day, date range, search query).
+  Future<List<CouponCustomersModel>> fetchAllCouponCustomersDataForExport({
+    required String regionQuery,
+    required DateTime? fromDate,
+    required DateTime? toDate,
+  }) async {
+    print("🚀 fetchAllCouponCustomersDataForExport started (Algolia version)");
+
+    final routeQuery = selectedRouteNoForReport;
+    final customerCategory = selectedCouponCustomerReport;
+    final serviceDayQuery = selectedCouponCustomerForReport;
+    final queryText = couponCustomerSearchController.text.trim();
+    final couponNameQuery = selectedCouponNameCustomerReport;
+
+    List<String> filtersList = [];
+
+    // Region filter
+    if (regionQuery.isNotEmpty &&
+        regionQuery != "Region" &&
+        regionQuery != "All") {
+      filtersList.add('REGION:"$regionQuery"');
+    }
+
+    // Route filter
+    if (routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+      filtersList.add('ROUTE_NUMBER:"$routeQuery"');
+    }
+
+    // Customer category filter
+    if (customerCategory.isNotEmpty &&
+        customerCategory != "Customer Type" &&
+        customerCategory != "All") {
+      filtersList.add('CUSTOMER_CATEGORY:"$customerCategory"');
+    }
+
+    // Delivery day filter
+    if (serviceDayQuery.isNotEmpty &&
+        serviceDayQuery != "Service Day" &&
+        serviceDayQuery != "All") {
+      filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+    }
+
+    // Date range filter
+    if (fromDate != null && toDate != null) {
+      final from = fromDate.millisecondsSinceEpoch;
+      final to = toDate.millisecondsSinceEpoch;
+      filtersList.add('ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to');
+    }
+
+    // Ensure we only retrieve completed bills that have coupon data
+    filtersList.add('STATUS:"COMPLETED"');
+    filtersList.add('COUPON_COUNT > 0');
+
+    final filters = filtersList.join(' AND ');
+    print("📌 Export Algolia Filters: $filters");
+
+    List<CouponCustomersModel> rawList = [];
+    int page = 0;
+    bool hasMore = true;
+    const int hitsPerPage = 1000;
+
+    try {
+      while (hasMore) {
+        final searchParams = SearchForHits(
+          indexName: 'bills filter',
+          query: queryText,
+          hitsPerPage: hitsPerPage,
+          page: page,
+          filters: filters,
+        );
+
+        final response = await _couponCustomerClient.search(
+          searchMethodParams: SearchMethodParams(
+            requests: [searchParams],
+          ),
+        );
+
+        final result = response.results.first;
+        final hits = result['hits'] as List;
+
+        print("📥 Fetched Algolia page $page with ${hits.length} hits.");
+
+        for (var hit in hits) {
+          final mapped = Map<String, dynamic>.from(hit as Map);
+          if (mapped['COUPON_DATA'] != null &&
+              mapped['COUPON_DATA'].isNotEmpty) {
+            final models = CouponCustomersModel.fromMap(mapped);
+            for (var model in models) {
+              // Apply in-memory coupon name filter if set
+              if (couponNameQuery != 'Coupon Name' &&
+                  couponNameQuery.isNotEmpty) {
+                if (model.couponName.trim().toLowerCase() !=
+                    couponNameQuery.trim().toLowerCase()) {
+                  continue;
+                }
+              }
+              rawList.add(model);
+            }
+          }
+        }
+
+        if (hits.length < hitsPerPage) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      // Sort by addedDate descending
+      rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+
+      // Group by customer to set display helpers (isFirstForCustomer, totalCouponBooks, serialNo)
+      Map<String, List<CouponCustomersModel>> grouped = {};
+      for (var model in rawList) {
+        grouped.putIfAbsent(model.customerId, () => []).add(model);
+      }
+
+      List<CouponCustomersModel> finalList = [];
+      int startingSerialNo = 1;
+
+      grouped.forEach((customerId, coupons) {
+        final int totalCoupons = coupons.length;
+        for (int i = 0; i < coupons.length; i++) {
+          final model = coupons[i];
+          model.serialNo = startingSerialNo;
+          model.isFirstForCustomer = i == 0;
+          if (i == 0) {
+            model.totalCouponBooks = totalCoupons;
+          } else {
+            model.totalCouponBooks = 0;
+          }
+          finalList.add(model);
+        }
+        startingSerialNo++;
+      });
+
+      print(
+          "✅ fetchAllCouponCustomersDataForExport processed (Algolia). Total models: ${finalList.length}");
+      return finalList;
+    } catch (e, st) {
+      print("❌ Error in fetchAllCouponCustomersDataForExport: $e\n$st");
+      rethrow;
+    }
+  }
+
+  Future<void> downloadFilteredCustomerConsumptionAsCsvWeb({
+    required String regionQuery,
+    required DateTime? fromDate,
+    required DateTime? toDate,
+  }) async {
     if (_isDownloadingCustomerCsv) {
       debugPrint('⏳ Download already in progress...');
       return;
     }
 
     _isDownloadingCustomerCsv = true;
+    notifyListeners();
 
     try {
       debugPrint("🔍 Excel Download started - ${DateTime.now()}");
 
+      final exportList = await fetchAllCouponCustomersDataForExport(
+        regionQuery: regionQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
       final excel = Excel.createExcel();
       final sheet = excel['Customer Consumption Report'];
+      excel.setDefaultSheet('Customer Consumption Report');
+
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          excel.delete('Sheet1');
+        } catch (e) {}
+      }
 
       /// Title
       sheet
@@ -841,8 +841,7 @@ class ReportsProvider with ChangeNotifier {
       /// Date
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-          .value =
-      'Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
+          .value = 'Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
 
       /// Headers
       final headers = [
@@ -880,7 +879,7 @@ class ReportsProvider with ChangeNotifier {
       int row = 4;
       int serial = 1;
 
-      for (final customer in filterCouponCustomerList) {
+      for (final customer in exportList) {
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
             .value = serial.toString();
@@ -929,17 +928,17 @@ class ReportsProvider with ChangeNotifier {
         serial++;
       }
 
-      /// Auto fit columns
+      /// Column Widths
       for (int i = 0; i < headers.length; i++) {
-        sheet.setColAutoFit(i);
+        sheet.setColWidth(i, 20);
       }
 
       /// Save Excel
-      final bytes = excel.save();
+      final bytes = excel.encode();
 
       if (kIsWeb && bytes != null) {
         final fileName =
-            "customer_consumption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+            "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
 
         final blob = html.Blob(
           [bytes],
@@ -948,10 +947,13 @@ class ReportsProvider with ChangeNotifier {
 
         final url = html.Url.createObjectUrlFromBlob(blob);
 
-        html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
 
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
         html.Url.revokeObjectUrl(url);
       }
 
@@ -960,6 +962,7 @@ class ReportsProvider with ChangeNotifier {
       debugPrint('❌ Error generating Excel: $e\n$st');
     } finally {
       _isDownloadingCustomerCsv = false;
+      notifyListeners();
     }
   }
 
@@ -1355,7 +1358,7 @@ class ReportsProvider with ChangeNotifier {
 
     // 💾 Save and Download
     try {
-      final bytes = excel.save();
+      final bytes = excel.encode();
       if (kIsWeb && bytes != null) {
         final fileName =
             "missing_adjustment_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
@@ -1744,17 +1747,39 @@ class ReportsProvider with ChangeNotifier {
 
       for (var item in allData) {
         if (item.lostProducts.isEmpty) {
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial.toString();
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = item.region;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = item.route;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = item.staff;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = item.salesExecutive;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = item.customerName;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = item.customerId;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = item.phoneNumber;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = '-';
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = '-';
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+              .value = serial.toString();
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+              .value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value = item.region;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+              .value = item.route;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+              .value = item.staff;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+              .value = item.salesExecutive;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+              .value = item.customerName;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+              .value = item.customerId;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+              .value = item.phoneNumber;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+              .value = '-';
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value = '-';
           row++;
           serial++;
         } else {
@@ -1762,17 +1787,43 @@ class ReportsProvider with ChangeNotifier {
             final p = item.lostProducts[i];
             int quantity = p.quantity ?? 0;
 
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = i == 0 ? serial.toString() : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime) : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = i == 0 ? item.region : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = i == 0 ? item.route : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = i == 0 ? item.staff : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = i == 0 ? item.salesExecutive : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = i == 0 ? item.customerName : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = i == 0 ? item.customerId : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = i == 0 ? item.phoneNumber : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = p.productName ?? '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = quantity.toString();
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+                .value = i == 0 ? serial.toString() : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+                .value = i ==
+                    0
+                ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime)
+                : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+                .value = i == 0 ? item.region : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+                .value = i == 0 ? item.route : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+                .value = i == 0 ? item.staff : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value = i == 0 ? item.salesExecutive : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+                .value = i == 0 ? item.customerName : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+                .value = i == 0 ? item.customerId : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+                .value = i == 0 ? item.phoneNumber : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+                .value = p.productName ?? '';
+            customSheet
+                .cell(
+                    CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+                .value = quantity.toString();
             row++;
           }
           serial++;
@@ -1790,7 +1841,8 @@ class ReportsProvider with ChangeNotifier {
         final blob = html.Blob([bytes]);
         final url = html.Url.createObjectUrlFromBlob(blob);
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "Lost_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+          ..setAttribute("download",
+              "Lost_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
           ..click();
         html.Url.revokeObjectUrl(url);
       }
@@ -1867,33 +1919,81 @@ class ReportsProvider with ChangeNotifier {
 
       for (var item in reportList) {
         if (item.lostProducts.isEmpty) {
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = serial.toString();
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = item.region;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = item.route;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = item.staff;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = item.salesExecutive;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = item.customerName;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = item.customerId;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = item.phoneNumber;
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = '-';
-          customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = '-';
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+              .value = serial.toString();
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+              .value = DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime);
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value = item.region;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+              .value = item.route;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+              .value = item.staff;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+              .value = item.salesExecutive;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+              .value = item.customerName;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+              .value = item.customerId;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+              .value = item.phoneNumber;
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+              .value = '-';
+          customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value = '-';
           row++;
           serial++;
         } else {
           for (int i = 0; i < item.lostProducts.length; i++) {
             final p = item.lostProducts[i];
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = i == 0 ? serial.toString() : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime) : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = i == 0 ? item.region : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = i == 0 ? item.route : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = i == 0 ? item.staff : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = i == 0 ? item.salesExecutive : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = i == 0 ? item.customerName : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = i == 0 ? item.customerId : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = i == 0 ? item.phoneNumber : '';
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = p.productName;
-            customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = p.quantity.toString();
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+                .value = i == 0 ? serial.toString() : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+                .value = i ==
+                    0
+                ? DateFormat('dd-MM-yyyy hh:mm a').format(item.dateTime)
+                : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+                .value = i == 0 ? item.region : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+                .value = i == 0 ? item.route : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+                .value = i == 0 ? item.staff : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value = i == 0 ? item.salesExecutive : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+                .value = i == 0 ? item.customerName : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+                .value = i == 0 ? item.customerId : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+                .value = i == 0 ? item.phoneNumber : '';
+            customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+                .value = p.productName;
+            customSheet
+                .cell(
+                    CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+                .value = p.quantity.toString();
             row++;
           }
           serial++;
@@ -1906,7 +2006,7 @@ class ReportsProvider with ChangeNotifier {
       }
 
       // Save Excel
-      final bytes = excel.save();
+      final bytes = excel.encode();
 
       if (kIsWeb && bytes != null) {
         final fileName =
@@ -2193,7 +2293,8 @@ class ReportsProvider with ChangeNotifier {
     required AdminProvider adminPro,
   }) async {
     print("Fetching all data for Dsr Clearance Excel...");
-    List<DsrClearanceRequestsModelForAdmin> allData = await fetchAllDsrClearanceForExcel(
+    List<DsrClearanceRequestsModelForAdmin> allData =
+        await fetchAllDsrClearanceForExcel(
       queryText: queryText,
       regionQuery: regionQuery,
       statusQuery: statusQuery,
@@ -2236,6 +2337,18 @@ class ReportsProvider with ChangeNotifier {
 
   List<CouponRedemptionReportModel> couponRedemptionReportList = [];
   List<CouponRedemptionReportModel> filterCouponRedemptionReportList = [];
+
+  void clearCouponRedemptionReport() {
+    couponRedemptionReportSearchQuery.clear();
+    couponRedemptionReportList.clear();
+    filterCouponRedemptionReportList.clear();
+    couponRedemptionReportCurrentPageIndex = 0;
+    couponRedemptionReportTotalPages = 0;
+    couponRedemptionReportDocCount = 0;
+    isUsingAlgoliaForCouponRedemptionReport = false;
+    notifyListeners();
+  }
+
   void assignSerialNumbersCouponRedemptionReport(
       List<CouponRedemptionReportModel> list,
       {int start = 1}) {
@@ -2338,128 +2451,249 @@ class ReportsProvider with ChangeNotifier {
     }
   }
 
-  Future<void> downloadCouponRedemptionReportAsExcel() async {
+  bool _isDownloadingCouponRedemptionExcel = false;
+  bool get isDownloadingCouponRedemptionExcel =>
+      _isDownloadingCouponRedemptionExcel;
+
+  /// Fetches all coupon redemption report data from Algolia using batch pagination
+  /// while preserving all active filters (region, route, customer category, date range, search query).
+  Future<List<CouponRedemptionReportModel>>
+      fetchAllCouponRedemptionDataForExport(AdminProvider adminPro) async {
+    print("🚀 fetchAllCouponRedemptionDataForExport started (Algolia version)");
+
+    final regionQuery = adminPro.selectedRegionForCustomerReport;
+    final routeQuery = adminPro.selectedRouteNoForReport;
+    final customerCategory = adminPro.selectedCustomerTypeForReport;
+    final fromDate = adminPro.fromEnquiryReportDate;
+    final toDate = adminPro.toEnquiryReportDate;
+    final queryText = couponRedemptionReportSearchQuery.text.trim();
+
+    final filterableFields = {
+      'ROUTE_NUMBER':
+          (routeQuery == "Route" || routeQuery == "All" || routeQuery.isEmpty)
+              ? null
+              : routeQuery,
+      'REGION': (regionQuery == "Region" ||
+              regionQuery == "All" ||
+              regionQuery.isEmpty)
+          ? null
+          : regionQuery,
+      'CUSTOMER_CATEGORY': (customerCategory == "Customer Type" ||
+              customerCategory == "All" ||
+              customerCategory.isEmpty)
+          ? null
+          : customerCategory,
+    };
+
+    List<String> filtersList = [];
+
+    filterableFields.forEach((key, value) {
+      if (value != null && value.toString().trim().isNotEmpty) {
+        filtersList.add('$key:"$value"');
+      }
+    });
+
+    filtersList.add('COUPON_COUNT > 0');
+    filtersList.add('STATUS:"COMPLETED"');
+
+    if (fromDate != null && toDate != null) {
+      filtersList.add(
+        'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
+        'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+      );
+    }
+
+    final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+    print("📌 Redemption Export Algolia Filters: $filters");
+
+    List<CouponRedemptionReportModel> allResults = [];
+    int page = 0;
+    bool hasMore = true;
+    const int hitsPerPage = 1000;
+
     try {
+      while (hasMore) {
+        final searchParams = SearchForHits(
+          indexName: 'bills filter',
+          query: queryText,
+          hitsPerPage: hitsPerPage,
+          page: page,
+          filters: filters,
+        );
+
+        SearchResponses response = await _customerConsumptionReport.search(
+          searchMethodParams: SearchMethodParams(
+            requests: [searchParams],
+          ),
+        );
+
+        final result = response.results.first;
+        final hits = result['hits'] as List;
+
+        print(
+            "📥 Fetched Redemption Algolia page $page with ${hits.length} hits.");
+
+        for (var hit in hits) {
+          final data = Map<String, dynamic>.from(hit as Map);
+          final model = CouponRedemptionReportModel.fromMap(data);
+          if (model.totalCouponCount == 0) continue;
+          allResults.add(model);
+        }
+
+        if (hits.length < hitsPerPage) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      // Sort by saleDate descending
+      allResults.sort((a, b) {
+        final timeA = a.saleDate?.millisecondsSinceEpoch ?? 0;
+        final timeB = b.saleDate?.millisecondsSinceEpoch ?? 0;
+        return timeB.compareTo(timeA);
+      });
+
+      // Assign sequential serial numbers starting from 1
+      for (int i = 0; i < allResults.length; i++) {
+        allResults[i].serialNumber = i + 1;
+      }
+
+      print(
+          "✅ fetchAllCouponRedemptionDataForExport processed. Total models: ${allResults.length}");
+      return allResults;
+    } catch (e, st) {
+      print("❌ Error in fetchAllCouponRedemptionDataForExport: $e\n$st");
+      rethrow;
+    }
+  }
+
+  Future<void> downloadCouponRedemptionReportAsExcel(
+      AdminProvider adminPro) async {
+    if (_isDownloadingCouponRedemptionExcel) return;
+    _isDownloadingCouponRedemptionExcel = true;
+    notifyListeners();
+
+    try {
+      final exportList = await fetchAllCouponRedemptionDataForExport(adminPro);
+
       final excel = Excel.createExcel();
-      final customSheet = excel['Coupon Redemption Report'];
+      final sheetObject = excel['Coupon Redemption Report'];
+      excel.setDefaultSheet('Coupon Redemption Report');
 
-      // Title
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-          .value = 'Coupon Redemption Report';
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          excel.delete('Sheet1');
+        } catch (e) {}
+      }
 
-      // Headers
+      sheetObject.appendRow(['Coupon Redemption Report']);
+      sheetObject.appendRow([]);
+
+      // Find all unique coupon names in the exported list
+      final Set<String> uniqueCoupons = {};
+      for (var item in exportList) {
+        for (var c in item.coupons) {
+          final trimmed = c.couponName.trim();
+          if (trimmed.isNotEmpty) {
+            uniqueCoupons.add(trimmed);
+          }
+        }
+      }
+      final sortedCouponsList = uniqueCoupons.toList()..sort();
+
       final headers = [
         'Sl',
+        'Added Date',
         'Region',
         'Route',
         'Customer Category',
         'Customer Name',
         'Customer ID',
         'Customer Phone',
-        'Coupon Names',
-        'Redeemed Counts',
+        ...sortedCouponsList,
       ];
 
-      // Header styling
-      for (int i = 0; i < headers.length; i++) {
-        final cell = customSheet.cell(
-          CellIndex.indexByColumnRow(
-            columnIndex: i,
-            rowIndex: 2,
-          ),
-        );
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
+      );
 
-        cell.value = headers[i];
-        cell.cellStyle = CellStyle(
-          bold: true,
-          horizontalAlign: HorizontalAlign.Center,
-          backgroundColorHex: "#D9D9D9",
+      sheetObject.appendRow(headers);
+
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheetObject.cell(
+          CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i),
         );
+        cell.cellStyle = headerStyle;
       }
 
       // Fill data rows
-      int row = 3;
+      int serialNumber = 1;
 
-      for (var item in filterCouponRedemptionReportList) {
-        // Coupon names in one cell (multi-line)
-        final couponNames = item.coupons
-            .map((c) => c.couponName)
-            .join('\n');
+      for (var item in exportList) {
+        final addedDateStr = item.saleDate != null
+            ? DateFormat('dd-MM-yyyy').format(item.saleDate!)
+            : '-';
 
-        // Coupon counts in one cell (multi-line)
-        final redeemedCounts = item.coupons
-            .map((c) => c.redeemedCount.toString())
-            .join('\n');
+        final List<dynamic> rowData = [
+          serialNumber,
+          addedDateStr,
+          item.region,
+          item.route,
+          item.customerCategory,
+          item.customerName,
+          item.customerId,
+          item.customerPhone,
+        ];
 
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-            .value = item.serialNumber?.toString() ?? '';
+        for (var couponName in sortedCouponsList) {
+          int count = 0;
+          for (var c in item.coupons) {
+            if (c.couponName.trim().toLowerCase() == couponName.toLowerCase()) {
+              count += c.redeemedCount;
+            }
+          }
+          rowData.add(count);
+        }
 
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-            .value = item.region;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-            .value = item.route;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-            .value = item.customerCategory;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-            .value = item.customerName;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-            .value = item.customerId;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-            .value = item.customerPhone;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-            .value = couponNames;
-
-        customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-            .value = redeemedCounts;
-
-        row++;
+        sheetObject.appendRow(rowData);
+        serialNumber++;
       }
 
-      // Auto-fit columns
       for (int i = 0; i < headers.length; i++) {
-        customSheet.setColAutoFit(i);
+        sheetObject.setColWidth(i, 20);
       }
 
-      // Save Excel
-      final bytes = excel.save();
+      if (kIsWeb) {
+        final fileBytes = excel.encode();
+        if (fileBytes == null) return;
 
-      if (kIsWeb && bytes != null) {
         final fileName =
-            "coupon_redemption_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
-
+            "coupon_redemption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
         final blob = html.Blob(
-          [bytes],
+          [Uint8List.fromList(fileBytes)],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
 
         final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
 
-        html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
         html.Url.revokeObjectUrl(url);
       }
 
       print("✅ Coupon Redemption Excel downloaded");
-    } catch (e) {
-      print("❌ Excel export error: $e");
+    } catch (e, st) {
+      print("❌ Excel export error: $e\n$st");
+    } finally {
+      _isDownloadingCouponRedemptionExcel = false;
+      notifyListeners();
     }
   }
 
