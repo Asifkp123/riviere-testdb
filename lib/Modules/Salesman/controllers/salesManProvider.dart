@@ -20901,6 +20901,22 @@ class SalesManProvider extends ChangeNotifier {
     CouponPurchaseModel coupon,
     String? taxCategory,
   ) {
+    if (coupon.isCustomerCoupon) {
+      print("🧮 calculateLeafPrice CALLED (CUSTOMER COUPON)");
+      print(" couponName: ${coupon.couponName}");
+      print(" price: ${coupon.price}");
+      print(" leafCount: ${coupon.leafCount}");
+
+      if (coupon.leafCount == 0) {
+        print(" ⚠️ leafCount is 0 — returning 0.0");
+        return 0.0;
+      }
+
+      double result = coupon.price / coupon.leafCount;
+      print(" CUSTOMER COUPON → leafPrice result: $result");
+      return result;
+    }
+
     double calcPrice = coupon.leafCalculationPrice;
 
     print("🧮 calculateLeafPrice CALLED");
