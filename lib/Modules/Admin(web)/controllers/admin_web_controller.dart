@@ -8330,8 +8330,8 @@ class AdminProviderTwo with ChangeNotifier {
       //     : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
       DateTime day = DateTime.now();
-      DateTime? from = fromDateCurrentReportInventoryIn;
-      DateTime? to = toDateCurrentReportInventoryIn;
+      DateTime? from = fromDateCurrentReportInventoryOut;
+      DateTime? to = toDateCurrentReportInventoryOut;
 
       String queryFromDate = from != null
           ? "${from.year}-${from.month.toString().padLeft(2, '0')}-${from.day.toString().padLeft(2, '0')} 00:00:00"
@@ -8549,26 +8549,36 @@ class AdminProviderTwo with ChangeNotifier {
 
     try {
       DateTime day = DateTime.now();
-      DateTime queryFromDate =
-          fromDateExecutiveReport ?? DateTime(day.year, day.month, day.day);
-      DateTime queryToDate = toDateExecutiveReport != null
-          ? DateTime(toDateExecutiveReport!.year, toDateExecutiveReport!.month,
-              toDateExecutiveReport!.day, 23, 59, 59)
-          : DateTime(day.year, day.month, day.day, 23, 59, 59);
+
+      DateTime from = fromDateExecutiveReport ?? DateTime(day.year, day.month, day.day);
+      DateTime to = toDateExecutiveReport ?? DateTime(day.year, day.month, day.day);
+
+      String fromStr =
+      DateFormat('yyyy-MM-dd 00:00:00').format(from);
+
+      String toStr =
+      DateFormat('yyyy-MM-dd 23:59:59').format(to);
 
       String? productId = selectedSalesExecutiveProduct;
       String? executiveId = selectedExecutiveForCurrentReport;
-
-      // Query WITHOUT .limit()
+      String? regionId = selectedRegionId;
       Query query = db
           .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .orderBy('ADDED_DATE', descending: true);
+          .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+          .where('TRANSFER_STATUS', isEqualTo: "Approved");
 
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: toStr);
+      // .where('REGION_ID', isEqualTo: staffRegionId)
+      // .orderBy('ADDED_DATE', descending: true)
+      // .limit(pageSizeExecutive);
+      if (regionId != null && regionId != 'All') {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      }
+
+      query = query.orderBy('ADDED_DATE', descending: true);
       final snapshot = await query.get();
-
       for (var element in snapshot.docs) {
         Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
 
@@ -8576,7 +8586,7 @@ class AdminProviderTwo with ChangeNotifier {
         String transferToId = dataMap['TRANSFER_TO_ID'] ?? '';
         if (executiveId != null && transferToId != executiveId) continue;
 
-        DateTime date = (dataMap['ADDED_DATE'] as Timestamp).toDate();
+        DateTime date = DateTime.parse(dataMap['ADDED_DATE']);
         String executiveName = dataMap['TRANSFER_TO'] ?? '';
         String transferType = dataMap['TRANSFER_TYPE'] ?? '';
 
@@ -8669,35 +8679,53 @@ class AdminProviderTwo with ChangeNotifier {
       //         59)
       //     : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
-      DateTime day = DateTime.now();
-      DateTime? from = fromDateCurrentReportWareHouse;
-      DateTime? to = toDateCurrentReportWareHouse;
 
-      String queryFromDate = from != null
-          ? "${from.year}-${from.month.toString().padLeft(2, '0')}-${from.day.toString().padLeft(2, '0')} 00:00:00"
-          : "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
 
-      String queryToDate = from != null && to != null
-          ? "${to.year}-${to.month.toString().padLeft(2, '0')}-${to.day.toString().padLeft(2, '0')} 23:59:59"
-          : "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
+      DateTime? from = fromDateCurrentReportWareHouse ;
+      DateTime? to = toDateCurrentReportWareHouse ;
+
+      // String fromStr =
+      // DateFormat('yyyy-MM-dd 00:00:00').format(from!);
+      //
+      // String toStr =
+      // DateFormat('yyyy-MM-dd 23:59:59').format(to!);
 
       String? productId = selectedWarehouseProduct;
+      String? executiveId = selectedExecutiveForCurrentReport;
+      String? regionId = selectedRegionId;
 
       // Query WITHOUT .limit()
       Query query = db
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .where('ADDED_BY_TYPE', isEqualTo: 'WAREHOUSE')
-          .orderBy('ADDED_DATE', descending: true);
+          .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+          .where("TYPE", isEqualTo: 'wareHouse');
+      if (from != null) {
+        String fromStr = DateFormat('yyyy-MM-dd 00:00:00').format(from);
+        query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: fromStr);
+      }
+      if (to != null) {
+        String toStr = DateFormat('yyyy-MM-dd 23:59:59').format(to);
+        query = query.where('ADDED_DATE', isLessThanOrEqualTo: toStr);
+      }
+      if (regionId != null && regionId != 'All') {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      }
+      query.orderBy('ADDED_DATE', descending: true);
 
       final snapshot = await query.get();
 
       for (var element in snapshot.docs) {
         Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
         // DateTime date = (dataMap['ADDED_DATE'] as Timestamp).toDate();
-        DateTime date = DateTime.parse(dataMap['ADDED_DATE']);
+        DateTime date;
+
+        // ✅ SAFE parsing
+        if (dataMap['ADDED_DATE'] is String) {
+          date = DateTime.parse(dataMap['ADDED_DATE']);
+        } else {
+          date = (dataMap['ADDED_DATE'] as Timestamp).toDate();
+        }
         String particulars = dataMap['TRANSFER_TO'] ?? '';
         String transferType = dataMap['TRANSFER_TYPE'] ?? '';
 

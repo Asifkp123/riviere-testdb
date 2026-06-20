@@ -5796,15 +5796,13 @@ class SalesManProvider extends ChangeNotifier {
 
     final originalPrice = product.editedPrice;
     final minAllowed = originalPrice * 0.8;
-    final maxAllowed = originalPrice;
     final currentPrice = product.price;
 
     // print('Original Price (editedPrice): $originalPrice');
     // print('Current Typed Price (price): $currentPrice');
     // print('Min Allowed: $minAllowed');
-    // print('Max Allowed: $maxAllowed');
 
-    final isValid = currentPrice >= minAllowed && currentPrice <= maxAllowed;
+    final isValid = currentPrice >= minAllowed;
     // print(isValid ? ' VALIDATION PASSED' : ' VALIDATION FAILED');
 
     return isValid;
@@ -5816,9 +5814,8 @@ class SalesManProvider extends ChangeNotifier {
     for (var product in petBottlesWithTissueList) {
       final originalPrice = product.editedPrice;
       final minAllowed = originalPrice * 0.8;
-      final maxAllowed = originalPrice;
 
-      if (product.price < minAllowed || product.price > maxAllowed) {
+      if (product.price < minAllowed) {
         print(
             'Resetting ${product.productName}: ${product.price} → $originalPrice');
 
@@ -7301,6 +7298,8 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedBuildingId,
     List<dynamic>? shiftedDeliveryDay,
   }) async {
+    print("shiftedLocation");
+    print(shiftedLocation);
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -7374,10 +7373,12 @@ class SalesManProvider extends ChangeNotifier {
         updateData['LONGITUDE'] = shiftedStreetLong;
       }
 
-      if (shiftedLocation != null) {
+      if (shiftedLocation != null &&
+          shiftedLocation.trim().isNotEmpty &&
+          shiftedLocation.trim().toLowerCase() != 'unknown address' &&
+          shiftedLocation.trim().toLowerCase() != 'error retrieving address') {
         updateData['LOCATION'] = shiftedLocation;
-        updateData['LOCATION_LOWERCASE'] =
-            shiftedLocation.isEmpty ? '' : shiftedLocation.toLowerCase();
+        updateData['LOCATION_LOWERCASE'] = shiftedLocation.toLowerCase();
       }
 
       if (shiftedMainRoad != null) {
@@ -7429,6 +7430,9 @@ class SalesManProvider extends ChangeNotifier {
       updateData['EDITED_DATE'] = Timestamp.fromDate(now);
       updateData['LAST_UPDATED'] = Timestamp.fromDate(now);
 
+
+      print(updateData);
+      print("updateData maap");
       // Update the customer document
       await db
           .collection('CUSTOMERS')
@@ -7452,7 +7456,7 @@ class SalesManProvider extends ChangeNotifier {
     isSaleInProgress = false;
     notifyListeners();
   }
-  Future<void> addDailySales(
+  Future<void>  addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
     String key,
@@ -7464,6 +7468,7 @@ class SalesManProvider extends ChangeNotifier {
   })
   async {
     try {
+      print(ticketData);
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -7875,6 +7880,8 @@ class SalesManProvider extends ChangeNotifier {
           "leaf_price": c.leafPrice,
           "redeemed_count": c.redeemedCount,
           "total_amount": c.redeemedCount * c.leafPrice,
+          'isCustomerCoupon':c.isCustomerCoupon
+
         };
       }).toList();
 
@@ -8174,6 +8181,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> couponBookDate = {};
 
       for (var coupon in getSelectedCouponItems()) {
+
         if (existingCouponIds.contains(coupon.couponId)) {
           log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
           // Existing coupon — add new leafCount to existing totals
@@ -8191,6 +8199,7 @@ class SalesManProvider extends ChangeNotifier {
             'CURRENT_STOCK': newCurrentStock,
           };
         } else {
+          print("NEW COUPON STCOK ${coupon.leafCount} ${coupon.selectedQuantity}");
           // New coupon — store the full map
           int totalLeaf = (coupon.leafCount * coupon.selectedQuantity).toInt();
           updatedTotalLeafMap[coupon.couponId] = totalLeaf;
@@ -8245,6 +8254,9 @@ class SalesManProvider extends ChangeNotifier {
           if (couponDetails != null) {
             for (final detail in couponDetails) {
               if (detail is Map<String, dynamic>) {
+                final isCustomerCoupon =
+                    detail["isCustomerCoupon"] as bool? ?? false;
+                if (!isCustomerCoupon) continue;
                 final couponId = detail["coupon_id"] as String?;
                 final redeemedCount =
                     (detail["redeemed_count"] as num?)?.toInt() ?? 0;

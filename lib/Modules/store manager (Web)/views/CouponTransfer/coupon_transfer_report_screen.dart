@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../Controllers/store_manager_web_controller.dart';
 import '../../modal/couponModel.dart';
@@ -77,8 +78,12 @@ class CouponTransferReportScreen extends StatelessWidget {
 
   Widget _buildExportActions(StoreManagerWebProvider provider,      BuildContext context
       ) {
-    final String formattedDate = DateFormat("dd-MM-yyyy")
-        .format(provider.selectedReportDate ?? DateTime.now());
+    final String formattedDate;
+    if (provider.reportStartDate != null && provider.reportEndDate != null) {
+      formattedDate = "${DateFormat("dd-MM-yyyy").format(provider.reportStartDate!)} to ${DateFormat("dd-MM-yyyy").format(provider.reportEndDate!)}";
+    } else {
+      formattedDate = DateFormat("dd-MM-yyyy").format(DateTime.now());
+    }
     return Row(
       children: [
         _ActionButton(
@@ -119,20 +124,62 @@ class CouponTransferReportScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _LabelText('Select Date'),
+        const _LabelText('Date Range'),
         const SizedBox(height: 10),
         InkWell(
           onTap: () async {
-            DateTime? pickedDate = await showDatePicker(
+            PickerDateRange? pickedRange;
+
+            await showDialog(
+              barrierDismissible: false,
               context: context,
-              initialDate: provider.selectedReportDate ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime.now(),
+              builder: (dialogContext) {
+                return StatefulBuilder(
+                  builder: (context, setDialogState) {
+                    return AlertDialog(
+                      title: Text("Select Date Range", style: GoogleFonts.poppins()),
+                      content: SizedBox(
+                        width: 300,
+                        height: 350,
+                        child: SfDateRangePicker(
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange: provider.reportStartDate != null && provider.reportEndDate != null
+                              ? PickerDateRange(provider.reportStartDate!, provider.reportEndDate!)
+                              : null,
+                          minDate: DateTime(2020),
+                          maxDate: DateTime.now(),
+                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: Text("Cancel", style: GoogleFonts.poppins()),
+                        ),
+                        ElevatedButton(
+                          onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                              ? () async {
+                            final selectedStart = pickedRange!.startDate!;
+                            final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                            Navigator.pop(dialogContext);
+
+                            provider.selectReportDateRange(selectedStart, selectedEnd);
+                            await provider.fetchCouponTransferReport(regionId);
+                          }
+                              : null,
+                          child: Text("OK", style: GoogleFonts.poppins()),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             );
-            if (pickedDate != null) {
-              provider.selectReportDate(pickedDate);
-              await provider.fetchCouponTransferReport(regionId);
-            }
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -141,10 +188,9 @@ class CouponTransferReportScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  provider.selectedReportDate != null
-                      ? DateFormat('dd MMM yyyy')
-                          .format(provider.selectedReportDate!)
-                      : 'Select Date',
+                  provider.reportStartDate != null
+                      ? "${DateFormat('dd/MM/yyyy').format(provider.reportStartDate!)}-${provider.reportEndDate == null ? "End date" : DateFormat('dd/MM/yyyy').format(provider.reportEndDate!)}"
+                      : 'Select Date Range',
                   style: GoogleFonts.poppins(fontSize: 13),
                 ),
                 const Icon(Icons.calendar_today, color: blue3F9D, size: 20),

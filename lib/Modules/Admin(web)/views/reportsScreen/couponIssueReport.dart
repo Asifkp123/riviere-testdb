@@ -7,7 +7,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/models/coupon_redemption_model.dart';
+import '../../models/coupon_redemption_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/report_section_widgets.dart';
@@ -22,7 +22,7 @@ class CouponIssueReport extends StatelessWidget {
     'SL',
     'Added Date',
     'Region',
-    'Route',
+    'Transfer Staff Type',
     'Transfer Staff Name',
     'Accepted Staff Name',
     'Accepted Staff Type',
@@ -180,26 +180,7 @@ class CouponIssueReport extends StatelessWidget {
                                       onSelected: (String value) =>
                                           adminPro.onRegionChanged(value),
                                     ),
-                                    CustomDropdownButton(
-                                      width: 110,
-                                      key: ValueKey(adminPro
-                                          .selectedRegionForCustomerReport),
-                                      onChanged: (v) => adminPro
-                                          .setSelectedRouteForCustomerReport(
-                                              v ?? 'Route'),
-                                      hintText: "Route",
-                                      options: adminPro.getRoutesByRegion(
-                                          context,
-                                          adminPro
-                                              .selectedRegionForCustomerReport),
-                                      onSelected: (String? selection) {
-                                        if (selection != null) {
-                                          adminPro
-                                              .setSelectedRouteForCustomerReport(
-                                                  selection);
-                                        }
-                                      },
-                                    ),
+
                                     CustomDropdownButton(
                                       width: 130,
                                       options: const [
@@ -240,8 +221,7 @@ class CouponIssueReport extends StatelessWidget {
                                         adminPro.fetchInitialCouponIssueReport(
                                       staffType:
                                           adminPro.selectedStaffTypeReport,
-                                      routeQuery:
-                                          adminPro.selectedRouteNoForReport,
+                                      routeQuery: null,
                                       regionQuery: adminPro
                                           .selectedRegionForCustomerReport,
                                       queryText: adminPro
@@ -326,9 +306,11 @@ class CouponIssueReport extends StatelessWidget {
     for (var col in columns) {
       if (col == 'SL')
         colWidths.add(60);
-      else if (col == 'Region' || col == 'Route' || col == 'Added Date')
+      else if (col == 'Region' || col == 'Added Date')
         colWidths.add(100);
-      else if (col == 'Transfere Staff Name' || col == 'Accepted Staff Name')
+      else if (col == 'Transfer Staff Type')
+        colWidths.add(150);
+      else if (col == 'Transfer Staff Name' || col == 'Accepted Staff Name')
         colWidths.add(180);
       else if (col == 'Issued Coupon Book' ||
           col == 'Issued Coupon Count' ||
@@ -493,7 +475,7 @@ List<Map<String, dynamic>> convertCustomerReportToRowsWithGroup(
           report.serialNumber?.toString() ?? '-',
           formattedDate,
           report.regionName,
-          report.route,
+          report.transferStaffType,
           report.transferStaffName,
           report.staff,
           report.staffType,
@@ -511,7 +493,7 @@ List<Map<String, dynamic>> convertCustomerReportToRowsWithGroup(
           report.serialNumber?.toString() ?? '-',
           formattedDate,
           report.regionName,
-          report.route,
+          report.transferStaffType,
           report.transferStaffName,
           report.staff,
           report.staffType,
@@ -542,7 +524,7 @@ class PaginationCiWidget extends StatelessWidget {
             provider.fetchCouponIssueReportAtPage(
               pageIndex,
               staffType: provider.selectedStaffTypeReport,
-              routeQuery: provider.selectedRouteNoForReport,
+              routeQuery: null,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.couponIssueReportSearchQuery.text,
               fromDate: provider.fromCustomerReportDate,
@@ -553,7 +535,7 @@ class PaginationCiWidget extends StatelessWidget {
             provider.fetchCouponIssueReportAtPage(
               provider.couponIssueReportCurrentPageIndex - 1,
               staffType: provider.selectedStaffTypeReport,
-              routeQuery: provider.selectedRouteNoForReport,
+              routeQuery: null,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.couponIssueReportSearchQuery.text,
               fromDate: provider.fromCustomerReportDate,
@@ -564,7 +546,7 @@ class PaginationCiWidget extends StatelessWidget {
             provider.fetchCouponIssueReportAtPage(
               provider.couponIssueReportCurrentPageIndex + 1,
               staffType: provider.selectedStaffTypeReport,
-              routeQuery: provider.selectedRouteNoForReport,
+              routeQuery: null,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.couponIssueReportSearchQuery.text,
               fromDate: provider.fromCustomerReportDate,
