@@ -25,6 +25,7 @@ import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
 import '../Widgets/showDialogs/returnProduct_showDialog.dart';
+import '../Widgets/showDialogs/CancelDsrShowDialog.dart';
 import 'AdvancedSearch.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'newConnectionScreen.dart';
@@ -1850,6 +1851,102 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                         wt400,
                                                                     color:
                                                                         black0000,
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                              const Icon(
+                                                                Icons
+                                                                    .arrow_forward_ios,
+                                                                color: grey4F4F,
+                                                                size: 15,
+                                                              )
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    sizedBoxWT15,
+
+                                                    ///cancelDsr
+                                                    InkWell(
+                                                      onTap: () {
+                                                        String status = value
+                                                            .getCustomerStatus();
+                                                        if (status !=
+                                                            'PENDING') {
+                                                          showDialog(
+                                                            context: context,
+                                                            builder: (context) {
+                                                              return CancelDsrShowDialog(
+                                                                cusId: value123
+                                                                    .selectedCustomerID,
+                                                                route: value123
+                                                                    .selectedCustomerRouteName,
+                                                                routeId: value123
+                                                                    .selectedCustomerRouteId,
+                                                                customerDetails: value.customerDetailsForExistingCustomer,
+                                                              );
+                                                            },
+                                                          );
+                                                        } else {
+                                                          ScaffoldMessenger.of(
+                                                              context)
+                                                              .showSnackBar(
+                                                            const SnackBar(
+                                                              content: Text(
+                                                                  "This customer have not purchased anything yet."),
+                                                              backgroundColor:
+                                                              Colors.red,
+                                                            ),
+                                                          );
+                                                        }
+                                                      },
+                                                      child: Container(
+                                                        height: height / 14,
+                                                        width: width * 2 / 15,
+                                                        decoration: BoxDecoration(
+                                                            color: whiteFFFF,
+                                                            borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                                30)),
+                                                        child: Padding(
+                                                          padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal:
+                                                              10),
+                                                          child: Row(
+                                                            mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                            children: [
+                                                              Row(
+                                                                children: [
+                                                                  CircleAvatar(
+                                                                    radius: 18,
+                                                                    backgroundColor:
+                                                                    red30000
+                                                                        .withAlpha(15),
+                                                                    child: const Center(
+                                                                        child: Icon(
+                                                                          Icons
+                                                                              .cancel_outlined,
+                                                                          color:
+                                                                          red30000,
+                                                                          size: 20,
+                                                                        )),
+                                                                  ),
+                                                                  sizedBoxWT10,
+                                                                  Text_Widget(
+                                                                    text:
+                                                                    "Cancel DSR",
+                                                                    fontSize:
+                                                                    font12,
+                                                                    fontweight:
+                                                                    wt400,
+                                                                    color:
+                                                                    black0000,
                                                                   ),
                                                                 ],
                                                               ),

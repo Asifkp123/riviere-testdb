@@ -28103,6 +28103,188 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> cancelDsrByCustomerCare({
+    required Map<String, dynamic> customerData,
+    required String cancellationReason,
+    required String customerMessage,
+    required DateTime selectedDate,
+    required String route,
+    required String routeId,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    String agentID = prefs.getString('id') ?? 'Unknown';
+    String agentName = prefs.getString('user_name') ?? 'Unknown';
+    String agentDesignation = prefs.getString('Designation') ?? 'Customer Care';
+    String agentPhone = prefs.getString('phoneNumber') ?? '';
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+    String billId = '${route}_$key';
+
+    // --- UAE Timestamp (same helper pattern as cancelCustomerOrder) ---
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(uaeTime.millisecondsSinceEpoch);
+    }
+
+    final Timestamp ts = getUAETimestamp();
+    final DateTime uaeDate = ts.toDate();
+
+    // CRITICAL: ADDED_BY_DATE must use selectedDate's date (year/month/day)
+    // so the bill is found by the salesman's STOCK_TRANSFER query for that
+    // delivery day. Using agent's current date would put the bill on the wrong day.
+    String addedDate =
+        '${selectedDate.year}-'
+        '${selectedDate.month.toString().padLeft(2, '0')}-'
+        '${selectedDate.day.toString().padLeft(2, '0')} '
+        '${uaeDate.hour.toString().padLeft(2, '0')}:'
+        '${uaeDate.minute.toString().padLeft(2, '0')}:'
+        '${uaeDate.second.toString().padLeft(2, '0')}';
+
+    // --- BILLS / STOCKS cancel map ---
+    Map<String, dynamic> cancelMap = {
+      'BILL_ID': billId,
+      'ADDED_BY_ID': agentID,
+      'ADDED_BY_NAME': agentName,
+      'ADDED_BY_PHONE': agentPhone,
+      'ADDED_BY_DESIGNATION': agentDesignation.toUpperCase(),
+      'STATUS': 'CANCELLED',
+      'PHONE_ORDER_STATUS': 'CANCELLED',
+      'CANCELLATION_TYPE': 'Cancelled',
+      'RESPONSE_STATUS': 'PENDING',
+      'CANCELLED_DATE': DateTime.now(),
+      'CANCELLED_BY_NAME': agentName,
+      'CANCELLED_BY_ID': agentID,
+      'REASON': cancellationReason,
+      'CANCELLATION_REASON': cancellationReason,
+      'DELIVERY_STATUS': 'PENDING',
+      'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
+      'REQUIRED_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
+      'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0.0,
+      'LAST_SERVICE_QUANTITY': 0,
+      'RETURN_BOTTLES': 0,
+      'TOTAL_FIVE_GALLON_BOTTLE_PRICE': 0.0,
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? customerData['CLASSIFICATION'] ?? '',
+      'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? '',
+      'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      'PET_BOTTLE_CUSTOMER': customerData['PET_BOTTLE_CUSTOMER'] ?? 'NO',
+      'ROUTE_NUMBER': route,
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+      'LOCATION': customerData['LOCATION'] ?? '',
+      'SECTION': customerData['SECTION'] ?? '',
+      'BUILDING_ID': customerData['BUILDING_ID'] ?? '',
+      'BUILDING_LOCATION': customerData['BUILDING_LOCATION'] ?? '',
+      'REGION': customerData['REGION'] ?? '',
+      'REGION_ID': customerData['REGION_ID'] ?? '',
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      // Uses selectedDate's date so salesman query finds this bill for the right day
+      'ADDED_BY_DATE': addedDate,
+      'ADDED_BY_DATE_MILLIS': DateTime.now().microsecondsSinceEpoch,
+      'ORDER_TYPE': 'DSR',
+    };
+
+    // --- CUSTOMER_LOGS / CUSTOMER_CARE_PENDING_TASKS / CUSTOMER_CARE_LOGS map ---
+    // Mirrors the cancelMapForCustomerCare structure from cancelCustomerOrder.
+    final cancelMapForCustomerCare = {
+      'BILL_ID': billId,
+      'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? '',
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'SECTION': customerData['SECTION'] ?? '',
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? customerData['CLASSIFICATION'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'NAME': customerData['CUSTOMER_NAME'] ?? '',
+      'PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'REGION': customerData['REGION'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'ROUTE': route,
+      'CANCELLATION_TYPE': 'Cancelled',
+      'RESPONSE_STATUS': 'PENDING',
+      'REASON': cancellationReason,
+      'CANCELLATION_REASON': cancellationReason,
+      'ADDED_BY_NAME': agentName,
+      'ADDED_BY_ID': agentID,
+      'ADDED_BY_PHONE': agentPhone,
+      'ADDED_BY_DESIGNATION': agentDesignation.toUpperCase(),
+      'CANCELLED_BY_DESIGNATION': agentDesignation.toUpperCase(),
+      'CANCELLED_BY_NAME': agentName.toUpperCase(),
+      'CANCELLED_BY_ID': agentID,
+      'PHONE_ORDER_STATUS': 'CANCELLED',
+      'CALL_TYPE_STATUS': 'CANCELLED',
+      'SEARCHABLE_FIELD': [
+        (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase(),
+        (customerData['CUSTOMER_PHONE'] ?? '').toString(),
+        (customerData['CUSTOMER_ID'] ?? '').toString().toLowerCase(),
+      ],
+      'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
+      'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
+      'CREATED_AT': FieldValue.serverTimestamp(),
+      'CALL_TYPE': 'CANCELLED_ORDER',
+      'CUSTOMER_MESSAGE': customerMessage,
+      'CALLED_STATUS': 'Pending',
+    };
+
+    // --- Writes (same order as cancelCustomerOrder DSR branch) ---
+    if (routeId.isNotEmpty) {
+      await db
+          .collection('STOCKS')
+          .doc(routeId)
+          .collection('STOCK_TRANSFER')
+          .doc(billId)
+          .set(cancelMap);
+    }
+    await db.collection('BILLS').doc(billId).set(cancelMap);
+
+    // Write to CUSTOMER_LOGS (stable key = billId, same as salesman)
+    await db
+        .collection('CUSTOMER_LOGS')
+        .doc(billId)
+        .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+    // Write to CUSTOMER_CARE_PENDING_TASKS (mirrors salesman pattern)
+    await db
+        .collection('CUSTOMER_CARE_PENDING_TASKS')
+        .doc(billId)
+        .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+    // Write to CUSTOMER_CARE_LOGS (mirrors salesman pattern)
+    await db
+        .collection('CUSTOMER_CARE_LOGS')
+        .doc(billId)
+        .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+    // Write DSR remark to customer sub-collection
+    await db
+        .collection('CUSTOMERS')
+        .doc(customerData['CUSTOMER_ID'])
+        .collection('DSR_REMARKS')
+        .doc(key)
+        .set({
+      'REMARKS': cancellationReason,
+      'CANCELLED_USER_TYPE': 'Customer Care',
+      'CANCELLED_USER': agentName,
+      'CANCELLED_USER_PHONE': agentPhone,
+      'CANCELLED_USER_DESIGNATION': agentDesignation,
+      'CANCELLED_DATE': DateTime.now(),
+      'CANCELLED_DATE_MILLIS': DateTime.now().microsecondsSinceEpoch,
+      'CUSTOMER_MESSAGE': customerMessage,
+    }, SetOptions(merge: true));
+
+    notifyListeners();
+  }
+
   bool isEnableRemarkFeild = true;
   void disableRemarkFeild(bool value) {
     isEnableRemarkFeild = value;
