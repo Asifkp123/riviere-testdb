@@ -416,7 +416,7 @@ class StaffListPage extends StatelessWidget {
                           textColor: grey5454,
                           fontSize: 12,
                           fontWeight: wt400,
-                          selectedValue: staffValue.selectedRegions,
+                          selectedValue: staffValue.selectedRegionName,
                           onChanged: (val) async {
                             staffValue.setSelectedRegion(val!);
                             staffValue.fetchInitialStaffReport(

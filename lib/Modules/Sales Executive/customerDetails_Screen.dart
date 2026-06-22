@@ -960,7 +960,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                         widget.data!.customerId);
                     salesExePro.fetchPriceApprovalStatus(
                         widget.data!.customerId, widget.data!.enquiryId);
-
+                    salesExePro.fetchPetBottleDiscountProducts(widget.data!.customerId,);
                     callNext(
                         UpdateFOCAndPriceScreen(
                             customerData: widget.data!,

@@ -1762,258 +1762,258 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                           );
                                         }
                                       })),
-                              sizedBoxWT10,
-                              from == 'EDIT'
-                                  ? const SizedBox.shrink()
-                                  : Expanded(
-                                      child: Consumer<SalesExecutiveProvider>(
-                                          builder: (ctx, provider, child) {
-                                            bool hasFoc = provider.enquiryCustomerFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerFOCBottleCt.text != '0';
-                                            bool hasMfoc = provider.enquiryCustomerMarketingFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerMarketingFOCBottleCt.text != '0';
-                                            // bool showContinueButton = provider.isPriceValid() &&
-                                            //     !provider.roomExists &&
-                                            //     !provider.hasAnyPhoneConflict &&
-                                            //     !hasFoc &&
-                                            //     !hasMfoc;
-                                            bool originalRules = provider.isPriceValid() &&
-                                                !provider.roomExists &&
-                                                !provider.hasAnyPhoneConflict &&
-                                                !hasFoc &&
-                                                !hasMfoc;
-                                            bool showContinueButton = value3.isOneTimeCustomer || originalRules;
-
-                                            return showContinueButton
-                                            ? PrimaryButton_Widget(
-                                                text: 'Continue',
-                                                onPressed: () async {
-                                                     // if(value3.selectedDeliveryDays.isEmpty) {
-                                                  if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
-                                   showSnackbar(context, "Please select delivery days");
-                                                    return;
-                                                  }
-
-                                                  if (value3.isPetBottleCustomer) {
-                                                    var selectedProducts = value3
-                                                        .petBottleList
-                                                        .where((product) => product.isSelected)
-                                                        .toList();
-                                                    if (selectedProducts.isEmpty) {
-                                                      ScaffoldMessenger.of(
-                                                            context)
-                                                        .showSnackBar(
-                                                      const SnackBar(
-                                                        content: Text('Please select at least one pet bottle product'),
-                                                        behavior:
-                                                        SnackBarBehavior.floating,
-                                                        backgroundColor: Colors.red,
-                                                      ),
-                                                    );
-                                                    return;
-                                                   }
-                                                  }
-                                                  if (formKey.currentState!
-                                                      .validate()) {
-                                                    // if (value3
-                                                    //         .enquiryCustomerBuildingNameCt
-                                                    //         .text
-                                                    //         .isEmpty &&
-                                                    //     value3
-                                                    //         .enquiryCustomerBuildingNumberCt
-                                                    //         .text
-                                                    //         .isEmpty) {
-                                                    //   showSnackbar(context,
-                                                    //       "Please enter Building Name or Number");
-                                                    //   return;
-                                                    // }
-                                                    if (!value3.isOneTimeCustomer &&
-                                                        value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
-                                                        value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
-                                                      showSnackbar(context, "Please enter Building Name or Number");
-                                                      return;
-                                                    }
-                                                    value3.continueEnquiryOff();
-                                                    print(
-                                                        "entered to se    .. ");
-
-                                                    value3
-                                                        .clearSalesDetailsControllers(
-                                                            context);
-                                                    salesmanPro
-                                                        .notifySubmitButton(
-                                                            false);
-                                                    salesmanPro
-                                                        .dismissCouponToggle();
-                                                    await salesmanPro
-                                                        .getFiveGallonProductId();
-                                                    salesmanPro.resetSaleState();
-                                                    if (loginUserType ==
-                                                        "SALESMAN") {
-                                                      if (value3
-                                                          .selectedCustomerCategory
-                                                          .isNotEmpty) {
-                                                        final prefs =
-                                                            await SharedPreferences
-                                                                .getInstance();
-                                                        List<String>?
-                                                            staffRouteId =
-                                                            prefs.getStringList(
-                                                                'routeId');
-                                                        value3
-                                                            .checkStockAvailable(
-                                                                staffRouteId!
-                                                                    .first);
-                                                        String key;
-                                                        String customerId;
-                                                        if (fromWhere ==
-                                                            "NEW") {
-                                                          key =
-                                                              "EN${DateTime.now().millisecondsSinceEpoch}";
-                                                          customerId =
-                                                              "CT${DateTime.now().millisecondsSinceEpoch}";
-                                                        } else {
-                                                          key = enquiryId;
-                                                          String newCode =
-                                                              enquiryId
-                                                                  .replaceFirst(
-                                                                      "EN", "");
-                                                          customerId =
-                                                              "CT$newCode";
-                                                        }
-                                                        value3
-                                                            .clearCouponQRVariables();
-
-                                                        callNext(
-                                                            SalesDetailsScreen_AddEnquirySE(
-                                                              callType:
-                                                                  callType,
-                                                              docId: key,
-                                                              userId: userId,
-                                                              userName:
-                                                                  userName,
-                                                              userPhone:
-                                                                  userPhone,
-                                                              customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
-                                                                  ? provider.enquiryCustomerWhatsappCt.text
-                                                                  : provider.customerPhoneControllers[0].text,
-                                                              region: region,
-                                                              regionId:
-                                                                  regionId,
-                                                              route: value3
-                                                                  .selectedRoute,
-                                                              fromWhere:
-                                                                  fromWhere,
-                                                              loginUserType:
-                                                                  loginUserType,
-                                                              customerId:
-                                                                  customerId,
-                                                              fromAddedEnquiry:
-                                                                  '',
-                                                              taskId: taskId,
-                                                              customerTaxCategory:
-                                                                  value3
-                                                                      .customerVatType,
-                                                              isFromTask:
-                                                                  isFromTask,
-                                                            ),
-                                                            context);
-                                                      } else {
-                                                        showSnackbar(context,
-                                                            "Please select customer category");
-                                                      }
-                                                    } else {
-                                                      if (value3.selectedRoute
-                                                          .isNotEmpty) {
-                                                        if (value3
-                                                            .selectedCustomerCategory
-                                                            .isNotEmpty) {
-                                                          value3
-                                                              .checkStockAvailable(
-                                                                  userId);
-                                                          String key;
-                                                          String customerId;
-                                                          if (fromWhere ==
-                                                              "NEW") {
-                                                            key =
-                                                                "EN${DateTime.now().millisecondsSinceEpoch}";
-                                                            customerId =
-                                                                "CT${DateTime.now().millisecondsSinceEpoch}";
-                                                          } else {
-                                                            key = enquiryId;
-                                                            String newCode =
-                                                                enquiryId
-                                                                    .replaceFirst(
-                                                                        "EN",
-                                                                        "");
-                                                            customerId =
-                                                                "CT$newCode";
-                                                          }
-                                                          value3
-                                                              .clearCouponQRVariables();
-                                                          salesmanPro.resetSaleState();
-                                                          callNext(
-                                                              SalesDetailsScreen_AddEnquirySE(
-                                                                callType:
-                                                                    callType,
-                                                                docId: key,
-                                                                userId: userId,
-                                                                userName:
-                                                                    userName,
-                                                                userPhone:
-                                                                    userPhone,
-                                                                customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
-                                                                    ? provider.enquiryCustomerWhatsappCt.text
-                                                                    : provider.customerPhoneControllers[0].text,
-                                                                region: region,
-                                                                regionId:
-                                                                    regionId,
-                                                                route: value3
-                                                                    .selectedRoute,
-                                                                fromWhere:
-                                                                    fromWhere,
-                                                                loginUserType:
-                                                                    loginUserType,
-                                                                customerId:
-                                                                    customerId,
-                                                                fromAddedEnquiry:
-                                                                    '',
-                                                                taskId: taskId,
-                                                                customerTaxCategory:
-                                                                    value3
-                                                                        .customerVatType,
-                                                                isFromTask:
-                                                                    isFromTask,
-                                                              ),
-                                                              context);
-                                                        } else {
-                                                          showSnackbar(context,
-                                                              "Please select customer category");
-                                                        }
-                                                      } else {
-                                                        showSnackbar(context,
-                                                            "Please select route");
-                                                      }
-                                                    }
-                                                  } else {
-                                                    // Show snackbar if any field is invalid
-                                                    ScaffoldMessenger.of(
-                                                            context)
-                                                        .showSnackBar(
-                                                      const SnackBar(
-                                                        content: Text(
-                                                            'Please fill all required fields'),
-                                                        behavior:
-                                                            SnackBarBehavior
-                                                                .floating,
-                                                        backgroundColor:
-                                                            Colors.red,
-                                                      ),
-                                                    );
-                                                  }
-                                                },
-                                              )
-                                            : const SizedBox.shrink();
-                                      }),
-                                    ),
+                              // sizedBoxWT10,
+                              // from == 'EDIT'
+                              //     ? const SizedBox.shrink()
+                              //     : Expanded(
+                              //         child: Consumer<SalesExecutiveProvider>(
+                              //             builder: (ctx, provider, child) {
+                              //               bool hasFoc = provider.enquiryCustomerFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerFOCBottleCt.text != '0';
+                              //               bool hasMfoc = provider.enquiryCustomerMarketingFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerMarketingFOCBottleCt.text != '0';
+                              //               // bool showContinueButton = provider.isPriceValid() &&
+                              //               //     !provider.roomExists &&
+                              //               //     !provider.hasAnyPhoneConflict &&
+                              //               //     !hasFoc &&
+                              //               //     !hasMfoc;
+                              //               bool originalRules = provider.isPriceValid() &&
+                              //                   !provider.roomExists &&
+                              //                   !provider.hasAnyPhoneConflict &&
+                              //                   !hasFoc &&
+                              //                   !hasMfoc;
+                              //               bool showContinueButton = value3.isOneTimeCustomer || originalRules;
+                              //
+                              //               return showContinueButton
+                              //               ? PrimaryButton_Widget(
+                              //                   text: 'Continue',
+                              //                   onPressed: () async {
+                              //                        // if(value3.selectedDeliveryDays.isEmpty) {
+                              //                     if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                              //      showSnackbar(context, "Please select delivery days");
+                              //                       return;
+                              //                     }
+                              //
+                              //                     if (value3.isPetBottleCustomer) {
+                              //                       var selectedProducts = value3
+                              //                           .petBottleList
+                              //                           .where((product) => product.isSelected)
+                              //                           .toList();
+                              //                       if (selectedProducts.isEmpty) {
+                              //                         ScaffoldMessenger.of(
+                              //                               context)
+                              //                           .showSnackBar(
+                              //                         const SnackBar(
+                              //                           content: Text('Please select at least one pet bottle product'),
+                              //                           behavior:
+                              //                           SnackBarBehavior.floating,
+                              //                           backgroundColor: Colors.red,
+                              //                         ),
+                              //                       );
+                              //                       return;
+                              //                      }
+                              //                     }
+                              //                     if (formKey.currentState!
+                              //                         .validate()) {
+                              //                       // if (value3
+                              //                       //         .enquiryCustomerBuildingNameCt
+                              //                       //         .text
+                              //                       //         .isEmpty &&
+                              //                       //     value3
+                              //                       //         .enquiryCustomerBuildingNumberCt
+                              //                       //         .text
+                              //                       //         .isEmpty) {
+                              //                       //   showSnackbar(context,
+                              //                       //       "Please enter Building Name or Number");
+                              //                       //   return;
+                              //                       // }
+                              //                       if (!value3.isOneTimeCustomer &&
+                              //                           value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                              //                           value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
+                              //                         showSnackbar(context, "Please enter Building Name or Number");
+                              //                         return;
+                              //                       }
+                              //                       value3.continueEnquiryOff();
+                              //                       print(
+                              //                           "entered to se    .. ");
+                              //
+                              //                       value3
+                              //                           .clearSalesDetailsControllers(
+                              //                               context);
+                              //                       salesmanPro
+                              //                           .notifySubmitButton(
+                              //                               false);
+                              //                       salesmanPro
+                              //                           .dismissCouponToggle();
+                              //                       await salesmanPro
+                              //                           .getFiveGallonProductId();
+                              //                       salesmanPro.resetSaleState();
+                              //                       if (loginUserType ==
+                              //                           "SALESMAN") {
+                              //                         if (value3
+                              //                             .selectedCustomerCategory
+                              //                             .isNotEmpty) {
+                              //                           final prefs =
+                              //                               await SharedPreferences
+                              //                                   .getInstance();
+                              //                           List<String>?
+                              //                               staffRouteId =
+                              //                               prefs.getStringList(
+                              //                                   'routeId');
+                              //                           value3
+                              //                               .checkStockAvailable(
+                              //                                   staffRouteId!
+                              //                                       .first);
+                              //                           String key;
+                              //                           String customerId;
+                              //                           if (fromWhere ==
+                              //                               "NEW") {
+                              //                             key =
+                              //                                 "EN${DateTime.now().millisecondsSinceEpoch}";
+                              //                             customerId =
+                              //                                 "CT${DateTime.now().millisecondsSinceEpoch}";
+                              //                           } else {
+                              //                             key = enquiryId;
+                              //                             String newCode =
+                              //                                 enquiryId
+                              //                                     .replaceFirst(
+                              //                                         "EN", "");
+                              //                             customerId =
+                              //                                 "CT$newCode";
+                              //                           }
+                              //                           value3
+                              //                               .clearCouponQRVariables();
+                              //
+                              //                           callNext(
+                              //                               SalesDetailsScreen_AddEnquirySE(
+                              //                                 callType:
+                              //                                     callType,
+                              //                                 docId: key,
+                              //                                 userId: userId,
+                              //                                 userName:
+                              //                                     userName,
+                              //                                 userPhone:
+                              //                                     userPhone,
+                              //                                 customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
+                              //                                     ? provider.enquiryCustomerWhatsappCt.text
+                              //                                     : provider.customerPhoneControllers[0].text,
+                              //                                 region: region,
+                              //                                 regionId:
+                              //                                     regionId,
+                              //                                 route: value3
+                              //                                     .selectedRoute,
+                              //                                 fromWhere:
+                              //                                     fromWhere,
+                              //                                 loginUserType:
+                              //                                     loginUserType,
+                              //                                 customerId:
+                              //                                     customerId,
+                              //                                 fromAddedEnquiry:
+                              //                                     '',
+                              //                                 taskId: taskId,
+                              //                                 customerTaxCategory:
+                              //                                     value3
+                              //                                         .customerVatType,
+                              //                                 isFromTask:
+                              //                                     isFromTask,
+                              //                               ),
+                              //                               context);
+                              //                         } else {
+                              //                           showSnackbar(context,
+                              //                               "Please select customer category");
+                              //                         }
+                              //                       } else {
+                              //                         if (value3.selectedRoute
+                              //                             .isNotEmpty) {
+                              //                           if (value3
+                              //                               .selectedCustomerCategory
+                              //                               .isNotEmpty) {
+                              //                             value3
+                              //                                 .checkStockAvailable(
+                              //                                     userId);
+                              //                             String key;
+                              //                             String customerId;
+                              //                             if (fromWhere ==
+                              //                                 "NEW") {
+                              //                               key =
+                              //                                   "EN${DateTime.now().millisecondsSinceEpoch}";
+                              //                               customerId =
+                              //                                   "CT${DateTime.now().millisecondsSinceEpoch}";
+                              //                             } else {
+                              //                               key = enquiryId;
+                              //                               String newCode =
+                              //                                   enquiryId
+                              //                                       .replaceFirst(
+                              //                                           "EN",
+                              //                                           "");
+                              //                               customerId =
+                              //                                   "CT$newCode";
+                              //                             }
+                              //                             value3
+                              //                                 .clearCouponQRVariables();
+                              //                             salesmanPro.resetSaleState();
+                              //                             callNext(
+                              //                                 SalesDetailsScreen_AddEnquirySE(
+                              //                                   callType:
+                              //                                       callType,
+                              //                                   docId: key,
+                              //                                   userId: userId,
+                              //                                   userName:
+                              //                                       userName,
+                              //                                   userPhone:
+                              //                                       userPhone,
+                              //                                   customerPhone: provider.customerPhoneControllers[0].text.trim().isEmpty
+                              //                                       ? provider.enquiryCustomerWhatsappCt.text
+                              //                                       : provider.customerPhoneControllers[0].text,
+                              //                                   region: region,
+                              //                                   regionId:
+                              //                                       regionId,
+                              //                                   route: value3
+                              //                                       .selectedRoute,
+                              //                                   fromWhere:
+                              //                                       fromWhere,
+                              //                                   loginUserType:
+                              //                                       loginUserType,
+                              //                                   customerId:
+                              //                                       customerId,
+                              //                                   fromAddedEnquiry:
+                              //                                       '',
+                              //                                   taskId: taskId,
+                              //                                   customerTaxCategory:
+                              //                                       value3
+                              //                                           .customerVatType,
+                              //                                   isFromTask:
+                              //                                       isFromTask,
+                              //                                 ),
+                              //                                 context);
+                              //                           } else {
+                              //                             showSnackbar(context,
+                              //                                 "Please select customer category");
+                              //                           }
+                              //                         } else {
+                              //                           showSnackbar(context,
+                              //                               "Please select route");
+                              //                         }
+                              //                       }
+                              //                     } else {
+                              //                       // Show snackbar if any field is invalid
+                              //                       ScaffoldMessenger.of(
+                              //                               context)
+                              //                           .showSnackBar(
+                              //                         const SnackBar(
+                              //                           content: Text(
+                              //                               'Please fill all required fields'),
+                              //                           behavior:
+                              //                               SnackBarBehavior
+                              //                                   .floating,
+                              //                           backgroundColor:
+                              //                               Colors.red,
+                              //                         ),
+                              //                       );
+                              //                     }
+                              //                   },
+                              //                 )
+                              //               : const SizedBox.shrink();
+                              //         }),
+                              //       ),
                             ],
                           ),
                         ],

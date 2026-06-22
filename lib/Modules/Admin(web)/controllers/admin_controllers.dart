@@ -6379,8 +6379,8 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     // update selected filters
-    selectedRegionId = regionId ?? 'All';
-    _selectedRegionName = regionId ?? 'All';
+    selectedRegionId = regionId ?? '';
+    _selectedRegionName = regionId ?? '';
     selectedStaffRole = staffRole ?? 'All';
     _selectedRouteNoForReport = staffRoute ?? '';
     selectedStatuss = status ?? 'Active';
@@ -6408,6 +6408,25 @@ class AdminProvider with ChangeNotifier {
 
       // first page
       final snapshot = await baseQuery.limit(staffPageSize).get();
+      print("Fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        print(
+            "${data['STAFF_NAME']} | "
+                "${data['STAFF_REGION']} | "
+                "${data['STAFF_JOB_ROLE']} | "
+                "${data['STATUS']} | "
+                "${data['STAFF_ROUTE']}"
+        );
+        print(
+            '🔍 Applying filters - Region: $selectedRegionId, '
+                'Role: $selectedStaffRole, '
+                'Route: "$selectedRouteNoForReport", '
+                'Status: $selectedStatuss'
+        );
+      }
       if (snapshot.docs.isNotEmpty) {
         staffPages = [snapshot.docs];
         staffCurrentPageIndex = 0;
@@ -18529,7 +18548,6 @@ class AdminProvider with ChangeNotifier {
         routeNumber != 'Route' &&
         routeNumber.trim().isNotEmpty) return true;
     if (statusQuery != null &&
-        statusQuery != 'Active' &&
         statusQuery != 'All' &&
         statusQuery.trim().isNotEmpty) return true;
     return false;
@@ -18538,14 +18556,16 @@ class AdminProvider with ChangeNotifier {
   void staffClearAlgolia() {
     isUsingStaffAlgolia = false;
     searchStaffController.clear();
-    selectedRegionId = 'All';
-    _selectedRegionName = 'All';
+    selectedRegionId = null;
+    _selectedRegions='';
+    _selectedRegionName = '';
     selectedStaffRole = 'All';
     _selectedRouteNoForReport = '';
     selectedStatuss = 'Active';
     _selectedIndex = 0;
-    fetchStaffDetails();
     notifyListeners();
+    fetchStaffDetails();
+
   }
 
   Future<void> fetchInitialStaffReport({
@@ -18572,7 +18592,6 @@ class AdminProvider with ChangeNotifier {
       selectedStatuss = statusQuery;
       _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
     }
-
     try {
       final hasFilters = hasStaffActiveFilters(
         queryText: queryText ?? searchStaffController.text,
@@ -18583,6 +18602,8 @@ class AdminProvider with ChangeNotifier {
       );
 
       if (!hasFilters) {
+        print("enteeeeerd-------------------------");
+
         isUsingStaffAlgolia = false;
         await fetchStaffDetails(
           regionId: selectedRegionId,
@@ -18661,9 +18682,9 @@ class AdminProvider with ChangeNotifier {
 
       if (mappedStatusQuery != null && mappedStatusQuery.trim().isNotEmpty) {
         if (mappedStatusQuery == 'ACTIVE') {
-          filtersList.add('ACTIVE_CUSTOMER:"YES"');
+          filtersList.add('STATUS:"ACTIVE"');
         } else if (mappedStatusQuery == 'VACATION') {
-          filtersList.add('ACTIVE_CUSTOMER:"NO"');
+          filtersList.add('STATUS:"VACATION"');
         }
       }
 

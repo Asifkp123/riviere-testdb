@@ -3706,7 +3706,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String custId,
     String logId,
     bool isFromTask,
-  ) async {
+  )
+  async {
     final prefs = await SharedPreferences.getInstance();
 
     String? loginUserId = prefs.getString('userId');
@@ -9329,7 +9330,30 @@ class SalesExecutiveProvider with ChangeNotifier {
     });
     await completer.future;
   }
+  Future<void> fetchPetBottleDiscountProducts(String customerId) async {
+    try {
+      final snapshot = await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
+          .limit(1)
+          .get();
 
+      if (snapshot.docs.isEmpty) {
+        petBottleFocProducts = null;
+        notifyListeners();
+        return;
+      }
+
+      final map = snapshot.docs.first.data();
+      petBottleFocProducts = map["PRODUCTS"] as Map<String, dynamic>?;
+      notifyListeners();
+    } catch (e) {
+      petBottleFocProducts = null;
+      notifyListeners();
+      debugPrint("fetchPetBottleDiscountProducts error: $e");
+    }
+  }
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
     print("customer id " + customerId);
     print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id " + customerId);
