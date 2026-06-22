@@ -905,6 +905,35 @@ class SalesManProvider extends ChangeNotifier {
       removeCustomerFromFilter(customerData.customerId);
     }
 
+    final cancelledDsrMap = {
+      'cancelled date': FieldValue.serverTimestamp(),
+      'region': customerData.region,
+      'route': customerData.route,
+      'code/id': (customerData.customerCode.isNotEmpty)
+          ? customerData.customerCode
+          : customerData.customerId,
+      'customer name': customerData.customerName,
+      'customer phone': customerData.customerPhone,
+      'location': customerData.location,
+      'building name': customerData.buildingName,
+      'building number': customerData.buildingNumber,
+      'room': customerData.roomNumber,
+      'service day': customerData.serviceDay,
+      'cancelled reason': cancellationTye == "Cancelled" ? selectedCancelReason : unAvailableReason,
+      'cancelled staff': (userData["userName"] != null && userData["userName"]!.isNotEmpty)
+          ? userData["userName"]!
+          : "Staff",
+    };
+
+    String docIdForCancelledDsr = (phoneOrderId != null && phoneOrderId.isNotEmpty)
+        ? phoneOrderId
+        : "${customerData.route}_$key";
+
+    await db
+        .collection("CANCELLED DSR")
+        .doc(docIdForCancelledDsr)
+        .set(cancelledDsrMap);
+
     notifyListeners();
     if (cancellationTye == "Cancelled") {
       db
