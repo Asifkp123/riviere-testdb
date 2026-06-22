@@ -9667,27 +9667,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         if (fromDate != null) {
-          query = query.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+          if (callType != "SHIFT_LOCATION") {
+            query = query.where("EFFECTIVE_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+          }
         }
         if (toDate != null) {
-          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-          query = query.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          if (callType != "SHIFT_LOCATION") {
+            DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+            query = query.where("EFFECTIVE_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          }
         }
 
-        query = query.orderBy("EFFECTIVE_DATE", descending: true).limit(activityPageSize);
-        final value = await query.get();
+        if (callType == "SHIFT_LOCATION" && (fromDate != null || toDate != null)) {
+          query = query.orderBy("EFFECTIVE_DATE", descending: true);
+          final value = await query.get();
+          var docs = value.docs;
+          docs = docs.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final effDate = _parseDateTime(data["EFFECTIVE_DATE"]);
+            final reschedDate = data["RESCHEDULED_DATE"] != null ? _parseDateTime(data["RESCHEDULED_DATE"]) : null;
+            final dateToCompare = (reschedDate != null && reschedDate.year != 1970) ? reschedDate : effDate;
 
-        if (value.docs.isNotEmpty) {
-          activityPages = [value.docs];
-          activityCurrentPageIndex = 0;
-          activityLastDocument = value.docs.last;
+            bool matchFrom = true;
+            bool matchTo = true;
 
-          processFetchedActivities(value.docs);
-          print("Fetched ${value.docs.length} documents");
+            if (fromDate != null) {
+              matchFrom = dateToCompare.isAtSameMomentAs(fromDate!) || dateToCompare.isAfter(fromDate!);
+            }
+
+            if (toDate != null) {
+              DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+              matchTo = dateToCompare.isAtSameMomentAs(endOfDay) || dateToCompare.isBefore(endOfDay);
+            }
+
+            return matchFrom && matchTo;
+          }).toList();
+
+          if (docs.isNotEmpty) {
+            allFilteredActivityList = docs;
+            activityDocCount = docs.length;
+            final pagedDocs = docs.take(activityPageSize).toList();
+            activityPages = [pagedDocs];
+            activityCurrentPageIndex = 0;
+            activityLastDocument = pagedDocs.last;
+            processFetchedActivities(pagedDocs);
+          } else {
+            activityList.clear();
+            filterActivityList.clear();
+          }
         } else {
-          activityList.clear();
-          filterActivityList.clear();
-          print("No documents found for CALL_TYPE: $callType");
+          query = query.orderBy("EFFECTIVE_DATE", descending: true).limit(activityPageSize);
+          final value = await query.get();
+
+          if (value.docs.isNotEmpty) {
+            activityPages = [value.docs];
+            activityCurrentPageIndex = 0;
+            activityLastDocument = value.docs.last;
+
+            processFetchedActivities(value.docs);
+            print("Fetched ${value.docs.length} documents");
+          } else {
+            activityList.clear();
+            filterActivityList.clear();
+            print("No documents found for CALL_TYPE: $callType");
+          }
         }
       }
     } catch (e) {
@@ -9993,16 +10036,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (fromDate != null) {
-        baseQuery = baseQuery.where("EFFECTIVE_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+        if (callType != "SHIFT_LOCATION") {
+          baseQuery = baseQuery.where("EFFECTIVE_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+        }
         isActivityFilterActive = true;
       }
 
       if (toDate != null) {
-        DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery = baseQuery.where("EFFECTIVE_DATE",
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+        if (callType != "SHIFT_LOCATION") {
+          DateTime endOfDay =
+              DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          baseQuery = baseQuery.where("EFFECTIVE_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+        }
         isActivityFilterActive = true;
       }
 
@@ -10072,6 +10119,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final querySnapshot = await dataFuture;
       List<QueryDocumentSnapshot<Map<String, dynamic>>> results =
           querySnapshot.docs;
+
+      if (callType == "SHIFT_LOCATION" && (fromDate != null || toDate != null)) {
+        results = results.where((doc) {
+          final data = doc.data();
+          final effDate = _parseDateTime(data["EFFECTIVE_DATE"]);
+          final reschedDate = data["RESCHEDULED_DATE"] != null ? _parseDateTime(data["RESCHEDULED_DATE"]) : null;
+          final dateToCompare = (reschedDate != null && reschedDate.year != 1970) ? reschedDate : effDate;
+
+          bool matchFrom = true;
+          bool matchTo = true;
+
+          if (fromDate != null) {
+            matchFrom = dateToCompare.isAtSameMomentAs(fromDate!) || dateToCompare.isAfter(fromDate!);
+          }
+
+          if (toDate != null) {
+            DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+            matchTo = dateToCompare.isAtSameMomentAs(endOfDay) || dateToCompare.isBefore(endOfDay);
+          }
+
+          return matchFrom && matchTo;
+        }).toList();
+      }
       // ✅ APPLY MULTI-FIELD STATUS FILTER HERE
       if (selectedStatusFilter != null && selectedStatusFilter != "Status") {
         final status = selectedStatusFilter?.toUpperCase();
@@ -10484,14 +10554,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Apply date filters
       if (fromDate != null) {
-        query = query.where("EFFECTIVE_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+        if (callType != "SHIFT_LOCATION") {
+          query = query.where("EFFECTIVE_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
+        }
       }
       if (toDate != null) {
-        DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        query = query.where("EFFECTIVE_DATE",
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+        if (callType != "SHIFT_LOCATION") {
+          DateTime endOfDay =
+              DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          query = query.where("EFFECTIVE_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+        }
       }
 
       // Apply region filter
@@ -11946,6 +12020,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
         DateTime effectiveDate = _parseDateTime(map["EFFECTIVE_DATE"]);
+        if (map["CALL_TYPE"] == "SHIFT_LOCATION" && map["RESCHEDULED_DATE"] != null) {
+          DateTime resched = _parseDateTime(map["RESCHEDULED_DATE"]);
+          if (resched.year != 1970) {
+            effectiveDate = resched;
+          }
+        }
         if (effectiveDate.year == 1970) {
           effectiveDate = createdAtDateTime;
         }

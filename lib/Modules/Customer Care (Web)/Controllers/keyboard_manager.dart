@@ -24,7 +24,7 @@ class _KeyboardManagerState
 
   final FocusNode focusNode = FocusNode();
 
-  bool isF9Pressed = false;
+  bool isF2Pressed = false;
   String? designation;
 
   @override
@@ -72,11 +72,11 @@ class _KeyboardManagerState
         if (event is KeyDownEvent) {
 
           if (event.logicalKey ==
-              LogicalKeyboardKey.f9 &&
-              !isF9Pressed) {
+              LogicalKeyboardKey.f2 &&
+              !isF2Pressed) {
             _loadDesignation();
-            isF9Pressed = true;
-            print("F9 clicked at designation $designation");
+            isF2Pressed = true;
+            print(" F2 clicked at designation $designation");
             if (designation == "customer care") {
               openAdvancedSearchWindow();
             }
@@ -87,9 +87,9 @@ class _KeyboardManagerState
         if (event is KeyUpEvent) {
 
           if (event.logicalKey ==
-              LogicalKeyboardKey.f9) {
+              LogicalKeyboardKey.f2) {
 
-            isF9Pressed = false;
+            isF2Pressed = false;
           }
         }
       },

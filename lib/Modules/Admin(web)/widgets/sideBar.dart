@@ -998,6 +998,14 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 // sidebarProvider.setSelectedIndex(3);
               },
             ),
+            ReportSidebarItemForAdmin(
+              label: 'DSR Cancelled Report',
+              selected: sidebarProvider.selectedReportIndex == 19,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(19);
+                reportsPro.refreshCancelledDsrReport(adminPro);
+              },
+            ),
             if (userRole == 'Branch Manager') ...[
               ReportSidebarItemForAdmin(
                 label: 'Price Request Report',

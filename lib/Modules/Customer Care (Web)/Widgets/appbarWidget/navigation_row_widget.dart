@@ -392,7 +392,7 @@ class NavigationRowWidget extends StatelessWidget {
                       },
                     ),
                    from=='home'? Tooltip(
-                      message: "F9 - Advanced Search",
+                      message: "F2 - Advanced Search",
                       waitDuration: Duration(milliseconds: 300),
                       child: InkWell(
                         onTap: () {

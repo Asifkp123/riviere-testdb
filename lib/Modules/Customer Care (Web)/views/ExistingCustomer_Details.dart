@@ -51,13 +51,13 @@ class ExistingCustomer_Details extends StatelessWidget {
       },
       child: Shortcuts(
         shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.f9): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.f2): ActivateIntent(),
         },
         child: Actions(
           actions: <Type, Action<Intent>>{
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (intent) {
-                print("F9 WORKING ✅");
+                print("F2 WORKING ✅");
 
                 final careProRead = context.read<CustomerCareWebMainProvider>();
                 careProRead.loadMoreCount = 10;

@@ -3011,7 +3011,7 @@ class AdminProvider with ChangeNotifier {
 
   List<String> getRoutesByRegion(BuildContext context, String region) {
     print('Region ggggggggggggggg: $region');
-    if (region == 'All') {
+    if (region == 'All' || region == 'Region') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
       return allRoutes;
     }
@@ -6379,8 +6379,8 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     // update selected filters
-    selectedRegionId = regionId ?? 'All';
-    _selectedRegionName = regionId ?? 'All';
+    selectedRegionId = regionId ?? '';
+    _selectedRegionName = regionId ?? '';
     selectedStaffRole = staffRole ?? 'All';
     _selectedRouteNoForReport = staffRoute ?? '';
     selectedStatuss = status ?? 'Active';
@@ -6408,6 +6408,25 @@ class AdminProvider with ChangeNotifier {
 
       // first page
       final snapshot = await baseQuery.limit(staffPageSize).get();
+      print("Fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        print(
+            "${data['STAFF_NAME']} | "
+                "${data['STAFF_REGION']} | "
+                "${data['STAFF_JOB_ROLE']} | "
+                "${data['STATUS']} | "
+                "${data['STAFF_ROUTE']}"
+        );
+        print(
+            '🔍 Applying filters - Region: $selectedRegionId, '
+                'Role: $selectedStaffRole, '
+                'Route: "$selectedRouteNoForReport", '
+                'Status: $selectedStatuss'
+        );
+      }
       if (snapshot.docs.isNotEmpty) {
         staffPages = [snapshot.docs];
         staffCurrentPageIndex = 0;
@@ -18529,7 +18548,6 @@ class AdminProvider with ChangeNotifier {
         routeNumber != 'Route' &&
         routeNumber.trim().isNotEmpty) return true;
     if (statusQuery != null &&
-        statusQuery != 'Active' &&
         statusQuery != 'All' &&
         statusQuery.trim().isNotEmpty) return true;
     return false;
@@ -18538,14 +18556,16 @@ class AdminProvider with ChangeNotifier {
   void staffClearAlgolia() {
     isUsingStaffAlgolia = false;
     searchStaffController.clear();
-    selectedRegionId = 'All';
-    _selectedRegionName = 'All';
+    selectedRegionId = null;
+    _selectedRegions='';
+    _selectedRegionName = '';
     selectedStaffRole = 'All';
     _selectedRouteNoForReport = '';
     selectedStatuss = 'Active';
     _selectedIndex = 0;
-    fetchStaffDetails();
     notifyListeners();
+    fetchStaffDetails();
+
   }
 
   Future<void> fetchInitialStaffReport({
@@ -18572,7 +18592,6 @@ class AdminProvider with ChangeNotifier {
       selectedStatuss = statusQuery;
       _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
     }
-
     try {
       final hasFilters = hasStaffActiveFilters(
         queryText: queryText ?? searchStaffController.text,
@@ -18583,6 +18602,8 @@ class AdminProvider with ChangeNotifier {
       );
 
       if (!hasFilters) {
+        print("enteeeeerd-------------------------");
+
         isUsingStaffAlgolia = false;
         await fetchStaffDetails(
           regionId: selectedRegionId,
@@ -18661,9 +18682,9 @@ class AdminProvider with ChangeNotifier {
 
       if (mappedStatusQuery != null && mappedStatusQuery.trim().isNotEmpty) {
         if (mappedStatusQuery == 'ACTIVE') {
-          filtersList.add('ACTIVE_CUSTOMER:"YES"');
+          filtersList.add('STATUS:"ACTIVE"');
         } else if (mappedStatusQuery == 'VACATION') {
-          filtersList.add('ACTIVE_CUSTOMER:"NO"');
+          filtersList.add('STATUS:"VACATION"');
         }
       }
 
@@ -21903,6 +21924,7 @@ class AdminProvider with ChangeNotifier {
 
   void onRegionChangedServiceAgreement(String region) {
     selectedRegionForCustomerReport = region;
+    _selectedRouteNoForReport = 'Route';
     fetchAndAddSalesManNames();
     notifyListeners();
     print('$selectedRegionForCustomerReport regionnnn');
@@ -28722,13 +28744,21 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> downloadFilteredComplaintReportAsExcel() async {
-    final csvBuffer = StringBuffer();
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
 
-    // ---- TITLE ----
-    csvBuffer.writeln('Complaints Report');
-    csvBuffer.writeln();
+    // Title Row
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Complaints Report';
 
-    // ---- HEADERS ----
+    if (fromCustomerReportDate != null && toCustomerReportDate != null) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+          .value =
+          'Date Range: ${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}';
+    }
+
     final headers = [
       'Sl',
       'Region',
@@ -28744,56 +28774,94 @@ class AdminProvider with ChangeNotifier {
       'Complaint Brief',
       'Status',
     ];
-    csvBuffer.writeln(headers.join(','));
 
-    // ---- ROWS ----
-    for (var settlement in filterComplaintReportList) {
-      final raisedDate = settlement.ticketRaisedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
-          : '';
-
-      final row = [
-        settlement.serialNumber.toString() ?? '',
-        settlement.region ?? '',
-        settlement.routeNumber ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        raisedDate,
-        settlement.complaintCategory ?? '',
-        settlement.assignedStaff ?? '',
-        settlement.assignedToStaffName ?? '',
-        settlement.complaintBrief ?? '',
-        settlement.status ?? '',
-      ];
-      csvBuffer.writeln(
-        row.map((e) => e.toString().replaceAll(',', ';')).join(','),
+    // Style headers
+    for (var i = 0; i < headers.length; i++) {
+      final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
       );
     }
 
-    // ---- DOWNLOAD CSV (WEB) ----
+    // Fill Data
+    var row = 4;
+    for (int idx = 0; idx < filterComplaintReportList.length; idx++) {
+      final settlement = filterComplaintReportList[idx];
+
+      final raisedDate = settlement.ticketRaisedDate != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(settlement.ticketRaisedDate!)
+          : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = (idx + 1).toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.region ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.routeNumber ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.customerType ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.customerName ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.customerId ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerPhone ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = raisedDate;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.complaintCategory ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.assignedStaff ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.assignedToStaffName.isNotEmpty
+              ? settlement.assignedToStaffName.join('; ')
+              : '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.complaintBrief ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.status ?? '';
+
+      row++;
+    }
+
+    // Auto-fit column widths to prevent truncation and "###" symbols in Excel
+    for (int i = 0; i < headers.length; i++) {
+      customSheet.setColAutoFit(i);
+    }
+
     try {
-      if (kIsWeb) {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
         final fileName =
-            "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-        // UTF-8 BOM for Excel compatibility
-        final bom = [0xEF, 0xBB, 0xBF];
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
-
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
+            "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
-
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", fileName)
           ..click();
-
         html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      print('Error generating CSV: $e');
+      print('Error generating Excel: $e');
     }
   }
 

@@ -88,6 +88,7 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                         // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                         salesExecutivePro.clearQrControllers();
                         salesExecutivePro.clearCouponQRVariables();
+                        // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                         salesmanPro.showOtherProducts(customerDetailsModel);
                         salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                         salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -293,6 +294,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                       // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
                       salesExecutivePro.clearCouponQRVariables();
                       salesExecutivePro.clearQrControllers();
+                      // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -494,6 +496,7 @@ class BMPendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 salesExecutivePro.clearQrControllers();
                 salesmanPro.fetchPetBottlesAndTissue();
                 await salesmanPro.fetchPhoneOrderProducts(customerData.phoneOrderId);
+                // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerData.customerId);
                 salesmanPro.showOtherProducts(customerDetailsModel);
                 salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                 salesmanPro.notifySalesShowCount(customerDetailsModel);
@@ -965,6 +968,7 @@ class BMPendingOrderDetailCardAdmin extends StatelessWidget {
                       // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                       salesExecutivePro.clearCouponQRVariables();
                       salesExecutivePro.clearQrControllers();
+                      // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(items.customerId);
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);

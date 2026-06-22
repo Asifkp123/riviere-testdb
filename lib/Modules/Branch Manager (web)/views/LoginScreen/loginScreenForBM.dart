@@ -87,44 +87,44 @@ class _LoginForm extends StatelessWidget {
                   ],
                 ),
               ),
-              // authProvider.isOtpSent?
-              // Column(
-              //   children: [
-              //     const SizedBox(height: 20),
-              //     _buildLabel2("OTP"),
-              //     Text_Widget(
-              //       text: "Resend OTP in ${authProvider.formattedTime}",
-              //       fontSize: 11,
-              //       fontweight: wt400,
-              //     ),
-              //     const SizedBox(height: 20),
-              //     _buildOtpFields(authProvider, context),
-              //     const SizedBox(height: 20),
-              //     authProvider.formattedTime=="0"?
-              //     GestureDetector(
-              //       onTap: authProvider.canResendOtp
-              //           ? () {
-              //         authProvider.sendOTP(context);
-              //       }
-              //           : null,
-              //       child: Text(
-              //         "Resend OTP",
-              //         style: GoogleFonts.poppins(
-              //           textStyle: TextStyle(
-              //             fontSize: font14,
-              //             fontWeight: wt500,
-              //             color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-              //             decoration: TextDecoration.underline,
-              //             decorationColor:
-              //             authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-              //             decorationThickness: 2,
-              //             decorationStyle: TextDecorationStyle.solid,
-              //           ),
-              //         ),
-              //       ),
-              //     ):const SizedBox.shrink(),
-              //   ],
-              // ):const SizedBox.shrink(),
+              authProvider.isOtpSent?
+              Column(
+                children: [
+                  const SizedBox(height: 20),
+                  _buildLabel2("OTP"),
+                  Text_Widget(
+                    text: "Resend OTP in ${authProvider.formattedTime}",
+                    fontSize: 11,
+                    fontweight: wt400,
+                  ),
+                  const SizedBox(height: 20),
+                  _buildOtpFields(authProvider, context),
+                  const SizedBox(height: 20),
+                  authProvider.formattedTime=="0"?
+                  GestureDetector(
+                    onTap: authProvider.canResendOtp
+                        ? () {
+                      authProvider.sendOTP(context);
+                    }
+                        : null,
+                    child: Text(
+                      "Resend OTP",
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          fontWeight: wt500,
+                          color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
+                          decoration: TextDecoration.underline,
+                          decorationColor:
+                          authProvider.canResendOtp ? blue8ED0 : Colors.grey,
+                          decorationThickness: 2,
+                          decorationStyle: TextDecorationStyle.solid,
+                        ),
+                      ),
+                    ),
+                  ):const SizedBox.shrink(),
+                ],
+              ):const SizedBox.shrink(),
               const SizedBox(height: 30),
               _buildLoginButton(context),
             ],

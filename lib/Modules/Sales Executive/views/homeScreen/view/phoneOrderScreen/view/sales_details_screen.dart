@@ -3157,7 +3157,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               height: 50,
                               fontweight: wt400,
                               fontSize: font13,
-                              onPressed: () {
+                              onPressed: () async {
+                                await salesmanPro.fetchAndApplyApprovedPetBottlePrices(
+                                    widget.customerData.customerId);
                               showDialog(
                                     context: context,
                                     barrierDismissible: false,
