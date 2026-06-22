@@ -670,20 +670,21 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-                    Consumer<ActivityLogsProvider>(
-                      builder: (context, activityProvider, child) {
-                        return GestureDetector(
-                          onTap: () {},
-                          child: activityProvider.buildStatusChangeDialog(
-                            log.returnStatus,
-                            log.id,
-                            log.callType,
-                            context,
-                            log,
-                          ),
-                        );
-                      },
-                    ),
+                    if (log.assignedTo == "Customer Care")
+                      Consumer<ActivityLogsProvider>(
+                        builder: (context, activityProvider, child) {
+                          return GestureDetector(
+                            onTap: () {},
+                            child: activityProvider.buildStatusChangeDialog(
+                              log.returnStatus,
+                              log.id,
+                              log.callType,
+                              context,
+                              log,
+                            ),
+                          );
+                        },
+                      ),
                   ],
                 ),
               ],
@@ -1009,20 +1010,21 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-                    Consumer<ActivityLogsProvider>(
-                      builder: (context, activityProvider, child) {
-                        return GestureDetector(
-                          onTap: () {},
-                          child: activityProvider.buildStatusChangeDialog(
-                            log.vacationStatus,
-                            log.id,
-                            log.callType,
-                            context,
-                            log,
-                          ),
-                        );
-                      },
-                    ),
+                    if (log.assignedTo == "Customer Care")
+                      Consumer<ActivityLogsProvider>(
+                        builder: (context, activityProvider, child) {
+                          return GestureDetector(
+                            onTap: () {},
+                            child: activityProvider.buildStatusChangeDialog(
+                              log.vacationStatus,
+                              log.id,
+                              log.callType,
+                              context,
+                              log,
+                            ),
+                          );
+                        },
+                      ),
                   ],
                 ),
               ],
@@ -1315,20 +1317,21 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-                    Consumer<ActivityLogsProvider>(
-                      builder: (context, activityProvider, child) {
-                        return GestureDetector(
-                          onTap: () {},
-                          child: activityProvider.buildStatusChangeDialog(
-                            log.calledStatus,
-                            log.id,
-                            log.callType,
-                            context,
-                            log,
-                          ),
-                        );
-                      },
-                    ),
+                    if (log.assignedTo == "Customer Care")
+                      Consumer<ActivityLogsProvider>(
+                        builder: (context, activityProvider, child) {
+                          return GestureDetector(
+                            onTap: () {},
+                            child: activityProvider.buildStatusChangeDialog(
+                              log.calledStatus,
+                              log.id,
+                              log.callType,
+                              context,
+                              log,
+                            ),
+                          );
+                        },
+                      ),
                   ],
                 ),
               ],

@@ -960,7 +960,9 @@ class ActivityModel {
       int.tryParse(map["DSR_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["ATTENDED_BY"] ?? "",
       cancelledOrderStatus,
-      map["ASSIGNED_ROUTE"]?.toString() ?? "-",
+      (map["ASSIGNED_ROUTE"] == null || map["ASSIGNED_ROUTE"].toString() == "-")
+          ? ""
+          : map["ASSIGNED_ROUTE"].toString(),
       map["RETURN_STATUS"]?.toString() ?? "PENDING",
       productReturnData,
       map['CALL_TYPE_STATUS'] ?? "PENDING",
