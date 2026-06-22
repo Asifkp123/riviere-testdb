@@ -16145,23 +16145,31 @@ class SalesManProvider extends ChangeNotifier {
       final userName = prefs.getString('userName');
       final userPhone = prefs.getString('phoneNumber');
 
-      await FirebaseFirestore.instance
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(docId)
-          .set({
+      final Map<String, dynamic> updateData = {
         "CALLED_STATUS": "Completed",
+        "CALL_TYPE_STATUS": "COMPLETED",
         "COMPLETED_DATE": DateTime.now(),
         "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
         "COMPLETED_BY_ID": userId ?? "",
         "COMPLETED_BY_NAME": userName ?? "",
         "COMPLETED_BY_PHONE": userPhone ?? "",
-      }, SetOptions(merge: true));
+      };
+
       if (callType == "PRODUCT RETURN") {
-        await db.collection("CUSTOMER_LOGS").doc(docId).set({
-          "RETURN_STATUS": "COMPLETED",
-        }, SetOptions(merge: true));
+        updateData["RETURN_STATUS"] = "COMPLETED";
       }
-      print("Task status updated: $docId");
+
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(docId)
+          .set(updateData, SetOptions(merge: true));
+
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_LOGS")
+          .doc(docId)
+          .set(updateData, SetOptions(merge: true));
+
+      print("Task status updated in both collections: $docId");
     } catch (e) {
       print("Error updating task status: $e");
     }
