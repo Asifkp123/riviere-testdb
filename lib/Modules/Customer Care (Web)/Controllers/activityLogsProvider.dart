@@ -42,16 +42,16 @@ class ActivityLogsProvider with ChangeNotifier {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        backgroundColor = Color(0xffFFF5CC);
-        textColor = Color(0xffE5B800);
-        borderColor = Color(0xffE5B800);
+        backgroundColor = const Color(0xffFFF5CC);
+        textColor = const Color(0xffE5B800);
+        borderColor = const Color(0xffE5B800);
         icon = null;
         image = const Image(
           image: AssetImage(
             "assets/pending_icon.png",
           ),
-          height: 15,
-          width: 15,
+          height: 14,
+          width: 14,
         );
         break;
       case 'attending':
@@ -74,30 +74,31 @@ class ActivityLogsProvider with ChangeNotifier {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: borderColor),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor.withOpacity(0.4), width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null)
-            Icon(icon, size: 14, color: textColor)
+            Icon(icon, size: 13, color: textColor)
           else if (image != null)
             image,
-          const SizedBox(width: 4),
+          const SizedBox(width: 6),
           Text(
-            status,
+            status.toUpperCase(),
             style: GoogleFonts.poppins(
               color: textColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
             ),
           ),
           const SizedBox(width: 4),
-          Icon(Icons.keyboard_arrow_down, size: 18, color: textColor),
+          Icon(Icons.arrow_drop_down, size: 16, color: textColor),
         ],
       ),
     );
@@ -112,6 +113,13 @@ class ActivityLogsProvider with ChangeNotifier {
         : currentStatus;
 
     return PopupMenuButton<String>(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colors.grey.shade200, width: 1),
+      ),
+      elevation: 4,
+      color: Colors.white,
+      offset: const Offset(0, 32),
       child: child ?? buildStatusChip(actualStatus),
       onSelected: (newStatus) async {
         if (newStatus != actualStatus) {
@@ -145,12 +153,20 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Image(
-                        image: AssetImage("assets/pending_icon.png"),
-                        height: 15,
-                        width: 15),
-                    const SizedBox(width: 8),
-                    Text('Mark as Pending'),
+                    const Image(
+                      image: AssetImage("assets/pending_icon.png"),
+                      height: 14,
+                      width: 14,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Pending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xffE5B800),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -164,8 +180,15 @@ class ActivityLogsProvider with ChangeNotifier {
                 child: Row(
                   children: [
                     Icon(Icons.person, size: 16, color: Colors.purple[700]),
-                    const SizedBox(width: 8),
-                    Text('Mark as Attending'),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Attending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.purple[700],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -180,13 +203,20 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Image(
+                    const Image(
                       image: AssetImage("assets/pending_icon.png"),
-                      height: 15,
-                      width: 15,
+                      height: 14,
+                      width: 14,
                     ),
-                    const SizedBox(width: 8),
-                    Text('Mark as Pending'),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Pending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xffE5B800),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -200,8 +230,15 @@ class ActivityLogsProvider with ChangeNotifier {
                 child: Row(
                   children: [
                     Icon(Icons.person, size: 16, color: Colors.purple[700]),
-                    const SizedBox(width: 8),
-                    Text('Mark as Attending'),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Attending',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.purple[700],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -216,8 +253,15 @@ class ActivityLogsProvider with ChangeNotifier {
                   children: [
                     Icon(Icons.check_circle,
                         size: 16, color: Colors.green[700]),
-                    const SizedBox(width: 8),
-                    Text('Mark as Completed'),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Completed',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.green[700],
+                      ),
+                    ),
                   ],
                 ),
               ),
