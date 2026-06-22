@@ -95,7 +95,14 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text("Date&Time",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Text("Agent Name",
@@ -120,31 +127,6 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 10,
-                                        //   child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 10,
-                                        //   child: Text("Urgent Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Date",
-                                              style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120)),
-                                        ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Time",
-                                              style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120)),
-                                        ),
-
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Assigned To",
@@ -172,6 +154,14 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                         SizedBox(
                                           width: width / 9,
                                           child: Text("Status",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text(" Date&Time",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -232,55 +222,24 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                               columnWidths: {
                                                 0: FixedColumnWidth(
                                                     width / 19), // SL.No
-                                                // 1: FixedColumnWidth(width / 8), // Region
-                                                // 2: FixedColumnWidth(width / 9), // Route
                                                 1: FixedColumnWidth(
-                                                    width / 9), // Agent Name
-                                                // 4: FixedColumnWidth(width / 7), // Customer type
-                                                // 5: FixedColumnWidth(width / 10), // Customer Name
-                                                // 6: FixedColumnWidth(width / 9), // Customer ID
-                                                // 7: FixedColumnWidth(width / 9), // Mobile Number
-                                                // 8: FixedColumnWidth(width / 9.5), // Service Day
-                                                // 9: FixedColumnWidth(width / 9), // Building Name
-                                                // 10: FixedColumnWidth(width / 8), // Floor Number
-                                                // 11: FixedColumnWidth(width / 9), // Room Number
+                                                    width / 10), // Date&Time
                                                 2: FixedColumnWidth(
-                                                    width / 6), // Product
+                                                    width / 9), // Agent Name
                                                 3: FixedColumnWidth(
+                                                    width / 6), // Product
+                                                4: FixedColumnWidth(
                                                     width / 10), // Quantity
-                                                // Dynamic widths for Accessories products
-                                                // for (int i = 0; i < tValue.accessoriesListNew.length; i++)
-                                                //   14 + i: FixedColumnWidth(screenWidth / 9),
-                                                // // Dynamic widths for Pet Bottles products
-                                                // for (int i = 0; i < tValue.petBottlesListNew.length; i++)
-                                                //   14 + tValue.accessoriesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                                // // Dynamic widths for Five Gallon products
-                                                // for (int i = 0; i < tValue.fiveGallonListNew.length; i++)
-                                                //   14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
-                                                ///
-                                                // Static widths for remaining columns
-                                                // 4 : FixedColumnWidth(width / 10), // Payment Type
-                                                // 5 : FixedColumnWidth(width / 10), // Urgent Order
-                                                4: FixedColumnWidth(width /
-                                                    10), // Date Of Order
-                                                5: FixedColumnWidth(width /
-                                                    10), // Time Of Order
-                                                6: FixedColumnWidth(
+                                                5: FixedColumnWidth(
                                                     width / 10), // Assigned To
-                                                7: FixedColumnWidth(width /
-                                                    10), // Date Of Delivery
-                                                8: FixedColumnWidth(width /
-                                                    9), // Customer Message
-                                                9: FixedColumnWidth(width /
-                                                    9), // Delivery Status
-                                                // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
-                                                // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
-                                                // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
-                                                // 17 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Time Of Order
-                                                // 18 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Assigned To
-                                                // 19 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Delivery
-                                                // 20 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
-                                                // 21 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
+                                                6: FixedColumnWidth(
+                                                    width / 10), // Return Date
+                                                7: FixedColumnWidth(
+                                                    width / 9), // Customer Message
+                                                8: FixedColumnWidth(
+                                                    width / 9), // Status
+                                                9: FixedColumnWidth(
+                                                    width / 9), // Status Date&Time
                                               },
                                               children: List.generate(
                                                   tValue.activityLogsList
@@ -404,8 +363,10 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                         height,
                                                         customHeight:
                                                             height / 15),
-                                                    // tableCellText(activity.customerRegion, width, height),
-                                                    // tableCellText(activity.customerRoute, width, height),
+                                                    tableCellText(
+                                                        '${activity.date} ${activity.time}',
+                                                        width,
+                                                        height),
                                                     tableCellText(
                                                         activity.agentName,
                                                         width,
@@ -588,14 +549,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     //   ),
                                                     // tableCellText(activity.paymentType, width, height), // Payment Type
                                                     // tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
-                                                    tableCellText(
-                                                        activity.date,
-                                                        width,
-                                                        height), // Date Of Order
-                                                    tableCellText(
-                                                        activity.time,
-                                                        width,
-                                                        height), // Time Of Order
+
 
                                                     tableCellText(
                                                         activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
@@ -723,6 +677,10 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
+                                                    tableCellText(
+                                                        activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                        width,
+                                                        height),
                                                   ],
                                                 );
                                               }),

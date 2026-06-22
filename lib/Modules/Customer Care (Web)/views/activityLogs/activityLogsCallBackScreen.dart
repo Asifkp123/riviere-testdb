@@ -61,43 +61,31 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
                                       SizedBox(
-                                        width: width / 12,
+                                        width: width / 19,
                                         child: Text("  SL.No",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: width / 120)),
                                       ),
-
                                       SizedBox(
-                                        width: width / 6,
+                                        width: width / 10,
+                                        child: Text("Date&Time",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
+                                        width: width / 10,
                                         child: Text("Agent Name",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: width / 120)),
                                       ),
-                                      // SizedBox(
-
                                       SizedBox(
-                                        width: width / 6,
-                                        child: Text("Call Back Date",
-                                            style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 6,
-                                        child: Text("Call Back Time",
-                                            style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120)),
-                                      ),
-
-                                      SizedBox(
-                                        width: width / 6,
+                                        width: width / 10,
                                         child: Text("Assigned to",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
@@ -105,7 +93,7 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                 fontSize: width / 120)),
                                       ),
                                       SizedBox(
-                                        width: width / 6,
+                                        width: width / 7,
                                         child: Text("Customer Message",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
@@ -113,7 +101,7 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                 fontSize: width / 120)),
                                       ),
                                       SizedBox(
-                                        width: width / 6,
+                                        width: width / 7.5,
                                         child: Row(
                                           mainAxisAlignment:
                                           MainAxisAlignment.start,
@@ -129,6 +117,14 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                 scale: height / 125),
                                           ],
                                         ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 9,
+                                        child: Text("Date&Time",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
                                       Scrollbar(
                                         controller: verticalScrollCT,
@@ -197,25 +193,13 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 12),
-                                              // 1: FixedColumnWidth(width / 8),
-                                              // 2: FixedColumnWidth(width / 9),
-                                              1: FixedColumnWidth(width / 6),
-                                              // 4: FixedColumnWidth(width / 7),
-                                              // 5: FixedColumnWidth(width / 10),
-                                              // 6: FixedColumnWidth(width / 9),
-                                              // 7: FixedColumnWidth(width / 9),
-                                              // 8: FixedColumnWidth(width / 9.5),
-                                              // 9: FixedColumnWidth(width / 9.5),
-                                              // 10: FixedColumnWidth(width / 9),
-                                              // 11: FixedColumnWidth(width / 8),
-                                              2: FixedColumnWidth(width / 6),
-                                              3: FixedColumnWidth(width / 6),
-                                              4: FixedColumnWidth(width / 6),
-                                              5: FixedColumnWidth(width / 6),
-                                              6: FixedColumnWidth(width / 6),
-                                              7: FixedColumnWidth(width / 7),
-                                              8: FixedColumnWidth(width / 6),
+                                              0: FixedColumnWidth(width / 19),
+                                              1: FixedColumnWidth(width / 10),
+                                              2: FixedColumnWidth(width / 10),
+                                              3: FixedColumnWidth(width / 10),
+                                              4: FixedColumnWidth(width / 7),
+                                              5: FixedColumnWidth(width / 7.5),
+                                              6: FixedColumnWidth(width / 9),
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -236,26 +220,14 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                           height,
                                                           customHeight:
                                                           height / 15),
-                                                      // tableCellText(activity.customerRegion, width, height),
-                                                      // tableCellText(activity.customerRoute, width, height),
+                                                      tableCellText(
+                                                          '${activity.date} ${activity.time}',
+                                                          width,
+                                                          height),
                                                       tableCellText(
                                                           activity.agentName,
                                                           width,
                                                           height),
-                                                      // tableCellText(activity.customerCategory, width, height),
-                                                      // tableCellText(activity.customerName, width, height),
-                                                      // tableCellText(activity.customerId, width, height),
-                                                      // tableCellText(" ${activity.customerMainPhoneNumber}", width, height),
-                                                      // tableCellText(activity.deliveryDay, width, height),
-                                                      // tableCellText(activity.customerBuildingName, width, height),
-                                                      // tableCellText(activity.customerFloorNo, width, height),
-                                                      // tableCellText(activity.customerRoomNo, width, height),
-                                                      tableCellText(activity.date,
-                                                          width, height),
-                                                      tableCellText(activity.time,
-                                                          width, height),
-                                                      // tableCellText(activity.mainIssue, width, height),
-                                                      // tableCellText(activity.complaintBrief, width, height),
                                                       tableCellText(
                                                           activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
                                                               ? activity.assignedRoute
@@ -346,6 +318,10 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
+                                                      tableCellText(
+                                                          activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                          width,
+                                                          height),
                                                     ],
                                                   );
                                                 }),
