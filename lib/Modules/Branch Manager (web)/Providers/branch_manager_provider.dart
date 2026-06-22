@@ -12949,7 +12949,7 @@ class BranchManagerProvider extends ChangeNotifier {
           .value = settlement.assignedStaff;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.assignedToStaffName;
+          .value = settlement.assignedToStaffName.isNotEmpty ? settlement.assignedToStaffName.join('; ') : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
           .value = settlement.complaintBrief;

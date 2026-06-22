@@ -1630,6 +1630,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
             'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
             'isPetBottleCustomer': value.getCustomerValue("PET_BOTTLE_CUSTOMER", "-"),
+            'ADDED_ADMIN_TYPE': value.getCustomerValue("ADDED_ADMIN_TYPE", "-"),
+            'ADDED_BY_NAME': value.getCustomerValue("ADDED_BY_NAME", "-"),
           };
 
           return Column(
@@ -1959,17 +1961,33 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("salesman", salesManName, context, value,
+          _buildDetailCell("salesman",salesManName, context, value,
               isExpandedText: true),
           _buildDetailCell("Remarks", data['remarks'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
+          // _buildConditionalDetailCell(
+          //     "executive", salesExecutiveName, context, value, 200,
+          //     isVisible: salesExecutiveName != "No Name" &&
+          //         salesExecutiveName != "NIL" &&
+          //         salesExecutiveName != "Error"),
           _buildConditionalDetailCell(
-              "executive", salesExecutiveName, context, value, 200,
-              isVisible: salesExecutiveName != "No Name" &&
-                  salesExecutiveName != "NIL" &&
-                  salesExecutiveName != "Error"),
+            "executive",
+            data['ADDED_ADMIN_TYPE'] == "Sales Executive"
+                ? (data['ADDED_BY_NAME'] ?? '')
+                : salesExecutiveName,
+            context,
+            value,
+            200,
+            isVisible: data['ADDED_ADMIN_TYPE'] == "Sales Executive"
+                ? (data['ADDED_BY_NAME'] != null &&
+                data['ADDED_BY_NAME'].toString().isNotEmpty)
+                : (salesExecutiveName != "No Name" &&
+                salesExecutiveName != "NIL" &&
+                salesExecutiveName != "Error"),
+          ),
+
           _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
           //const Expanded(child: SizedBox.shrink()),
         ]),

@@ -3011,7 +3011,7 @@ class AdminProvider with ChangeNotifier {
 
   List<String> getRoutesByRegion(BuildContext context, String region) {
     print('Region ggggggggggggggg: $region');
-    if (region == 'All') {
+    if (region == 'All' || region == 'Region') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
       return allRoutes;
     }
@@ -19990,13 +19990,7 @@ class AdminProvider with ChangeNotifier {
     selectedCustomerTypeForReport = '';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
-    adminPro.couponRedemptionReportSearchQuery.clear();
-    adminPro.couponRedemptionReportList.clear();
-    adminPro.filterCouponRedemptionReportList.clear();
-    adminPro.couponRedemptionReportCurrentPageIndex = 0;
-    adminPro.couponRedemptionReportTotalPages = 0;
-    adminPro.couponRedemptionReportDocCount = 0;
-    adminPro.isUsingAlgoliaForCouponRedemptionReport = false;
+    adminPro.clearCouponRedemptionReport();
     notifyListeners();
   }
 
@@ -21909,6 +21903,7 @@ class AdminProvider with ChangeNotifier {
 
   void onRegionChangedServiceAgreement(String region) {
     selectedRegionForCustomerReport = region;
+    _selectedRouteNoForReport = 'Route';
     fetchAndAddSalesManNames();
     notifyListeners();
     print('$selectedRegionForCustomerReport regionnnn');
@@ -28769,7 +28764,7 @@ class AdminProvider with ChangeNotifier {
         raisedDate,
         settlement.complaintCategory ?? '',
         settlement.assignedStaff ?? '',
-        settlement.assignedToStaffName ?? '',
+        settlement.assignedToStaffName.isNotEmpty ? settlement.assignedToStaffName.join('; ') : '',
         settlement.complaintBrief ?? '',
         settlement.status ?? '',
       ];
@@ -32580,12 +32575,137 @@ class AdminProvider with ChangeNotifier {
   }
 
   bool _isDownloadingCouponIssueExcel = false;
+  bool get isDownloadingCouponIssueExcel => _isDownloadingCouponIssueExcel;
+
+  /// Fetches all coupon issue report data from Firestore using batch pagination
+  /// while preserving all active filters (region, staff type, date range, search query, coupon name).
+  Future<List<CouponIssueReportModel>> fetchAllCouponIssueDataForExport() async {
+    print("🚀 fetchAllCouponIssueDataForExport started");
+    final List<DocumentSnapshot> allDocs = [];
+    const int batchSize = 500;
+    bool hasMore = true;
+    DocumentSnapshot? lastDoc;
+
+    final regionQuery = selectedRegionForCustomerReport;
+    final staffType = selectedStaffTypeReport;
+    final fromDate = fromCustomerReportDate;
+    final toDate = toCustomerReportDate;
+    final queryText = couponIssueReportSearchQuery.text.trim();
+
+    try {
+      // Build base Firestore query on collection "STOCK_TRANSFER"
+      Query query = db.collection("STOCK_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER");
+
+      // Apply date range filter
+      if (fromDate != null && toDate != null) {
+        query = query
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+
+      // Order by date descending
+      query = query.orderBy("ADDED_DATE", descending: true);
+
+      while (hasMore) {
+        Query paginatedQuery = query.limit(batchSize);
+        if (lastDoc != null) {
+          paginatedQuery = paginatedQuery.startAfterDocument(lastDoc);
+        }
+
+        print("📥 Fetching batch of $batchSize coupon transfers...");
+        final snapshot = await paginatedQuery.get();
+        if (snapshot.docs.isNotEmpty) {
+          allDocs.addAll(snapshot.docs);
+          lastDoc = snapshot.docs.last;
+          print("   Fetched ${snapshot.docs.length} docs. Total so far: ${allDocs.length}");
+          if (snapshot.docs.length < batchSize) {
+            hasMore = false;
+          }
+        } else {
+          hasMore = false;
+        }
+      }
+
+      print("✅ fetchAllCouponIssueDataForExport database fetch completed. Mapping and filtering...");
+
+      final List<CouponIssueReportModel> allResults = [];
+      final normalizedQueryText = queryText.toLowerCase();
+
+      for (var doc in allDocs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) continue;
+        final model = CouponIssueReportModel.fromMap(data);
+        if (model.totalQuantity == 0) continue;
+
+        // Apply region filter in-memory
+        if (regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+          if (model.regionName.toLowerCase() != regionQuery.toLowerCase()) continue;
+        }
+        // Apply staff type filter in-memory
+        if (staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+          if (model.staffType.toLowerCase() != staffType.toLowerCase()) continue;
+        }
+        // Apply coupon name filter in-memory
+        if (selectedCouponNameForReport != 'Coupon Name' && selectedCouponNameForReport.isNotEmpty) {
+          bool hasCoupon = model.coupons.any((c) =>
+              c.couponName.trim().toLowerCase() ==
+              selectedCouponNameForReport.trim().toLowerCase());
+          if (!hasCoupon) continue;
+        }
+
+        // Apply text search query filter in-memory if search text is entered
+        if (normalizedQueryText.isNotEmpty) {
+          final route = model.route.toLowerCase();
+          final staff = model.staff.toLowerCase();
+          final staffTypeField = model.staffType.toLowerCase();
+          final region = model.regionName.toLowerCase();
+          final transferId = model.transferId.toLowerCase();
+          final transferStaff = model.transferStaffName.toLowerCase();
+
+          bool matches = route.contains(normalizedQueryText) ||
+              staff.contains(normalizedQueryText) ||
+              staffTypeField.contains(normalizedQueryText) ||
+              region.contains(normalizedQueryText) ||
+              transferId.contains(normalizedQueryText) ||
+              transferStaff.contains(normalizedQueryText);
+
+          if (!matches) {
+            for (var c in model.coupons) {
+              if (c.couponName.toLowerCase().contains(normalizedQueryText)) {
+                matches = true;
+                break;
+              }
+            }
+          }
+          if (!matches) continue;
+        }
+
+        allResults.add(model);
+      }
+
+      // Assign sequential serial numbers starting from 1
+      for (int i = 0; i < allResults.length; i++) {
+        allResults[i].serialNumber = i + 1;
+      }
+
+      print("✅ fetchAllCouponIssueDataForExport processed. Total models: ${allResults.length}");
+      return allResults;
+    } catch (e, st) {
+      print("❌ Error in fetchAllCouponIssueDataForExport: $e\n$st");
+      rethrow;
+    }
+  }
 
   Future<void> downloadFilteredCouponIssueReportAsExcel() async {
     if (_isDownloadingCouponIssueExcel) return;
     _isDownloadingCouponIssueExcel = true;
+    notifyListeners();
 
     try {
+      final exportList = await fetchAllCouponIssueDataForExport();
+
       var excel = Excel.createExcel();
       Sheet sheetObject = excel['Coupon Issue Report'];
       excel.setDefaultSheet('Coupon Issue Report');
@@ -32599,9 +32719,9 @@ class AdminProvider with ChangeNotifier {
       sheetObject.appendRow(['Coupon Issue Report']);
       sheetObject.appendRow([]);
 
-      // Find all unique coupon names in the filtered list
+      // Find all unique coupon names in the exported list
       final Set<String> uniqueCoupons = {};
-      for (var report in filterCouponIssueReportList) {
+      for (var report in exportList) {
         for (var c in report.coupons) {
           final trimmed = c.couponName.trim();
           if (trimmed.isNotEmpty) {
@@ -32640,7 +32760,7 @@ class AdminProvider with ChangeNotifier {
 
       int serialNumber = 1;
 
-      for (var report in filterCouponIssueReportList) {
+      for (var report in exportList) {
         String formattedDate = report.transferDate != null
             ? DateFormat('dd-MM-yyyy').format(report.transferDate!)
             : '-';
@@ -32694,10 +32814,11 @@ class AdminProvider with ChangeNotifier {
         anchor.remove();
         html.Url.revokeObjectUrl(url);
       }
-    } catch (e) {
-      print("Error downloading excel: $e");
+    } catch (e, st) {
+      print("Error downloading excel: $e\n$st");
     } finally {
       _isDownloadingCouponIssueExcel = false;
+      notifyListeners();
     }
   }
 
