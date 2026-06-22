@@ -3011,7 +3011,7 @@ class AdminProvider with ChangeNotifier {
 
   List<String> getRoutesByRegion(BuildContext context, String region) {
     print('Region ggggggggggggggg: $region');
-    if (region == 'All') {
+    if (region == 'All' || region == 'Region') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
       return allRoutes;
     }
@@ -21903,6 +21903,7 @@ class AdminProvider with ChangeNotifier {
 
   void onRegionChangedServiceAgreement(String region) {
     selectedRegionForCustomerReport = region;
+    _selectedRouteNoForReport = 'Route';
     fetchAndAddSalesManNames();
     notifyListeners();
     print('$selectedRegionForCustomerReport regionnnn');
@@ -28763,7 +28764,7 @@ class AdminProvider with ChangeNotifier {
         raisedDate,
         settlement.complaintCategory ?? '',
         settlement.assignedStaff ?? '',
-        settlement.assignedToStaffName ?? '',
+        settlement.assignedToStaffName.isNotEmpty ? settlement.assignedToStaffName.join('; ') : '',
         settlement.complaintBrief ?? '',
         settlement.status ?? '',
       ];

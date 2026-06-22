@@ -68,6 +68,14 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                 fontSize: width / 120)),
                                       ),
                                       SizedBox(
+                                        width: width / 7,
+                                        child: Text("Added Date&Time",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
                                         width: width / 9,
                                         child: Text("Agent Name",
                                             style: GoogleFonts.poppins(
@@ -75,22 +83,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: width / 120)),
                                       ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text("Ticket Raised Date",
-                                            style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 7,
-                                        child: Text("Ticket Raised Time",
-                                            style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120)),
-                                      ),
+
                                       SizedBox(
                                         width: width / 9,
                                         child: Text("Complaint Category",
@@ -140,6 +133,14 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                 scale: height / 125),
                                           ],
                                         ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 7,
+                                        child: Text("Date&Time",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
                                       Scrollbar(
                                         controller: verticalScrollCT,
@@ -208,25 +209,15 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              // 1: FixedColumnWidth(width / 8),
-                                              // 2: FixedColumnWidth(width / 9),
-                                              1: FixedColumnWidth(width / 9),
-                                              // 4: FixedColumnWidth(width / 7),
-                                              // 5: FixedColumnWidth(width / 10),
-                                              // 6: FixedColumnWidth(width / 9),
-                                              // 7: FixedColumnWidth(width / 9),
-                                              // 8: FixedColumnWidth(width / 9.5),
-                                              // 9: FixedColumnWidth(width / 9.5),
-                                              // 10: FixedColumnWidth(width / 9),
-                                              // 11: FixedColumnWidth(width / 8),
-                                              2: FixedColumnWidth(width / 9),
-                                              3: FixedColumnWidth(width / 7),
-                                              4: FixedColumnWidth(width / 9),
-                                              5: FixedColumnWidth(width / 8.5),
-                                              6: FixedColumnWidth(width / 10),
-                                              7: FixedColumnWidth(width / 7),
-                                              8: FixedColumnWidth(width / 9),
+                                                0: FixedColumnWidth(width / 19),
+                                                1: FixedColumnWidth(width / 7),   // Added Date&Time
+                                                2: FixedColumnWidth(width / 9),
+                                                3: FixedColumnWidth(width / 9),
+                                                4: FixedColumnWidth(width / 8.5),
+                                                5: FixedColumnWidth(width / 10),
+                                                6: FixedColumnWidth(width / 7),
+                                                7: FixedColumnWidth(width / 9),   // Status
+                                                8: FixedColumnWidth(width / 7),   // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -251,6 +242,11 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                       height,
                                                       customHeight:
                                                           height / 15),
+                                                  tableCellText(
+                                                    "${activity.date} ${activity.time}",
+                                                    width,
+                                                    height,
+                                                  ),
                                                   // tableCellText(activity.customerRegion, width, height),
                                                   // tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(
@@ -265,10 +261,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                   // tableCellText(activity.customerBuildingName, width, height),
                                                   // tableCellText(activity.customerFloorNo, width, height),
                                                   // tableCellText(activity.customerRoomNo, width, height),
-                                                  tableCellText(activity.date,
-                                                      width, height),
-                                                  tableCellText(activity.time,
-                                                      width, height),
+
                                                   tableCellText(
                                                       activity.mainIssue,
                                                       width,
@@ -345,7 +338,6 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                               ),
                                                             ),
                                                             sizedBoxWT5,
-                                                            // Status change dropdown - only show when assigned to Customer Care
                                                             if (activity
                                                                     .assignedTo ==
                                                                 "Customer Care")
@@ -375,6 +367,13 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
+                                                  ),
+                                                  tableCellText(
+                                                    activity.statusActionDateTime.isEmpty
+                                                        ? "-"
+                                                        : activity.statusActionDateTime,
+                                                    width,
+                                                    height,
                                                   ),
                                                 ],
                                               );

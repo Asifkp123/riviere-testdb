@@ -69,6 +69,14 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                       ),
                                       SizedBox(
                                         width: width / 10,
+                                        child: Text("Added Date&Time",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
+                                        width: width / 10,
                                         child: Text("Call Type",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
@@ -78,22 +86,6 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                       SizedBox(
                                         width: width / 10,
                                         child: Text("Agent Name",
-                                            style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text("Date",
-                                            style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text("Time",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -132,6 +124,14 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                 scale: height / 125),
                                           ],
                                         ),
+                                      ),
+                                      SizedBox(
+                                        width: width / 9,
+                                        child: Text(" Date&Time",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
                                       Scrollbar(
                                         controller: verticalScrollCT,
@@ -205,9 +205,9 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                               2: FixedColumnWidth(width / 10),
                                               3: FixedColumnWidth(width / 10),
                                               4: FixedColumnWidth(width / 10),
-                                              5: FixedColumnWidth(width / 10),
-                                              6: FixedColumnWidth(width / 7),
-                                              7: FixedColumnWidth(width / 7.5),
+                                              5: FixedColumnWidth(width / 7),
+                                              6: FixedColumnWidth(width / 7.5),
+                                              7: FixedColumnWidth(width / 9),
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -229,6 +229,10 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           customHeight:
                                                           height / 15),
                                                       tableCellText(
+                                                          '${activity.date} ${activity.time}',
+                                                          width,
+                                                          height),
+                                                      tableCellText(
                                                           activity.callType,
                                                           width,
                                                           height),
@@ -236,10 +240,6 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           activity.agentName,
                                                           width,
                                                           height),
-                                                      tableCellText(activity.date,
-                                                          width, height),
-                                                      tableCellText(activity.time,
-                                                          width, height),
                                                       tableCellText(
                                                           activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
                                                               ? activity.assignedRoute
@@ -249,7 +249,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           width,
                                                           height),
                                                       tableCellText(
-                                                          activity.customerMessage,
+                                                          activity.customerMessage.isEmpty?"-":activity.customerMessage,
                                                           width,
                                                           height),
                                                       TableCell(
@@ -335,6 +335,10 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
+                                                      tableCellText(
+                                                          activity.statusActionDateTime.isEmpty?"-":activity.statusActionDateTime,
+                                                          width,
+                                                          height),
                                                     ],
                                                   );
                                                 }),

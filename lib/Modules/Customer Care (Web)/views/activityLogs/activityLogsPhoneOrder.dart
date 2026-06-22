@@ -590,14 +590,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 8,
-                                        //   child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
+                                        SizedBox(
+                                          width: width / 10,
+                                          child: Text("Date&Time",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Text("Agent Name",
@@ -606,38 +606,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 7,
-                                        //   child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 10,
-                                        //   child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9.5,
-                                        //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Building Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 8,
-                                        //   child: Text("Floor Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Text("Room Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        // ),
                                         SizedBox(
                                           width: width / 6,
                                           child: Text("Product",
@@ -654,40 +622,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        // Accessories headers
-                                        // ...val.accessoriesListNew.map((product) {
-                                        //   return SizedBox(
-                                        //     width: screenWidth / 9,
-                                        //     child: Text(
-                                        //       product.productName,
-                                        //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                        //       overflow: TextOverflow.ellipsis,
-                                        //     ),
-                                        //   );
-                                        // }).toList(),
-                                        // // Pet Bottles headers
-                                        // ...val.petBottlesListNew.map((product) {
-                                        //   return SizedBox(
-                                        //     width: screenWidth / 9,
-                                        //     child: Text(
-                                        //       product.productName,
-                                        //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                        //       overflow: TextOverflow.ellipsis,
-                                        //     ),
-                                        //   );
-                                        // }).toList(),
-                                        // // Five Gallon headers
-                                        // ...val.fiveGallonListNew.map((product) {
-                                        //   return SizedBox(
-                                        //     width: screenWidth / 9,
-                                        //     child: Text(
-                                        //       product.productName,
-                                        //       style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: screenWidth / 120),
-                                        //       overflow: TextOverflow.ellipsis,
-                                        //     ),
-                                        //   );
-                                        // }).toList(),
-                                        // Static headers
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Payment Type ",
@@ -704,23 +638,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: width / 120)),
                                         ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Date Of Order",
-                                              style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120)),
-                                        ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Time Of Order",
-                                              style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120)),
-                                        ),
-
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Assigned To",
@@ -796,6 +713,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                             ],
                                           ),
                                         ),
+                                        SizedBox(
+                                          width: width / 9,
+                                          child: Text("Date&Time",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -852,35 +777,35 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 0: FixedColumnWidth(
                                                     width / 19), // SL.No
                                                 1: FixedColumnWidth(
-                                                    width / 9), // Agent Name
+                                                    width / 10), // Date&Time
                                                 2: FixedColumnWidth(
-                                                    width / 6), // Product
+                                                    width / 9),  // Agent Name
                                                 3: FixedColumnWidth(
-                                                    width / 10), // Quantity
+                                                    width / 6),  // Product
                                                 4: FixedColumnWidth(
-                                                    width / 10), // Payment Type
+                                                    width / 10), // Quantity
                                                 5: FixedColumnWidth(
+                                                    width / 10), // Payment Type
+                                                6: FixedColumnWidth(
                                                     width / 10), // Urgent Order
-                                                6: FixedColumnWidth(width /
-                                                    10), // Date Of Order
-                                                7: FixedColumnWidth(width /
-                                                    10), // Time Of Order
-                                                8: FixedColumnWidth(
+                                                7: FixedColumnWidth(
                                                     width / 10), // Assigned To
-                                                9: FixedColumnWidth(
+                                                8: FixedColumnWidth(
                                                     width / 10), // Accepted By
-                                                10: FixedColumnWidth(width /
-                                                    10), // Date Of Delivery
-                                                11: FixedColumnWidth(width /
-                                                    10), // Time Of Delivery
-                                                12: FixedColumnWidth(
+                                                9: FixedColumnWidth(
+                                                    width / 10), // Date Of Delivery
+                                                10: FixedColumnWidth(
+                                                    width / 10), // Time Of Delivery
+                                                11: FixedColumnWidth(
                                                     width / 10), // Delivered By
-                                                13: FixedColumnWidth(width /
-                                                    9), // Customer Message
+                                                12: FixedColumnWidth(
+                                                    width / 9),  // Customer Message
+                                                13: FixedColumnWidth(
+                                                    width / 9),  // Remarks
                                                 14: FixedColumnWidth(
-                                                    width / 9), // Remarks
-                                                15: FixedColumnWidth(width /
-                                                    9), // Delivery Status
+                                                    width / 9),  // Delivery Status
+                                                15: FixedColumnWidth(
+                                                    width / 9),  // Status Date&Time
                                               },
                                               children: List.generate(
                                                   tValue.activityLogsList
@@ -926,6 +851,10 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         height,
                                                         customHeight:
                                                             height / 15),
+                                                    tableCellText(
+                                                        '${activity.date} ${activity.time}',
+                                                        width,
+                                                        height),
                                                     tableCellText(
                                                         activity.agentName,
                                                         width,
@@ -1079,10 +1008,6 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                             : "No",
                                                         width,
                                                         height),
-                                                    tableCellText(activity.date,
-                                                        width, height),
-                                                    tableCellText(activity.time,
-                                                        width, height),
                                                     tableCellText(
                                                         activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
                                                             ? activity.assignedRoute
@@ -1215,6 +1140,10 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
+                                                    tableCellText(
+                                                        activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                        width,
+                                                        height),
                                                   ],
                                                 );
                                               }),
