@@ -146,6 +146,7 @@ class ActivityModel {
   String shiftedLocation;
   List<dynamic>? shiftingDelivery;
   List<String> assignedExecutiveStaffName = [];
+  String statusActionDateTime = "-";
 
   ActivityModel(
     this.sl,
@@ -279,7 +280,8 @@ class ActivityModel {
     [this.acknowledgedBy = "-", this.acknowledgedAt = "-",
       this.cancelledById = "-", this.rescheduledByName = "-",
       this.rescheduledById = "-", this.orderNumber = "-",
-      this.shiftedLocation = "-", this.shiftingDelivery = const []]
+      this.shiftedLocation = "-", this.shiftingDelivery = const [],
+      this.statusActionDateTime = "-"]
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -290,59 +292,6 @@ class ActivityModel {
         ? map["SHIFTING_DELIVERY"]
         : (map["SHIFTING_DELIVERY"] != null ? [map["SHIFTING_DELIVERY"]] : []);
     // Debug logging for all fields
-    print("Firestore document data: $map");
-    print("ID: ${map["ID"]}");
-    print("CALL_TYPE: ${map["CALL_TYPE"]}");
-    print("COMPLAINT_BRIEF: ${map["COMPLAINT_BRIEF"]}");
-    print("CUSTOMER_ID: ${map["CUSTOMER_ID"]}");
-    print("CUSTOMER_MESSAGE: ${map["CUSTOMER_MESSAGE"]}");
-    print("CUSTOMER_NAME: ${map["CUSTOMER_NAME"]}");
-    print("CUSTOMER_PHONE_NUMBERS: ${map["CUSTOMER_PHONE_NUMBERS"]}");
-    print("REGION: ${map["REGION"]}");
-    print("ROUTE_NUMBER: ${map["ROUTE_NUMBER"]}");
-    print("FORWARDED_BY_ID: ${map["FORWARDED_BY_ID"]}");
-    print("ADDED_BY_NAME: ${map["ADDED_BY_NAME"]}");
-    print("ISSUE: ${map["ISSUE"]}");
-    print("ROLE: ${map["ROLE"]}");
-    print("BUILDING_NAME: ${map["BUILDING_NAME"]}");
-    print("CUSTOMER_CATEGORY: ${map["CUSTOMER_CATEGORY"]}");
-    print("DELIVARY_DAY: ${map["DELIVARY_DAY"]}");
-    print("FLOOR: ${map["FLOOR"]}");
-    print("ROOM_NUMBER: ${map["ROOM_NUMBER"]}");
-    print("ASSIGNED_TO: ${map["ASSIGNED_TO"]}");
-    print("DELIVERY_DAY: ${map["DELIVERY_DAY"]}");
-    print("DSR_IN_SHIFT: ${map["DSR_IN_SHIFT"]}");
-    print("LAND_MARK: ${map["LAND_MARK"]}");
-    print("SHIFTED_BUILDING_NAME: ${map["SHIFTED_BUILDING_NAME"]}");
-    print("SHIFTED_BUILDING_NUMBER: ${map["SHIFTED_BUILDING_NUMBER"]}");
-    print("SHIFTED_FLOOR: ${map["SHIFTED_FLOOR"]}");
-    print("SHIFTED_LAND_MARK: ${map["SHIFTED_LAND_MARK"]}");
-    print("SHIFTED_ROOM_NUMBER: ${map["SHIFTED_ROOM_NUMBER"]}");
-    print("SHIFTED_STREET_NAME: ${map["SHIFTED_STREET_NAME"]}");
-    print("SHIFTED_REGION: ${map["SHIFTED_REGION"]}");
-    print("SHIFTED_ROUTE: ${map["SHIFTED_ROUTE"]}");
-    print("DSR_BOTTLES: ${map["DSR_BOTTLES"]}");
-    print("LOCATION: ${map["LOCATION"]}");
-    print("STREET_NAME: ${map["STREET_NAME"]}");
-    print("MAIN_ROAD: ${map["MAIN_ROAD"]}");
-    print("CUSTOMER_STATUS: ${map["CUSTOMER_STATUS"]}");
-    print("PAYMENT_TYPE: ${map["PAYMENT_TYPE"]}");
-    print("NEW_REGION: ${map["NEW_REGION"]}");
-    print("NEW_ROUTE: ${map["NEW_ROUTE"]}");
-    print("NEW_CUSTOMERCATEGORY: ${map["NEW_CUSTOMERCATEGORY"]}");
-    print("NEW_BUILDINGNAME: ${map["NEW_BUILDINGNAME"]}");
-    print("NEW_CUSTOMERNAME: ${map["NEW_CUSTOMERNAME"]}");
-    print("CUSTOMER_PHONE: ${map["CUSTOMER_PHONE"]}");
-    print("SHIFTING_LOCATION: ${map["SHIFTING_LOCATION"]}");
-    print("CANCELLATION_REASON: ${map["CANCELLATION_REASON"]}");
-    print("SHIFTED_STREET_LAT: ${map["SHIFTED_STREET_LAT"]}");
-    print("SHIFTED_STREET_LONG: ${map["SHIFTED_STREET_LONG"]}");
-    print("SHIFTED_STATUS: ${map["SHIFTED_STATUS"]}");
-    print("VACATION_STATUS: ${map["VACATION_STATUS"]}");
-    print("CALLED_STATUS: ${map["CALLED_STATUS"]}");
-    print("COMPLAINT_STATUS: ${map["COMPLAINT_STATUS"]}");
-    print("DELIVERY_TIME: ${map["DELIVERY_TIME"]}");
-    print("CANCELLED_BY_NAME: ${map["CANCELLED_BY_NAME"]}");
 
     //doc id
     // String idValue = map["ID"]?.toString() ?? docId ?? "-";
@@ -350,10 +299,6 @@ class ActivityModel {
     String idValue =
         map["DOC_ID"]?.toString() ?? map["ID"]?.toString() ?? docId ?? "-";
 
-    print("🟡 FINAL idValue: $idValue");
-    print(
-        "🟡 RAW ACKNOWLEDGMENT_STATUS from map: ${map["ACKNOWLEDGMENT_STATUS"]}");
-    print("🟡 RAW REJECTION_REMARK from map: ${map["REJECTION_REMARK"]}");
 
     // Handle CREATED_AT (with ADDED_DATE / DATE fallback)
     String createdAt = "-";
@@ -811,18 +756,110 @@ class ActivityModel {
       deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
     }
 
-    print("🔴 acknowledgmentStatus: $acknowledgmentStatus");
-    print("🔴 rejectionRemark: $rejectionRemark");
-    print("🔴 docId: $idValue");
-    print(phoneOrderTransactionStatus + "asdadwdq2e1q2e12e12");
-    print(calledStatus);
-    print("calledStatus12131323123");
-    print(idValue);
-    print(addedByRoute);
+    String statusActionDateTime = "-";
+    String formatActionDateTime(dynamic value) {
+      if (value == null) return "-";
+      if (value is Timestamp) {
+        return DateFormat('dd-MM-yyyy hh:mm a').format(value.toDate());
+      }
+      if (value is DateTime) {
+        return DateFormat('dd-MM-yyyy hh:mm a').format(value);
+      }
+      if (value is String) {
+        String trimmed = value.trim();
+        if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+          return "-";
+        }
+        DateTime? parsed = DateTime.tryParse(trimmed);
+        if (parsed != null) {
+          return DateFormat('dd-MM-yyyy hh:mm a').format(parsed);
+        }
+        return trimmed;
+      }
+      return "-";
+    }
 
-    print(map["COMPLAINT_BRIEF"]);
-    print(map["SUB_ISSUE"]);
-    print("sderftgyhujiolp;");
+    String ct = map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
+    String pDeliveryStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
+    String cOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
+    String cStatus;
+    if ((ct == "PHONEORDER") &&
+        (pDeliveryStatus.toUpperCase() == "CANCELLED" ||
+            pDeliveryStatus.toUpperCase() == "RESCHEDULED")) {
+      cStatus = cOrderStatus != "-"
+          ? cOrderStatus
+          : (map["CALLED_STATUS"]?.toString() ?? "Pending");
+    } else {
+      cStatus = map["CALLED_STATUS"]?.toString() ?? "-";
+    }
+
+    String finalStatus = "PENDING";
+    switch (ct) {
+      case 'CALL_BACK':
+        finalStatus = cStatus;
+        break;
+      case 'TICKET':
+        finalStatus = map["CALL_TYPE_STATUS"]?.toString() ?? "PENDING";
+        break;
+      case 'PHONEORDER':
+        finalStatus = pDeliveryStatus == "-"
+            ? "Pending"
+            : (pDeliveryStatus.toUpperCase() == "CANCELLED"
+                ? "Cancelled"
+                : (pDeliveryStatus.toUpperCase() == "RESCHEDULED"
+                    ? "Rescheduled"
+                    : "Delivered"));
+        break;
+      case 'SHIFT_LOCATION':
+        finalStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
+        break;
+      case 'MARK VACATION':
+        finalStatus = map["VACATION_STATUS"]?.toString() ?? "-";
+        break;
+      case 'PRODUCT RETURN':
+        finalStatus = map["RETURN_STATUS"]?.toString() ?? "PENDING";
+        break;
+      case 'OTHERCALL':
+        finalStatus = map["CALL_TYPE_STATUS"]?.toString() ?? "PENDING";
+        break;
+      case 'NEW_CONNECTION':
+      case 'SERVICE_REQUEST':
+      case 'NEW CUSTOMER':
+        finalStatus = map["CUSTOMER_STATUS"]?.toString() ?? "-";
+        break;
+      case 'CANCELLED_ORDER':
+        finalStatus = cOrderStatus;
+        break;
+      default:
+        finalStatus = cStatus.isNotEmpty && cStatus != "-" ? cStatus : (map["CALL_TYPE_STATUS"]?.toString() ?? "PENDING");
+    }
+
+    String statusLower = finalStatus.trim().toLowerCase();
+
+    if (statusLower == "completed" || statusLower == "delivered") {
+      if (map["COMPLETED_BY_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["COMPLETED_BY_DATE"]);
+      } else if (map["CALLED_DATE"] != null && map["CALLED_DATE"] != "-" && map["CALLED_TIME"] != null && map["CALLED_TIME"] != "-") {
+        statusActionDateTime = "${map["CALLED_DATE"]} ${map["CALLED_TIME"]}";
+      }
+    } else if (statusLower == "rescheduled") {
+      if (map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] != null) {
+        statusActionDateTime = formatActionDateTime(map["PHONE_ORDER_RESCHEDULED_DATE_TIME"]);
+      } else if (map["RESCHEDULED_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["RESCHEDULED_DATE"]);
+      } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["PHONE_ORDER_RESCHEDULED_DATE"]);
+      }
+    } else if (statusLower == "cancelled") {
+      if (map["CANCELLED_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["CANCELLED_DATE"]);
+      }
+    } else if (statusLower == "pending") {
+      if (rawCreatedAt != null) {
+        statusActionDateTime = formatActionDateTime(rawCreatedAt);
+      }
+    }
+
 
     final activity = ActivityModel(
       sl,
@@ -972,6 +1009,7 @@ class ActivityModel {
       orderNumber,
       map["SHIFTED_LOCATION"]?.toString() ?? "-",
       shiftingDelivery,
+      statusActionDateTime,
     );
     activity.assignedExecutiveStaffName = map["ASSIGNED_EXECUTIVE_STAFF_NAME"] is List
         ? List<String>.from(map["ASSIGNED_EXECUTIVE_STAFF_NAME"])

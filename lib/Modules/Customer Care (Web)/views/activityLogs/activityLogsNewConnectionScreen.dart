@@ -598,7 +598,14 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-
+                                    SizedBox(
+                                      width: width / 10,
+                                      child: Text("Date&Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
                                     SizedBox(
                                       width: width / 9,
                                       child: Text("Agent Name",
@@ -639,14 +646,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
                                     SizedBox(
                                       width: width / 9.5,
                                       child: Text("Service Day",
@@ -679,31 +678,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-
-                                    // SizedBox(
-                                    //   width: width / 8.5,
-                                    //   child: Text("Complaint", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    // SizedBox(
-                                    //   width: width / 9,
-                                    //   child: Text("Complaint brief", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Date",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text("Time",
-                                          style: GoogleFonts.poppins(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: width / 120)),
-                                    ),
                                     SizedBox(
                                       width: width / 10,
                                       child: Text("Assigned To",
@@ -712,10 +686,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w500,
                                               fontSize: width / 120)),
                                     ),
-                                    // SizedBox(
-                                    //   width: width / 8,
-                                    //   child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    // ),
                                     SizedBox(
                                       width: width / 9,
                                       child: Row(
@@ -733,6 +703,14 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                               scale: height / 125),
                                         ],
                                       ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 9,
+                                      child: Text(" Date&Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                   ],
                                 ),
@@ -791,41 +769,20 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(
-                                                  width / 19), // SL.No
-
-                                              1: FixedColumnWidth(
-                                                  width / 9), // Agent Name
-                                              2: FixedColumnWidth(
-                                                  width / 8), // Region
-                                              3: FixedColumnWidth(
-                                                  width / 9), // Route
-                                              4: FixedColumnWidth(
-                                                  width / 7), // Customer Type
-                                              5: FixedColumnWidth(
-                                                  width / 10), // Customer Name
-                                              // 6: FixedColumnWidth(width / 9), // Customer ID
-                                              // 7: FixedColumnWidth(width / 9), // Mobile Number
-                                              6: FixedColumnWidth(
-                                                  width / 9.5), // Service Day
-                                              7: FixedColumnWidth(
-                                                  width / 9.5), // Building Name
-                                              8: FixedColumnWidth(
-                                                  width / 9), // Floor Number
-                                              9: FixedColumnWidth(
-                                                  width / 8), // Room Number
-                                              // 2: FixedColumnWidth(width / 8.5), // Complaint
-                                              // 3: FixedColumnWidth(width / 9), // Complaint Category
-                                              10: FixedColumnWidth(
-                                                  width / 9), //  Date
-                                              11: FixedColumnWidth(
-                                                  width / 7), //  Time
-
-                                              12: FixedColumnWidth(
-                                                  width / 10), // Assigned To
-                                              // 7: FixedColumnWidth(width / 8), // Customer Message
-                                              13: FixedColumnWidth(
-                                                  width / 9), // Customer Status
+                                              0: FixedColumnWidth(width / 19), // SL.No
+                                              1: FixedColumnWidth(width / 10), // Date&Time
+                                              2: FixedColumnWidth(width / 9), // Agent Name
+                                              3: FixedColumnWidth(width / 8), // Region
+                                              4: FixedColumnWidth(width / 9), // Route
+                                              5: FixedColumnWidth(width / 7), // Customer Type
+                                              6: FixedColumnWidth(width / 10), // Customer Name
+                                              7: FixedColumnWidth(width / 9.5), // Service Day
+                                              8: FixedColumnWidth(width / 9.5), // Building Name
+                                              9: FixedColumnWidth(width / 9), // Floor Number
+                                              10: FixedColumnWidth(width / 8), // Room Number
+                                              11: FixedColumnWidth(width / 10), // Assigned To
+                                              12: FixedColumnWidth(width / 9), // Customer Status
+                                              13: FixedColumnWidth(width / 9), // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -846,7 +803,10 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                       height,
                                                       customHeight:
                                                           height / 15),
-
+                                                  tableCellText(
+                                                      '${activity.date} ${activity.time}',
+                                                      width,
+                                                      height),
                                                   tableCellText(
                                                       activity.agentName ??
                                                           "N/A",
@@ -872,8 +832,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                           "N/A",
                                                       width,
                                                       height),
-                                                  // tableCellText(activity.customerId ?? "N/A", width, height),
-                                                  // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   tableCellText(
                                                       _getSafeListAsString(activity
                                                               .customerDeliveryDay) ??
@@ -895,17 +853,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                           "N/A",
                                                       width,
                                                       height),
-                                                  // tableCellText(activity.mainIssue ?? "N/A", width, height),
-                                                  // tableCellText(activity.complaintBrief ?? "N/A", width, height),
-                                                  tableCellText(
-                                                      activity.date ?? "N/A",
-                                                      width,
-                                                      height),
-                                                  tableCellText(
-                                                      activity.time ?? "N/A",
-                                                      width,
-                                                      height),
-
                                                   tableCellText(
                                                       activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
                                                           ? activity.assignedRoute
@@ -914,7 +861,6 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                           : '',
                                                       width,
                                                       height),
-                                                  // tableCellText(activity.customerMessage ?? "N/A", width, height),
                                                   TableCell(
                                                     child: Container(
                                                       alignment:
@@ -984,6 +930,10 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
+                                                  tableCellText(
+                                                      activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
+                                                      width,
+                                                      height),
                                                 ],
                                               );
                                             }),
