@@ -9,6 +9,7 @@ import 'package:universal_html/html.dart' as html;
 
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../models/adminModels.dart';
+import '../models/cancelled_dsr_model.dart';
 import '../models/coupon_customers_model.dart';
 import '../models/coupon_redemption_model.dart';
 import '../models/lost_adjustment_model.dart';
@@ -448,22 +449,34 @@ class ReportsProvider with ChangeNotifier {
       List<String> filtersList = [];
 
       // Region filter
-      if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "Region" &&
+          regionQuery != "All") {
         filtersList.add('REGION:"$regionQuery"');
       }
 
       // Route filter
-      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "All") {
         filtersList.add('ROUTE_NUMBER:"$routeQuery"');
       }
 
       // Customer category filter
-      if (customerCategoryQuery != null && customerCategoryQuery.isNotEmpty && customerCategoryQuery != "Customer Type" && customerCategoryQuery != "All") {
+      if (customerCategoryQuery != null &&
+          customerCategoryQuery.isNotEmpty &&
+          customerCategoryQuery != "Customer Type" &&
+          customerCategoryQuery != "All") {
         filtersList.add('CUSTOMER_CATEGORY:"$customerCategoryQuery"');
       }
 
       // Delivery day filter
-      if (serviceDayQuery != null && serviceDayQuery.isNotEmpty && serviceDayQuery != "Service Day" && serviceDayQuery != "All") {
+      if (serviceDayQuery != null &&
+          serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All") {
         filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
       }
 
@@ -509,8 +522,10 @@ class ReportsProvider with ChangeNotifier {
           final models = CouponCustomersModel.fromMap(mapped);
           for (var model in models) {
             // Apply in-memory coupon name filter if set
-            if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
-              if (model.couponName.trim().toLowerCase() != couponNameQuery.trim().toLowerCase()) {
+            if (couponNameQuery != 'Coupon Name' &&
+                couponNameQuery.isNotEmpty) {
+              if (model.couponName.trim().toLowerCase() !=
+                  couponNameQuery.trim().toLowerCase()) {
                 continue;
               }
             }
@@ -2892,6 +2907,540 @@ class ReportsProvider with ChangeNotifier {
       debugPrint("Algolia search error for CouponRedemptionReport: $e\n$st");
 
       return [];
+    }
+  }
+
+  // ==========================================
+  // CANCELLED DSR REPORT SECTION
+  // ==========================================
+
+  bool isLoadingCancelledDsrReport = false;
+  bool isUsingAlgoliaForCancelledDsrReport = false;
+  int cancelledDsrReportPageSize = 50;
+  int cancelledDsrReportCurrentPageIndex = 0;
+  int cancelledDsrReportTotalPages = 0;
+  int cancelledDsrReportDocCount = 0;
+
+  List<CancelledDsrReportModel> cancelledDsrReportList = [];
+  List<CancelledDsrReportModel> filteredCancelledDsrReportList = [];
+  TextEditingController cancelledDsrSearchQuery = TextEditingController();
+  String selectedServiceDayForCancelledDsr = "Service Day";
+
+  void setSelectedServiceDayForCancelledDsr(String day) {
+    selectedServiceDayForCancelledDsr = day;
+    notifyListeners();
+  }
+
+  void assignCancelledDsrSerialNumbers(List<CancelledDsrReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
+  }
+
+  void _processFetchedDataForCancelledDsr(
+      List<CancelledDsrReportModel> results) {
+    cancelledDsrReportList = results;
+    filteredCancelledDsrReportList =
+        List<CancelledDsrReportModel>.from(results);
+    notifyListeners();
+  }
+
+  bool hasCancelledDsrActiveFilters({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      fromDate,
+      toDate,
+    ].any((e) =>
+        e != null &&
+        e.toString().trim().isNotEmpty &&
+        e.toString() != "Region" &&
+        e.toString() != "Route" &&
+        e.toString() != "Customer Type" &&
+        e.toString() != "Service Day");
+  }
+
+  static final SearchClient _cancelledDsrClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '2892b1a8200c1d1940f26be9561846f2',
+  );
+
+  Future<List<CancelledDsrReportModel>> searchCancelledDsr({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+    int? hitsPerPage,
+  }) async {
+    try {
+      final filterableFields = <String, dynamic?>{
+        'REGION': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
+        'ROUTE': (routeQuery != null &&
+                routeQuery.trim().isNotEmpty &&
+                routeQuery != "Route")
+            ? routeQuery
+            : null,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+                ? customerTypeQuery
+                : null,
+        'SERVICE_DAY':
+            (serviceDayQuery != null && serviceDayQuery != "Service Day")
+                ? serviceDayQuery
+                : null,
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('CANCELLED_DATE >= $from AND CANCELLED_DATE <= $to');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      final searchParams = SearchForHits(
+        indexName: 'cancel dsr',
+        query: queryText?.trim() ?? '',
+        hitsPerPage: hitsPerPage ?? cancelledDsrReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _cancelledDsrClient.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      if (hits.isNotEmpty) {
+        if (hitsPerPage == null) {
+          cancelledDsrReportDocCount = result['nbHits'] ?? hits.length;
+          cancelledDsrReportTotalPages = result['nbPages'] ?? 1;
+          cancelledDsrReportCurrentPageIndex = result['page'] ?? 0;
+        }
+
+        return hits
+            .map((hit) => CancelledDsrReportModel.fromMap(
+                  Map<String, dynamic>.from(hit as Map),
+                ))
+            .toList();
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia CancelledDsr search error: $e\n$st");
+    }
+
+    // FALLBACK TO FIRESTORE DIRECT QUERY (WITH IN-MEMORY FILTERING & SORTING)
+    try {
+      debugPrint("🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
+      final querySnapshot = await db.collection("CANCELLED_DSR").get();
+      List<CancelledDsrReportModel> list = [];
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        // 1. Region filter
+        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+          if (data['REGION'] != regionQuery) {
+            continue;
+          }
+        }
+
+        // 2. Route filter
+        if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+          if (data['ROUTE'] != routeQuery) {
+            continue;
+          }
+        }
+
+        // 3. Service day filter
+        if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery.isNotEmpty) {
+          final serviceDays = data['SERVICE_DAY'];
+          if (serviceDays is List) {
+            if (!serviceDays.contains(serviceDayQuery)) {
+              continue;
+            }
+          } else if (serviceDays is String) {
+            if (!serviceDays.contains(serviceDayQuery)) {
+              continue;
+            }
+          } else {
+            continue;
+          }
+        }
+
+        // 4. Date filter
+        final rawDate = data['CANCELLED_DATE'];
+        DateTime? cancelledDate;
+        if (rawDate is Timestamp) {
+          cancelledDate = rawDate.toDate();
+        } else if (rawDate is int) {
+          cancelledDate = DateTime.fromMillisecondsSinceEpoch(rawDate);
+        } else if (rawDate is String) {
+          cancelledDate = DateTime.tryParse(rawDate);
+        }
+
+        if (fromDate != null && toDate != null) {
+          if (cancelledDate == null) continue;
+          final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          if (cancelledDate.isBefore(startOfDay) || cancelledDate.isAfter(endOfDay)) {
+            continue;
+          }
+        }
+
+        final model = CancelledDsrReportModel.fromMap(data);
+
+        // 5. Query text search (name, code/id, phone no)
+        if (queryText != null && queryText.isNotEmpty) {
+          final queryLower = queryText.toLowerCase();
+          final nameMatch = model.customerName.toLowerCase().contains(queryLower);
+          final codeMatch = model.customerCode.toLowerCase().contains(queryLower);
+          final idMatch = model.customerId.toLowerCase().contains(queryLower);
+          final phoneMatch = model.customerPhone.toLowerCase().contains(queryLower);
+          if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) {
+            continue;
+          }
+        }
+
+        // 6. Customer type (classification)
+        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+          final docCategory = data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
+          if (docCategory.toString().toLowerCase() != customerTypeQuery.toLowerCase()) {
+            continue;
+          }
+        }
+
+        list.add(model);
+      }
+
+      // Sort by cancelled date descending
+      list.sort((a, b) => b.cancelledDate.compareTo(a.cancelledDate));
+
+      final finalHitsPerPage = hitsPerPage ?? cancelledDsrReportPageSize;
+      if (hitsPerPage == null) {
+        cancelledDsrReportDocCount = list.length;
+        cancelledDsrReportTotalPages = (list.length / finalHitsPerPage).ceil();
+        if (cancelledDsrReportTotalPages == 0) cancelledDsrReportTotalPages = 1;
+        cancelledDsrReportCurrentPageIndex = page;
+      }
+
+      final startIdx = page * finalHitsPerPage;
+      if (startIdx >= list.length) {
+        return [];
+      }
+      final endIdx = (startIdx + finalHitsPerPage) < list.length ? (startIdx + finalHitsPerPage) : list.length;
+      return list.sublist(startIdx, endIdx);
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error: $e\n$st");
+      return [];
+    }
+  }
+
+  Future<void> fetchInitialCancelledDsrReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingCancelledDsrReport = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasCancelledDsrActiveFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgoliaForCancelledDsrReport = false;
+        cancelledDsrReportList.clear();
+        filteredCancelledDsrReportList.clear();
+        cancelledDsrReportCurrentPageIndex = 0;
+        cancelledDsrReportTotalPages = 0;
+        cancelledDsrReportDocCount = 0;
+      } else {
+        isUsingAlgoliaForCancelledDsrReport = true;
+        cancelledDsrReportCurrentPageIndex = 0;
+
+        final results = await searchCancelledDsr(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+
+        assignCancelledDsrSerialNumbers(results, start: 1);
+        _processFetchedDataForCancelledDsr(results);
+      }
+    } finally {
+      isLoadingCancelledDsrReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCancelledDsrReportAtPage(
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (!isUsingAlgoliaForCancelledDsrReport) return;
+    if (pageIndex < 0 || pageIndex >= cancelledDsrReportTotalPages) return;
+
+    isLoadingCancelledDsrReport = true;
+    notifyListeners();
+
+    try {
+      final results = await searchCancelledDsr(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignCancelledDsrSerialNumbers(results,
+          start: pageIndex * cancelledDsrReportPageSize + 1);
+      cancelledDsrReportCurrentPageIndex = pageIndex;
+      _processFetchedDataForCancelledDsr(results);
+    } finally {
+      isLoadingCancelledDsrReport = false;
+      notifyListeners();
+    }
+  }
+
+  void refreshCancelledDsrReport(AdminProvider adPro) {
+    adPro.selectedRegionForCustomerReport = "Region";
+    adPro.setSelectedRouteForCustomerReport("Route");
+    adPro.selectedCustomerTypeForReport = "Customer Type";
+    adPro.fromCustomerReportDate = null;
+    adPro.toCustomerReportDate = null;
+
+    selectedServiceDayForCancelledDsr = "Service Day";
+    cancelledDsrSearchQuery.clear();
+    cancelledDsrReportList.clear();
+    filteredCancelledDsrReportList.clear();
+    cancelledDsrReportCurrentPageIndex = 0;
+    cancelledDsrReportTotalPages = 0;
+    cancelledDsrReportDocCount = 0;
+    isUsingAlgoliaForCancelledDsrReport = false;
+    notifyListeners();
+  }
+
+  bool _isDownloadingCancelledDsrExcel = false;
+
+  Future<void> exportAllCancelledDsrExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloadingCancelledDsrExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingCancelledDsrExcel = true;
+    notifyListeners();
+
+    try {
+      List<CancelledDsrReportModel> allData = [];
+      int page = 0;
+      bool hasMore = true;
+
+      while (hasMore) {
+        final results = await searchCancelledDsr(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: page,
+          hitsPerPage: 100,
+        );
+
+        allData.addAll(results);
+
+        if (results.length < 100) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      }
+
+      assignCancelledDsrSerialNumbers(allData, start: 1);
+
+      final excel = Excel.createExcel();
+      final customSheet = excel['Sheet1'];
+
+      // Headers
+      final headers = [
+        'SL',
+        'Cancelled Date',
+        'Region',
+        'Route',
+        'Customer Code',
+        'Customer ID',
+        'Customer Name',
+        'Customer Phone',
+        'Location',
+        'Building Name',
+        'Building Number',
+        'Room',
+        'Service Day',
+        'Cancelled Reason',
+        'Cancelled Staff',
+      ];
+
+      // Header styling
+      for (int i = 0; i < headers.length; i++) {
+        final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: 3,
+          ),
+        );
+
+        cell.value = headers[i];
+        cell.cellStyle = CellStyle(
+          bold: true,
+          horizontalAlign: HorizontalAlign.Center,
+          backgroundColorHex: "#D9D9D9",
+        );
+      }
+
+      // Fill data rows
+      int row = 4;
+      for (var item in allData) {
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = item.serialNo ?? '';
+        customSheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+                .value =
+            DateFormat('dd/MM/yyyy hh:mm a').format(item.cancelledDate);
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = item.region;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = item.route;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+            .value = item.customerCode;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+            .value = item.customerId;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+            .value = item.customerName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+            .value = item.customerPhone;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+            .value = item.location;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+            .value = item.buildingName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+            .value = item.buildingNumber;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+            .value = item.room;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+            .value = item.serviceDay.join(', ');
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+            .value = item.cancelledReason;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+            .value = item.cancelledStaff;
+        row++;
+      }
+
+      // Column widths auto fit
+      for (int i = 0; i < headers.length; i++) {
+        customSheet.setColAutoFit(i);
+      }
+
+      // Download Excel
+      final bytes = excel.encode();
+
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "cancelled_dsr_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      }
+      debugPrint("✅ Cancelled DSR Excel downloaded");
+    } catch (e, st) {
+      debugPrint("❌ Excel export error for Cancelled DSR: $e\n$st");
+    } finally {
+      _isDownloadingCancelledDsrExcel = false;
+      notifyListeners();
     }
   }
 }

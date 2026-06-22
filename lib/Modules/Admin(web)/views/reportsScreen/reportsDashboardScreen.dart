@@ -30,6 +30,7 @@ import 'existing_customers_screen.dart';
 import 'lost_adjustment_report_screen.dart';
 import '../../../../Modules/Branch Manager (web)/views/HomeScreen/ReportScreen/pricerequestreport.dart';
 import '../../../../Modules/Branch Manager (web)/views/HomeScreen/ReportScreen/focrequestreport.dart';
+import 'dsrCancelledReportScreen.dart';
 
 class ReportsDashboardScreen extends StatelessWidget {
   final List<Widget> sections = [
@@ -67,6 +68,7 @@ class ReportsDashboardScreen extends StatelessWidget {
     LostAdjustmentReportScreen(),
     PriceRequestReportBM(),
     FOCReportBM(),
+    DsrCancelledReportScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
