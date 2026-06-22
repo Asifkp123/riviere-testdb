@@ -76,7 +76,7 @@ class _KeyboardManagerState
               !isF2Pressed) {
             _loadDesignation();
             isF2Pressed = true;
-            print("F2 clicked at designation $designation");
+            print(" F2 clicked at designation $designation");
             if (designation == "customer care") {
               openAdvancedSearchWindow();
             }
