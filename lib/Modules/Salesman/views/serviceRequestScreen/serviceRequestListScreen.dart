@@ -586,6 +586,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       });
                                       break;
                                     case "SHIFT_LOCATION":
+                                      if (myTicketModelSm.shiftedRoute == null ||
+                                          myTicketModelSm.shiftedRoute!.trim().isEmpty) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            content: Text("Shifted route is empty. Cannot proceed."),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        break;
+                                      }
+
                                       var customerDetailsModel =
                                           await salesmanPro.getCustomerDetails(
                                               myTicketModelSm.customerId);

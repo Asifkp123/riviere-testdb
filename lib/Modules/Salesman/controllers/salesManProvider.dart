@@ -8518,7 +8518,8 @@ class SalesManProvider extends ChangeNotifier {
       removeCustomerFromFilter(customerData.customerId);
 
       String routeForStockCalculation = customerData.route;
-
+print(routeForStockCalculation);
+print("routeForStockCalculation");
       if (callType == "PRODUCT RETURN" && ticketData != null) {
         routeForStockCalculation = ticketData.assignedRoute;
       }
@@ -14558,6 +14559,9 @@ class SalesManProvider extends ChangeNotifier {
     String billDate,
     // String billDate,
   ) async {
+
+    print(routeNumber);
+    print("routeNumber123");
     try {
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
       final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
