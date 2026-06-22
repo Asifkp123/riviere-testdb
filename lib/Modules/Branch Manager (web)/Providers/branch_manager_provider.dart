@@ -20,6 +20,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:universal_html/html.dart' as html;
 import '../../../Constants/my_functions.dart';
 import '../../../Models/allStoreDetailsModel.dart';
 import '../../../Models/newProductModel.dart';
@@ -12891,10 +12892,20 @@ class BranchManagerProvider extends ChangeNotifier {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
+    // Title Row
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .value = 'Complaints Report';
+
+    if (fromCustomerReportDate != null && toCustomerReportDate != null) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+          .value =
+          'Date Range: ${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}';
+    }
+
     final headers = [
+      'Sl',
       'Region',
       'Route',
       'Customer Type',
@@ -12908,69 +12919,92 @@ class BranchManagerProvider extends ChangeNotifier {
       'Complaint Brief',
       'Status',
     ];
+
+    // Style headers
     for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
+      final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
+      );
     }
 
+    // Fill Data
     var row = 4;
-    for (var settlement in filterComplaintReportList) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.region;
+    for (int idx = 0; idx < filterComplaintReportList.length; idx++) {
+      final settlement = filterComplaintReportList[idx];
+
+      final raisedDate = settlement.ticketRaisedDate != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(settlement.ticketRaisedDate!)
+          : '';
 
       customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = (idx + 1).toString();
+      customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.routeNumber;
+          .value = settlement.region ?? '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.customerType;
+          .value = settlement.routeNumber ?? '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.customerName;
+          .value = settlement.customerType ?? '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.customerId;
+          .value = settlement.customerName ?? '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.customerPhone;
+          .value = settlement.customerId ?? '';
       customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-              .value =
-          settlement.ticketRaisedDate != null
-              ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
-              : '';
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerPhone ?? '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.complaintCategory;
+          .value = raisedDate;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.assignedStaff;
+          .value = settlement.complaintCategory ?? '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.assignedToStaffName.isNotEmpty ? settlement.assignedToStaffName.join('; ') : '';
+          .value = settlement.assignedStaff ?? '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.complaintBrief;
+          .value = settlement.assignedToStaffName.isNotEmpty
+              ? settlement.assignedToStaffName.join('; ')
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.status;
+          .value = settlement.complaintBrief ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.status ?? '';
+
       row++;
+    }
+
+    // Auto-fit column widths to prevent truncation and "###" symbols in Excel
+    for (int i = 0; i < headers.length; i++) {
+      customSheet.setColAutoFit(i);
     }
 
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        // final blob = html.Blob([
-        //   bytes
-        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download", "complaint_report.xlsx")
-        //   ..click();
-        // html.Url.revokeObjectUrl(url);
-      } else if (bytes != null) {}
+        final fileName =
+            "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
     } catch (e) {
       print('Error generating Excel: $e');
     }

@@ -28744,13 +28744,21 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> downloadFilteredComplaintReportAsExcel() async {
-    final csvBuffer = StringBuffer();
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
 
-    // ---- TITLE ----
-    csvBuffer.writeln('Complaints Report');
-    csvBuffer.writeln();
+    // Title Row
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Complaints Report';
 
-    // ---- HEADERS ----
+    if (fromCustomerReportDate != null && toCustomerReportDate != null) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+          .value =
+          'Date Range: ${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}';
+    }
+
     final headers = [
       'Sl',
       'Region',
@@ -28766,56 +28774,94 @@ class AdminProvider with ChangeNotifier {
       'Complaint Brief',
       'Status',
     ];
-    csvBuffer.writeln(headers.join(','));
 
-    // ---- ROWS ----
-    for (var settlement in filterComplaintReportList) {
-      final raisedDate = settlement.ticketRaisedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
-          : '';
-
-      final row = [
-        settlement.serialNumber.toString() ?? '',
-        settlement.region ?? '',
-        settlement.routeNumber ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        raisedDate,
-        settlement.complaintCategory ?? '',
-        settlement.assignedStaff ?? '',
-        settlement.assignedToStaffName.isNotEmpty ? settlement.assignedToStaffName.join('; ') : '',
-        settlement.complaintBrief ?? '',
-        settlement.status ?? '',
-      ];
-      csvBuffer.writeln(
-        row.map((e) => e.toString().replaceAll(',', ';')).join(','),
+    // Style headers
+    for (var i = 0; i < headers.length; i++) {
+      final cell = customSheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
       );
     }
 
-    // ---- DOWNLOAD CSV (WEB) ----
+    // Fill Data
+    var row = 4;
+    for (int idx = 0; idx < filterComplaintReportList.length; idx++) {
+      final settlement = filterComplaintReportList[idx];
+
+      final raisedDate = settlement.ticketRaisedDate != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(settlement.ticketRaisedDate!)
+          : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = (idx + 1).toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.region ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.routeNumber ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.customerType ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.customerName ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.customerId ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerPhone ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = raisedDate;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.complaintCategory ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.assignedStaff ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.assignedToStaffName.isNotEmpty
+              ? settlement.assignedToStaffName.join('; ')
+              : '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.complaintBrief ?? '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.status ?? '';
+
+      row++;
+    }
+
+    // Auto-fit column widths to prevent truncation and "###" symbols in Excel
+    for (int i = 0; i < headers.length; i++) {
+      customSheet.setColAutoFit(i);
+    }
+
     try {
-      if (kIsWeb) {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
         final fileName =
-            "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-        // UTF-8 BOM for Excel compatibility
-        final bom = [0xEF, 0xBB, 0xBF];
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
-
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
+            "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
-
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", fileName)
           ..click();
-
         html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      print('Error generating CSV: $e');
+      print('Error generating Excel: $e');
     }
   }
 

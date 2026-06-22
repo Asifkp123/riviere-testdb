@@ -5,11 +5,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart' hide FirestorePaginationWidget;
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart'
+    hide FirestorePaginationWidget;
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/reports_provider.dart';
 
@@ -19,7 +21,8 @@ class DsrCancelledReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Container(
@@ -37,7 +40,8 @@ class DsrCancelledReportScreen extends StatelessWidget {
               children: [
                 // Header section
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     boxShadow: [
@@ -63,7 +67,8 @@ class DsrCancelledReportScreen extends StatelessWidget {
                               child: Center(
                                 child: InkWell(
                                   onTap: () {
-                                    sidebarProvider.toggleReportSidebarVisibility();
+                                    sidebarProvider
+                                        .toggleReportSidebarVisibility();
                                   },
                                   child: Image.asset(
                                     'assets/arrow-right-double.png',
@@ -93,7 +98,8 @@ class DsrCancelledReportScreen extends StatelessWidget {
                       Container(
                         width: 250,
                         decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.all(Radius.circular(30.0)),
+                          borderRadius:
+                              const BorderRadius.all(Radius.circular(30.0)),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.grey.withOpacity(0.5),
@@ -115,18 +121,22 @@ class DsrCancelledReportScreen extends StatelessWidget {
                             ),
                             border: OutlineInputBorder(
                               borderSide: BorderSide(color: grey),
-                              borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(30.0)),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(color: grey),
-                              borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(30.0)),
                             ),
                             disabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(color: grey),
-                              borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(30.0)),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(30.0)),
                             ),
                           ),
                         ),
@@ -161,9 +171,13 @@ class DsrCancelledReportScreen extends StatelessWidget {
                                 child: Text(
                                   adminPro.fromCustomerReportDate != null &&
                                           adminPro.toCustomerReportDate != null
-                                      ? (DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!) ==
-                                              DateFormat('dd/MM/yyyy').format(adminPro.toCustomerReportDate!)
-                                          ? DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!)
+                                      ? (DateFormat('dd/MM/yyyy').format(adminPro
+                                                  .fromCustomerReportDate!) ==
+                                              DateFormat('dd/MM/yyyy').format(
+                                                  adminPro
+                                                      .toCustomerReportDate!)
+                                          ? DateFormat('dd/MM/yyyy').format(
+                                              adminPro.fromCustomerReportDate!)
                                           : '${DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adminPro.toCustomerReportDate!)}')
                                       : 'Select Date Range',
                                   style: const TextStyle(
@@ -205,8 +219,10 @@ class DsrCancelledReportScreen extends StatelessWidget {
                           ),
                           child: DropdownButtonExample(
                             options: adminPro.regionListForRepost,
-                            initialValue: adminPro.selectedRegionForCustomerReport,
-                            onChanged: (region) => adminPro.onRegionChangedServiceAgreement(region),
+                            initialValue:
+                                adminPro.selectedRegionForCustomerReport,
+                            onChanged: (region) => adminPro
+                                .onRegionChangedServiceAgreement(region),
                           ),
                         ),
                       ),
@@ -228,23 +244,27 @@ class DsrCancelledReportScreen extends StatelessWidget {
                             ],
                           ),
                           child: CustomAutocomplete(
-                            key: ValueKey(adminPro.selectedRegionForCustomerReport),
+                            key: ValueKey(
+                                adminPro.selectedRegionForCustomerReport),
                             showTitle: false,
                             onChanged: (v) {
                               if (v.isNotEmpty) {
                                 adminPro.setSelectedRouteForCustomerReport(v);
                               } else {
-                                adminPro.setSelectedRouteForCustomerReport('Route');
+                                adminPro
+                                    .setSelectedRouteForCustomerReport('Route');
                               }
                             },
                             title: "",
                             hintText: "Routes",
                             hintTextSize: 14,
                             hintTextColor: black1111,
-                            options: adminPro.getRoutesByRegion(context, adminPro.selectedRegionForCustomerReport),
+                            options: adminPro.getRoutesByRegion(context,
+                                adminPro.selectedRegionForCustomerReport),
                             onSelected: (String? selection) {
                               if (selection != null) {
-                                adminPro.setSelectedRouteForCustomerReport(selection);
+                                adminPro.setSelectedRouteForCustomerReport(
+                                    selection);
                               }
                             },
                             borderRadius: 30,
@@ -266,24 +286,30 @@ class DsrCancelledReportScreen extends StatelessWidget {
                           if (!reportsPro.isUsingAlgoliaForCancelledDsrReport) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text("Please search or filter data before exporting!"),
+                                content: Text(
+                                    "Please search or filter data before exporting!"),
                                 backgroundColor: Colors.orange,
                               ),
                             );
                             return;
                           }
                           reportsPro.exportAllCancelledDsrExcel(
-                            queryText: reportsPro.cancelledDsrSearchQuery.text.trim(),
-                            regionQuery: adminPro.selectedRegionForCustomerReport,
+                            queryText:
+                                reportsPro.cancelledDsrSearchQuery.text.trim(),
+                            regionQuery:
+                                adminPro.selectedRegionForCustomerReport,
                             routeQuery: adminPro.selectedRouteNoForReport,
-                            customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-                            serviceDayQuery: reportsPro.selectedServiceDayForCancelledDsr,
+                            customerTypeQuery:
+                                adminPro.selectedCustomerTypeForReport,
+                            serviceDayQuery:
+                                reportsPro.selectedServiceDayForCancelledDsr,
                             fromDate: adminPro.fromCustomerReportDate,
                             toDate: adminPro.toCustomerReportDate,
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 12),
                           decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(30),
@@ -316,41 +342,10 @@ class DsrCancelledReportScreen extends StatelessWidget {
 
                 // Second row of filters
                 Padding(
-                  padding: const EdgeInsets.only(left: 16.0, bottom: 16.0, right: 16.0),
+                  padding: const EdgeInsets.only(
+                      left: 16.0, bottom: 16.0, right: 16.0),
                   child: Row(
                     children: [
-                      // Customer Type
-                      Container(
-                        width: 200,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.5),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: DropdownServiceAgreement(
-                          options: const [
-                            'Customer Type',
-                            'Residence Customer',
-                            'Corporate customer',
-                            'Watchman',
-                            'Shop',
-                          ],
-                          value: adminPro.selectedCustomerTypeForReport,
-                          onChanged: (String? selection) {
-                            if (selection != null) {
-                              adminPro.setSelecteedCustomerTypeForCustomerReport(selection);
-                            }
-                          },
-                        ),
-                      ),
-                      sizedBoxWT10,
-
                       // Service Days (All days except Friday)
                       Container(
                         width: 200,
@@ -378,7 +373,8 @@ class DsrCancelledReportScreen extends StatelessWidget {
                           value: reportsPro.selectedServiceDayForCancelledDsr,
                           onChanged: (String? selection) {
                             if (selection != null) {
-                              reportsPro.setSelectedServiceDayForCancelledDsr(selection);
+                              reportsPro.setSelectedServiceDayForCancelledDsr(
+                                  selection);
                             }
                           },
                         ),
@@ -391,17 +387,23 @@ class DsrCancelledReportScreen extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               reportsPro.fetchInitialCancelledDsrReport(
-                                queryText: reportsPro.cancelledDsrSearchQuery.text.trim(),
-                                regionQuery: adminPro.selectedRegionForCustomerReport,
+                                queryText: reportsPro
+                                    .cancelledDsrSearchQuery.text
+                                    .trim(),
+                                regionQuery:
+                                    adminPro.selectedRegionForCustomerReport,
                                 routeQuery: adminPro.selectedRouteNoForReport,
-                                customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-                                serviceDayQuery: reportsPro.selectedServiceDayForCancelledDsr,
+                                customerTypeQuery:
+                                    adminPro.selectedCustomerTypeForReport,
+                                serviceDayQuery: reportsPro
+                                    .selectedServiceDayForCancelledDsr,
                                 fromDate: adminPro.fromCustomerReportDate,
                                 toDate: adminPro.toCustomerReportDate,
                               );
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 15),
                               decoration: BoxDecoration(
                                 color: blue3F9D,
                                 borderRadius: BorderRadius.circular(27),
@@ -553,24 +555,25 @@ class DsrCancelledReportTable extends StatelessWidget {
     ];
 
     final List<double> colWidths = [
-      60,   // SL
-      180,  // Cancelled Date
-      120,  // Region
-      100,  // Route
-      120,  // Customer Code
-      120,  // Customer ID
-      180,  // Customer Name
-      120,  // Customer Phone
-      150,  // Location
-      150,  // Building Name
-      130,  // Building Number
-      80,   // Room
-      150,  // Service Day
-      220,  // Cancelled Reason
-      150,  // Cancelled Staff
+      60, // SL
+      180, // Cancelled Date
+      120, // Region
+      100, // Route
+      120, // Customer Code
+      120, // Customer ID
+      180, // Customer Name
+      120, // Customer Phone
+      150, // Location
+      150, // Building Name
+      130, // Building Number
+      80, // Room
+      150, // Service Day
+      220, // Cancelled Reason
+      150, // Cancelled Staff
     ];
 
-    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+    double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
 
     return Container(
       width: double.infinity,
@@ -594,12 +597,15 @@ class DsrCancelledReportTable extends StatelessWidget {
                   children: List.generate(columns.length, (index) {
                     return Container(
                       width: colWidths[index] + 20,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
                       decoration: BoxDecoration(
                         border: Border(
-                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
                           left: index == 0
-                              ? const BorderSide(color: Colors.white, width: 1.5)
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
                               : BorderSide.none,
                         ),
                       ),
@@ -617,8 +623,10 @@ class DsrCancelledReportTable extends StatelessWidget {
                   itemCount: reportsPro.filteredCancelledDsrReportList.length,
                   itemExtent: 52,
                   itemBuilder: (context, index) {
-                    final req = reportsPro.filteredCancelledDsrReportList[index];
-                    final rowColor = index.isEven ? Colors.white : const Color(0xFFF5F5F5);
+                    final req =
+                        reportsPro.filteredCancelledDsrReportList[index];
+                    final rowColor =
+                        index.isEven ? Colors.white : const Color(0xFFF5F5F5);
 
                     final List<String> cellValues = [
                       '${(reportsPro.cancelledDsrReportCurrentPageIndex * reportsPro.cancelledDsrReportPageSize) + index + 1}',
@@ -649,12 +657,15 @@ class DsrCancelledReportTable extends StatelessWidget {
                         children: List.generate(cellValues.length, (colIndex) {
                           return Container(
                             width: colWidths[colIndex] + 20,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
                             decoration: BoxDecoration(
                               border: Border(
-                                right: const BorderSide(color: Colors.white, width: 1.5),
+                                right: const BorderSide(
+                                    color: Colors.white, width: 1.5),
                                 left: colIndex == 0
-                                    ? const BorderSide(color: Colors.white, width: 1.5)
+                                    ? const BorderSide(
+                                        color: Colors.white, width: 1.5)
                                     : BorderSide.none,
                               ),
                             ),
