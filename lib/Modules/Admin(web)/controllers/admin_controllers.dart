@@ -6431,9 +6431,7 @@ class AdminProvider with ChangeNotifier {
         staffPages = [snapshot.docs];
         staffCurrentPageIndex = 0;
         staffLastDocument = snapshot.docs.last;
-        print("Before process: ${snapshot.docs.length}");
         await _processStaffDocs(snapshot.docs);
-        print("After process: ${staffList.length}");
       } else {
         staffList.clear();
         filteredStaffList.clear();
@@ -7187,7 +7185,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedRegion(String? regionName) {
     _selectedRouteNoForReport = "";
-    _selectedRegionName = regionName ?? "Region";
+    _selectedRegionName = regionName ?? "All";
     notifyListeners();
   }
 
@@ -18604,6 +18602,8 @@ class AdminProvider with ChangeNotifier {
       );
 
       if (!hasFilters) {
+        print("enteeeeerd-------------------------");
+
         isUsingStaffAlgolia = false;
         await fetchStaffDetails(
           regionId: selectedRegionId,
