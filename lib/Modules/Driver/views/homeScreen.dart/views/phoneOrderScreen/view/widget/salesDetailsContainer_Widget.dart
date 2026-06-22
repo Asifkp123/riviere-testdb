@@ -640,10 +640,12 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       builder: (context33, mainPro, smPro, child) {
                     return InkWell(
                       onTap: () async {
+                        print("Customedsdasaar ID: ${customerData.customerId}");
                         mainPro.toggleDismiss();
                         SalesExecutiveProvider provider =
                             Provider.of<SalesExecutiveProvider>(context,
                                 listen: false);
+
                         provider
                             .weeklyAverageConsumption(customerData.customerId);
                         smPro.setDndStatusForCustomer(

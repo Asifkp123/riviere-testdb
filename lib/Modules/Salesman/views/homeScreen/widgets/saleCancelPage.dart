@@ -391,6 +391,7 @@ class _CancelSalesDetailsScreenForBuildingState
                             salesExecutivePro
                                 .checkStockAvailable(staffRouteId.first);
                             salesmanPro.dismissSaleBool();
+                            // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(widget.customerData.customerId);
                             salesmanPro
                                 .showOtherProducts(updatedCustomerDetails);
                             salesmanPro.fetchPetBottlesAndTissue();

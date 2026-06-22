@@ -6808,7 +6808,57 @@ class SalesManProvider extends ChangeNotifier {
 
     notifyListeners();
   }
+  Future<void> fetchAndApplyApprovedPetBottlePrices(String customerId) async {
+    try {
+      print("🔍 Fetching approved prices for: $customerId"); // ← ADD
 
+      final snapshot = await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .orderBy("ADDED_BY_DATE_MILLIS", descending: true)
+          .limit(1)
+          .get();
+
+      print("📊 Docs found: ${snapshot.docs.length}");
+
+      if (snapshot.docs.isEmpty) return;
+
+      final data = snapshot.docs.first.data();
+      final products = data["PRODUCTS"] as Map<String, dynamic>?;
+
+      print("📦 Products: $products");
+
+      if (products == null) return;
+
+      for (var entry in products.entries) {
+        final product = entry.value as Map<String, dynamic>;
+        final String productId = product["PRODUCT_ID"] ?? "";
+        final String approvalStatus = product["APPROVAL_STATUS"] ?? "";
+        final double approvedPrice = (product["PRODUCT_PRICE"] ?? 0).toDouble();
+
+        print("Product: $productId | Status: $approvalStatus | Price: $approvedPrice"); // ← ADD
+
+        if (approvalStatus == "APPROVED" && approvedPrice > 0) {
+          int idx = petBottlesWithTissueList
+              .indexWhere((e) => e.productId == productId);
+
+          print("Index found: $idx"); // ← ADD
+
+          if (idx != -1) {
+            print("✅ Setting price: ${petBottlesWithTissueList[idx].productName} → $approvedPrice");
+            petBottlesWithTissueList[idx].price = approvedPrice;
+            petBottlesWithTissueList[idx].editedPrice = approvedPrice;
+            petBottlesWithTissueList[idx].priceController.text =
+                approvedPrice.toString();
+          }
+        }
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("fetchAndApplyApprovedPetBottlePrices error: $e");
+    }
+  }
   showOtherProducts(CustomerDetailsModel customerData) {
     var productsList = customerData.products.values.toList();
     DateTime now = DateTime.now();
@@ -8468,7 +8518,8 @@ class SalesManProvider extends ChangeNotifier {
       removeCustomerFromFilter(customerData.customerId);
 
       String routeForStockCalculation = customerData.route;
-
+print(routeForStockCalculation);
+print("routeForStockCalculation");
       if (callType == "PRODUCT RETURN" && ticketData != null) {
         routeForStockCalculation = ticketData.assignedRoute;
       }
@@ -14508,6 +14559,9 @@ class SalesManProvider extends ChangeNotifier {
     String billDate,
     // String billDate,
   ) async {
+
+    print(routeNumber);
+    print("routeNumber123");
     try {
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
       final url = Uri.parse("$backendUrl/api/decrement-in-stocks");

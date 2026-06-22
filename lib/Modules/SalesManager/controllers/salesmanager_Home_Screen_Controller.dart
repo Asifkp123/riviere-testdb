@@ -93,7 +93,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             DateTime(fromDt.year, fromDt.month, fromDt.day, 23, 59, 59);
         startDate = DateTime(fromDt.year, fromDt.month, fromDt.day);
         endDate = DateTime(toDt.year, toDt.month, toDt.day, 23, 59, 59);
-
+        print("🔍 Fetching PetBottle Discounts...");
+        print("Start: $startDate");
+        print("End: $endDate");
+        print("Region ID: $regionId");
         log("Pet bottle date range: $startDate - $endDate");
 
         final snapshot = await db
@@ -102,7 +105,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get();
-
+        print("📊 Total documents fetched: ${snapshot.docs.length}");
         for (var doc in snapshot.docs) {
           final data = doc.data();
           // APPROVAL_STATUS is per-product inside the PRODUCTS map,
@@ -4874,12 +4877,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         debugPrint("Region ID not found in prefs");
         return;
       }
-
+      log("From Date: ${fromDate.toString()}");
+      log("To Date: ${toDate.toString()}");
+      log("From Date UTC: ${fromDate.toUtc()}");
+      log("To Date UTC: ${toDate.toUtc()}");
+      log("Region ID: $regionId");
+      final DateTime queryFromDate = DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+          0, 0, 0  // 00:00:00
+      );
+      final DateTime queryToDate = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23, 59, 59  // 23:59:59
+      );
       final QuerySnapshot snapshot = await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: toDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: queryFromDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: queryToDate)
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
@@ -4887,12 +4906,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        print("Doc ID: ${doc.id}");
+        print("Products count before filter: ${(data['PRODUCTS'] as Map).length}");
         final model = PetBottleDiscountModel.fromMap(
           data,
           status,
         );
-
+        print("Products count after filter: ${model.products.length}");
         /// Only add if products exist after filtering
         if (model.products.isNotEmpty) {
           tempList.add(model);
