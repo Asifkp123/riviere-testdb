@@ -1158,7 +1158,15 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                           customerData.customerId);
                       salesExePro.fetchPriceApprovalStatus(
                           customerData.customerId, customerData.enquiryId);
-
+                      salesExePro.fetchPetBottleDiscountProducts(widget.customerData.customerId);
+                      for (var item in salesExePro.petBottleList) {
+                        item.isSelected = false;
+                        item.salesCountController.clear();
+                        // item.priceController.clear();
+                        item.focController.clear();
+                        item.salesCount = 0;
+                        item.price = 0.0;
+                      }
                       callNext(
                           UpdateFOCAndPriceScreen(
                               customerData: customerData,

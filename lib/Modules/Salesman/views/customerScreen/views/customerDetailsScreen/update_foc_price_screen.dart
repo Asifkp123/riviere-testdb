@@ -13,6 +13,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
+import '../../../../../Sales Executive/widgets/petBottleEnquiry_Widget.dart';
 
 class UpdateFOCAndPriceScreen extends StatefulWidget {
   final CustomerDetailsModel customerData;
@@ -47,7 +48,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final exe = Provider.of<SalesExecutiveProvider>(context);
+    final exe = Provider.of<SalesExecutiveProvider>(context, listen: false);
     final width = MediaQuery.of(context).size.width;
 
     return Scaffold(
@@ -92,6 +93,11 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
             ),
             sizedBoxHT20,
             _buildSection(
+              title: "Pet Bottle Products",
+              child: PetBottleEnquiry_Widget_New(),
+            ),
+            sizedBoxHT20,
+            _buildSection(
               title: "FOC Details",
               child: Column(
                 children: [
@@ -126,6 +132,70 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                 ? const Center(child: CircularProgressIndicator(color: blue3F9D))
                 : PrimaryButton_Widget(
                     onPressed: () async {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => const Dialog(
+                          backgroundColor: Colors.transparent,
+                          elevation: 0,
+                          child: Center(
+                            child: CircularProgressIndicator(color: blue3F9D),
+                          ),
+                        ),
+                      );
+                      print("enquiryId: ${widget.customerData.enquiryId}");
+                      print("customerId: ${widget.customerData.customerId}");
+                      if (exe.discountedPetBottleList.isNotEmpty) {
+                        for (var item in exe.discountedPetBottleList) {
+                          print("Productsssssssssssss: ${item.productName} Price: ${item.price} FetchedPrice: ${item.fetchedPrice}");
+                        }
+                        exe.enquiryCustomerNameCt.text = widget.customerData.customerName;
+                        exe.customerPhoneControllers[0].text = widget.customerData.customerPhone;
+                        exe.enquiryCustomerEmailCt.text = widget.customerData.email ?? '';
+                        exe.enquiryCustomerStreetCt.text = widget.customerData.streetName ?? '';
+                        exe.enquiryCustomerMainRoadCt.text = widget.customerData.mainRoad ?? '';
+                        exe.enquiryCustomerLandmarkCt.text = widget.customerData.landMark ?? '';
+                        exe.enquiryCustomerBuildingNameCt.text = widget.customerData.buildingName ?? '';
+                        exe.enquiryCustomerBuildingNumberCt.text = widget.customerData.buildingNumber ?? '';
+                        exe.enquiryCustomerBuildingSectionCt.text = widget.customerData.section ?? '';
+                        exe.enquiryCustomerBuildingIdCt.text = widget.customerData.buildingId ?? '';
+                        exe.enquiryCustomerFloorCt.text = widget.customerData.floor ?? '';
+                        exe.enquiryCustomerRoomNumberCt.text = widget.customerData.roomNumber ?? '';
+                        exe.enquiryCustomerLocationCt.text = widget.customerData.location ?? '';
+                        exe.enquiryCustomerWaterPriceCt.text = widget.customerData.customerPrice.toString();
+                        exe.enquiryCustomerBuildingLocationCt.text = widget.customerData.buildingLocation ?? '';
+                        exe.enquiryCustomerRequiredBottleCt.text = widget.customerData.requiredBottles.toString();
+                        exe.enquiryTrnNumberController.text = widget.customerData.trnNumber ?? '';
+                        exe.enquiryCustomerWhatsappCt.text = widget.customerData.whatsappNumber ?? '';
+                        exe.isBachelor = widget.customerData.isBachelor == "YES";
+                        exe.isExistingCustomer = widget.customerData.isExistingCustomer == "YES";
+                        exe.isPetBottleCustomer = widget.customerData.isPetBottleCustomer == "YES";
+                        exe.isCreditCustomer = widget.customerData.isCreditCustomer == "YES";
+                        // exe.isSameAsMobile = widget.customerData.sameAsMobile == "YES";
+                        exe.selectedCustomerCategory = widget.customerData.classification ?? '';
+                        exe.enquiryBuildingLocationLatitude = widget.customerData.latitude ?? 0.0;
+                        exe.enquiryBuildingLocationLongitude = widget.customerData.longitude ?? 0.0;
+                        final String docId = widget.customerData.enquiryId.isNotEmpty
+                            ? widget.customerData.enquiryId
+                            : widget.customerData.customerId.replaceFirst("CT", "EN");
+                        await exe.addPetBottleDiscountRequest(
+                          context,
+                          'SAVE',
+                          widget.customerData.route,
+                          widget.customerData.region,
+                          widget.customerData.regionId,
+                          widget.addedByName,
+                          widget.addedById,
+                          widget.addedByPhone,
+                          docId,
+                          'Save',
+                          'UPDATE_SCREEN',
+                          widget.customerData.customerId,
+                          '',
+                          false,
+                        );
+                      }
+
                       await exe.saveFocBottleDetails(
                         context: context,
                         userId: widget.addedById,
@@ -143,7 +213,8 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                       exe.fetchFocRequestStatus(widget.customerData.customerId);
                       exe.fetchMarketingFocRequestStatus(widget.customerData.customerId);
                       exe.fetchPriceApprovalStatus(widget.customerData.customerId, widget.customerData.enquiryId);
-
+                      exe.fetchPetBottleDiscountProducts(widget.customerData.customerId);
+                      if (mounted) Navigator.pop(context);
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -151,6 +222,14 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                             backgroundColor: Colors.green,
                           ),
                         );
+                      }
+                      for (var item in exe.petBottleList) {
+                        item.isSelected = false;
+                        item.salesCountController.clear();
+                        // item.priceController.clear();
+                        item.focController.clear();
+                        item.salesCount = 0;
+                        item.price = 0.0;
                       }
                     },
                     text: "Save Changes",
@@ -162,7 +241,9 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                 // Show "Recent Requests" heading only if there's at least one request across any category
                 if (salesExePro.focRequestsList.isEmpty &&
                     salesExePro.marketingFocRequestsList.isEmpty &&
-                    salesExePro.priceApprovalRequestsList.isEmpty) {
+                    salesExePro.priceApprovalRequestsList.isEmpty &&
+                    (salesExePro.petBottleFocProducts == null ||
+                        salesExePro.petBottleFocProducts!.isEmpty)) {
                   return const SizedBox();
                 }
 
@@ -197,7 +278,19 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                           value: "${data['DISCOUNT_PRICE']} AED",
                           status: data['APPROVAL_STATUS'] ?? 'PENDING',
                           date: data['ADDED_DATE'],
+
                         )),
+
+                    if (salesExePro.petBottleFocProducts != null)
+                      ...salesExePro.petBottleFocProducts!.entries.map((entry) {
+                        final product = entry.value as Map<String, dynamic>;
+                        return _buildRequestCardPet(
+                          title: "Pet Bottle - ${product['PRODUCT_NAME'] ?? ''}",
+                          value: "Actual: ${product['ACTUAL_PRICE'] ?? 0} AED → Requested: ${product['PRODUCT_PRICE'] ?? 0} AED | Qty: 1",
+                          status: product['APPROVAL_STATUS'] ?? 'PENDING',
+                          date: null,
+                        );
+                      }),
                   ],
                 );
               },
@@ -282,7 +375,98 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
       ),
     );
   }
+  Widget _buildRequestCardPet({
+    required String title,
+    required String value,
+    required String status,
+    dynamic date,
+  }) {
+    Color? statusColor;
+    switch (status.toUpperCase()) {
+      case 'APPROVED':
+        statusColor = greenCB00;
+        break;
+      case 'REJECTED':
+        statusColor = red30000;
+        break;
+      default:
+        statusColor = yellowD300;
+    }
 
+    String formattedDate = "N/A";
+    if (date != null) {
+      if (date is Timestamp) {
+        formattedDate = DateFormat('dd MMM yyyy, hh:mm a').format(date.toDate());
+      } else if (date is DateTime) {
+        formattedDate = DateFormat('dd MMM yyyy, hh:mm a').format(date);
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: greyEBEB, width: 0.5),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            backgroundColor: statusColor!.withOpacity(0.1),
+            radius: 20,
+            child: Icon(Icons.history, color: statusColor, size: 20),
+          ),
+          sizedBoxWT15,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title + Status — UNCHANGED
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text_Widget(
+                        text: title,
+                        fontweight: wt600,
+                        fontSize: font14,
+                      ),
+                    ),
+                    Text_Widget(
+                      text: status.toUpperCase(),
+                      fontSize: font10,
+                      fontweight: wt700,
+                      color: statusColor,
+                    ),
+                  ],
+                ),
+                sizedBoxHT5,
+
+                Text_Widget(
+                  text: value,
+                  fontSize: font13,
+                  color: blue3F9D,
+                  fontweight: wt500,
+                ),
+                // ✅ Date — downside
+                if (formattedDate != "N/A")
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text_Widget(
+                      text: formattedDate,
+                      fontSize: font11,
+                      color: grey9B9B,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   Widget _buildSection({required String title, required Widget child}) {
     return Container(
       width: double.infinity,

@@ -174,7 +174,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                   if (isDeliveryToday) {
                     salesExecutivePro.clearQrControllers();
                     salesExecutivePro.clearCouponQRVariables();
-
+                    // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     await salesExecutivePro.fetchPetBottlesAndAccessories(
                         customerDetailsModel.region);
@@ -594,6 +594,7 @@ class _PendingOrderDetailForDriverState
                   log("Start clearng qrControllers");
                   salesExecutivePro.clearQrControllers();
                   log("Start showOtherProducts");
+                  // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   await salesExecutivePro.fetchPetBottlesAndAccessories(
                       customerDetailsModel.region);
@@ -894,6 +895,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             await salesmanPro
                 .fetchPhoneOrderProducts(customerData.phoneOrderId);
             log("Start showOtherProducts");
+            // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
             salesmanPro.showOtherProducts(customerDetailsModel);
             log("Start salesDetailsGrandTotalSum");
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -1801,6 +1803,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                   // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                   salesExecutivePro.clearCouponQRVariables();
                   salesExecutivePro.clearQrControllers();
+                  // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.fetchPetBottlesAndTissue();
                   await salesmanPro.getFiveGallonProductId();

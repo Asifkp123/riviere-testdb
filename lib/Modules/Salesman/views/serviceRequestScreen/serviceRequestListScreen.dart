@@ -605,6 +605,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         salesmanPro.notifyAgreementPdf(false);
                                         salesExPro.clearQrControllers();
                                         salesExPro.clearCouponQRVariables();
+                                        // await salesmanPro.fetchAndApplyApprovedPetBottlePrices(customerDetailsModel.customerId);
                                         salesmanPro.showOtherProducts(
                                             customerDetailsModel);
                                         salesmanPro.salesDetailsGrandTotalSum(
