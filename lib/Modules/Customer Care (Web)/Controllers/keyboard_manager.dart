@@ -75,7 +75,7 @@ class _KeyboardManagerState
               LogicalKeyboardKey.f2 &&
               !isF2Pressed) {
             _loadDesignation();
-            isF9Pressed = true;
+            isF2Pressed = true;
             print("F2 clicked at designation $designation");
             if (designation == "customer care") {
               openAdvancedSearchWindow();
