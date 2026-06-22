@@ -2132,27 +2132,19 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
               Expanded(
                 child: Row(
                   children: [
-                    isExpandedText
-                        ? SizedBox(
-                            width: width,
-                            child: Text_Widget(
-                                text: valueTxt,
-                                fontSize: font12,
-                                maxLine: 2,
-                                fontweight: isBold ? wt700 : wt400,
-                                color:
-                                    color ?? (isLink ? blue3F9D : black1111)),
-                          )
-                        : SizedBox(
-                            width: width,
-                            child: Text_Widget(
-                                text: valueTxt,
-                                fontSize: font12,
-                                maxLine: 2,
-                                fontweight: isBold ? wt700 : wt400,
-                                color:
-                                    color ?? (isLink ? blue3F9D : black1111)),
-                          ),
+                    Expanded(
+                      child: SizedBox(
+                        width: width,
+                        child: Text_Widget(
+                            text: valueTxt,
+                            fontSize: font12,
+                            maxLine: 2,
+                            textOverflow: TextOverflow.ellipsis,
+                            fontweight: isBold ? wt700 : wt400,
+                            color:
+                                color ?? (isLink ? blue3F9D : black1111)),
+                      ),
+                    ),
                     sizedBoxWT5,
                     if (valueTxt != "-" && valueTxt != "Loading...")
                       buildCopyIcon(textToCopy: valueTxt, context: context),

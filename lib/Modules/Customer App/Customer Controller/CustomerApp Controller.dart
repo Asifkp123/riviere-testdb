@@ -4319,13 +4319,19 @@ class CustomerProvider extends ChangeNotifier {
       isDeliveryAdded = true;
       notifyListeners();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String routeId = prefs.getString('routeId') ?? '';
-
       final customerData = await getCustomerDetails(_customer.customerId);
       if (customerData == null) {
         showSnackbar(context, "Customer details not found");
         return;
+      }
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String routeId = prefs.getString('routeId') ?? '';
+      if (routeId.isEmpty) {
+        routeId = customerData.routeId;
+      }
+      if (routeId.isEmpty) {
+        routeId = customerData.route.isNotEmpty ? customerData.route : 'UnknownRoute';
       }
 
 
@@ -4419,6 +4425,26 @@ class CustomerProvider extends ChangeNotifier {
 
       await db.collection("BILLS").doc(billId).set(cancelMap);
       await db.collection("CANCELLED_ORDERS").doc(billId).set(cancelMap);
+
+      final cancelledDsrMap = {
+        'cancelled date': FieldValue.serverTimestamp(),
+        'region': customerData.region,
+        'route': customerData.route,
+        'code/id': (customerData.customerCode.isNotEmpty)
+            ? customerData.customerCode
+            : customerData.customerId,
+        'customer name': customerData.customerName,
+        'customer phone': customerData.customerPhone,
+        'location': customerData.location,
+        'building name': customerData.buildingName,
+        'building number': customerData.buildingNumber,
+        'room': customerData.roomNumber,
+        'service day': customerData.serviceDay,
+        'cancelled reason': reason,
+        'cancelled staff': "Customer",
+      };
+
+      await db.collection("CANCELLED DSR").doc(billId).set(cancelledDsrMap);
 
       await db
           .collection("CUSTOMER_LOGS")
