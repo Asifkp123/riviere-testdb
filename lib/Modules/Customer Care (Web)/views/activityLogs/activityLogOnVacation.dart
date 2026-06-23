@@ -527,6 +527,10 @@ class ActivityLogOnVacation extends StatelessWidget {
                                       child: Text("Date&Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
+                                      width: width / 10,
+                                      child: Text("Order Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
                                       width: width / 8,
                                       child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
@@ -601,11 +605,12 @@ class ActivityLogOnVacation extends StatelessWidget {
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19), // SL.No
                                               1: FixedColumnWidth(width / 10), // Date&Time
-                                              2: FixedColumnWidth(width / 8), // Agent Name
-                                              3: FixedColumnWidth(width / 9), // Vacation Start Date
-                                              4: FixedColumnWidth(width / 9), // Vacation End Date
-                                              5: FixedColumnWidth(width / 8), // Next Delivery Date
-                                              6: FixedColumnWidth(width / 4), // Message
+                                              2: FixedColumnWidth(width / 10), // Order Number
+                                              3: FixedColumnWidth(width / 8), // Agent Name
+                                              4: FixedColumnWidth(width / 9), // Vacation Start Date
+                                              5: FixedColumnWidth(width / 9), // Vacation End Date
+                                              6: FixedColumnWidth(width / 8), // Next Delivery Date
+                                              7: FixedColumnWidth(width / 4), // Message
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
                                               var activity = tValue.activityLogsList[index];
@@ -615,6 +620,7 @@ class ActivityLogOnVacation extends StatelessWidget {
                                                 children: [
                                                   tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
                                                   tableCellText('${activity.date} ${activity.time}', width, height),
+                                                  tableCellText(activity.orderNumber.isEmpty ? "-" : activity.orderNumber, width, height),
                                                   tableCellText(activity.agentName, width, height),
                                                   tableCellText(activity.vacationFromDate, width, height),
                                                   tableCellText(activity.vacationToDate, width, height),

@@ -266,8 +266,6 @@ class ActivityLogs_Widget extends StatelessWidget {
                               value.applyInitalActivityLogs("ALL");
                               // value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
-
-
                               callNext(const Activitylogsscreen(), context);
                             },
                             child: Row(
