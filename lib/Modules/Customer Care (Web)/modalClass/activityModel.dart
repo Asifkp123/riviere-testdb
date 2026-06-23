@@ -738,8 +738,7 @@ class ActivityModel {
       }
     }
 
-    String acknowledgmentStatus =
-        map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING";
+    String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
     if (map["COMPLETED_BY_DATE"] != null) {
