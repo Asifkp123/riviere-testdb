@@ -535,7 +535,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')
@@ -932,7 +936,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')
@@ -1183,7 +1191,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')
@@ -1486,7 +1498,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')
