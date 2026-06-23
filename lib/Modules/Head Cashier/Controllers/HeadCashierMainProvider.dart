@@ -5473,7 +5473,8 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,
       DateTime startDate, DateTime endDate, String? routeNumber,
-      {String? staffId}) async {
+      {String? staffId})
+  async {
     print("🚀 Function Started: fetchSeOrRouteSalesReportForCashier");
     if (isFetchingSalesReport) return;
 
