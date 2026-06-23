@@ -4085,6 +4085,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             .map((p) => p.productName ?? '')
             .where((name) => name.isNotEmpty),
       );
+      if (roomExists || hasAnyPhoneConflict) {
+        customerMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+      }
       customerMap["PRODUCT_NAMES"] = productNamesList.toSet().toList();
       await db
           .collection("CUSTOMERS")
@@ -4095,6 +4098,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("SERVICE_AGREEMENTS")
           .doc('EX$customerId')
           .set(customerMap, SetOptions(merge: true));
+      if (roomExists || hasAnyPhoneConflict) {
+        await db
+            .collection("SAME_CUSTOMERS")
+            .doc(enquiryId)
+            .set(customerMap, SetOptions(merge: true));
+      }
     }
     if (enquiryCustomerFloorCt.text.isNotEmpty) {
       bool floorExists = await checkFloorNumberExist(
@@ -5450,6 +5459,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
     // await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
+    if (roomExists || hasAnyPhoneConflict) {
+      enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+    }
     await db
         .collection("CUSTOMERS")
         .doc(customerId)
@@ -5458,6 +5470,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         .collection("SERVICE_AGREEMENTS")
         .doc("EX$customerId")
         .set(enquiryMap, SetOptions(merge: true));
+    if (roomExists || hasAnyPhoneConflict) {
+      await db
+          .collection("SAME_CUSTOMERS")
+          .doc(key)
+          .set(enquiryMap, SetOptions(merge: true));
+    }
     finish(context);
     notifyListeners();
   }
@@ -19151,17 +19169,7 @@ print("ssssssssssssssssssss");
   }
 
   Future<void> validateRoomAndPhones({int? changedPhoneIndex}) async {
-    if (isExistingCustomer == true) {
-      print("⏭ Skipping room & phone validation (Existing Customer)");
 
-      roomErrorMessage = null;
-      roomExists = false;
-      isCheckingRoom = false;
-      phoneExistsMap.updateAll((key, value) => false);
-
-      notifyListeners();
-      return;
-    }
 
     final room = enquiryCustomerRoomNumberCt.text.trim();
     final location = enquiryCustomerLocationCt.text.trim();
