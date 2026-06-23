@@ -77,6 +77,14 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                       ),
                                       SizedBox(
                                         width: width / 10,
+                                        child: Text("Order Number ",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
+                                        width: width / 10,
                                         child: Text("Call Type",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
@@ -205,9 +213,10 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                               2: FixedColumnWidth(width / 10),
                                               3: FixedColumnWidth(width / 10),
                                               4: FixedColumnWidth(width / 10),
-                                              5: FixedColumnWidth(width / 7),
-                                              6: FixedColumnWidth(width / 7.5),
-                                              7: FixedColumnWidth(width / 9),
+                                              5: FixedColumnWidth(width / 10),
+                                              6: FixedColumnWidth(width / 7),
+                                              7: FixedColumnWidth(width / 7.5),
+                                              8: FixedColumnWidth(width / 9),
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -230,6 +239,10 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           height / 15),
                                                       tableCellText(
                                                           '${activity.date} ${activity.time}',
+                                                          width,
+                                                          height),
+                                                      tableCellText(
+                                                          activity.orderNumber.isEmpty?"-":activity.orderNumber,
                                                           width,
                                                           height),
                                                       tableCellText(
@@ -271,17 +284,23 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                                   decoration:
                                                                   BoxDecoration(
                                                                     color: activity
-                                                                        .correspondedStatus
-                                                                        .trim()
-                                                                        .toLowerCase() ==
-                                                                        "completed" ||
+                                                                            .correspondedStatus
+                                                                            .trim()
+                                                                            .toLowerCase() ==
+                                                                            "completed" ||
                                                                         activity
-                                                                        .correspondedStatus
-                                                                        .trim()
-                                                                        .toLowerCase() ==
-                                                                        "delivered"
-                                                                        ? webFC7
-                                                                        : webBC8,
+                                                                            .correspondedStatus
+                                                                            .trim()
+                                                                            .toLowerCase() ==
+                                                                            "delivered"
+                                                                        ? const Color(0xFF4CAF50)
+                                                                        : activity
+                                                                                .correspondedStatus
+                                                                                .trim()
+                                                                                .toLowerCase() ==
+                                                                            "cancelled"
+                                                                        ? const Color(0xFFC62828)
+                                                                        : const Color(0xFFFFA726),
                                                                     borderRadius:
                                                                     BorderRadius
                                                                         .circular(
@@ -296,7 +315,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                                       width /
                                                                           135,
                                                                       color: Colors
-                                                                          .black,
+                                                                          .white,
                                                                       fontweight:
                                                                       FontWeight
                                                                           .w500,

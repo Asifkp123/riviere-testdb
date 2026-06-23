@@ -539,6 +539,14 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                               fontSize: width / 120)),
                                     ),
                                     SizedBox(
+                                      width: width / 10,
+                                      child: Text("Order Number",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
                                       width: width / 7,
                                       child: Text("Agent Name",
                                           style: GoogleFonts.poppins(
@@ -637,11 +645,12 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19), // SL.No
                                               1: FixedColumnWidth(width / 10), // Date&Time
-                                              2: FixedColumnWidth(width / 7), // Agent Name
-                                              3: FixedColumnWidth(width / 3.5), // Cancellation Reason
-                                              4: FixedColumnWidth(width / 3.5), // Customer Remark
-                                              5: FixedColumnWidth(width / 5), // Cancelled By
-                                              6: FixedColumnWidth(width / 9), // Status Date&Time
+                                              2: FixedColumnWidth(width / 10), // Order Number
+                                              3: FixedColumnWidth(width / 7), // Agent Name
+                                              4: FixedColumnWidth(width / 3.5), // Cancellation Reason
+                                              5: FixedColumnWidth(width / 3.5), // Customer Remark
+                                              6: FixedColumnWidth(width / 5), // Cancelled By
+                                              7: FixedColumnWidth(width / 9), // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -664,6 +673,10 @@ class ActivityLogsCancelledOrderScreen extends StatelessWidget {
                                                           height / 15),
                                                   tableCellText(
                                                       '${activity.date ?? "N/A"} ${activity.time ?? "N/A"}',
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
                                                       width,
                                                       height),
                                                   tableCellText(

@@ -3877,8 +3877,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                       .text,
                                                   room: log.roomController.text,
                                                   assignTo: log.jobRollsList,
-                                                  serviceDays:
-                                                      log.selectedDeliveryDays,
+                                                  // serviceDays:
+                                                  //     log.selectedDeliveryDays,
                                                   log: log,
                                                 );
                                                 if (validationResult[
@@ -4738,7 +4738,7 @@ Map<String, dynamic> validateForm(
     required String previousWeeklyConception,
     required String previousAmount,
     required List<JobRolls> assignTo,
-    required List<String> serviceDays,
+    // required List<String> serviceDays,
     required CustomerCareWebMainProvider log}) {
   final Map<String, dynamic> validationResult = {
     'isValid': true,
@@ -4884,11 +4884,11 @@ Map<String, dynamic> validateForm(
   }
 
   // Validate Service Days
-  if (serviceDays.isEmpty) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['serviceDays'] =
-        'At least one service day is required';
-  }
+  // if (serviceDays.isEmpty) {
+  //   validationResult['isValid'] = false;
+  //   validationResult['errors']['serviceDays'] =
+  //       'At least one service day is required';
+  // }
 
   // if (log.streetNameController.text.trim().isEmpty) {
   //   validationResult['isValid'] = false;
@@ -5287,14 +5287,14 @@ Widget buildDeliveryDayDropdown(
                         color: const Color(0xFF545454),
                       ),
                     ),
-                    const Text(
-                      ' *',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.red,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    // const Text(
+                    //   ' *',
+                    //   style: TextStyle(
+                    //     fontSize: 12,
+                    //     color: Colors.red,
+                    //     fontWeight: FontWeight.bold,
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
