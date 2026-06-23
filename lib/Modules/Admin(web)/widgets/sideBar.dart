@@ -999,7 +999,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               },
             ),
             ReportSidebarItemForAdmin(
-              label: 'DSR Cancelled Report',
+              label: 'Cancelled DSR Report',
               selected: sidebarProvider.selectedReportIndex == 19,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(19);

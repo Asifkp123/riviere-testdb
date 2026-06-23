@@ -2410,7 +2410,7 @@ class TaskListItem extends StatelessWidget {
                       // Effective Date — only show when rescheduled date exists
                       if (task.effectiveDate != null)
                         Text(
-                          'Effective: ' + DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!),
+                          'Date: ' + DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!),
                           style: GoogleFonts.poppins(
                             color: Colors.grey[600],
                             fontWeight: FontWeight.w400,
