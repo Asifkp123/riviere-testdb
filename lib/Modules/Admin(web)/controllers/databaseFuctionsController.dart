@@ -5,9 +5,12 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../../utils/api_urls.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../Salesman/controllers/salesManProvider.dart';
 
 
 class SaleItem {
@@ -329,86 +332,132 @@ class DatabaseFunctionProviders with ChangeNotifier {
     });
   }
 
-  Future<void> deleteSale(SaleItem item) async {
+  Future<void> deleteSale(BuildContext context, SaleItem item) async {
+    debugPrint("🔴 deleteSale STARTED — billId: ${item.billId}");
 
-    final billRef = _db.collection('BILLS').doc(item.billId);
-    final billSnap = await billRef.get();
+    DeleteStatusOverlay.show(context);
+    await Future.delayed(const Duration(milliseconds: 100));
 
-    if (billSnap.exists) {
-      final billData = billSnap.data() as Map<String, dynamic>;
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final prefs = await SharedPreferences.getInstance();
-      final currentUserId = prefs.getString('adminId') ?? 'unknown_id';
-      final currentUserName = prefs.getString('adminName') ?? 'unknown_user';
-      await _db.collection('DELETED_ENTRIES').doc(nowMs.toString()).set({
-        ...billData,
-        'DELETED_BY': currentUserId,
-        'DELETED_BY_NAME': currentUserName,
-        'DELETED_AT': FieldValue.serverTimestamp(),
-        'DELETED_AT_MILLIS': nowMs,
-        'ORIGINAL_BILL_ID': item.billId,
-        'CUSTOMER_NAME': item.customerName,
-        'CUSTOMER_PHONE': item.customerPhone,
-        'ROUTE_NUMBER': item.routeNumber,
-        'REGION': item.regionName,
-      });
-    }
+    try {
 
-    await _deleteBatchSubcollection(billRef, 'STOCK_TRANSFER');
-    await billRef.delete();
+      DeleteStatusOverlay.updateStep(0, 1);
+      final url = Uri.parse("$backendUrl/api/delete-sale");
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "billId": item.billId,
+          "agreementId": item.agreementId,
+          "agreementType": item.agreementType,
+          "addedByDesignation": item.addedByDesignation,
+          "addedById": item.addedById,
+          "routeNumber": item.routeNumber,
+          "regionId": item.regionId,
+        }),
+      );
 
-    if (item.agreementType.isNotEmpty && item.agreementId.isNotEmpty) {
-      final agRef = _db.collection('SERVICE_AGREEMENTS').doc(item.agreementId);
-      final agSnap = await agRef.get();
-      if (agSnap.exists) {
-        await _deleteBatchSubcollection(agRef, 'STOCK_TRANSFER');
-        await agRef.delete();
+      debugPrint("🗑️ delete-sale response: ${response.statusCode} ${response.body}");
+
+      if (response.statusCode != 200) {
+        debugPrint("❌ Backend delete failed");
+        DeleteStatusOverlay.dispose();
+        return;
       }
+
+      DeleteStatusOverlay.updateStep(0, 2);
+
+      DeleteStatusOverlay.updateStep(1, 1);
+      _sales.removeWhere((s) => s.billId == item.billId);
+      _filteredSales.removeWhere((s) => s.billId == item.billId);
+      notifyListeners();
+      DeleteStatusOverlay.updateStep(1, 2);
+
+      DeleteStatusOverlay.updateStep(2, 1);
+      debugPrint("🔍 Fetching ROUTE_ID from ROUTES...");
+      String fetchedRouteId = '';
+      List<String> fetchedRouteIdList = [];
+      String fetchedRoute = '';
+      try {
+        final routeSnap = await _db
+            .collection('ROUTES')
+            .where('ROUTE_NO', isEqualTo: item.routeNumber)
+            .where('REGION_ID', isEqualTo: item.regionId)
+            .limit(1)
+            .get();
+
+        if (routeSnap.docs.isNotEmpty) {
+          final routeData = routeSnap.docs.first.data();
+          fetchedRouteId = routeData['ROUTE_ID'] ?? '';
+          fetchedRoute = routeData['ROUTE_NO']?.toString() ?? item.routeNumber;
+          fetchedRouteIdList = [fetchedRouteId];
+          debugPrint("✅ fetchedRouteId: $fetchedRouteId");
+        }
+      } catch (e) {
+        debugPrint("❌ ROUTES fetch error: $e");
+      }
+      DeleteStatusOverlay.updateStep(2, 2);
+
+      DeleteStatusOverlay.updateStep(3, 1);
+
+      if (item.addedByDesignation == 'SALES EXECUTIVE') {
+        debugPrint("🔄 updateFiveGallonStock CALLING — userId: ${item.addedById} | billId: ${item.billId}");
+
+        final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+        if (salesExecutiveProvider.freshCoolerProductId.isEmpty) {
+          debugPrint("⏳ Waiting for freshCoolerProductId...");
+          salesExecutiveProvider.freshCoolerIdInDb();
+          await Future.doWhile(() async {
+            await Future.delayed(const Duration(milliseconds: 200));
+            debugPrint("⏳ freshCoolerProductId: ${salesExecutiveProvider.freshCoolerProductId}");
+            return salesExecutiveProvider.freshCoolerProductId.isEmpty;
+          });
+        }
+
+        final freshCoolerProductId = salesExecutiveProvider.freshCoolerProductId;
+        debugPrint("✅ freshCoolerProductId: $freshCoolerProductId");
+
+        await salesExecutiveProvider.updateFiveGallonStockAdmin(
+          loginUserId: item.addedById,
+          billId: item.billId,
+          routeIdList: fetchedRouteIdList,
+          route: fetchedRoute,
+          loginJobRole: "Sales Executive",
+          regionId: item.regionId,
+          context: context,
+        );
+
+      } else {
+
+        debugPrint("🔄 decrementInStocks CALLING — routeId: $fetchedRouteId");
+        final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+        await salesManProvider.decrementInStocks(
+          fetchedRouteId,
+          item.regionId,
+          item.routeNumber,
+          item.billId,
+          item.addedById,
+          null,
+          DateTime.now().toIso8601String(),
+        );
+        debugPrint("✅ decrementInStocks DONE");
+      }
+
+      DeleteStatusOverlay.updateStep(3, 2);
+
+      DeleteStatusOverlay.markCompleted();
+      await Future.delayed(const Duration(seconds: 2));
+      DeleteStatusOverlay.dispose();
+
+      debugPrint("🟢 deleteSale COMPLETED");
+
+    } catch (e) {
+      debugPrint("❌ deleteSale error: $e");
+      DeleteStatusOverlay.dispose();
     }
-
-    final stocksSnap = item.addedByDesignation == 'SALES EXECUTIVE'
-        ? await _db.collection('STOCKS')
-        .where('TYPE_ID', isEqualTo: item.addedById)
-        .get()
-        : await _db.collection('STOCKS')
-        .where('TYPE_NAME', isEqualTo: item.routeNumber)
-        .where('REGION_ID', isEqualTo: item.regionId)
-        .get();
-
-    for (final stockDoc in stocksSnap.docs) {
-      await stockDoc.reference
-          .collection('STOCK_TRANSFER')
-          .doc(item.billId)
-          .delete();
-    }
-
-    final mainStRef = _db.collection('STOCK_TRANSFER').doc(item.billId);
-    final mainStSnap = await mainStRef.get();
-    if (mainStSnap.exists) {
-      await mainStRef.delete();
-    }
-
-    _sales.removeWhere((s) => s.billId == item.billId);
-    _filteredSales.removeWhere((s) => s.billId == item.billId);
-    notifyListeners();
   }
 
-  Future<void> _deleteBatchSubcollection(DocumentReference parentRef,
-      String subCollectionName) async {
-    const int batchLimit = 400;
-    QuerySnapshot snap;
-    final Query query = parentRef.collection(subCollectionName).limit(
-        batchLimit);
-    do {
-      snap = await query.get();
-      if (snap.docs.isEmpty) break;
-      final batch = _db.batch();
-      for (final doc in snap.docs) {
-        batch.delete(doc.reference);
-      }
-      await batch.commit();
-    } while (snap.docs.length == batchLimit);
-  }
+
 
 
   /// Delete from DeletedEntries...........
@@ -617,5 +666,131 @@ class DatabaseFunctionProviders with ChangeNotifier {
     _resetReportState();
     _hasFetchedReportOnce = false;
     notifyListeners();
+  }
+}
+
+class DeleteStatusOverlay {
+  static OverlayEntry? _entry;
+  static _DeleteOverlayState? _state;
+
+  static void show(BuildContext context) {
+    final key = GlobalKey<_DeleteOverlayState>();
+    _entry = OverlayEntry(builder: (_) => _DeleteOverlayWidget(key: key));
+    Overlay.of(context).insert(_entry!);
+    Future.delayed(Duration.zero, () => _state = key.currentState);
+  }
+
+  static void updateStep(int index, int status) => _state?.updateStep(index, status);
+  static void markCompleted() => _state?.markCompleted();
+  static void dispose() {
+    _entry?.remove();
+    _entry = null;
+    _state = null;
+  }
+}
+
+class _DeleteOverlayWidget extends StatefulWidget {
+  const _DeleteOverlayWidget({super.key});
+  @override
+  State<_DeleteOverlayWidget> createState() => _DeleteOverlayState();
+}
+
+class _DeleteOverlayState extends State<_DeleteOverlayWidget> {
+  final List<String> _steps = [
+    "Deleting bill & records",
+    "Removing stock entries",
+    "Fetching route info",
+    "Updating stock balance",
+  ];
+  final List<int> _stepStatus = [0, 0, 0, 0];
+  bool _completed = false;
+
+  void updateStep(int index, int status) {
+    if (mounted) setState(() => _stepStatus[index] = status);
+  }
+
+  void markCompleted() {
+    if (mounted) setState(() => _completed = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.black54,
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 280),
+          margin: const EdgeInsets.symmetric(horizontal: 40),
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _completed ? Colors.green.shade50 : Colors.grey.shade100,
+                ),
+                child: Icon(
+                  _completed ? Icons.check_circle : Icons.hourglass_top_rounded,
+                  size: 32,
+                  color: _completed ? Colors.green : Colors.grey,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                _completed ? "Deleted successfully" : "Deleting sale...",
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _completed ? "Stock has been updated ✅" : "Please wait",
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+              ),
+              const SizedBox(height: 20),
+              ..._steps.asMap().entries.map((e) {
+                final i = e.key;
+                final status = _stepStatus[i];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      status == 2
+                          ? const Icon(Icons.check_circle, color: Colors.green, size: 20)
+                          : status == 1
+                          ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.blue.shade600,
+                        ),
+                      )
+                          : Icon(Icons.circle_outlined, color: Colors.grey.shade400, size: 20),
+                      const SizedBox(width: 12),
+                      Text(
+                        _steps[i],
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: status > 0 ? FontWeight.w500 : FontWeight.normal,
+                          color: status > 0
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

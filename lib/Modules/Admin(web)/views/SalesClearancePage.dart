@@ -55,47 +55,9 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
 
   Future<void> _handleDelete(BuildContext context, SaleItem item) async {
     final confirm = await showDeleteConfirmDialog(context, item.customerName);
-    if (confirm == true) {
-      if (!context.mounted) return;
-      final provider = context.read<DatabaseFunctionProviders>();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Row(children: [
-            SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.white)),
-            SizedBox(width: 12),
-            Text('Deleting sale...'),
-          ]),
-          duration: Duration(seconds: 10),
-          backgroundColor: Color(0xFF323232),
-        ),
-      );
-
-      try {
-        await provider.deleteSale(item);
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Sale deleted successfully'),
-            backgroundColor: Color(0xFF2E7D32),
-          ),
-        );
-      } catch (e) {
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Delete failed: $e'),
-            backgroundColor: const Color(0xFFC62828),
-          ),
-        );
-      }
-    }
+    if (confirm != true) return;
+    if (!context.mounted) return;
+    await context.read<DatabaseFunctionProviders>().deleteSale(context, item);
   }
 
   @override
