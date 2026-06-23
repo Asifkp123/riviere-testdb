@@ -827,6 +827,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     : whiteF4F4;
                                                 List<Map<String, dynamic>>
                                                     productsList = [];
+                                                final status =
+                                                activity.correspondedStatus.trim().toLowerCase();
 
                                                 for (var product
                                                     in activity.productModel) {
@@ -1083,26 +1085,18 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                                 height:
                                                                     height / 26,
                                                                 decoration:
-                                                                    BoxDecoration(
-                                                                  color: activity
-                                                                              .phoneOrderDeliveryStatus
-                                                                              ?.trim()
-                                                                              .toUpperCase() ==
-                                                                          "PENDING"
-                                                                      ? const Color(0xFFFFA726)
-                                                                      : activity
-                                                                              .phoneOrderDeliveryStatus
-                                                                              ?.trim()
-                                                                              .toUpperCase() ==
-                                                                          "CANCELLED"
-                                                                      ? const Color(0xFFC62828)
-                                                                      : const Color(0xFF4CAF50),
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              12),
-                                                                ),
-                                                                child: Center(
+                                                                BoxDecoration(
+                                                                  color: status == "completed" || status == "delivered"
+                                                                      ? const Color(0xFF4CAF50) // Green
+                                                                      : status == "cancelled"
+                                                                      ? const Color(0xFFC62828) // Red
+                                                                      : status == "pending"
+                                                                      ? const Color(0xFFFFCC80) // Orange
+                                                                      : status == "reschedule"
+                                                                      ? const Color(0xFF78909C) // Blue Grey
+                                                                      : const Color(0xFF91C4BF), // Default
+                                                                  borderRadius: BorderRadius.circular(12),
+                                                                ),                                                                child: Center(
                                                                   child:
                                                                       Text_Widget(
                                                                     text: activity.phoneOrderDeliveryStatus ==

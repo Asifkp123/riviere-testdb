@@ -235,6 +235,8 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                               final complaint = activity
                                                   .complaintBrief
                                                   ?.trim();
+                                              final status =
+                                              activity.correspondedStatus.trim().toLowerCase();
 
                                               Color colorRow = index.isEven
                                                   ? Colors.white
@@ -310,16 +312,16 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                                   height / 26,
                                                               decoration:
                                                                   BoxDecoration(
-                                                                color: activity
-                                                                            .otherCallStatus
-                                                                            .trim()
-                                                                            .toLowerCase() ==
-                                                                        "completed"
-                                                                    ? const Color(0xFF4CAF50)
-                                                                    : activity.otherCallStatus.trim().toLowerCase() == "cancelled"
-                                                                    ? const Color(0xFFC62828)
-                                                                    : const Color(0xFFFFA726),
-                                                                borderRadius:
+                                                                    color: status == "completed" || status == "delivered"
+                                                                        ? const Color(0xFF4CAF50) // Green
+                                                                        : status == "cancelled"
+                                                                        ? const Color(0xFFC62828) // Red
+                                                                        : status == "pending"
+                                                                        ? const Color(0xFFFFCC80) // Orange
+                                                                        : status == "reschedule"
+                                                                        ? const Color(0xFF78909C) // Blue Grey
+                                                                        : const Color(0xFF91C4BF),
+                                                                    borderRadius:
                                                                     BorderRadius
                                                                         .circular(
                                                                             12),

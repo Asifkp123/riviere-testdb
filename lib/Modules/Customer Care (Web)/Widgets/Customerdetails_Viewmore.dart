@@ -1891,27 +1891,59 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   Widget _buildStatusColumn(Map<String, dynamic> data, BuildContext context) {
+    String status = data['status']?.toString() ?? "-";
+
+    Color statusColor;
+
+    switch (status.toUpperCase()) {
+      case 'PENDING':
+        statusColor = const Color(0xFFFFA726);
+        break;
+
+      case 'ACTIVE':
+        statusColor = const Color(0xFF4CAF50);
+        break;
+
+      case 'CANCELLED':
+      case 'INACTIVE':
+        statusColor = const Color(0xFFC62828);
+        break;
+
+      case 'VACATION':
+        statusColor = const Color(0xFF91C4BF);
+        break;
+
+      default:
+        statusColor = Colors.black;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Row(
           children: [
-            Text_Widget(text: "Customer Status", fontSize: font12),
+            Text_Widget(
+              text: "Customer Status",
+              fontSize: font12,
+            ),
             sizedBoxWT5,
             Text_Widget(
-                text: data['status'],
-                fontSize: font11,
-                fontweight: wt700,
-                color: Colors.greenAccent[700]),
-            if (data['status'] != "-")
-              buildCopyIcon(textToCopy: data['status'], context: context),
+              text: status,
+              fontSize: font11,
+              fontweight: wt700,
+              color: statusColor,
+            ),
+            if (status != "-")
+              buildCopyIcon(
+                textToCopy: status,
+                context: context,
+              ),
           ],
         ),
         Row(children: []),
       ],
     );
   }
-
   // --- DETAILED GRID ---
   Widget _buildDetailedGrid(
       BuildContext context,

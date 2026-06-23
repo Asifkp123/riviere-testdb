@@ -3534,7 +3534,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (latestIndex < numbers.length) {
         whatsappNumbers.add(numbers[latestIndex]);
         whatsAppNumberController.text = numbers[
-            latestIndex]; // Update controller with the latest selected number
+            latestIndex]; // Updat
+        // e controller with the latest selected number
       }
     }
 
