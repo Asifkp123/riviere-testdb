@@ -482,9 +482,11 @@ class ReportsProvider with ChangeNotifier {
 
       // Date range filter
       if (fromDate != null && toDate != null) {
-        final from = fromDate.millisecondsSinceEpoch;
-        final to = toDate.millisecondsSinceEpoch;
-        filtersList.add('ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to');
+        final fromMs = fromDate.millisecondsSinceEpoch;
+        final toMs = toDate.millisecondsSinceEpoch;
+        filtersList.add(
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
+        );
       }
 
       // Ensure we only retrieve completed bills that have coupon data
@@ -769,9 +771,11 @@ class ReportsProvider with ChangeNotifier {
 
     // Date range filter
     if (fromDate != null && toDate != null) {
-      final from = fromDate.millisecondsSinceEpoch;
-      final to = toDate.millisecondsSinceEpoch;
-      filtersList.add('ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to');
+      final fromMs = fromDate.millisecondsSinceEpoch;
+      final toMs = toDate.millisecondsSinceEpoch;
+      filtersList.add(
+        'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
+      );
     }
 
     // Ensure we only retrieve completed bills that have coupon data
@@ -2566,9 +2570,10 @@ class ReportsProvider with ChangeNotifier {
     filtersList.add('STATUS:"COMPLETED"');
 
     if (fromDate != null && toDate != null) {
+      final fromMs = fromDate.millisecondsSinceEpoch;
+      final toMs = toDate.millisecondsSinceEpoch;
       filtersList.add(
-        'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-        'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+        'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
       );
     }
 
@@ -2849,9 +2854,10 @@ class ReportsProvider with ChangeNotifier {
 
       /// Date filter
       if (fromDate != null && toDate != null) {
+        final fromMs = fromDate.millisecondsSinceEpoch;
+        final toMs = toDate.millisecondsSinceEpoch;
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
         );
       }
 

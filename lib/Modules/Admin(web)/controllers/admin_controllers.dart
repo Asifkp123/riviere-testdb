@@ -22340,27 +22340,27 @@ class AdminProvider with ChangeNotifier {
   DateTime? toCustomerReportDate;
 
   void selectCustomerReportDateFilter(BuildContext context) async {
+    bool isManual = false;
+
+    final fromController = TextEditingController(
+      text: fromCustomerReportDate != null
+          ? "${fromCustomerReportDate!.day.toString().padLeft(2, '0')}/${fromCustomerReportDate!.month.toString().padLeft(2, '0')}/${fromCustomerReportDate!.year}"
+          : "",
+    );
+    final toController = TextEditingController(
+      text: toCustomerReportDate != null
+          ? "${toCustomerReportDate!.day.toString().padLeft(2, '0')}/${toCustomerReportDate!.month.toString().padLeft(2, '0')}/${toCustomerReportDate!.year}"
+          : "",
+    );
+
+    DateTime? pickedFrom;
+    DateTime? pickedTo;
+
     await showDialog(
       context: context,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
-            bool isManual = false;
-
-            final fromController = TextEditingController(
-              text: fromCustomerReportDate != null
-                  ? "${fromCustomerReportDate!.day.toString().padLeft(2, '0')}/${fromCustomerReportDate!.month.toString().padLeft(2, '0')}/${fromCustomerReportDate!.year}"
-                  : "",
-            );
-            final toController = TextEditingController(
-              text: toCustomerReportDate != null
-                  ? "${toCustomerReportDate!.day.toString().padLeft(2, '0')}/${toCustomerReportDate!.month.toString().padLeft(2, '0')}/${toCustomerReportDate!.year}"
-                  : "",
-            );
-
-            DateTime? pickedFrom;
-            DateTime? pickedTo;
-
             return AlertDialog(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),

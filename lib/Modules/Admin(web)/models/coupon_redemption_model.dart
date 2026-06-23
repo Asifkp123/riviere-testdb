@@ -40,13 +40,26 @@ class CouponRedemptionReportModel {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
-      if (ts is num) return DateTime.fromMillisecondsSinceEpoch(ts.toInt());
+      if (ts is num) {
+        final ms = ts < 10000000000 ? ts * 1000 : ts;
+        return DateTime.fromMillisecondsSinceEpoch(ms.toInt());
+      }
       if (ts is DateTime) return ts;
+      if (ts is Map) {
+        final sec = ts['_seconds'] ?? ts['seconds'];
+        if (sec != null) {
+          final ms = sec is int ? sec * 1000 : (double.tryParse(sec.toString()) ?? 0.0).toInt() * 1000;
+          return DateTime.fromMillisecondsSinceEpoch(ms);
+        }
+      }
       if (ts is String) {
         final parsed = DateTime.tryParse(ts);
         if (parsed != null) return parsed;
         final p = int.tryParse(ts) ?? double.tryParse(ts)?.toInt();
-        if (p != null) return DateTime.fromMillisecondsSinceEpoch(p);
+        if (p != null) {
+          final ms = p < 10000000000 ? p * 1000 : p;
+          return DateTime.fromMillisecondsSinceEpoch(ms);
+        }
       }
       return null;
     }
