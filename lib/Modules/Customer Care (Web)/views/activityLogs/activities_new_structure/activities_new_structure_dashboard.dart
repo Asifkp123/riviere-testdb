@@ -2403,16 +2403,49 @@ class TaskListItem extends StatelessWidget {
                 //     fontSize: 13,
                 //   ),
                 // ),
-                Text(
-                  task.effectiveDate != null
-                      ? DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!)
-                      : 'N/A',
-                  style: GoogleFonts.poppins(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w400,
-                    fontSize: 13,
+                if (task.rescheduledDate != null && task.rescheduledDate!.isNotEmpty)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // Effective Date — only show when rescheduled date exists
+                      if (task.effectiveDate != null)
+                        Text(
+                          'Effective: ' + DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!),
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w400,
+                            fontSize: 13,
+                          ),
+                        ),
+                      const SizedBox(height: 4),
+
+                      // Rescheduled Date
+                      if (task.rescheduledDate != null && task.rescheduledDate!.isNotEmpty)
+
+                        Builder(
+                        builder: (context) {
+                          // Try ISO parse first (RESCHEDULED_DATE_STR like "2026-06-23")
+                          // then fallback to "dd-MM-yyyy" format
+                          DateTime? parsed = DateTime.tryParse(task.rescheduledDate!);
+                          if (parsed == null) {
+                            try {
+                              parsed = DateFormat('dd-MM-yyyy').parse(task.rescheduledDate!);
+                            } catch (_) {}
+                          }
+                          return Text(
+                            parsed != null
+                                ? 'Rescheduled: ' + DateFormat('dd MMMM yyyy').format(parsed)
+                                : '',
+                            style: GoogleFonts.poppins(
+                              color: Colors.orange[700],
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ),
                 const SizedBox(width: 16),
 
                 // Time
@@ -5959,8 +5992,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     fontSize: 16,
                                   ),
                                 ),
-                              ],
-                            ),
+                                ],
+              ),
                           );
                         },
                       ),

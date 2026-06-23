@@ -599,6 +599,14 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontSize: width / 120)),
                                         ),
                                         SizedBox(
+                                          width: width / 10,
+                                          child: Text("Order Number",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
+                                        ),
+                                        SizedBox(
                                           width: width / 9,
                                           child: Text("Agent Name",
                                               style: GoogleFonts.poppins(
@@ -779,32 +787,34 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 1: FixedColumnWidth(
                                                     width / 10), // Date&Time
                                                 2: FixedColumnWidth(
-                                                    width / 9),  // Agent Name
+                                                    width / 10), // Order Number
                                                 3: FixedColumnWidth(
-                                                    width / 6),  // Product
+                                                    width / 9),  // Agent Name
                                                 4: FixedColumnWidth(
-                                                    width / 10), // Quantity
+                                                    width / 6),  // Product
                                                 5: FixedColumnWidth(
-                                                    width / 10), // Payment Type
+                                                    width / 10), // Quantity
                                                 6: FixedColumnWidth(
-                                                    width / 10), // Urgent Order
+                                                    width / 10), // Payment Type
                                                 7: FixedColumnWidth(
-                                                    width / 10), // Assigned To
+                                                    width / 10), // Urgent Order
                                                 8: FixedColumnWidth(
-                                                    width / 10), // Accepted By
+                                                    width / 10), // Assigned To
                                                 9: FixedColumnWidth(
-                                                    width / 10), // Date Of Delivery
+                                                    width / 10), // Accepted By
                                                 10: FixedColumnWidth(
-                                                    width / 10), // Time Of Delivery
+                                                    width / 10), // Date Of Delivery
                                                 11: FixedColumnWidth(
-                                                    width / 10), // Delivered By
+                                                    width / 10), // Time Of Delivery
                                                 12: FixedColumnWidth(
-                                                    width / 9),  // Customer Message
+                                                    width / 10), // Delivered By
                                                 13: FixedColumnWidth(
-                                                    width / 9),  // Remarks
+                                                    width / 9),  // Customer Message
                                                 14: FixedColumnWidth(
-                                                    width / 9),  // Delivery Status
+                                                    width / 9),  // Remarks
                                                 15: FixedColumnWidth(
+                                                    width / 9),  // Delivery Status
+                                                16: FixedColumnWidth(
                                                     width / 9),  // Status Date&Time
                                               },
                                               children: List.generate(
@@ -853,6 +863,10 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                             height / 15),
                                                     tableCellText(
                                                         '${activity.date} ${activity.time}',
+                                                        width,
+                                                        height),
+                                                    tableCellText(
+                                                        activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
                                                         width,
                                                         height),
                                                     tableCellText(
@@ -1071,13 +1085,18 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                                 decoration:
                                                                     BoxDecoration(
                                                                   color: activity
-                                                                              .phoneOrderDeliveryStatus ==
+                                                                              .phoneOrderDeliveryStatus
+                                                                              ?.trim()
+                                                                              .toUpperCase() ==
                                                                           "PENDING"
-                                                                      ? webBC8
-                                                                      : activity.phoneOrderDeliveryStatus ==
-                                                                              "CANCELLED"
-                                                                          ? webBC8
-                                                                          : webFC7,
+                                                                      ? const Color(0xFFFFA726)
+                                                                      : activity
+                                                                              .phoneOrderDeliveryStatus
+                                                                              ?.trim()
+                                                                              .toUpperCase() ==
+                                                                          "CANCELLED"
+                                                                      ? const Color(0xFFC62828)
+                                                                      : const Color(0xFF4CAF50),
                                                                   borderRadius:
                                                                       BorderRadius
                                                                           .circular(
@@ -1099,7 +1118,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                                         width /
                                                                             135,
                                                                     color: Colors
-                                                                        .black,
+                                                                        .white,
                                                                     fontweight:
                                                                         FontWeight
                                                                             .w500,

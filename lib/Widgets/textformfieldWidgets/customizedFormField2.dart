@@ -22,6 +22,7 @@ class TextFormField2_Widget extends StatelessWidget {
   final bool? showMandatoryIcon;
   final bool? readOnly;
   final VoidCallback? onPressed;
+  final FocusNode? focusNode;
 
   const TextFormField2_Widget({
     super.key,
@@ -38,6 +39,7 @@ class TextFormField2_Widget extends StatelessWidget {
     this.showMandatoryIcon = false,
     this.readOnly = false,
     this.onPressed,
+    this.focusNode,
   });
 
   @override
@@ -76,13 +78,14 @@ class TextFormField2_Widget extends StatelessWidget {
           height: 2,
         ),
         Container(
-          height: height / 18.7,
+          // height: height / 18.7,
           width: length ?? width / 2.25,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: whiteFFFF,
           ),
           child: TextFormField(
+            focusNode: focusNode,
             onTap:onPressed,
             controller: controller,
             readOnly: readOnly??false,

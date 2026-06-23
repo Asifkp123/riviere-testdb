@@ -20,6 +20,7 @@ class CouponCustomersReportBM extends StatelessWidget {
 
   List<String> headingsForCustomerConsumption = [
     "SL",
+    'Date',
     'Region',
     'Route',
     'Coupon Name',
@@ -327,6 +328,9 @@ class CouponCustomersReportBM extends StatelessWidget {
                   cells: [
                     ...[
                       model.isFirstForCustomer ? model.serialNo.toString() : '',
+                      model.isFirstForCustomer
+                          ? DateFormat('dd/MM/yyyy').format(model.addedDate)
+                          : '',
                       model.isFirstForCustomer ? model.regionName : '',
                       model.isFirstForCustomer ? model.route : '',
                       model.couponName,

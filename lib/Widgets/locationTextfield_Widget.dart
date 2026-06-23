@@ -10,11 +10,21 @@ class LocationTextfield_Widget extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool? readOnly;
   final String? Function(String?) validator;
-   LocationTextfield_Widget({super.key,this.controller,this.onPressed,  this.readOnly = false,required this.validator});
+  final FocusNode? focusNode;
+
+  LocationTextfield_Widget({
+    super.key,
+    this.controller,
+    this.onPressed,
+    this.readOnly = false,
+    required this.validator,
+    this.focusNode,
+  });
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      focusNode: focusNode,
       onTap:onPressed,
       readOnly: readOnly!,
       controller: controller,

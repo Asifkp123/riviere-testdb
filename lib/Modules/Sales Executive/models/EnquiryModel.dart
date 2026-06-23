@@ -361,7 +361,7 @@ class EnquiryModel {
         0, // requiredBottles (default, adjust if needed)
         0, // requiredBottles (default, adjust if needed)
         0.0, // customerPrice (default, adjust if needed)
-        DateTime.now(), // enquiryDate (default to current date)
+        _parseDate(order.customerDeliveryDate), // enquiryDate
         DateTime.now().add(const Duration(days: 7)),
         DateTime.now().add(const Duration(days: 7)),
         order.customerWhatsappNumber ?? "",
@@ -414,7 +414,7 @@ class EnquiryModel {
         0, // requiredBottles (default, adjust if needed)
         0, // requiredBottles (default, adjust if needed)
         0.0, // customerPrice (default, adjust if needed)
-        DateTime.now(), // enquiryDate (default to current date)
+        order.orderByDate, // enquiryDate
         DateTime.now().add(const Duration(days: 7)),
         DateTime.now().add(const Duration(days: 7)),
         order.customerwhatsapp ?? "",
@@ -1071,7 +1071,7 @@ class AdminEnquiryModel {
       0,
       0,
       0.0,
-      DateTime.now(),
+      _parseDate(order.customerDeliveryDate),
       DateTime.now().add(const Duration(days: 7)),
       order.customerWhatsappNumber ?? "",
       _parseList(order.customerDeliveryDate),
@@ -1125,7 +1125,7 @@ class AdminEnquiryModel {
       0,
       0,
       0.0,
-      DateTime.now(),
+      order.orderByDate,
       DateTime.now().add(const Duration(days: 7)),
       order.customerwhatsapp ?? "",
       _parseList(order.deliveryTime),

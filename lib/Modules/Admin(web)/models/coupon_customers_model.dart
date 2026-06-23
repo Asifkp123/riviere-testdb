@@ -51,13 +51,26 @@ class CouponCustomersModel {
       DateTime addedDate = DateTime.now();
       if (rawAddedDate != null) {
         if (rawAddedDate is num) {
-          addedDate = DateTime.fromMillisecondsSinceEpoch(rawAddedDate.toInt());
+          final ms = rawAddedDate < 10000000000 ? rawAddedDate * 1000 : rawAddedDate;
+          addedDate = DateTime.fromMillisecondsSinceEpoch(ms.toInt());
         } else if (rawAddedDate is Timestamp) {
           addedDate = rawAddedDate.toDate();
+        } else if (rawAddedDate is Map) {
+          final sec = rawAddedDate['_seconds'] ?? rawAddedDate['seconds'];
+          if (sec != null) {
+            final ms = sec is int ? sec * 1000 : (double.tryParse(sec.toString()) ?? 0.0).toInt() * 1000;
+            addedDate = DateTime.fromMillisecondsSinceEpoch(ms);
+          }
         } else if (rawAddedDate is String) {
           final p = int.tryParse(rawAddedDate) ?? double.tryParse(rawAddedDate)?.toInt();
           if (p != null) {
-            addedDate = DateTime.fromMillisecondsSinceEpoch(p);
+            final ms = p < 10000000000 ? p * 1000 : p;
+            addedDate = DateTime.fromMillisecondsSinceEpoch(ms);
+          } else {
+            final parsed = DateTime.tryParse(rawAddedDate);
+            if (parsed != null) {
+              addedDate = parsed;
+            }
           }
         }
       }
