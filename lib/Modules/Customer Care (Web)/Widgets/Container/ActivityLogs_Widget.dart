@@ -198,22 +198,29 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Color _getCardStatusColor(ActivityModel log, String callType) {
-    String status = _getCardStatusText(log, callType).toLowerCase();
-    if (status == "completed" || status == "delivered" || status == "active" || status == "resolved") {
-      return const Color(0XFFB4FFC7);
-    } else if (status == "pending" || status == "on vacation") {
-      return const Color(0XFFFFC471);
-    } else if (status == "cancelled" || status == "rejected") {
-      return const Color(0XFFFFCBC8);
-    } else if (status == "rescheduled") {
-      return const Color(0xffFFAFDDF3);
+    String status = _getCardStatusText(log, callType).trim().toLowerCase();
+
+    if (status == "completed" ||
+        status == "delivered" ||
+        status == "active" ||
+        status == "resolved" ||
+        status == "accepted") {
+      return const Color(0xFF4CAF50);
+    } else if (status == "pending" ||
+        status == "on vacation") {
+      return const Color(0xFFFFA726);
+    } else if (status == "cancelled" ||
+        status == "rejected") {
+      return const Color(0xFFC62828);
+    } else if (status == "rescheduled" ||
+        status == "reschedule") {
+      return const Color(0xFF78909C);
     } else if (status == "attending") {
-      return Colors.purple[100]!;
+      return const Color(0xFF7986CB);
     } else {
-      return const Color(0xffC3ECFF);
+      return const Color(0xFF78909C);
     }
   }
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -410,7 +417,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
@@ -773,7 +780,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
@@ -1059,7 +1066,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
@@ -1360,7 +1367,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
