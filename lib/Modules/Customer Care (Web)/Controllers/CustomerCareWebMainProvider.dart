@@ -846,6 +846,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'EFFECTIVE_DATE': selectedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
+        'ORDER_BY_DATE': selectedDate ?? now,
+        'ORDER_BY_DATE_MILLI': (selectedDate ?? now).millisecondsSinceEpoch,
         'PRODUCTS': newProducts,
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
         'GRAND_TOTAL': selectedProductsForCC.fold(
