@@ -299,9 +299,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: value.ThreeitemfilteractivityLogsList.length,
                       itemBuilder: (context, index) {
-                        final log =
-                        value.ThreeitemfilteractivityLogsList[index];
-
+                        ActivityModel log = value.ThreeitemfilteractivityLogsList[index];
+                        print(log.id);
+                        print("log.id");
                         switch (log.callType) {
                           case "PHONEORDER":
                             return _buildPhoneOrderCard(
@@ -423,10 +423,12 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-                    // Show status change button only when assigned to Customer Care
-                    if (log.assignedTo == "Customer Care")
+                    // Show status change button only when assigned to Customer Care and not cancelled
+                    if (log.assignedTo == "Customer Care" && log.phoneOrderDeliveryStatus != "CANCELLED")
                       Consumer<ActivityLogsProvider>(
                         builder: (context, activityProvider, child) {
+
+                          print("log.phoneOrderDeliveryStatus");
                           return GestureDetector(
                             onTap: () {},
                             child: activityProvider.buildStatusChangeDialog(
