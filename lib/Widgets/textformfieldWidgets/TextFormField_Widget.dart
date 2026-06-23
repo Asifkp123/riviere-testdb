@@ -17,10 +17,11 @@ class TextFormField_Widget extends StatelessWidget {
   final double? fontSize;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
-final bool? showMandatoryIcon;
-final bool? readOnly;
-final bool? enabled;
+  final bool? showMandatoryIcon;
+  final bool? readOnly;
+  final bool? enabled;
   final VoidCallback? onPressed;
+  final FocusNode? focusNode;
 
   const TextFormField_Widget({
     super.key,
@@ -39,6 +40,7 @@ final bool? enabled;
     this.readOnly = false,
     this.enabled = false,
     this.onPressed,
+    this.focusNode,
   });
 
   @override
@@ -88,6 +90,7 @@ final bool? enabled;
               color: whiteFFFF,
             ),
             child: TextFormField(
+              focusNode: focusNode,
               readOnly: readOnly!,
               onTap: onPressed,
               controller: controller,
