@@ -278,19 +278,19 @@ class LeftSidebar extends StatelessWidget {
                       );
                     }),
 
-                    Consumer<PendingTasksProvider>(
-                        builder: (context, pendingTasksProvider, child) {
-                      return _buildMenuItem(
-                        icon: "assets/icons/pendingTaskSupport.png",
-                        title: 'Assigned to Call Centre',
-                        count: 0,
-                        // pendingTasksProvider.totalAssignToCallCenterCount,
-                        isSelected: provider.selectedCategory ==
-                            'Assigned to Call Centre',
-                        // onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
-                        onTap: () => {},
-                      );
-                    }),
+                    // Consumer<PendingTasksProvider>(
+                    //     builder: (context, pendingTasksProvider, child) {
+                    //   return _buildMenuItem(
+                    //     icon: "assets/icons/pendingTaskSupport.png",
+                    //     title: 'Assigned to Call Centre',
+                    //     count: 0,
+                    //     // pendingTasksProvider.totalAssignToCallCenterCount,
+                    //     isSelected: provider.selectedCategory ==
+                    //         'Assigned to Call Centre',
+                    //     // onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
+                    //     onTap: () => {},
+                    //   );
+                    // }),
                     const Divider(height: 2),
 
                     Selector2<PendingTasksProvider, PendingTaskProviderNew,
