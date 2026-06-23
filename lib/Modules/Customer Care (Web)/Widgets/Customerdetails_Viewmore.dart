@@ -1629,7 +1629,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                 value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "TRUE"),
             'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
             'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
-            'isPetBottleCustomer': value.getCustomerValue("PET_BOTTLE_CUSTOMER", "-"),
+            'isPetBottleCustomer':
+                value.getCustomerValue("PET_BOTTLE_CUSTOMER", "-"),
             'ADDED_ADMIN_TYPE': value.getCustomerValue("ADDED_ADMIN_TYPE", "-"),
             'ADDED_BY_NAME': value.getCustomerValue("ADDED_BY_NAME", "-"),
           };
@@ -1664,7 +1665,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             fontweight: wt700,
                           ),
                         ),
-                      ] else if (dataMap['isNewEnquiry'] == "FALSE" || dataMap['isNewEnquiry'] == "false" || dataMap['isNewEnquiry'] == false) ...[
+                      ] else if (dataMap['isNewEnquiry'] == "FALSE" ||
+                          dataMap['isNewEnquiry'] == "false" ||
+                          dataMap['isNewEnquiry'] == false) ...[
                         sizedBoxWT10,
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -1701,8 +1704,15 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                         ),
                       ],
-                      dataMap['isPetBottleCustomer'] == "YES"?sizedBoxWT10:SizedBox(),
-                      dataMap['isPetBottleCustomer'] == "YES"?Image.asset('assets/petBottles/petBottleCustomerIcon.png',scale: 25,):SizedBox(),
+                      dataMap['isPetBottleCustomer'] == "YES"
+                          ? sizedBoxWT10
+                          : SizedBox(),
+                      dataMap['isPetBottleCustomer'] == "YES"
+                          ? Image.asset(
+                              'assets/petBottles/petBottleCustomerIcon.png',
+                              scale: 25,
+                            )
+                          : SizedBox(),
                       sizedBoxWT10,
                       InkWell(
                         onTap: () {
@@ -1923,12 +1933,12 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("room", data['room'], context, value),
-          _buildDetailCell("Phone Number 3", data['phone3'], context, value),
+          _buildDetailCell("Phone Number 2", data['phone2'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("floor", data['floor'], context, value),
-          _buildDetailCell("Phone Number 2", data['phone2'], context, value),
+          _buildDetailCell("Phone Number 3", data['phone3'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
@@ -1938,7 +1948,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(children: [
           _buildDetailCell("building name", data['bldgName'], context, value),
-          _buildDetailCell("Main Road", data['mainRoad'], context, value),
+          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
         ]),
         sizedBoxHT10,
         Row(children: [
@@ -1961,7 +1971,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("salesman",salesManName, context, value,
+          _buildDetailCell("salesman", salesManName, context, value,
               isExpandedText: true),
           _buildDetailCell("Remarks", data['remarks'], context, value),
         ]),
@@ -1982,10 +1992,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             200,
             isVisible: data['ADDED_ADMIN_TYPE'] == "Sales Executive"
                 ? (data['ADDED_BY_NAME'] != null &&
-                data['ADDED_BY_NAME'].toString().isNotEmpty)
+                    data['ADDED_BY_NAME'].toString().isNotEmpty)
                 : (salesExecutiveName != "No Name" &&
-                salesExecutiveName != "NIL" &&
-                salesExecutiveName != "Error"),
+                    salesExecutiveName != "NIL" &&
+                    salesExecutiveName != "Error"),
           ),
 
           _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
@@ -2001,8 +2011,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         sizedBoxHT10,
         Row(
           children: [
-            _buildDetailCell(
-                "WhatsApp Number", data['whatsapp'], context, value),
+            _buildDetailCell("Main Road", data['mainRoad'], context, value),
             _buildDetailCell("Email", data['email'], context, value,
                 color: blue8ED0),
           ],
@@ -2141,8 +2150,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             maxLine: 2,
                             textOverflow: TextOverflow.ellipsis,
                             fontweight: isBold ? wt700 : wt400,
-                            color:
-                                color ?? (isLink ? blue3F9D : black1111)),
+                            color: color ?? (isLink ? blue3F9D : black1111)),
                       ),
                     ),
                     sizedBoxWT5,
