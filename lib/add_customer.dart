@@ -82,6 +82,7 @@ class MobileNumberProvider extends ChangeNotifier {
         !_mobileNumbers.contains(number) &&
         _mobileNumbers.length < 4) {
       _mobileNumbers.add(number);
+      _showSecondaryInput = false;
 
       switch (_mobileNumbers.length) {
         case 1:
@@ -219,7 +220,15 @@ class MobileNumberProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _showSecondaryInput = false;
+  bool get showSecondaryInput => _showSecondaryInput;
+  void setShowSecondaryInput(bool value) {
+    _showSecondaryInput = value;
+    notifyListeners();
+  }
+
   void clearAll() {
+    _showSecondaryInput = false;
     _isPrimaryWhatsapp = false;
     mobilenumer1 = false;
     mobilenumer2 = false;
