@@ -846,6 +846,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'EFFECTIVE_DATE': selectedDate,
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
+        'ORDER_BY_DATE': selectedDate ?? now,
+        'ORDER_BY_DATE_MILLI': (selectedDate ?? now).millisecondsSinceEpoch,
         'PRODUCTS': newProducts,
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
         'GRAND_TOTAL': selectedProductsForCC.fold(
@@ -3532,7 +3534,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (latestIndex < numbers.length) {
         whatsappNumbers.add(numbers[latestIndex]);
         whatsAppNumberController.text = numbers[
-        latestIndex]; // Update controller with the latest selected number
+        latestIndex]; // Updat
+        // e controller with the latest selected number
       }
     }
 
@@ -9686,18 +9689,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             final data = doc.data() as Map<String, dynamic>;
             final effDate = _parseDateTime(data["EFFECTIVE_DATE"]);
             final reschedDate = data["RESCHEDULED_DATE"] != null ? _parseDateTime(data["RESCHEDULED_DATE"]) : null;
-            final dateToCompare = (reschedDate != null && reschedDate.year != 1970) ? reschedDate : effDate;
 
             bool matchFrom = true;
             bool matchTo = true;
 
             if (fromDate != null) {
-              matchFrom = dateToCompare.isAtSameMomentAs(fromDate!) || dateToCompare.isAfter(fromDate!);
+              bool effMatch = effDate.isAtSameMomentAs(fromDate!) || effDate.isAfter(fromDate!);
+              bool reschedMatch = reschedDate != null && (reschedDate.isAtSameMomentAs(fromDate!) || reschedDate.isAfter(fromDate!));
+              matchFrom = effMatch || reschedMatch;
             }
 
             if (toDate != null) {
               DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-              matchTo = dateToCompare.isAtSameMomentAs(endOfDay) || dateToCompare.isBefore(endOfDay);
+              bool effMatch = effDate.isAtSameMomentAs(endOfDay) || effDate.isBefore(endOfDay);
+              bool reschedMatch = reschedDate != null && (reschedDate.isAtSameMomentAs(endOfDay) || reschedDate.isBefore(endOfDay));
+              matchTo = effMatch || reschedMatch;
             }
 
             return matchFrom && matchTo;
@@ -10125,18 +10131,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final data = doc.data();
           final effDate = _parseDateTime(data["EFFECTIVE_DATE"]);
           final reschedDate = data["RESCHEDULED_DATE"] != null ? _parseDateTime(data["RESCHEDULED_DATE"]) : null;
-          final dateToCompare = (reschedDate != null && reschedDate.year != 1970) ? reschedDate : effDate;
 
           bool matchFrom = true;
           bool matchTo = true;
 
           if (fromDate != null) {
-            matchFrom = dateToCompare.isAtSameMomentAs(fromDate!) || dateToCompare.isAfter(fromDate!);
+            bool effMatch = effDate.isAtSameMomentAs(fromDate!) || effDate.isAfter(fromDate!);
+            bool reschedMatch = reschedDate != null && (reschedDate.isAtSameMomentAs(fromDate!) || reschedDate.isAfter(fromDate!));
+            matchFrom = effMatch || reschedMatch;
           }
 
           if (toDate != null) {
             DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-            matchTo = dateToCompare.isAtSameMomentAs(endOfDay) || dateToCompare.isBefore(endOfDay);
+            bool effMatch = effDate.isAtSameMomentAs(endOfDay) || effDate.isBefore(endOfDay);
+            bool reschedMatch = reschedDate != null && (reschedDate.isAtSameMomentAs(endOfDay) || reschedDate.isBefore(endOfDay));
+            matchTo = effMatch || reschedMatch;
           }
 
           return matchFrom && matchTo;
@@ -12020,12 +12029,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
         DateTime effectiveDate = _parseDateTime(map["EFFECTIVE_DATE"]);
-        if (map["CALL_TYPE"] == "SHIFT_LOCATION" && map["RESCHEDULED_DATE"] != null) {
-          DateTime resched = _parseDateTime(map["RESCHEDULED_DATE"]);
-          if (resched.year != 1970) {
-            effectiveDate = resched;
-          }
-        }
+
         if (effectiveDate.year == 1970) {
           effectiveDate = createdAtDateTime;
         }
@@ -12194,6 +12198,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               : (map["SHIFTING_DELIVERY"] != null
               ? [map["SHIFTING_DELIVERY"]]
               : []),
+
+
         );
         activityObj.assignedExecutiveStaffName = map["ASSIGNED_EXECUTIVE_STAFF_NAME"] is List
             ? List<String>.from(map["ASSIGNED_EXECUTIVE_STAFF_NAME"])

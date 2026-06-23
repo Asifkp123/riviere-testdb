@@ -729,6 +729,7 @@ class SalesManProvider extends ChangeNotifier {
       'CANCELLED_BY_NAME': (userData["userName"] ?? "").toUpperCase(),
       'CANCELLED_BY_ID': userData["userId"] ?? "",
       'PHONE_ORDER_STATUS': "CANCELLED",
+      'CANCELLED_ORDER_STATUS': cancellationTye,
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
         customerData.customerPhone,
@@ -737,7 +738,8 @@ class SalesManProvider extends ChangeNotifier {
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
       'CREATED_AT': FieldValue.serverTimestamp(),
-      'CALL_TYPE': "CANCELLED_ORDER",
+      if (fromWhere != "PHONE_ORDER" && fromWhere != "NEW_CONNECTION")
+        'CALL_TYPE': "CANCELLED_ORDER",
     };
 
     final smData = await fetchSMSharedPrefs();
@@ -805,6 +807,7 @@ class SalesManProvider extends ChangeNotifier {
         (userData["job_role"] ?? "").toUpperCase();
     phoneOrderMap["STATUS"] = "CANCELLED";
     phoneOrderMap["PHONE_ORDER_STATUS"] = "CANCELLED";
+    phoneOrderMap["CANCELLED_ORDER_STATUS"] = cancellationTye;
     phoneOrderMap["CALL_TYPE_STATUS"] = "CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"] = cancellationTye;
     phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();

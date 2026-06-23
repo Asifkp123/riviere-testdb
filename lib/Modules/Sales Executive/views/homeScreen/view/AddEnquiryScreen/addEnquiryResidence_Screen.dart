@@ -37,7 +37,7 @@ import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.da
 import '../../../../controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
-class AddEnquiryResidence_Screen extends StatelessWidget {
+class AddEnquiryResidence_Screen extends StatefulWidget {
   String callType;
   String userId,
       userName,
@@ -55,6 +55,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       logId;
   bool isFromTask;
   bool isFromCustReq;
+  final GlobalKey<FormState> formKey;
   AddEnquiryResidence_Screen({
     super.key,
     required this.callType,
@@ -76,13 +77,155 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
     required this.isFromTask,
     required this.isFromCustReq,
   });
-  bool isSameAsMobile = false;
-  final GlobalKey<FormState> formKey;
+
+  @override
+  State<AddEnquiryResidence_Screen> createState() => _AddEnquiryResidence_ScreenState();
+}
+
+class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen> {
+  late FocusNode nameFocusNode;
+  late FocusNode phoneFocusNode;
+  late FocusNode whatsappFocusNode;
+  late FocusNode emailFocusNode;
+  late FocusNode locationFocusNode;
+  late FocusNode floorFocusNode;
+  late FocusNode roomFocusNode;
+  late FocusNode buildingLocationFocusNode;
+  late FocusNode requiredBottlesFocusNode;
+  late FocusNode bottlePriceFocusNode;
+
+  final Map<int, FocusNode> alternatePhoneFocusNodes = {};
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
   List<String> phoneNumbers = [];
 
+  FocusNode getAlternativePhoneFocusNode(int index) {
+    if (!alternatePhoneFocusNodes.containsKey(index)) {
+      alternatePhoneFocusNodes[index] = FocusNode();
+    }
+    return alternatePhoneFocusNodes[index]!;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    nameFocusNode = FocusNode();
+    phoneFocusNode = FocusNode();
+    whatsappFocusNode = FocusNode();
+    emailFocusNode = FocusNode();
+    locationFocusNode = FocusNode();
+    floorFocusNode = FocusNode();
+    roomFocusNode = FocusNode();
+    buildingLocationFocusNode = FocusNode();
+    requiredBottlesFocusNode = FocusNode();
+    bottlePriceFocusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    nameFocusNode.dispose();
+    phoneFocusNode.dispose();
+    whatsappFocusNode.dispose();
+    emailFocusNode.dispose();
+    locationFocusNode.dispose();
+    floorFocusNode.dispose();
+    roomFocusNode.dispose();
+    buildingLocationFocusNode.dispose();
+    requiredBottlesFocusNode.dispose();
+    bottlePriceFocusNode.dispose();
+    for (var node in alternatePhoneFocusNodes.values) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  void _requestFocusForFirstInvalidField(BuildContext context, SalesExecutiveProvider provider) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (provider.enquiryCustomerNameCt.text.isEmpty) {
+        FocusScope.of(context).requestFocus(nameFocusNode);
+      } else if (provider.customerPhoneControllers[0].text.isEmpty) {
+        FocusScope.of(context).requestFocus(phoneFocusNode);
+      } else {
+        bool altFocused = false;
+        for (int i = 1; i < provider.customerPhoneControllers.length; i++) {
+          if (provider.customerPhoneControllers[i].text.isEmpty) {
+            FocusScope.of(context).requestFocus(getAlternativePhoneFocusNode(i));
+            altFocused = true;
+            break;
+          }
+        }
+        if (!altFocused) {
+          if (provider.enquiryCustomerWhatsappCt.text.isEmpty) {
+            FocusScope.of(context).requestFocus(whatsappFocusNode);
+          } else if (!provider.isOneTimeCustomer && provider.enquiryCustomerEmailCt.text.isEmpty) {
+            FocusScope.of(context).requestFocus(emailFocusNode);
+          } else if (!provider.isOneTimeCustomer &&
+              provider.enquiryCustomerEmailCt.text.isNotEmpty &&
+              !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(provider.enquiryCustomerEmailCt.text)) {
+            FocusScope.of(context).requestFocus(emailFocusNode);
+          } else if (!provider.isOneTimeCustomer && provider.enquiryCustomerFloorCt.text.isEmpty) {
+            FocusScope.of(context).requestFocus(floorFocusNode);
+          } else if (!provider.isOneTimeCustomer && provider.enquiryCustomerRoomNumberCt.text.isEmpty) {
+            FocusScope.of(context).requestFocus(roomFocusNode);
+          } else if (!provider.isExistingCustomer &&
+              !provider.isPetBottleCustomer &&
+              !provider.isOneTimeCustomer &&
+              (provider.enquiryCustomerRequiredBottleCt.text.isEmpty ||
+               (int.tryParse(provider.enquiryCustomerRequiredBottleCt.text) ?? 0) <= 0)) {
+            FocusScope.of(context).requestFocus(requiredBottlesFocusNode);
+          } else if (!provider.isExistingCustomer &&
+              (provider.enquiryCustomerWaterPriceCt.text.isEmpty ||
+               (double.tryParse(provider.enquiryCustomerWaterPriceCt.text) ?? 0.0) <= 0.0)) {
+            FocusScope.of(context).requestFocus(bottlePriceFocusNode);
+          }
+        }
+      }
+    });
+  }
+
+  bool _hasEmptyMandatoryTextFields(SalesExecutiveProvider provider) {
+    if (provider.enquiryCustomerNameCt.text.isEmpty) return true;
+    if (provider.customerPhoneControllers[0].text.isEmpty) return true;
+    for (int i = 1; i < provider.customerPhoneControllers.length; i++) {
+      if (provider.customerPhoneControllers[i].text.isEmpty) return true;
+    }
+    if (provider.enquiryCustomerWhatsappCt.text.isEmpty) return true;
+    if (!provider.isOneTimeCustomer && provider.enquiryCustomerEmailCt.text.isEmpty) return true;
+    if (!provider.isOneTimeCustomer &&
+        provider.enquiryCustomerEmailCt.text.isNotEmpty &&
+        !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(provider.enquiryCustomerEmailCt.text)) return true;
+    if (!provider.isOneTimeCustomer && provider.enquiryCustomerFloorCt.text.isEmpty) return true;
+    if (!provider.isOneTimeCustomer && provider.enquiryCustomerRoomNumberCt.text.isEmpty) return true;
+    if (!provider.isExistingCustomer &&
+        !provider.isPetBottleCustomer &&
+        !provider.isOneTimeCustomer &&
+        (provider.enquiryCustomerRequiredBottleCt.text.isEmpty ||
+         (int.tryParse(provider.enquiryCustomerRequiredBottleCt.text) ?? 0) <= 0)) return true;
+    if (!provider.isExistingCustomer &&
+        (provider.enquiryCustomerWaterPriceCt.text.isEmpty ||
+         (double.tryParse(provider.enquiryCustomerWaterPriceCt.text) ?? 0.0) <= 0.0)) return true;
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final formKey = widget.formKey;
+    final callType = widget.callType;
+    final userId = widget.userId;
+    final userName = widget.userName;
+    final userPhone = widget.userPhone;
+    final customerPhone = widget.customerPhone;
+    final region = widget.region;
+    final regionId = widget.regionId;
+    final fromWhere = widget.fromWhere;
+    final enquiryId = widget.enquiryId;
+    final loginUserType = widget.loginUserType;
+    final route = widget.route;
+    final from = widget.from;
+    final taskId = widget.taskId;
+    final customerId = widget.customerId;
+    final logId = widget.logId;
+    final isFromTask = widget.isFromTask;
+    final isFromCustReq = widget.isFromCustReq;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -99,6 +242,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
             return TextFormField_Widget(
+              focusNode: nameFocusNode,
               controller: provider.enquiryCustomerNameCt,
               showMandatoryIcon: true,
               inputFormatters: [
@@ -207,6 +351,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: TextFormField_Widget(
+                      focusNode: phoneFocusNode,
                       // validator: (value) {
                       //   if (value == null || value.isEmpty) {
                       //     return "Please enter  Primary Mobile Number";
@@ -264,6 +409,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: TextFormField_Widget(
+                          focusNode: getAlternativePhoneFocusNode(realIndex),
                           controller:
                               provider.customerPhoneControllers[realIndex],
                           showMandatoryIcon: true,
@@ -318,6 +464,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         provider.toggleSameAsMobileNumber(value!),
                   ),
                   TextFormField_Widget(
+                    focusNode: whatsappFocusNode,
                     controller: provider.enquiryCustomerWhatsappCt,
                     title: "WhatsApp Number",
                     showMandatoryIcon: true,
@@ -357,6 +504,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
             return TextFormField_Widget(
+                focusNode: emailFocusNode,
                 controller: provider.enquiryCustomerEmailCt,
                 showMandatoryIcon: !provider.isOneTimeCustomer,
                 title: "Email",
@@ -379,6 +527,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
             return TextFormField_Widget(
+              focusNode: locationFocusNode,
               onPressed: () {
                 provider.setSelectedLocation();
                 showLocationBottomSheet(
@@ -505,6 +654,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               children: [
                 Expanded(
                   child: TextFormField2_Widget(
+                    focusNode: floorFocusNode,
                     controller: value3.enquiryCustomerFloorCt,
                     showMandatoryIcon: !value3.isOneTimeCustomer,
                     textCapitalization: TextCapitalization.characters,
@@ -539,6 +689,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     child: Column(
                       children: [
                         TextFormField2_Widget(
+                          focusNode: roomFocusNode,
                           controller: value3.enquiryCustomerRoomNumberCt,
                           textCapitalization: TextCapitalization.characters,
                           showMandatoryIcon: !value3.isOneTimeCustomer,
@@ -610,6 +761,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
             return LocationTextfield_Widget(
+              focusNode: buildingLocationFocusNode,
               controller: provider.enquiryCustomerBuildingLocationCt,
               readOnly: true,
               onPressed: () {
@@ -859,6 +1011,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                             child: Consumer<SalesExecutiveProvider>(
                               builder: (context, value4, child) {
                                 return TextFormField2_Widget(
+                                  focusNode: requiredBottlesFocusNode,
                                   inputFormatters: [
                                     FilteringTextInputFormatter.digitsOnly
                                   ],
@@ -943,6 +1096,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                             child: Consumer<SalesExecutiveProvider>(
                               builder: (context, value5, child) {
                                 return TextFormField2_Widget(
+                                  focusNode: bottlePriceFocusNode,
                                   inputFormatters: [
                                     FilteringTextInputFormatter.allow(
                                         RegExp(r'^\d*\.?\d*$'))
@@ -1543,13 +1697,28 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                   }
                                 } else {
                                   // Invalid form — show snackbar
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Please fill all required fields'),
-                                      behavior: SnackBarBehavior.floating,
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
+                                  _requestFocusForFirstInvalidField(context, value3);
+                                  if (_hasEmptyMandatoryTextFields(value3)) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Please fill all required fields'),
+                                        behavior: SnackBarBehavior.floating,
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  } else if (!value3.isOneTimeCustomer && value3.enquiryCustomerLocationCt.text.isEmpty) {
+                                    showSnackbar(context, "Please select Location");
+                                  } else if (!value3.isOneTimeCustomer && value3.enquiryCustomerBuildingLocationCt.text.isEmpty) {
+                                    showSnackbar(context, "Please select Building Location");
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Please fill all required fields'),
+                                        behavior: SnackBarBehavior.floating,
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  }
                                 }
                               },
                             ),
@@ -1577,10 +1746,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                       child: SecondaryButton_Widget(
                                           text: 'Save as Enquiry',
                                           onPressed: () {
-                                              // if(value3.selectedDeliveryDays.isEmpty) {
-                                            if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
-                                   showSnackbar(context, "Please select delivery days");
-                                   return;}
                                             if (value3.isPetBottleCustomer) {
                                               var selectedProducts = value3.petBottleList
                                                   .where((product) => product.isSelected)
@@ -1603,6 +1768,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                               }
                                             }
                                         if (formKey.currentState!.validate()) {
+                                          if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                            showSnackbar(context, "Please select delivery days");
+                                            return;
+                                          }
                                           // if (value3
                                           //         .enquiryCustomerBuildingNameCt
                                           //         .text
@@ -1750,16 +1919,33 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                           }
                                         } else {
                                           // Show snackbar if any field is invalid
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Please fill all required fields'),
-                                              behavior:
-                                                  SnackBarBehavior.floating,
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
+                                          _requestFocusForFirstInvalidField(context, value3);
+                                          if (_hasEmptyMandatoryTextFields(value3)) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(
+                                                content: Text('Please fill all required fields'),
+                                                behavior: SnackBarBehavior.floating,
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                          } else if (!value3.isOneTimeCustomer && value3.enquiryCustomerLocationCt.text.isEmpty) {
+                                            showSnackbar(context, "Please select Location");
+                                          } else if (!value3.isOneTimeCustomer && value3.enquiryCustomerBuildingLocationCt.text.isEmpty) {
+                                            showSnackbar(context, "Please select Building Location");
+                                          } else if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                            showSnackbar(context, "Please select delivery days");
+                                          } else {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                    'Please fill all required fields'),
+                                                behavior:
+                                                    SnackBarBehavior.floating,
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                          }
                                         }
                                       })),
                               // sizedBoxWT10,

@@ -76,6 +76,14 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                 fontSize: width / 120)),
                                       ),
                                       SizedBox(
+                                        width: width / 10,
+                                        child: Text("Order Number",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
                                         width: width / 9,
                                         child: Text("Agent Name",
                                             style: GoogleFonts.poppins(
@@ -83,7 +91,6 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: width / 120)),
                                       ),
-
                                       SizedBox(
                                         width: width / 9,
                                         child: Text("Complaint Category",
@@ -209,15 +216,16 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                                0: FixedColumnWidth(width / 19),
+                                                0: FixedColumnWidth(width / 19),  // SL.No
                                                 1: FixedColumnWidth(width / 7),   // Added Date&Time
-                                                2: FixedColumnWidth(width / 9),
-                                                3: FixedColumnWidth(width / 9),
-                                                4: FixedColumnWidth(width / 8.5),
-                                                5: FixedColumnWidth(width / 10),
-                                                6: FixedColumnWidth(width / 7),
-                                                7: FixedColumnWidth(width / 9),   // Status
-                                                8: FixedColumnWidth(width / 7),   // Status Date&Time
+                                                2: FixedColumnWidth(width / 10),  // Order Number
+                                                3: FixedColumnWidth(width / 9),   // Agent Name
+                                                4: FixedColumnWidth(width / 9),   // Complaint Category
+                                                5: FixedColumnWidth(width / 8.5), // Complaint
+                                                6: FixedColumnWidth(width / 10),  // Assigned To
+                                                7: FixedColumnWidth(width / 7),   // Customer Message
+                                                8: FixedColumnWidth(width / 9),   // Status
+                                                9: FixedColumnWidth(width / 7),   // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -227,6 +235,8 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                               final complaint = activity
                                                   .complaintBrief
                                                   ?.trim();
+                                              final status =
+                                              activity.correspondedStatus.trim().toLowerCase();
 
                                               Color colorRow = index.isEven
                                                   ? Colors.white
@@ -247,21 +257,14 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                     width,
                                                     height,
                                                   ),
-                                                  // tableCellText(activity.customerRegion, width, height),
-                                                  // tableCellText(activity.customerRoute, width, height),
+                                                  tableCellText(
+                                                      activity.orderNumber.isEmpty?"-":activity.orderNumber,
+                                                      width,
+                                                      height),
                                                   tableCellText(
                                                       activity.agentName,
                                                       width,
                                                       height),
-                                                  // tableCellText(activity.customerCategory, width, height),
-                                                  // tableCellText(activity.customerName, width, height),
-                                                  // tableCellText(activity.customerId, width, height),
-                                                  // tableCellText(" ${activity.customerMainPhoneNumber}", width, height),
-                                                  // tableCellText(activity.deliveryDay, width, height),
-                                                  // tableCellText(activity.customerBuildingName, width, height),
-                                                  // tableCellText(activity.customerFloorNo, width, height),
-                                                  // tableCellText(activity.customerRoomNo, width, height),
-
                                                   tableCellText(
                                                       activity.mainIssue,
                                                       width,
@@ -309,14 +312,16 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                                   height / 26,
                                                               decoration:
                                                                   BoxDecoration(
-                                                                color: activity
-                                                                            .otherCallStatus
-                                                                            .trim()
-                                                                            .toLowerCase() ==
-                                                                        "completed"
-                                                                    ? webFC7
-                                                                    : webBC8,
-                                                                borderRadius:
+                                                                    color: status == "completed" || status == "delivered"
+                                                                        ? const Color(0xFF4CAF50) // Green
+                                                                        : status == "cancelled"
+                                                                        ? const Color(0xFFC62828) // Red
+                                                                        : status == "pending"
+                                                                        ? const Color(0xFFFFCC80) // Orange
+                                                                        : status == "reschedule"
+                                                                        ? const Color(0xFF78909C) // Blue Grey
+                                                                        : const Color(0xFF91C4BF),
+                                                                    borderRadius:
                                                                     BorderRadius
                                                                         .circular(
                                                                             12),
@@ -330,7 +335,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                                       width /
                                                                           135,
                                                                   color: Colors
-                                                                      .black,
+                                                                      .white,
                                                                   fontweight:
                                                                       FontWeight
                                                                           .w500,

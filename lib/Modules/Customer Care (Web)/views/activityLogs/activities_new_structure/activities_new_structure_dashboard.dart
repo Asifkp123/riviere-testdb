@@ -2403,16 +2403,49 @@ class TaskListItem extends StatelessWidget {
                 //     fontSize: 13,
                 //   ),
                 // ),
-                Text(
-                  task.effectiveDate != null
-                      ? DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!)
-                      : 'N/A',
-                  style: GoogleFonts.poppins(
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w400,
-                    fontSize: 13,
+                if (task.rescheduledDate != null && task.rescheduledDate!.isNotEmpty)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // Effective Date — only show when rescheduled date exists
+                      if (task.effectiveDate != null)
+                        Text(
+                          'Date: ' + DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!),
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w400,
+                            fontSize: 13,
+                          ),
+                        ),
+                      const SizedBox(height: 4),
+
+                      // Rescheduled Date
+                      if (task.rescheduledDate != null && task.rescheduledDate!.isNotEmpty)
+
+                        Builder(
+                        builder: (context) {
+                          // Try ISO parse first (RESCHEDULED_DATE_STR like "2026-06-23")
+                          // then fallback to "dd-MM-yyyy" format
+                          DateTime? parsed = DateTime.tryParse(task.rescheduledDate!);
+                          if (parsed == null) {
+                            try {
+                              parsed = DateFormat('dd-MM-yyyy').parse(task.rescheduledDate!);
+                            } catch (_) {}
+                          }
+                          return Text(
+                            parsed != null
+                                ? 'Rescheduled: ' + DateFormat('dd MMMM yyyy').format(parsed)
+                                : '',
+                            style: GoogleFonts.poppins(
+                              color: Colors.orange[700],
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ),
                 const SizedBox(width: 16),
 
                 // Time
@@ -2518,43 +2551,54 @@ class TaskListItem extends StatelessWidget {
     Color color;
     String label;
     IconData icon;
-    print(status);
-    print("status123");
 
-    switch (status.toUpperCase()) {
-    // case 'ACCEPTED':
+    switch (status.trim().toUpperCase()) {
       case 'ACCEPTED':
-        color = Colors.green[600]!;
-        label = status.toUpperCase() == 'ACCEPTED' ? 'Accepted' : 'ACCEPTED';
+        color = const Color(0xFF4CAF50);
+        label = 'Accepted';
         icon = Icons.check_circle_outline;
         break;
+
       case 'REJECTED':
-        color = Colors.red[600]!;
-        label = 'Rejected';
+      case 'CANCELLED':
+        color = const Color(0xFFC62828);
+        label = status.trim().toUpperCase() == 'REJECTED'
+            ? 'Rejected'
+            : 'Cancelled';
         icon = Icons.cancel_outlined;
         break;
-      default:
-        color = Colors.orange[600]!;
+
+      case 'PENDING':
+        color = const Color(0xFFFFCC80);
         label = 'Pending';
         icon = Icons.hourglass_empty;
+        break;
+
+      default:
+        color = const Color(0xFFFFCC80);
+        label = status;
+        icon = Icons.info_outline;
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color),
+          Icon(
+            icon,
+            size: 12,
+            color: Colors.white,
+          ),
           const SizedBox(width: 4),
           Text(
             label,
             style: GoogleFonts.poppins(
-              color: color,
+              color: Colors.white,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -2571,77 +2615,101 @@ Widget _buildStatusDisplay(ActivityModel task) {
   IconData? icon;
   Image? image;
   String status = "";
-  print("Activity Type11111: ${getActivityType(task.callType)}");
-  print("Activity Type11111: ${task.callType}");
-  print("Activity Type: ${task.phoneOrderDeliveryStatus}");
+
   switch (getActivityType(task.callType)) {
     case 'Phone Order':
       status = task.phoneOrderDeliveryStatus;
-
       break;
+
     case 'Tickets Raised':
       status = task.customerStatus;
       break;
+
     case 'Register Complaint':
       status = task.otherCallStatus;
       break;
+
     case 'Service Request':
       status = task.customerStatus;
       break;
+
     case 'New Customer':
       status = task.customerStatus;
       break;
+
     case 'Location Shifted':
       status = task.shiftedStatus;
       break;
+
     case 'Shift Location':
       status = task.otherCallStatus;
       break;
+
     case 'Return Product':
       status = task.returnStatus;
       break;
+
     case 'New Connection':
       status = task.customerStatus;
       break;
+
     case 'Other':
       status = task.otherCallStatus;
       break;
+
     case 'On Vacation':
       status = task.vacationStatus;
       break;
+
     default:
       status = task.customerStatus;
   }
 
-  switch (status.toUpperCase()) {
+  switch (status.trim().toUpperCase()) {
     case 'PENDING':
-      backgroundColor = const Color(0xffFFF5CC);
-      textColor = const Color(0xffE5B800);
+      backgroundColor = const Color(0xFFFFCC80);
+      textColor =  Colors.white;
       image = const Image(
-        image: AssetImage(
-          "assets/pending_icon.png",
-        ),
+        image: AssetImage("assets/pending_icon.png"),
         height: 15,
         width: 15,
       );
       break;
+
     case 'ATTENDING':
-      backgroundColor = Colors.purple[100]!;
-      textColor = Colors.purple[800]!;
+      backgroundColor = const Color(0xFF7986CB);
+      textColor =  Colors.white;
       icon = Icons.person;
       break;
+
     case 'COMPLETED':
     case 'DELIVERED':
     case 'RESOLVED':
     case 'VERIFIED':
     case 'ACTIVE':
-      backgroundColor = Colors.green[100]!;
-      textColor = Colors.green[800]!;
+    case 'ACCEPTED':
+      backgroundColor = const Color(0xFF4CAF50);
+      textColor =  Colors.white;
       icon = Icons.check;
       break;
+
+    case 'CANCELLED':
+    case 'REJECTED':
+      backgroundColor = const Color(0xFFC62828);
+      textColor =  Colors.white;
+      icon = Icons.cancel;
+      break;
+
+    case 'RESCHEDULE':
+    case 'RESCHEDULED':
+      backgroundColor = const Color(0xFF78909C);
+      textColor =  Colors.white;
+      icon = Icons.schedule;
+      break;
+
     default:
-      backgroundColor = Colors.grey[100]!;
-      textColor = Colors.grey[800]!;
+      backgroundColor = Colors.grey.shade100;
+      textColor =  Colors.black;
       icon = Icons.info;
   }
 
@@ -2683,7 +2751,6 @@ Widget _buildStatusDisplay(ActivityModel task) {
     ),
   );
 }
-
 //description widget for Activities
 class ActivitiesCallTypeDescription extends StatelessWidget {
   const ActivitiesCallTypeDescription({
@@ -5959,8 +6026,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     fontSize: 16,
                                   ),
                                 ),
-                              ],
-                            ),
+                                ],
+              ),
                           );
                         },
                       ),

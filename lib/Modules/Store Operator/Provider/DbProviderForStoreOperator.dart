@@ -33,7 +33,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       reloadStockTransferDataLists(),
       getTransferReport(),
       loadProductNames(),
-      initializeDamageReport(),
+      // initializeDamageReport(),
     ]);
     // getNotification();
     // getPendingData();
@@ -354,6 +354,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   Stream<String> getRouteStatus(String nameOrRoute,
+
       {bool isExecutive = false}) {
     try {
       Stream<QuerySnapshot> querySnapshotStream;
@@ -3939,7 +3940,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<void> getPendingData() async {
     print("Fetching pending data...");
     if (_isLoadingTransferData) return;
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('operatorRegionId');
     _isLoadingTransferData = true;
     notifyListeners();
     loadedOnlyPendingList.clear();
@@ -3961,7 +3963,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("TRANSFER_STATUS", isEqualTo: "Pending")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+        .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
         .orderBy('ADDED_DATE', descending: true)
         .get();
@@ -4020,7 +4022,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedAndUnloadedApprovedList.clear();
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('operatorRegionId');
     final start = transferLogStartDate ?? DateTime.now();
     final firstDate =
         "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
@@ -4033,7 +4036,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("TRANSFER_STATUS", isEqualTo: "Approved")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+        .where("REGION_ID", isEqualTo: regionId)
         .orderBy('ADDED_DATE', descending: true)
         .get();
 
@@ -4085,6 +4088,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isLoadingRejected = false;
 
   Future<void> getRejectedData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('operatorRegionId');
     isLoadingRejected = true;
     notifyListeners();
 
@@ -4108,7 +4113,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where("TRANSFER_STATUS", isEqualTo: "Rejected")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+          .where("REGION_ID", isEqualTo: regionId)
           .orderBy('ADDED_DATE', descending: true)
           .get();
 

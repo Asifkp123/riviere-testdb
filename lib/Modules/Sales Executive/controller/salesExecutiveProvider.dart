@@ -6432,7 +6432,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -6522,11 +6523,93 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  Future<void> updateFiveGallonStockAdmin({
+    required String loginUserId,
+    required String billId,
+    required List<String> routeIdList,
+    required String route,
+    required String loginJobRole,
+    required String regionId,
+    BuildContext? context,
+  }) async {
+    try {
+      log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
+
+      if (loginJobRole == null || regionId == null) {
+        throw Exception("Missing required user data");
+      }
+
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
+
+      final requestBody = {
+        "loginUserId": loginUserId,
+        "billId": billId,
+        "routeIdList": routeIdList ?? [],
+        "route": route ?? "",
+        "loginJobRole": loginJobRole,
+        "regionId": regionId,
+        "freshCoolerProductId": freshCoolerProductId,
+      };
+
+      log(jsonEncode(requestBody));
+
+      final response = await http
+          .post(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept-Encoding": "gzip"
+        },
+        body: jsonEncode(requestBody),
+      )
+          .timeout(const Duration(seconds: 30));
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode != 200) {
+        throw Exception(responseData["error"] ?? "Stock update failed");
+      }
+
+      log("--- STOCK CALCULATION RESPONSE ---");
+      log(jsonEncode(responseData["data"]));
+      log("----------------------------------");
+
+
+
+      // ===============================
+      // ✅ SUCCESS SNACKBAR
+      // ===============================
+      // if (context != null && context.mounted) {
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     const SnackBar(
+      //       content: Text("Stock updated successfully"),
+      //       backgroundColor: Colors.blue,
+      //     ),
+      //   );
+      // }
+
+      log("--- Stock Update Successfully Completed (Backend) ---");
+    } catch (e) {
+      log("Error while updating five gallon stock (API): $e");
+
+      // if (context != null && context.mounted) {
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     SnackBar(
+      //       content: Text("Stock update failed: $e"),
+      //       backgroundColor: Colors.red,
+      //     ),
+      //   );
+      // }
+      rethrow;
+    }
+  }
+
   Future<void> updateFiveGallonStockm({
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  }) async {
+  })
+  async {
     final now = DateTime.now();
     final String startOfToday =
         "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";

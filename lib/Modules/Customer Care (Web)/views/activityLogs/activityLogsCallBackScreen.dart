@@ -78,6 +78,14 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                       ),
                                       SizedBox(
                                         width: width / 10,
+                                        child: Text("Order Number",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
+                                        width: width / 10,
                                         child: Text("Agent Name",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
@@ -193,13 +201,14 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 10),
-                                              2: FixedColumnWidth(width / 10),
-                                              3: FixedColumnWidth(width / 10),
-                                              4: FixedColumnWidth(width / 7),
-                                              5: FixedColumnWidth(width / 7.5),
-                                              6: FixedColumnWidth(width / 9),
+                                              0: FixedColumnWidth(width / 19),  // SL.No
+                                              1: FixedColumnWidth(width / 10),  // Date&Time
+                                              2: FixedColumnWidth(width / 10),  // Order Number
+                                              3: FixedColumnWidth(width / 10),  // Agent Name
+                                              4: FixedColumnWidth(width / 10),  // Assigned To
+                                              5: FixedColumnWidth(width / 7),   // Customer Message
+                                              6: FixedColumnWidth(width / 7.5), // Status
+                                              7: FixedColumnWidth(width / 9),   // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -209,6 +218,9 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                   Color colorRow = index.isEven
                                                       ? Colors.white
                                                       : whiteF4F4;
+                                                  final status =
+                                                  activity.correspondedStatus.trim().toLowerCase();
+
                                                   return TableRow(
                                                     decoration: BoxDecoration(
                                                         color: colorRow),
@@ -222,6 +234,10 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                           height / 15),
                                                       tableCellText(
                                                           '${activity.date} ${activity.time}',
+                                                          width,
+                                                          height),
+                                                      tableCellText(
+                                                          activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
                                                           width,
                                                           height),
                                                       tableCellText(
@@ -258,13 +274,15 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                                   height / 26,
                                                                   decoration:
                                                                   BoxDecoration(
-                                                                    color: activity
-                                                                        .calledStatus
-                                                                        .trim()
-                                                                        .toLowerCase() ==
-                                                                        "completed"
-                                                                        ? webFC7
-                                                                        : webBC8,
+                                                                    color: status == "completed" || status == "delivered"
+                                                                      ? const Color(0xFF4CAF50) // Green
+                                                                      : status == "cancelled"
+                                                                      ? const Color(0xFFC62828) // Red
+                                                                      : status == "pending"
+                                                                      ? const Color(0xFFFFCC80) // Orange
+                                                                      : status == "reschedule"
+                                                                      ? const Color(0xFF78909C) // Blue Grey
+                                                                      : const Color(0xFF91C4BF), // Default
                                                                     borderRadius:
                                                                     BorderRadius
                                                                         .circular(
@@ -279,7 +297,7 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                                       width /
                                                                           135,
                                                                       color: Colors
-                                                                          .black,
+                                                                          .white,
                                                                       fontweight:
                                                                       FontWeight
                                                                           .w500,

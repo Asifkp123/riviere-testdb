@@ -610,6 +610,14 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                               fontSize: width / 120)),
                                     ),
                                     SizedBox(
+                                      width: width / 10,
+                                      child: Text("Order Number",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
                                       width: width / 9,
                                       child: Text("Agent Name",
                                           style: GoogleFonts.poppins(
@@ -734,19 +742,23 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19), // SL.No
                                               1: FixedColumnWidth(width / 10), // Date&Time
-                                              2: FixedColumnWidth(width / 9), // Agent Name
-                                              3: FixedColumnWidth(width / 8.5), // Complaint
-                                              4: FixedColumnWidth(width / 9), // Complaint brief
-                                              5: FixedColumnWidth(width / 10), // Assigned To
-                                              6: FixedColumnWidth(width / 8), // Customer Message
-                                              7: FixedColumnWidth(width / 9), // Status
-                                              8: FixedColumnWidth(width / 9), // Status Date&Time
+                                              2: FixedColumnWidth(width / 10), // Order Number
+                                              3: FixedColumnWidth(width / 9), // Agent Name
+                                              4: FixedColumnWidth(width / 8.5), // Complaint
+                                              5: FixedColumnWidth(width / 9), // Complaint brief
+                                              6: FixedColumnWidth(width / 10), // Assigned To
+                                              7: FixedColumnWidth(width / 8), // Customer Message
+                                              8: FixedColumnWidth(width / 9), // Status
+                                              9: FixedColumnWidth(width / 9), // Status Date&Time
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
                                                 (index) {
                                               var activity = tValue
                                                   .activityLogsList[index];
+
+                                              final status =
+                                              activity.correspondedStatus.trim().toLowerCase();
                                               Color colorRow = index.isEven
                                                   ? Colors.white
                                                   : whiteF4F4;
@@ -763,6 +775,10 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                           height / 15),
                                                   tableCellText(
                                                       '${activity.date} ${activity.time}',
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
                                                       width,
                                                       height),
                                                   tableCellText(
@@ -811,20 +827,18 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                               height:
                                                                   height / 26,
                                                               decoration:
-                                                                  BoxDecoration(
-                                                                color: activity
-                                                                            .customerStatus
-                                                                            ?.trim()
-                                                                            .toLowerCase() ==
-                                                                        "resolved"
-                                                                    ? webFC7
-                                                                    : webBC8,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            12),
-                                                              ),
-                                                              child: Center(
+                                                              BoxDecoration(
+                                                                color: status == "completed" || status == "delivered"
+                                                                    ? const Color(0xFF4CAF50) // Green
+                                                                    : status == "cancelled"
+                                                                    ? const Color(0xFFC62828) // Red
+                                                                    : status == "pending"
+                                                                    ? const Color(0xFFFFCC80) // Orange
+                                                                    : status == "reschedule"
+                                                                    ? const Color(0xFF78909C) // Blue Grey
+                                                                    : const Color(0xFF91C4BF), // Default
+                                                                borderRadius: BorderRadius.circular(12),
+                                                              ),                                                              child: Center(
                                                                 child:
                                                                     Text_Widget(
                                                                   text: activity
@@ -834,7 +848,7 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                                       width /
                                                                           135,
                                                                   color: Colors
-                                                                      .black,
+                                                                      .white,
                                                                   fontweight:
                                                                       FontWeight
                                                                           .w500,

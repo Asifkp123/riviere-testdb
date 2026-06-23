@@ -12992,7 +12992,7 @@ class BranchManagerProvider extends ChangeNotifier {
     }
 
     try {
-      final bytes = excel.save();
+      final bytes = excel.encode();
       if (kIsWeb && bytes != null) {
         final fileName =
             "complaint_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";

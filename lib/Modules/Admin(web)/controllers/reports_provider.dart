@@ -482,9 +482,11 @@ class ReportsProvider with ChangeNotifier {
 
       // Date range filter
       if (fromDate != null && toDate != null) {
-        final from = fromDate.millisecondsSinceEpoch;
-        final to = toDate.millisecondsSinceEpoch;
-        filtersList.add('ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to');
+        final fromMs = fromDate.millisecondsSinceEpoch;
+        final toMs = toDate.millisecondsSinceEpoch;
+        filtersList.add(
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
+        );
       }
 
       // Ensure we only retrieve completed bills that have coupon data
@@ -769,9 +771,11 @@ class ReportsProvider with ChangeNotifier {
 
     // Date range filter
     if (fromDate != null && toDate != null) {
-      final from = fromDate.millisecondsSinceEpoch;
-      final to = toDate.millisecondsSinceEpoch;
-      filtersList.add('ADDED_BY_DATE >= $from AND ADDED_BY_DATE <= $to');
+      final fromMs = fromDate.millisecondsSinceEpoch;
+      final toMs = toDate.millisecondsSinceEpoch;
+      filtersList.add(
+        'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
+      );
     }
 
     // Ensure we only retrieve completed bills that have coupon data
@@ -915,6 +919,7 @@ class ReportsProvider with ChangeNotifier {
       /// Headers
       final headers = [
         "SL",
+        "Date",
         "Region",
         "Route",
         "Coupon Name",
@@ -955,42 +960,46 @@ class ReportsProvider with ChangeNotifier {
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-            .value = customer.regionName ?? '';
+            .value = DateFormat('dd/MM/yyyy').format(customer.addedDate);
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-            .value = customer.route ?? '';
+            .value = customer.regionName ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-            .value = customer.couponName ?? '';
+            .value = customer.route ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-            .value = customer.totalCouponBooks?.toString() ?? '';
+            .value = customer.couponName ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-            .value = customer.customerCategory ?? '';
+            .value = customer.totalCouponBooks?.toString() ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-            .value = customer.customerName ?? '';
+            .value = customer.customerCategory ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-            .value = customer.customerId ?? '';
+            .value = customer.customerName ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-            .value = customer.customerPhone ?? '';
+            .value = customer.customerId ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-            .value = customer.deliveryDay.join(', ');
+            .value = customer.customerPhone ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+            .value = customer.deliveryDay.join(', ');
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
             .value = customer.dsrBottles?.toString() ?? '';
 
         row++;
@@ -2566,9 +2575,10 @@ class ReportsProvider with ChangeNotifier {
     filtersList.add('STATUS:"COMPLETED"');
 
     if (fromDate != null && toDate != null) {
+      final fromMs = fromDate.millisecondsSinceEpoch;
+      final toMs = toDate.millisecondsSinceEpoch;
       filtersList.add(
-        'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-        'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+        'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
       );
     }
 
@@ -2849,9 +2859,10 @@ class ReportsProvider with ChangeNotifier {
 
       /// Date filter
       if (fromDate != null && toDate != null) {
+        final fromMs = fromDate.millisecondsSinceEpoch;
+        final toMs = toDate.millisecondsSinceEpoch;
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
         );
       }
 

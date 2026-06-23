@@ -147,6 +147,7 @@ class ActivityModel {
   List<dynamic>? shiftingDelivery;
   List<String> assignedExecutiveStaffName = [];
   String statusActionDateTime = "-";
+  String stringEffective = "-";
 
   ActivityModel(
     this.sl,
@@ -367,6 +368,8 @@ class ActivityModel {
     }
 
     DateTime parseDateTime(dynamic value) {
+      print(value);
+      print("12231212");
       if (value == null) return DateTime(1970);
       if (value is Timestamp) return value.toDate();
       if (value is DateTime) return value;
@@ -394,9 +397,12 @@ class ActivityModel {
     }
 
     DateTime effectiveDate = parseDateTime(map["EFFECTIVE_DATE"]);
-    if (effectiveDate.year == 1970) {
-      effectiveDate = createdAtDateTime;
-    }
+   String newDate = DateFormat('dd MMMM yyyy  hh:mm a').format(effectiveDate);
+   print(newDate);
+   print("newDate");
+    // if (effectiveDate.year == 1970) {
+    //   effectiveDate = createdAtDateTime;
+    // }
 
     // Handle VACATION_FROM
     String formattedVacationFromDate = "-";
@@ -732,8 +738,7 @@ class ActivityModel {
       }
     }
 
-    String acknowledgmentStatus =
-        map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING";
+    String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
     if (map["COMPLETED_BY_DATE"] != null) {

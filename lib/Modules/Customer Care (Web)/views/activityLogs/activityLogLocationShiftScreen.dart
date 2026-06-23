@@ -545,6 +545,14 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                               fontSize: width / 120)),
                                     ),
                                     SizedBox(
+                                      width: width / 10,
+                                      child: Text("Order Number",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
                                       width: width / 8,
                                       child: Text("Agent Name",
                                           style: GoogleFonts.poppins(
@@ -739,23 +747,27 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                           columnWidths: {
                                             0: FixedColumnWidth(width / 19), // SL.No
                                             1: FixedColumnWidth(width / 10), // Date&Time
-                                            2: FixedColumnWidth(width / 8),  // Agent Name
-                                            3: FixedColumnWidth(width / 8.5), // Shifted Region
-                                            4: FixedColumnWidth(width / 9),  // Shifted Route
-                                            5: FixedColumnWidth(width / 10), // Location
-                                            6: FixedColumnWidth(width / 9),  // Shifted Building
-                                            7: FixedColumnWidth(width / 9),  // Shifted Floor
-                                            8: FixedColumnWidth(width / 9),  // Shifted Room
-                                            9: FixedColumnWidth(width / 10), // Assigned To
-                                            10: FixedColumnWidth(width / 9), // Customer Message
-                                            11: FixedColumnWidth(width / 9), // Status
-                                            12: FixedColumnWidth(width / 9), // Status Date&Time
+                                            2: FixedColumnWidth(width / 10), // Order Number
+                                            3: FixedColumnWidth(width / 8),  // Agent Name
+                                            4: FixedColumnWidth(width / 8.5), // Shifted Region
+                                            5: FixedColumnWidth(width / 9),  // Shifted Route
+                                            6: FixedColumnWidth(width / 10), // Location
+                                            7: FixedColumnWidth(width / 9),  // Shifted Building
+                                            8: FixedColumnWidth(width / 9),  // Shifted Floor
+                                            9: FixedColumnWidth(width / 9),  // Shifted Room
+                                            10: FixedColumnWidth(width / 10), // Assigned To
+                                            11: FixedColumnWidth(width / 9), // Customer Message
+                                            12: FixedColumnWidth(width / 9), // Status
+                                            13: FixedColumnWidth(width / 9), // Status Date&Time
                                           },
                                           children: List.generate(
                                               tval.activityLogsList.length,
                                               (index) {
                                             var activity =
                                                 tval.activityLogsList[index];
+
+                                            final status =
+                                            activity.correspondedStatus.trim().toLowerCase();
                                             Color colorRow = index.isEven
                                                 ? Colors.white
                                                 : whiteF4F4;
@@ -771,6 +783,10 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     customHeight: height / 15),
                                                 tableCellText(
                                                     '${activity.shiftedDate} ${activity.time}',
+                                                    width,
+                                                    height),
+                                                tableCellText(
+                                                    activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
                                                     width,
                                                     height),
                                                 tableCellText(
@@ -829,20 +845,18 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                             width: width / 18,
                                                             height: height / 26,
                                                             decoration:
-                                                                BoxDecoration(
-                                                              color: activity
-                                                                          .otherCallStatus
-                                                                          .trim()
-                                                                          .toLowerCase() ==
-                                                                      "completed"
-                                                                  ? webFC7
-                                                                  : webBC8,
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12),
-                                                            ),
-                                                            child: Center(
+                                                            BoxDecoration(
+                                                              color: status == "completed" || status == "delivered"
+                                                                  ? const Color(0xFF4CAF50) // Green
+                                                                  : status == "cancelled"
+                                                                  ? const Color(0xFFC62828) // Red
+                                                                  : status == "pending"
+                                                                  ? const Color(0xFFFFCC80) // Orange
+                                                                  : status == "reschedule"
+                                                                  ? const Color(0xFF78909C) // Blue Grey
+                                                                  : const Color(0xFF91C4BF), // Default
+                                                              borderRadius: BorderRadius.circular(12),
+                                                            ),                                                            child: Center(
                                                               child:
                                                                   Text_Widget(
                                                                 text: activity
@@ -850,7 +864,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                                 fontSize:
                                                                     width / 135,
                                                                 color: Colors
-                                                                    .black,
+                                                                    .white,
                                                                 fontweight:
                                                                     FontWeight
                                                                         .w500,

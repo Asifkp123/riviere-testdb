@@ -93,53 +93,57 @@ class ActivityLogs_Widget extends StatelessWidget {
     final status = log.acknowledgmentStatus.trim().toUpperCase();
     final isRejected = status == 'REJECTED';
     final isApprovedOrCompleted = status == 'APPROVED' || status == 'COMPLETED';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: isRejected
-            ? Colors.red.shade50
-            : isApprovedOrCompleted
-                ? Colors.green.shade50
-                : Colors.orange.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
+    return Tooltip(
+      message: 'Acknowledgment Status ',
+
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
           color: isRejected
-              ? Colors.red.shade300
+              ? Colors.red.shade50
               : isApprovedOrCompleted
-                  ? Colors.green.shade300
-                  : Colors.orange.shade300,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isRejected
-                ? Icons.cancel
-                : isApprovedOrCompleted
-                    ? Icons.check_circle
-                    : Icons.info,
+                  ? Colors.green.shade50
+                  : Colors.orange.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
             color: isRejected
-                ? Colors.red.shade400
+                ? Colors.red.shade300
                 : isApprovedOrCompleted
-                    ? Colors.green.shade400
-                    : Colors.orange.shade400,
-            size: 12,
+                    ? Colors.green.shade300
+                    : Colors.orange.shade300,
           ),
-          const SizedBox(width: 4),
-          Text(
-            log.acknowledgmentStatus,
-            style: TextStyle(
-              color: isRejected
-                  ? Colors.red.shade600
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isRejected
+                  ? Icons.cancel
                   : isApprovedOrCompleted
-                      ? Colors.green.shade600
-                      : Colors.orange.shade600,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
+                      ? Icons.check_circle
+                      : Icons.info,
+              color: isRejected
+                  ? Colors.red.shade400
+                  : isApprovedOrCompleted
+                      ? Colors.green.shade400
+                      : Colors.orange.shade400,
+              size: 12,
             ),
-          ),
-        ],
+            const SizedBox(width: 4),
+            Text(
+              log.acknowledgmentStatus,
+              style: TextStyle(
+                color: isRejected
+                    ? Colors.red.shade600
+                    : isApprovedOrCompleted
+                        ? Colors.green.shade600
+                        : Colors.orange.shade600,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -198,22 +202,30 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Color _getCardStatusColor(ActivityModel log, String callType) {
-    String status = _getCardStatusText(log, callType).toLowerCase();
-    if (status == "completed" || status == "delivered" || status == "active" || status == "resolved") {
-      return const Color(0XFFB4FFC7);
-    } else if (status == "pending" || status == "on vacation") {
-      return const Color(0XFFFFC471);
-    } else if (status == "cancelled" || status == "rejected") {
-      return const Color(0XFFFFCBC8);
-    } else if (status == "rescheduled") {
-      return const Color(0xffFFAFDDF3);
+    String status = _getCardStatusText(log, callType).trim().toLowerCase();
+
+    if (status == "completed" ||
+        status == "delivered" ||
+        status == "active" ||
+        status == "resolved" ||
+        status == "accepted") {
+      return const Color(0xFF4CAF50);
+    } else if (status == "pending" ) {
+      return const Color(0xFFFFCC80);
+    } else if (status == "cancelled" ||
+        status == "rejected") {
+      return const Color(0xFFC62828);
+    } else if (status == "rescheduled" ||
+        status == "reschedule") {
+      return const Color(0xFF78909C);
     } else if (status == "attending") {
-      return Colors.purple[100]!;
+      return const Color(0xFF7986CB);
+    } else if (status == "on vacation") {
+      return const Color(0xff91c4bf);
     } else {
-      return const Color(0xffC3ECFF);
+      return const Color(0xFF78909C);
     }
   }
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -266,8 +278,6 @@ class ActivityLogs_Widget extends StatelessWidget {
                               value.applyInitalActivityLogs("ALL");
                               // value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
-
-
                               callNext(const Activitylogsscreen(), context);
                             },
                             child: Row(
@@ -294,9 +304,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: value.ThreeitemfilteractivityLogsList.length,
                       itemBuilder: (context, index) {
-                        final log =
-                        value.ThreeitemfilteractivityLogsList[index];
-
+                        ActivityModel log = value.ThreeitemfilteractivityLogsList[index];
+                        print(log.id);
+                        print("log.id");
                         switch (log.callType) {
                           case "PHONEORDER":
                             return _buildPhoneOrderCard(
@@ -412,16 +422,18 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
                     ),
                     sizedBoxWT10,
-                    // Show status change button only when assigned to Customer Care
-                    if (log.assignedTo == "Customer Care")
+                    // Show status change button only when assigned to Customer Care and not cancelled
+                    if (log.assignedTo == "Customer Care" && log.phoneOrderDeliveryStatus != "CANCELLED")
                       Consumer<ActivityLogsProvider>(
                         builder: (context, activityProvider, child) {
+
+                          print("log.phoneOrderDeliveryStatus");
                           return GestureDetector(
                             onTap: () {},
                             child: activityProvider.buildStatusChangeDialog(
@@ -530,7 +542,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')
@@ -775,7 +791,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
@@ -927,7 +943,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')
@@ -1061,7 +1081,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
@@ -1178,7 +1198,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')
@@ -1362,7 +1386,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         child: Text_Widget(
                           text: _getCardStatusText(log, log.callType),
                           fontSize: font10,
-                          color: Colors.black,
+                          color: Colors.white,
                           fontweight: wt600,
                         ),
                       ),
@@ -1481,7 +1505,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != ''
+                  text: "Assigned to: ${log.assignedTo == 'Customer Care'
+                      ? 'Customer Care'
+                      : log.assignedExecutiveStaffName.isNotEmpty
+                      ? log.assignedExecutiveStaffName.join(', ')
+                      : log.assignedRoute.isNotEmpty && log.assignedRoute != ''
                       ? log.assignedRoute
                       : log.assignedStaffName.isNotEmpty
                       ? log.assignedStaffName.join(', ')

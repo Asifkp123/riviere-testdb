@@ -539,6 +539,14 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                fontSize: width / 120)),
                                      ),
                                      SizedBox(
+                                       width: width / 10,
+                                       child: Text("Order Number",
+                                           style: GoogleFonts.poppins(
+                                               color: Colors.black,
+                                               fontWeight: FontWeight.w500,
+                                               fontSize: width / 120)),
+                                     ),
+                                     SizedBox(
                                        width: width / 8,
                                        child: Text("Agent Name",
                                            style: GoogleFonts.poppins(
@@ -643,20 +651,24 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                         } else {
                                            return Table(
                                              columnWidths: {
-                                               0: FixedColumnWidth(width / 19), // SL.No
-                                               1: FixedColumnWidth(width / 10), // Date&Time
-                                               2: FixedColumnWidth(width / 8),  // Agent Name
-                                               3: FixedColumnWidth(width / 4.5), // Customer Message
-                                               4: FixedColumnWidth(width / 4.5), // Customer Message/Remark
-                                               5: FixedColumnWidth(width / 5), // Assigned to
-                                               6: FixedColumnWidth(width / 7.5), // Status
-                                               7: FixedColumnWidth(width / 9), // Status Date&Time
-                                             },
+                                                0: FixedColumnWidth(width / 19), // SL.No
+                                                1: FixedColumnWidth(width / 10), // Date&Time
+                                                2: FixedColumnWidth(width / 10), // Order Number
+                                                3: FixedColumnWidth(width / 8),  // Agent Name
+                                                4: FixedColumnWidth(width / 4.5), // Customer Message
+                                                5: FixedColumnWidth(width / 4.5), // Customer Message/Remark
+                                                6: FixedColumnWidth(width / 5), // Assigned to
+                                                7: FixedColumnWidth(width / 7.5), // Status
+                                                8: FixedColumnWidth(width / 9), // Status Date&Time
+                                              },
                                              children: List.generate(
                                                  tValue.activityLogsList.length,
                                                  (index) {
                                                var activity = tValue
                                                    .activityLogsList[index];
+
+                                               final status =
+                                               activity.correspondedStatus.trim().toLowerCase();
                                                Color colorRow = index.isEven
                                                    ? Colors.white
                                                    : whiteF4F4;
@@ -673,6 +685,10 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                            height / 15),
                                                    tableCellText(
                                                        '${activity.date} ${activity.time}',
+                                                       width,
+                                                       height),
+                                                   tableCellText(
+                                                       activity.orderNumber.isEmpty ? "-" : activity.orderNumber,
                                                        width,
                                                        height),
                                                    tableCellText(
@@ -720,20 +736,18 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                                height:
                                                                    height / 26,
                                                                decoration:
-                                                                   BoxDecoration(
-                                                                 color: activity
-                                                                             .otherCallStatus
-                                                                             .trim()
-                                                                             .toLowerCase() ==
-                                                                         "completed"
-                                                                     ? webFC7
-                                                                     : webBC8,
-                                                                 borderRadius:
-                                                                     BorderRadius
-                                                                         .circular(
-                                                                             12),
-                                                               ),
-                                                               child: Center(
+                                                               BoxDecoration(
+                                                                 color: status == "completed" || status == "delivered"
+                                                                     ? const Color(0xFF4CAF50) // Green
+                                                                     : status == "cancelled"
+                                                                     ? const Color(0xFFC62828) // Red
+                                                                     : status == "pending"
+                                                                     ? const Color(0xFFFFCC80) // Orange
+                                                                     : status == "reschedule"
+                                                                     ? const Color(0xFF78909C) // Blue Grey
+                                                                     : const Color(0xFF91C4BF), // Default
+                                                                 borderRadius: BorderRadius.circular(12),
+                                                               ),                                                               child: Center(
                                                                  child:
                                                                      Text_Widget(
                                                                    text: activity
@@ -742,7 +756,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                                        width /
                                                                            135,
                                                                    color: Colors
-                                                                       .black,
+                                                                       .white,
                                                                    fontweight:
                                                                        FontWeight
                                                                            .w500,

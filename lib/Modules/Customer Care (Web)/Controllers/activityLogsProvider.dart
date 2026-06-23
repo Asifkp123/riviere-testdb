@@ -42,9 +42,9 @@ class ActivityLogsProvider with ChangeNotifier {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        backgroundColor = const Color(0xffFFF5CC);
-        textColor = const Color(0xffE5B800);
-        borderColor = const Color(0xffE5B800);
+        backgroundColor = const Color(0xFFFFA726).withOpacity(0.15);
+        textColor = const Color(0xFFFFA726);
+        borderColor = const Color(0xFFFFA726);
         icon = null;
         image = const Image(
           image: AssetImage(
@@ -55,16 +55,34 @@ class ActivityLogsProvider with ChangeNotifier {
         );
         break;
       case 'attending':
-        backgroundColor = Colors.purple[50]!;
-        textColor = Colors.purple[700]!;
-        borderColor = Colors.purple[200]!;
+        backgroundColor = const Color(0xFF7986CB).withOpacity(0.15);
+        textColor = const Color(0xFF7986CB);
+        borderColor = const Color(0xFF7986CB);
         icon = Icons.person;
         break;
-      case 'completed':
-        backgroundColor = Colors.green[50]!;
-        textColor = Colors.green[700]!;
-        borderColor = Colors.green[200]!;
+      case 'accepted':
+        backgroundColor = const Color(0xFF4CAF50).withOpacity(0.15);
+        textColor = const Color(0xFF4CAF50);
+        borderColor = const Color(0xFF4CAF50);
         icon = Icons.check_circle;
+        break;
+      case 'completed':
+        backgroundColor = const Color(0xFF4CAF50).withOpacity(0.15);
+        textColor = const Color(0xFF4CAF50);
+        borderColor = const Color(0xFF4CAF50);
+        icon = Icons.check_circle;
+        break;
+      case 'cancelled':
+        backgroundColor = const Color(0xFFC62828).withOpacity(0.15);
+        textColor = const Color(0xFFC62828);
+        borderColor = const Color(0xFFC62828);
+        icon = Icons.cancel;
+        break;
+      case 'reschedule':
+        backgroundColor = const Color(0xFF78909C).withOpacity(0.15);
+        textColor = const Color(0xFF78909C);
+        borderColor = const Color(0xFF78909C);
+        icon = Icons.schedule;
         break;
       default:
         backgroundColor = Colors.grey[50]!;
@@ -164,7 +182,7 @@ class ActivityLogsProvider with ChangeNotifier {
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xffE5B800),
+                        color: const Color(0xFFFFA726),
                       ),
                     ),
                   ],
@@ -179,14 +197,14 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Attending',
                 child: Row(
                   children: [
-                    Icon(Icons.person, size: 16, color: Colors.purple[700]),
+                     Icon(Icons.person, size: 16, color: const Color(0xFF7986CB)),
                     const SizedBox(width: 10),
                     Text(
                       'Attending',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Colors.purple[700],
+                        color: const Color(0xFF7986CB),
                       ),
                     ),
                   ],
@@ -214,7 +232,7 @@ class ActivityLogsProvider with ChangeNotifier {
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xffE5B800),
+                        color: const Color(0xFFFFA726),
                       ),
                     ),
                   ],
@@ -229,14 +247,14 @@ class ActivityLogsProvider with ChangeNotifier {
                 value: 'Attending',
                 child: Row(
                   children: [
-                    Icon(Icons.person, size: 16, color: Colors.purple[700]),
+                    Icon(Icons.person, size: 16, color: const Color(0xFF7986CB)),
                     const SizedBox(width: 10),
                     Text(
                       'Attending',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Colors.purple[700],
+                        color: const Color(0xFF7986CB),
                       ),
                     ),
                   ],
@@ -252,14 +270,14 @@ class ActivityLogsProvider with ChangeNotifier {
                 child: Row(
                   children: [
                     Icon(Icons.check_circle,
-                        size: 16, color: Colors.green[700]),
+                        size: 16, color: const Color(0xFF4CAF50)),
                     const SizedBox(width: 10),
                     Text(
                       'Completed',
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Colors.green[700],
+                        color: const Color(0xFF4CAF50),
                       ),
                     ),
                   ],
