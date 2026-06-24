@@ -17921,6 +17921,7 @@ class AdminProvider with ChangeNotifier {
     String? fromPetBottle,
     String? fromWhere,
     String? productQuery,
+    String? staffTypeQuery,
   }) {
     return [
       queryText,
@@ -17939,6 +17940,7 @@ class AdminProvider with ChangeNotifier {
       fromPetBottle,
       fromWhere,
       productNameForCustomerReportFilter(productQuery),
+      (staffTypeQuery == 'Staff Type' ? null : staffTypeQuery),
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -17996,10 +17998,6 @@ class AdminProvider with ChangeNotifier {
       customerPhoneControllers.add(TextEditingController(text: phone));
     }
 
-    if (customerPhoneControllers.isEmpty) {
-      customerPhoneControllers.add(TextEditingController());
-    }
-
     notifyListeners();
   }
 
@@ -18031,6 +18029,7 @@ class AdminProvider with ChangeNotifier {
     editData["STREET_NAME"] = customer.street;
     editData["MAIN_ROAD"] = customer.road;
     editData["LOCATION"] = customer.location;
+    editData["BUILDING_LOCATION"] = customer.buildingLocation;
     editData["SERVICE_DAY"] = customer.serviceDay.join(", ");
     editData["REQUIRED_BOTTLES"] = customer.requiredBottles.toString();
     editData["DSR_BOTTLES"] = customer.dsrBottles.toString();
@@ -18055,11 +18054,6 @@ class AdminProvider with ChangeNotifier {
     /// create controllers for alternate numbers
     for (var phone in phones) {
       customerPhoneControllers.add(TextEditingController(text: phone));
-    }
-
-    /// ensure at least one field exists
-    if (customerPhoneControllers.isEmpty) {
-      customerPhoneControllers.add(TextEditingController());
     }
 
     print("Primary Phone: ${customer.customerPhone}");
@@ -18113,6 +18107,10 @@ class AdminProvider with ChangeNotifier {
               0,
       remark: editData["REMARKS"]?.toString() ?? "",
       location: editData["LOCATION"]?.toString() ?? "",
+      buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
+      inactiveDate: effectiveCustomerStatus == "INACTIVE"
+          ? (oldCustomer.inactiveDate ?? DateTime.now())
+          : null,
       serviceDay: serviceDays,
     );
 
@@ -18219,7 +18217,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void addNewPhoneField() {
-    if (customerPhoneControllers.length < 3) {
+    if (customerPhoneControllers.length < 10) {
       customerPhoneControllers.add(TextEditingController());
     }
     notifyListeners();
@@ -18260,12 +18258,14 @@ class AdminProvider with ChangeNotifier {
     required String remark,
     required String location,
     required List<String> serviceDay,
+    required String buildingLocation,
+    required DateTime? inactiveDate,
   }) async {
     try {
       isUpdatingCustomer = true;
       notifyListeners();
       print("wjhbfvjhwrbvjhr" + customerId);
-      await db.collection("CUSTOMERS").doc(customerId).set({
+      final Map<String, dynamic> updateMap = {
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,
         "WHATSAPP_NUMBER": whatsappNumber,
@@ -18295,6 +18295,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_ADMIN_TYPE": addedType,
         "REMARKS": remark,
         "LOCATION": location,
+        "BUILDING_LOCATION": buildingLocation,
         "DELIVERY_DAY": serviceDay,
         "FIVE_GALLON_BOTTLE": {
           "DEPOSIT": depositCount,
@@ -18315,7 +18316,15 @@ class AdminProvider with ChangeNotifier {
           "",
         ),
         "UPDATED_AT": FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      };
+
+      if (customerStatus == "INACTIVE") {
+        updateMap["INACTIVE_DATE"] = inactiveDate ?? DateTime.now();
+      } else {
+        updateMap["INACTIVE_DATE"] = FieldValue.delete();
+      }
+
+      await db.collection("CUSTOMERS").doc(customerId).set(updateMap, SetOptions(merge: true));
     } catch (e) {
       debugPrint("Update error $e");
     } finally {
@@ -18342,6 +18351,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -18364,6 +18374,7 @@ class AdminProvider with ChangeNotifier {
         fromPetBottle: fromPetBottle,
         fromWhere: fromWhere,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
 
       if (!hasFilters) {
@@ -18395,6 +18406,7 @@ class AdminProvider with ChangeNotifier {
           foc: foc,
           staffId: staffId,
           productQuery: productQuery,
+          staffTypeQuery: staffTypeQuery,
           page: 0,
         );
         assignSerialNumbers(results,
@@ -18428,6 +18440,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18474,6 +18487,7 @@ class AdminProvider with ChangeNotifier {
         foc: foc,
         staffId: staffId,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
       assignSerialNumbers(
         results,
@@ -18760,6 +18774,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int? hitsPerPageLimit,
     bool isForExcel = false,
@@ -18837,6 +18852,11 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
       List<String> filtersList = [];
 
@@ -22052,6 +22072,13 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedCustomerNameForReport = '';
+
+  void setSelectedCustomerNameForReport(String value) {
+    selectedCustomerNameForReport = value;
+    notifyListeners();
+  }
+
   String selectedProductForServiceAgreementReport = 'Products';
 
   void setSelectedProductServiceAgreementReport(String type) {
@@ -22726,6 +22753,8 @@ class AdminProvider with ChangeNotifier {
 
     selectedFocForReport = '';
     selectedMFocForReport = '';
+    selectedStaffTypeReport = 'Staff Type';
+    selectedCustomerNameForReport = '';
 
     _selectedCity = '';
     selectedCustomerStatus = '';
@@ -23015,6 +23044,7 @@ class AdminProvider with ChangeNotifier {
             hitsPerPageLimit: pageSize,
             page: currentPage,
             isForExcel: true,
+            staffTypeQuery: selectedStaffTypeReport,
           );
 
           excelDataList.addAll(result);
@@ -23663,6 +23693,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int hitsPerPageLimit = 1000,
   }) async {
@@ -23735,6 +23766,11 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -34398,6 +34434,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
   }) async {
     List<CustomerReportModel> allCustomers = [];
     int page = 0;
@@ -34436,6 +34473,7 @@ class AdminProvider with ChangeNotifier {
         customerLocation: customerLocation,
         customerBuildingName: customerBuildingName,
         customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
       );
 
       allCustomers.addAll(result.customers);

@@ -936,6 +936,7 @@ class CustomerReportModel {
   String petBottleCustomer;
   String oneTimeCustomer;
   String creditCustomer;
+  String buildingLocation;
 
   final int depositCount;
   final int facilityCount;
@@ -1003,7 +1004,7 @@ class CustomerReportModel {
       this.creditCustomer,
       this.foc,
       this.mFoc,
-      {this.serialNo, this.inactiveDate, this.joinedDate});
+      {this.serialNo, this.inactiveDate, this.joinedDate, this.buildingLocation = ""});
 
    CustomerReportModel copyWith({
     String? customerName,
@@ -1038,6 +1039,7 @@ class CustomerReportModel {
     List<String>? serviceDay,
     DateTime? inactiveDate,
     DateTime? joinedDate,
+    String? buildingLocation,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -1097,6 +1099,7 @@ class CustomerReportModel {
       mFoc,
       inactiveDate: inactiveDate ?? this.inactiveDate,
       joinedDate: joinedDate ?? this.joinedDate,
+      buildingLocation: buildingLocation ?? this.buildingLocation,
     );
   }
 
@@ -1167,6 +1170,7 @@ class CustomerReportModel {
         joinedDate: map["ADDED_BY_DATE_MILLIS"] != null
             ? _parseDate(map["ADDED_BY_DATE_MILLIS"])
             : (map["ADDED_DATE"] != null ? _parseDate(map["ADDED_DATE"]) : null),
+        buildingLocation: _parseString(map["BUILDING_LOCATION"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1225,7 +1229,8 @@ class CustomerReportModel {
           '',
           '',
           '',
-          '');
+          '',
+          buildingLocation: '');
     }
   }
 
@@ -1347,7 +1352,8 @@ class CustomerReportModel {
       'PRODUCTS': products,
       'COUPON_DATA': couponData,
       'EXTRA_APPROVED_FOC_COUNT': foc,
-      'NUMBER_OF_MARKETING_FOC_BOTTLES': mFoc
+      'NUMBER_OF_MARKETING_FOC_BOTTLES': mFoc,
+      "BUILDING_LOCATION": buildingLocation,
     };
   }
 }
@@ -1386,9 +1392,11 @@ extension CustomerReportUI on CustomerReportModel {
       "Facility Count": facilityCount,
       "Hot & Cool Dispenser": hotAndCoolDispenserCount,
 
-      "Added By Name": salesman,
+      "Added Staff": salesman,
       "Added Type": addedType,
       "Added By": addedBy,
+       "Joined Date": joinedDate,
+      "Inactive Date": inactiveDate,
 
       // "Enquiry Date": enquiryDate,
       // "Follow Up Date": followUpDate,

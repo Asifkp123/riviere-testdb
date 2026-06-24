@@ -5564,6 +5564,69 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 child: _buildDetailItem('Accepted Date', activity.acknowledgedAt)),
           ],
         ),
+
+        Builder(
+          builder: (context) {
+            final List<Map<String, String>> products = [];
+            if (activity.orderedProductsList != null && activity.orderedProductsList!.isNotEmpty) {
+              activity.orderedProductsList!.forEach((productId, productData) {
+                if (productData is Map) {
+                  final name = productData['NAME']?.toString() ?? productData['productName']?.toString() ?? 'Unknown Product';
+                  final qty = productData['QUANTITY']?.toString() ?? productData['qty']?.toString() ?? '0';
+                  products.add({'name': name, 'qty': qty});
+                }
+              });
+            } else if (activity.productModel.isNotEmpty) {
+              for (var product in activity.productModel) {
+                products.add({
+                  'name': product.productName,
+                  'qty': product.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
+                });
+              }
+            }
+
+            if (products.isEmpty) {
+              return const SizedBox.shrink();
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                const Divider(height: 1, color: Colors.grey, thickness: 0.2),
+                const SizedBox(height: 16),
+                Text(
+                  'Ordered Products',
+                  style: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                for (var i = 0; i < products.length; i += 5) ...[
+                  Row(
+                    children: List.generate(5, (index) {
+                      final prodIndex = i + index;
+                      if (prodIndex < products.length) {
+                        final p = products[prodIndex];
+                        return Expanded(
+                          child: _buildDetailItem(
+                            p['name'] ?? '',
+                            p['qty'] ?? '0',
+                          ),
+                        );
+                      } else {
+                        return const Expanded(child: SizedBox());
+                      }
+                    }),
+                  ),
+                  if (i + 5 < products.length) const SizedBox(height: 12),
+                ],
+              ],
+            );
+          },
+        ),
       ],
     );
   }
