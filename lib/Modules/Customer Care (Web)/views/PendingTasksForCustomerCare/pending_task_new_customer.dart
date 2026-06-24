@@ -380,6 +380,28 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                       ),
                                                     ),
                                                     SizedBox(
+                                                      width: width / 9,
+                                                      child: Text(
+                                                        "Accepted Date",
+                                                        style: GoogleFonts.poppins(
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: width / 120,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                     SizedBox(
+                                                       width: width / 9,
+                                                       child: Text(
+                                                         "Accepted Date",
+                                                         style: GoogleFonts.poppins(
+                                                           color: Colors.black,
+                                                           fontWeight: FontWeight.w500,
+                                                           fontSize: width / 120,
+                                                         ),
+                                                       ),
+                                                     ),
+                                                    SizedBox(
                                                       width: width / 8.5,
                                                       child: Row(
                                                         mainAxisAlignment:
@@ -533,26 +555,27 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                     return SizedBox(
                                                       child: Table(
                                                         columnWidths: {
-                                                          0: FixedColumnWidth(width / 19),
-                                                          1: FixedColumnWidth(width / 8),
-                                                          2: FixedColumnWidth(width / 9),
-                                                          3: FixedColumnWidth(width / 9),
-                                                          4: FixedColumnWidth(width / 7),
-                                                          5: FixedColumnWidth(width / 10),
-                                                          6: FixedColumnWidth(width / 9),
-                                                          7: FixedColumnWidth(width / 9),
-                                                          8: FixedColumnWidth(width / 9.5),
-                                                          9: FixedColumnWidth(width / 9.5),
-                                                          10: FixedColumnWidth(width / 9),
-                                                          11: FixedColumnWidth(width / 8),
-                                                          12: FixedColumnWidth(width / 9),
-                                                          13: FixedColumnWidth(width / 7),
-                                                          14: FixedColumnWidth(width / 9),
-                                                          15: FixedColumnWidth(width / 8.5),
-                                                          16: FixedColumnWidth(width / 9),
-                                                          17: FixedColumnWidth(width / 10),
-                                                          18: FixedColumnWidth(width / 10),
-                                                          19: FixedColumnWidth(width / 10),
+                                                           0: FixedColumnWidth(width / 19),
+                                                           1: FixedColumnWidth(width / 8),
+                                                           2: FixedColumnWidth(width / 9),
+                                                           3: FixedColumnWidth(width / 9),
+                                                           4: FixedColumnWidth(width / 7),
+                                                           5: FixedColumnWidth(width / 10),
+                                                           6: FixedColumnWidth(width / 9),
+                                                           7: FixedColumnWidth(width / 9),
+                                                           8: FixedColumnWidth(width / 9.5),
+                                                           9: FixedColumnWidth(width / 9.5),
+                                                           10: FixedColumnWidth(width / 9),
+                                                           11: FixedColumnWidth(width / 8),
+                                                           12: FixedColumnWidth(width / 9),
+                                                           13: FixedColumnWidth(width / 7),
+                                                           14: FixedColumnWidth(width / 9),
+                                                           15: FixedColumnWidth(width / 9), // Accepted Date
+                                                           17: FixedColumnWidth(width / 8.5),
+                                                           18: FixedColumnWidth(width / 9),
+                                                           19: FixedColumnWidth(width / 10),
+                                                           20: FixedColumnWidth(width / 10),
+                                                           20: FixedColumnWidth(width / 10),
                                                           // 20: FixedColumnWidth(width / 10),
                                                         },
                                                         children: List.generate(
@@ -623,6 +646,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                       activity.deliveryDate,
                                                                       width,
                                                                       height),
+                                                                   tableCellText(activity.acknowledgedAt, width, height),
                                                                   tableCellText(
                                                                       activity.fiveGallon,
                                                                       width,

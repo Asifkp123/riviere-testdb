@@ -666,6 +666,9 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                  (index) {
                                                var activity = tValue
                                                    .activityLogsList[index];
+
+                                               final status =
+                                               activity.correspondedStatus.trim().toLowerCase();
                                                Color colorRow = index.isEven
                                                    ? Colors.white
                                                    : whiteF4F4;
@@ -733,25 +736,18 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                                height:
                                                                    height / 26,
                                                                decoration:
-                                                                   BoxDecoration(
-                                                                 color: activity
-                                                                             .otherCallStatus
-                                                                             .trim()
-                                                                             .toLowerCase() ==
-                                                                         "completed"
-                                                                     ? const Color(0xFF4CAF50)
-                                                                     : activity.otherCallStatus
-                                                                             .trim()
-                                                                             .toLowerCase() ==
-                                                                         "cancelled"
-                                                                     ? const Color(0xFFC62828)
-                                                                     : const Color(0xFFFFA726),
-                                                                 borderRadius:
-                                                                     BorderRadius
-                                                                         .circular(
-                                                                             12),
-                                                               ),
-                                                               child: Center(
+                                                               BoxDecoration(
+                                                                 color: status == "completed" || status == "delivered"
+                                                                     ? const Color(0xFF4CAF50) // Green
+                                                                     : status == "cancelled"
+                                                                     ? const Color(0xFFC62828) // Red
+                                                                     : status == "pending"
+                                                                     ? const Color(0xFFFFCC80) // Orange
+                                                                     : status == "reschedule"
+                                                                     ? const Color(0xFF78909C) // Blue Grey
+                                                                     : const Color(0xFF91C4BF), // Default
+                                                                 borderRadius: BorderRadius.circular(12),
+                                                               ),                                                               child: Center(
                                                                  child:
                                                                      Text_Widget(
                                                                    text: activity

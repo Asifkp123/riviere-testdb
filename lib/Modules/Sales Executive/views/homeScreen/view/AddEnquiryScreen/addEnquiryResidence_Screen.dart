@@ -2238,6 +2238,11 @@ Future<void> processSave(
     customerId = "CT$newCode";
   }
 
+  bool isSameCustomer = !value3.roomExists && !value3.hasAnyPhoneConflict;
+  if (!isSameCustomer) {
+    showSuccessSnackbar(context, "Same customer request sent successfully.");
+  }
+
   if (loginUserType == "SALESMAN") {
     if (value3.selectedCustomerCategory.isNotEmpty) {
       value3.isEnquiryLoaderOn();

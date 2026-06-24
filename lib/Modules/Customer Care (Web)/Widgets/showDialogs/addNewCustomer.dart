@@ -1235,23 +1235,43 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ),
                                 const SizedBox(width: 16),
                                 Expanded(
-                                  child: MobileNumberForm(
-                                    onNumbersChanged: (List<String>
-                                            mobileNumbers,
-                                        Set<int> whatsappIndexes,
-                                        [List<String> manualWhatsappNumbers =
-                                            const []]) {
-                                      print(
-                                          "📲 Mobile numbers changed: $mobileNumbers, whatsapp: $whatsappIndexes");
-                                      final mainLog = Provider.of<
-                                              CustomerCareWebMainProvider>(
-                                          context,
-                                          listen: false);
-                                      mainLog.updateMobileNumbers(
-                                        mobileNumbers,
-                                        whatsappIndexes,
-                                        manualWhatsappNumbers,
-                                      );
+                                  child: Consumer<MobileNumberProvider>(
+                                    builder: (context, value, child) {
+                                      if (value.mobileNumbers.isEmpty) {
+                                        return MobileNumberForm(
+                                          onNumbersChanged: (List<String>
+                                                  mobileNumbers,
+                                              Set<int> whatsappIndexes,
+                                              [List<String> manualWhatsappNumbers =
+                                                  const []]) {
+                                            print(
+                                                "📲 Mobile numbers changed: $mobileNumbers, whatsapp: $whatsappIndexes");
+                                            final mainLog = Provider.of<
+                                                    CustomerCareWebMainProvider>(
+                                                context,
+                                                listen: false);
+                                            mainLog.updateMobileNumbers(
+                                              mobileNumbers,
+                                              whatsappIndexes,
+                                              manualWhatsappNumbers,
+                                            );
+                                          },
+                                        );
+                                      } else {
+                                        final isCorporate = log.selectedCustomerType ==
+                                                "Corporate Customer" ||
+                                            log.selectedCustomerType ==
+                                                "Corporate" ||
+                                            log.selectedCustomerType ==
+                                                "CORPORATE";
+                                        return mobileNumber(
+                                          number: value.mobileNumbers[0],
+                                          lable: isCorporate
+                                              ? "Company Primary Number"
+                                              : "Primary Mobile Number",
+                                          index: '0',
+                                        );
+                                      }
                                     },
                                   ),
                                 ),
@@ -1281,58 +1301,87 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             // Row 1.5: Dynamic Mobile Numbers (added 1, 2, 3)
                             Consumer<MobileNumberProvider>(
                               builder: (context, value, child) {
-                                if (value.mobileNumbers.isEmpty) {
+                                final int visibleCount = (value.mobileNumbers.length - 1) +
+                                    (value.showSecondaryInput ? 1 : 0);
+                                if (visibleCount == 0) {
                                   return const SizedBox.shrink();
                                 }
+
+                                List<Widget> rowChildren = [];
+
+                                // 1. Show existing secondary mobile numbers (index 1 and 2)
+                                if (value.mobileNumbers.length > 1) {
+                                  rowChildren.add(
+                                    Expanded(
+                                      child: mobileNumber(
+                                        number: value.mobileNumbers[1],
+                                        lable: "Second mobile number",
+                                        index: '1',
+                                      ),
+                                    ),
+                                  );
+                                }
+                                if (value.mobileNumbers.length > 2) {
+                                  rowChildren.add(
+                                    Expanded(
+                                      child: mobileNumber(
+                                        number: value.mobileNumbers[2],
+                                        lable: "Third mobile number",
+                                        index: '2',
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                // 2. Show the input form for the next number if showSecondaryInput is true
+                                if (value.mobileNumbers.length < 4 && value.showSecondaryInput) {
+                                  rowChildren.add(
+                                    Expanded(
+                                      child: MobileNumberForm(
+                                        onNumbersChanged: (List<String>
+                                                mobileNumbers,
+                                            Set<int> whatsappIndexes,
+                                            [List<String>
+                                                manualWhatsappNumbers =
+                                                const []]) {
+                                          print(
+                                              "📲 Mobile numbers changed: $mobileNumbers, whatsapp: $whatsappIndexes");
+                                          final mainLog = Provider.of<
+                                                  CustomerCareWebMainProvider>(
+                                              context,
+                                              listen: false);
+                                          mainLog.updateMobileNumbers(
+                                            mobileNumbers,
+                                            whatsappIndexes,
+                                            manualWhatsappNumbers,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                // 3. Pad the remaining columns with SizedBox to align with the 3-column layout
+                                while (rowChildren.length < 3) {
+                                  rowChildren.add(const Expanded(child: SizedBox()));
+                                }
+
+                                // Build the row with spacing between items
+                                List<Widget> spacedChildren = [];
+                                for (int i = 0; i < rowChildren.length; i++) {
+                                  spacedChildren.add(rowChildren[i]);
+                                  if (i < rowChildren.length - 1) {
+                                    spacedChildren.add(const SizedBox(width: 16));
+                                  }
+                                }
+
                                 return Column(
                                   children: [
                                     const SizedBox(height: 16),
                                     Row(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
-                                      children: [
-                                        if (value.mobileNumbers.isNotEmpty)
-                                          Expanded(
-                                            child: mobileNumber(
-                                              number: value.mobileNumbers[0],
-                                              lable: "Mobile Number 1",
-                                              index: '0',
-                                            ),
-                                          ),
-                                        if (value.mobileNumbers.length > 1) ...[
-                                          const SizedBox(width: 16),
-                                          Expanded(
-                                            child: mobileNumber(
-                                              number: value.mobileNumbers[1],
-                                              lable: "Mobile Number 2",
-                                              index: '1',
-                                            ),
-                                          ),
-                                        ],
-                                        if (value.mobileNumbers.length > 2) ...[
-                                          const SizedBox(width: 16),
-                                          Expanded(
-                                            child: mobileNumber(
-                                              number: value.mobileNumbers[2],
-                                              lable: "Mobile Number 3",
-                                              index: '2',
-                                            ),
-                                          ),
-                                        ],
-                                        // Alignment padding
-                                        if (value.mobileNumbers.length ==
-                                            1) ...[
-                                          const SizedBox(width: 16),
-                                          const Expanded(child: SizedBox()),
-                                          const SizedBox(width: 16),
-                                          const Expanded(child: SizedBox()),
-                                        ],
-                                        if (value.mobileNumbers.length ==
-                                            2) ...[
-                                          const SizedBox(width: 16),
-                                          const Expanded(child: SizedBox()),
-                                        ],
-                                      ],
+                                      children: spacedChildren,
                                     ),
                                   ],
                                 );
@@ -3820,6 +3869,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             typedNumber)) {
                                                   mobPro.addMobileNumber(
                                                       typedNumber);
+                                                  mobPro.mobileController.clear();
                                                   if (mobPro
                                                       .isPrimaryWhatsapp) {
                                                     mobPro.setSingleWhatsappNo(
@@ -4179,68 +4229,100 @@ class mobileNumber extends StatelessWidget {
           const SizedBox(
             height: 3,
           ),
-          Container(
-            height: 50,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            // child: Padding(
-            //   padding: const EdgeInsets.all(8.0),
-            //   child: Row(
-            //     mainAxisAlignment: MainAxisAlignment.start,
-            //     children: [Text(number)],
-            //   ),
-            // ),
-            child: TextFormField(
-              controller: index == '0'
-                  ? provider.mobile1Controller
-                  : index == '1'
-                      ? provider.mobile2Controller
-                      : provider.mobile3Controller,
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(10),
-                FilteringTextInputFormatter.digitsOnly,
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  // child: Padding(
+                  //   padding: const EdgeInsets.all(8.0),
+                  //   child: Row(
+                  //     mainAxisAlignment: MainAxisAlignment.start,
+                  //     children: [Text(number)],
+                  //   ),
+                  // ),
+                  child: TextFormField(
+                    controller: index == '0'
+                        ? provider.mobile1Controller
+                        : index == '1'
+                            ? provider.mobile2Controller
+                            : provider.mobile3Controller,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(10),
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
+                    onChanged: (num) {
+                      provider.changeMobileNumber(index, num);
+                    },
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'This field is required';
+                      }
+                    },
+                    style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'Google Poppins'),
+                    decoration: InputDecoration(
+                      hoverColor: Colors.white,
+                      hintText: number,
+                      hintStyle: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[400],
+                        fontFamily: 'Google Poppins',
+                      ),
+                      // suffixIcon: controller.text.isNotEmpty
+                      //     ? IconButton(
+                      //   icon: const Icon(Icons.close),
+                      //   onPressed: () {
+                      //     controller.clear();
+                      //   },
+                      // )
+                      //     : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                      filled: true,
+                      fillColor: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              if (currentIndex == provider.mobileNumbers.length - 1 &&
+                  provider.mobileNumbers.length < 4 &&
+                  !provider.showSecondaryInput) ...[
+                const SizedBox(width: 10),
+                Container(
+                  height: 48,
+                  width: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.15),
+                        offset: const Offset(0, 3),
+                        blurRadius: 6,
+                      ),
+                    ],
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.add, color: Colors.black, size: 20),
+                    onPressed: () {
+                      provider.setShowSecondaryInput(true);
+                    },
+                  ),
+                ),
               ],
-              onChanged: (num) {
-                provider.changeMobileNumber(index, num);
-              },
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'This field is required';
-                }
-              },
-              style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w400,
-                  fontFamily: 'Google Poppins'),
-              decoration: InputDecoration(
-                hoverColor: Colors.white,
-                hintText: number,
-                hintStyle: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey[400],
-                  fontFamily: 'Google Poppins',
-                ),
-                // suffixIcon: controller.text.isNotEmpty
-                //     ? IconButton(
-                //   icon: const Icon(Icons.close),
-                //   onPressed: () {
-                //     controller.clear();
-                //   },
-                // )
-                //     : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                filled: true,
-                fillColor: Colors.white,
-              ),
-            ),
+            ],
           ),
           Row(
             children: [
@@ -4408,7 +4490,7 @@ class MobileNumberForm extends StatelessWidget {
                           provider.mobileNumbers.length, isCorporate);
                 })(),
                 focusNode: _mobileFocus,
-                isRequired: true,
+                isRequired: provider.mobileNumbers.isEmpty,
                 onAddPressed: () {
                   String number = provider.mobileController.text.trim();
                   provider.addMobileNumber(number);

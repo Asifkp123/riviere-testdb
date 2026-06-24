@@ -506,9 +506,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        backgroundColor = Color(0xffFFF5CC);
-        textColor = Color(0xffE5B800);
-        borderColor = Color(0xffE5B800);
+        backgroundColor = Color(0xFFFFCC80);
+        textColor = Colors.white;
+        borderColor = Color(0xFFFFCC80);
         icon = null;
         image = const Image(
           image: AssetImage(
@@ -519,15 +519,15 @@ class PendingTaskProviderNew extends ChangeNotifier {
         );
         break;
       case 'attending':
-        backgroundColor = Colors.purple[50]!;
-        textColor = Colors.purple[700]!;
-        borderColor = Colors.purple[200]!;
+        backgroundColor = Color(0xFF7986CB);
+        textColor = Colors.white;
+        borderColor =Color(0xFF7986CB) ;
         icon = Icons.person;
         break;
       case 'completed':
-        backgroundColor = Colors.green[50]!;
-        textColor = Colors.green[700]!;
-        borderColor = Colors.green[200]!;
+        backgroundColor = Color(0xFF4CAF50);
+        textColor = Colors.white;
+        borderColor = Color(0xFF4CAF50);
         icon = Icons.check_circle;
         break;
       default:
@@ -1197,7 +1197,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           // Show only Pending and Attending (no Completed)
           if (actualStatus.toLowerCase() != 'pending') {
             items.add(
-              PopupMenuItem(
+              const PopupMenuItem(
                 value: 'Pending',
                 child: Row(
                   children: [
@@ -1208,7 +1208,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                       height: 15,
                       width: 15,
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],
                 ),

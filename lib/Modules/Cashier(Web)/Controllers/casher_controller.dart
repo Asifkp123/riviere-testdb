@@ -8577,10 +8577,7 @@ class CashierProvider with ChangeNotifier {
       DateTime endDate = DateTime(settlementDateTime.year,
           settlementDateTime.month, settlementDateTime.day, 23, 59, 59, 999);
 
-      final startOfDay =
-          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
 
       final currentDate = DateFormat('dd/MM/yyyy').format(settlementDateTime);
       final currentTime = DateFormat('hh:mm a').format(settlementDateTime);
@@ -21277,6 +21274,39 @@ class CashierProvider with ChangeNotifier {
       final now = DateTime.now();
       final String docId = now.millisecondsSinceEpoch.toString();
 
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+
+      print("Saving: $addedDate");
+
+      DateTime fromMs = DateTime.fromMillisecondsSinceEpoch(
+          ts.millisecondsSinceEpoch,
+          isUtc: true);
+
       await FirebaseFirestore.instance.collection('BILLS').doc(docId).set({
         'TYPE': 'COUPON_RECEIVED',
         'COUPON_NAME': coupon.couponName,
@@ -21298,8 +21328,8 @@ class CashierProvider with ChangeNotifier {
                 : '',
         'CASHIER': cashierName,
         'CASHIER_ID': cashierId,
-        'ADDED_DATE': now,
-        'ADDED_BY_DATE': now,
+        'ADDED_DATE': addedDate,
+        'ADDED_BY_DATE': addedDate,
       });
 
       couponReceivedEditDone[couponKey] = true;
@@ -21335,7 +21365,9 @@ class CashierProvider with ChangeNotifier {
     try {
       print("staffId.........." + staffId);
       print("cashierId.........." + cashierId);
-
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      String startOfDayStr = formatter.format(startOfDay);
+      String endOfDayStr = formatter.format(endOfDay);
       couponReceivedEditDone.clear();
       couponReceivedQuantity.clear();
 
@@ -21344,8 +21376,8 @@ class CashierProvider with ChangeNotifier {
           .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
           .where('STAFF_ID', isEqualTo: staffId)
           .where('CASHIER_ID', isEqualTo: cashierId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ADDED_BY_DATE', isLessThan: endOfDay)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThan: endOfDayStr)
           .get();
 
       for (var doc in snap.docs) {
@@ -21386,7 +21418,7 @@ class CashierProvider with ChangeNotifier {
           .collection('BILLS')
           .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+          .where('ADDED_BY_DESIGNATION', whereIn: ['Salesman', 'Driver'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
           .where('ADDED_BY_DATE', isLessThan: endOfDayStr)
