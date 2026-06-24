@@ -25,7 +25,6 @@ class CancelDsrShowDialog extends StatefulWidget {
 }
 
 class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
-  final TextEditingController _messageController = TextEditingController();
   late DateTime _selectedDate;
   String _selectedReason = 'Financial Constraints';
   bool _isLoading = false;
@@ -99,7 +98,6 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
 
   @override
   void dispose() {
-    _messageController.dispose();
     super.dispose();
   }
 
@@ -164,7 +162,7 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
               sizedBoxHT10,
               Center(
                 child: Text_Widget(
-                  text: "CANCEL DSR",
+                  text: "Cancel DSR",
                   fontSize: font14,
                   fontweight: wt600,
                   color: black1111,
@@ -173,47 +171,44 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
               sizedBoxHT15,
 
               // Customer Message Field
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.black26, width: 1),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 15, top: 10),
-                      child: Text_Widget(
-                        text: "Customer Message",
-                        fontSize: font12,
-                        fontweight: wt500,
-                        color: Colors.black54,
-                      ),
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context, ccProvider, child) {
+                  return Container(
+                    width: width / 2,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.black45, width: 1),
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                    TextFormField(
-                      controller: _messageController,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 5, top: 5),
+                          child: Text_Widget(
+                            text: "   Customer Message",
+                            fontSize: font13,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
                         ),
-                        filled: true,
-                        fillColor: whiteFFFF,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                        hoverColor: whiteFFFF,
-                        hintText: "Type here...",
-                        hintStyle: TextStyle(
-                          fontSize: font11,
-                          fontWeight: wt400,
-                          color: Colors.grey,
+                        TextFormField(
+                          controller: ccProvider.messageController,
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: whiteFFFF,
+                            contentPadding: const EdgeInsets.only(left: 10, top: 7),
+                            hoverColor: whiteFFFF,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
               sizedBoxHT15,
 
@@ -263,11 +258,15 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
                 onTap: (_isLoading || !_hasDeliveryDays)
                     ? null
                     : () async {
+                        final DateTime today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+                        if (_selectedDate.isBefore(today)) {
+                          _selectedDate = _nextAllowedDate(today);
+                        }
                         final DateTime? picked = await showDatePicker(
                           context: context,
                           initialDate: _selectedDate,
-                          firstDate: DateTime.now().subtract(const Duration(days: 365)),
-                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                          firstDate: today,
+                          lastDate: today.add(const Duration(days: 365)),
                           // Only delivery days are enabled — O(1) per day, no lag
                           selectableDayPredicate: _isSelectableDay,
                           builder: (context, child) {
@@ -412,7 +411,7 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
                           ? const CircularProgressIndicator()
                           : GestureDetector(
                               onTap: () async {
-                                if (_messageController.text.trim().isEmpty) {
+                                if (ccProvider.messageController.text.trim().isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text("Please enter a customer message."),
@@ -504,7 +503,7 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
                                   await ccProvider.cancelDsrByCustomerCare(
                                     customerData: widget.customerDetails!,
                                     cancellationReason: _selectedReason,
-                                    customerMessage: _messageController.text,
+                                    customerMessage: ccProvider.messageController.text,
                                     selectedDate: _selectedDate,
                                     route: widget.route,
                                     routeId: widget.routeId,
@@ -512,6 +511,7 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
 
                                   if (mounted) {
                                     Navigator.pop(context);
+                                    ccProvider.messageController.clear();
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text("DSR Cancelled Successfully"),
