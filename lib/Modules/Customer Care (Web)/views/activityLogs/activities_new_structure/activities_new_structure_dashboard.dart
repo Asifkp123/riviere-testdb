@@ -2849,7 +2849,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             provider.selectActivityIndex(index);
                           },
                           child: Container(
-                            height: 163,
                             decoration: BoxDecoration(
                                 color: isSelected ? stockblue : clFFFFFF,
                                 borderRadius: BorderRadius.circular(6),
@@ -2989,21 +2988,25 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                // Consumer<PendingTaskProviderNew>(
-                                //   builder: (context, pendingProNew, child) {
-                                //     // Get current internal status for the dialog
-                                //     String currentStatus = task.calledStatus ?? "";
-                                //
-                                //     return pendingProNew.buildStatusChangeDialog(
-                                //       currentStatus,
-                                //       task.id,
-                                //       task.callType,
-                                //       context,
-                                //       task,
-                                //       child: _buildStatusDisplay(task)
-                                //     );
-                                //   },
-                                // ),
+                                if (task.acknowledgedAt != '-' && task.acknowledgedAt.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.check_circle_outline, size: 13, color: Colors.green[600]),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Accepted Date: ${task.acknowledgedAt}',
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.green[700],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 _buildStatusDisplay(task),
                               ],
                             ),
@@ -5557,8 +5560,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem('Booking Date', getBookingDateTime(activity))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
-            const Expanded(child: SizedBox()),
-
+            Expanded(
+                child: _buildDetailItem('Accepted Date', activity.acknowledgedAt)),
           ],
         ),
       ],
