@@ -2685,7 +2685,8 @@ class ActivityLogsProvider with ChangeNotifier {
           "Shifted Room",
           "Assigned To",
           "Customer Message",
-          "Status"
+          "Status",
+          "Shifted Date"
         ],
         "fieldMapping": {
           "Sl. No": "sl",
@@ -2701,7 +2702,8 @@ class ActivityLogsProvider with ChangeNotifier {
           "Shifted Room": "shiftedRoomNo",
           "Assigned To": "assignedTo",
           "Customer Message": "customerMessage",
-          "Status": "shiftedStatus"
+          "Status": "shiftedStatus",
+          "Shifted Date": "shiftedCompletedDate"
         }
       },
       "PHONEORDER": {
@@ -3211,6 +3213,10 @@ class ActivityLogsProvider with ChangeNotifier {
         return model.complaintStatus;
       case 'shiftedStatus':
         return model.shiftedStatus;
+      case 'shiftedCompletedDate':
+        bool isCompleted = model.shiftedStatus.trim().toLowerCase() == 'completed' ||
+            model.otherCallStatus.trim().toLowerCase() == 'completed';
+        return isCompleted ? model.statusActionDateTime : '-';
       case 'paymentType':
         return model.paymentType;
       case 'urgentOrder':

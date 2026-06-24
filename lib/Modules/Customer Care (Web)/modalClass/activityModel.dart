@@ -817,7 +817,11 @@ class ActivityModel {
                     : "Delivered"));
         break;
       case 'SHIFT_LOCATION':
-        finalStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
+        String sStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
+        if (sStatus == "-" || sStatus.trim().isEmpty) {
+          sStatus = map["CALL_TYPE_STATUS"]?.toString() ?? "-";
+        }
+        finalStatus = sStatus;
         break;
       case 'MARK VACATION':
         finalStatus = map["VACATION_STATUS"]?.toString() ?? "-";
@@ -845,6 +849,8 @@ class ActivityModel {
     if (statusLower == "completed" || statusLower == "delivered") {
       if (map["COMPLETED_BY_DATE"] != null) {
         statusActionDateTime = formatActionDateTime(map["COMPLETED_BY_DATE"]);
+      } else if (map["TASK_COMPLETED_BY_DATE"] != null) {
+        statusActionDateTime = formatActionDateTime(map["TASK_COMPLETED_BY_DATE"]);
       } else if (map["CALLED_DATE"] != null && map["CALLED_DATE"] != "-" && map["CALLED_TIME"] != null && map["CALLED_TIME"] != "-") {
         statusActionDateTime = "${map["CALLED_DATE"]} ${map["CALLED_TIME"]}";
       }
@@ -1059,7 +1065,7 @@ class ActivityModel {
                     ? "Rescheduled"
                     : "Delivered"));
       case 'SHIFT_LOCATION':
-        return shiftedStatus;
+        return (shiftedStatus == "-" || shiftedStatus.trim().isEmpty) ? otherCallStatus : shiftedStatus;
       case 'MARK VACATION':
         return vacationStatus;
       case 'PRODUCT RETURN':
