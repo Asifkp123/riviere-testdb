@@ -18106,6 +18106,9 @@ class AdminProvider with ChangeNotifier {
       remark: editData["REMARKS"]?.toString() ?? "",
       location: editData["LOCATION"]?.toString() ?? "",
       buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
+      inactiveDate: effectiveCustomerStatus == "INACTIVE"
+          ? (oldCustomer.inactiveDate ?? DateTime.now())
+          : null,
       serviceDay: serviceDays,
     );
 
@@ -18212,7 +18215,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void addNewPhoneField() {
-    if (customerPhoneControllers.length < 3) {
+    if (customerPhoneControllers.length < 10) {
       customerPhoneControllers.add(TextEditingController());
     }
     notifyListeners();
@@ -18254,12 +18257,13 @@ class AdminProvider with ChangeNotifier {
     required String location,
     required List<String> serviceDay,
     required String buildingLocation,
+    required DateTime? inactiveDate,
   }) async {
     try {
       isUpdatingCustomer = true;
       notifyListeners();
       print("wjhbfvjhwrbvjhr" + customerId);
-      await db.collection("CUSTOMERS").doc(customerId).set({
+      final Map<String, dynamic> updateMap = {
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,
         "WHATSAPP_NUMBER": whatsappNumber,
@@ -18310,7 +18314,15 @@ class AdminProvider with ChangeNotifier {
           "",
         ),
         "UPDATED_AT": FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      };
+
+      if (customerStatus == "INACTIVE") {
+        updateMap["INACTIVE_DATE"] = inactiveDate ?? DateTime.now();
+      } else {
+        updateMap["INACTIVE_DATE"] = FieldValue.delete();
+      }
+
+      await db.collection("CUSTOMERS").doc(customerId).set(updateMap, SetOptions(merge: true));
     } catch (e) {
       debugPrint("Update error $e");
     } finally {

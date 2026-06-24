@@ -139,7 +139,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                   color: grey9B9B,
                                 ),
                                 if (provider.customerPhoneControllers.length <
-                                    3)
+                                    10)
                                   IconButton(
                                     icon: const Icon(Icons.add_circle_outline,
                                         color: Colors.blue, size: 20),
@@ -177,50 +177,39 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (provider.customerPhoneControllers.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: Column(
-                                  children: List.generate(
-                                    provider.customerPhoneControllers.length,
-                                    (index) {
-                                      return Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 8.0),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: TextFormField_Widget(
-                                                validator: (v) => null,
-                                                controller: provider
-                                                        .customerPhoneControllers[
-                                                    index],
-                                                title:
-                                                    "Alt Mobile ${index + 1}",
-                                                keyboardType:
-                                                    TextInputType.phone,
-                                                inputFormatters: [
-                                                  FilteringTextInputFormatter
-                                                      .digitsOnly,
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            IconButton(
-                                              icon: const Icon(Icons.clear,
-                                                  color: Colors.red),
-                                              onPressed: () => provider
-                                                  .removePhoneField(index),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
                           ],
                         ),
+                      ),
+                      ...List.generate(
+                        provider.customerPhoneControllers.length,
+                        (index) {
+                          return SizedBox(
+                            width: 350,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: TextFormField_Widget(
+                                    validator: (v) => null,
+                                    controller: provider
+                                        .customerPhoneControllers[index],
+                                    title: "Alt Mobile ${index + 1}",
+                                    keyboardType: TextInputType.phone,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: const Icon(Icons.clear,
+                                      color: Colors.red),
+                                  onPressed: () =>
+                                      provider.removePhoneField(index),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
 
                       /// WHATSAPP
@@ -1268,6 +1257,14 @@ class CustomerEditDetailScreen extends StatelessWidget {
         .where((day) => day.isNotEmpty)
         .toList();
 
+    final newStatus = provider.effectiveCustomerStatus;
+    DateTime? newInactiveDate;
+    if (newStatus == "INACTIVE") {
+      newInactiveDate = customer.inactiveDate ?? DateTime.now();
+    } else {
+      newInactiveDate = null;
+    }
+
     await provider.updateCustomerDetails(
       customerId: customer.customerId,
       customerName: provider.nameController.text.trim(),
@@ -1277,7 +1274,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
       customerPrice:
           double.tryParse(provider.priceController.text.trim()) ?? 0.0,
       taxCategory: provider.taxCategory,
-      customerStatus: provider.effectiveCustomerStatus,
+      customerStatus: newStatus,
+      inactiveDate: newInactiveDate,
       customerCode: editData["CUSTOMER_CODE"]?.toString().trim() ?? "",
       email: editData["EMAIL_ID"]?.toString().trim() ?? "",
       customerCategory: editData["CUSTOMER_CATEGORY"]?.toString().trim() ?? "",
