@@ -916,8 +916,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                 return null;
                                               }
                                               int? bottleCount = int.tryParse(value);
-                                              if (bottleCount != null && bottleCount <= 0) {
-                                                return 'Please enter a valid number greater than zero';
+                                              if (bottleCount != null && bottleCount < 0) {
+                                                return 'Please enter a valid price';
                                               }
                                               return null;
                                             },
@@ -1356,8 +1356,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                 return null;
                                               }
                                               int? bottleCount = int.tryParse(value);
-                                              if (bottleCount != null && bottleCount <= 0) {
-                                                return 'Please enter a valid number greater than zero';
+                                              if (bottleCount != null && bottleCount < 0) {
+                                                return 'Please enter a valid price';
                                               }
                                               return null;
                                             },
@@ -2125,6 +2125,29 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                           ? "Request and Submit"
                                           : 'Submit',
                                       onPressed: () async {
+                                        final mobPro = Provider.of<MobileNumberProvider>(
+                                          context,
+                                          listen: false,
+                                        );
+                                        final String typedNumber =
+                                            mobPro.mobileController.text.trim();
+
+                                        if (typedNumber.isNotEmpty &&
+                                            !mobPro.mobileNumbers.contains(typedNumber)) {
+                                          mobPro.addMobileNumber(typedNumber);
+                                          mobPro.mobileController.clear();
+                                          if (mobPro.isPrimaryWhatsapp) {
+                                            mobPro.setSingleWhatsappNo(typedNumber);
+                                            log.whatsAppNumberController.text = typedNumber;
+                                          }
+                                        }
+
+                                        await log.updateMobileNumbers(
+                                          mobPro.mobileNumbers,
+                                          mobPro.selectedWhatsAppIndexes,
+                                          [mobPro.manualWhatsappNumber ?? ''],
+                                        );
+
                                         final validationResult = validateForm(log);
                                         if (validationResult['isValid']) {
                                           if (_formKey.currentState!.validate()) {
@@ -2132,33 +2155,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                     PendingTasksProvider>(
                                                 context,
                                                 listen: false);
-                                            final success =
-                                                await log.submitData(
+                                            await log.submitData(
                                                     context,
                                                     widget.id,
                                                     widget.from);
-
-                                            if (success) {
-                                              if (widget.from ==
-                                                  "Existing") {
-                                                logPending
-                                                    .fetchInitalPendingTasks(
-                                                        "EXISTING CUSTOMER",
-                                                        context);
-                                              } else if (widget.from ==
-                                                  "New") {
-                                                logPending
-                                                    .fetchInitalPendingTasks(
-                                                        "NEW CUSTOMER",
-                                                        context);
-                                              } else if (widget.from ==
-                                                  "New Connection") {
-                                                logPending
-                                                    .fetchInitalPendingTasks(
-                                                        "NEW_CONNECTION",
-                                                        context);
-                                              }
-                                            }
                                           }
                                         } else {
                                           validationResult['errors'].forEach((field, error) {
@@ -3496,11 +3496,11 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       validationResult['errors']['email'] = 'Email is required';
     }
 
-    // Service Days (Delivery Days)
-    if (log.selectedDeliveryDays.isEmpty) {
-      validationResult['isValid'] = false;
-      validationResult['errors']['serviceDays'] = 'At least one delivery day is required';
-    }
+    // Service Days (Delivery Days) - Not mandatory
+    // if (log.selectedDeliveryDays.isEmpty) {
+    //   validationResult['isValid'] = false;
+    //   validationResult['errors']['serviceDays'] = 'At least one delivery day is required';
+    // }
 
     // FOC for Watchman
     if (log.selectedCustomerType == "Watchman") {
@@ -3766,14 +3766,14 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                           color: const Color(0xFF545454),
                         ),
                       ),
-                      const Text(
-                        ' *',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.red,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      // const Text(
+                      //   ' *',
+                      //   style: TextStyle(
+                      //     fontSize: 12,
+                      //     color: Colors.red,
+                      //     fontWeight: FontWeight.bold,
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),

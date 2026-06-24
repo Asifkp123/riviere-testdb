@@ -25928,60 +25928,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         updateData["PRODUCTS"] = productsMap;
       }
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(documentId)
-          .set(updateData, SetOptions(merge: true));
+      final Map<String, dynamic> combinedMap = {...map, ...updateData};
+      final List<Future<void>> dbOperations = [];
 
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(documentId)
-          .set(map, SetOptions(merge: true));
       if (from == "New") {
-        await db
+        dbOperations.add(db
             .collection("ENQUIRIES")
             .doc(documentId)
-            .set(map, SetOptions(merge: true));
-        await db
+            .set(combinedMap, SetOptions(merge: true)));
+        dbOperations.add(db
             .collection("FOC_REQUESTS")
             .doc(documentId)
-            .set(map, SetOptions(merge: true));
+            .set(combinedMap, SetOptions(merge: true)));
       } else if (from == "New Connection") {
-        await db
+        dbOperations.add(db
             .collection("CUSTOMERS")
             .doc(documentId)
-            .set(map, SetOptions(merge: true));
+            .set(combinedMap, SetOptions(merge: true)));
       }
+
       if (designationID != selectedJobRoll.jobRollID) {
         final pendingDoc = await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(documentId)
             .get();
+        final pendingData = pendingDoc.data() ?? {};
+        final logMap = {...pendingData, ...combinedMap};
+
+        dbOperations.add(db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(documentId)
+            .set(logMap, SetOptions(merge: true)));
+
         if (pendingDoc.exists) {
-          final pendingData = pendingDoc.data() ?? {};
-          map.addAll(pendingData);
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(documentId)
-              .set(map, SetOptions(merge: true));
-          await db
+          dbOperations.add(db
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .doc(documentId)
-              .delete();
-        } else {
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(documentId)
-              .set(map, SetOptions(merge: true));
+              .delete());
         }
       } else {
-        await db
+        dbOperations.add(db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(documentId)
-            .set(map, SetOptions(merge: true));
+            .set(combinedMap, SetOptions(merge: true)));
       }
 
-      await pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
+      await Future.wait(dbOperations);
+
+      pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
