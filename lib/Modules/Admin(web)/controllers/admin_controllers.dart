@@ -17921,6 +17921,7 @@ class AdminProvider with ChangeNotifier {
     String? fromPetBottle,
     String? fromWhere,
     String? productQuery,
+    String? staffTypeQuery,
   }) {
     return [
       queryText,
@@ -17939,6 +17940,7 @@ class AdminProvider with ChangeNotifier {
       fromPetBottle,
       fromWhere,
       productNameForCustomerReportFilter(productQuery),
+      (staffTypeQuery == 'Staff Type' ? null : staffTypeQuery),
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -18349,6 +18351,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -18371,6 +18374,7 @@ class AdminProvider with ChangeNotifier {
         fromPetBottle: fromPetBottle,
         fromWhere: fromWhere,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
 
       if (!hasFilters) {
@@ -18402,6 +18406,7 @@ class AdminProvider with ChangeNotifier {
           foc: foc,
           staffId: staffId,
           productQuery: productQuery,
+          staffTypeQuery: staffTypeQuery,
           page: 0,
         );
         assignSerialNumbers(results,
@@ -18435,6 +18440,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18481,6 +18487,7 @@ class AdminProvider with ChangeNotifier {
         foc: foc,
         staffId: staffId,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
       assignSerialNumbers(
         results,
@@ -18766,6 +18773,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int? hitsPerPageLimit,
     bool isForExcel = false,
@@ -18843,6 +18851,11 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
       List<String> filtersList = [];
 
@@ -22020,6 +22033,13 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedCustomerNameForReport = '';
+
+  void setSelectedCustomerNameForReport(String value) {
+    selectedCustomerNameForReport = value;
+    notifyListeners();
+  }
+
   String selectedProductForServiceAgreementReport = 'Products';
 
   void setSelectedProductServiceAgreementReport(String type) {
@@ -22694,6 +22714,8 @@ class AdminProvider with ChangeNotifier {
 
     selectedFocForReport = '';
     selectedMFocForReport = '';
+    selectedStaffTypeReport = 'Staff Type';
+    selectedCustomerNameForReport = '';
 
     _selectedCity = '';
     selectedCustomerStatus = '';
@@ -22983,6 +23005,7 @@ class AdminProvider with ChangeNotifier {
             hitsPerPageLimit: pageSize,
             page: currentPage,
             isForExcel: true,
+            staffTypeQuery: selectedStaffTypeReport,
           );
 
           excelDataList.addAll(result);
@@ -23631,6 +23654,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int hitsPerPageLimit = 1000,
   }) async {
@@ -23703,6 +23727,11 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -34341,6 +34370,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
   }) async {
     List<CustomerReportModel> allCustomers = [];
     int page = 0;
@@ -34379,6 +34409,7 @@ class AdminProvider with ChangeNotifier {
         customerLocation: customerLocation,
         customerBuildingName: customerBuildingName,
         customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
       );
 
       allCustomers.addAll(result.customers);
