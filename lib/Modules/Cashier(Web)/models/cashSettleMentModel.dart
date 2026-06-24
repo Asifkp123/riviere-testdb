@@ -96,7 +96,9 @@ class CashierSettlement {
       regionId: data['REGION_ID'] ?? '',
       searchType: data['SEARCH_TYPE'] ?? '',
       addedDate: data['ADDED_DATE'] is Timestamp
-          ? data['ADDED_DATE'].toDate()
+          ? (data['ADDED_DATE'] as Timestamp).toDate()
+          : data['ADDED_DATE'] is String
+          ? DateTime.parse(data['ADDED_DATE'])
           : DateTime.fromMillisecondsSinceEpoch(data['ADDED_DATE'] ?? 0),
       addedTime: data['ADDED_TIME'] ?? '',
       cashier: data['CASHIER'] ?? '',
