@@ -902,7 +902,7 @@ class ChangeScreen extends StatelessWidget {
                             )):const SizedBox.shrink(),
                         const SizedBox(width: 8,),
                         Tooltip(
-                          message:"Search customer code,id,name or number",
+                          message:"Search customer code,id,name or Phone number",
                           child:
                           Container(
                             height: 40,
@@ -927,7 +927,7 @@ class ChangeScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w400,
                               ),
                               decoration: InputDecoration(
-                                hintText:"Search customer code,id,name or number",
+                                hintText:"Search customer code,id,name or Phone number",
                                 hintStyle: GoogleFonts.poppins(
                                   fontSize: 14,
                                   color: Colors.black54,
@@ -940,10 +940,67 @@ class ChangeScreen extends StatelessWidget {
                                 ),
                               ),
                               onChanged: (v){
-
+                                if(v==''){
+                                    adminPro.fetchInitialChangedCustomersReport(
+                                      mfoc:adminPro.bulkFromMfocCtlr.text.trim(),
+                                      foc:adminPro.bulkFromFocCtlr.text.trim(),
+                                      salesExecutiveQuery:
+                                      adminPro.selectedSalesExecutive?['name'],
+                                      salesManQuery:
+                                      adminPro.selectedSalesMans?['name'],
+                                      regionQuery:
+                                      adminPro.selectedRegionForCustomerReport,
+                                      serviceDayQuery:
+                                      adminPro.selectedServiceDayFrom,
+                                      routeNumber: adminPro.selectedRouteNoForReport,
+                                      building: adminPro.selectedBuildingFrom,
+                                      buildingNumber: adminPro.selectedBuildingNumberFrom,
+                                      location: adminPro.selectedLocationFrom,
+                                      customerPrice:adminPro.bulkFromPriceCtlr.text.trim(),
+                                      customerStatus: adminPro.selectedCustomerStatusFrom,
+                                      customerCategory: adminPro.selectedCustomerCategoryFrom,
+                                      customerType: adminPro.selectedCustomerTypeFrom,
+                                      customerVatCategory: adminPro.selectedVatCategoryFrom,
+                                    );
+                                }
                               },
                             ),
                           ),
+                        ),
+                        const SizedBox(width: 5,),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xff2C3F9D),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 15, vertical: 15),
+                          ),
+                          onPressed: () {
+                            adminPro.fetchInitialChangedCustomersReport(
+                              queryText: adminPro.bulkSerachController.text,
+                              mfoc:adminPro.bulkFromMfocCtlr.text.trim(),
+                              foc:adminPro.bulkFromFocCtlr.text.trim(),
+                              salesExecutiveQuery:
+                              adminPro.selectedSalesExecutive?['name'],
+                              salesManQuery:
+                              adminPro.selectedSalesMans?['name'],
+                              regionQuery:
+                              adminPro.selectedRegionForCustomerReport,
+                              serviceDayQuery:
+                              adminPro.selectedServiceDayFrom,
+                              routeNumber: adminPro.selectedRouteNoForReport,
+                              building: adminPro.selectedBuildingFrom,
+                              buildingNumber: adminPro.selectedBuildingNumberFrom,
+                              location: adminPro.selectedLocationFrom,
+                              customerPrice:adminPro.bulkFromPriceCtlr.text.trim(),
+                              customerStatus: adminPro.selectedCustomerStatusFrom,
+                              customerCategory: adminPro.selectedCustomerCategoryFrom,
+                              customerType: adminPro.selectedCustomerTypeFrom,
+                              customerVatCategory: adminPro.selectedVatCategoryFrom,
+                            );
+                          },
+                          child: const Icon(Icons.search, color: Colors.white),
                         ),
                       ],
                     ),

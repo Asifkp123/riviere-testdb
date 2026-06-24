@@ -18744,7 +18744,6 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<List<CustomerReportModel>> searchAllCustomers({
-    String? SearchfromBulkChange,
     String? fromWhere,
     String? fromPetBottle,
     String? fromPetBottleFoc,
@@ -20900,6 +20899,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> fetchInitialChangedCustomersReport({
     String? regionQuery,
+    String? queryText,
     String? salesExecutiveQuery,
     String? salesManQuery,
     String? serviceDayQuery,
@@ -20948,6 +20948,7 @@ class AdminProvider with ChangeNotifier {
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
+          queryText:queryText,
           foc:foc,
           mFoc:mfoc,
           regionQuery: regionQuery,
