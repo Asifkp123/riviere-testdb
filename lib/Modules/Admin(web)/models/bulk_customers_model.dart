@@ -19,6 +19,8 @@ class BulkChangeModel {
   final String fromSalesExecutive;
   final String fromSalesMan;
   final String fromCustomerPrice;
+  final String fromFoc;
+  final String fromMfoc;
   final String fromCustomerStatus;
   final String fromCustomerCategory;
   final String fromCustomerType;
@@ -34,6 +36,8 @@ class BulkChangeModel {
   final String toSalesExecutive;
   final String toSalesMan;
   final String toCustomerPrice;
+  final String toFoc;
+  final String toMfoc;
   final String toCustomerStatus;
   final String toCustomerCategory;
   final String toCustomerType;
@@ -54,6 +58,8 @@ class BulkChangeModel {
     required this.fromSalesExecutive,
     required this.fromSalesMan,
     required this.fromCustomerPrice,
+    required this.fromFoc,
+    required this.fromMfoc,
     required this.fromCustomerStatus,
     required this.fromCustomerCategory,
     required this.fromVatCategory,
@@ -67,6 +73,8 @@ class BulkChangeModel {
     required this.toSalesExecutive,
     required this.toSalesMan,
     required this.toCustomerPrice,
+    required this.toFoc,
+    required this.toMfoc,
     required this.toCustomerStatus,
     required this.toCustomerCategory,
     required this.toVatCategory,
@@ -93,6 +101,8 @@ class BulkChangeModel {
       fromSalesExecutive: _s(map['from']?['SALES_EXECUTIVE']),
       fromSalesMan: _s(map['from']?['SALES_MAN']),
       fromCustomerPrice: _s(map['from']?['CUSTOMER_PRICE']),
+      fromFoc: _s(map['from']?['FOC']),
+      fromMfoc: _s(map['from']?['MFOC']),
       fromCustomerStatus: _s(map['from']?['CUSTOMER_STATUS']),
       fromCustomerCategory: _s(map['from']?['CUSTOMER_CATEGORY']),
       fromCustomerType: _s(map['from']?['CUSTOMER_TYPE']),
@@ -107,6 +117,8 @@ class BulkChangeModel {
       toSalesExecutive: _s(map['to']?['SALES_EXECUTIVE']),
       toSalesMan: _s(map['to']?['SALES_MAN']),
       toCustomerPrice: _s(map['to']?['CUSTOMER_PRICE']),
+      toFoc: _s(map['to']?['FOC']),
+      toMfoc: _s(map['to']?['MFOC']),
       toCustomerStatus: _s(map['to']?['CUSTOMER_STATUS']),
       toCustomerCategory: _s(map['to']?['CUSTOMER_CATEGORY']),
       toCustomerType: _s(map['to']?['CUSTOMER_TYPE']),

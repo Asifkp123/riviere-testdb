@@ -54,7 +54,7 @@ class _KeyboardManagerState
     focusNode.dispose();
     super.dispose();
   }
-  void openAdvancedSearchWindow() {
+  void openNewWindow() {
     focusNode.unfocus();
     helper.openAdvancedSearchWindow();
   }
@@ -78,7 +78,7 @@ class _KeyboardManagerState
             isF2Pressed = true;
             print(" F2 clicked at designation $designation");
             if (designation == "customer care") {
-              openAdvancedSearchWindow();
+              openNewWindow();
             }
           }
         }

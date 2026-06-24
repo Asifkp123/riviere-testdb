@@ -799,12 +799,20 @@ class AddStaffPage extends StatelessWidget {
                                 },
                               );
 
-                              // 5. Staff Name
-                              final staffNameField =
+                              // 5. First Name and Last Name
+                              final firstNameField =
                               buildTextFieldAddStaffValidator(
-                                'Staff Name',
-                                'Enter staff name',
-                                staffValue.staffNameController,
+                                'First Name',
+                                'Enter first name',
+                                staffValue.staffFirstNameController,
+                                isInteger: false,
+                              );
+
+                              final lastNameField =
+                              buildTextFieldAddStaffValidator(
+                                'Last Name',
+                                'Enter last name',
+                                staffValue.staffLastNameController,
                                 isInteger: false,
                               );
 
@@ -970,7 +978,8 @@ class AddStaffPage extends StatelessWidget {
                                 if (isRegionRequired) regionField,
                                 employeeIdField,
                                 if (isRouteRequired) routeField,
-                                staffNameField,
+                                firstNameField,
+                                lastNameField,
                                 if (isPasswordRequired) passwordField,
                                 if (isSectionRequired) routeSectionField,
                                 phoneField,
@@ -1297,8 +1306,10 @@ class AddStaffPage extends StatelessWidget {
                                         (isRouteRequired &&
                                             staffValue.selectedRoutes
                                                 .isEmpty) ||
-                                        staffValue.staffNameController
-                                            .text.isEmpty ||
+                                         staffValue.staffFirstNameController
+                                             .text.isEmpty ||
+                                         staffValue.staffLastNameController
+                                             .text.isEmpty ||
                                         (isCustomerCare &&
                                             staffValue.staffPasswordController.text.isEmpty) ||
                                         (!isCustomerCare &&
