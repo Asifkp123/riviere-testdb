@@ -185,6 +185,24 @@ class ChangeScreen extends StatelessWidget {
                             ],
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           ),
+                          customTextField(
+                            title: "FOC",
+                            hintText: "Enter Foc",
+                            controller: provider.bulkFromFocCtlr,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                          customTextField(
+                            title: "MFOC",
+                            hintText: "Enter Mfoc",
+                            controller: provider.bulkFromMfocCtlr,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
                           field("Customer Status",
                               child: CustomPopupDropdown(
                                   isSearchable: true,
@@ -249,7 +267,10 @@ class ChangeScreen extends StatelessWidget {
                               provider.removeBulkCustomerAllIndex();
                               provider.totalPossibleDocCount=0;
                               provider.isEnableBulkCustomerSelection=false;
+                              provider.bulkSerachController.clear();
                               provider.fetchInitialChangedCustomersReport(
+                                mfoc:provider.bulkFromMfocCtlr.text.trim(),
+                                foc:provider.bulkFromFocCtlr.text.trim(),
                                 salesExecutiveQuery:
                                     provider.selectedSalesExecutive?['name'],
                                 salesManQuery:
@@ -422,6 +443,24 @@ class ChangeScreen extends StatelessWidget {
                             ],
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           ),
+                          customTextField(
+                            title: "FOC",
+                            hintText: "Enter Foc",
+                            controller: provider.bulkToFocCtlr,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                          customTextField(
+                            title: "MFOC",
+                            hintText: "Enter Mfoc",
+                            controller: provider.bulkToMfocCtlr,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
                           field("Customer Status",
                               child: CustomPopupDropdown(
                                   isSearchable: true,
@@ -484,6 +523,8 @@ class ChangeScreen extends StatelessWidget {
                           (((provider.selectedRegionForCustomerReport.isNotEmpty &&
                               provider.selectedRegionForCustomerReport != 'Region')) ||
                               provider.bulkFromPriceCtlr.text.trim().isNotEmpty ||
+                              provider.bulkFromFocCtlr.text.trim().isNotEmpty ||
+                              provider.bulkFromMfocCtlr.text.trim().isNotEmpty ||
                               provider.selectedCustomerStatusFrom.isNotEmpty ||
                               provider.selectedRouteNoForReport.isNotEmpty ||
                               provider.selectedLocationFrom.isNotEmpty ||
@@ -506,6 +547,8 @@ class ChangeScreen extends StatelessWidget {
                               provider.selectedBuildingNumberTo.isNotEmpty ||
                               provider.selectedServiceDayTo.isNotEmpty  ||
                               provider.bulkToPriceCtlr.text.trim().isNotEmpty ||
+                              provider.bulkToFocCtlr.text.trim().isNotEmpty ||
+                              provider.bulkToMfocCtlr.text.trim().isNotEmpty ||
                               provider.selectedCustomerStatusTo.isNotEmpty ||
                               provider.selectedVatCategoryTo.isNotEmpty ||
                               provider.selectedCustomerCategoryTo.isNotEmpty||
@@ -555,6 +598,8 @@ class ChangeScreen extends StatelessWidget {
                                     provider.selectedServiceDayFrom,
                                     fromCustomerStatus: provider.selectedCustomerStatusFrom,
                                     fromCustomerPrice:provider.bulkFromPriceCtlr.text.trim(),
+                                    fromFoc:provider.bulkFromFocCtlr.text.trim(),
+                                    fromMfoc:provider.bulkFromMfocCtlr.text.trim(),
                                     fromCustomerCategory: provider.selectedCustomerCategoryFrom,
                                     fromCustomerType: provider.selectedCustomerTypeFrom,
                                     fromVatCategory: provider.selectedVatCategoryFrom,
@@ -570,6 +615,8 @@ class ChangeScreen extends StatelessWidget {
                                     toServiceDay:
                                     provider.selectedServiceDayTo,context: context,
                                     toCustomerPrice:provider.bulkToPriceCtlr.text.trim(),
+                                    toFoc:provider.bulkToFocCtlr.text.trim(),
+                                    toMfoc:provider.bulkToMfocCtlr.text.trim(),
                                     toCustomerStatus: provider.selectedCustomerStatusTo,
                                     toCustomerCategory: provider.selectedCustomerCategoryTo,
                                     toCustomerType: provider.selectedCustomerTypeTo,
@@ -712,7 +759,7 @@ class ChangeScreen extends StatelessWidget {
         report.customerCategory,
         customerType,
         report.customerName,
-        report.customerId,
+        report.customerCode==''?report.customerId:report.customerCode,
         report.customerPhone,
         report.serviceDay
             .map((day) => {
@@ -727,6 +774,8 @@ class ChangeScreen extends StatelessWidget {
             .join(', '),
         report.dsrBottles.toString(),
         report.customerPrice.toString(),
+        report.foc.toString(),
+        report.mFoc.toString(),
         report.taxCategory,
         report.customerStatus
       ];
@@ -752,6 +801,8 @@ class ChangeScreen extends StatelessWidget {
       "Service Day",
       "DSR Bottles",
       "Price",
+      "FOC",
+      "MFOC",
       'VAT Category',
       'Status',
     ];
@@ -849,6 +900,51 @@ class ChangeScreen extends StatelessWidget {
                                 color: black5454,
                               ),
                             )):const SizedBox.shrink(),
+                        const SizedBox(width: 8,),
+                        Tooltip(
+                          message:"Search customer code,id,name or number",
+                          child:
+                          Container(
+                            height: 40,
+                            width:300,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: Colors.white,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.2),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: TextFormField(
+                              controller: adminPro.bulkSerachController,
+                              maxLines: 1,
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
+                              ),
+                              decoration: InputDecoration(
+                                hintText:"Search customer code,id,name or number",
+                                hintStyle: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  color: Colors.black54,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical:10
+                                ),
+                              ),
+                              onChanged: (v){
+
+                              },
+                            ),
+                          ),
+                        ),
                       ],
                     ),
             const SizedBox(height: 8,),
@@ -857,92 +953,98 @@ class ChangeScreen extends StatelessWidget {
                 border: Border.all(color: Colors.grey.shade300),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Table(
-                border: TableBorder.symmetric(
-                  inside: BorderSide(color: Colors.grey.shade300),
-                ),
-                columnWidths: const {
-                  0: FixedColumnWidth(50), // checkbox column
-                  1: FixedColumnWidth(50),
-                },
-                children: [
-
-                  // HEADER
-                  TableRow(
-                    decoration: const BoxDecoration(
-                      color: Color(0xffEAF2FF),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: IntrinsicWidth(
+                  child: Table(
+                    border: TableBorder.symmetric(
+                      inside: BorderSide(color: Colors.grey.shade300),
                     ),
+                    // columnWidths: const {
+                    //   0: FixedColumnWidth(50), // checkbox column
+                    //   1: FixedColumnWidth(50),
+                    // },
+                    defaultColumnWidth: const IntrinsicColumnWidth(),
                     children: [
-
-                      // FIRST COLUMN HEADER
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: SizedBox.shrink(),
-                      ),
-
-                      // OTHER HEADERS
-                      ...headers.map(
-                            (h) => Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            h,
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
+                  
+                      // HEADER
+                      TableRow(
+                        decoration: const BoxDecoration(
+                          color: Color(0xffEAF2FF),
+                        ),
+                        children: [
+                  
+                          // FIRST COLUMN HEADER
+                          const Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: SizedBox.shrink(),
+                          ),
+                  
+                          // OTHER HEADERS
+                          ...headers.map(
+                                (h) => Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                h,
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
+                  
+                      // ROWS
+                      ...rows.asMap().entries.map((entry) {
+                  
+                        int index = entry.key;
+                        List<String> r = entry.value;
+                  
+                        final custId = r[10];
+                        var isSelected=adminPro.selectedBulkCustomerListIndex.contains(custId);
+                  
+                        return TableRow(
+                          children: [
+                  
+                            // CHECKBOX COLUMN
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Center(
+                                child:adminPro.isEnableBulkCustomerSelection
+                                        ? Checkbox(
+                                      value: isSelected,
+                                      onChanged: (value) {
+                                        adminPro.addBulkCustomerSelectedIndex(
+                                          custId,
+                                        );
+                                      },
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(2),
+                                      ),
+                                    )
+                                        : const SizedBox.shrink()
+                              ),
+                            ),
+                  
+                            // OTHER CELLS
+                            ...r.map(
+                                  (cell) => Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  cell,
+                                  style: GoogleFonts.poppins(fontSize: 13),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
                     ],
                   ),
-
-                  // ROWS
-                  ...rows.asMap().entries.map((entry) {
-
-                    int index = entry.key;
-                    List<String> r = entry.value;
-
-                    final custId = r[10];
-                    var isSelected=adminPro.selectedBulkCustomerListIndex.contains(custId);
-
-                    return TableRow(
-                      children: [
-
-                        // CHECKBOX COLUMN
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Center(
-                            child:adminPro.isEnableBulkCustomerSelection
-                                    ? Checkbox(
-                                  value: isSelected,
-                                  onChanged: (value) {
-                                    adminPro.addBulkCustomerSelectedIndex(
-                                      custId,
-                                    );
-                                  },
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                    BorderRadius.circular(2),
-                                  ),
-                                )
-                                    : const SizedBox.shrink()
-                          ),
-                        ),
-
-                        // OTHER CELLS
-                        ...r.map(
-                              (cell) => Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              cell,
-                              style: GoogleFonts.poppins(fontSize: 13),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
-                ],
+                ),
               ),
             ),
           ],
@@ -967,6 +1069,8 @@ class PaginationCustomerWidget extends StatelessWidget {
           callType: '',
           onPageSelected: (pageIndex, callType) {
             provider.fetchChangeCustomersReportAtPage(
+              mFoc:provider.bulkFromMfocCtlr.text.trim(),
+              foc:provider.bulkFromFocCtlr.text.trim(),
               pageIndex,
               salesExecutiveQuery: provider.selectedSalesExecutive?['name'],
               salesManQuery: provider.selectedSalesMans?['name'],
@@ -985,6 +1089,8 @@ class PaginationCustomerWidget extends StatelessWidget {
           },
           onPreviousPage: () {
             provider.fetchChangeCustomersReportAtPage(
+              mFoc:provider.bulkFromMfocCtlr.text.trim(),
+              foc:provider.bulkFromFocCtlr.text.trim(),
               provider.customersCurrentPageIndex - 1,
               salesExecutiveQuery: provider.selectedSalesExecutive?['name'],
               salesManQuery: provider.selectedSalesMans?['name'],
@@ -1003,6 +1109,8 @@ class PaginationCustomerWidget extends StatelessWidget {
           },
           onNextPage: (callType) {
             provider.fetchChangeCustomersReportAtPage(
+              mFoc:provider.bulkFromMfocCtlr.text.trim(),
+              foc:provider.bulkFromFocCtlr.text.trim(),
               provider.customersCurrentPageIndex + 1,
               salesExecutiveQuery: provider.selectedSalesExecutive?['name'],
               salesManQuery: provider.selectedSalesMans?['name'],

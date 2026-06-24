@@ -944,8 +944,8 @@ class CustomerReportModel {
   final Map<String, dynamic>? couponData;
   final Map<String, dynamic>? inHandProducts;
   final List<String> customerPhoneNumbers;
-  final String foc;
-  final String mFoc;
+   String foc;
+   String mFoc;
   final DateTime? inactiveDate;
   final DateTime? joinedDate;
   CustomerReportModel(
