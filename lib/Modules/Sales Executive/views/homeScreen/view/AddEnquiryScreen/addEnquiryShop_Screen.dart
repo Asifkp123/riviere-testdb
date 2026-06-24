@@ -81,7 +81,10 @@ class AddEnquiryShop_Screen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+print(fromWhere);
+print(from);
+print(loginUserType);
+print("sdfsdfsdfsdfsdfsdfds");
     return Form(
       key: formKey,
       child: Column(
@@ -1874,6 +1877,24 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                       logId,
                                                       isFromTask,
                                                       isFromCustReq,);
+                                                }
+                                                if (value3.discountedPetBottleList.isNotEmpty) {
+                                                  value3.addPetBottleDiscountRequest(
+                                                    context,
+                                                    callType,
+                                                    value3.selectedRoute,
+                                                    region,
+                                                    regionId,
+                                                    userName,
+                                                    userId,
+                                                    userPhone,
+                                                    key,
+                                                    'Save',
+                                                    fromWhere,
+                                                    customerId,
+                                                    logId,
+                                                    isFromTask,
+                                                  );
                                                 }
                                               } else {
                                                 showSnackbar(context,
