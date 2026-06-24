@@ -7441,6 +7441,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         debugPrint("Identifier is empty");
         return;
       }
+      print(route);
+      print("route123");
 
       isLocationLoading = true;
       notifyListeners();
@@ -7464,8 +7466,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         final QuerySnapshot querySnapshot = await db
             .collection("LOCATIONS")
-            .where("LOCATION_ROUTE",
-                whereIn: [routeStr, if (routeInt != null) routeInt]).get();
+            .where("LOCATION_ROUTE",isEqualTo:routeStr).get();
+
+            // whereIn: [routeStr, if (routeInt != null) routeInt]).get();
 
         if (querySnapshot.docs.isNotEmpty) {
           locationList = querySnapshot.docs.where((doc) {
@@ -7487,8 +7490,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             );
           }).toList();
 
-          debugPrint(
-              "Raw route total: ${querySnapshot.docs.length} | Matches: ${locationList.length}");
+          for (var location in locationList) {
+            print("Location Name: ${location.locationName}");
+          }
         } else {
           locationList = [];
           debugPrint("No locations found for route: $route");

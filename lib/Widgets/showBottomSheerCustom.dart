@@ -1137,10 +1137,11 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
             ),
             child: Form(
               key: localFormKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                   const Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1353,13 +1354,28 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                            items: provider.salesmanStaffList.map((staff) {
-                              return DropdownMenuItem<String>(
-                                value: staff['section'],
-                                child: Text(
-                                    "${staff['section']} (${staff['name']})"),
-                              );
-                            }).toList(),
+                            value: provider.enquiryCustomerBuildingSectionCt.text.isNotEmpty &&
+                                    provider.salesmanStaffList.any((staff) => staff['section'] == provider.enquiryCustomerBuildingSectionCt.text)
+                                ? provider.enquiryCustomerBuildingSectionCt.text
+                                : null,
+                            items: () {
+                              final Map<String, List<String>> sectionStaffMap = {};
+                              for (var staff in provider.salesmanStaffList) {
+                                final sec = staff['section'];
+                                final name = staff['name'];
+                                if (sec != null && sec.isNotEmpty) {
+                                  sectionStaffMap.putIfAbsent(sec, () => []).add(name ?? '');
+                                }
+                              }
+                              return sectionStaffMap.entries.map((entry) {
+                                final sec = entry.key;
+                                final names = entry.value.where((n) => n.isNotEmpty).join(', ');
+                                return DropdownMenuItem<String>(
+                                  value: sec,
+                                  child: Text(names.isNotEmpty ? "$sec ($names)" : sec),
+                                );
+                              }).toList();
+                            }(),
                             onChanged: (value) {
                               setState(() {
                                 provider.enquiryCustomerBuildingSectionCt.text =
@@ -1369,7 +1385,7 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                             },
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please add Building Section';
+                                  return 'Please add Building Section';
                               }
                               return null;
                             },
@@ -1457,7 +1473,8 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
               ),
             ),
           ),
-        );
+        ),
+      );
       });
     },
   );
