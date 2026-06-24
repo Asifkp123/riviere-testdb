@@ -4005,6 +4005,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool addNewCustomerForCCloader = false;
 
+  void setAddNewCustomerForCCloader(bool val) {
+    addNewCustomerForCCloader = val;
+    notifyListeners();
+  }
+
 //   Future<void>  addNewCustomerForCC(
 //       BuildContext context, String connectionAddedBy, String fromWhere) async {
 //     try {
@@ -5130,6 +5135,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         SetOptions(merge: true),
       );
 
+      // Pop the dialog(s) immediately so the UI feels instant
+      if (context.mounted) {
+        if (fromWhere == "New Connection") {
+          back(context);
+          back(context);
+        } else {
+          back(context);
+        }
+      }
+
       // Execute all batched database updates atomically
       await batch.commit();
 
@@ -5137,16 +5152,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         pro.fetchLastThreeActivityLogs(connectionAddedBy);
       }
       debugPrint("Added customer with ID: $id");
-      showGreenSnackbar(context, "Successfully added customer.");
+      if (context.mounted) {
+        showGreenSnackbar(context, "Successfully added customer.");
+      }
       _resetFormValues();
       clearCustomerMessage();
       mobPro.clearAll();
-      if (fromWhere == "New Connection") {
-        back(context);
-        back(context);
-      } else {
-        back(context);
-      }
       notifyListeners();
     } catch (e) {
       print("Failed to add the customer: $e");
