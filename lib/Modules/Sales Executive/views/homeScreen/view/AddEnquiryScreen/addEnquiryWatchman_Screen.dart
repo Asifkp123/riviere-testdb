@@ -397,35 +397,65 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
-            return TextFormField_Widget(
-              onPressed: () {
-                provider.setSelectedLocation();
-                showLocationBottomSheet(
-                    context,
-                    provider.enquiryCustomerLocationCt.text,
-                    provider.selectedRoute,
-                    region,
-                    formKeyBottomSheet);
-              },
-              readOnly: true,
-              controller: provider.enquiryCustomerLocationCt,
-              showMandatoryIcon: !provider.isOneTimeCustomer,
-              title: "Location",
-              keyboardType: TextInputType.emailAddress,
-              // validator: (value) {
-              //   if (value == null || value.isEmpty) {
-              //     return 'Please select your location';
-              //   }
-              //   return null;
-              // },
-              validator: (value) {
-                if (!provider.isOneTimeCustomer) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please select your location';
-                  }
-                }
-                return null;
-              },
+            final isNewLocation = provider.enquiryCustomerLocationCt.text.isNotEmpty &&
+                provider.locationList.isNotEmpty &&
+                !provider.locationList.any((loc) =>
+                    loc.locationName.trim().toLowerCase() ==
+                    provider.enquiryCustomerLocationCt.text.trim().toLowerCase());
+            return Column(
+              children: [
+                TextFormField_Widget(
+                  onPressed: () {
+                    provider.setSelectedLocation();
+                    showLocationBottomSheet(
+                        context,
+                        provider.enquiryCustomerLocationCt.text,
+                        provider.selectedRoute,
+                        region,
+                        formKeyBottomSheet);
+                  },
+                  readOnly: true,
+                  controller: provider.enquiryCustomerLocationCt,
+                  showMandatoryIcon: !provider.isOneTimeCustomer,
+                  title: "Location",
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (!provider.isOneTimeCustomer) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please select your location';
+                      }
+                    }
+                    return null;
+                  },
+                ),
+                if (isNewLocation)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 8, bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      border: Border.all(color: Colors.amber.shade300),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            "Location '${provider.enquiryCustomerLocationCt.text}' is not registered under this route and region.",
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.amber.shade900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             );
           }),
           Consumer<SalesExecutiveProvider>(
@@ -452,64 +482,81 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
+            final isNewBuilding = provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
+                provider.buildingsList.isNotEmpty &&
+                !provider.buildingsList.any((building) =>
+                    building.buildingName.trim().toLowerCase() ==
+                        provider.enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+                    building.buildingNumber.trim().toLowerCase() ==
+                        provider.enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+            return Column(
               children: [
-                Expanded(
-                  child:Consumer<SalesExecutiveProvider>(
-                      builder: (context12, provider, child) {
-                        return TextFormField_Widget(
-                          onPressed: () {
-                            provider.setSelectedBuildingNameOrNumber(from: "NUMBER");
-                            showBuildingNumberBottomSheet(
-                              context,
-                              provider.selectedRoute,
-                              region,
-                              provider.enquiryCustomerBuildingNumberCt.text,
-                              formKeyBottomSheet,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Consumer<SalesExecutiveProvider>(
+                          builder: (context12, provider, child) {
+                            return TextFormField_Widget(
+                              onPressed: () {
+                                provider.setSelectedBuildingNameOrNumber(from: "NUMBER");
+                                showBuildingNumberBottomSheet(
+                                  context,
+                                  provider.selectedRoute,
+                                  region,
+                                  provider.enquiryCustomerBuildingNumberCt.text,
+                                  formKeyBottomSheet,
+                                );
+                              },
+                              readOnly: true,
+                              controller: provider.enquiryCustomerBuildingNumberCt,
+                              showMandatoryIcon: false,
+                              title: "Building Number",
+                              validator: (_) => null,
                             );
-                          },
-                          readOnly: true,
-                          controller: provider.enquiryCustomerBuildingNumberCt,
-                          showMandatoryIcon: false,
-                          title: "Building Number",
-                          validator: (_) => null,
-                        );
-                      }),
-                  // TextFormField2_Widget(
-                  //   controller: provider.enquiryCustomerBuildingNumberCt,
-                  //   showMandatoryIcon: false,
-                  //   readOnly:
-                  //       provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty
-                  //           ? true
-                  //           : false,
-                  //   title: "Building Number",
-                  //   inputFormatters: [
-                  //     LengthLimitingTextInputFormatter(10),
-                  //   ],
-                  //   validator: (value) {
-                  //     // if (value == null || value.isEmpty) {
-                  //     //   return 'Please enter your Building Number';
-                  //     // }
-                  //     return null;
-                  //   },
-                  // ),
-                ),
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context12, provider, child) {
-                  return Expanded(
-                    flex: 1,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: 15.0,
-                      ),
-                      child: provider.isOneTimeCustomer
-                          ? const SizedBox.shrink()
-                          : DeliveryDaySelectionButton_Widget(provider: provider)
+                          }),
                     ),
-                  );
-                }),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 15.0),
+                        child: Consumer<SalesExecutiveProvider>(
+                            builder: (context12, provider, child) {
+                          return provider.isOneTimeCustomer
+                              ? const SizedBox.shrink()
+                              : DeliveryDaySelectionButton_Widget(provider: provider);
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+                if (isNewBuilding)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 8, bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      border: Border.all(color: Colors.amber.shade300),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            "Building '${provider.enquiryCustomerBuildingNameCt.text}' (No: ${provider.enquiryCustomerBuildingNumberCt.text}) is not registered.",
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.amber.shade900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             );
           }),
@@ -1624,7 +1671,12 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                 children: [
                                   Expanded(
                                       child: SecondaryButton_Widget(
-                                          text: 'Save & Request FOC',
+                                          text: (value3.enquiryCustomerFOCBottleCt.text.isNotEmpty &&
+                                                      value3.enquiryCustomerFOCBottleCt.text != '0') ||
+                                                  (value3.enquiryCustomerMarketingFOCBottleCt.text.isNotEmpty &&
+                                                      value3.enquiryCustomerMarketingFOCBottleCt.text != '0')
+                                              ? 'Save & Request FOC'
+                                              : 'Save',
                                       onPressed: () {
                                            // if(value3.selectedDeliveryDays.isEmpty) {
                                         if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
