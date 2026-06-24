@@ -17969,6 +17969,7 @@ class AdminProvider with ChangeNotifier {
     String? fromPetBottle,
     String? fromWhere,
     String? productQuery,
+    String? staffTypeQuery,
   }) {
     return [
       queryText,
@@ -17987,6 +17988,7 @@ class AdminProvider with ChangeNotifier {
       fromPetBottle,
       fromWhere,
       productNameForCustomerReportFilter(productQuery),
+      (staffTypeQuery == 'Staff Type' ? null : staffTypeQuery),
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -18400,6 +18402,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -18422,6 +18425,7 @@ class AdminProvider with ChangeNotifier {
         fromPetBottle: fromPetBottle,
         fromWhere: fromWhere,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
 
       if (!hasFilters) {
@@ -18453,6 +18457,7 @@ class AdminProvider with ChangeNotifier {
           foc: foc,
           staffId: staffId,
           productQuery: productQuery,
+          staffTypeQuery: staffTypeQuery,
           page: 0,
         );
         assignSerialNumbers(results,
@@ -18486,6 +18491,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18532,6 +18538,7 @@ class AdminProvider with ChangeNotifier {
         foc: foc,
         staffId: staffId,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
       assignSerialNumbers(
         results,
@@ -18816,6 +18823,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int? hitsPerPageLimit,
     bool isForExcel = false,
@@ -18893,6 +18901,11 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
       List<String> filtersList = [];
 
@@ -20503,6 +20516,9 @@ class AdminProvider with ChangeNotifier {
     selectedServiceDayFrom = '';
     selectedCustomerStatusFrom = '';
     bulkFromPriceCtlr.clear();
+    bulkFromFocCtlr.clear();
+    bulkFromMfocCtlr.clear();
+    bulkSerachController.clear();
     buildingList.clear();
     locationDetailsList.clear();
 
@@ -20530,7 +20546,12 @@ class AdminProvider with ChangeNotifier {
     selectedCustomerCategoryFrom = '';
     selectedCustomerTypeFrom = '';
     bulkFromPriceCtlr.clear();
+    bulkFromFocCtlr.clear();
+    bulkFromMfocCtlr.clear();
     bulkToPriceCtlr.clear();
+    bulkToFocCtlr.clear();
+    bulkToMfocCtlr.clear();
+    bulkSerachController.clear();
 
     selectedRegionTo = 'Region';
     selectedRouteTo = '';
@@ -20574,6 +20595,8 @@ class AdminProvider with ChangeNotifier {
     String? fromSalesMan,
     String? fromCustomerStatus,
     String? fromCustomerPrice,
+    String? fromFoc,
+    String? fromMfoc,
     String? fromCustomerCategory,
     String? fromCustomerType,
     String? fromVatCategory,
@@ -20586,6 +20609,8 @@ class AdminProvider with ChangeNotifier {
     String? toSalesExecutive,
     String? toSalesMan,
     String? toCustomerPrice,
+    String? toFoc,
+    String? toMfoc,
     String? toCustomerStatus,
     String? toCustomerCategory,
     String? toCustomerType,
@@ -20645,6 +20670,8 @@ class AdminProvider with ChangeNotifier {
           'CUSTOMER_VAT_CATEGORY': fromVatCategory ?? '',
           'CUSTOMER_CATEGORY': fromCustomerCategory ?? "",
           'CUSTOMER_TYPE': fromCustomerType ?? "",
+          'FOC': fromFoc ?? "",
+          'MFOC': fromMfoc ?? "",
         },
 
         // TO
@@ -20666,6 +20693,8 @@ class AdminProvider with ChangeNotifier {
           'CUSTOMER_VAT_CATEGORY': toVatCategory ?? '',
           'CUSTOMER_CATEGORY': toCustomerCategory ?? "",
           'CUSTOMER_TYPE': toCustomerType ?? "",
+          'FOC': toFoc ?? "",
+          'MFOC': toMfoc ?? "",
         },
 
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
@@ -20722,6 +20751,14 @@ class AdminProvider with ChangeNotifier {
         if (toServiceDay?.isNotEmpty ?? false) {
           updateData['DELIVERY_DAY'] = [toServiceDay];
           customer.serviceDay = [toServiceDay!];
+        }
+        if (toFoc?.isNotEmpty ?? false) {
+          updateData['EXTRA_APPROVED_FOC_COUNT'] = toFoc;
+          customer.foc = toFoc!;
+        }
+        if (toMfoc?.isNotEmpty ?? false) {
+          updateData['NUMBER_OF_MARKETING_FOC_BOTTLES'] = toMfoc;
+          customer.mFoc = toMfoc!;
         }
         if (toCustomerType == "Pet Bottle Customer" ?? false) {
           updateData['PET_BOTTLE_CUSTOMER'] = "YES";
@@ -20877,6 +20914,8 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     String? location,
     String? customerPrice,
+    String? foc,
+    String? mfoc,
     String? customerStatus,
     String? customerCategory,
     String? customerType,
@@ -20892,6 +20931,8 @@ class AdminProvider with ChangeNotifier {
       buildingNumber,
       location,
       customerPrice,
+      foc,
+      mfoc,
       customerStatus,
       customerCategory,
       customerType,
@@ -20908,6 +20949,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> fetchInitialChangedCustomersReport({
     String? regionQuery,
+    String? queryText,
     String? salesExecutiveQuery,
     String? salesManQuery,
     String? serviceDayQuery,
@@ -20916,6 +20958,8 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     String? location,
     String? customerPrice,
+    String? foc,
+    String? mfoc,
     String? customerStatus,
     String? customerCategory,
     String? customerType,
@@ -20939,6 +20983,8 @@ class AdminProvider with ChangeNotifier {
         customerVatCategory: customerVatCategory,
         customerCategory: customerCategory,
         customerType: customerType,
+          foc:foc,
+        mfoc:mfoc,
       );
       if (!hasFilters) {
         isUsingAlgolia = false;
@@ -20952,6 +20998,9 @@ class AdminProvider with ChangeNotifier {
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
+          queryText:queryText,
+          foc:foc,
+          mFoc:mfoc,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
           serviceDayQuery: serviceDayQuery,
@@ -20994,6 +21043,8 @@ class AdminProvider with ChangeNotifier {
     String? customerCategory,
     String? customerType,
     String? customerVatCategory,
+    String? foc,
+    String? mFoc,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -21017,6 +21068,8 @@ class AdminProvider with ChangeNotifier {
         customerCategory: customerCategory,
         customerType: customerType,
         customerVatCategory: customerVatCategory,
+        mFoc:mFoc,
+        foc:foc,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -22070,6 +22123,13 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedCustomerNameForReport = '';
+
+  void setSelectedCustomerNameForReport(String value) {
+    selectedCustomerNameForReport = value;
+    notifyListeners();
+  }
+
   String selectedProductForServiceAgreementReport = 'Products';
 
   void setSelectedProductServiceAgreementReport(String type) {
@@ -22744,6 +22804,8 @@ class AdminProvider with ChangeNotifier {
 
     selectedFocForReport = '';
     selectedMFocForReport = '';
+    selectedStaffTypeReport = 'Staff Type';
+    selectedCustomerNameForReport = '';
 
     _selectedCity = '';
     selectedCustomerStatus = '';
@@ -23033,6 +23095,7 @@ class AdminProvider with ChangeNotifier {
             hitsPerPageLimit: pageSize,
             page: currentPage,
             isForExcel: true,
+            staffTypeQuery: selectedStaffTypeReport,
           );
 
           excelDataList.addAll(result);
@@ -23681,6 +23744,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int hitsPerPageLimit = 1000,
   }) async {
@@ -23753,6 +23817,11 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -33784,6 +33853,8 @@ class AdminProvider with ChangeNotifier {
   }) async {
     for (int page = 0; page < totalPages; page++) {
       await fetchChangeCustomersReportAtPage(
+        mFoc:bulkFromMfocCtlr.text.trim(),
+        foc:bulkFromFocCtlr.text.trim(),
         page,
         salesExecutiveQuery: selectedSalesExecutive?['name'],
         salesManQuery: selectedSalesMans?['name'],
@@ -33805,6 +33876,8 @@ class AdminProvider with ChangeNotifier {
       );
     }
     await fetchChangeCustomersReportAtPage(
+      mFoc:bulkFromMfocCtlr.text.trim(),
+      foc:bulkFromFocCtlr.text.trim(),
       0,
       salesExecutiveQuery: selectedSalesExecutive?['name'],
       salesManQuery: selectedSalesMans?['name'],
@@ -34139,7 +34212,12 @@ class AdminProvider with ChangeNotifier {
   }
 
   TextEditingController bulkFromPriceCtlr = TextEditingController();
+  TextEditingController bulkFromFocCtlr = TextEditingController();
+  TextEditingController bulkFromMfocCtlr = TextEditingController();
   TextEditingController bulkToPriceCtlr = TextEditingController();
+  TextEditingController bulkToFocCtlr = TextEditingController();
+  TextEditingController bulkToMfocCtlr = TextEditingController();
+  TextEditingController bulkSerachController = TextEditingController();
 
   Future<void> downloadBulkChangeReportAsExcel(
       List<BulkChangeModel> filteredList) async {
@@ -34181,6 +34259,8 @@ class AdminProvider with ChangeNotifier {
         'From Salesman',
         'From Service Day',
         'From Customer Price',
+        'From Foc',
+        'From Mfoc',
         'From Customer Status',
         'From Customer Category',
         'From Customer Type',
@@ -34196,6 +34276,8 @@ class AdminProvider with ChangeNotifier {
         'To Salesman',
         'To Service Day',
         'To Customer Price',
+        'To Foc',
+        'To Mfoc',
         'To Customer Status',
         'To Customer Category',
         'To Customer Type',
@@ -34298,6 +34380,12 @@ class AdminProvider with ChangeNotifier {
             .value = item.fromCustomerPrice?.toString() ?? '';
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.fromFoc.toString() ?? '';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.fromMfoc.toString() ?? '';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.fromCustomerStatus ?? '';
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
@@ -34337,6 +34425,12 @@ class AdminProvider with ChangeNotifier {
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.toCustomerPrice?.toString() ?? '';
+       sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.toFoc.toString() ?? '';
+       sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.toMfoc.toString() ?? '';
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.toCustomerStatus ?? '';
@@ -34407,6 +34501,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
   }) async {
     List<CustomerReportModel> allCustomers = [];
     int page = 0;
@@ -34445,6 +34540,7 @@ class AdminProvider with ChangeNotifier {
         customerLocation: customerLocation,
         customerBuildingName: customerBuildingName,
         customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
       );
 
       allCustomers.addAll(result.customers);

@@ -8220,11 +8220,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         //     );
         //   });
         // } else {
-        item.price = p;
-        item.priceController.text = p.toStringAsFixed(2);
-        _syncDiscountList(item);
-        calculateOrderTotalDebounced(context);
-        notifyListeners();
+          item.price = p;
+          if (item.priceController.text != value) {
+            item.priceController.text = value;
+          }
+          _syncDiscountList(item);
+          calculateOrderTotalDebounced(context);
+          notifyListeners();
         // }
       }
     });

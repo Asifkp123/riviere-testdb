@@ -252,6 +252,8 @@ class BulkChangeScreen extends StatelessWidget {
                             item.fromSalesExecutive.toLowerCase().contains(query) ||
                             item.fromSalesMan.toLowerCase().contains(query) ||
                             item.fromCustomerPrice.toString().toLowerCase().contains(query)||
+                            item.fromFoc.toString().toLowerCase().contains(query)||
+                            item.fromMfoc.toString().toLowerCase().contains(query)||
                             item.fromCustomerStatus.toLowerCase().contains(query)||
                             item.fromVatCategory.toLowerCase().contains(query)||
                             item.fromCustomerCategory.toLowerCase().contains(query)||
@@ -264,6 +266,8 @@ class BulkChangeScreen extends StatelessWidget {
                             item.toSalesExecutive.toLowerCase().contains(query) ||
                             item.toSalesMan.toLowerCase().contains(query)||
                             item.toCustomerPrice.toString().toLowerCase().contains(query)||
+                            item.toFoc.toString().toLowerCase().contains(query)||
+                            item.toMfoc.toString().toLowerCase().contains(query)||
                             item.toCustomerStatus.toLowerCase().contains(query)||
                             item.toVatCategory.toLowerCase().contains(query)||
                             item.toCustomerType.toLowerCase().contains(query)||
@@ -298,6 +302,8 @@ class BulkChangeScreen extends StatelessWidget {
           item.fromSalesExecutive.toLowerCase().contains(query) ||
           item.fromSalesMan.toLowerCase().contains(query) ||
           item.fromCustomerPrice.toString().toLowerCase().contains(query)||
+          item.fromFoc.toString().toLowerCase().contains(query)||
+          item.fromMfoc.toString().toLowerCase().contains(query)||
           item.fromCustomerStatus.toLowerCase().contains(query)||
           item.fromVatCategory.toLowerCase().contains(query)||
           item.fromCustomerCategory.toLowerCase().contains(query)||
@@ -310,6 +316,8 @@ class BulkChangeScreen extends StatelessWidget {
           item.toSalesExecutive.toLowerCase().contains(query) ||
           item.toSalesMan.toLowerCase().contains(query)||
           item.toCustomerPrice.toString().toLowerCase().contains(query)||
+          item.toFoc.toString().toLowerCase().contains(query)||
+          item.toMfoc.toString().toLowerCase().contains(query)||
           item.toCustomerStatus.toLowerCase().contains(query)||
           item.toVatCategory.toLowerCase().contains(query)||
           item.toCustomerType.toLowerCase().contains(query)||
@@ -361,6 +369,8 @@ class BulkChangeScreen extends StatelessWidget {
                       item.fromBuildingNumber,
                       item.fromServiceDay.join(', '),
                       item.fromCustomerPrice,
+                      item.fromFoc,
+                      item.fromMfoc,
                     item.fromCustomerStatus,
                     item.fromCustomerCategory,
                     item.fromCustomerType,
@@ -380,6 +390,8 @@ class BulkChangeScreen extends StatelessWidget {
                       item.toBuildingNumber,
                       item.toServiceDay.join(', '),
                       item.toCustomerPrice,
+                      item.toFoc,
+                      item.toMfoc,
                     item.toCustomerStatus,
                     item.toCustomerCategory,
                     item.toCustomerType,
@@ -411,6 +423,8 @@ class BulkChangeScreen extends StatelessWidget {
     String buildingNumber,
     String serviceDay,
     String customerPrice,
+    String foc,
+    String mFoc,
       String customerStatus,
       String customerCategory,
       String customerType,
@@ -430,6 +444,8 @@ class BulkChangeScreen extends StatelessWidget {
         infoRow("Route", route, bold, normal),
         infoRow("Location", location, bold, normal),
         infoRow("Customer Price", customerPrice, bold, normal),
+        infoRow("Foc", customerPrice, bold, normal),
+        infoRow("Mfoc", customerPrice, bold, normal),
         infoRow("Customer Status", customerStatus, bold, normal),
         infoRow("Customer Category", customerCategory, bold, normal),
         infoRow("Customer Type", customerType, bold, normal),
