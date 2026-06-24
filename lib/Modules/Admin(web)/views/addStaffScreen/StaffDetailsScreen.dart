@@ -414,12 +414,25 @@ class StaffDetailsPage extends StatelessWidget {
                             Expanded(
                               child: buildTextFieldAddStaff(
                                 readOnly: true,
-                                'Staff Name',
-                                'Enter staff name',
-                                staffValue.staffNameController,
+                                'First Name',
+                                'Enter first name',
+                                staffValue.staffFirstNameController,
                               ),
                             ),
                             SizedBox(width: 16),
+                            Expanded(
+                              child: buildTextFieldAddStaff(
+                                readOnly: true,
+                                'Last Name',
+                                'Enter last name',
+                                staffValue.staffLastNameController,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 14),
+                        Row(
+                          children: [
                             Expanded(
                               child: buildTextFieldAddStaff(
                                 readOnly: true,
@@ -429,6 +442,8 @@ class StaffDetailsPage extends StatelessWidget {
                                 staffValue.staffEmiratesIdController,
                               ),
                             ),
+                            SizedBox(width: 16),
+                            Expanded(child: SizedBox()),
                           ],
                         ),
                         SizedBox(height: 14),

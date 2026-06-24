@@ -4711,10 +4711,11 @@ class AdminProvider with ChangeNotifier {
   // }
 
 // Add Staf Details ..................
-
   TextEditingController staffEmployeeIdController = TextEditingController();
   TextEditingController staffRoteController = TextEditingController();
   TextEditingController staffNameController = TextEditingController();
+  TextEditingController staffFirstNameController = TextEditingController();
+  TextEditingController staffLastNameController = TextEditingController();
   TextEditingController staffPasswordController = TextEditingController();
   TextEditingController staffPhoneNumberController = TextEditingController();
   TextEditingController staffWhatsappController = TextEditingController();
@@ -4772,6 +4773,16 @@ class AdminProvider with ChangeNotifier {
           break;
         }
       }
+      String firstName = staffFirstNameController.text.trim();
+      String lastName = staffLastNameController.text.trim();
+      if (firstName.isEmpty &&
+          lastName.isEmpty &&
+          staffNameController.text.isNotEmpty) {
+        List<String> parts = staffNameController.text.trim().split(' ');
+        firstName = parts.first;
+        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+      }
+      String fullName = "$firstName $lastName".trim().toUpperCase();
 
       Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -4783,9 +4794,11 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION": _selectedRegion,
         "STAFF_REGION_UPPERCASE":
             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
-        "STAFF_NAME": staffNameController.text,
+        "STAFF_NAME": fullName,
         "STAFF_PASSWORD": staffPasswordController.text,
-        "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
+        "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
+        "FIRST_NAME": firstName,
+        "LAST_NAME": lastName,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
@@ -4823,7 +4836,7 @@ class AdminProvider with ChangeNotifier {
         "REGION_ID": regionId,
         "ROUTE": _selectedRoutes,
         "ROUTE_ID": selectedRouteIds,
-        "TYPE_NAME": staffNameController.text,
+        "TYPE_NAME": fullName,
         "TYPE_ID": staffId,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
@@ -5210,6 +5223,17 @@ class AdminProvider with ChangeNotifier {
           emptyBottleId = p['PRODUCT_ID'] ?? '';
       }
 
+      String firstName = staffFirstNameController.text.trim();
+      String lastName = staffLastNameController.text.trim();
+      if (firstName.isEmpty &&
+          lastName.isEmpty &&
+          staffNameController.text.isNotEmpty) {
+        List<String> parts = staffNameController.text.trim().split(' ');
+        firstName = parts.first;
+        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+      }
+      String fullName = "$firstName $lastName".trim().toUpperCase();
+
       // Base staff data
       final Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -5217,8 +5241,10 @@ class AdminProvider with ChangeNotifier {
         "STAFF_ID": staffId,
         "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text.trim(),
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text.trim(),
-        "STAFF_NAME": staffNameController.text.trim(),
-        "STAFF_NAME_LOWERCASE": staffNameController.text.trim().toLowerCase(),
+        "STAFF_NAME": fullName,
+        "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
+        "FIRST_NAME": firstName,
+        "LAST_NAME": lastName,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
@@ -5229,7 +5255,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": timestampNow,
         "STATUS": "ACTIVE",
         "SEARCHABLE_FIELD": generateSearchKeywords(
-          staffNameController.text.trim(),
+          fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
         ),
@@ -5267,7 +5293,7 @@ class AdminProvider with ChangeNotifier {
       //admin section
       if (_selectedJobRole == "Admin") {
         final Map<String, dynamic> adminData = {
-          "ADMIN_NAME": staffNameController.text.trim(),
+          "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "ADDED_BY": addedBy,
@@ -5292,7 +5318,7 @@ class AdminProvider with ChangeNotifier {
         print("🎟️ COUPONS COUNT: ${couponsSnapshot.docs.length}");
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
-          "TYPE_NAME": staffNameController.text.trim(),
+          "TYPE_NAME": fullName,
           "TYPE_ID": staffId,
           "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
@@ -6413,19 +6439,15 @@ class AdminProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        print(
-            "${data['STAFF_NAME']} | "
-                "${data['STAFF_REGION']} | "
-                "${data['STAFF_JOB_ROLE']} | "
-                "${data['STATUS']} | "
-                "${data['STAFF_ROUTE']}"
-        );
-        print(
-            '🔍 Applying filters - Region: $selectedRegionId, '
-                'Role: $selectedStaffRole, '
-                'Route: "$selectedRouteNoForReport", '
-                'Status: $selectedStatuss'
-        );
+        print("${data['STAFF_NAME']} | "
+            "${data['STAFF_REGION']} | "
+            "${data['STAFF_JOB_ROLE']} | "
+            "${data['STATUS']} | "
+            "${data['STAFF_ROUTE']}");
+        print('🔍 Applying filters - Region: $selectedRegionId, '
+            'Role: $selectedStaffRole, '
+            'Route: "$selectedRouteNoForReport", '
+            'Status: $selectedStatuss');
       }
       if (snapshot.docs.isNotEmpty) {
         staffPages = [snapshot.docs];
@@ -8326,21 +8348,34 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      String firstName = staffFirstNameController.text.trim();
+      String lastName = staffLastNameController.text.trim();
+      if (firstName.isEmpty &&
+          lastName.isEmpty &&
+          staffNameController.text.isNotEmpty) {
+        List<String> parts = staffNameController.text.trim().split(' ');
+        firstName = parts.first;
+        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+      }
+      String fullName = "$firstName $lastName".trim().toUpperCase();
+
       // Base editable data
       final Map<String, dynamic> editStaff = {
         "STAFF_JOB_ROLE": _selectedJobRole,
         "STAFF_JOB_ROLE_ID": joroleId,
         "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text.trim(),
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text.trim(),
-        "STAFF_NAME": staffNameController.text.trim(),
-        "STAFF_NAME_LOWERCASE": staffNameController.text.trim().toLowerCase(),
+        "STAFF_NAME": fullName,
+        "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
+        "FIRST_NAME": firstName,
+        "LAST_NAME": lastName,
         "STAFF_IMAGE": finalImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
         "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
         "UPDATED_TIME": timestampNow,
         "SEARCHABLE_FIELD": generateSearchKeywords(
-          staffNameController.text.trim(),
+          fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
         ),
@@ -8395,7 +8430,7 @@ class AdminProvider with ChangeNotifier {
       // Update Admin record if applicable
       if (_selectedJobRole == "Admin") {
         final Map<String, dynamic> adminData = {
-          "ADMIN_NAME": staffNameController.text.trim(),
+          "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "STATUS": "ACTIVE",
@@ -8411,7 +8446,7 @@ class AdminProvider with ChangeNotifier {
       if (stockRoles.contains(_selectedJobRole)) {
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
-          "TYPE_NAME": staffNameController.text.trim(),
+          "TYPE_NAME": fullName,
           "TYPE_ID": staffId,
           "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
@@ -8597,6 +8632,17 @@ class AdminProvider with ChangeNotifier {
         staffEmployeeIdController.text = data["STAFF_EMPLOYEE_ID"] ?? '';
         staffEmiratesIdController.text = data["STAFF_EMIRATES_ID"] ?? '';
         staffNameController.text = data["STAFF_NAME"] ?? '';
+        staffFirstNameController.text = data["FIRST_NAME"] ?? '';
+        staffLastNameController.text =
+            (data["LAST_NAME"] ?? data["LAST NAME"] ?? '').toString();
+        if (staffFirstNameController.text.isEmpty &&
+            staffLastNameController.text.isEmpty &&
+            staffNameController.text.isNotEmpty) {
+          List<String> parts = staffNameController.text.trim().split(' ');
+          staffFirstNameController.text = parts.first;
+          staffLastNameController.text =
+              parts.length > 1 ? parts.sublist(1).join(' ') : '';
+        }
         staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
@@ -8694,6 +8740,8 @@ class AdminProvider with ChangeNotifier {
     staffEmployeeIdController.clear();
     staffRoteController.clear();
     staffNameController.clear();
+    staffFirstNameController.clear();
+    staffLastNameController.clear();
     staffPhoneNumberController.clear();
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
@@ -18322,7 +18370,10 @@ class AdminProvider with ChangeNotifier {
         updateMap["INACTIVE_DATE"] = FieldValue.delete();
       }
 
-      await db.collection("CUSTOMERS").doc(customerId).set(updateMap, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(updateMap, SetOptions(merge: true));
     } catch (e) {
       debugPrint("Update error $e");
     } finally {
@@ -18564,7 +18615,7 @@ class AdminProvider with ChangeNotifier {
     isUsingStaffAlgolia = false;
     searchStaffController.clear();
     selectedRegionId = null;
-    _selectedRegions='';
+    _selectedRegions = '';
     _selectedRegionName = '';
     selectedStaffRole = 'All';
     _selectedRouteNoForReport = '';
@@ -18572,7 +18623,6 @@ class AdminProvider with ChangeNotifier {
     _selectedIndex = 0;
     notifyListeners();
     fetchStaffDetails();
-
   }
 
   Future<void> fetchInitialStaffReport({
@@ -28761,8 +28811,8 @@ class AdminProvider with ChangeNotifier {
 
     if (fromCustomerReportDate != null && toCustomerReportDate != null) {
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-          .value =
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+              .value =
           'Date Range: ${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}';
     }
 
@@ -28784,8 +28834,8 @@ class AdminProvider with ChangeNotifier {
 
     // Style headers
     for (var i = 0; i < headers.length; i++) {
-      final cell = customSheet.cell(
-          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
+      final cell = customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
       cell.value = headers[i];
       cell.cellStyle = CellStyle(
         bold: true,
@@ -28800,7 +28850,8 @@ class AdminProvider with ChangeNotifier {
       final settlement = filterComplaintReportList[idx];
 
       final raisedDate = settlement.ticketRaisedDate != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(settlement.ticketRaisedDate!)
+          ? DateFormat('dd/MM/yyyy hh:mm a')
+              .format(settlement.ticketRaisedDate!)
           : '';
 
       customSheet
@@ -28834,8 +28885,9 @@ class AdminProvider with ChangeNotifier {
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
           .value = settlement.assignedStaff ?? '';
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.assignedToStaffName.isNotEmpty
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value =
+          settlement.assignedToStaffName.isNotEmpty
               ? settlement.assignedToStaffName.join('; ')
               : '';
       customSheet
@@ -32653,7 +32705,8 @@ class AdminProvider with ChangeNotifier {
 
   /// Fetches all coupon issue report data from Firestore using batch pagination
   /// while preserving all active filters (region, staff type, date range, search query, coupon name).
-  Future<List<CouponIssueReportModel>> fetchAllCouponIssueDataForExport() async {
+  Future<List<CouponIssueReportModel>>
+      fetchAllCouponIssueDataForExport() async {
     print("🚀 fetchAllCouponIssueDataForExport started");
     final List<DocumentSnapshot> allDocs = [];
     const int batchSize = 500;
@@ -32668,15 +32721,18 @@ class AdminProvider with ChangeNotifier {
 
     try {
       // Build base Firestore query on collection "STOCK_TRANSFER"
-      Query query = db.collection("STOCK_TRANSFER")
+      Query query = db
+          .collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER");
 
       // Apply date range filter
       if (fromDate != null && toDate != null) {
         query = query
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-            .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            .where("ADDED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where("ADDED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
 
       // Order by date descending
@@ -32693,7 +32749,8 @@ class AdminProvider with ChangeNotifier {
         if (snapshot.docs.isNotEmpty) {
           allDocs.addAll(snapshot.docs);
           lastDoc = snapshot.docs.last;
-          print("   Fetched ${snapshot.docs.length} docs. Total so far: ${allDocs.length}");
+          print(
+              "   Fetched ${snapshot.docs.length} docs. Total so far: ${allDocs.length}");
           if (snapshot.docs.length < batchSize) {
             hasMore = false;
           }
@@ -32702,7 +32759,8 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      print("✅ fetchAllCouponIssueDataForExport database fetch completed. Mapping and filtering...");
+      print(
+          "✅ fetchAllCouponIssueDataForExport database fetch completed. Mapping and filtering...");
 
       final List<CouponIssueReportModel> allResults = [];
       final normalizedQueryText = queryText.toLowerCase();
@@ -32714,15 +32772,22 @@ class AdminProvider with ChangeNotifier {
         if (model.totalQuantity == 0) continue;
 
         // Apply region filter in-memory
-        if (regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
-          if (model.regionName.toLowerCase() != regionQuery.toLowerCase()) continue;
+        if (regionQuery.isNotEmpty &&
+            regionQuery != "Region" &&
+            regionQuery != "All") {
+          if (model.regionName.toLowerCase() != regionQuery.toLowerCase())
+            continue;
         }
         // Apply staff type filter in-memory
-        if (staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
-          if (model.staffType.toLowerCase() != staffType.toLowerCase()) continue;
+        if (staffType.isNotEmpty &&
+            staffType != "Staff Type" &&
+            staffType != "All") {
+          if (model.staffType.toLowerCase() != staffType.toLowerCase())
+            continue;
         }
         // Apply coupon name filter in-memory
-        if (selectedCouponNameForReport != 'Coupon Name' && selectedCouponNameForReport.isNotEmpty) {
+        if (selectedCouponNameForReport != 'Coupon Name' &&
+            selectedCouponNameForReport.isNotEmpty) {
           bool hasCoupon = model.coupons.any((c) =>
               c.couponName.trim().toLowerCase() ==
               selectedCouponNameForReport.trim().toLowerCase());
@@ -32764,7 +32829,8 @@ class AdminProvider with ChangeNotifier {
         allResults[i].serialNumber = i + 1;
       }
 
-      print("✅ fetchAllCouponIssueDataForExport processed. Total models: ${allResults.length}");
+      print(
+          "✅ fetchAllCouponIssueDataForExport processed. Total models: ${allResults.length}");
       return allResults;
     } catch (e, st) {
       print("❌ Error in fetchAllCouponIssueDataForExport: $e\n$st");

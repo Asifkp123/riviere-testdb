@@ -5,6 +5,7 @@ import 'dart:core';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:collection/collection.dart';
 import 'package:firebase_database/firebase_database.dart' as realtime;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,7 +45,6 @@ import '../models/routessModel.dart';
 import '../models/salesReportModelForSe.dart';
 import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
-import 'package:collection/collection.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
   // SalesManProvider salesmanPro;
@@ -1065,7 +1065,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       depositQuantity = value;
       depositCountCt.text = value.toString();
     }
-
 
     // 🔹 Step 4: Recalculate total
     fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
@@ -2103,7 +2102,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         map["FOC_APPROVAL_STATUS"] ?? "",
         map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
         productStatus: map["PRODUCT_STATUS"] ?? "Stand By",
-        piecesCount: map["PIECES_COUNT"] != null ? (map["PIECES_COUNT"] as num).toInt() : null,
+        piecesCount: map["PIECES_COUNT"] != null
+            ? (map["PIECES_COUNT"] as num).toInt()
+            : null,
       );
 
       productsList.add(product);
@@ -2752,8 +2753,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  )
-  async {
+  ) async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3258,7 +3258,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             "APPROVAL_STATUS": 'PENDING',
             "UPDATED_CUSTOMER_PRICE": discountPrice,
             "PREVIOUS_CUSTOMER_PRICE":
-            double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+                double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
             "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
             "ENQUIRY_DETAILS": enquiryMap,
             "ENQUIRY_ID": enquiryId,
@@ -3276,7 +3276,8 @@ class SalesExecutiveProvider with ChangeNotifier {
               "CUSTOMER_NAME": enquiryCustomerNameCt.text,
               "CUSTOMER_PHONE": customerPhoneControllers.first.text.trim(),
               "DISCOUNT_PRICE": discountPrice,
-              "PREVIOUS_PRICE": double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+              "PREVIOUS_PRICE":
+                  double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
               "APPROVAL_STATUS": "PENDING",
               "ERROR": e.toString(),
               "ISSUE_TYPE": "WATER_PRICE_DISCOUNT_APPROVAL_FAILED",
@@ -3291,8 +3292,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             print("❌ Safety net also failed: $e2");
           }
         }
-      }
-      else if (!changed) {
+      } else if (!changed) {
         final docRef =
             db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId);
         final docSnapshot = await docRef.get();
@@ -3545,64 +3545,63 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       addEnquiryToPendingTasks(enquiryId, enquiryMap);
-      List<String> deliveryDays = selectedDeliveryDays
-          .map((e) => e.toString())
-          .toList();
+      List<String> deliveryDays =
+          selectedDeliveryDays.map((e) => e.toString()).toList();
 
       EnquiryModel newEnquiry = EnquiryModel(
-          enquiryId,
-          selectedCustomerCategory,
-          enquiryCustomerBuildingNameCt.text,
-          enquiryCustomerBuildingIdCt.text,
-          0,
-          enquiryCustomerNameCt.text,
-          phoneNumbers.first,
-          customerId,
-          route,
-          enquiryCustomerBuildingNumberCt.text,
-          enquiryCustomerBuildingLocationCt.text,
-          enquiryDndStatus ? "YES" : "NO",
-          enquiryStatus,
-          recentlyAdded,
-          'NO',
-          "NOT_VIEWED",
-          enquiryCustomerRoomNumberCt.text,
-          enquiryCustomerFloorCt.text,
-          enquiryCustomerRequiredBottleCt.text.isEmpty
-              ? 0
-              : int.parse(enquiryCustomerRequiredBottleCt.text),
-          enquiryCustomerRequiredBottleCt.text.isEmpty
-              ? 0
-              : int.parse(enquiryCustomerRequiredBottleCt.text),
-          double.parse(
-              enquiryCustomerWaterPriceCt.text), // BOTTLE_PRIZE from your map
-          now,
-          enquiryFollowUpDate,
-          DateTime.now().add(const Duration(days: 7)),
-          enquiryCustomerWhatsappCt.text,
-          deliveryDays,
-          enquiryCustomerEmailCt.text,
-          enquiryCustomerLocationCt.text,
-          enquiryCustomerStreetCt.text,
-          enquiryCustomerMainRoadCt.text,
-          '',
-          '',
-          0,
-          0,
-          loginJobRole,
-          region,
-          enquiryCustomerLandmarkCt.text,
-          '',
-          enquiryCustomerRemarkCt.text,
-          '',
-          enquiryCustomerBuildingSectionCt.text,
-          enquiryCustomerCreditLimitCt.text,
-          paymentMode,
-          paymentTerm,
-          paymentTerm,
-          'PENDING',
-          isPetBottleCustomer ? "YES" : "NO",
-          'TRUE',
+        enquiryId,
+        selectedCustomerCategory,
+        enquiryCustomerBuildingNameCt.text,
+        enquiryCustomerBuildingIdCt.text,
+        0,
+        enquiryCustomerNameCt.text,
+        phoneNumbers.first,
+        customerId,
+        route,
+        enquiryCustomerBuildingNumberCt.text,
+        enquiryCustomerBuildingLocationCt.text,
+        enquiryDndStatus ? "YES" : "NO",
+        enquiryStatus,
+        recentlyAdded,
+        'NO',
+        "NOT_VIEWED",
+        enquiryCustomerRoomNumberCt.text,
+        enquiryCustomerFloorCt.text,
+        enquiryCustomerRequiredBottleCt.text.isEmpty
+            ? 0
+            : int.parse(enquiryCustomerRequiredBottleCt.text),
+        enquiryCustomerRequiredBottleCt.text.isEmpty
+            ? 0
+            : int.parse(enquiryCustomerRequiredBottleCt.text),
+        double.parse(
+            enquiryCustomerWaterPriceCt.text), // BOTTLE_PRIZE from your map
+        now,
+        enquiryFollowUpDate,
+        DateTime.now().add(const Duration(days: 7)),
+        enquiryCustomerWhatsappCt.text,
+        deliveryDays,
+        enquiryCustomerEmailCt.text,
+        enquiryCustomerLocationCt.text,
+        enquiryCustomerStreetCt.text,
+        enquiryCustomerMainRoadCt.text,
+        '',
+        '',
+        0,
+        0,
+        loginJobRole,
+        region,
+        enquiryCustomerLandmarkCt.text,
+        '',
+        enquiryCustomerRemarkCt.text,
+        '',
+        enquiryCustomerBuildingSectionCt.text,
+        enquiryCustomerCreditLimitCt.text,
+        paymentMode,
+        paymentTerm,
+        paymentTerm,
+        'PENDING',
+        isPetBottleCustomer ? "YES" : "NO",
+        'TRUE',
       );
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         if (filterEnquiriesList.isEmpty ||
@@ -3706,8 +3705,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String custId,
     String logId,
     bool isFromTask,
-  )
-  async {
+  ) async {
     final prefs = await SharedPreferences.getInstance();
 
     String? loginUserId = prefs.getString('userId');
@@ -5396,7 +5394,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     List<String> phoneNumbers = customerPhoneControllers
         .map((controller) => controller.text.trim())
         .toList();
-    enquiryMap["CUSTOMER_PHONE"] = phoneNumbers.isNotEmpty ? phoneNumbers.first : '';
+    enquiryMap["CUSTOMER_PHONE"] =
+        phoneNumbers.isNotEmpty ? phoneNumbers.first : '';
     enquiryMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
     enquiryMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
 
@@ -5912,9 +5911,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       "AGREEMENT_TYPE": "NEW",
       "AGREEMENT_ID": "Nw$documentId",
       'SEARCHABLE_FIELD': generateSearchKeywords(
-      customerData.customerName?? '',
-      customerData.customerPhone,
-      customerData.customerId,
+        customerData.customerName ?? '',
+        customerData.customerPhone,
+        customerData.customerId,
       ),
       "STATUS": "COMPLETED",
       "BILL_TYPE": "SALE",
@@ -6001,7 +6000,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("FINAL PRODUCT_CATEGORIES: $productCategories");
 
     String customerDocId = customerData.customerId;
-    final customerDocCheck = await db.collection("CUSTOMERS").doc(customerDocId).get();
+    final customerDocCheck =
+        await db.collection("CUSTOMERS").doc(customerDocId).get();
 
     final customerDocData = customerDocCheck.data();
 
@@ -6014,7 +6014,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       "LAST_SERVICE_DATE": DateTime.now(),
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
     };
-
 
     if ((approvedMarketingFocBottles ?? 0) > 0) {
       customerUpdates.addAll({
@@ -6432,8 +6431,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  })
-  async {
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -6555,13 +6553,13 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       final response = await http
           .post(
-        url,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept-Encoding": "gzip"
-        },
-        body: jsonEncode(requestBody),
-      )
+            url,
+            headers: {
+              "Content-Type": "application/json",
+              "Accept-Encoding": "gzip"
+            },
+            body: jsonEncode(requestBody),
+          )
           .timeout(const Duration(seconds: 30));
 
       final responseData = jsonDecode(response.body);
@@ -6573,8 +6571,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       log("--- STOCK CALCULATION RESPONSE ---");
       log(jsonEncode(responseData["data"]));
       log("----------------------------------");
-
-
 
       // ===============================
       // ✅ SUCCESS SNACKBAR
@@ -6608,8 +6604,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  })
-  async {
+  }) async {
     final now = DateTime.now();
     final String startOfToday =
         "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
@@ -7466,9 +7461,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         final QuerySnapshot querySnapshot = await db
             .collection("LOCATIONS")
-            .where("LOCATION_ROUTE",isEqualTo:routeStr).get();
+            .where("LOCATION_ROUTE", isEqualTo: routeStr)
+            .get();
 
-            // whereIn: [routeStr, if (routeInt != null) routeInt]).get();
+        // whereIn: [routeStr, if (routeInt != null) routeInt]).get();
 
         if (querySnapshot.docs.isNotEmpty) {
           locationList = querySnapshot.docs.where((doc) {
@@ -7504,7 +7500,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       // Fallback: If no locations matched the route-based search for this region, fetch based on Region ID/Name
       if (locationList.isEmpty) {
         debugPrint("Location list is empty. Trying to query by Region...");
-        
+
         // 1. Try querying LOCATIONS by LOCATION_REGION_ID (string)
         QuerySnapshot regionQuerySnapshot = await db
             .collection("LOCATIONS")
@@ -7524,21 +7520,27 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         // 3. If empty, try querying by LOCATION_REGION matching case variants
         if (regionQuerySnapshot.docs.isEmpty) {
-          final String originalName = (parts.length > 1 ? parts[1] : parts[0]).trim();
+          final String originalName =
+              (parts.length > 1 ? parts[1] : parts[0]).trim();
           regionQuerySnapshot = await db
               .collection("LOCATIONS")
               .where("LOCATION_REGION", whereIn: [
-                originalName,
-                originalName.toLowerCase(),
-                originalName.toUpperCase(),
-                originalName.split(' ').map((word) => word.isNotEmpty ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}' : '').join(' ')
-              ])
-              .get();
+            originalName,
+            originalName.toLowerCase(),
+            originalName.toUpperCase(),
+            originalName
+                .split(' ')
+                .map((word) => word.isNotEmpty
+                    ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}'
+                    : '')
+                .join(' ')
+          ]).get();
         }
 
         // 4. Absolute fallback: get all locations and filter on the client side
         if (regionQuerySnapshot.docs.isEmpty) {
-          debugPrint("Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
+          debugPrint(
+              "Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
           regionQuerySnapshot = await db.collection("LOCATIONS").get();
         }
 
@@ -7560,8 +7562,9 @@ class SalesExecutiveProvider with ChangeNotifier {
               data["LOCATION_ROUTE"]?.toString() ?? "",
             );
           }).toList();
-          
-          debugPrint("Fallback by region found ${locationList.length} locations.");
+
+          debugPrint(
+              "Fallback by region found ${locationList.length} locations.");
         }
       }
 
@@ -8217,11 +8220,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         //     );
         //   });
         // } else {
-          item.price = p;
-          item.priceController.text = p.toStringAsFixed(2);
-          _syncDiscountList(item);
-          calculateOrderTotalDebounced(context);
-          notifyListeners();
+        item.price = p;
+        item.priceController.text = p.toStringAsFixed(2);
+        _syncDiscountList(item);
+        calculateOrderTotalDebounced(context);
+        notifyListeners();
         // }
       }
     });
@@ -8466,7 +8469,8 @@ class SalesExecutiveProvider with ChangeNotifier {
               .where("ADDED_BY_ID", isEqualTo: userId)
               .where("REGION_ID", isEqualTo: regionId)
               .where("ROUTE_NUMBER", isEqualTo: route)
-              .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP', 'CANCELLED'])
+              .where("ENQUIRY_STATUS",
+                  whereIn: ['SAVED', 'FOLLOW_UP', 'CANCELLED'])
               .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
               .orderBy("ENQUIRY_DATE", descending: true)
@@ -9175,7 +9179,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   double cashInBills = 0;
   double cardInBills = 0;
 
-  Future<void> getCouponWiseSaleDetails(String customerID, {String enquiryId = ""}) async {
+  Future<void> getCouponWiseSaleDetails(String customerID,
+      {String enquiryId = ""}) async {
     try {
       QuerySnapshot query = await FirebaseFirestore.instance
           .collection("BILLS")
@@ -9435,6 +9440,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     });
     await completer.future;
   }
+
   Future<void> fetchPetBottleDiscountProducts(String customerId) async {
     try {
       final snapshot = await db
@@ -9459,6 +9465,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       debugPrint("fetchPetBottleDiscountProducts error: $e");
     }
   }
+
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
     print("customer id " + customerId);
     print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id " + customerId);
@@ -10293,8 +10300,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   int totalPetBottleCount = 0;
 
   Future<void> fetchSalesReportForSalesExecutive(
-      String userId, var startDate, var endDate)
-  async {
+      String userId, var startDate, var endDate) async {
     print("sdfdsfdsfdsfsd");
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
@@ -10458,7 +10464,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .get(),
         billsBaseQuery
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(), // 17
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
+            .get(), // 17
       ]);
 
       // Process results
@@ -10505,9 +10512,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       final totalBillAmount =
           (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
       final approvedCreditSalesAmount =
-      (results[17].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+          (results[17].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
       // totalSalesAmount = totalBillAmount - saleByCouponAmount;
-      totalSalesAmount = totalBillAmount - saleByCouponAmount - approvedCreditSalesAmount;
+      totalSalesAmount =
+          totalBillAmount - saleByCouponAmount - approvedCreditSalesAmount;
       print(totalCouponBookSaleAmount.toString());
       print(totalCouponBookSaleCount.toString());
       print("totalCouponBookSaleCount.toString()");
@@ -12620,20 +12628,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> pendingStatusAdd({
     String? exeId,
     String? exeName,
     String? routeNumber,
     String? routeId,
-  })
-  async {
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       String? loginUserId = prefs.getString('userId');
       String? loginUserName = prefs.getString('userName');
       String? loginPhoneNumber = prefs.getString('phoneNumber');
-      String? route =  prefs.getString('route');
-      String? region =   prefs.getString('region');
+      String? route = prefs.getString('route');
+      String? region = prefs.getString('region');
       String? regionId = prefs.getString('regionId');
       String? loginJobRole = prefs.getString('job_role');
       List<String>? staffRouteId = prefs.getStringList('routeId');
@@ -12647,10 +12655,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       Timestamp getUAETimestamp() {
         final now = DateTime.now().toUtc();
         final uaeTime = DateTime(
-          now.year, now.month, now.day,
-          now.hour + 4, now.minute, now.second, 0, 0,
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
         );
-        return Timestamp.fromMillisecondsSinceEpoch(uaeTime.millisecondsSinceEpoch);
+        return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch);
       }
 
       Timestamp ts = getUAETimestamp();
@@ -12661,7 +12676,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "${uaeDate.hour.toString().padLeft(2, '0')}:"
           "${uaeDate.minute.toString().padLeft(2, '0')}:"
           "${uaeDate.second.toString().padLeft(2, '0')}";
-print("ssssssssssssssssssss");
+      print("ssssssssssssssssssss");
       // ── Executive selected ──
       if (exeId != null) {
         QuerySnapshot existing = await db
@@ -12723,12 +12738,10 @@ print("ssssssssssssssssssss");
 
         print("Daily closing added for route: $routeNumber");
       }
-
     } catch (e) {
       print("Error adding pending status: $e");
     }
   }
-
 
   String dailyClosingStatus = "No Status";
 
@@ -16172,8 +16185,7 @@ print("ssssssssssssssssssss");
       String? driverId,
       String? routeNumber,
       String? from,
-      String? transferDocId})
-  async {
+      String? transferDocId}) async {
     try {
       isApprovingDriverToExecutive = true;
       notifyListeners();
@@ -16653,7 +16665,8 @@ print("ssssssssssssssssssss");
             });
             print("✅ STOCK updated for productId: $productId → $stockValue");
           } else {
-            print("❌ NO DOC FOUND in PRODUCTS subcollection for productId: $productId");
+            print(
+                "❌ NO DOC FOUND in PRODUCTS subcollection for productId: $productId");
 
             await FirebaseFirestore.instance
                 .collection('STOCK_NOT_UPDATING')
@@ -19256,8 +19269,6 @@ print("ssssssssssssssssssss");
   }
 
   Future<void> validateRoomAndPhones({int? changedPhoneIndex}) async {
-
-
     final room = enquiryCustomerRoomNumberCt.text.trim();
     final location = enquiryCustomerLocationCt.text.trim();
     final route = selectedRoute;
@@ -21156,7 +21167,8 @@ print("ssssssssssssssssssss");
     final prefs = await SharedPreferences.getInstance();
     List<String> routeList = prefs.getStringList('routeString') ?? [];
     String? regionId = prefs.getString('regionId') ?? '';
-    fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
+    fetchCancelledDeliveries(
+        regionId, routeList, currentCancelledDeliveryStatus);
   }
 
   void setSelectedSalesmanForCancelledFilter(String? salesman) async {
@@ -21166,7 +21178,8 @@ print("ssssssssssssssssssss");
     final prefs = await SharedPreferences.getInstance();
     List<String> routeList = prefs.getStringList('routeString') ?? [];
     String? regionId = prefs.getString('regionId') ?? '';
-    fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
+    fetchCancelledDeliveries(
+        regionId, routeList, currentCancelledDeliveryStatus);
   }
 
   void clearCancelledRouteFilter() {
@@ -21197,7 +21210,8 @@ print("ssssssssssssssssssss");
       if (salesmanByRegionList.isEmpty && regionId.isNotEmpty) {
         fetchSalesmanByRegion(regionId);
       }
-      fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
+      fetchCancelledDeliveries(
+          regionId, routeList, currentCancelledDeliveryStatus);
     }
     notifyListeners();
   }
@@ -21226,7 +21240,8 @@ print("ssssssssssssssssssss");
       if (salesmanByRegionList.isEmpty && regionId.isNotEmpty) {
         fetchSalesmanByRegion(regionId);
       }
-      fetchCancelledDeliveries(regionId, routeList, currentCancelledDeliveryStatus);
+      fetchCancelledDeliveries(
+          regionId, routeList, currentCancelledDeliveryStatus);
     }
     notifyListeners();
   }
@@ -21249,13 +21264,15 @@ print("ssssssssssssssssssss");
           selectedRouteForCancelledFilter!.isNotEmpty &&
           selectedRouteForCancelledFilter != 'Route' &&
           selectedRouteForCancelledFilter != 'All') {
-        query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteForCancelledFilter);
+        query = query.where("ROUTE_NUMBER",
+            isEqualTo: selectedRouteForCancelledFilter);
       }
 
       if (selectedSalesmanForCancelledFilter != null &&
           selectedSalesmanForCancelledFilter!.isNotEmpty &&
           selectedSalesmanForCancelledFilter != 'All') {
-        query = query.where("ADDED_BY_NAME", isEqualTo: selectedSalesmanForCancelledFilter);
+        query = query.where("ADDED_BY_NAME",
+            isEqualTo: selectedSalesmanForCancelledFilter);
       }
 
       final cancelQuery = await query.get();
@@ -21265,7 +21282,8 @@ print("ssssssssssssssssssss");
         for (var element in cancelQuery.docs) {
           try {
             cancelledDeliveriesList.add(
-              CancelDeliveryModel.fromMap(element.data() as Map<String, dynamic>),
+              CancelDeliveryModel.fromMap(
+                  element.data() as Map<String, dynamic>),
             );
           } catch (e) {
             debugPrint("$e  wwwwwwwwwwwwwwwwwwwww");
@@ -21302,6 +21320,11 @@ print("ssssssssssssssssssss");
       "CUSTOMER_RESPONSE_UPDATE_PHONE": loginPhoneNumber,
       "CUSTOMER_RESPONSE_UPDATE_ID": loginUserId,
       "CUSTOMER_RESPONSE_UPDATE_DATE": FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+
+    db.collection("CANCELLED_DSR").doc(billId).set({
+      "FOLLOWUP_STAFF": loginUserName,
+      "FOLLOWUP_REMARK": cancelledResponseCt.text,
     }, SetOptions(merge: true));
 
     //store in customer remarks
@@ -23817,8 +23840,6 @@ print("ssssssssssssssssssss");
 
     notifyListeners();
   }
-
-
 }
 
 class Region {
