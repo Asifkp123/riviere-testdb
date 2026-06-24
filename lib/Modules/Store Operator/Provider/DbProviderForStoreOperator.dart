@@ -3942,6 +3942,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (_isLoadingTransferData) return;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('operatorRegionId');
+
     _isLoadingTransferData = true;
     notifyListeners();
     loadedOnlyPendingList.clear();

@@ -3849,134 +3849,144 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   context,
                                                   listen: false,
                                                 );
-                                                final salesPro = Provider.of<
-                                                    SalesExecutiveProvider>(
-                                                  context,
-                                                  listen: false,
-                                                );
-                                                final mobPro = Provider.of<
-                                                    MobileNumberProvider>(
-                                                  context,
-                                                  listen: false,
-                                                );
-                                                final String typedNumber =
-                                                    mobPro.mobileController.text
-                                                        .trim();
+                                                if (log.addNewCustomerForCCloader) return;
 
-                                                if (typedNumber.isNotEmpty &&
-                                                    !mobPro.mobileNumbers
-                                                        .contains(
-                                                            typedNumber)) {
-                                                  mobPro.addMobileNumber(
-                                                      typedNumber);
-                                                  mobPro.mobileController.clear();
-                                                  if (mobPro
-                                                      .isPrimaryWhatsapp) {
-                                                    mobPro.setSingleWhatsappNo(
+                                                try {
+                                                  log.setAddNewCustomerForCCloader(true);
+
+                                                  final salesPro = Provider.of<
+                                                      SalesExecutiveProvider>(
+                                                    context,
+                                                    listen: false,
+                                                  );
+                                                  final mobPro = Provider.of<
+                                                      MobileNumberProvider>(
+                                                    context,
+                                                    listen: false,
+                                                  );
+                                                  final String typedNumber =
+                                                      mobPro.mobileController.text
+                                                          .trim();
+
+                                                  if (typedNumber.isNotEmpty &&
+                                                      !mobPro.mobileNumbers
+                                                          .contains(
+                                                              typedNumber)) {
+                                                    mobPro.addMobileNumber(
                                                         typedNumber);
-                                                    log.whatsAppNumberController
-                                                        .text = typedNumber;
+                                                    mobPro.mobileController.clear();
+                                                    if (mobPro
+                                                        .isPrimaryWhatsapp) {
+                                                      mobPro.setSingleWhatsappNo(
+                                                          typedNumber);
+                                                      log.whatsAppNumberController
+                                                          .text = typedNumber;
+                                                    } else {
+                                                      print(
+                                                          "📲 isPrimaryWhatsapp = false → Skipping WhatsApp set");
+                                                    }
                                                   } else {
                                                     print(
-                                                        "📲 isPrimaryWhatsapp = false → Skipping WhatsApp set");
+                                                        "⚠️ typedNumber is empty OR already exists → Skipping add");
                                                   }
-                                                } else {
-                                                  print(
-                                                      "⚠️ typedNumber is empty OR already exists → Skipping add");
-                                                }
-                                                await log.updateMobileNumbers(
-                                                  mobPro.mobileNumbers,
-                                                  mobPro
-                                                      .selectedWhatsAppIndexes,
-                                                  [
-                                                    mobPro.manualWhatsappNumber ??
-                                                        ''
-                                                  ],
-                                                );
-                                                final Map<String, dynamic>
-                                                    validationResult =
-                                                    validateForm(
-                                                  selectedRegion:
-                                                      _selectedRegion,
-                                                  customerType:
-                                                      log.selectedCustomerType,
-                                                  customerName: log
-                                                      .customerNameController
-                                                      .text,
-                                                  mobileNumbers:
-                                                      log.customerMobileNumbers,
-                                                  whatsappNumbers:
-                                                      log.whatsappNumbers,
-                                                  route:
-                                                      log.routeController.text,
-                                                  location: log
-                                                      .locationController.text,
-                                                  buildingName: log
-                                                      .buildingNameController
-                                                      .text,
-                                                  buildingNumber: log
-                                                      .buildingNumberController
-                                                      .text,
-                                                  floor:
-                                                      log.floorController.text,
-                                                  previousWeeklyConception: log
-                                                      .weeklyConsumptionController
-                                                      .text,
-                                                  previousAmount: log
-                                                      .previousAmountController
-                                                      .text,
-                                                  room: log.roomController.text,
-                                                  assignTo: log.jobRollsList,
-                                                  // serviceDays:
-                                                  //     log.selectedDeliveryDays,
-                                                  log: log,
-                                                );
-                                                if (validationResult[
-                                                        'isValid'] ==
-                                                    true) {
-                                                  if (log.selectedIndex == 1) {
-                                                    await log
-                                                        .addNewCustomerForCC(
-                                                      context,
-                                                      "",
-                                                      "",
-                                                      salesPro
-                                                          .existingAccessoriesList,
-                                                    );
-                                                  } else {
-                                                    await log
-                                                        .addNewCustomerForCC(
-                                                      context,
-                                                      "",
-                                                      "",
-                                                      [],
-                                                    );
-                                                  }
-                                                } else {
+                                                  await log.updateMobileNumbers(
+                                                    mobPro.mobileNumbers,
+                                                    mobPro
+                                                        .selectedWhatsAppIndexes,
+                                                    [
+                                                      mobPro.manualWhatsappNumber ??
+                                                          ''
+                                                    ],
+                                                  );
                                                   final Map<String, dynamic>
-                                                      errors = validationResult[
-                                                          'errors'];
-                                                  errors.forEach((String field,
-                                                      dynamic error) {
-                                                    ScaffoldMessenger.of(
-                                                            context)
-                                                        .showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                            error.toString()),
-                                                        backgroundColor:
-                                                            Colors.red.shade600,
-                                                        duration:
-                                                            const Duration(
-                                                                seconds: 3),
-                                                        behavior:
-                                                            SnackBarBehavior
-                                                                .floating,
-                                                        margin: const EdgeInsets
-                                                            .all(16),
-                                                      ),
-                                                    );
-                                                  });
+                                                      validationResult =
+                                                      validateForm(
+                                                    selectedRegion:
+                                                        _selectedRegion,
+                                                    customerType:
+                                                        log.selectedCustomerType,
+                                                    customerName: log
+                                                        .customerNameController
+                                                        .text,
+                                                    mobileNumbers:
+                                                        log.customerMobileNumbers,
+                                                    whatsappNumbers:
+                                                        log.whatsappNumbers,
+                                                    route:
+                                                        log.routeController.text,
+                                                    location: log
+                                                        .locationController.text,
+                                                    buildingName: log
+                                                        .buildingNameController
+                                                        .text,
+                                                    buildingNumber: log
+                                                        .buildingNumberController
+                                                        .text,
+                                                    floor:
+                                                        log.floorController.text,
+                                                    previousWeeklyConception: log
+                                                        .weeklyConsumptionController
+                                                        .text,
+                                                    previousAmount: log
+                                                        .previousAmountController
+                                                        .text,
+                                                    room: log.roomController.text,
+                                                    assignTo: log.jobRollsList,
+                                                    // serviceDays:
+                                                    //     log.selectedDeliveryDays,
+                                                    log: log,
+                                                  );
+                                                  if (validationResult[
+                                                          'isValid'] ==
+                                                      true) {
+                                                    if (log.selectedIndex == 1) {
+                                                      await log
+                                                          .addNewCustomerForCC(
+                                                        context,
+                                                        "",
+                                                        "",
+                                                        salesPro
+                                                            .existingAccessoriesList,
+                                                      );
+                                                    } else {
+                                                      await log
+                                                          .addNewCustomerForCC(
+                                                        context,
+                                                        "",
+                                                        "",
+                                                        [],
+                                                      );
+                                                    }
+                                                  } else {
+                                                    log.setAddNewCustomerForCCloader(false);
+                                                    final Map<String, dynamic>
+                                                        errors = validationResult[
+                                                            'errors'];
+                                                    errors.forEach((String field,
+                                                        dynamic error) {
+                                                      ScaffoldMessenger.of(
+                                                              context)
+                                                          .showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                              error.toString()),
+                                                          backgroundColor:
+                                                              Colors.red.shade600,
+                                                          duration:
+                                                              const Duration(
+                                                                  seconds: 3),
+                                                          behavior:
+                                                              SnackBarBehavior
+                                                                  .floating,
+                                                          margin: const EdgeInsets
+                                                              .all(16),
+                                                        ),
+                                                      );
+                                                    });
+                                                  }
+                                                } catch (e) {
+                                                  log.setAddNewCustomerForCCloader(false);
+                                                  print("Error during submission: $e");
                                                 }
                                               },
                                             ),
@@ -4368,7 +4378,6 @@ class mobileNumber extends StatelessWidget {
                     : provider.selectedIndex,
                 onChanged: (int? val) {
                   if (val == null) return;
-
                   if (provider.isPrimaryWhatsapp && currentIndex == 0) {
                     // if primary is already set as WhatsApp, clicking again should unset
                     provider.unselectPrimaryAsWhatsapp();
@@ -4508,9 +4517,7 @@ class MobileNumberForm extends StatelessWidget {
                         .read<CustomerCareWebMainProvider>()
                         .mobileNumberController
                         .text = provider.mobileController.text;
-
-                    // provider
-                    //     .addMobileNumberOnlyOne(provider.mobileController.text);
+                    // provider.addMobileNumberOnlyOne(provider.mobileController.text);
                   }
                 }),
             const SizedBox(height: 5),
@@ -5007,7 +5014,6 @@ Map<String, dynamic> validateForm(
       }
     }
   }
-
   // Enforce corporate-only fields
 // Enforce corporate-only fields
   final bool isCorporate = customerType == "Corporate Customer" ||
@@ -5074,9 +5080,7 @@ Widget _buildCheckbox(
                   provider.selectedAll = false;
 
                   selectStaffList(context, '');
-                }
-
-                // Call method to select only this role
+                }// Call method to select only this role
               }
             },
           );

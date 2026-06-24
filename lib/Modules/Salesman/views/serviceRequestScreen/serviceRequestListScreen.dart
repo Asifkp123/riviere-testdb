@@ -380,6 +380,67 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     if (myTicketModelSm.callType == "SHIFT_LOCATION") {
                                       var taskData = CustomerCareTaskClass.fromJson(myTicketModelSm.toMap());
                                       callNext(EditShiftLocationScreen(taskData: taskData), context);
+                                    } else if (myTicketModelSm.callType == "NEW CUSTOMER" || myTicketModelSm.callType == "ENQUIRY") {
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      try {
+                                        final customerDetailsModel =
+                                            await provider
+                                                .getCustomerDetailsFromEnquiries(
+                                                    myTicketModelSm.docId);
+                                        if (customerDetailsModel != null) {
+                                          provider.clearAddEnquiryControllers();
+                                          await provider.fetchLocation(
+                                              customerDetailsModel.route, region);
+                                          await provider.fetchBuildings(
+                                              region,
+                                              customerDetailsModel.route,
+                                              '',
+                                              fromLoc: true);
+                                          await provider.fetchSuppliers();
+                                          final prefs =
+                                              await SharedPreferences.getInstance();
+                                          String jobRole =
+                                              prefs.getString('job_role') ?? '';
+                                          provider.setCustomerWaterPrice(
+                                              customerDetailsModel.customerPrice);
+                                          provider.initializeControllers(
+                                              customerDetailsModel);
+                                          callNext(
+                                            EnquiryButtonTabScreen(
+                                              callType:
+                                                  myTicketModelSm.callType,
+                                              userId: addedById,
+                                              userName: addedbyName,
+                                              userPhone: addedbyPhone,
+                                              customerPhone: customerDetailsModel
+                                                  .customerPhone,
+                                              region: region,
+                                              regionId: regionId,
+                                              fromWhere: 'EDIT',
+                                              enquiryId: customerDetailsModel
+                                                  .enquiryId,
+                                              userJobRole: jobRole,
+                                              taskId: taskId,
+                                              isFromTask: true,
+                                              customerId: customerDetailsModel
+                                                  .customerId,
+                                              logId: 'ENQUIRY',
+                                              isFromCustReq: true,
+                                            ),
+                                            context,
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      } catch (e) {
+                                        print('Error occurred: $e');
+                                      }
                                     } else {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(const SnackBar(
