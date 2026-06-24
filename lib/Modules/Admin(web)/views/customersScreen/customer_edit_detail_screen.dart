@@ -57,27 +57,31 @@ class CustomerEditDetailScreen extends StatelessWidget {
                     spacing: 20,
                     runSpacing: 20,
                     children: [
-
-                      /// CUSTOMER CODE
+                      // CUSTOMER CODE
                       SizedBox(
-                        width: 250,
+                        width: 350,
                         child: _buildField(
                           label: "Customer Code",
                           fieldKey: "CUSTOMER_CODE",
                           provider: provider,
-                          currentValue: editData["CUSTOMER_CODE"]?.toString() ?? "",
+                          currentValue:
+                              editData["CUSTOMER_CODE"]?.toString() ?? "",
                           editWidget: SizedBox(
                             height: 45,
                             child: TextFormField(
-                              initialValue: editData["CUSTOMER_CODE"]?.toString(),
-                              onChanged: (val) => editData["CUSTOMER_CODE"] = val,
+                              initialValue:
+                                  editData["CUSTOMER_CODE"]?.toString(),
+                              onChanged: (val) =>
+                                  editData["CUSTOMER_CODE"] = val,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
                                     provider.stopEditing("CUSTOMER_CODE");
                                   },
@@ -90,7 +94,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
 
                       /// CUSTOMER NAME
                       SizedBox(
-                        width: 250,
+                        width: 350,
                         child: _buildField(
                           label: "Customer Name",
                           fieldKey: "CUSTOMER_NAME",
@@ -101,12 +105,14 @@ class CustomerEditDetailScreen extends StatelessWidget {
                             child: TextFormField(
                               controller: provider.nameController,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
                                     provider.stopEditing("CUSTOMER_NAME");
                                   },
@@ -119,37 +125,107 @@ class CustomerEditDetailScreen extends StatelessWidget {
 
                       /// CUSTOMER PHONE
                       SizedBox(
-                        width: 250,
-                        child: _buildField(
-                          label: "Customer Phone",
-                          fieldKey: "CUSTOMER_PHONE",
-                          provider: provider,
-                          currentValue: provider.phoneController.text,
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              controller: provider.phoneController,
-                              keyboardType: TextInputType.phone,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                        width: 350,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Customer Phone",
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  color: grey9B9B,
                                 ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("CUSTOMER_PHONE");
-                                  },
+                                if (provider.customerPhoneControllers.length <
+                                    3)
+                                  IconButton(
+                                    icon: const Icon(Icons.add_circle_outline,
+                                        color: Colors.blue, size: 20),
+                                    onPressed: provider.addNewPhoneField,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            _buildField(
+                              label: "",
+                              fieldKey: "CUSTOMER_PHONE",
+                              provider: provider,
+                              currentValue: provider.phoneController.text,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: TextFormField(
+                                  controller: provider.phoneController,
+                                  keyboardType: TextInputType.phone,
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 12),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    suffixIcon: IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("CUSTOMER_PHONE");
+                                      },
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                            if (provider.customerPhoneControllers.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8.0),
+                                child: Column(
+                                  children: List.generate(
+                                    provider.customerPhoneControllers.length,
+                                    (index) {
+                                      return Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 8.0),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: TextFormField_Widget(
+                                                validator: (v) => null,
+                                                controller: provider
+                                                        .customerPhoneControllers[
+                                                    index],
+                                                title:
+                                                    "Alt Mobile ${index + 1}",
+                                                keyboardType:
+                                                    TextInputType.phone,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter
+                                                      .digitsOnly,
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            IconButton(
+                                              icon: const Icon(Icons.clear,
+                                                  color: Colors.red),
+                                              onPressed: () => provider
+                                                  .removePhoneField(index),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
 
                       /// WHATSAPP
                       SizedBox(
-                        width: 250,
+                        width: 350,
                         child: _buildField(
                           label: "Whatsapp",
                           fieldKey: "WHATSAPP",
@@ -161,12 +237,14 @@ class CustomerEditDetailScreen extends StatelessWidget {
                               controller: provider.whatsappController,
                               keyboardType: TextInputType.phone,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
                                     provider.stopEditing("WHATSAPP");
                                   },
@@ -179,7 +257,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
 
                       /// EMAIL ID
                       SizedBox(
-                        width: 250,
+                        width: 350,
                         child: _buildField(
                           label: "Email ID",
                           fieldKey: "EMAIL_ID",
@@ -192,14 +270,214 @@ class CustomerEditDetailScreen extends StatelessWidget {
                               onChanged: (val) => editData["EMAIL_ID"] = val,
                               keyboardType: TextInputType.emailAddress,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
                                     provider.stopEditing("EMAIL_ID");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Location",
+                          fieldKey: "LOCATION",
+                          provider: provider,
+                          currentValue: editData["LOCATION"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue: editData["LOCATION"]?.toString(),
+                              onChanged: (val) => editData["LOCATION"] = val,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("LOCATION");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /// BUILDING NAME
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Building Name",
+                          fieldKey: "BUILDING_NAME",
+                          provider: provider,
+                          currentValue:
+                              editData["BUILDING_NAME"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue:
+                                  editData["BUILDING_NAME"]?.toString(),
+                              onChanged: (val) =>
+                                  editData["BUILDING_NAME"] = val,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("BUILDING_NAME");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /// BUILDING NUMBER
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Building No",
+                          fieldKey: "BUILDING_NUMBER",
+                          provider: provider,
+                          currentValue:
+                              editData["BUILDING_NUMBER"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue:
+                                  editData["BUILDING_NUMBER"]?.toString(),
+                              onChanged: (val) =>
+                                  editData["BUILDING_NUMBER"] = val,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("BUILDING_NUMBER");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /// FLOOR
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Floor",
+                          fieldKey: "FLOOR",
+                          provider: provider,
+                          currentValue: editData["FLOOR"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue: editData["FLOOR"]?.toString(),
+                              onChanged: (val) => editData["FLOOR"] = val,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8)),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("FLOOR");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /// ROOM NUMBER
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Room No",
+                          fieldKey: "ROOM_NUMBER",
+                          provider: provider,
+                          currentValue:
+                              editData["ROOM_NUMBER"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue: editData["ROOM_NUMBER"]?.toString(),
+                              onChanged: (val) => editData["ROOM_NUMBER"] = val,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8)),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("ROOM_NUMBER");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /// BUILDING LOCATION
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Building Location",
+                          fieldKey: "BUILDING_LOCATION",
+                          provider: provider,
+                          currentValue:
+                              editData["BUILDING_LOCATION"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue:
+                                  editData["BUILDING_LOCATION"]?.toString(),
+                              onChanged: (val) =>
+                                  editData["BUILDING_LOCATION"] = val,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("BUILDING_LOCATION");
                                   },
                                 ),
                               ),
@@ -210,24 +488,29 @@ class CustomerEditDetailScreen extends StatelessWidget {
 
                       /// CATEGORY
                       SizedBox(
-                        width: 250,
+                        width: 350,
                         child: _buildField(
                           label: "Category",
                           fieldKey: "CUSTOMER_CATEGORY",
                           provider: provider,
-                          currentValue: editData["CUSTOMER_CATEGORY"]?.toString() ?? "",
+                          currentValue:
+                              editData["CUSTOMER_CATEGORY"]?.toString() ?? "",
                           editWidget: SizedBox(
                             height: 45,
                             child: TextFormField(
-                              initialValue: editData["CUSTOMER_CATEGORY"]?.toString(),
-                              onChanged: (val) => editData["CUSTOMER_CATEGORY"] = val,
+                              initialValue:
+                                  editData["CUSTOMER_CATEGORY"]?.toString(),
+                              onChanged: (val) =>
+                                  editData["CUSTOMER_CATEGORY"] = val,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
                                     provider.stopEditing("CUSTOMER_CATEGORY");
                                   },
@@ -238,28 +521,160 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         ),
                       ),
 
-                      /// CUSTOMER PRICE
+                      /// REGION
                       SizedBox(
-                        width: 200,
+                        width: 350,
+                        child: Builder(
+                          builder: (context) {
+                            final regionOptions = provider.allRegionsList
+                                .map((e) => e.regionName)
+                                .where((n) => n.isNotEmpty)
+                                .toSet()
+                                .toList();
+                            final currentVal =
+                                editData["REGION"]?.toString() ?? "";
+                            if (currentVal.isNotEmpty &&
+                                !regionOptions.contains(currentVal)) {
+                              regionOptions.add(currentVal);
+                            }
+                            return _buildField(
+                              label: "Region",
+                              fieldKey: "REGION",
+                              provider: provider,
+                              currentValue: currentVal,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: DropdownButtonFormField<String>(
+                                        value:
+                                            regionOptions.contains(currentVal)
+                                                ? currentVal
+                                                : null,
+                                        items: regionOptions
+                                            .map((e) => DropdownMenuItem(
+                                                value: e, child: Text(e)))
+                                            .toList(),
+                                        onChanged: (val) {
+                                          editData["REGION"] = val;
+                                          provider.stopEditing("REGION");
+                                        },
+                                        decoration: InputDecoration(
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 12),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("REGION");
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      /// ROUTE
+                      SizedBox(
+                        width: 350,
+                        child: Builder(
+                          builder: (context) {
+                            final routeOptions = provider.routeDetailsList
+                                .map((e) => e.routeNo)
+                                .where((n) => n.isNotEmpty)
+                                .toSet()
+                                .toList();
+                            final currentVal =
+                                editData["ROUTE_NUMBER"]?.toString() ?? "";
+                            if (currentVal.isNotEmpty &&
+                                !routeOptions.contains(currentVal)) {
+                              routeOptions.add(currentVal);
+                            }
+                            return _buildField(
+                              label: "Route",
+                              fieldKey: "ROUTE_NUMBER",
+                              provider: provider,
+                              currentValue: currentVal,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: DropdownButtonFormField<String>(
+                                        value: routeOptions.contains(currentVal)
+                                            ? currentVal
+                                            : null,
+                                        items: routeOptions
+                                            .map((e) => DropdownMenuItem(
+                                                value: e, child: Text(e)))
+                                            .toList(),
+                                        onChanged: (val) {
+                                          editData["ROUTE_NUMBER"] = val;
+                                          provider.stopEditing("ROUTE_NUMBER");
+                                        },
+                                        decoration: InputDecoration(
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 12),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("ROUTE_NUMBER");
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      /// STREET
+                      SizedBox(
+                        width: 350,
                         child: _buildField(
-                          label: "Customer Price",
-                          fieldKey: "CUSTOMER_PRICE",
+                          label: "Street Name",
+                          fieldKey: "STREET_NAME",
                           provider: provider,
-                          currentValue: provider.priceController.text,
+                          currentValue:
+                              editData["STREET_NAME"]?.toString() ?? "",
                           editWidget: SizedBox(
                             height: 45,
                             child: TextFormField(
-                              controller: provider.priceController,
-                              keyboardType: TextInputType.number,
+                              initialValue: editData["STREET_NAME"]?.toString(),
+                              onChanged: (val) => editData["STREET_NAME"] = val,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
-                                    provider.stopEditing("CUSTOMER_PRICE");
+                                    provider.stopEditing("STREET_NAME");
                                   },
                                 ),
                               ),
@@ -268,40 +683,143 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         ),
                       ),
 
-                      /// VAT AMOUNT
+                      /// LANDMARK
                       SizedBox(
-                        width: 200,
+                        width: 350,
                         child: _buildField(
-                          label: "VAT Amount",
-                          fieldKey: "VAT_AMOUNT",
+                          label: "Landmark",
+                          fieldKey: "LAND_MARK",
                           provider: provider,
-                          currentValue: editData["VAT_AMOUNT"]?.toString() ?? "",
+                          currentValue: editData["LAND_MARK"]?.toString() ?? "",
                           editWidget: SizedBox(
                             height: 45,
                             child: TextFormField(
-                              initialValue: editData["VAT_AMOUNT"]?.toString(),
-                              onChanged: (val) => editData["VAT_AMOUNT"] = val,
-                              keyboardType: TextInputType.number,
+                              initialValue: editData["LAND_MARK"]?.toString(),
+                              onChanged: (val) => editData["LAND_MARK"] = val,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
-                                    provider.stopEditing("VAT_AMOUNT");
+                                    provider.stopEditing("LAND_MARK");
                                   },
                                 ),
                               ),
                             ),
                           ),
+                        ),
+                      ),
+
+                      /// ROAD
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Main Road",
+                          fieldKey: "MAIN_ROAD",
+                          provider: provider,
+                          currentValue: editData["MAIN_ROAD"]?.toString() ?? "",
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              initialValue: editData["MAIN_ROAD"]?.toString(),
+                              onChanged: (val) => editData["MAIN_ROAD"] = val,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("MAIN_ROAD");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /// SERVICE DAY
+                      SizedBox(
+                        width: 350,
+                        child: Builder(
+                          builder: (context) {
+                            final daysOfWeek = [
+                              "Monday",
+                              "Tuesday",
+                              "Wednesday",
+                              "Thursday",
+                              "Friday",
+                              "Saturday",
+                              "Sunday"
+                            ];
+                            final currentVal =
+                                editData["SERVICE_DAY"]?.toString() ?? "";
+                            final serviceDayOptions = [...daysOfWeek];
+                            if (currentVal.isNotEmpty &&
+                                !serviceDayOptions.contains(currentVal)) {
+                              serviceDayOptions.add(currentVal);
+                            }
+                            return _buildField(
+                              label: "Service Day",
+                              fieldKey: "SERVICE_DAY",
+                              provider: provider,
+                              currentValue: currentVal,
+                              editWidget: SizedBox(
+                                height: 45,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: DropdownButtonFormField<String>(
+                                        value: serviceDayOptions
+                                                .contains(currentVal)
+                                            ? currentVal
+                                            : null,
+                                        items: serviceDayOptions
+                                            .map((e) => DropdownMenuItem(
+                                                value: e, child: Text(e)))
+                                            .toList(),
+                                        onChanged: (val) {
+                                          editData["SERVICE_DAY"] = val;
+                                          provider.stopEditing("SERVICE_DAY");
+                                        },
+                                        decoration: InputDecoration(
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 12),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.check,
+                                          color: Colors.green, size: 18),
+                                      onPressed: () {
+                                        provider.stopEditing("SERVICE_DAY");
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
 
                       /// TAX CATEGORY
                       SizedBox(
-                        width: 300,
+                        width: 350,
                         child: _buildField(
                           label: "Tax Category",
                           fieldKey: "TAX_CATEGORY",
@@ -336,7 +854,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                icon: const Icon(Icons.check,
+                                    color: Colors.green, size: 18),
                                 onPressed: () {
                                   provider.stopEditing("TAX_CATEGORY");
                                 },
@@ -348,7 +867,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
 
                       /// CUSTOMER STATUS
                       SizedBox(
-                        width: 300,
+                        width: 350,
                         child: _buildField(
                           label: "Customer Status",
                           fieldKey: "CUSTOMER_STATUS",
@@ -361,7 +880,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                   children: [
                                     Radio<String>(
                                       value: "ACTIVE",
-                                      groupValue: provider.effectiveCustomerStatus,
+                                      groupValue:
+                                          provider.effectiveCustomerStatus,
                                       activeColor: Colors.blue,
                                       onChanged: (value) {
                                         provider.customerStatus = value;
@@ -372,10 +892,12 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                     const SizedBox(width: 10),
                                     Radio<String>(
                                       value: "INACTIVE",
-                                      groupValue: provider.effectiveCustomerStatus,
+                                      groupValue:
+                                          provider.effectiveCustomerStatus,
                                       activeColor: Colors.blue,
                                       onChanged: (value) async {
-                                        bool? confirm = await _confirmInactive(context);
+                                        bool? confirm =
+                                            await _confirmInactive(context);
                                         if (confirm == true) {
                                           if (!context.mounted) return;
                                           provider.customerStatus = value;
@@ -388,7 +910,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                icon: const Icon(Icons.check,
+                                    color: Colors.green, size: 18),
                                 onPressed: () {
                                   provider.stopEditing("CUSTOMER_STATUS");
                                 },
@@ -398,14 +921,47 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         ),
                       ),
 
+                      /// CUSTOMER PRICE
+                      SizedBox(
+                        width: 350,
+                        child: _buildField(
+                          label: "Customer Price",
+                          fieldKey: "CUSTOMER_PRICE",
+                          provider: provider,
+                          currentValue: provider.priceController.text,
+                          editWidget: SizedBox(
+                            height: 45,
+                            child: TextFormField(
+                              controller: provider.priceController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
+                                  onPressed: () {
+                                    provider.stopEditing("CUSTOMER_PRICE");
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
                       /// DND STATUS
                       SizedBox(
-                        width: 300,
+                        width: 350,
                         child: _buildField(
                           label: "DND Status",
                           fieldKey: "DND_STATUS",
                           provider: provider,
-                          currentValue: editData["DND_STATUS"]?.toString() ?? "",
+                          currentValue:
+                              editData["DND_STATUS"]?.toString() ?? "",
                           editWidget: Row(
                             children: [
                               Expanded(
@@ -436,7 +992,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                icon: const Icon(Icons.check,
+                                    color: Colors.green, size: 18),
                                 onPressed: () {
                                   provider.stopEditing("DND_STATUS");
                                 },
@@ -448,12 +1005,13 @@ class CustomerEditDetailScreen extends StatelessWidget {
 
                       /// VACATION STATUS
                       SizedBox(
-                        width: 300,
+                        width: 350,
                         child: _buildField(
                           label: "Vacation Status",
                           fieldKey: "VACATION_STATUS",
                           provider: provider,
-                          currentValue: editData["VACATION_STATUS"]?.toString() ?? "",
+                          currentValue:
+                              editData["VACATION_STATUS"]?.toString() ?? "",
                           editWidget: Row(
                             children: [
                               Expanded(
@@ -484,7 +1042,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                icon: const Icon(Icons.check,
+                                    color: Colors.green, size: 18),
                                 onPressed: () {
                                   provider.stopEditing("VACATION_STATUS");
                                 },
@@ -494,622 +1053,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         ),
                       ),
 
-                      /// ROUTE
-                      SizedBox(
-                        width: 200,
-                        child: Builder(
-                          builder: (context) {
-                            final routeOptions = provider.routeDetailsList
-                                .map((e) => e.routeNo)
-                                .where((n) => n.isNotEmpty)
-                                .toSet()
-                                .toList();
-                            final currentVal = editData["ROUTE_NUMBER"]?.toString() ?? "";
-                            if (currentVal.isNotEmpty && !routeOptions.contains(currentVal)) {
-                              routeOptions.add(currentVal);
-                            }
-                            return _buildField(
-                              label: "Route",
-                              fieldKey: "ROUTE_NUMBER",
-                              provider: provider,
-                              currentValue: currentVal,
-                              editWidget: SizedBox(
-                                height: 45,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: DropdownButtonFormField<String>(
-                                        value: routeOptions.contains(currentVal) ? currentVal : null,
-                                        items: routeOptions
-                                            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                                            .toList(),
-                                        onChanged: (val) {
-                                          editData["ROUTE_NUMBER"] = val;
-                                          provider.stopEditing("ROUTE_NUMBER");
-                                        },
-                                        decoration: InputDecoration(
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                      onPressed: () {
-                                        provider.stopEditing("ROUTE_NUMBER");
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      /// REGION
-                      SizedBox(
-                        width: 250,
-                        child: Builder(
-                          builder: (context) {
-                            final regionOptions = provider.allRegionsList
-                                .map((e) => e.regionName)
-                                .where((n) => n.isNotEmpty)
-                                .toSet()
-                                .toList();
-                            final currentVal = editData["REGION"]?.toString() ?? "";
-                            if (currentVal.isNotEmpty && !regionOptions.contains(currentVal)) {
-                              regionOptions.add(currentVal);
-                            }
-                            return _buildField(
-                              label: "Region",
-                              fieldKey: "REGION",
-                              provider: provider,
-                              currentValue: currentVal,
-                              editWidget: SizedBox(
-                                height: 45,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: DropdownButtonFormField<String>(
-                                        value: regionOptions.contains(currentVal) ? currentVal : null,
-                                        items: regionOptions
-                                            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                                            .toList(),
-                                        onChanged: (val) {
-                                          editData["REGION"] = val;
-                                          provider.stopEditing("REGION");
-                                        },
-                                        decoration: InputDecoration(
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                      onPressed: () {
-                                        provider.stopEditing("REGION");
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      /// SECTION
-                      SizedBox(
-                        width: 200,
-                        child: Builder(
-                          builder: (context) {
-                            final sectionOptions = {
-                              ...provider.customersReportList.map((e) => e.section).where((s) => s.isNotEmpty),
-
-                            }.toList();
-                            final currentVal = editData["SECTION"]?.toString() ?? "";
-                            if (currentVal.isNotEmpty && !sectionOptions.contains(currentVal)) {
-                              sectionOptions.add(currentVal);
-                            }
-                            return _buildField(
-                              label: "Section",
-                              fieldKey: "SECTION",
-                              provider: provider,
-                              currentValue: currentVal,
-                              editWidget: SizedBox(
-                                height: 45,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: DropdownButtonFormField<String>(
-                                        value: sectionOptions.contains(currentVal) ? currentVal : null,
-                                        items: sectionOptions
-                                            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                                            .toList(),
-                                        onChanged: (val) {
-                                          editData["SECTION"] = val;
-                                          provider.stopEditing("SECTION");
-                                        },
-                                        decoration: InputDecoration(
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                      onPressed: () {
-                                        provider.stopEditing("SECTION");
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      /// BUILDING NAME
-                      SizedBox(
-                        width: 250,
-                        child: _buildField(
-                          label: "Building Name",
-                          fieldKey: "BUILDING_NAME",
-                          provider: provider,
-                          currentValue: editData["BUILDING_NAME"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["BUILDING_NAME"]?.toString(),
-                              onChanged: (val) => editData["BUILDING_NAME"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("BUILDING_NAME");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// BUILDING NUMBER
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "Building No",
-                          fieldKey: "BUILDING_NUMBER",
-                          provider: provider,
-                          currentValue: editData["BUILDING_NUMBER"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["BUILDING_NUMBER"]?.toString(),
-                              onChanged: (val) => editData["BUILDING_NUMBER"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("BUILDING_NUMBER");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// FLOOR
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "Floor",
-                          fieldKey: "FLOOR",
-                          provider: provider,
-                          currentValue: editData["FLOOR"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["FLOOR"]?.toString(),
-                              onChanged: (val) => editData["FLOOR"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("FLOOR");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// ROOM NUMBER
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "Room No",
-                          fieldKey: "ROOM_NUMBER",
-                          provider: provider,
-                          currentValue: editData["ROOM_NUMBER"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["ROOM_NUMBER"]?.toString(),
-                              onChanged: (val) => editData["ROOM_NUMBER"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("ROOM_NUMBER");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// LANDMARK
-                      SizedBox(
-                        width: 250,
-                        child: _buildField(
-                          label: "Landmark",
-                          fieldKey: "LAND_MARK",
-                          provider: provider,
-                          currentValue: editData["LAND_MARK"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["LAND_MARK"]?.toString(),
-                              onChanged: (val) => editData["LAND_MARK"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("LAND_MARK");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// STREET
-                      SizedBox(
-                        width: 250,
-                        child: _buildField(
-                          label: "Street Name",
-                          fieldKey: "STREET_NAME",
-                          provider: provider,
-                          currentValue: editData["STREET_NAME"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["STREET_NAME"]?.toString(),
-                              onChanged: (val) => editData["STREET_NAME"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("STREET_NAME");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// ROAD
-                      SizedBox(
-                        width: 250,
-                        child: _buildField(
-                          label: "Main Road",
-                          fieldKey: "MAIN_ROAD",
-                          provider: provider,
-                          currentValue: editData["MAIN_ROAD"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["MAIN_ROAD"]?.toString(),
-                              onChanged: (val) => editData["MAIN_ROAD"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("MAIN_ROAD");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
                       /// LOCATION NAME
-                      SizedBox(
-                        width: 250,
-                        child: _buildField(
-                          label: "Location",
-                          fieldKey: "LOCATION",
-                          provider: provider,
-                          currentValue: editData["LOCATION"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["LOCATION"]?.toString(),
-                              onChanged: (val) => editData["LOCATION"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("LOCATION");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// SERVICE DAY
-                      SizedBox(
-                        width: 250,
-                        child: Builder(
-                          builder: (context) {
-                            final daysOfWeek = [
-                              "Monday",
-                              "Tuesday",
-                              "Wednesday",
-                              "Thursday",
-                              "Friday",
-                              "Saturday",
-                              "Sunday"
-                            ];
-                            final currentVal = editData["SERVICE_DAY"]?.toString() ?? "";
-                            final serviceDayOptions = [...daysOfWeek];
-                            if (currentVal.isNotEmpty && !serviceDayOptions.contains(currentVal)) {
-                              serviceDayOptions.add(currentVal);
-                            }
-                            return _buildField(
-                              label: "Service Day",
-                              fieldKey: "SERVICE_DAY",
-                              provider: provider,
-                              currentValue: currentVal,
-                              editWidget: SizedBox(
-                                height: 45,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: DropdownButtonFormField<String>(
-                                        value: serviceDayOptions.contains(currentVal) ? currentVal : null,
-                                        items: serviceDayOptions
-                                            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                                            .toList(),
-                                        onChanged: (val) {
-                                          editData["SERVICE_DAY"] = val;
-                                          provider.stopEditing("SERVICE_DAY");
-                                        },
-                                        decoration: InputDecoration(
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                      onPressed: () {
-                                        provider.stopEditing("SERVICE_DAY");
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      /// REQUIRED BOTTLES
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "Required Bottles",
-                          fieldKey: "REQUIRED_BOTTLES",
-                          provider: provider,
-                          currentValue: editData["REQUIRED_BOTTLES"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["REQUIRED_BOTTLES"]?.toString(),
-                              onChanged: (val) => editData["REQUIRED_BOTTLES"] = val,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("REQUIRED_BOTTLES");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// DSR BOTTLES
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "DSR Bottles",
-                          fieldKey: "DSR_BOTTLES",
-                          provider: provider,
-                          currentValue: editData["DSR_BOTTLES"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["DSR_BOTTLES"]?.toString(),
-                              onChanged: (val) => editData["DSR_BOTTLES"] = val,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("DSR_BOTTLES");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// DEPOSIT COUNT
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "Deposit Count",
-                          fieldKey: "DEPOSIT",
-                          provider: provider,
-                          currentValue: editData["DEPOSIT"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["DEPOSIT"]?.toString(),
-                              onChanged: (val) => editData["DEPOSIT"] = val,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("DEPOSIT");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// FACILITY COUNT
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "Facility Count",
-                          fieldKey: "FACILITY",
-                          provider: provider,
-                          currentValue: editData["FACILITY"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["FACILITY"]?.toString(),
-                              onChanged: (val) => editData["FACILITY"] = val,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("FACILITY");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      /// HOT & COOL DISPENSER
-                      SizedBox(
-                        width: 200,
-                        child: _buildField(
-                          label: "Hot & Cool Dispenser",
-                          fieldKey: "HOT_AND_COOL_DISPENSOR",
-                          provider: provider,
-                          currentValue: editData["HOT_AND_COOL_DISPENSOR"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["HOT_AND_COOL_DISPENSOR"]?.toString(),
-                              onChanged: (val) => editData["HOT_AND_COOL_DISPENSOR"] = val,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("HOT_AND_COOL_DISPENSOR");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
 
                       /// REMARKS
                       SizedBox(
@@ -1125,12 +1069,14 @@ class CustomerEditDetailScreen extends StatelessWidget {
                               initialValue: editData["REMARKS"]?.toString(),
                               onChanged: (val) => editData["REMARKS"] = val,
                               decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
+                                  icon: const Icon(Icons.check,
+                                      color: Colors.green, size: 18),
                                   onPressed: () {
                                     provider.stopEditing("REMARKS");
                                   },
@@ -1140,99 +1086,23 @@ class CustomerEditDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      ///Email
-                      SizedBox(
-                        width: 350,
-                        child: _buildField(
-                          label: "Email",
-                          fieldKey: "Email",
-                          provider: provider,
-                          currentValue: editData["EMAIL_ID"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue: editData["EMAIL_ID"]?.toString(),
-                              onChanged: (val) => editData["EMAIL_ID"] = val,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check, color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("EMAIL_ID");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      /// ALT MOBILE FIELDS
-                      Consumer<AdminProvider>(
-                        builder: (context, provider, child) {
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 10,
-                            children: List.generate(
-                              provider.customerPhoneControllers.length,
-                              (index) {
-                                return SizedBox(
-                                  width: 220,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
 
-                                      TextFormField_Widget(
-                                        validator: (v) => null,
-                                        controller:
-                                        provider.customerPhoneControllers[index],
-                                        title: "Alt Mobile ${index + 1}",
-                                        keyboardType: TextInputType.phone,
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.digitsOnly,
-                                        ],
-                                      ),
-
-                                      Row(
-                                        children: [
-
-                                          /// ADD FIELD
-                                          IconButton(
-                                            icon: const Icon(Icons.add),
-                                            onPressed: provider.addNewPhoneField,
-                                          ),
-
-                                          /// REMOVE FIELD
-                                          IconButton(
-                                            icon: const Icon(Icons.clear),
-                                            onPressed: () =>
-                                                provider.removePhoneField(index),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        },
-                      ),
-
+                      // Alt mobile fields removed and handled under Customer Phone column
                     ],
                   ),
 
                   const SizedBox(height: 30),
 
                   /// 🔹 SAVE BUTTON
-                  provider.isUpdatingCustomer
-                      ? const Center(child: CircularProgressIndicator())
-                      : PrimaryButton_Widget(
-                          text: "Update Customer",
-                          onPressed: () => _updateCustomer(context, provider),
-                        ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: provider.isUpdatingCustomer
+                        ? const CircularProgressIndicator()
+                        : PrimaryButton_Widget(
+                            text: "Update Customer",
+                            onPressed: () => _updateCustomer(context, provider),
+                          ),
+                  ),
                 ],
               ),
             );
@@ -1272,16 +1142,16 @@ class CustomerEditDetailScreen extends StatelessWidget {
   Widget _customerInfoGrid(CustomerReportModel c) {
     final nonEditableKeys = {
       "Customer ID",
-      "Added By Name",
-      "Added Type",
-      "Added By",
+      "Added Staff",
+      "Joined Date",
+      "Inactive Date",
     };
     final entries = c
         .toUiMap()
         .entries
         .where((entry) => nonEditableKeys.contains(entry.key))
         .toList();
-    const int columnCount = 3;
+    const int columnCount = 4;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1325,13 +1195,15 @@ class CustomerEditDetailScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text_Widget(
-            text: label,
-            fontSize: 12,
-            fontweight: wt400,
-            color: grey9B9B,
-          ),
-          const SizedBox(height: 6),
+          if (label.isNotEmpty) ...[
+            Text_Widget(
+              text: label,
+              fontSize: 12,
+              fontweight: wt400,
+              color: grey9B9B,
+            ),
+            const SizedBox(height: 6),
+          ],
           isEditing
               ? editWidget
               : InkWell(
@@ -1373,18 +1245,20 @@ class CustomerEditDetailScreen extends StatelessWidget {
     );
   }
 
-
-
   // ===================== UPDATE =====================
 
-  Future<void> _updateCustomer(BuildContext context, AdminProvider provider) async {
+  Future<void> _updateCustomer(
+      BuildContext context, AdminProvider provider) async {
     final editData = provider.editData;
     List<String> altPhones = provider.customerPhoneControllers
         .map((c) => c.text.trim())
         .where((phone) => phone.isNotEmpty)
         .toList();
 
-    List<String> allPhones = [provider.phoneController.text.trim(), ...altPhones];
+    List<String> allPhones = [
+      provider.phoneController.text.trim(),
+      ...altPhones
+    ];
     allPhones = allPhones.toSet().toList();
 
     List<String> serviceDays = (editData["SERVICE_DAY"] ?? "")
@@ -1400,7 +1274,8 @@ class CustomerEditDetailScreen extends StatelessWidget {
       customerPhone: provider.phoneController.text.trim(),
       whatsappNumber: provider.whatsappController.text.trim(),
       customerPhoneNumbers: allPhones,
-      customerPrice: double.tryParse(provider.priceController.text.trim()) ?? 0.0,
+      customerPrice:
+          double.tryParse(provider.priceController.text.trim()) ?? 0.0,
       taxCategory: provider.taxCategory,
       customerStatus: provider.effectiveCustomerStatus,
       customerCode: editData["CUSTOMER_CODE"]?.toString().trim() ?? "",
@@ -1418,17 +1293,27 @@ class CustomerEditDetailScreen extends StatelessWidget {
       landmark: editData["LAND_MARK"]?.toString().trim() ?? "",
       street: editData["STREET_NAME"]?.toString().trim() ?? "",
       road: editData["MAIN_ROAD"]?.toString().trim() ?? "",
-      requiredBottles: int.tryParse(editData["REQUIRED_BOTTLES"]?.toString().trim() ?? "") ?? 0,
-      dsrBottles: int.tryParse(editData["DSR_BOTTLES"]?.toString().trim() ?? "") ?? 0,
-      vatAmount: double.tryParse(editData["VAT_AMOUNT"]?.toString().trim() ?? "") ?? 0.0,
-      depositCount: int.tryParse(editData["DEPOSIT"]?.toString().trim() ?? "") ?? 0,
-      facilityCount: int.tryParse(editData["FACILITY"]?.toString().trim() ?? "") ?? 0,
-      hotAndCoolDispenserCount: int.tryParse(editData["HOT_AND_COOL_DISPENSOR"]?.toString().trim() ?? "") ?? 0,
+      requiredBottles:
+          int.tryParse(editData["REQUIRED_BOTTLES"]?.toString().trim() ?? "") ??
+              0,
+      dsrBottles:
+          int.tryParse(editData["DSR_BOTTLES"]?.toString().trim() ?? "") ?? 0,
+      vatAmount:
+          double.tryParse(editData["VAT_AMOUNT"]?.toString().trim() ?? "") ??
+              0.0,
+      depositCount:
+          int.tryParse(editData["DEPOSIT"]?.toString().trim() ?? "") ?? 0,
+      facilityCount:
+          int.tryParse(editData["FACILITY"]?.toString().trim() ?? "") ?? 0,
+      hotAndCoolDispenserCount: int.tryParse(
+              editData["HOT_AND_COOL_DISPENSOR"]?.toString().trim() ?? "") ??
+          0,
       salesman: customer.salesman,
       addedType: customer.addedType,
       remark: editData["REMARKS"]?.toString().trim() ?? "",
       location: editData["LOCATION"]?.toString().trim() ?? "",
       serviceDay: serviceDays,
+      buildingLocation: editData["BUILDING_LOCATION"]?.toString().trim() ?? "",
     );
     provider.updateCustomerLocally(
       oldCustomer: customer,

@@ -17996,10 +17996,6 @@ class AdminProvider with ChangeNotifier {
       customerPhoneControllers.add(TextEditingController(text: phone));
     }
 
-    if (customerPhoneControllers.isEmpty) {
-      customerPhoneControllers.add(TextEditingController());
-    }
-
     notifyListeners();
   }
 
@@ -18031,6 +18027,7 @@ class AdminProvider with ChangeNotifier {
     editData["STREET_NAME"] = customer.street;
     editData["MAIN_ROAD"] = customer.road;
     editData["LOCATION"] = customer.location;
+    editData["BUILDING_LOCATION"] = customer.buildingLocation;
     editData["SERVICE_DAY"] = customer.serviceDay.join(", ");
     editData["REQUIRED_BOTTLES"] = customer.requiredBottles.toString();
     editData["DSR_BOTTLES"] = customer.dsrBottles.toString();
@@ -18055,11 +18052,6 @@ class AdminProvider with ChangeNotifier {
     /// create controllers for alternate numbers
     for (var phone in phones) {
       customerPhoneControllers.add(TextEditingController(text: phone));
-    }
-
-    /// ensure at least one field exists
-    if (customerPhoneControllers.isEmpty) {
-      customerPhoneControllers.add(TextEditingController());
     }
 
     print("Primary Phone: ${customer.customerPhone}");
@@ -18113,6 +18105,7 @@ class AdminProvider with ChangeNotifier {
               0,
       remark: editData["REMARKS"]?.toString() ?? "",
       location: editData["LOCATION"]?.toString() ?? "",
+      buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
       serviceDay: serviceDays,
     );
 
@@ -18260,6 +18253,7 @@ class AdminProvider with ChangeNotifier {
     required String remark,
     required String location,
     required List<String> serviceDay,
+    required String buildingLocation,
   }) async {
     try {
       isUpdatingCustomer = true;
@@ -18295,6 +18289,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_ADMIN_TYPE": addedType,
         "REMARKS": remark,
         "LOCATION": location,
+        "BUILDING_LOCATION": buildingLocation,
         "DELIVERY_DAY": serviceDay,
         "FIVE_GALLON_BOTTLE": {
           "DEPOSIT": depositCount,
