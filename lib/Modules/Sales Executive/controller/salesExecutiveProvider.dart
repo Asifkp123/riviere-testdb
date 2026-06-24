@@ -8214,7 +8214,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         //   });
         // } else {
           item.price = p;
-          item.priceController.text = p.toStringAsFixed(2);
+          if (item.priceController.text != value) {
+            item.priceController.text = value;
+          }
           _syncDiscountList(item);
           calculateOrderTotalDebounced(context);
           notifyListeners();
