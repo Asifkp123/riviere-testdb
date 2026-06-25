@@ -2403,26 +2403,22 @@ class TaskListItem extends StatelessWidget {
                 //     fontSize: 13,
                 //   ),
                 // ),
-                if (task.rescheduledDate != null && task.rescheduledDate!.isNotEmpty)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // Effective Date — only show when rescheduled date exists
-                      if (task.effectiveDate != null)
-                        Text(
-                          'Date: ' + DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!),
-                          style: GoogleFonts.poppins(
-                            color: Colors.grey[600],
-                            fontWeight: FontWeight.w400,
-                            fontSize: 13,
-                          ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (task.effectiveDate != null)
+                      Text(
+                        'Date: ' + DateFormat('dd MMMM yyyy  hh:mm a').format(task.effectiveDate!),
+                        style: GoogleFonts.poppins(
+                          color: Colors.grey[600],
+                          fontWeight: FontWeight.w400,
+                          fontSize: 13,
                         ),
-                      const SizedBox(height: 4),
-
-                      // Rescheduled Date
-                      if (task.rescheduledDate != null && task.rescheduledDate!.isNotEmpty)
-
-                        Builder(
+                      ),
+                    if (task.rescheduledDate != null &&
+                        task.rescheduledDate != "-" &&
+                        task.rescheduledDate!.isNotEmpty)
+                      Builder(
                         builder: (context) {
                           // Try ISO parse first (RESCHEDULED_DATE_STR like "2026-06-23")
                           // then fallback to "dd-MM-yyyy" format
@@ -2432,20 +2428,24 @@ class TaskListItem extends StatelessWidget {
                               parsed = DateFormat('dd-MM-yyyy').parse(task.rescheduledDate!);
                             } catch (_) {}
                           }
-                          return Text(
-                            parsed != null
-                                ? 'Rescheduled: ' + DateFormat('dd MMMM yyyy').format(parsed)
-                                : '',
-                            style: GoogleFonts.poppins(
-                              color: Colors.orange[700],
-                              fontWeight: FontWeight.w500,
-                              fontSize: 13,
-                            ),
-                          );
+                          if (parsed != null) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                'Rescheduled: ' + DateFormat('dd MMMM yyyy').format(parsed),
+                                style: GoogleFonts.poppins(
+                                  color: Colors.orange[700],
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            );
+                          }
+                          return const SizedBox.shrink();
                         },
                       ),
-                    ],
-                  ),
+                  ],
+                ),
                 const SizedBox(width: 16),
 
                 // Time

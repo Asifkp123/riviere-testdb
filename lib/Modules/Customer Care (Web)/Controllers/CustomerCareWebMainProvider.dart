@@ -12303,7 +12303,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (weightA != weightB) {
         return weightA.compareTo(weightB);
       }
-      return b.sl.compareTo(a.sl); // Secondary sort by serial number descending
+      return a.sl.compareTo(b.sl); // Secondary sort by serial number ascending (latest first, matches query order)
     });
 
     filterActivityList = sortedList;

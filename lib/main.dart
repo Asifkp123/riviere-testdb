@@ -71,6 +71,7 @@ import 'Constants/connectivity_service.dart';
 import 'Constants/navigator_key.dart';
 import 'Constants/web_splashscreen.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
+import 'FORTESTING/loopScreen.dart';
 import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
@@ -529,9 +530,6 @@ class _MyAppState extends State<MyApp> {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            routes: {
-              '/advancedSearch': (context) => const AdvancedSearch(),
-            },
             navigatorKey: navigatorKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
@@ -570,7 +568,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: const SplashScreen(),
-            // home: const SplashScreenForSalesMan(),
+            // home: const SplashwScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForBranchManager(),
@@ -580,7 +578,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: LoginScreen(),
-            // home: const SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),

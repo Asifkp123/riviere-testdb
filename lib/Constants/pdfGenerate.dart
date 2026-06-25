@@ -309,12 +309,12 @@ class InvoicePDFGenerator {
                           ),
                           pw.SizedBox(height: 2),
                           pw.Text(
-                            'Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n'
-                            'Account Number: 0004269398061\n'
-                            'Swift Code: NRAKAEAK\n'
-                            'IBAN: AE330400000004269398061\n'
-                            'Bank Name: RAK bank\n'
-                            'Address: Abu Dhabi Branch',
+                            'Account Name: RIVIERE MINERAL WATER DESALINATION AND FILLING FACTORY LLc SPC\n'
+                          'Account Number: 019101090480\n'
+                          'Swift Code: BOMLAEAD\n'
+                          'IBAN: AE110330000019101090480\n'
+                          'Bank Name: Mashreg Bank PSC, P.O.Box 1250, Dubai, UAE\n'
+                          'Address: Abu-Dhabi-Main',
                             style: pw.TextStyle(font: font, fontSize: 5.5, color: PdfColors.black, lineSpacing: 1.5),
                           ),
                         ],
@@ -1666,12 +1666,12 @@ class InvoicePDFGenerator {
                       ),
                       pw.SizedBox(height: 2),
                       pw.Text(
-                        'Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n'
-                        'Account Number: 0004269398061\n'
-                        'Swift Code: NRAKAEAK\n'
-                        'IBAN: AE330400000004269398061\n'
-                        'Bank Name: RAK bank\n'
-                        'Address: Abu Dhabi Branch',
+                        'Account Name: RIVIERE MINERAL WATER DESALINATION AND FILLING FACTORY LLc SPC\n'
+                        'Account Number: 019101090480\n'
+                        'Swift Code: BOMLAEAD\n'
+                        'IBAN: AE110330000019101090480\n'
+                        'Bank Name: Mashreg Bank PSC, P.O.Box 1250, Dubai, UAE\n'
+                        'Address: Abu-Dhabi-Main',
                         style: pw.TextStyle(font: font, fontSize: 5.5, color: PdfColors.black, lineSpacing: 1.5),
                       ),
                     ],
