@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Models/ComplaintTypeModel.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../controllers/admin_controllers.dart';
+import 'allCustomersScreen.dart';
 
 class ComplaintsReportScreen extends StatelessWidget {
   ComplaintsReportScreen({super.key});
@@ -86,8 +87,8 @@ class ComplaintsReportScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                sizedBoxHT10,
                 // Filter Chips
+                sizedBoxHT10,
 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -335,7 +336,6 @@ class ComplaintsReportScreen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-
                 Padding(
                   padding: const EdgeInsets.only(
                       left: 16.0, bottom: 16.0, right: 16.0),
@@ -403,6 +403,63 @@ class ComplaintsReportScreen extends StatelessWidget {
                         }),
                       ),
                       sizedBoxWT10,
+                      Consumer<AdminProvider>(
+                        builder: (context, adminPro, child) {
+                          return SizedBox(
+                            width: 180,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: DropdownServiceAgreement(
+                                options: const [
+                                  'Staff Type',
+                                  'Sales Man',
+                                  'Sales Executive',
+                                  'Driver',
+                                  'Customer Care',
+                                ],
+                                value: adminPro.selectedStaffTypeReport,
+                                onChanged: (String? selection) {
+                                  if (selection != null) {
+                                    adminPro.setSelectedStaffTypeReport(selection);
+                                    adminPro.updateSelectedValue('');
+                                  }
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxWT10,
+                      SizedBox(
+                        width: 220,
+                        child: Consumer<AdminProvider>(
+                          builder: (context, adminPro, child) {
+                            return CustomAutocompleteCustomerReport(
+                              initialValue: adminPro.selectedCustomerNameForReport,
+                              options: adminPro.filterComplaintReportList
+                                  .map((e) => e.customerName)
+                                  .where((name) => name.isNotEmpty)
+                                  .toSet()
+                                  .toList()
+                                ..sort(),
+                              onChanged: (String value) {
+                                adminPro.setSelectedCustomerNameForReport(value);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      sizedBoxWT10,
                       Row(
                         children: [
                           Consumer2<AdminProvider, CustomerCareWebMainProvider>(
@@ -426,6 +483,8 @@ class ComplaintsReportScreen extends StatelessWidget {
                                       adPro.selectedCustomerTypeForReport,
                                   complaintType:
                                       carePro.selectedComplaintType.value?.name,
+                                  staffType: adPro.selectedStaffTypeReport,
+                                  customerName: adPro.selectedCustomerNameForReport,
                                 );
                               },
                               child: Container(
@@ -727,6 +786,8 @@ class paginationWidget extends StatelessWidget {
               routeQuery: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               complaintType: carePro.selectedComplaintType.value?.name,
+              staffType: provider.selectedStaffTypeReport,
+              customerName: provider.selectedCustomerNameForReport,
             );
           },
           onPreviousPage: () {
@@ -739,6 +800,8 @@ class paginationWidget extends StatelessWidget {
               routeQuery: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               complaintType: carePro.selectedComplaintType.value?.name,
+              staffType: provider.selectedStaffTypeReport,
+              customerName: provider.selectedCustomerNameForReport,
             );
           },
           onNextPage: (callType) {
@@ -751,6 +814,8 @@ class paginationWidget extends StatelessWidget {
               routeQuery: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               complaintType: carePro.selectedComplaintType.value?.name,
+              staffType: provider.selectedStaffTypeReport,
+              customerName: provider.selectedCustomerNameForReport,
             );
           },
           // Optional: Customize colors

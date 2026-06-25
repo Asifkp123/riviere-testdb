@@ -68,6 +68,7 @@ class CustomerDetailsModel {
   final List<FollowUpHistoryModel> followUpHistoryList;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
+  final Map<String, dynamic> oldProducts;
   final Map<String, dynamic> coupons;
   double totalAmount;
   int dsrBottles;
@@ -161,6 +162,7 @@ class CustomerDetailsModel {
     required this.followUpHistoryList,
     required this.fiveGallonBottle,
     this.products = const {},
+    this.oldProducts = const {},
     this.coupons = const {},
     this.totalAmount = 0,
     this.dsrBottles = 0,
@@ -567,6 +569,10 @@ class CustomerDetailsModel {
             plans: value.plans,
             originalPrice: value.originalPrice,
             piecesCount: value.piecesCount);
+
+
+
+
       }
     });
 
@@ -791,6 +797,17 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
+    Map<String, dynamic> oldProducts = {};
+    if (map['PRE_PRODUCTS'] != null) {
+      try {
+        final productsMap = map['PRE_PRODUCTS'] as Map<String, dynamic>;
+        productsMap.forEach((key, value) {
+          products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PRE_PRODUCTS: $e');
+      }
+    }
 
     Map<String, dynamic> petBottleProducts = {};
     if (map['PET_BOTTLE_PRODUCTS'] != null) {
@@ -904,6 +921,7 @@ class CustomerDetailsModel {
       followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
       products: products,
+      oldProducts: oldProducts,
       coupons: coupons,
       totalAmount: _toDoubleSafe(map['TOTAL_AMOUNT']),
       dsrBottles: _toIntSafe(map["DSR_BOTTLES"] ?? 0),
@@ -1034,6 +1052,7 @@ class CustomerDetailsModel {
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
+      'PRE_PRODUCTS': oldProducts,
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
       'APPROVED_FOC_BOTTLES': approvedFocBottles,
@@ -1194,9 +1213,11 @@ class ProductsModel {
       'PRODUCT_ID': productId,
       'NAME': productName,
       'PRICE': price,
+      'ORIGINAL_PRICE': originalPrice,
       'QUANTITY': quantity,
       'FOC': focCount,
       'PLAN': plans,
+      'IMAGE_URL': productImage,
       'CATEGORY': productCategory,
       'SALE_COUNT': salesCount,
       'AGREEMENT_TYPE': agreementType,
@@ -1205,6 +1226,7 @@ class ProductsModel {
       'FOC_APPROVAL_STATUS': focApprovalStatus,
       'SALE_QUANTITY': salesQty,
       'FACILITY_QUANTITY': facilityQty,
+      'PRODUCT_STATUS': productStatus,
       if (piecesCount != null) 'PIECES_COUNT': piecesCount,
     };
   }
