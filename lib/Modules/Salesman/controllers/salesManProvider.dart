@@ -5151,8 +5151,8 @@ class SalesManProvider extends ChangeNotifier {
 
   clearScheduledControllers() {
     rescheduleDate = DateTime.now();
-    selectedScheduleIndex = 0;
-    rescheduledDeliveryTime = '9:00 AM - 11:00 AM';
+    selectedScheduleIndex = -1;
+    rescheduledDeliveryTime = '';
     scheduleDeliveryDateCt.text =
         DateFormat('dd-MM-yyyy').format(DateTime.now());
     notifyListeners();
