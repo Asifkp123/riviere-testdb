@@ -3532,7 +3532,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           // Update CUSTOMER_CARE_LOGS with CUSTOMER_ID and enquiry data
           await db.collection("CUSTOMER_CARE_LOGS").doc(logId).set(
             {
-              "CALLED_STATUS": "Completed",
+              // "CALLED_STATUS": "Completed",
               "CUSTOMER_ID": customerId, // ✅ Add CUSTOMER_ID
               ...enquiryMap, // ✅ Merge all enquiry data including ADDED_BY fields
             },
@@ -3616,7 +3616,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
-      if (isFromTask == true) {
+      if (isFromTask == true && addedType != "Save") {
         addOtherCallCompletedStatus(docId);
       }
       if (addedType == "Save") {
@@ -4199,7 +4199,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("Approval request added successfully");
     }
 
-    if (isFromTask == true) {
+    if (isFromTask == true && addedType != "Save") {
       addOtherCallCompletedStatus(docId);
     }
 
@@ -5140,7 +5140,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? loginRegionId = prefs.getString('regionId');
     String? loginUserJobRole = prefs.getString('job_role');
     List<String>? staffRouteId = prefs.getStringList('routeId');
-    print("sssssssregionId ${loginRegionId!}");
     Map<String, dynamic> productsMap = {};
     Map<String, dynamic> couponMap = {};
     String newCode2 = key.replaceFirst("EN", "");
@@ -5159,6 +5158,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CUSTOMER_STATUS"] = "ACTIVE";
     enquiryMap["NEW_REGISTERED"] = "FALSE";
     enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+    enquiryMap["CALL_TYPE_STATUS"] = "COMPLETED";
+    enquiryMap["CALLED_STATUS"] = "Completed";
 
     enquiryMap["RECENTLY_ADDED"] = "YES";
     enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
@@ -5309,11 +5310,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           .set(enquiryMap, SetOptions(merge: true));
       await db
           .collection("CUSTOMER_CARE_LOGS")
-          .doc(newCode)
+          .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
       await db
           .collection("CUSTOMER_LOGS")
-          .doc(newCode)
+          .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
 
       // Add coupons to COUPONS subcollection SINS
@@ -5348,11 +5349,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           .set(enquiryMap, SetOptions(merge: true));
       await db
           .collection("CUSTOMER_CARE_LOGS")
-          .doc(customerId)
+          .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
       await db
           .collection("CUSTOMER_LOGS")
-          .doc(customerId)
+          .doc(key)
           .set(enquiryMap, SetOptions(merge: true));
 
       // Add coupons to COUPONS subcollection
@@ -6088,6 +6089,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     final Map<String, dynamic> taskMap = {
       "CALLED_STATUS": "Completed",
       "CALL_TYPE_STATUS": "COMPLETED",
+      "CUSTOMER_STATUS": "ACTIVE",
       "TASK_COMPLETED_BY": userName ?? "",
       "TASK_COMPLETED_BY_ID": userId ?? "",
       "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
@@ -6118,6 +6120,36 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc(taskId)
           .set(taskMap, SetOptions(merge: true));
     }
+
+    // Check and update ENQUIRIES
+    final queryEnq = await db.collection("ENQUIRIES").doc(taskId).get();
+    if (queryEnq.exists) {
+      await db
+          .collection("ENQUIRIES")
+          .doc(taskId)
+          .set(taskMap, SetOptions(merge: true));
+    }
+
+    // Check and update CUSTOMERS
+    String newCode = taskId.replaceFirst("CCE", "").replaceFirst("EN", "");
+    String customerId = "CT$newCode";
+
+    final queryCust = await db.collection("CUSTOMERS").doc(customerId).get();
+    if (queryCust.exists) {
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(taskMap, SetOptions(merge: true));
+    }
+
+    final queryCcCust = await db.collection("CUSTOMERS").doc(newCode).get();
+    if (queryCcCust.exists) {
+      await db
+          .collection("CUSTOMERS")
+          .doc(newCode)
+          .set(taskMap, SetOptions(merge: true));
+    }
+
     notifyListeners();
   }
 
