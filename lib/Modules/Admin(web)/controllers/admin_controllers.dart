@@ -29478,6 +29478,8 @@ class AdminProvider with ChangeNotifier {
       fromDate: fromCustomerReportDate,
       toDate: toCustomerReportDate,
       consumptionStatus: showConsumptionStatus,
+      staffType: selectedStaffTypeReport,
+      staffName: selectedValueforreport,
     );
     notifyListeners();
   }
@@ -29512,6 +29514,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
   }) {
     return (queryText != null && queryText.trim().isNotEmpty) ||
         (fromPetFoc != null && fromPetFoc != "") ||
@@ -29524,7 +29528,9 @@ class AdminProvider with ChangeNotifier {
         (mFoc != null && mFoc != "MFOC") ||
         (productCategory != null && productCategory != "Product") ||
         (fromDate != null && toDate != null) ||
-        (consumptionStatus == true);
+        (consumptionStatus == true) ||
+        (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) ||
+        (staffName != null && staffName.trim().isNotEmpty);
   }
 
   Future<void> fetchInitialCustomerConsumptionReport({
@@ -29541,6 +29547,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
   }) async {
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
@@ -29560,6 +29568,8 @@ class AdminProvider with ChangeNotifier {
         consumptionStatus: consumptionStatus,
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
+        staffType: staffType,
+        staffName: staffName,
       );
 
       if (!hasFilters) {
@@ -29587,6 +29597,8 @@ class AdminProvider with ChangeNotifier {
           mFoc: mFoc,
           foc: foc,
           consumptionStatus: consumptionStatus,
+          staffType: staffType,
+          staffName: staffName,
           page: 0,
         );
 
@@ -29631,6 +29643,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
   }) async {
     if (!isUsingAlgoliaForCustomerConsumptionReport) return;
     if (pageIndex < 0 || pageIndex >= customerConsumptionReportTotalPages)
@@ -29673,6 +29687,8 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         consumptionStatus: consumptionStatus,
+        staffType: staffType,
+        staffName: staffName,
       );
 
       assignSerialNumbersCustomerConsumptionReport(
@@ -29711,6 +29727,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
     int page = 0,
     bool isForExcel = false,
   }) async {
@@ -29729,6 +29747,8 @@ class AdminProvider with ChangeNotifier {
             ? null
             : serviceDay,
         'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty) ? null : staffType,
+        'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
       };
 
       List<String> filtersList = [];
@@ -29930,6 +29950,8 @@ class AdminProvider with ChangeNotifier {
     selectedServiceDayForReport = 'Service Day';
     toCustomerReportDate = null;
     showConsumptionStatus = false;
+    selectedStaffTypeReport = "Staff Type";
+    selectedValueforreport = "";
     filterCustomerConsumptionReportList.clear();
     notifyListeners();
   }
@@ -29960,6 +29982,8 @@ class AdminProvider with ChangeNotifier {
           fromDate: fromCustomerReportDate,
           toDate: toCustomerReportDate,
           consumptionStatus: showConsumptionStatus,
+          staffType: selectedStaffTypeReport,
+          staffName: selectedValueforreport,
           page: currentPage,
           isForExcel: true,
         );

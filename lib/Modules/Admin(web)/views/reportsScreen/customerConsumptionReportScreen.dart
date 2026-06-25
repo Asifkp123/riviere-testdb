@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart'
 
 import '../../../Customer Care (Web)/modalClass/modals.dart';
 import '../../controllers/admin_controllers.dart';
+import 'allCustomersScreen.dart';
 
 class CustomerConsumptionReportScreen extends StatelessWidget {
   CustomerConsumptionReportScreen({super.key});
@@ -359,13 +360,15 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Filter Row 1
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                              child: Row(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Wrap(
+                                spacing: 12,
+                                runSpacing: 12,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Container(
-                                    width: MediaQuery.of(context).size.width / 7,
+                                    width: width / 7,
                                     decoration: BoxDecoration(
                                       borderRadius: const BorderRadius.all(
                                         Radius.circular(30.0),
@@ -403,250 +406,113 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT10,
-                                  Expanded(
-                                    flex: 18,
-                                    child: Row(
-                                      children: [
-                                        Consumer<AdminProvider>(
-                                          builder: (context, adminPro, _) {
-                                            return GestureDetector(
-                                              onTap: () async {
-                                                adminPro.selectCustomerReportDateFilter(context);
-                                              },
-                                              child: Container(
-                                                width: 220,
-                                                padding: const EdgeInsets.symmetric(
-                                                  vertical: 12,
-                                                  horizontal: 16,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(30),
-                                                  color: Colors.white,
-                                                  border: Border.all(color: Colors.grey),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: Colors.grey.withOpacity(0.5),
-                                                      spreadRadius: 1,
-                                                      blurRadius: 2,
-                                                      offset: const Offset(0, 1),
-                                                    ),
-                                                  ],
-                                                ),
-                                                child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text(
-                                                      adminPro.fromCustomerReportDate != null &&
-                                                          adminPro.toCustomerReportDate != null
-                                                          ? (DateFormat('dd-MM-yyyy').format(
-                                                          adminPro.fromCustomerReportDate!) ==
-                                                          DateFormat('dd-MM-yyyy')
-                                                              .format(adminPro.toCustomerReportDate!)
-                                                          ? DateFormat('dd-MM-yyyy')
-                                                          .format(adminPro.fromCustomerReportDate!)
-                                                          : '${DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)}')
-                                                          : 'Select Date Range',
-                                                      style: const TextStyle(
-                                                        fontSize: 15,
-                                                        color: grey5454,
-                                                      ),
-                                                      textAlign: TextAlign.center,
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 5),
-                                                  const Icon(
-                                                    Icons.calendar_month,
+                                  Consumer<AdminProvider>(
+                                    builder: (context, adminPro, _) {
+                                      return GestureDetector(
+                                        onTap: () async {
+                                          adminPro.selectCustomerReportDateFilter(context);
+                                        },
+                                        child: Container(
+                                          width: 220,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                            horizontal: 16,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            color: Colors.white,
+                                            border: Border.all(color: Colors.grey),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  adminPro.fromCustomerReportDate != null &&
+                                                      adminPro.toCustomerReportDate != null
+                                                      ? (DateFormat('dd-MM-yyyy').format(
+                                                      adminPro.fromCustomerReportDate!) ==
+                                                      DateFormat('dd-MM-yyyy')
+                                                          .format(adminPro.toCustomerReportDate!)
+                                                      ? DateFormat('dd-MM-yyyy')
+                                                      .format(adminPro.fromCustomerReportDate!)
+                                                      : '${DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)}')
+                                                      : 'Select Date Range',
+                                                  style: const TextStyle(
+                                                    fontSize: 15,
                                                     color: grey5454,
-                                                    size: 24,
                                                   ),
-                                                ],
-                                              ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                        const SizedBox(width: 16.0),
-                                        Expanded(
-                                          flex: 1,
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(30),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 1),
+                                                  textAlign: TextAlign.center,
+                                                  overflow: TextOverflow.ellipsis,
                                                 ),
-                                              ],
-                                            ),
-                                            child: DropdownButtonExample(
-                                              options: adminPro.regionListForRepost,
-                                              initialValue: adminPro.selectedRegionForCustomerReport,
-                                              onChanged: (region) => adminPro.onRegionChangedServiceAgreement(region),
-                                            ),
+                                              ),
+                                              const SizedBox(width: 5),
+                                              const Icon(
+                                                Icons.calendar_month,
+                                                color: grey5454,
+                                                size: 24,
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        const SizedBox(width: 16.0),
-                                        Expanded(
-                                          flex: 1,
-                                          child: CustomAutocomplete(
-                                            key: ValueKey(adminPro.selectedRegionForCustomerReport),
-                                            showTitle: false,
-                                            onChanged: (v) {
-                                              if (v != null && v.isNotEmpty) {
-                                                adminPro.setSelectedRouteForCustomerReport(v);
-                                              } else {
-                                                adminPro.setSelectedRouteForCustomerReport('Route');
-                                              }
-                                            },
-                                            title: "",
-                                            hintText: "Routes",
-                                            hintTextSize: 14,
-                                            hintTextColor: black1111,
-                                            options: adminPro.getRoutesByRegion(context, adminPro.selectedRegionForCustomerReport),
-                                            onSelected: (String? selection) {
-                                              if (selection != null) {
-                                                adminPro.setSelectedRouteForCustomerReport(selection);
-                                              }
-                                            },
-                                            borderRadius: 30,
-                                            borderColor: grey9B9B,
-                                            showShadow: true,
-                                            titleStyle: const TextStyle(color: black1111, fontWeight: FontWeight.w500, fontSize: 14),
-                                          ),
+                                      );
+                                    },
+                                  ),
+                                  Container(
+                                    width: width / 8.7,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
                                         ),
                                       ],
                                     ),
+                                    child: DropdownButtonExample(
+                                      options: adminPro.regionListForRepost,
+                                      initialValue: adminPro.selectedRegionForCustomerReport,
+                                      onChanged: (region) => adminPro.onRegionChangedServiceAgreement(region),
+                                    ),
                                   ),
-
-                                  const SizedBox(width: 10.0),
-                                  Consumer<AdminProvider>(builder: (context, adPro, _) {
-                                    return InkWell(
-                                      onTap: () {
-
-                                        adPro.fetchInitialCustomerConsumptionReport(
-                                            fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-
-                                            productCategory: adPro.selectedProductFilter,
-                                            fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-
-                                            foc: adPro.selectedFocForReport,
-                                            mFoc: adPro.selectedMFocForReport,
-                                            queryText: adPro
-                                                .customerConsumptionReportSearchQuery
-                                                .text,
-                                            customerTypeQuery:
-                                                adPro.selectedCustomerTypeForReport,
-                                            regionQuery:
-                                                adPro.selectedRegionForCustomerReport,
-                                            routeQuery: adPro.selectedRouteNoForReport,
-                                            serviceDay:
-                                                adPro.selectedServiceDayForReport,
-                                            fromDate: adPro.fromCustomerReportDate,
-                                            toDate: adPro.toCustomerReportDate,
-                                            consumptionStatus:
-                                                adPro.showConsumptionStatus);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12, horizontal: 15),
-                                        decoration: BoxDecoration(
-                                            color: blue3F9D,
-                                            borderRadius: BorderRadius.circular(27)),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(
-                                              Icons.search,
-                                              color: whiteFFFF,
-                                            ),
-                                            sizedBoxWT5,
-                                            const Text_Widget(
-                                              text: 'Search',
-                                              fontSize: 15,
-                                              fontweight: FontWeight.w500,
-                                              color: whiteF4F4,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                  const SizedBox(width: 10.0),
-                                  Consumer<AdminProvider>(builder: (context, adPro, _) {
-                                    return InkWell(
-                                      onTap: () {
-                                        adPro
-                                            .clearCustomerConsumptionReportModelReports();
-                                      },
-                                      child: Container(
-                                          height: 50,
-                                          width: 50,
-                                          padding: const EdgeInsets.all(10),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: grey),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Center(
-                                            child: Icon(
-                                              Icons.replay,
-                                              size: 30,
-                                              color: black0000,
-                                            ),
-                                          )),
-                                    );
-                                  }),
-                                  const SizedBox(width: 10.0),
-                                  Consumer<AdminProvider>(builder: (context, adminPro, _) {
-                                    if(adminPro.isDownlodeCunsumptionExcel){
-                                      return const Center(child: Padding(
-                                        padding: EdgeInsets.all(8.0),
-                                        child: CircularProgressIndicator(),
-                                      ));
-                                    }
-                                    return InkWell(
-                                      onTap: () {
-                                        if (adminPro.filterCustomerConsumptionReportList
-                                            .isNotEmpty) {
-                                          adminPro
-                                              .downloadFilteredCustomerConsumptionReportModelReportAsExcel();
+                                  SizedBox(
+                                    width: 180,
+                                    child: CustomAutocomplete(
+                                      key: ValueKey(adminPro.selectedRegionForCustomerReport),
+                                      showTitle: false,
+                                      onChanged: (v) {
+                                        if (v != null && v.isNotEmpty) {
+                                          adminPro.setSelectedRouteForCustomerReport(v);
+                                        } else {
+                                          adminPro.setSelectedRouteForCustomerReport('Route');
                                         }
                                       },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12, horizontal: 12),
-                                        decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius: BorderRadius.circular(30),
-                                            border: Border.all(color: blue3F9D)),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Image.asset(
-                                              'assets/icons/excel.png',
-                                              scale: 4,
-                                              color: blue3F9D,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ],
-                              ),
-                            ),
-                            sizedBoxHT10,
-                            // Filter Row 2
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                  left: 16.0, bottom: 16.0, right: 16.0),
-                              child: Row(
-                                children: [
-
+                                      title: "",
+                                      hintText: "Routes",
+                                      hintTextSize: 14,
+                                      hintTextColor: black1111,
+                                      options: adminPro.getRoutesByRegion(context, adminPro.selectedRegionForCustomerReport),
+                                      onSelected: (String? selection) {
+                                        if (selection != null) {
+                                          adminPro.setSelectedRouteForCustomerReport(selection);
+                                        }
+                                      },
+                                      borderRadius: 30,
+                                      borderColor: grey9B9B,
+                                      showShadow: true,
+                                      titleStyle: const TextStyle(color: black1111, fontWeight: FontWeight.w500, fontSize: 14),
+                                    ),
+                                  ),
                                   SizedBox(
                                       width: width / 8.7,
                                       child: Container(
@@ -678,7 +544,60 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                               }
                                             }),
                                       )),
-                                  sizedBoxWT10,
+                                  SizedBox(
+                                    width: 180,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius:
+                                        BorderRadius.circular(30),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey
+                                                .withOpacity(0.5),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: DropdownServiceAgreement(
+                                        options: const [
+                                          'Staff Type',
+                                          'SALES MAN',
+                                          'SALES EXECUTIVE',
+                                          'DRIVER',
+                                        ],
+                                        value: adminPro
+                                            .selectedStaffTypeReport,
+                                        onChanged: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelectedStaffTypeReport(selection);
+                                            adminPro.updateSelectedValue('');
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 220,
+                                    child: CustomAutocompleteCustomerReport(
+                                      initialValue: adminPro
+                                          .selectedValueforreport,
+                                      options: adminPro
+                                          .filterCustomerConsumptionReportList
+                                          .map((e) => e.customerName)
+                                          .where((name) => name.isNotEmpty)
+                                          .toSet()
+                                          .toList()
+                                        ..sort(),
+                                      onChanged: (String value) {
+                                        adminPro
+                                            .setSelectedCustomerNameForReport(
+                                            value);
+                                      },
+                                    ),
+                                  ),
+
                                   SizedBox(
                                       width: width / 8.7,
                                       child: Container(
@@ -713,27 +632,26 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                               }
                                             }),
                                       )),
-                                  sizedBoxWT10,
-                                  // Container(
-                                  //   width: width / 8.7,
-                                  //   decoration: BoxDecoration(
-                                  //     borderRadius: BorderRadius.circular(30),
-                                  //     boxShadow: [
-                                  //       BoxShadow(
-                                  //         color: Colors.grey.withOpacity(0.5),
-                                  //         spreadRadius: 1,
-                                  //         blurRadius: 2,
-                                  //         offset: const Offset(0, 1),
-                                  //       ),
-                                  //     ],
-                                  //   ),
-                                  //   child: DropdownButtonExample(
-                                  //     options: adminPro.focListForReport,
-                                  //     initialValue: adminPro.selectedFocForReport,
-                                  //     onChanged: (value) =>
-                                  //         adminPro.onFocChanged(value),
-                                  //   ),
-                                  // ),
+                                  Container(
+                                    width: width / 8.7,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: DropdownButtonExampleNew(
+                                      options: adminPro.productFilterList,
+                                      initialValue: adminPro.selectedProductFilter,
+                                      onChanged: (value) =>
+                                          adminPro.onPdtChanged(value),
+                                    ),
+                                  ),
                                   GestureDetector(
                                     onTap: () {
                                       adminPro.toggleFoc();
@@ -762,6 +680,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                         adminPro.toCustomerReportDate,
                                         consumptionStatus:
                                         adminPro.showConsumptionStatus,
+                                        staffType: adminPro.selectedStaffTypeReport,
+                                        staffName: adminPro.selectedValueforreport,
                                       );
                                     },
                                     child: Container(
@@ -796,27 +716,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT10,
-                                  // Container(
-                                  //   width: width / 8.7,
-                                  //   decoration: BoxDecoration(
-                                  //     borderRadius: BorderRadius.circular(30),
-                                  //     boxShadow: [
-                                  //       BoxShadow(
-                                  //         color: Colors.grey.withOpacity(0.5),
-                                  //         spreadRadius: 1,
-                                  //         blurRadius: 2,
-                                  //         offset: const Offset(0, 1),
-                                  //       ),
-                                  //     ],
-                                  //   ),
-                                  //   child: DropdownButtonExample(
-                                  //     options: adminPro.mFocListForReport,
-                                  //     initialValue: adminPro.selectedMFocForReport,
-                                  //     onChanged: (value) =>
-                                  //         adminPro.onMFocChanged(value),
-                                  //   ),
-                                  // ),
                                   GestureDetector(
                                     onTap: () {
                                       adminPro.toggleMFoc();
@@ -845,6 +744,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                         adminPro.toCustomerReportDate,
                                         consumptionStatus:
                                         adminPro.showConsumptionStatus,
+                                        staffType: adminPro.selectedStaffTypeReport,
+                                        staffName: adminPro.selectedValueforreport,
                                       );
                                     },
                                     child: Container(
@@ -879,28 +780,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  sizedBoxWT10,
-                                  Container(
-                                    width: width / 8.7,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExampleNew(
-                                      options: adminPro.productFilterList,
-                                      initialValue: adminPro.selectedProductFilter,
-                                      onChanged: (value) =>
-                                          adminPro.onPdtChanged(value),
-                                    ),
-                                  ),
-                                  SizedBox(width: 5,),
                                   GestureDetector(
                                     onTap: () {
                                       adminPro.setPetBottle();
@@ -923,10 +802,12 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           fromDate: adminPro.fromCustomerReportDate,
                                           toDate: adminPro.toCustomerReportDate,
                                           consumptionStatus:
-                                          adminPro.showConsumptionStatus);
+                                          adminPro.showConsumptionStatus,
+                                          staffType: adminPro.selectedStaffTypeReport,
+                                          staffName: adminPro.selectedValueforreport);
                                     },
                                     child: Container(
-                                    width:180,
+                                      width:180,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 15),
                                       decoration: BoxDecoration(
@@ -955,14 +836,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 15),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
                                   Consumer<AdminProvider>(
                                       builder: (context, adminPro, child) {
 
@@ -988,7 +861,9 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                               fromDate: adminPro.fromCustomerReportDate,
                                               toDate: adminPro.toCustomerReportDate,
                                               consumptionStatus:
-                                              adminPro.showConsumptionStatus);
+                                              adminPro.showConsumptionStatus,
+                                              staffType: adminPro.selectedStaffTypeReport,
+                                              staffName: adminPro.selectedValueforreport);
                                         },
                                         child: Container(
                                           width:180,
@@ -1022,7 +897,120 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       );
                                     }
                                   ),
-                                  SizedBox(width: 10,)
+                                  Consumer<AdminProvider>(builder: (context, adPro, _) {
+                                    return InkWell(
+                                      onTap: () {
+
+                                        adPro.fetchInitialCustomerConsumptionReport(
+                                            fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+
+                                            productCategory: adPro.selectedProductFilter,
+                                            fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+
+                                            foc: adPro.selectedFocForReport,
+                                            mFoc: adPro.selectedMFocForReport,
+                                            queryText: adPro
+                                                .customerConsumptionReportSearchQuery
+                                                .text,
+                                            customerTypeQuery:
+                                                adPro.selectedCustomerTypeForReport,
+                                            regionQuery:
+                                                adPro.selectedRegionForCustomerReport,
+                                            routeQuery: adPro.selectedRouteNoForReport,
+                                            serviceDay:
+                                                adPro.selectedServiceDayForReport,
+                                            fromDate: adPro.fromCustomerReportDate,
+                                            toDate: adPro.toCustomerReportDate,
+                                            consumptionStatus:
+                                                adPro.showConsumptionStatus,
+                                            staffType: adPro.selectedStaffTypeReport,
+                                            staffName: adPro.selectedValueforreport);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12, horizontal: 15),
+                                        decoration: BoxDecoration(
+                                            color: blue3F9D,
+                                            borderRadius: BorderRadius.circular(27)),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Icon(
+                                              Icons.search,
+                                              color: whiteFFFF,
+                                            ),
+                                            sizedBoxWT5,
+                                            const Text_Widget(
+                                              text: 'Search',
+                                              fontSize: 15,
+                                              fontweight: FontWeight.w500,
+                                              color: whiteF4F4,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                  Consumer<AdminProvider>(builder: (context, adPro, _) {
+                                    return InkWell(
+                                      onTap: () {
+                                        adPro
+                                            .clearCustomerConsumptionReportModelReports();
+                                      },
+                                      child: Container(
+                                          height: 50,
+                                          width: 50,
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: grey),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Center(
+                                            child: Icon(
+                                              Icons.replay,
+                                              size: 30,
+                                              color: black0000,
+                                            ),
+                                          )),
+                                    );
+                                  }),
+                                  Consumer<AdminProvider>(builder: (context, adminPro, _) {
+                                    if(adminPro.isDownlodeCunsumptionExcel){
+                                      return const Center(child: Padding(
+                                        padding: EdgeInsets.all(8.0),
+                                        child: CircularProgressIndicator(),
+                                      ));
+                                    }
+                                    return InkWell(
+                                      onTap: () {
+                                        if (adminPro.filterCustomerConsumptionReportList
+                                            .isNotEmpty) {
+                                          adminPro
+                                              .downloadFilteredCustomerConsumptionReportModelReportAsExcel();
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12, horizontal: 12),
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(30),
+                                            border: Border.all(color: blue3F9D)),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              'assets/icons/excel.png',
+                                              scale: 4,
+                                              color: blue3F9D,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }),
                                 ],
                               ),
                             ),
@@ -1033,10 +1021,17 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 16),
                                 child: _buildDataTable(
                                     headingsForCustomerConsumption,
-                                    adminPro.filterCustomerConsumptionReportList,
+                                    adminPro.selectedCustomerNameForReport.isEmpty
+                                        ? adminPro.filterCustomerConsumptionReportList
+                                        : adminPro.filterCustomerConsumptionReportList
+                                            .where((customer) =>
+                                                customer.customerName ==
+                                                adminPro.selectedCustomerNameForReport)
+                                            .toList(),
                                     context),
                               ),
                             ),
+
                           ],
                         );
                       },
@@ -1098,7 +1093,9 @@ class PaginationConsumptionWidget extends StatelessWidget {
                 mFoc: provider.selectedMFocForReport,
                 fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
-                consumptionStatus: provider.showConsumptionStatus);
+                consumptionStatus: provider.showConsumptionStatus,
+                staffType: provider.selectedStaffTypeReport,
+                staffName: provider.selectedValueforreport);
           },
           onPreviousPage: () {
             provider.fetchCustomerConsumptionReportAtPage(
@@ -1117,7 +1114,9 @@ class PaginationConsumptionWidget extends StatelessWidget {
                 mFoc: provider.selectedMFocForReport,
                 fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
-                consumptionStatus: provider.showConsumptionStatus);
+                consumptionStatus: provider.showConsumptionStatus,
+                staffType: provider.selectedStaffTypeReport,
+                staffName: provider.selectedValueforreport);
           },
           onNextPage: (callType) {
             provider.fetchCustomerConsumptionReportAtPage(
@@ -1134,7 +1133,9 @@ class PaginationConsumptionWidget extends StatelessWidget {
                 mFoc: provider.selectedMFocForReport,
                 fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
-                consumptionStatus: provider.showConsumptionStatus);
+                consumptionStatus: provider.showConsumptionStatus,
+                staffType: provider.selectedStaffTypeReport,
+                staffName: provider.selectedValueforreport);
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
