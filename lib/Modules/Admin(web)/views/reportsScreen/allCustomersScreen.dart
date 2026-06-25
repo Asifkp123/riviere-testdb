@@ -358,6 +358,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                               'Sales Man',
                                               'Sales Executive',
                                               'Driver',
+                                              'Customer Care',
                                             ],
                                             value: adminPro
                                                 .selectedStaffTypeReport,
