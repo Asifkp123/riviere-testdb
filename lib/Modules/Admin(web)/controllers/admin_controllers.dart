@@ -30309,6 +30309,8 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffName,
+
   }) {
     return [
       queryText,
@@ -30320,6 +30322,7 @@ class AdminProvider with ChangeNotifier {
       buildingNumber,
       fromDate,
       toDate,
+      staffName,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -30334,6 +30337,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? staffName,
   }) async {
     isLoadingDepositReport = true;
     notifyListeners();
@@ -30351,6 +30355,9 @@ class AdminProvider with ChangeNotifier {
         buildingNumber: buildingNumber,
         fromDate: fromDate,
         toDate: toDate,
+
+        staffName: staffName,
+
       );
 
       if (fromDate == null || toDate == null) {
@@ -30376,6 +30383,8 @@ class AdminProvider with ChangeNotifier {
           buildingNumberQuery: buildingNumber,
           staffType: staffType,
           page: 0,
+          staffName: staffName,
+
         );
 
         assignSerialNumbersDepositReport(results, start: 1);
@@ -30401,7 +30410,10 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
-  }) async {
+        String? staffName,
+
+
+      }) async {
     if (!isUsingAlgoliaForDepositReport) return;
     if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
 
@@ -30421,6 +30433,8 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         staffType: staffType,
+        staffName: staffName,
+
       );
 
       assignSerialNumbersDepositReport(
@@ -30454,6 +30468,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? staffName,
+
     int page = 0,
   }) async {
     print("building   " + buildingNameQuery!);
@@ -30476,6 +30492,8 @@ class AdminProvider with ChangeNotifier {
             (buildingNameQuery == '' || buildingNameQuery!.trim().isEmpty)
                 ? null
                 : buildingNameQuery,
+        'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
+
         'BUILDING_NUMBER':
             (buildingNumberQuery == '' || buildingNumberQuery!.trim().isEmpty)
                 ? null
