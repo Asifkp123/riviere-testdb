@@ -233,6 +233,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
   String staffId="";
   String staffName="";
+  String staffFirstName="";
   String staffPhone= "";
   String staffRegion= "";
   String staffRegionId="";
@@ -393,7 +394,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     print("salesman phone ${phoneNumber!}");
-    staffId = staffName = staffPhone = staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
+    staffId = staffName = staffFirstName = staffPhone = staffRegion = staffRegionId = staffEmployeeId = staffDesignation = "";
     staffRoute = "";
     staffRouteId = [];
 
@@ -418,6 +419,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     staffId = map["STAFF_ID"] ?? "";
     staffName = map["STAFF_NAME"] ?? "";
+    staffFirstName = map["FIRST_NAME"]?.toString().trim() ?? "";
     staffPhone = map["STAFF_PHONE_NUMBER"] ?? "";
     staffRegion = map["STAFF_REGION"] ?? "";
     staffRegionId = map["STAFF_REGION_ID"] ?? "";
@@ -437,6 +439,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       prefs.setString('commonPhoneNumber', phoneNumber),
       prefs.setString('userId', staffId),
       prefs.setString('userName', staffName),
+      prefs.setString('firstName', staffFirstName),
       prefs.setString('region', staffRegion),
       prefs.setString('regionId', staffRegionId),
       prefs.setString('section', staffSection),

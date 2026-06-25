@@ -3,8 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
-
-
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
 import '../../../Salesman/controllers/authProviderForSalesMan.dart';
@@ -62,13 +60,20 @@ class ProfileScreenForDriver extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      userName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
+                    Consumer<AuthProviderForDriver>(
+                      builder: (context, authPro, child) {
+                        String nameToShow = authPro.driverFirstName.isNotEmpty
+                            ? authPro.driverFirstName
+                            : userName;
+                        return Text(
+                          nameToShow,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        );
+                      },
                     ),
                     Text(
                       userPhone,
@@ -103,11 +108,10 @@ class ProfileScreenForDriver extends StatelessWidget {
                     ]),
                     builder: (context, snapshot) {
                       if (snapshot.hasData) {
-        
                         final section = snapshot.data![0] as String?;
                         final prefs = snapshot.data![1] as Map<String, dynamic>;
                         final phone = prefs["SM_phoneNumber"];
-        
+
                         if (phone != null) {
                           return const SizedBox.shrink();
                         }
@@ -116,35 +120,34 @@ class ProfileScreenForDriver extends StatelessWidget {
                         width: 150,
                         child: Consumer<AuthProviderForDriver>(
                             builder: (context15, authProSe, child) {
-                              return ElevatedButton(
-                                onPressed: () {
-                                  authProSe.logOutAlert(context);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: Colors.red,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
-                                    side: const BorderSide(color: Colors.red),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                ),
-                                child: const Text(
-                                  'Logout',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              );
-                            }),
+                          return ElevatedButton(
+                            onPressed: () {
+                              authProSe.logOutAlert(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.red,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                                side: const BorderSide(color: Colors.red),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            child: const Text(
+                              'Logout',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          );
+                        }),
                       );
                     },
                   );
                 },
               ),
-        
               const SizedBox(height: 20),
               Consumer<AuthProviderForDriver>(
                   builder: (context12, value2, child) {

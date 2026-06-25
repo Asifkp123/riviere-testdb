@@ -9,12 +9,16 @@ import '../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../controllers/authProviderForSalesMan.dart';
 
 class ProfileScreenForSalesMan extends StatelessWidget {
-  String userId,userPhone,userName;
-  ProfileScreenForSalesMan({Key? key,required this.userId,required this.userPhone,required this.userName,}) : super(key: key);
+  String userId, userPhone, userName;
+  ProfileScreenForSalesMan({
+    Key? key,
+    required this.userId,
+    required this.userPhone,
+    required this.userName,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-
     return SafeArea(
       child: Scaffold(
         backgroundColor: whiteF7F7,
@@ -57,13 +61,20 @@ class ProfileScreenForSalesMan extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        userName,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
-                        ),
+                      Consumer<AuthProviderForSalesMan>(
+                        builder: (context, authPro, child) {
+                          String nameToShow = authPro.staffFirstName.isNotEmpty
+                              ? authPro.staffFirstName
+                              : userName;
+                          return Text(
+                            nameToShow,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          );
+                        },
                       ),
                       Text(
                         userPhone,
@@ -74,18 +85,18 @@ class ProfileScreenForSalesMan extends StatelessWidget {
                         ),
                       ),
                       Consumer<AuthProviderForSalesMan>(
-                          builder: (context23,authPro,child) {
-                            return authPro.staffEmployeeId.isNotEmpty?
-                              Text(
-                              'Emp ID:${authPro.staffEmployeeId}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w400,
-                                fontSize: 16,
-                                color: Colors.black,
-                              ),
-                            ):const SizedBox.shrink();
-                          }
-                      ),
+                          builder: (context23, authPro, child) {
+                        return authPro.staffEmployeeId.isNotEmpty
+                            ? Text(
+                                'Emp ID:${authPro.staffEmployeeId}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 16,
+                                  color: Colors.black,
+                                ),
+                              )
+                            : const SizedBox.shrink();
+                      }),
                     ],
                   ),
                 ),
@@ -93,49 +104,46 @@ class ProfileScreenForSalesMan extends StatelessWidget {
                 SizedBox(
                   width: 150,
                   child: Consumer<AuthProviderForSalesMan>(
-                      builder: (context15,authProSe,child) {
-                        return ElevatedButton(
-                          onPressed: () {
-                            authProSe.logOutAlert(context);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Colors.red,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              side: const BorderSide(color: Colors.red),
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          child: const Text(
-                            'Logout',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        );
-                      }
-                  ),
+                      builder: (context15, authProSe, child) {
+                    return ElevatedButton(
+                      onPressed: () {
+                        authProSe.logOutAlert(context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.red,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: const BorderSide(color: Colors.red),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: const Text(
+                        'Logout',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 const SizedBox(height: 20),
                 Consumer<AuthProviderForSalesMan>(
-                    builder: (context12,value2,child) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          "App version ${value2.currentVersion}",
-                          style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              height: 2,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black87
-                          ),
-                        ),
-                      );
-                    }
-                ),
+                    builder: (context12, value2, child) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      "App version ${value2.currentVersion}",
+                      style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          height: 2,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87),
+                    ),
+                  );
+                }),
                 const SizedBox(height: 15),
               ],
             ),

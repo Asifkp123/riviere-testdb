@@ -653,6 +653,9 @@ class StaffListPage extends StatelessWidget {
                                             staff.staffRoute.join(", ");
                                         adminPro.staffNameController.text =
                                             staff.staffName;
+                                        List<String> parts = staff.staffName.trim().split(' ');
+                                        adminPro.staffFirstNameController.text = parts.isNotEmpty ? parts.first : '';
+                                        adminPro.staffLastNameController.text = parts.length > 1 ? parts.sublist(1).join(' ') : '';
                                         adminPro.staffPhoneNumberController
                                             .text = staff.staffPhoneNumber;
                                         adminPro.staffWhatsappController.text =

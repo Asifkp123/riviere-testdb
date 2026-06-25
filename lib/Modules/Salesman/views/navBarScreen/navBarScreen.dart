@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
@@ -156,17 +157,24 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: context.width * 0.32),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Text_Widget(
-                          text: widget.userName,
-                          fontSize: 12.33,
-                          fontweight: FontWeight.w600,
-                          color: blue3F9D,
-                        ),
-                      ),
+                    Consumer<AuthProviderForSalesMan>(
+                      builder: (context, authPro, child) {
+                        String nameToShow = authPro.staffFirstName.isNotEmpty
+                            ? authPro.staffFirstName
+                            : widget.userName;
+                        return ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: context.width * 0.32),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Text_Widget(
+                              text: nameToShow,
+                              fontSize: 12.33,
+                              fontweight: FontWeight.w600,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(
                       height: 3,

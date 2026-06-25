@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -116,7 +117,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                 fontSize: width / 120)),
                                       ),
                                       SizedBox(
-                                        width: width / 7.5,
+                                        width: width / 6.5,
                                         child: Row(
                                           mainAxisAlignment:
                                           MainAxisAlignment.start,
@@ -215,7 +216,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                               4: FixedColumnWidth(width / 10),
                                               5: FixedColumnWidth(width / 10),
                                               6: FixedColumnWidth(width / 7),
-                                              7: FixedColumnWidth(width / 7.5),
+                                              7: FixedColumnWidth(width / 6.5),
                                               8: FixedColumnWidth(width / 9),
                                             },
                                             children: List.generate(
@@ -301,8 +302,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                                   child: Center(
                                                                     child:
                                                                     Text_Widget(
-                                                                      text: activity
-                                                                          .correspondedStatus,
+                                                                      text: _getStatusText(activity),
                                                                       fontSize:
                                                                       width /
                                                                           135,
@@ -329,8 +329,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                                             () {},
                                                                         child: activityProvider
                                                                             .buildStatusChangeDialog(
-                                                                          activity
-                                                                              .correspondedStatus,
+                                                                          _getDialogStatus(activity),
                                                                           activity
                                                                               .id,
                                                                           activity
@@ -374,6 +373,61 @@ class ActivityLogsAllScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _getStatusText(ActivityModel activity) {
+    switch (activity.callType.toUpperCase().trim()) {
+      case 'CALL_BACK':
+        return activity.calledStatus;
+      case 'TICKET':
+        return activity.otherCallStatus;
+      case 'PHONEORDER':
+        final status = activity.phoneOrderDeliveryStatus.toUpperCase().trim();
+        return status == "PENDING"
+            ? "Pending"
+            : status == "CANCELLED"
+                ? "Cancelled"
+                : status == "RESCHEDULED"
+                    ? "Rescheduled"
+                    : "Delivered";
+      case 'SHIFT_LOCATION':
+        return activity.otherCallStatus;
+      case 'PRODUCT RETURN':
+        return activity.returnStatus.toUpperCase().trim() == "PENDING"
+            ? "Pending"
+            : "Completed";
+      case 'OTHERCALL':
+        return activity.otherCallStatus;
+      case 'NEW_CONNECTION':
+      case 'SERVICE_REQUEST':
+      case 'NEW CUSTOMER':
+        return activity.customerStatus.isEmpty || activity.customerStatus == "-" ? "N/A" : activity.customerStatus;
+      default:
+        return activity.correspondedStatus;
+    }
+  }
+
+  String _getDialogStatus(ActivityModel activity) {
+    switch (activity.callType.toUpperCase().trim()) {
+      case 'CALL_BACK':
+        return activity.calledStatus;
+      case 'TICKET':
+        return activity.otherCallStatus;
+      case 'PHONEORDER':
+        return activity.otherCallStatus;
+      case 'SHIFT_LOCATION':
+        return activity.otherCallStatus;
+      case 'PRODUCT RETURN':
+        return activity.calledStatus;
+      case 'OTHERCALL':
+        return activity.otherCallStatus;
+      case 'NEW_CONNECTION':
+      case 'SERVICE_REQUEST':
+      case 'NEW CUSTOMER':
+        return activity.otherCallStatus;
+      default:
+        return activity.correspondedStatus;
+    }
   }
 
   Widget tableCellText(String text, double width, double height,
