@@ -435,11 +435,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for regionId: $regionId");
 
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
       QuerySnapshot snapshot1 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -454,9 +449,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       QuerySnapshot snapshot2 = await db
@@ -473,9 +465,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", whereIn: ["Salesman", "Customer Care"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       QuerySnapshot snapshot3 = await db
@@ -486,9 +475,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       QuerySnapshot snapshot4 = await db
@@ -505,18 +491,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "Sales Executive")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       QuerySnapshot snapshot5 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('ASSIGNED_REGION_ID', isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       QuerySnapshot snapshot6 = await db
@@ -533,9 +513,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       QuerySnapshot snapshot7 = await db
@@ -546,9 +523,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("SHIFTED_REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       // QuerySnapshot snapshot8 = await db
@@ -576,6 +550,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...snapshot7.docs,
         // ...snapshot8.docs,
       ];
+
+      final Map<String, CustomerCareTaskClass> tempMap = {};
 
       for (var doc in allDocs) {
         try {
@@ -623,26 +599,40 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             }
           }
 
-          CustomerCareTaskClass customerCareTask =
-              CustomerCareTaskClass.fromJson(data);
-          pendingCustomerCareList.add(customerCareTask);
+          bool shouldAdd = true;
+          if (data['EFFECTIVE_DATE'] != null) {
+            DateTime effDate;
+            if (data['EFFECTIVE_DATE'] is Timestamp) {
+              effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
+            } else if (data['EFFECTIVE_DATE'] is String) {
+              effDate = DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
+            } else {
+              effDate = DateTime.now();
+            }
+            DateTime now = DateTime.now();
+            DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+            if (effDate.isAfter(endOfToday)) {
+              shouldAdd = false;
+            }
+          }
+
+          if (shouldAdd) {
+            CustomerCareTaskClass customerCareTask =
+                CustomerCareTaskClass.fromJson(data);
+            tempMap[doc.id] = customerCareTask;
+          }
         } catch (docError) {
           print("Error processing document ${doc.id}: $docError");
           continue;
         }
       }
 
-      // for (var doc in allDocs) {
-      //   try {
-      //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      //     CustomerCareTaskClass customerCareTask =
-      //         CustomerCareTaskClass.fromJson(data);
-      //     pendingCustomerCareList.add(customerCareTask);
-      //   } catch (docError) {
-      //     print("Error processing document ${doc.id}: $docError");
-      //     continue;
-      //   }
-      // }
+      pendingCustomerCareList = tempMap.values.toList();
+      pendingCustomerCareList.sort((a, b) {
+        DateTime dateA = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        DateTime dateB = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return dateB.compareTo(dateA); // Descending (newest first)
+      });
 
       filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
       print("Total fetched: ${filteredPendingCustomerCareList.length}");
@@ -3036,30 +3026,50 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
       final results = await Future.wait([
-        getDualDateDocs(baseQ1, 'CREATED_AT'),
-        getDualDateDocs(baseQ2, 'CREATED_AT'),
-        getDualDateDocs(baseQ3, 'CREATED_AT'),
-        getDualDateDocs(baseQ4, 'CREATED_AT'),
-        getDualDateDocs(baseQ5, 'CREATED_AT'),
+        baseQ1.get(),
+        baseQ2.get(),
+        baseQ3.get(),
+        baseQ4.get(),
+        baseQ5.get(),
       ]);
 
       final List<QueryDocumentSnapshot<Map<String, dynamic>>> allDocs = [
-        ...results[0],
-        ...results[1],
-        ...results[2],
-        ...results[3],
-        ...results[4],
+        ...results[0].docs,
+        ...results[1].docs,
+        ...results[2].docs,
+        ...results[3].docs,
+        ...results[4].docs,
       ];
 
       final Map<String, bool> uniqueMap = {};
       for (final doc in allDocs) {
         final data = doc.data();
-        final callType = data["CALL_TYPE"] as String?;
-        final customerId = data["CUSTOMER_ID"];
-        if (callType == "LostAdjustment" || callType == "LostAgreement") {
-          uniqueMap["${customerId}_$callType"] = true;
-        } else {
-          uniqueMap[doc.id] = true;
+
+        bool shouldAdd = true;
+        if (data['EFFECTIVE_DATE'] != null) {
+          DateTime effDate;
+          if (data['EFFECTIVE_DATE'] is Timestamp) {
+            effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
+          } else if (data['EFFECTIVE_DATE'] is String) {
+            effDate = DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
+          } else {
+            effDate = DateTime.now();
+          }
+          DateTime now = DateTime.now();
+          DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+          if (effDate.isAfter(endOfToday)) {
+            shouldAdd = false;
+          }
+        }
+
+        if (shouldAdd) {
+          final callType = data["CALL_TYPE"] as String?;
+          final customerId = data["CUSTOMER_ID"];
+          if (callType == "LostAdjustment" || callType == "LostAgreement") {
+            uniqueMap["${customerId}_$callType"] = true;
+          } else {
+            uniqueMap[doc.id] = true;
+          }
         }
       }
       final mergedTaskCount = uniqueMap.length;
