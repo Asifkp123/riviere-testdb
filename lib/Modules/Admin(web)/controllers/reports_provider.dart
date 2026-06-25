@@ -454,6 +454,8 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     try {
       final couponNameQuery = selectedCouponNameCustomerReport;
@@ -489,6 +491,20 @@ class ReportsProvider with ChangeNotifier {
           serviceDayQuery != "Service Day" &&
           serviceDayQuery != "All") {
         filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+      }
+
+      // Staff Type filter
+      if (staffType != null &&
+          staffType.isNotEmpty &&
+          staffType != "Staff Type" &&
+          staffType != "All") {
+        filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+      }
+
+      // Customer Name filter
+      if (customerName != null &&
+          customerName.isNotEmpty) {
+        filtersList.add('CUSTOMER_NAME:"$customerName"');
       }
 
       // Date range filter
@@ -589,6 +605,8 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) {
     return [
           queryText,
@@ -596,6 +614,8 @@ class ReportsProvider with ChangeNotifier {
           routeQuery,
           customerCategoryQuery,
           serviceDayQuery,
+          staffType,
+          customerName,
         ].any(
           (e) =>
               e != null &&
@@ -603,7 +623,8 @@ class ReportsProvider with ChangeNotifier {
               e.toString() != "Region" &&
               e.toString() != "Route" &&
               e.toString() != "Customer Type" &&
-              e.toString() != "Service Day",
+              e.toString() != "Service Day" &&
+              e.toString() != "Staff Type",
         ) ||
         (fromDate != null && toDate != null);
   }
@@ -616,6 +637,8 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     isLoadingCouponCustomer = true;
     notifyListeners();
@@ -629,6 +652,8 @@ class ReportsProvider with ChangeNotifier {
         serviceDayQuery: serviceDayQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       if (!hasFilters) {
@@ -650,6 +675,8 @@ class ReportsProvider with ChangeNotifier {
           serviceDayQuery: serviceDayQuery,
           fromDate: fromDate,
           toDate: toDate,
+          staffType: staffType,
+          customerName: customerName,
         );
 
         filterCouponCustomerList = results;
@@ -669,6 +696,8 @@ class ReportsProvider with ChangeNotifier {
     String? serviceDayQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     if (!isUsingCouponCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
@@ -686,6 +715,8 @@ class ReportsProvider with ChangeNotifier {
         serviceDayQuery: serviceDayQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       couponCustomerCurrentPageIndex = pageIndex;
@@ -742,6 +773,8 @@ class ReportsProvider with ChangeNotifier {
     required String regionQuery,
     required DateTime? fromDate,
     required DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     print("🚀 fetchAllCouponCustomersDataForExport started (Algolia version)");
 
@@ -777,6 +810,20 @@ class ReportsProvider with ChangeNotifier {
         serviceDayQuery != "Service Day" &&
         serviceDayQuery != "All") {
       filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+    }
+
+    // Staff Type filter
+    if (staffType != null &&
+        staffType.isNotEmpty &&
+        staffType != "Staff Type" &&
+        staffType != "All") {
+      filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+    }
+
+    // Customer Name filter
+    if (customerName != null &&
+        customerName.isNotEmpty) {
+      filtersList.add('CUSTOMER_NAME:"$customerName"');
     }
 
     // Date range filter
@@ -887,6 +934,8 @@ class ReportsProvider with ChangeNotifier {
     required String regionQuery,
     required DateTime? fromDate,
     required DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     if (_isDownloadingCustomerCsv) {
       debugPrint('⏳ Download already in progress...');
@@ -903,6 +952,8 @@ class ReportsProvider with ChangeNotifier {
         regionQuery: regionQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       final excel = Excel.createExcel();
@@ -2461,12 +2512,19 @@ class ReportsProvider with ChangeNotifier {
     String? routeQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) {
     return (queryText != null && queryText.trim().isNotEmpty) ||
         (regionQuery != null && regionQuery != "Region") ||
         (routeQuery != null && routeQuery != "Route") ||
         (customerCategory != null && customerCategory != "Customer Type") ||
-        (fromDate != null && toDate != null);
+        (fromDate != null && toDate != null) ||
+        (staffType != null &&
+            staffType.isNotEmpty &&
+            staffType != "Staff Type" &&
+            staffType != "All") ||
+        (customerName != null && customerName.isNotEmpty);
   }
 
   Future<void> fetchInitialCouponRedemptionReport({
@@ -2476,6 +2534,8 @@ class ReportsProvider with ChangeNotifier {
     String? routeQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     isLoadingCouponRedemptionReport = true;
     notifyListeners();
@@ -2488,6 +2548,8 @@ class ReportsProvider with ChangeNotifier {
         routeQuery: routeQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       if (!hasFilters) {
@@ -2510,6 +2572,8 @@ class ReportsProvider with ChangeNotifier {
           routeQuery: routeQuery,
           fromDate: fromDate,
           toDate: toDate,
+          staffType: staffType,
+          customerName: customerName,
           page: 0,
         );
 
@@ -2554,6 +2618,8 @@ class ReportsProvider with ChangeNotifier {
     final fromDate = adminPro.fromEnquiryReportDate;
     final toDate = adminPro.toEnquiryReportDate;
     final queryText = couponRedemptionReportSearchQuery.text.trim();
+    final staffType = adminPro.selectedStaffTypeReport;
+    final customerName = adminPro.selectedValueforreport;
 
     final filterableFields = {
       'ROUTE_NUMBER':
@@ -2579,6 +2645,16 @@ class ReportsProvider with ChangeNotifier {
         filtersList.add('$key:"$value"');
       }
     });
+
+    if (staffType.isNotEmpty &&
+        staffType != "Staff Type" &&
+        staffType != "All") {
+      filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+    }
+
+    if (customerName.isNotEmpty) {
+      filtersList.add('CUSTOMER_NAME:"$customerName"');
+    }
 
     filtersList.add('COUPON_COUNT > 0');
     filtersList.add('STATUS:"COMPLETED"');
@@ -2792,6 +2868,8 @@ class ReportsProvider with ChangeNotifier {
     String? routeQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
   }) async {
     if (!isUsingAlgoliaForCouponRedemptionReport) return;
 
@@ -2809,6 +2887,8 @@ class ReportsProvider with ChangeNotifier {
         routeQuery: routeQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
       );
 
       assignSerialNumbersCouponRedemptionReport(
@@ -2838,6 +2918,8 @@ class ReportsProvider with ChangeNotifier {
     String? customerCategory,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
+    String? customerName,
     int page = 0,
   }) async {
     try {
@@ -2861,6 +2943,20 @@ class ReportsProvider with ChangeNotifier {
           filtersList.add('$key:"$value"');
         }
       });
+
+      // Staff Type filter
+      if (staffType != null &&
+          staffType.isNotEmpty &&
+          staffType != "Staff Type" &&
+          staffType != "All") {
+        filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+      }
+
+      // Customer Name filter
+      if (customerName != null &&
+          customerName.isNotEmpty) {
+        filtersList.add('CUSTOMER_NAME:"$customerName"');
+      }
 
       /// Only bills with coupons
       filtersList.add('COUPON_COUNT > 0');

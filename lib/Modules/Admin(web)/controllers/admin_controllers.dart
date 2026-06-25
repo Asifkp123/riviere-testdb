@@ -20206,6 +20206,8 @@ class AdminProvider with ChangeNotifier {
     selectedRegionForCustomerReport = '';
     _selectedRouteNoForReport = '';
     selectedCustomerTypeForReport = '';
+    selectedStaffTypeReport = 'Staff Type';
+    selectedValueforreport = '';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     adminPro.clearCouponRedemptionReport();

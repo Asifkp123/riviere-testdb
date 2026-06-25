@@ -12,8 +12,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/firestore_pagination_widget.dart';
+import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ServiceAgreementReportScreenBM.dart' show DropdownServiceAgreement;
 import '../../controllers/admin_controllers.dart';
 import '../../models/coupon_redemption_model.dart';
+import 'allCustomersScreen.dart';
 
 class CouponRedemptionReport extends StatelessWidget {
   CouponRedemptionReport({super.key});
@@ -492,6 +494,61 @@ class CouponRedemptionReport extends StatelessWidget {
                                             },
                                           );
                                         }),
+                                        SizedBox(
+                                          width: 180,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                              BorderRadius.circular(30),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey
+                                                      .withOpacity(0.5),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 2,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
+                                            ),
+                                            child: DropdownServiceAgreement(
+                                              options: const [
+                                                'Staff Type',
+                                                'SALES MAN',
+                                                'SALES EXECUTIVE',
+                                                'DRIVER',
+                                              ],
+                                              value: adminPro
+                                                  .selectedStaffTypeReport,
+                                              onChanged: (String? selection) {
+                                                if (selection != null) {
+                                                  adminPro.setSelectedStaffTypeReport(selection);
+                                                  adminPro.updateSelectedValue('');
+                                                }
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: 220,
+                                          child: Consumer<ReportsProvider>(
+                                              builder: (context,value,child) {
+                                                return CustomAutocompleteCustomerReport(
+                                                  initialValue: adminPro
+                                                      .selectedValueforreport,
+                                                  options: value
+                                                      .filterCouponRedemptionReportList
+                                                      .map((e) => e.customerName)
+                                                      .where((name) => name.isNotEmpty)
+                                                      .toSet()
+                                                      .toList()
+                                                    ..sort(),
+                                                  onChanged: (String value) {
+                                                    adminPro.updateSelectedValue(value);
+                                                  },
+                                                );
+                                              }
+                                          ),
+                                        ),
                                         SearchButton(
                                           onTap: () => repPro
                                               .fetchInitialCouponRedemptionReport(
@@ -508,6 +565,10 @@ class CouponRedemptionReport extends StatelessWidget {
                                                 adminPro.fromEnquiryReportDate,
                                             toDate:
                                                 adminPro.toEnquiryReportDate,
+                                            staffType: adminPro
+                                                .selectedStaffTypeReport,
+                                            customerName: adminPro
+                                                .selectedValueforreport,
                                           ),
                                         ),
                                         Consumer<AdminProvider>(
@@ -608,6 +669,8 @@ class PaginationCrWidget extends StatelessWidget {
               queryText: rp.couponRedemptionReportSearchQuery.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+              staffType: provider.selectedStaffTypeReport,
+              customerName: provider.selectedValueforreport,
             );
           },
           onPreviousPage: () {
@@ -619,6 +682,8 @@ class PaginationCrWidget extends StatelessWidget {
               queryText: rp.couponRedemptionReportSearchQuery.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+              staffType: provider.selectedStaffTypeReport,
+              customerName: provider.selectedValueforreport,
             );
           },
           onNextPage: (callType) {
@@ -630,6 +695,8 @@ class PaginationCrWidget extends StatelessWidget {
               queryText: rp.couponRedemptionReportSearchQuery.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
+              staffType: provider.selectedStaffTypeReport,
+              customerName: provider.selectedValueforreport,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),
