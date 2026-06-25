@@ -1471,6 +1471,10 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
+                        if (salesmanPro.rescheduledDeliveryTime.isEmpty) {
+                          showToast('Please select a time slot');
+                          return;
+                        }
                         salesmanPro.editDeliveryTime(
                             customerId, phoneOrderId, context85);
                       },

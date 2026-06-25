@@ -15,6 +15,7 @@ import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
 import '../../models/new_enquiry_report_model.dart';
 import '../../widgets/custom_dropdown_widget.dart';
+import 'allCustomersScreen.dart';
 
 class NewEnquiriesReportScreen extends StatelessWidget {
   NewEnquiriesReportScreen({super.key});
@@ -207,7 +208,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                         //
                                         // ),
                                         Consumer<AdminProvider>(
-                                            builder: (context,adminController,_) {
+                                            builder: (context, adminController, _) {
                                             return SizedBox(
                                               width: 210,
                                               height: 50,
@@ -223,17 +224,15 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                 fontWeight: wt400,
                                                 selectedValue:
                                                 adminController.selectedStaffTypeReport,
-                                                onChanged: (val) async {
-                                                  adminController
-                                                      .setSelectedStaffTypeReport(val!);
-                                                  await adminController
-                                                      .fetchExecutivesByRegion(
-                                                      adminController.selectedRegionForCustomerReport, val!);
+                                                onChanged: (val) {
+                                                  adminController.setSelectedStaffTypeReport(val!);
+                                                  adminController.setSelectedExecutive('');
                                                 },
                                                 items: const [
                                                   'Sales Executive',
                                                   'Customer Care',
                                                   'Salesman',
+                                                  'Driver'
                                                 ],
                                                 showShadow: true,
                                               ),
@@ -241,22 +240,32 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                           }
                                         ),
                                         Consumer<AdminProvider>(
-                                          builder: (context,adminController,_) {
+                                          builder: (context, adminController, _) {
                                             return SizedBox(
-                                              width: 210,
+                                              width: 220,
                                               height: 50,
-                                              child: CustomDropdownWidget(
+                                              child: CustomAutocompleteForRoute(
                                                 title: '',
                                                 showTitle: false,
                                                 borderColor: grey9B9B,
-                                                borderRadius: 30, width: 250,
-                                                label: 'Staff',
-                                                textColor: black1B1F, fontSize: 13,
-                                                fontWeight: wt400,
-                                                selectedValue: adminController.selectedExecutive,
-                                                onChanged: (val) => adminController.setSelectedExecutive(val),
-                                                items: adminController .executiveList.isEmpty ? ['No staff found'] : adminController.executiveList, showShadow: true, ),
-
+                                                borderRadius: 30,
+                                                width: 250,
+                                                hintText: 'Customer Name',
+                                                hintTextColor: grey5454,
+                                                hintTextSize: 16,
+                                                hintTextWeight: wt400,
+                                                options: adminController.newEnquiryReportCustomerNameList,
+                                                controller: adminController.newEnquiryCustomerNameFilterCT,
+                                                onSelected: (val) {
+                                                  adminController.setSelectedNewEnquiryCustomerName(val);
+                                                },
+                                                onChanged: (val) {
+                                                  if (val.isEmpty) {
+                                                    adminController.setSelectedNewEnquiryCustomerName(null);
+                                                  }
+                                                },
+                                                showShadow: true,
+                                              ),
                                             );
                                           }
                                         ),
@@ -511,12 +520,6 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             }
                                         ),
 
-                                        // SizedBox(
-                                        //   width: 180,
-                                        //   child: CustomAutocompleteReportExample(
-                                        //       initialValue:adminPro.selectedValueforreport
-                                        //   ),
-                                        // ),
                                       ],
                                     ),
                                   ),
@@ -540,7 +543,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                               routeNumber: adminPro.selectedRouteNoForReport,
                                               customerTypeQuery:adminPro.selectedCustomerTypeForReport,
                                               locationQuery: adminPro.selectedNewEnquiryLocation,
-
+                                              customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
                                             ),
                                       ),
                                       sizedBoxWT12,
@@ -728,6 +731,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
               regionQuery:provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery:provider.selectedCustomerTypeForReport,
+              locationQuery: provider.selectedNewEnquiryLocation,
+              customerNameQuery: provider.selectedNewEnquiryCustomerName,
 
 
             );
@@ -749,6 +754,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
               regionQuery:provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery:provider.selectedCustomerTypeForReport,
+              locationQuery: provider.selectedNewEnquiryLocation,
+              customerNameQuery: provider.selectedNewEnquiryCustomerName,
 
             );
           },
@@ -769,6 +776,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
               regionQuery:provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery:provider.selectedCustomerTypeForReport,
+              locationQuery: provider.selectedNewEnquiryLocation,
+              customerNameQuery: provider.selectedNewEnquiryCustomerName,
 
             );
           },

@@ -942,6 +942,7 @@ class CustomerReportModel {
   final int facilityCount;
   final int hotAndCoolDispenserCount;
   final Map<String, dynamic>? products;
+  final Map<String, dynamic>? oldProducts;
   final Map<String, dynamic>? couponData;
   final Map<String, dynamic>? inHandProducts;
   final List<String> customerPhoneNumbers;
@@ -996,6 +997,7 @@ class CustomerReportModel {
       this.facilityCount,
       this.hotAndCoolDispenserCount,
       this.products,
+      this.oldProducts,
       this.couponData,
       this.inHandProducts,
       this.customerPhoneNumbers,
@@ -1088,6 +1090,7 @@ class CustomerReportModel {
       facilityCount ?? this.facilityCount,
       hotAndCoolDispenserCount ?? this.hotAndCoolDispenserCount,
       products,
+      oldProducts,
       couponData,
       serialNo: serialNo,
       inHandProducts,
@@ -1153,6 +1156,9 @@ class CustomerReportModel {
         _parseFiveGallonCount(map, ["HOT_AND_COOL_DISPENSOR", "HOT_AND_COOL_DISPENSER"], _parseInt(map["REQUIRED_BOTTLES"])),
         map["PRODUCTS"] != null && map["PRODUCTS"] is Map
             ? Map<String, dynamic>.from(map["PRODUCTS"] as Map)
+            : null,
+        map["PRE_PRODUCTS"] != null && map["PRE_PRODUCTS"] is Map
+            ? Map<String, dynamic>.from(map["PRE_PRODUCTS"] as Map)
             : null,
         map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map
             ? Map<String, dynamic>.from(map["COUPON_DATA"] as Map)
@@ -1221,6 +1227,7 @@ class CustomerReportModel {
           0,
           0,
           0,
+          null,
           null,
           null,
           null,
