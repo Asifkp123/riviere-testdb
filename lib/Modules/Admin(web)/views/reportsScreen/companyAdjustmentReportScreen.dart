@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart'
 
 import '../../../../Constants/report_section_widgets.dart';
 import '../../controllers/admin_controllers.dart';
+import 'allCustomersScreen.dart';
 
 class CompanyAdjustmentReportScreen extends StatelessWidget {
   CompanyAdjustmentReportScreen({super.key});
@@ -43,7 +44,7 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
       backgroundColor: clFFFFFF,
       body: Consumer3<ReportsProvider, DashboardScreenProviderForAdmin,
               AdminProvider>(
-          builder: (context34, adminPro, sidebarProvider, value, child) {
+          builder: (context34, adminPro, sidebarProvider, adminProvider, child) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -129,14 +130,16 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                   adminPro.fetchInitialMissingAdjustment(
                                       routeQuery:
                                           adminPro.selectedRouteNoForReport,
-                                      regionQuery: value
+                                      regionQuery: adminProvider
                                           .selectedRegionForCustomerReport,
                                       quantity:
                                           adminPro.quantityController.text,
                                       productCategory: adminPro.selectProduct,
                                       status: adminPro
                                           .selectedMissingAdjustFilter,
-                                      staff: value.selectedValueforreport,
+                                      staff: adminProvider.selectedValueforreport,
+                                      staffType:
+                                      adminProvider.selectedStaffTypeReport,
                                       toDate: adminPro.toDate,
                                       fromDate: adminPro.fromDate,
                                       queryText: adminPro
@@ -185,15 +188,15 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                 ),
                               ),
                               CustomDropdownButton(
-                                options: value.regionListForRepost,
+                                options: adminProvider.regionListForRepost,
                                 initialValue:
-                                    value.selectedRegionForCustomerReport,
+                                    adminProvider.selectedRegionForCustomerReport,
                                 hintText: "Region",
                                 width: !sidebarProvider.isReportSidebarVisible
                                     ? 160
                                     : 130,
                                 onSelected: (String val) =>
-                                    value.onRegionNewEnquiryChanged(val),
+                                    adminProvider.onRegionNewEnquiryChanged(val),
                               ),
                               CustomDropdownButton(
                                 width: 120,
@@ -201,8 +204,8 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                 onChanged: (v) => adminPro
                                     .setSelectedRouteForMissingReport(v),
                                 hintText: "Route",
-                                options: value.getRoutesByRegion(context,
-                                    value.selectedRegionForCustomerReport),
+                                options: adminProvider.getRoutesByRegion(context,
+                                    adminProvider.selectedRegionForCustomerReport),
                                 onSelected: (String? selection) {
                                   if (selection != null) {
                                     adminPro.setSelectedRouteForMissingReport(
@@ -212,7 +215,7 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                               ),
                               CustomDropdownButton(
                                 width: 180,
-                                options: [
+                                options: const [
                                   'Product',
                                   'All',
                                   'Pet Bottles',
@@ -241,14 +244,16 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                     adminPro.fetchInitialMissingAdjustment(
                                         routeQuery:
                                             adminPro.selectedRouteNoForReport,
-                                        regionQuery: value
+                                        regionQuery: adminProvider
                                             .selectedRegionForCustomerReport,
                                         quantity:
                                             adminPro.quantityController.text,
                                         productCategory: adminPro.selectProduct,
                                         status: adminPro
                                             .selectedMissingAdjustFilter,
-                                        staff: value.selectedValueforreport,
+                                        staff: adminProvider.selectedValueforreport,
+                                        staffType:
+                                        adminProvider.selectedStaffTypeReport,
                                         toDate: adminPro.toDate,
                                         fromDate: adminPro.fromDate,
                                         queryText: adminPro
@@ -275,53 +280,79 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                   ),
                                 );
                               }),
-                              // Container(
-                              //   width: 130,
-                              //   decoration: BoxDecoration(
-                              //     borderRadius: BorderRadius.circular(25.79),
-                              //     color: clFFFFFF,
-                              //     border: Border.all(
-                              //         width: 0.86, color: Color(0xff9b9b9b)),
-                              //   ),
-                              //   child: TextField(
-                              //     style: GoogleFonts.poppins(
-                              //       fontWeight: FontWeight.w400,
-                              //       color: const Color(0xff111111),
-                              //       fontSize: 12.04,
-                              //     ),
-                              //     inputFormatters: [
-                              //       FilteringTextInputFormatter.digitsOnly
-                              //     ],
-                              //     maxLength: 6,
-                              //     controller: adminPro.quantityController,
-                              //     decoration: InputDecoration(
-                              //       fillColor: Colors.white,
-                              //       filled: true,
-                              //       hintText: 'Quantity',
-                              //       counterText: '',
-                              //       border: OutlineInputBorder(
-                              //         borderRadius: BorderRadius.circular(30.0),
-                              //         borderSide: BorderSide.none,
-                              //       ),
-                              //     ),
-                              //     keyboardType: TextInputType.phone,
+                              Consumer<AdminProvider>(
+                                builder: (context, adminPro, child) {
+                                  return  SizedBox(
+                                    width: 180,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius:
+                                        BorderRadius.circular(30),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey
+                                                .withOpacity(0.5),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: DropdownServiceAgreement(
+                                        options: const [
+                                          'Staff Type',
+                                          'Sales Man',
+                                          'Sales Executive',
+                                          'Driver',
+                                        ],
+                                        value: adminPro
+                                            .selectedStaffTypeReport,
+                                        onChanged: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelectedStaffTypeReport(selection);
+                                            adminPro.updateSelectedValue('');
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              // SizedBox(
+                              //   width: 180,
+                              //   child: CustomAutocompleteReportExample(
+                              //     initialValue: adminProvider.selectedValueforreport,
                               //   ),
                               // ),
                               SizedBox(
-                                width: 180,
-                                child: CustomAutocompleteReportExample(
-                                  initialValue: value.selectedValueforreport,
+                                width: 220,
+                                child: CustomAutocompleteCustomerReport(
+                                  initialValue: adminProvider
+                                      .selectedValueforreport,
+                                  options: adminPro
+                                      .filterMissingAdjustmentList
+                                      .map((e) => e.addedByName)
+                                      .where((name) => name.isNotEmpty)
+                                      .toSet()
+                                      .toList()
+                                    ..sort(),
+                                  onChanged: (String value) {
+                                    adminProvider
+                                        .updateSelectedValue(
+                                        value);
+                                  },
                                 ),
                               ),
+
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  SearchButton(
+                                   SearchButton(
                                       onTap: () => adminPro
                                           .fetchInitialMissingAdjustment(
                                               routeQuery: adminPro
                                                   .selectedRouteNoForReport,
-                                              regionQuery: value
+                                              regionQuery: adminProvider
                                                   .selectedRegionForCustomerReport,
                                               quantity: adminPro
                                                   .quantityController.text,
@@ -330,7 +361,9 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                               status: adminPro
                                                   .selectedMissingAdjustFilter,
                                               staff:
-                                                  value.selectedValueforreport,
+                                                  adminProvider.selectedValueforreport,
+                                              staffType:
+                                              adminProvider.selectedStaffTypeReport,
                                               toDate: adminPro.toDate,
                                               fromDate: adminPro.fromDate,
                                               queryText: adminPro
@@ -339,7 +372,7 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                   sizedBoxWT12,
                                   RefreshButton(onTap: () {
                                     adminPro
-                                        .refreshMissingAdjustmentReport(value);
+                                        .refreshMissingAdjustmentReport(adminProvider);
                                   }),
                                   sizedBoxWT12,
                                   ExcelDownloadButton(onTap: () {
@@ -631,6 +664,7 @@ class PaginationMissingWidget extends StatelessWidget {
               productCategory: reportsPro.selectProduct,
               status: reportsPro.selectedMissingAdjustFilter,
               staff: provider.selectedValueforreport,
+              staffType: provider.selectedStaffTypeReport,
             );
           },
           onPreviousPage: () {
@@ -645,6 +679,7 @@ class PaginationMissingWidget extends StatelessWidget {
               productCategory: reportsPro.selectProduct,
               status: reportsPro.selectedMissingAdjustFilter,
               staff: provider.selectedValueforreport,
+              staffType: provider.selectedStaffTypeReport,
             );
           },
           onNextPage: (callType) {
@@ -659,6 +694,7 @@ class PaginationMissingWidget extends StatelessWidget {
               productCategory: reportsPro.selectProduct,
               status: reportsPro.selectedMissingAdjustFilter,
               staff: provider.selectedValueforreport,
+              staffType: provider.selectedStaffTypeReport,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

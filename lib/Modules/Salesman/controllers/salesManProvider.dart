@@ -8524,7 +8524,7 @@ class SalesManProvider extends ChangeNotifier {
         await db
             .collection("ENQUIRIES")
             .doc(customerData.enquiryId)
-            .update({"IS_NEW_CUSTOMER_ENQUIRY": "FALSE"});
+            .set({"IS_NEW_CUSTOMER_ENQUIRY": "FALSE"}, SetOptions(merge: true));
       }
 
       updateCustomerProducts(
@@ -14588,7 +14588,11 @@ print("routeForStockCalculation");
     String billDate,
     // String billDate,
   ) async {
-
+    print("========== decrementInStocks START ==========");
+    print("routeNumber: $routeNumber");
+    print("billDate passed: $billDate");
+    print("routeId: $routeId | regionId: $regionId | billId: $billId");
+    print("userId: $userId");
     print(routeNumber);
     print("routeNumber123");
     try {

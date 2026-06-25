@@ -19166,7 +19166,20 @@ class AdminProvider with ChangeNotifier {
   List<NewEnquiryReportModel> newEnquiryReportList = [];
   List<NewEnquiryReportModel> filterNewEnquiryReportList = [];
   List<String> NewEnquiryReportLocationList = [];
+  List<String> newEnquiryReportCustomerNameList = [];
   String? selectedNewEnquiryLocation;
+  String? selectedNewEnquiryCustomerName;
+  TextEditingController newEnquiryCustomerNameFilterCT = TextEditingController();
+
+  void setSelectedNewEnquiryCustomerName(String? val) {
+    selectedNewEnquiryCustomerName = val;
+    if (val == null) {
+      newEnquiryCustomerNameFilterCT.clear();
+    } else {
+      newEnquiryCustomerNameFilterCT.text = val;
+    }
+    notifyListeners();
+  }
 
   int newEnquiryPageSize = 10;
   int newEnquiryCurrentPageIndex = 0;
@@ -19194,6 +19207,7 @@ class AdminProvider with ChangeNotifier {
     String? fromPetFoc,
     String? fromPetBottle,
     String? locationQuery,
+    String? customerNameQuery,
   }) {
     return [
       queryText,
@@ -19209,6 +19223,7 @@ class AdminProvider with ChangeNotifier {
       fromPetFoc,
       fromPetBottle,
       locationQuery,
+      customerNameQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -19223,6 +19238,15 @@ class AdminProvider with ChangeNotifier {
           .toSet()
           .toList();
       NewEnquiryReportLocationList.sort();
+    }
+    if (selectedNewEnquiryCustomerName == null ||
+        selectedNewEnquiryCustomerName!.isEmpty) {
+      newEnquiryReportCustomerNameList = results
+          .map((e) => e.customerName)
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList();
+      newEnquiryReportCustomerNameList.sort();
     }
     notifyListeners();
   }
@@ -19273,6 +19297,7 @@ class AdminProvider with ChangeNotifier {
     String? foc,
     String? mFoc,
     String? locationQuery,
+    String? customerNameQuery,
   }) async {
     try {
       isLoadingEnquiry = true;
@@ -19292,6 +19317,7 @@ class AdminProvider with ChangeNotifier {
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
         locationQuery: locationQuery,
+        customerNameQuery: customerNameQuery,
       );
 
       if (!hasFilters) {
@@ -19320,6 +19346,7 @@ class AdminProvider with ChangeNotifier {
           foc: foc,
           page: 0,
           locationQuery: locationQuery,
+          customerNameQuery: customerNameQuery,
         );
         assignNewEnquirySerialNumbers(results,
             start: newEnquiryCurrentPageIndex * newEnquiryPageSize + 1);
@@ -19347,6 +19374,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? locationQuery,
+    String? customerNameQuery,
   }) async {
     if (!isUsingNewEnquiryAlgolia) return;
     if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
@@ -19386,6 +19415,8 @@ class AdminProvider with ChangeNotifier {
         toDate: toDate,
         mFoc: mFoc,
         foc: foc,
+        locationQuery: locationQuery,
+        customerNameQuery: customerNameQuery,
       );
       assignNewEnquirySerialNumbers(
         results,
@@ -19418,6 +19449,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     int page = 0,
     String? locationQuery,
+    String? customerNameQuery,
   }) async {
     try {
       //  Step 1: Build filters
@@ -19441,6 +19473,9 @@ class AdminProvider with ChangeNotifier {
         'LOCATION': (locationQuery == null || locationQuery.isEmpty)
             ? null
             : locationQuery,
+        'CUSTOMER_NAME': (customerNameQuery == null || customerNameQuery.trim().isEmpty)
+            ? null
+            : customerNameQuery,
       };
 
       List<String> filtersList = [];
@@ -19543,6 +19578,8 @@ class AdminProvider with ChangeNotifier {
     isUsingNewEnquiryAlgolia = false;
     selectedNewEnquiryLocation = null;
     NewEnquiryReportLocationFilterCT.clear();
+    selectedNewEnquiryCustomerName = null;
+    newEnquiryCustomerNameFilterCT.clear();
     notifyListeners();
   }
 
@@ -19652,6 +19689,12 @@ class AdminProvider with ChangeNotifier {
   int shiftedCustomerDocCount = 0;
   bool isUsingShiftedCustomerAlgolia = false;
   bool isLoadingShiftedCustomer = false;
+  String? selectedShiftedCustomerName;
+
+  void setSelectedShiftedCustomerName(String? val) {
+    selectedShiftedCustomerName = val;
+    notifyListeners();
+  }
 
   static final SearchClient _shifted = SearchClient(
     appId: 'Z1LKBOALVV',
@@ -19666,6 +19709,8 @@ class AdminProvider with ChangeNotifier {
     String? customerTypeQuery,
     String? routeNumber,
     String? shiftedRouteNumber,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -19678,7 +19723,9 @@ class AdminProvider with ChangeNotifier {
       fromDate,
       toDate,
       shiftedRegionQuery,
-      shiftedRouteNumber
+      shiftedRouteNumber,
+      salesExecutiveQuery,
+      customerNameQuery
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -19707,6 +19754,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
   }) async {
     isLoadingShiftedCustomer = true;
     notifyListeners();
@@ -19720,6 +19769,8 @@ class AdminProvider with ChangeNotifier {
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
       );
 
       if (!hasFilters) {
@@ -19744,6 +19795,8 @@ class AdminProvider with ChangeNotifier {
           shiftedRegionQuery: shiftedRegionQuery,
           shiftedRouteNumber: shiftedRouteNumber,
           staffType: staffType,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerNameQuery: customerNameQuery,
           page: 0,
         );
         print(results);
@@ -19771,6 +19824,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? customerNameQuery,
   }) async {
     if (!isUsingShiftedCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= shiftedCustomerTotalPages) return;
@@ -19791,6 +19845,8 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         staffType: staffType,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
       );
       assignShiftedCustomerSerialNumbers(results,
           start: pageIndex * shiftedCustomerPageSize + 1);
@@ -19813,6 +19869,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
     int page = 0,
     bool isFromExcel = false,
   }) async {
@@ -19848,6 +19906,12 @@ class AdminProvider with ChangeNotifier {
                     staffType.trim().isEmpty)
                 ? null
                 : staffType,
+
+        'CUSTOMER_NAME': (customerNameQuery != null &&
+                customerNameQuery.trim().isNotEmpty &&
+                customerNameQuery != "Customer Name")
+            ? customerNameQuery
+            : null,
       };
 
       // Convert filters map to a list of strings
@@ -19914,6 +19978,8 @@ class AdminProvider with ChangeNotifier {
     String? customerTypeQuery,
     String? routeNumber,
     String? shiftedRouteNumber,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -19931,6 +19997,8 @@ class AdminProvider with ChangeNotifier {
         customerTypeQuery: customerTypeQuery,
         routeNumber: routeNumber,
         shiftedRouteNumber: shiftedRouteNumber,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
         fromDate: fromDate,
         toDate: toDate,
         page: page,
@@ -20014,6 +20082,8 @@ class AdminProvider with ChangeNotifier {
       shiftedRegionQuery: selectedShiftedRegionForCustomerReport,
       queryText: shiftedCustomerSearchController.text,
       callType: 'SHIFT_LOCATION',
+      salesExecutiveQuery: selectedExecutive,
+      customerNameQuery: selectedShiftedCustomerName,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -20128,6 +20198,7 @@ class AdminProvider with ChangeNotifier {
     shiftedCustomerTotalPages = 0;
     shiftedCustomerDocCount = 0;
     isUsingShiftedCustomerAlgolia = false;
+    selectedShiftedCustomerName = null;
     notifyListeners();
   }
 
@@ -28545,6 +28616,29 @@ class AdminProvider with ChangeNotifier {
           isEqualTo: selectedAddedByReportList,
         );
       }
+      if (selectedStaffTypeReport.isNotEmpty &&
+          selectedStaffTypeReport != "Staff Type") {
+        query = query.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: selectedStaffTypeReport,
+        );
+
+        countQuery = countQuery.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: selectedStaffTypeReport,
+        );
+      }
+      if (selectedCustomerNameForReport.isNotEmpty) {
+        query = query.where(
+          "CUSTOMER_NAME",
+          isEqualTo: selectedCustomerNameForReport,
+        );
+
+        countQuery = countQuery.where(
+          "CUSTOMER_NAME",
+          isEqualTo: selectedCustomerNameForReport,
+        );
+      }
       // Customer Type Filter
       if (selectedCustomerTypeForReport != null &&
           selectedCustomerTypeForReport.isNotEmpty &&
@@ -28663,6 +28757,29 @@ class AdminProvider with ChangeNotifier {
             query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
       }
 
+      if (selectedAddedByReportList != null &&
+          selectedAddedByReportList != "Added By") {
+        query = query.where(
+          "ADDED_ADMIN_NAME",
+          isEqualTo: selectedAddedByReportList,
+        );
+      }
+
+      if (selectedStaffTypeReport.isNotEmpty &&
+          selectedStaffTypeReport != "Staff Type") {
+        query = query.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: selectedStaffTypeReport,
+        );
+      }
+
+      if (selectedCustomerNameForReport.isNotEmpty) {
+        query = query.where(
+          "CUSTOMER_NAME",
+          isEqualTo: selectedCustomerNameForReport,
+        );
+      }
+
       if (selectedCustomerTypeForReport != null &&
           selectedCustomerTypeForReport.isNotEmpty &&
           selectedCustomerTypeForReport != "Customer Type") {
@@ -28676,7 +28793,7 @@ class AdminProvider with ChangeNotifier {
             isEqualTo: selectedComplaintTypeForReport);
       }
 
-      if (fromDate != null && toDate != null) {
+      if (fromCustomerReportDate != null && toCustomerReportDate != null) {
         query = query
             .where("CREATED_AT",
                 isGreaterThanOrEqualTo:
@@ -28944,6 +29061,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -28953,9 +29072,11 @@ class AdminProvider with ChangeNotifier {
       routeQuery,
       customerTypeQuery,
       complaintType,
+      staffType,
+      customerName,
       fromDate,
       toDate,
-    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty && e.toString() != "Staff Type" && e.toString() != "Customer Name");
   }
 
   Future<void> fetchInitialComplaintReport({
@@ -28964,6 +29085,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -28977,6 +29100,8 @@ class AdminProvider with ChangeNotifier {
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
         complaintType: complaintType,
+        staffType: staffType,
+        customerName: customerName,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -29000,6 +29125,8 @@ class AdminProvider with ChangeNotifier {
           fromDate: fromDate,
           toDate: toDate,
           complaintType: complaintType,
+          staffType: staffType,
+          customerName: customerName,
           page: 0,
         );
 
@@ -29007,7 +29134,7 @@ class AdminProvider with ChangeNotifier {
         _processFetchedDataForComplaintReport(results);
       }
     } catch (e, st) {
-      print("Error in fetchInitialServiceAgreements: $e\n$st");
+      print("Error in fetchInitialComplaintReport: $e\n$st");
     } finally {
       isLoadingComplaintReport = false;
       notifyListeners();
@@ -29021,6 +29148,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -29038,6 +29167,8 @@ class AdminProvider with ChangeNotifier {
         routeQuery: routeQuery,
         complaintType: complaintType,
         customerTypeQuery: customerTypeQuery,
+        staffType: staffType,
+        customerName: customerName,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -29067,6 +29198,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -29085,6 +29218,12 @@ class AdminProvider with ChangeNotifier {
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
                 : customerTypeQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty)
+            ? null
+            : staffType,
+        'CUSTOMER_NAME': (customerName == null || customerName == "Customer Name" || customerName.trim().isEmpty)
+            ? null
+            : customerName,
       };
 
       List<String> filtersList = [];
@@ -29149,6 +29288,8 @@ class AdminProvider with ChangeNotifier {
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
     selectedComplaintTypeForReport = null;
+    selectedStaffTypeReport = "Staff Type";
+    selectedCustomerNameForReport = "";
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     filterComplaintReportList.clear();
@@ -29477,6 +29618,8 @@ class AdminProvider with ChangeNotifier {
       fromDate: fromCustomerReportDate,
       toDate: toCustomerReportDate,
       consumptionStatus: showConsumptionStatus,
+      staffType: selectedStaffTypeReport,
+      staffName: selectedValueforreport,
     );
     notifyListeners();
   }
@@ -29511,6 +29654,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
   }) {
     return (queryText != null && queryText.trim().isNotEmpty) ||
         (fromPetFoc != null && fromPetFoc != "") ||
@@ -29523,7 +29668,9 @@ class AdminProvider with ChangeNotifier {
         (mFoc != null && mFoc != "MFOC") ||
         (productCategory != null && productCategory != "Product") ||
         (fromDate != null && toDate != null) ||
-        (consumptionStatus == true);
+        (consumptionStatus == true) ||
+        (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) ||
+        (staffName != null && staffName.trim().isNotEmpty);
   }
 
   Future<void> fetchInitialCustomerConsumptionReport({
@@ -29540,6 +29687,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
   }) async {
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
@@ -29559,6 +29708,8 @@ class AdminProvider with ChangeNotifier {
         consumptionStatus: consumptionStatus,
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
+        staffType: staffType,
+        staffName: staffName,
       );
 
       if (!hasFilters) {
@@ -29586,6 +29737,8 @@ class AdminProvider with ChangeNotifier {
           mFoc: mFoc,
           foc: foc,
           consumptionStatus: consumptionStatus,
+          staffType: staffType,
+          staffName: staffName,
           page: 0,
         );
 
@@ -29630,6 +29783,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
   }) async {
     if (!isUsingAlgoliaForCustomerConsumptionReport) return;
     if (pageIndex < 0 || pageIndex >= customerConsumptionReportTotalPages)
@@ -29672,6 +29827,8 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         consumptionStatus: consumptionStatus,
+        staffType: staffType,
+        staffName: staffName,
       );
 
       assignSerialNumbersCustomerConsumptionReport(
@@ -29710,6 +29867,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
     int page = 0,
     bool isForExcel = false,
   }) async {
@@ -29728,6 +29887,8 @@ class AdminProvider with ChangeNotifier {
             ? null
             : serviceDay,
         'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty) ? null : staffType,
+        'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
       };
 
       List<String> filtersList = [];
@@ -29929,6 +30090,8 @@ class AdminProvider with ChangeNotifier {
     selectedServiceDayForReport = 'Service Day';
     toCustomerReportDate = null;
     showConsumptionStatus = false;
+    selectedStaffTypeReport = "Staff Type";
+    selectedValueforreport = "";
     filterCustomerConsumptionReportList.clear();
     notifyListeners();
   }
@@ -29959,6 +30122,8 @@ class AdminProvider with ChangeNotifier {
           fromDate: fromCustomerReportDate,
           toDate: toCustomerReportDate,
           consumptionStatus: showConsumptionStatus,
+          staffType: selectedStaffTypeReport,
+          staffName: selectedValueforreport,
           page: currentPage,
           isForExcel: true,
         );
@@ -30284,6 +30449,8 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffName,
+
   }) {
     return [
       queryText,
@@ -30295,6 +30462,7 @@ class AdminProvider with ChangeNotifier {
       buildingNumber,
       fromDate,
       toDate,
+      staffName,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -30309,6 +30477,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? staffName,
   }) async {
     isLoadingDepositReport = true;
     notifyListeners();
@@ -30326,6 +30495,9 @@ class AdminProvider with ChangeNotifier {
         buildingNumber: buildingNumber,
         fromDate: fromDate,
         toDate: toDate,
+
+        staffName: staffName,
+
       );
 
       if (fromDate == null || toDate == null) {
@@ -30351,6 +30523,8 @@ class AdminProvider with ChangeNotifier {
           buildingNumberQuery: buildingNumber,
           staffType: staffType,
           page: 0,
+          staffName: staffName,
+
         );
 
         assignSerialNumbersDepositReport(results, start: 1);
@@ -30376,7 +30550,10 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
-  }) async {
+        String? staffName,
+
+
+      }) async {
     if (!isUsingAlgoliaForDepositReport) return;
     if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
 
@@ -30396,6 +30573,8 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         staffType: staffType,
+        staffName: staffName,
+
       );
 
       assignSerialNumbersDepositReport(
@@ -30429,6 +30608,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? staffName,
+
     int page = 0,
   }) async {
     print("building   " + buildingNameQuery!);
@@ -30451,6 +30632,8 @@ class AdminProvider with ChangeNotifier {
             (buildingNameQuery == '' || buildingNameQuery!.trim().isEmpty)
                 ? null
                 : buildingNameQuery,
+        'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
+
         'BUILDING_NUMBER':
             (buildingNumberQuery == '' || buildingNumberQuery!.trim().isEmpty)
                 ? null
