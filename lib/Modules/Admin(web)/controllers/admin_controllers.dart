@@ -19167,6 +19167,7 @@ class AdminProvider with ChangeNotifier {
   List<NewEnquiryReportModel> newEnquiryReportList = [];
   List<NewEnquiryReportModel> filterNewEnquiryReportList = [];
   List<String> NewEnquiryReportLocationList = [];
+  List<String> newEnquiryReportCustomerNameList = [];
   String? selectedNewEnquiryLocation;
   String? selectedNewEnquiryCustomerName;
   TextEditingController newEnquiryCustomerNameFilterCT = TextEditingController();
@@ -19238,6 +19239,15 @@ class AdminProvider with ChangeNotifier {
           .toSet()
           .toList();
       NewEnquiryReportLocationList.sort();
+    }
+    if (selectedNewEnquiryCustomerName == null ||
+        selectedNewEnquiryCustomerName!.isEmpty) {
+      newEnquiryReportCustomerNameList = results
+          .map((e) => e.customerName)
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList();
+      newEnquiryReportCustomerNameList.sort();
     }
     notifyListeners();
   }
@@ -19365,6 +19375,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? locationQuery,
+    String? customerNameQuery,
   }) async {
     if (!isUsingNewEnquiryAlgolia) return;
     if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
@@ -19404,6 +19416,8 @@ class AdminProvider with ChangeNotifier {
         toDate: toDate,
         mFoc: mFoc,
         foc: foc,
+        locationQuery: locationQuery,
+        customerNameQuery: customerNameQuery,
       );
       assignNewEnquirySerialNumbers(
         results,
