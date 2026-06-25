@@ -7,8 +7,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart'
-    show StaffFilterDropdown;
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart'
     show DateInputFormatter;
@@ -20,11 +18,17 @@ import '../../controllers/admin_controllers.dart';
 import '../../models/adminModels.dart';
 
 import '../../widgets/custom_dropdown_widget.dart';
+import 'allCustomersScreen.dart';
 
-class ExistingCustomersScreen extends StatelessWidget {
-  ExistingCustomersScreen({super.key});
+class ExistingCustomersScreen extends StatefulWidget {
+  const ExistingCustomersScreen({super.key});
 
-  List<String> headingsForCustomerConsumption = [
+  @override
+  State<ExistingCustomersScreen> createState() => _ExistingCustomersScreenState();
+}
+
+class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
+  final List<String> headingsForCustomerConsumption = [
     'SL',
     'Region',
     'Route',
@@ -47,6 +51,16 @@ class ExistingCustomersScreen extends StatelessWidget {
     'Facility Gallon Bottle',
     'Facility Hot & Cool Dispenser',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.fetchStaffForPhoneOrderFilter();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -136,33 +150,6 @@ class ExistingCustomersScreen extends StatelessWidget {
                                         hintText:
                                             'Search Name, ID, Building Name',
                                       ),
-                                      // CustomFilterButton(
-                                      //   text: adminPro.fromCustomerReportDate !=
-                                      //           null
-                                      //       ? DateFormat('dd/MM/yyyy').format(
-                                      //           adminPro
-                                      //               .fromCustomerReportDate!)
-                                      //       : "From Date",
-                                      //   onTap: () => adminPro
-                                      //       .selectFromDateCustomerReport(
-                                      //           context),
-                                      //   trailingIcon: Icons.calendar_month,
-                                      //   iconColor: const Color(0xff545454),
-                                      //   width: 140,
-                                      // ),
-                                      // CustomFilterButton(
-                                      //   text: adminPro.toCustomerReportDate !=
-                                      //           null
-                                      //       ? DateFormat('dd/MM/yyyy').format(
-                                      //           adminPro.toCustomerReportDate!)
-                                      //       : "To Date",
-                                      //   onTap: () =>
-                                      //       adminPro.selectToDateCustomerReport(
-                                      //           context),
-                                      //   trailingIcon: Icons.calendar_month,
-                                      //   iconColor: const Color(0xff545454),
-                                      //   width: 130,
-                                      // ),
                                       Consumer<AdminProvider>(
                                         builder: (context, adminPro, _) {
                                           return GestureDetector(
@@ -171,7 +158,6 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                 context: context,
                                                 builder: (context) {
                                                   bool isManual = false;
-                                                  // Initialize controllers with existing values from your adminPro
                                                   final startController =
                                                       TextEditingController(
                                                     text: adminPro
@@ -299,7 +285,6 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                                           args) {
                                                                     if (args.value
                                                                         is PickerDateRange) {
-                                                                      // Logic same aan: Update provider variables
                                                                       adminPro.fromCustomerReportDate = args
                                                                           .value
                                                                           .startDate;
@@ -328,7 +313,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                               adminPro.toCustomerReportDate =
                                                                   null;
                                                               adminPro
-                                                                  .notifyListeners(); // Manual notify if needed
+                                                                  .notifyListeners();
                                                               Navigator.pop(
                                                                   context);
                                                             },
@@ -361,7 +346,6 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                                   return;
                                                                 }
                                                               }
-                                                              // UI Update and Refresh logic same aan
                                                               adminPro
                                                                   .notifyListeners();
                                                               Navigator.pop(
@@ -478,7 +462,6 @@ class ExistingCustomersScreen extends StatelessWidget {
                                             adminPro
                                                 .setSelecteedCustomerTypeForCustomerReport(
                                                     selection);
-                                            print('Selected type: $selection');
                                           }
                                         },
                                       ),
@@ -552,225 +535,233 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                     adminPro);
                                               },
                                             ),
-                                      Row(
-                                        children: [
-                                          SizedBox(
+                                      Consumer<AdminProvider>(
+                                        builder: (context, adminPro, child) {
+                                          return  SizedBox(
                                             width: 180,
-                                            child: StaffFilterDropdown(
-                                              adminCtrl: adminPro,
-                                              width: width,
-                                              onStaffChanged: () =>
-                                                  _fetchExistingCustomersReport(
-                                                      adminPro),
-                                            ),
-                                          ),
-                                          sizedBoxWT10,
-                                          Consumer<AdminProvider>(
-                                            builder: (context, adminPro, _) {
-                                              return Row(
-                                                children: [
-                                                  // =========================
-                                                  // ✅ FOC BUTTON
-                                                  // =========================
-                                                  GestureDetector(
-                                                    onTap: () async {
-                                                      print("");
-                                                      print(
-                                                          "========= FOC BUTTON CLICKED =========");
-
-                                                      // Toggle FOC
-                                                      adminPro
-                                                          .toggleFocFilter();
-
-                                                      // Current Status
-                                                      print(
-                                                        "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
-                                                      );
-
-                                                      print(
-                                                        "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
-                                                      );
-
-                                                      // Which data showing
-                                                      if (adminPro
-                                                          .isFocFilterClicked) {
-                                                        print(
-                                                            "NOW SHOWING : FOC DATA");
-                                                      } else {
-                                                        print(
-                                                            "FOC FILTER REMOVED / DATA CLEARED");
-                                                      }
-
-                                                      print(
-                                                          "Refreshing report...");
-
-                                                      // Refresh data
-                                                      _refreshReport(adminPro);
-
-                                                      // Total fetched count
-                                                      print(
-                                                        "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
-                                                      );
-
-                                                      // Optional: print customer names
-                                                      for (var item in adminPro
-                                                          .customersReportList) {
-                                                        print(
-                                                          "Customer : ${item.customerName} | "
-                                                          "FOC : ${item.foc}",
-                                                        );
-                                                      }
-
-                                                      print(
-                                                          "======================================");
-                                                      print("");
-                                                    },
-                                                    child: Container(
-                                                      width: width / 8.7,
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          vertical: 15),
-                                                      decoration: BoxDecoration(
-                                                        color: adminPro
-                                                                .isFocFilterClicked
-                                                            ? blue3F9D
-                                                            : whiteFFFF,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(26),
-                                                        border: Border.all(
-                                                            color: grey9B9B),
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                            color: Colors.grey
-                                                                .withOpacity(
-                                                                    0.5),
-                                                            spreadRadius: 1,
-                                                            blurRadius: 2,
-                                                            offset:
-                                                                const Offset(
-                                                                    0, 1),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      child: Center(
-                                                        child: Text_Widget(
-                                                          text: 'FOC',
-                                                          fontSize: 12,
-                                                          color: adminPro
-                                                                  .isFocFilterClicked
-                                                              ? whiteFFFF
-                                                              : grey5454,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-
-                                                  sizedBoxWT10,
-
-                                                  // =========================
-                                                  // ✅ MFOC BUTTON
-                                                  // =========================
-                                                  GestureDetector(
-                                                    onTap: () async {
-                                                      print("");
-                                                      print(
-                                                          "========= MFOC BUTTON CLICKED =========");
-
-                                                      // Toggle MFOC
-                                                      adminPro
-                                                          .toggleMFocFilter();
-
-                                                      // Current Status
-                                                      print(
-                                                        "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
-                                                      );
-
-                                                      print(
-                                                        "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
-                                                      );
-
-                                                      // Which data showing
-                                                      if (adminPro
-                                                          .isMFocFilterClicked) {
-                                                        print(
-                                                            "NOW SHOWING : MFOC DATA");
-                                                      } else {
-                                                        print(
-                                                            "MFOC FILTER REMOVED / DATA CLEARED");
-                                                      }
-
-                                                      print(
-                                                          "Refreshing report...");
-
-                                                      // Refresh data
-                                                      _refreshReport(adminPro);
-
-                                                      // Total fetched count
-                                                      print(
-                                                        "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
-                                                      );
-
-                                                      // Optional: print customer names
-                                                      for (var item in adminPro
-                                                          .customersReportList) {
-                                                        print(
-                                                          "Customer : ${item.customerName} | "
-                                                          "MFOC : ${item.mFoc}",
-                                                        );
-                                                      }
-
-                                                      print(
-                                                          "======================================");
-                                                      print("");
-                                                    },
-                                                    child: Container(
-                                                      width: width / 8.7,
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          vertical: 15),
-                                                      decoration: BoxDecoration(
-                                                        color: adminPro
-                                                                .isMFocFilterClicked
-                                                            ? blue3F9D
-                                                            : whiteFFFF,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(26),
-                                                        border: Border.all(
-                                                            color: grey9B9B),
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                            color: Colors.grey
-                                                                .withOpacity(
-                                                                    0.5),
-                                                            spreadRadius: 1,
-                                                            blurRadius: 2,
-                                                            offset:
-                                                                const Offset(
-                                                                    0, 1),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      child: Center(
-                                                        child: Text_Widget(
-                                                          text: 'MFOC',
-                                                          fontSize: 12,
-                                                          color: adminPro
-                                                                  .isMFocFilterClicked
-                                                              ? whiteFFFF
-                                                              : grey5454,
-                                                        ),
-                                                      ),
-                                                    ),
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                BorderRadius.circular(30),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.grey
+                                                        .withOpacity(0.5),
+                                                    spreadRadius: 1,
+                                                    blurRadius: 2,
+                                                    offset: const Offset(0, 1),
                                                   ),
                                                 ],
-                                              );
-                                            },
+                                              ),
+                                              child: DropdownServiceAgreement(
+                                                options: const [
+                                                  'Staff Type',
+                                                  'Sales Man',
+                                                  'Sales Executive',
+                                                  'Driver',
+                                                  'Customer Care',
+                                                ],
+                                                value: adminPro
+                                                    .selectedStaffTypeReport,
+                                                onChanged: (String? selection) {
+                                                  if (selection != null) {
+                                                    adminPro.setSelectedStaffTypeReport(selection);
+                                                    adminPro.updateSelectedValue('');
+                                                    _fetchExistingCustomersReport(adminPro);
+                                                  }
+                                                },
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      sizedBoxWT10,
+                                      SizedBox(
+                                        width: 220,
+                                        child: CustomAutocompleteCustomerReport(
+                                          initialValue: adminPro
+                                              .selectedCustomerNameForReport,
+                                          options: adminPro
+                                              .filterCustomersReportList
+                                              .map((e) => e.customerName)
+                                              .where((name) => name.isNotEmpty)
+                                              .toSet()
+                                              .toList()
+                                            ..sort(),
+                                          onChanged: (String value) {
+                                            adminPro
+                                                .setSelectedCustomerNameForReport(
+                                                value);
+                                          },
+                                        ),
+                                      ),
+                                      sizedBoxWT10,
+                                      // =========================
+                                      // ✅ FOC BUTTON
+                                      // =========================
+                                      GestureDetector(
+                                        onTap: () async {
+                                          print("");
+                                          print(
+                                              "========= FOC BUTTON CLICKED =========");
+
+                                          // Toggle FOC
+                                          adminPro.toggleFocFilter();
+
+                                          // Current Status
+                                          print(
+                                            "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
+                                          );
+
+                                          print(
+                                            "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
+                                          );
+
+                                          // Which data showing
+                                          if (adminPro.isFocFilterClicked) {
+                                            print("NOW SHOWING : FOC DATA");
+                                          } else {
+                                            print("FOC FILTER REMOVED / DATA CLEARED");
+                                          }
+
+                                          print("Refreshing report...");
+
+                                          // Refresh data
+                                          _refreshReport(adminPro);
+
+                                          // Total fetched count
+                                          print(
+                                            "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
+                                          );
+
+                                          // Optional: print customer names
+                                          for (var item in adminPro.customersReportList) {
+                                            print(
+                                              "Customer : ${item.customerName} | "
+                                              "FOC : ${item.foc}",
+                                            );
+                                          }
+
+                                          print(
+                                              "======================================");
+                                          print("");
+                                        },
+                                        child: Container(
+                                          width: width / 8.7,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 15),
+                                          decoration: BoxDecoration(
+                                            color: adminPro.isFocFilterClicked
+                                                ? blue3F9D
+                                                : whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(26),
+                                            border: Border.all(
+                                                color: grey9B9B),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
                                           ),
-                                        ],
+                                          child: Center(
+                                            child: Text_Widget(
+                                              text: 'FOC',
+                                              fontSize: 12,
+                                              color: adminPro.isFocFilterClicked
+                                                  ? whiteFFFF
+                                                  : grey5454,
+                                            ),
+                                          ),
+                                        ),
                                       ),
 
+                                      // =========================
+                                      // ✅ MFOC BUTTON
+                                      // =========================
+                                      GestureDetector(
+                                        onTap: () async {
+                                          print("");
+                                          print(
+                                              "========= MFOC BUTTON CLICKED =========");
+
+                                          // Toggle MFOC
+                                          adminPro.toggleMFocFilter();
+
+                                          // Current Status
+                                          print(
+                                            "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
+                                          );
+
+                                          print(
+                                            "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
+                                          );
+
+                                          // Which data showing
+                                          if (adminPro.isMFocFilterClicked) {
+                                            print("NOW SHOWING : MFOC DATA");
+                                          } else {
+                                            print("MFOC FILTER REMOVED / DATA CLEARED");
+                                          }
+
+                                          print("Refreshing report...");
+
+                                          // Refresh data
+                                          _refreshReport(adminPro);
+
+                                          // Total fetched count
+                                          print(
+                                            "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
+                                          );
+
+                                          // Optional: print customer names
+                                          for (var item in adminPro.customersReportList) {
+                                            print(
+                                              "Customer : ${item.customerName} | "
+                                              "MFOC : ${item.mFoc}",
+                                            );
+                                          }
+
+                                          print(
+                                              "======================================");
+                                          print("");
+                                        },
+                                        child: Container(
+                                          width: width / 8.7,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 15),
+                                          decoration: BoxDecoration(
+                                            color: adminPro.isMFocFilterClicked
+                                                ? blue3F9D
+                                                : whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(26),
+                                            border: Border.all(
+                                                color: grey9B9B),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: Text_Widget(
+                                              text: 'MFOC',
+                                              fontSize: 12,
+                                              color: adminPro.isMFocFilterClicked
+                                                  ? whiteFFFF
+                                                  : grey5454,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      sizedBoxWT10,
                                       Container(
                                         width: 130,
                                         decoration: BoxDecoration(
@@ -835,6 +826,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                           keyboardType: TextInputType.phone,
                                         ),
                                       ),
+                                      sizedBoxWT10,
                                       Consumer<AdminProvider>(
                                           builder: (context, adminPro, _) {
                                         return GestureDetector(
@@ -880,6 +872,8 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                   .selectedStaffForPhoneOrder,
                                               productQuery: adminPro
                                                   .selectedProductFilter,
+                                              staffTypeQuery: adminPro
+                                                  .selectedStaffTypeReport,
                                             );
                                           },
                                           child: Container(
@@ -963,6 +957,8 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                   .selectedStaffForPhoneOrder,
                                               productQuery: adminPro
                                                   .selectedProductFilter,
+                                              staffTypeQuery: adminPro
+                                                  .selectedStaffTypeReport,
                                             );
                                           },
                                           child: Container(
@@ -1045,22 +1041,29 @@ class ExistingCustomersScreen extends StatelessWidget {
                                             adminPro.selectedStaffForPhoneOrder,
                                         productQuery:
                                             adminPro.selectedProductFilter,
+                                        staffTypeQuery:
+                                            adminPro.selectedStaffTypeReport,
                                       ),
                                     ),
                                     sizedBoxWT12,
                                     RefreshButton(
                                         onTap: adminPro.refreshCustomerReport),
                                     sizedBoxWT12,
-                                    adminPro.isDownloadingExcel?const Center(child: Padding(
-                                      padding: EdgeInsets.all(8.0),
-                                      child: CircularProgressIndicator(),
-                                    )): ExcelDownloadButton(
-                                        onTap: () => adminPro
-                                            .downloadFilteredCustomerAllReportAsExcel(
-                                          fromWhere: "Existing",
-                                          staffId: adminPro.selectedStaffForPhoneOrder,
-                                          productQuery: adminPro.selectedProductFilter,
-                                        )),
+                                    adminPro.isDownloadingExcel
+                                        ? const Center(
+                                            child: Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: CircularProgressIndicator(),
+                                          ))
+                                        : ExcelDownloadButton(
+                                            onTap: () => adminPro
+                                                    .downloadFilteredCustomerAllReportAsExcel(
+                                                  fromWhere: "Existing",
+                                                  staffId: adminPro
+                                                      .selectedStaffForPhoneOrder,
+                                                  productQuery: adminPro
+                                                      .selectedProductFilter,
+                                                )),
                                   ],
                                 ),
                               ],
@@ -1072,7 +1075,14 @@ class ExistingCustomersScreen extends StatelessWidget {
                         child: _buildDataTable(
                             headingsForCustomerConsumption,
                             convertCustomerReportToRows(
-                                adminPro.filterCustomersReportList),
+                                adminPro.selectedCustomerNameForReport.isEmpty
+                                    ? adminPro.filterCustomersReportList
+                                    : adminPro.filterCustomersReportList
+                                    .where((customer) =>
+                                customer.customerName ==
+                                    adminPro
+                                        .selectedCustomerNameForReport)
+                                    .toList()),
                             context),
                       ),
                     ],
@@ -1265,6 +1275,7 @@ class ExistingCustomersScreen extends StatelessWidget {
       dsrBottlesQuery: adminPro.dsrbottlecontroller.text,
       staffId: adminPro.selectedStaffForPhoneOrder,
       productQuery: adminPro.selectedProductFilter,
+      staffTypeQuery: adminPro.selectedStaffTypeReport,
     );
   }
 
@@ -1291,6 +1302,7 @@ class ExistingCustomersScreen extends StatelessWidget {
       dsrBottlesQuery: adminPro.dsrbottlecontroller.text,
       staffId: adminPro.selectedStaffForPhoneOrder,
       productQuery: adminPro.selectedProductFilter,
+      staffTypeQuery: adminPro.selectedStaffTypeReport,
     );
   }
 }
@@ -1305,10 +1317,8 @@ List<List<String>> convertCustomerReportToRows(
       report.route,
       report.customerCategory,
       report.customerName,
-      report.customerCode.isNotEmpty
-          ? report.customerCode
-          : report.customerId,
-     report.customerPhone,
+      report.customerCode.isNotEmpty ? report.customerCode : report.customerId,
+      report.customerPhone,
       report.serviceDay.join(', '),
       report.dsrBottles.toString(),
       report.foc.toString(),
@@ -1361,7 +1371,8 @@ class PaginationCustomerWidget extends StatelessWidget {
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 salesExecutiveQuery: provider.selectedValueforreport,
                 staffId: provider.selectedStaffForPhoneOrder,
-                productQuery: provider.selectedProductFilter);
+                productQuery: provider.selectedProductFilter,
+                staffTypeQuery: provider.selectedStaffTypeReport);
           },
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
@@ -1383,7 +1394,8 @@ class PaginationCustomerWidget extends StatelessWidget {
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 salesExecutiveQuery: provider.selectedValueforreport,
                 staffId: provider.selectedStaffForPhoneOrder,
-                productQuery: provider.selectedProductFilter);
+                productQuery: provider.selectedProductFilter,
+                staffTypeQuery: provider.selectedStaffTypeReport);
           },
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
@@ -1405,13 +1417,217 @@ class PaginationCustomerWidget extends StatelessWidget {
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 salesExecutiveQuery: provider.selectedValueforreport,
                 staffId: provider.selectedStaffForPhoneOrder,
-                productQuery: provider.selectedProductFilter);
+                productQuery: provider.selectedProductFilter,
+                staffTypeQuery: provider.selectedStaffTypeReport);
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
           borderColor: const Color(0xFF9B9B9B),
           textColor: const Color(0xFF111111),
           selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
+}
+
+class CustomAutocompleteStaffReport extends StatefulWidget {
+  final String initialValue;
+  final List<String> options;
+  final ValueChanged<String>? onChanged;
+
+  const CustomAutocompleteStaffReport({
+    super.key,
+    required this.initialValue,
+    required this.options,
+    this.onChanged,
+  });
+
+  @override
+  State<CustomAutocompleteStaffReport> createState() =>
+      _CustomAutocompleteStaffReportState();
+}
+
+class _CustomAutocompleteStaffReportState
+    extends State<CustomAutocompleteStaffReport> {
+  TextEditingController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomAutocompleteStaffReport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue) {
+      _controller?.text = widget.initialValue;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    _controller = null;
+    super.dispose();
+  }
+
+  String _getValidDropdownValue(
+      List<String> list, String value, String fallback) {
+    return list.contains(value) ? value : fallback;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, dropdownProvider, child) {
+        final options = widget.options;
+
+        final validInitialValue = _getValidDropdownValue(
+          options,
+          dropdownProvider.selectedValueforreport,
+          widget.initialValue,
+        );
+
+        return Autocomplete<String>(
+          optionsMaxHeight: 200,
+          initialValue: TextEditingValue(text: validInitialValue),
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (textEditingValue.text.isEmpty) {
+              return options;
+            }
+            return options.where((String option) {
+              return option
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase());
+            });
+          },
+          onSelected: (String selection) {
+            setState(() {
+              _controller?.text = selection;
+            });
+            dropdownProvider.updateSelectedValue(selection);
+            if (widget.onChanged != null) widget.onChanged!(selection);
+          },
+          fieldViewBuilder:
+              (context, controller, focusNode, onEditingComplete) {
+            controller.text = _controller?.text ?? '';
+
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withOpacity(0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withOpacity(0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                onChanged: (val) {
+                  if (val.trim().isEmpty) {
+                    dropdownProvider.updateSelectedValue('');
+                  }
+                  if (widget.onChanged != null) widget.onChanged!(val);
+                },
+                style: GoogleFonts.poppins(
+                  fontSize: 12.04,
+                  fontWeight: FontWeight.w400,
+                  color: black1111,
+                ),
+                decoration: InputDecoration(
+                  suffixIcon: _controller?.text.isNotEmpty == true
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            setState(() {
+                              _controller?.clear();
+                              controller.clear();
+                            });
+                            dropdownProvider.updateSelectedValue('');
+                            if (widget.onChanged != null) widget.onChanged!('');
+                          },
+                        )
+                      : const Icon(Icons.keyboard_arrow_down_rounded),
+                  suffixIconConstraints:
+                      const BoxConstraints(minWidth: 30, minHeight: 24),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  hintText: 'Select staff',
+                  hintStyle: GoogleFonts.poppins(
+                    fontSize: 12.04,
+                    fontWeight: FontWeight.w400,
+                    color: black1111,
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                  enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                  focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
+                ),
+              ),
+            );
+          },
+          optionsViewBuilder: (context, onSelected, options) => Align(
+            alignment: Alignment.topLeft,
+            child: Material(
+              borderRadius: BorderRadius.circular(25.79),
+              elevation: 3,
+              child: Container(
+                width: 220,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(25.79),
+                ),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: options.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final String option = options.elementAt(index);
+                    return InkWell(
+                      onTap: () => onSelected(option),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 12.0),
+                        child: Text(
+                          option,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12.04,
+                            fontWeight: FontWeight.w400,
+                            color: black1111,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
         );
       },
     );

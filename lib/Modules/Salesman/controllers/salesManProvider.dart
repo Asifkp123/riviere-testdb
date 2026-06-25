@@ -5151,8 +5151,8 @@ class SalesManProvider extends ChangeNotifier {
 
   clearScheduledControllers() {
     rescheduleDate = DateTime.now();
-    selectedScheduleIndex = 0;
-    rescheduledDeliveryTime = '9:00 AM - 11:00 AM';
+    selectedScheduleIndex = -1;
+    rescheduledDeliveryTime = '';
     scheduleDeliveryDateCt.text =
         DateFormat('dd-MM-yyyy').format(DateTime.now());
     notifyListeners();
@@ -7560,7 +7560,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -8233,6 +8234,12 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["REGION"] = regionNameForBill;
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+      String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
+      if (newCustomerStatus != "ACTIVE") {
+        newCustomerStatus = "ACTIVE";
+        print("✅ Customer status changed to ACTIVE for customer: ${customerData.customerId}");
+      }
+      salesMap["CUSTOMER_STATUS"] = newCustomerStatus;
       // Ensure M_FOC_BOTTLES is set before saving (final check)
       // if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
       //   soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -8441,9 +8448,11 @@ class SalesManProvider extends ChangeNotifier {
           "dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
       print("totalDsrBottles $totalDsrBottles");
 
+
       Map<String, dynamic> customerUpdateMap = {
         'LAST_SERVICE_DATE': DateTime.now(),
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
+        "CUSTOMER_STATUS": newCustomerStatus,
       };
 
       final int extraFoc = customerData.extraRequestedCount ?? 0;

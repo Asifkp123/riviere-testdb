@@ -5063,7 +5063,7 @@ Map<String, dynamic> prepareTableData(
               'item': couponSaleItemName,
               'mode': modeOfSale,
               'qty': qty,
-              'customerPrice': customerPrice,
+              'customerPrice': price,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,

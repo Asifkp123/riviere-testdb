@@ -18448,6 +18448,8 @@ class AdminProvider with ChangeNotifier {
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
+    print("qkhvbkuehwvbjhbvj");
+    print(staffTypeQuery);
 
     try {
       final hasFilters = hasActiveFilters(
@@ -18535,6 +18537,7 @@ class AdminProvider with ChangeNotifier {
     String? productQuery,
     String? staffTypeQuery,
   }) async {
+    print(staffTypeQuery);
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
@@ -18872,6 +18875,7 @@ class AdminProvider with ChangeNotifier {
   }) async {
     try {
       print(queryText);
+      print(staffTypeQuery);
       print("queryText");
 
       String? mappedStatusQuery = statusQuery;
@@ -18953,7 +18957,8 @@ class AdminProvider with ChangeNotifier {
 
       // Step 2: Extra filter for "Existing"
       if (fromWhere == "Existing") {
-        filtersList.add('EXISTING_CUSTOMER:"YES"');
+        print("herehrerererere");
+        filtersList.add('CALL_TYPE:"EXISTING CUSTOMER"');
       }
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
@@ -19102,8 +19107,8 @@ class AdminProvider with ChangeNotifier {
         ).millisecondsSinceEpoch;
 
         filtersList.add(
-          'ADDED_DATE_MILLIS >= $fromMillis AND '
-          'ADDED_DATE_MILLIS <= $toMillis',
+          'ADDED_DATE >= $fromMillis AND '
+          'ADDED_DATE <= $toMillis',
         );
       }
 
@@ -19123,7 +19128,6 @@ class AdminProvider with ChangeNotifier {
         page: page,
         filters: filters,
       );
-
       // Skip request if no filters and no query text
       if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
@@ -19703,6 +19707,7 @@ class AdminProvider with ChangeNotifier {
     String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     isLoadingShiftedCustomer = true;
     notifyListeners();
@@ -19739,6 +19744,7 @@ class AdminProvider with ChangeNotifier {
           toDate: toDate,
           shiftedRegionQuery: shiftedRegionQuery,
           shiftedRouteNumber: shiftedRouteNumber,
+          staffType: staffType,
           page: 0,
         );
         print(results);
@@ -19765,6 +19771,7 @@ class AdminProvider with ChangeNotifier {
     String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     if (!isUsingShiftedCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= shiftedCustomerTotalPages) return;
@@ -19784,6 +19791,7 @@ class AdminProvider with ChangeNotifier {
         customerTypeQuery: customerTypeQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
       );
       assignShiftedCustomerSerialNumbers(results,
           start: pageIndex * shiftedCustomerPageSize + 1);
@@ -19805,6 +19813,7 @@ class AdminProvider with ChangeNotifier {
     String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
     int page = 0,
     bool isFromExcel = false,
   }) async {
@@ -19834,6 +19843,12 @@ class AdminProvider with ChangeNotifier {
                 shiftedRouteNumber != "Route")
             ? shiftedRouteNumber
             : null,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null ||
+                    staffType == 'Staff Type' ||
+                    staffType.trim().isEmpty)
+                ? null
+                : staffType,
       };
 
       // Convert filters map to a list of strings
@@ -22183,6 +22198,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedStaffTypeReport(String type) {
     selectedStaffTypeReport = type;
+    print("Updated Value : $selectedStaffTypeReport");
     notifyListeners();
   }
 
@@ -23873,6 +23889,7 @@ class AdminProvider with ChangeNotifier {
 
       if (fromWhere == "Existing") {
         filtersList.add('EXISTING_CUSTOMER:"YES"');
+        filtersList.add('CALL_TYPE:"EXISTING CUSTOMER"');
       }
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
@@ -23976,7 +23993,7 @@ class AdminProvider with ChangeNotifier {
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
                 .millisecondsSinceEpoch;
         filtersList.add(
-            'ADDED_DATE_MILLIS >= $fromMillis AND ADDED_DATE_MILLIS <= $toMillis');
+            'ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -27314,6 +27331,7 @@ class AdminProvider with ChangeNotifier {
     fromCustomerReportDate = DateTime.now();
     toCustomerReportDate = DateTime.now();
     _selectedServiceAgreementFilter = "NEW";
+    selectedSalesMan = '';
 
     notifyListeners();
   }
@@ -30291,6 +30309,7 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     isLoadingDepositReport = true;
     notifyListeners();
@@ -30331,6 +30350,7 @@ class AdminProvider with ChangeNotifier {
           serviceDay: serviceDay,
           buildingNameQuery: buildingName,
           buildingNumberQuery: buildingNumber,
+          staffType: staffType,
           page: 0,
         );
 
@@ -30356,6 +30376,7 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     if (!isUsingAlgoliaForDepositReport) return;
     if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
@@ -30375,6 +30396,7 @@ class AdminProvider with ChangeNotifier {
         buildingNumberQuery: buildingNumber,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
       );
 
       assignSerialNumbersDepositReport(
@@ -30407,6 +30429,7 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumberQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
     int page = 0,
   }) async {
     print("building   " + buildingNameQuery!);
@@ -30426,13 +30449,19 @@ class AdminProvider with ChangeNotifier {
             ? null
             : serviceDay,
         'BUILDING_NAME':
-            (buildingNameQuery == '' || buildingNameQuery.trim().isEmpty)
+            (buildingNameQuery == '' || buildingNameQuery!.trim().isEmpty)
                 ? null
                 : buildingNameQuery,
         'BUILDING_NUMBER':
-            (buildingNumberQuery == '' || buildingNumberQuery.trim().isEmpty)
+            (buildingNumberQuery == '' || buildingNumberQuery!.trim().isEmpty)
                 ? null
                 : buildingNumberQuery,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null ||
+                    staffType == 'Staff Type' ||
+                    staffType.trim().isEmpty)
+                ? null
+                : staffType,
       };
 
       List<String> filtersList = [];
@@ -34224,6 +34253,8 @@ class AdminProvider with ChangeNotifier {
       'Salesman',
       'Sales Executive',
       'Customer Care',
+      'Customer Care Agent',
+      'Customer Care Manager',
     ];
 
     log("🔄 fetchStaffForPhoneOrderFilter called with regionId: $regionId");

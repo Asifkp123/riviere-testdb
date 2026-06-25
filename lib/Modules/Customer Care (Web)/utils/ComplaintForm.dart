@@ -70,7 +70,7 @@ class _ComplaintFormState extends State<ComplaintForm> {
 
                       ...type.subOptions.map((subOption) {
                         //  Skip "Cooler Problems"
-                        if (subOption == 'Cooler Problems') {
+                        if (subOption == 'Cooler Problems' || (provider.chosenComplaint == 'Quality' && subOption == '5 Gallon Bottle')) {
                           return const SizedBox.shrink();
                         }
 
@@ -162,11 +162,19 @@ class _ComplaintFormState extends State<ComplaintForm> {
 
                     // Render bottle count if required
                     // if (type.requiresBottleCount) ...[
-                    if (provider.selectedSubOption == '5 Gallon Bottle') ...[
+                    // if (provider.selectedSubOption == '5 Gallon Bottle' && provider.chosenComplaint != 'Quality') ...[
+                    //   sizedBoxHT10,
+                    //   _buildBottleCountWidget(context),
+                    // ],
+                    if (provider.selectedSubOption == '5 Gallon Bottle' && provider.chosenComplaint != 'Quality') ...[
                       sizedBoxHT10,
                       _buildBottleCountWidget(context),
                     ],
-
+                    if (provider.chosenComplaint == 'Quality' &&
+                        (provider.selectedSubOption == 'Water Quality' || provider.selectedSubOption == 'Bottle Quality')) ...[
+                      sizedBoxHT10,
+                      _buildBottleCountWidget(context),
+                    ],
                     // Render text input if required
                     if (type.name=="Other") ...[
                       sizedBoxHT10,

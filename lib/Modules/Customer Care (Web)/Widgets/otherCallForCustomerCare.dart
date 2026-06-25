@@ -10,7 +10,7 @@ import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../modalClass/jobRoles.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
-class OtherCallForCustomerCare extends StatelessWidget {
+class OtherCallForCustomerCare extends StatefulWidget {
   final String cusId, route, routeId;
   final String? docId; // NEW: Add docId for edit mode
 
@@ -23,7 +23,19 @@ class OtherCallForCustomerCare extends StatelessWidget {
   });
 
   @override
+  State<OtherCallForCustomerCare> createState() => _OtherCallForCustomerCareState();
+}
 
+class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CustomerCareWebMainProvider>().clearPhoneOrder();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -45,7 +57,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
             sizedBoxHT10,
             Center(
               child: Text_Widget(
-                text: docId != null ? "Edit Other Call" : "Other Call", // MODIFIED
+                text: widget.docId != null ? "Edit Other Call" : "Other Call", // MODIFIED
                 fontSize: font12,
                 fontweight: wt600,
                 color: black1111,
@@ -92,6 +104,76 @@ class OtherCallForCustomerCare extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                );
+              },
+            ),
+            sizedBoxHT10,
+            Text_Widget(
+              text: "Delivery Date",
+              fontSize: font11,
+              fontweight: wt400,
+              color: grey5454,
+            ),
+            sizedBoxHT5,
+            Consumer<CustomerCareWebMainProvider>(
+              builder: (context, value, child) {
+                return InkWell(
+                  onTap: () async {
+                    DateTime? pickedDate = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime(2101),
+                    );
+                    if (pickedDate != null) {
+                      value.updateDate(pickedDate);
+                    }
+                  },
+                  child: Container(
+                    width: width / 3.5,
+                    height: 45,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: BoxDecoration(
+                      color: clFFFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            value.selectedDate != null
+                                ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
+                                : "Select",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () async {
+                              DateTime? pickedDate = await showDatePicker(
+                                context: context,
+                                initialDate: DateTime.now(),
+                                firstDate: DateTime.now(),
+                                lastDate: DateTime(2101),
+                              );
+                              if (pickedDate != null) {
+                                value.updateDate(pickedDate);
+                              }
+                            },
+                            child: const Icon(
+                              Icons.calendar_month,
+                              color: Colors.black,
+                              size: 18,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 );
               },
@@ -225,7 +307,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
               ],
             ),
             // Assigncheckboxforcustomer(from: '',),
-            AssignCheckBoxForOtherCall(from: '', routeId: routeId, routeNo: route,),
+            AssignCheckBoxForOtherCall(from: '', routeId: widget.routeId, routeNo: widget.route,),
             sizedBoxHT5,
             Consumer<CustomerCareWebMainProvider>(
                 builder: (context1, provider, child) {
@@ -304,6 +386,18 @@ class OtherCallForCustomerCare extends StatelessWidget {
                           ? const CircularProgressIndicator()
                           : GestureDetector(
                         onTap: () async {
+                          if (value19.selectedDate == null ||
+                              value19.selectedDate.toString().isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Please select a date"),
+                                backgroundColor: Colors.red,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                            return;
+                          }
+
                           final jobRoleError = value19.validateJobAssignment(
                               rolesList: value19.fetchOtherCallJobRolesList,
                               selectedAgents: value19.selectedAgents,
@@ -334,12 +428,12 @@ class OtherCallForCustomerCare extends StatelessWidget {
                           // if (jobRoleError == null) {
                           if (value19.messageController.text.isNotEmpty) {
                             final result = await value19.addOtherCallToFirestore(
-                              customerId: cusId,
+                              customerId: widget.cusId,
                               remark: value19.remarkForCallOtherCT.text,
                               customerMessage: value19.messageController.text,
-                              routeNumber: selectedJobRoll.jobRollName == 'Route' ? value19.selectedPhoneOrderRouteId : route,
+                              routeNumber: selectedJobRoll.jobRollName == 'Route' ? value19.selectedPhoneOrderRouteId : widget.route,
 
-                              docId: docId, // NEW: Pass docId for editing
+                              docId: widget.docId, // NEW: Pass docId for editing
                               context: context,
                             );
 

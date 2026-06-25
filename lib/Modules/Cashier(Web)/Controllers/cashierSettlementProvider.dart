@@ -88,9 +88,12 @@ class CashierSettlementProvider with ChangeNotifier {
             DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
         Timestamp startTimestamp = Timestamp.fromDate(firstDate);
         Timestamp endTimestamp = Timestamp.fromDate(endDate);
+        final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+        String startStr = formatter.format(firstDate);
+        String endStr = formatter.format(endDate);
         query = query
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
       } catch (e) {
         print("Error parsing filterDate: $e");
       }
@@ -226,11 +229,10 @@ class CashierSettlementProvider with ChangeNotifier {
           endSettlementDate!.day,
           23, 59, 59, 999,
         );
+        final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
         query = query
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: formatter.format(startDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: formatter.format(endDate));
       }
 
       bool hasSearchQuery = _searchQuery.trim().isNotEmpty;
@@ -327,11 +329,10 @@ class CashierSettlementProvider with ChangeNotifier {
           endSettlementDate!.day,
           23, 59, 59, 999,
         );
+        final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
         query = query
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: formatter.format(startDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: formatter.format(endDate))
             .orderBy('ADDED_DATE', descending: true);
       } else {
         query = query.orderBy('ADDED_DATE', descending: true);
@@ -618,11 +619,10 @@ class CashierSettlementProvider with ChangeNotifier {
           endSettlementDate!.day,
           23, 59, 59, 999,
         );
+        final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
         query = query
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: formatter.format(startDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: formatter.format(endDate));
       }
 
       query = query.orderBy('ADDED_DATE', descending: true);

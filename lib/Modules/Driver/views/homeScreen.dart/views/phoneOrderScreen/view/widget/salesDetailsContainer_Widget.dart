@@ -1240,36 +1240,31 @@ void showRegisterComplaintDialog(
                         ),
                         if (isReplacementSelected || isQualitySelected) ...[
                           sizedBoxHT10,
+                          if (isReplacementSelected && customerData.fiveGallonBottle != null)
                           const Text_Widget(
                               text: 'Select Replacement Product', fontSize: 11),
                           sizedBoxHT10,
-                          if (customerData.fiveGallonBottle != null)
+                          if (isReplacementSelected && customerData.fiveGallonBottle != null)
                             Column(
                               children: [
                                 InkWell(
                                   onTap: () {
                                     setState(() {
                                       selectedBottleType = "Five Gallon Bottle";
-                                      selectedBottleProductId =
-                                          exe.fiveGallonList.isNotEmpty
-                                              ? exe.fiveGallonList.first.productId
-                                              : '';
-                                      print(
-                                          "productid,,,,,,,,,,,,,,,iiiii${exe.fiveGallonList.length}" +
-                                              selectedBottleProductId);
+                                      selectedBottleProductId = exe.fiveGallonList.isNotEmpty
+                                          ? exe.fiveGallonList.first.productId
+                                          : '';
                                     });
                                   },
                                   child: Container(
                                     width: width,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 10),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14),
                                       color: whiteFFFF,
                                     ),
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
                                           text: "Five Gallon Bottle",
@@ -1278,20 +1273,15 @@ void showRegisterComplaintDialog(
                                           color: black1111,
                                         ),
                                         const SizedBox(width: 8),
-                                        Visibility(
-                                          visible: selectedComplaint != 'Quality',
-                                          child: Container(
-                                            width: 16,
-                                            height: 16,
-                                            decoration: BoxDecoration(
-                                              border: Border.all(
-                                                  color: blue3F9D, width: 1),
-                                              shape: BoxShape.circle,
-                                              color: selectedBottleType ==
-                                                      "Five Gallon Bottle"
-                                                  ? blue3F9D
-                                                  : Colors.transparent,
-                                            ),
+                                        Container(
+                                          width: 16,
+                                          height: 16,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: blue3F9D, width: 1),
+                                            shape: BoxShape.circle,
+                                            color: selectedBottleType == "Five Gallon Bottle"
+                                                ? blue3F9D
+                                                : Colors.transparent,
                                           ),
                                         ),
                                       ],
@@ -1308,7 +1298,6 @@ void showRegisterComplaintDialog(
                                     ...value.complaintReasonProducts
                                         .where((p) => ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
                                         .map((product) {
-                                      // bool isSelected = selectedBottleType == product.productName;
                                       bool isSelected = selectedReasonType == product.productName;
                                       return Column(
                                         children: [
@@ -1355,82 +1344,82 @@ void showRegisterComplaintDialog(
                                       );
                                     }).toList(),
                                 ],
-                                sizedBoxHT10,
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Text_Widget(
-                                        text: 'Bottle Count',
-                                        fontSize: 14,
-                                        fontweight: wt400,
-                                        color: black1111,
-                                      ),
-                                      const Spacer(),
-                                      GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            if (bottleCount > 0) {
-                                              bottleCount--;
-                                            }
-                                          });
-                                        },
-                                        child: Container(
-                                          height: 30,
-                                          width: 30,
-                                          decoration: const BoxDecoration(
-                                            color: blueF3FF,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Icon(Icons.remove, size: 20),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text_Widget(
-                                        text: '$bottleCount',
-                                        fontSize: 17,
-                                        fontweight: wt400,
-                                        color: black1111,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            if ((customerData.dsrBottles +
-                                                    (customerData
-                                                            .approvedFocBottles ??
-                                                        0) +
-                                                    (customerData
-                                                            .approvedMarketingFocBottles ??
-                                                        0)) >
-                                                bottleCount) {
-                                              bottleCount++;
-                                            } else {
-                                              showSnackbar(context,
-                                                  'Maximum Available Bottle Count is ${(customerData.dsrBottles + (customerData.approvedFocBottles ?? 0) + (customerData.approvedMarketingFocBottles ?? 0))}');
-                                            }
-                                          });
-                                        },
-                                        child: Container(
-                                          height: 30,
-                                          width: 30,
-                                          decoration: const BoxDecoration(
-                                            color: blueF3FF,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Icon(Icons.add),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
                               ],
                             ),
+
+
+                          if (isReplacementSelected ||
+                              (isQualitySelected &&
+                                  (selectedBottleType == 'Water Quality' ||
+                                      selectedBottleType == 'Bottle Quality'))) ...[
+                            sizedBoxHT10,
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: 'Bottle Count',
+                                    fontSize: 14,
+                                    fontweight: wt400,
+                                    color: black1111,
+                                  ),
+                                  const Spacer(),
+                                  GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        if (bottleCount > 0) bottleCount--;
+                                      });
+                                    },
+                                    child: Container(
+                                      height: 30,
+                                      width: 30,
+                                      decoration: const BoxDecoration(
+                                        color: blueF3FF,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(Icons.remove, size: 20),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: '$bottleCount',
+                                    fontSize: 17,
+                                    fontweight: wt400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        if ((customerData.dsrBottles +
+                                            (customerData.approvedFocBottles ?? 0) +
+                                            (customerData.approvedMarketingFocBottles ?? 0)) >
+                                            bottleCount) {
+                                          bottleCount++;
+                                        } else {
+                                          showSnackbar(context,
+                                              'Maximum Available Bottle Count is ${(customerData.dsrBottles + (customerData.approvedFocBottles ?? 0) + (customerData.approvedMarketingFocBottles ?? 0))}');
+                                        }
+                                      });
+                                    },
+                                    child: Container(
+                                      height: 30,
+                                      width: 30,
+                                      decoration: const BoxDecoration(
+                                        color: blueF3FF,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(Icons.add),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                           if (isReplacementSelected)
                             ...customerData.products.entries.map((entry) {
                               final product = entry.value as ProductsModel;

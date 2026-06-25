@@ -12303,7 +12303,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (weightA != weightB) {
         return weightA.compareTo(weightB);
       }
-      return b.sl.compareTo(a.sl); // Secondary sort by serial number descending
+      return a.sl.compareTo(b.sl); // Secondary sort by serial number ascending (latest first, matches query order)
     });
 
     filterActivityList = sortedList;
@@ -15515,7 +15515,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
+        'EFFECTIVE_DATE': selectedDate ?? FieldValue.serverTimestamp(),
+        'DELIVERY_DATE_MILLIES': selectedDate,
         'CALL_TYPE': "TICKET",
         'COMPLAINT_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': type,
@@ -15739,7 +15740,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         if (!isEditing) 'CREATED_AT': FieldValue.serverTimestamp(),
-        if (!isEditing) 'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
+        'EFFECTIVE_DATE': selectedDate ?? (isEditing ? (oldDocData?['EFFECTIVE_DATE'] ?? FieldValue.serverTimestamp()) : FieldValue.serverTimestamp()),
+        'DELIVERY_DATE_MILLIES': selectedDate ?? oldDocData?['DELIVERY_DATE_MILLIES'],
         'CALL_TYPE': "OTHERCALL",
         'SEARCHABLE_FIELD': prefixes.toList(),
 

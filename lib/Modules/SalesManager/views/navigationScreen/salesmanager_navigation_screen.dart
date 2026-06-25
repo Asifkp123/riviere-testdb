@@ -18,6 +18,7 @@ import '../../../Driver/views/navBarScreen_Driver/profileScreenForDriver.dart';
 import '../../Widgets/notificationSalesManager.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../controllers/authProviderForSalesManager.dart';
 import '../../profileScreenForSalesManager.dart';
 import '../Routes/homeScreen/routes_home_Screen.dart';
 
@@ -73,11 +74,18 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                           constraints: BoxConstraints(maxWidth: context.width * 0.45),
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            child: Text_Widget(
-                              text: addedByName,
-                              fontSize: 14,
-                              fontweight: FontWeight.w600,
-                              color: blue3F9D,
+                            child: Consumer<AuthProviderForSalesManager>(
+                              builder: (context, authPro, child) {
+                                String nameToShow = authPro.salesManagerFirstName.isNotEmpty
+                                    ? authPro.salesManagerFirstName
+                                    : addedByName;
+                                return Text_Widget(
+                                  text: nameToShow,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w600,
+                                  color: blue3F9D,
+                                );
+                              },
                             ),
                           ),
                         ),

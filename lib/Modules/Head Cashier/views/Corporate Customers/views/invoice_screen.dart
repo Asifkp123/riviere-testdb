@@ -674,12 +674,12 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                "Account Name: RIVIERE MNRL WTR DESLN&FLNG FCT LLC\n"
-                                "Account Number: 0004269398061\n"
-                                "Swift Code: NRAKAEAK\n"
-                                "IBAN: AE330400000004269398061\n"
-                                "Bank Name: RAK bank\n"
-                                "Address: Abu Dhabi Branch",
+                                "Account Name: RIVIERE MINERAL WATER DESALINATION AND FILLING FACTORY LLc SPC\n"
+                                "Account Number: 019101090480\n"
+                                "Swift Code: BOMLAEAD\n"
+                                "IBAN: AE110330000019101090480\n"
+                                "Bank Name: Mashreg Bank PSC, P.O.Box 1250, Dubai, UAE\n"
+                                "Address: Abu-Dhabi-Main",
                                 style: GoogleFonts.inter(
                                   fontSize: 8,
                                   fontWeight: FontWeight.w500,

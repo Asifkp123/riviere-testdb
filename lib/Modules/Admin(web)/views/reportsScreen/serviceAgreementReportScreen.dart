@@ -21,8 +21,24 @@ import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_man
 import '../../controllers/admin_controllers.dart';
 import 'allCustomersScreen.dart';
 
-class ServiceAgreementReportScreen extends StatelessWidget {
-  ServiceAgreementReportScreen({super.key});
+class ServiceAgreementReportScreen extends StatefulWidget {
+  const ServiceAgreementReportScreen({super.key});
+
+  @override
+  State<ServiceAgreementReportScreen> createState() =>
+      _ServiceAgreementReportScreenState();
+}
+
+class _ServiceAgreementReportScreenState
+    extends State<ServiceAgreementReportScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.fetchStaffForPhoneOrderFilter();
+    });
+  }
 
   List<String> generateRoutes() {
     return List.generate(
@@ -471,6 +487,32 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   ));
                             }
                         ),
+                        sizedBoxWT10,
+
+                        Consumer<AdminProvider>(
+                            builder: (context,adPro,_) {
+                              return SizedBox(
+                              width: 220,
+                              child: CustomAutocompleteCustomerReport(
+                                initialValue: adPro
+                                    .selectedSalesMan,
+                                options: adPro
+                                    .filterServiceAgreementReportList
+                                    .map((e) => e.addedByName)
+                                    .where((name) => name.isNotEmpty)
+                                    .toSet()
+                                    .toList()
+                                  ..sort(),
+                                onChanged: (String value) {
+                                  adPro
+                                      .updateSelectedSalesManValue(
+                                      value);
+                                },
+                              ),
+                            );
+                          }
+                        ),
+
                         Spacer(),
                         Row(
                           children: [
@@ -730,7 +772,13 @@ class NewAgreementTable extends StatelessWidget {
       );
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(32.0),
         child: Center(child: Text('No data available')),
@@ -822,8 +870,8 @@ class NewAgreementTable extends StatelessWidget {
                 fontWeight: FontWeight.w600),)),
 
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
             print("hbvhrbvjhrtbv "+model.addedByType);
             print("jhfbdevjwrhbhjrt "+model.addedByName);
             print("jhfbdevjwrhbhjrt "+model.agreementId);
@@ -996,7 +1044,13 @@ class ExtraAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1032,8 +1086,8 @@ class ExtraAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1135,7 +1189,13 @@ class ReturnAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1173,8 +1233,8 @@ class ReturnAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1280,7 +1340,13 @@ class LostAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1321,8 +1387,8 @@ class LostAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1433,7 +1499,13 @@ class CancelAgreementTable extends StatelessWidget {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: CircularProgressIndicator(color: Color(0xFF3F9DFF),)));
     }
 
-    if (agreementProvider.filterServiceAgreementReportList.isEmpty) {
+    final displayList = agreementProvider.selectedSalesMan.isEmpty
+        ? agreementProvider.filterServiceAgreementReportList
+        : agreementProvider.filterServiceAgreementReportList
+            .where((e) => e.addedByName == agreementProvider.selectedSalesMan)
+            .toList();
+
+    if (displayList.isEmpty) {
       return const Padding(padding: EdgeInsets.all(32.0), child: Center(child: Text('No data available')));
     }
 
@@ -1471,8 +1543,8 @@ class CancelAgreementTable extends StatelessWidget {
             DataColumn(label: Text('Room Number',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
             DataColumn(label: Text('Products & Quantity',  style: TextStyle(color: black1111, fontSize: 14, fontWeight: FontWeight.w600),)),
           ],
-          rows: List.generate(agreementProvider.filterServiceAgreementReportList.length, (index) {
-            final model = agreementProvider.filterServiceAgreementReportList[index];
+          rows: List.generate(displayList.length, (index) {
+            final model = displayList[index];
 
             return DataRow(
               color: MaterialStateProperty.all(index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
@@ -1886,7 +1958,6 @@ class DropdownServiceAgreement extends StatelessWidget {
   final List<String> options;
   final String value;
   final ValueChanged<String?> onChanged;
-
   const DropdownServiceAgreement({
     Key? key,
     required this.options,
