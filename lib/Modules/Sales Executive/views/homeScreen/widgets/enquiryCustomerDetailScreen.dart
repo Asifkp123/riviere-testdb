@@ -73,6 +73,8 @@ class _EnquiryCustomerDetailsScreenState
       provider.fetchPetBottleFocStatus(widget.customerData.customerId);
       provider
           .fetchPetBottleDiscountByCustomerId(widget.customerData.customerId);
+      provider.fetchLocation(widget.customerData.route, widget.region);
+      provider.fetchBuildings(widget.region, widget.customerData.route, '', fromLoc: true);
       log("Region Id ${widget.region}");
     });
   }
@@ -504,6 +506,8 @@ class _EnquiryCustomerDetailsScreenState
                           ],
                         ),
 
+
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -671,6 +675,8 @@ class _EnquiryCustomerDetailsScreenState
                               Text_Widget(
                                   text: widget.customerData.buildingLocation,
                                   fontSize: font14),
+
+
                               sizedBoxHT10,
                               widget.customerData.trnNumber.isEmpty
                                   ? const SizedBox()

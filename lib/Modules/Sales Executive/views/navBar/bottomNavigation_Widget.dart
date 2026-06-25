@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/profileScreen.dart';
@@ -108,17 +109,24 @@ class BottomNavigation extends StatelessWidget {
                     title: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: context.width * 0.32),
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Text_Widget(
-                              text: userName,
-                              fontSize: font14,
-                              color: blue3F9D,
-                              fontweight: wt600,
-                            ),
-                          ),
+                        Consumer<AuthProviderForSE>(
+                          builder: (context, authPro, child) {
+                            String nameToShow = authPro.seFirstName.isNotEmpty
+                                ? authPro.seFirstName
+                                : userName;
+                            return ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: context.width * 0.32),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Text_Widget(
+                                  text: nameToShow,
+                                  fontSize: font14,
+                                  color: blue3F9D,
+                                  fontweight: wt600,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         Text_Widget(
                           text: userPhone,

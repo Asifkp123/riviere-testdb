@@ -322,12 +322,7 @@ class FiveGallonDisplayWidget extends StatelessWidget {
                         child: CircleAvatar(
                           backgroundColor: whiteFFFF,
                           radius: isWeb?30:20,
-                          child: fromWhere=="Product"?
-                          Image.network(imageAsset,width: isWeb?32:22,height: isWeb?32:22,):
-                              Image.asset(
-                            imageAsset,
-                            scale: isWeb?3:7,
-                          ),
+                          child: _buildProductImage(imageAsset, productName, isWeb),
                         ),
                       ),
                     ),
@@ -571,13 +566,7 @@ class ProductDisplayWidget extends StatelessWidget {
                         child: CircleAvatar(
                           backgroundColor: whiteFFFF,
                           radius: isWeb?30:20,
-                          child: fromWhere=="Product"?
-                          Image.network(imageAsset,width: isWeb?32:22,height: isWeb?32:22,):
-                              Image.asset(
-                            imageAsset,
-
-                            scale: isWeb?3:7,
-                          ),
+                          child: _buildProductImage(imageAsset, productName, isWeb),
                         ),
                       ),
                     ),
@@ -678,16 +667,52 @@ class ProductDisplayWidget extends StatelessWidget {
 
 
 String getProductImage(String productName) {
-  switch (productName) {
-    case 'Mini Water Dispenser':
-      return 'assets/icons/miniwaterdispenser.png';
-    case 'Hot & Cool Dispenser':
-      return 'assets/hot_and_cool_dispenser.png';
-    case 'Manual pump':
-      return "assets/manual pump.png"; // Underscore added for consistency
-    case 'Bottle Rak':
-      return 'assets/bottleRak.png';
-    default:
-      return ''; // Return empty string if no match
+  final name = productName.toLowerCase();
+  if (name.contains('mini') && name.contains('dispenser')) {
+    return 'assets/icons/miniwaterdispenser.png';
+  } else if (name.contains('hot') && name.contains('cool')) {
+    return 'assets/hot_and_cool_dispenser.png';
+  } else if (name.contains('dispenser')) {
+    return 'assets/hot_and_cool_dispenser.png';
+  } else if (name.contains('pump')) {
+    return 'assets/manual pump.png';
+  } else if (name.contains('rak') || name.contains('rack')) {
+    return 'assets/bottleRak.png';
+  } else if (name.contains('bottle') || name.contains('gallon')) {
+    return 'assets/Bottle.png';
+  }
+  return 'assets/icons/water_bottle.png';
+}
+
+Widget _buildProductImage(String imageAsset, String productName, bool isWeb) {
+  final fallback = getProductImage(productName);
+  if (imageAsset.startsWith('http://') || imageAsset.startsWith('https://')) {
+    return Image.network(
+      imageAsset,
+      width: isWeb ? 32 : 22,
+      height: isWeb ? 32 : 22,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        return Image.asset(
+          fallback,
+          scale: isWeb ? 3 : 7,
+          fit: BoxFit.contain,
+        );
+      },
+    );
+  } else {
+    final assetPath = imageAsset.isNotEmpty ? imageAsset : fallback;
+    return Image.asset(
+      assetPath,
+      scale: isWeb ? 3 : 7,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        return Image.asset(
+          'assets/icons/water_bottle.png',
+          scale: isWeb ? 3 : 7,
+          fit: BoxFit.contain,
+        );
+      },
+    );
   }
 }

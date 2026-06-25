@@ -4711,10 +4711,11 @@ class AdminProvider with ChangeNotifier {
   // }
 
 // Add Staf Details ..................
-
   TextEditingController staffEmployeeIdController = TextEditingController();
   TextEditingController staffRoteController = TextEditingController();
   TextEditingController staffNameController = TextEditingController();
+  TextEditingController staffFirstNameController = TextEditingController();
+  TextEditingController staffLastNameController = TextEditingController();
   TextEditingController staffPasswordController = TextEditingController();
   TextEditingController staffPhoneNumberController = TextEditingController();
   TextEditingController staffWhatsappController = TextEditingController();
@@ -4772,6 +4773,16 @@ class AdminProvider with ChangeNotifier {
           break;
         }
       }
+      String firstName = staffFirstNameController.text.trim();
+      String lastName = staffLastNameController.text.trim();
+      if (firstName.isEmpty &&
+          lastName.isEmpty &&
+          staffNameController.text.isNotEmpty) {
+        List<String> parts = staffNameController.text.trim().split(' ');
+        firstName = parts.first;
+        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+      }
+      String fullName = "$firstName $lastName".trim().toUpperCase();
 
       Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -4783,9 +4794,11 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION": _selectedRegion,
         "STAFF_REGION_UPPERCASE":
             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
-        "STAFF_NAME": staffNameController.text,
+        "STAFF_NAME": fullName,
         "STAFF_PASSWORD": staffPasswordController.text,
-        "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
+        "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
+        "FIRST_NAME": firstName,
+        "LAST_NAME": lastName,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
@@ -4823,7 +4836,7 @@ class AdminProvider with ChangeNotifier {
         "REGION_ID": regionId,
         "ROUTE": _selectedRoutes,
         "ROUTE_ID": selectedRouteIds,
-        "TYPE_NAME": staffNameController.text,
+        "TYPE_NAME": fullName,
         "TYPE_ID": staffId,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
@@ -5210,6 +5223,17 @@ class AdminProvider with ChangeNotifier {
           emptyBottleId = p['PRODUCT_ID'] ?? '';
       }
 
+      String firstName = staffFirstNameController.text.trim();
+      String lastName = staffLastNameController.text.trim();
+      if (firstName.isEmpty &&
+          lastName.isEmpty &&
+          staffNameController.text.isNotEmpty) {
+        List<String> parts = staffNameController.text.trim().split(' ');
+        firstName = parts.first;
+        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+      }
+      String fullName = "$firstName $lastName".trim().toUpperCase();
+
       // Base staff data
       final Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -5217,8 +5241,10 @@ class AdminProvider with ChangeNotifier {
         "STAFF_ID": staffId,
         "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text.trim(),
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text.trim(),
-        "STAFF_NAME": staffNameController.text.trim(),
-        "STAFF_NAME_LOWERCASE": staffNameController.text.trim().toLowerCase(),
+        "STAFF_NAME": fullName,
+        "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
+        "FIRST_NAME": firstName,
+        "LAST_NAME": lastName,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
@@ -5229,7 +5255,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": timestampNow,
         "STATUS": "ACTIVE",
         "SEARCHABLE_FIELD": generateSearchKeywords(
-          staffNameController.text.trim(),
+          fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
         ),
@@ -5267,7 +5293,7 @@ class AdminProvider with ChangeNotifier {
       //admin section
       if (_selectedJobRole == "Admin") {
         final Map<String, dynamic> adminData = {
-          "ADMIN_NAME": staffNameController.text.trim(),
+          "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "ADDED_BY": addedBy,
@@ -5292,7 +5318,7 @@ class AdminProvider with ChangeNotifier {
         print("🎟️ COUPONS COUNT: ${couponsSnapshot.docs.length}");
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
-          "TYPE_NAME": staffNameController.text.trim(),
+          "TYPE_NAME": fullName,
           "TYPE_ID": staffId,
           "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
@@ -6413,19 +6439,15 @@ class AdminProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        print(
-            "${data['STAFF_NAME']} | "
-                "${data['STAFF_REGION']} | "
-                "${data['STAFF_JOB_ROLE']} | "
-                "${data['STATUS']} | "
-                "${data['STAFF_ROUTE']}"
-        );
-        print(
-            '🔍 Applying filters - Region: $selectedRegionId, '
-                'Role: $selectedStaffRole, '
-                'Route: "$selectedRouteNoForReport", '
-                'Status: $selectedStatuss'
-        );
+        print("${data['STAFF_NAME']} | "
+            "${data['STAFF_REGION']} | "
+            "${data['STAFF_JOB_ROLE']} | "
+            "${data['STATUS']} | "
+            "${data['STAFF_ROUTE']}");
+        print('🔍 Applying filters - Region: $selectedRegionId, '
+            'Role: $selectedStaffRole, '
+            'Route: "$selectedRouteNoForReport", '
+            'Status: $selectedStatuss');
       }
       if (snapshot.docs.isNotEmpty) {
         staffPages = [snapshot.docs];
@@ -8326,21 +8348,34 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      String firstName = staffFirstNameController.text.trim();
+      String lastName = staffLastNameController.text.trim();
+      if (firstName.isEmpty &&
+          lastName.isEmpty &&
+          staffNameController.text.isNotEmpty) {
+        List<String> parts = staffNameController.text.trim().split(' ');
+        firstName = parts.first;
+        lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+      }
+      String fullName = "$firstName $lastName".trim().toUpperCase();
+
       // Base editable data
       final Map<String, dynamic> editStaff = {
         "STAFF_JOB_ROLE": _selectedJobRole,
         "STAFF_JOB_ROLE_ID": joroleId,
         "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text.trim(),
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text.trim(),
-        "STAFF_NAME": staffNameController.text.trim(),
-        "STAFF_NAME_LOWERCASE": staffNameController.text.trim().toLowerCase(),
+        "STAFF_NAME": fullName,
+        "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
+        "FIRST_NAME": firstName,
+        "LAST_NAME": lastName,
         "STAFF_IMAGE": finalImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
         "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
         "UPDATED_TIME": timestampNow,
         "SEARCHABLE_FIELD": generateSearchKeywords(
-          staffNameController.text.trim(),
+          fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
         ),
@@ -8395,7 +8430,7 @@ class AdminProvider with ChangeNotifier {
       // Update Admin record if applicable
       if (_selectedJobRole == "Admin") {
         final Map<String, dynamic> adminData = {
-          "ADMIN_NAME": staffNameController.text.trim(),
+          "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "STATUS": "ACTIVE",
@@ -8411,7 +8446,7 @@ class AdminProvider with ChangeNotifier {
       if (stockRoles.contains(_selectedJobRole)) {
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
-          "TYPE_NAME": staffNameController.text.trim(),
+          "TYPE_NAME": fullName,
           "TYPE_ID": staffId,
           "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
           "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
@@ -8597,6 +8632,17 @@ class AdminProvider with ChangeNotifier {
         staffEmployeeIdController.text = data["STAFF_EMPLOYEE_ID"] ?? '';
         staffEmiratesIdController.text = data["STAFF_EMIRATES_ID"] ?? '';
         staffNameController.text = data["STAFF_NAME"] ?? '';
+        staffFirstNameController.text = data["FIRST_NAME"] ?? '';
+        staffLastNameController.text =
+            (data["LAST_NAME"] ?? data["LAST NAME"] ?? '').toString();
+        if (staffFirstNameController.text.isEmpty &&
+            staffLastNameController.text.isEmpty &&
+            staffNameController.text.isNotEmpty) {
+          List<String> parts = staffNameController.text.trim().split(' ');
+          staffFirstNameController.text = parts.first;
+          staffLastNameController.text =
+              parts.length > 1 ? parts.sublist(1).join(' ') : '';
+        }
         staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
@@ -8694,6 +8740,8 @@ class AdminProvider with ChangeNotifier {
     staffEmployeeIdController.clear();
     staffRoteController.clear();
     staffNameController.clear();
+    staffFirstNameController.clear();
+    staffLastNameController.clear();
     staffPhoneNumberController.clear();
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
@@ -17921,6 +17969,7 @@ class AdminProvider with ChangeNotifier {
     String? fromPetBottle,
     String? fromWhere,
     String? productQuery,
+    String? staffTypeQuery,
   }) {
     return [
       queryText,
@@ -17939,6 +17988,7 @@ class AdminProvider with ChangeNotifier {
       fromPetBottle,
       fromWhere,
       productNameForCustomerReportFilter(productQuery),
+      (staffTypeQuery == 'Staff Type' ? null : staffTypeQuery),
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -17996,10 +18046,6 @@ class AdminProvider with ChangeNotifier {
       customerPhoneControllers.add(TextEditingController(text: phone));
     }
 
-    if (customerPhoneControllers.isEmpty) {
-      customerPhoneControllers.add(TextEditingController());
-    }
-
     notifyListeners();
   }
 
@@ -18031,6 +18077,7 @@ class AdminProvider with ChangeNotifier {
     editData["STREET_NAME"] = customer.street;
     editData["MAIN_ROAD"] = customer.road;
     editData["LOCATION"] = customer.location;
+    editData["BUILDING_LOCATION"] = customer.buildingLocation;
     editData["SERVICE_DAY"] = customer.serviceDay.join(", ");
     editData["REQUIRED_BOTTLES"] = customer.requiredBottles.toString();
     editData["DSR_BOTTLES"] = customer.dsrBottles.toString();
@@ -18055,11 +18102,6 @@ class AdminProvider with ChangeNotifier {
     /// create controllers for alternate numbers
     for (var phone in phones) {
       customerPhoneControllers.add(TextEditingController(text: phone));
-    }
-
-    /// ensure at least one field exists
-    if (customerPhoneControllers.isEmpty) {
-      customerPhoneControllers.add(TextEditingController());
     }
 
     print("Primary Phone: ${customer.customerPhone}");
@@ -18113,6 +18155,10 @@ class AdminProvider with ChangeNotifier {
               0,
       remark: editData["REMARKS"]?.toString() ?? "",
       location: editData["LOCATION"]?.toString() ?? "",
+      buildingLocation: editData["BUILDING_LOCATION"]?.toString() ?? "",
+      inactiveDate: effectiveCustomerStatus == "INACTIVE"
+          ? (oldCustomer.inactiveDate ?? DateTime.now())
+          : null,
       serviceDay: serviceDays,
     );
 
@@ -18219,7 +18265,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void addNewPhoneField() {
-    if (customerPhoneControllers.length < 3) {
+    if (customerPhoneControllers.length < 10) {
       customerPhoneControllers.add(TextEditingController());
     }
     notifyListeners();
@@ -18260,12 +18306,14 @@ class AdminProvider with ChangeNotifier {
     required String remark,
     required String location,
     required List<String> serviceDay,
+    required String buildingLocation,
+    required DateTime? inactiveDate,
   }) async {
     try {
       isUpdatingCustomer = true;
       notifyListeners();
       print("wjhbfvjhwrbvjhr" + customerId);
-      await db.collection("CUSTOMERS").doc(customerId).set({
+      final Map<String, dynamic> updateMap = {
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,
         "WHATSAPP_NUMBER": whatsappNumber,
@@ -18295,6 +18343,7 @@ class AdminProvider with ChangeNotifier {
         "ADDED_ADMIN_TYPE": addedType,
         "REMARKS": remark,
         "LOCATION": location,
+        "BUILDING_LOCATION": buildingLocation,
         "DELIVERY_DAY": serviceDay,
         "FIVE_GALLON_BOTTLE": {
           "DEPOSIT": depositCount,
@@ -18315,7 +18364,18 @@ class AdminProvider with ChangeNotifier {
           "",
         ),
         "UPDATED_AT": FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      };
+
+      if (customerStatus == "INACTIVE") {
+        updateMap["INACTIVE_DATE"] = inactiveDate ?? DateTime.now();
+      } else {
+        updateMap["INACTIVE_DATE"] = FieldValue.delete();
+      }
+
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .set(updateMap, SetOptions(merge: true));
     } catch (e) {
       debugPrint("Update error $e");
     } finally {
@@ -18342,9 +18402,12 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
+    print("qkhvbkuehwvbjhbvj");
+    print(staffTypeQuery);
 
     try {
       final hasFilters = hasActiveFilters(
@@ -18364,6 +18427,7 @@ class AdminProvider with ChangeNotifier {
         fromPetBottle: fromPetBottle,
         fromWhere: fromWhere,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
 
       if (!hasFilters) {
@@ -18395,6 +18459,7 @@ class AdminProvider with ChangeNotifier {
           foc: foc,
           staffId: staffId,
           productQuery: productQuery,
+          staffTypeQuery: staffTypeQuery,
           page: 0,
         );
         assignSerialNumbers(results,
@@ -18428,7 +18493,9 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? staffTypeQuery,
   }) async {
+    print(staffTypeQuery);
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
@@ -18474,6 +18541,7 @@ class AdminProvider with ChangeNotifier {
         foc: foc,
         staffId: staffId,
         productQuery: productQuery,
+        staffTypeQuery: staffTypeQuery,
       );
       assignSerialNumbers(
         results,
@@ -18557,7 +18625,7 @@ class AdminProvider with ChangeNotifier {
     isUsingStaffAlgolia = false;
     searchStaffController.clear();
     selectedRegionId = null;
-    _selectedRegions='';
+    _selectedRegions = '';
     _selectedRegionName = '';
     selectedStaffRole = 'All';
     _selectedRouteNoForReport = '';
@@ -18565,7 +18633,6 @@ class AdminProvider with ChangeNotifier {
     _selectedIndex = 0;
     notifyListeners();
     fetchStaffDetails();
-
   }
 
   Future<void> fetchInitialStaffReport({
@@ -18759,12 +18826,14 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int? hitsPerPageLimit,
     bool isForExcel = false,
   }) async {
     try {
       print(queryText);
+      print(staffTypeQuery);
       print("queryText");
 
       String? mappedStatusQuery = statusQuery;
@@ -18836,12 +18905,18 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
       List<String> filtersList = [];
 
       // Step 2: Extra filter for "Existing"
       if (fromWhere == "Existing") {
-        filtersList.add('EXISTING_CUSTOMER:"YES"');
+        print("herehrerererere");
+        filtersList.add('CALL_TYPE:"EXISTING CUSTOMER"');
       }
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
@@ -18990,8 +19065,8 @@ class AdminProvider with ChangeNotifier {
         ).millisecondsSinceEpoch;
 
         filtersList.add(
-          'ADDED_DATE_MILLIS >= $fromMillis AND '
-          'ADDED_DATE_MILLIS <= $toMillis',
+          'ADDED_DATE >= $fromMillis AND '
+          'ADDED_DATE <= $toMillis',
         );
       }
 
@@ -19011,7 +19086,6 @@ class AdminProvider with ChangeNotifier {
         page: page,
         filters: filters,
       );
-
       // Skip request if no filters and no query text
       if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
@@ -19591,6 +19665,7 @@ class AdminProvider with ChangeNotifier {
     String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     isLoadingShiftedCustomer = true;
     notifyListeners();
@@ -19627,6 +19702,7 @@ class AdminProvider with ChangeNotifier {
           toDate: toDate,
           shiftedRegionQuery: shiftedRegionQuery,
           shiftedRouteNumber: shiftedRouteNumber,
+          staffType: staffType,
           page: 0,
         );
         print(results);
@@ -19653,6 +19729,7 @@ class AdminProvider with ChangeNotifier {
     String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     if (!isUsingShiftedCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= shiftedCustomerTotalPages) return;
@@ -19672,6 +19749,7 @@ class AdminProvider with ChangeNotifier {
         customerTypeQuery: customerTypeQuery,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
       );
       assignShiftedCustomerSerialNumbers(results,
           start: pageIndex * shiftedCustomerPageSize + 1);
@@ -19693,6 +19771,7 @@ class AdminProvider with ChangeNotifier {
     String? shiftedRouteNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
     int page = 0,
     bool isFromExcel = false,
   }) async {
@@ -19722,6 +19801,12 @@ class AdminProvider with ChangeNotifier {
                 shiftedRouteNumber != "Route")
             ? shiftedRouteNumber
             : null,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null ||
+                    staffType == 'Staff Type' ||
+                    staffType.trim().isEmpty)
+                ? null
+                : staffType,
       };
 
       // Convert filters map to a list of strings
@@ -20446,6 +20531,9 @@ class AdminProvider with ChangeNotifier {
     selectedServiceDayFrom = '';
     selectedCustomerStatusFrom = '';
     bulkFromPriceCtlr.clear();
+    bulkFromFocCtlr.clear();
+    bulkFromMfocCtlr.clear();
+    bulkSerachController.clear();
     buildingList.clear();
     locationDetailsList.clear();
 
@@ -20473,7 +20561,12 @@ class AdminProvider with ChangeNotifier {
     selectedCustomerCategoryFrom = '';
     selectedCustomerTypeFrom = '';
     bulkFromPriceCtlr.clear();
+    bulkFromFocCtlr.clear();
+    bulkFromMfocCtlr.clear();
     bulkToPriceCtlr.clear();
+    bulkToFocCtlr.clear();
+    bulkToMfocCtlr.clear();
+    bulkSerachController.clear();
 
     selectedRegionTo = 'Region';
     selectedRouteTo = '';
@@ -20517,6 +20610,8 @@ class AdminProvider with ChangeNotifier {
     String? fromSalesMan,
     String? fromCustomerStatus,
     String? fromCustomerPrice,
+    String? fromFoc,
+    String? fromMfoc,
     String? fromCustomerCategory,
     String? fromCustomerType,
     String? fromVatCategory,
@@ -20529,6 +20624,8 @@ class AdminProvider with ChangeNotifier {
     String? toSalesExecutive,
     String? toSalesMan,
     String? toCustomerPrice,
+    String? toFoc,
+    String? toMfoc,
     String? toCustomerStatus,
     String? toCustomerCategory,
     String? toCustomerType,
@@ -20588,6 +20685,8 @@ class AdminProvider with ChangeNotifier {
           'CUSTOMER_VAT_CATEGORY': fromVatCategory ?? '',
           'CUSTOMER_CATEGORY': fromCustomerCategory ?? "",
           'CUSTOMER_TYPE': fromCustomerType ?? "",
+          'FOC': fromFoc ?? "",
+          'MFOC': fromMfoc ?? "",
         },
 
         // TO
@@ -20609,6 +20708,8 @@ class AdminProvider with ChangeNotifier {
           'CUSTOMER_VAT_CATEGORY': toVatCategory ?? '',
           'CUSTOMER_CATEGORY': toCustomerCategory ?? "",
           'CUSTOMER_TYPE': toCustomerType ?? "",
+          'FOC': toFoc ?? "",
+          'MFOC': toMfoc ?? "",
         },
 
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
@@ -20665,6 +20766,14 @@ class AdminProvider with ChangeNotifier {
         if (toServiceDay?.isNotEmpty ?? false) {
           updateData['DELIVERY_DAY'] = [toServiceDay];
           customer.serviceDay = [toServiceDay!];
+        }
+        if (toFoc?.isNotEmpty ?? false) {
+          updateData['EXTRA_APPROVED_FOC_COUNT'] = toFoc;
+          customer.foc = toFoc!;
+        }
+        if (toMfoc?.isNotEmpty ?? false) {
+          updateData['NUMBER_OF_MARKETING_FOC_BOTTLES'] = toMfoc;
+          customer.mFoc = toMfoc!;
         }
         if (toCustomerType == "Pet Bottle Customer" ?? false) {
           updateData['PET_BOTTLE_CUSTOMER'] = "YES";
@@ -20820,6 +20929,8 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     String? location,
     String? customerPrice,
+    String? foc,
+    String? mfoc,
     String? customerStatus,
     String? customerCategory,
     String? customerType,
@@ -20835,6 +20946,8 @@ class AdminProvider with ChangeNotifier {
       buildingNumber,
       location,
       customerPrice,
+      foc,
+      mfoc,
       customerStatus,
       customerCategory,
       customerType,
@@ -20851,6 +20964,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> fetchInitialChangedCustomersReport({
     String? regionQuery,
+    String? queryText,
     String? salesExecutiveQuery,
     String? salesManQuery,
     String? serviceDayQuery,
@@ -20859,6 +20973,8 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     String? location,
     String? customerPrice,
+    String? foc,
+    String? mfoc,
     String? customerStatus,
     String? customerCategory,
     String? customerType,
@@ -20882,6 +20998,8 @@ class AdminProvider with ChangeNotifier {
         customerVatCategory: customerVatCategory,
         customerCategory: customerCategory,
         customerType: customerType,
+          foc:foc,
+        mfoc:mfoc,
       );
       if (!hasFilters) {
         isUsingAlgolia = false;
@@ -20895,6 +21013,9 @@ class AdminProvider with ChangeNotifier {
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
+          queryText:queryText,
+          foc:foc,
+          mFoc:mfoc,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
           serviceDayQuery: serviceDayQuery,
@@ -20937,6 +21058,8 @@ class AdminProvider with ChangeNotifier {
     String? customerCategory,
     String? customerType,
     String? customerVatCategory,
+    String? foc,
+    String? mFoc,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -20960,6 +21083,8 @@ class AdminProvider with ChangeNotifier {
         customerCategory: customerCategory,
         customerType: customerType,
         customerVatCategory: customerVatCategory,
+        mFoc:mFoc,
+        foc:foc,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -22013,6 +22138,13 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedCustomerNameForReport = '';
+
+  void setSelectedCustomerNameForReport(String value) {
+    selectedCustomerNameForReport = value;
+    notifyListeners();
+  }
+
   String selectedProductForServiceAgreementReport = 'Products';
 
   void setSelectedProductServiceAgreementReport(String type) {
@@ -22024,6 +22156,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedStaffTypeReport(String type) {
     selectedStaffTypeReport = type;
+    print("Updated Value : $selectedStaffTypeReport");
     notifyListeners();
   }
 
@@ -22687,6 +22820,8 @@ class AdminProvider with ChangeNotifier {
 
     selectedFocForReport = '';
     selectedMFocForReport = '';
+    selectedStaffTypeReport = 'Staff Type';
+    selectedCustomerNameForReport = '';
 
     _selectedCity = '';
     selectedCustomerStatus = '';
@@ -22976,6 +23111,7 @@ class AdminProvider with ChangeNotifier {
             hitsPerPageLimit: pageSize,
             page: currentPage,
             isForExcel: true,
+            staffTypeQuery: selectedStaffTypeReport,
           );
 
           excelDataList.addAll(result);
@@ -23624,6 +23760,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
     int page = 0,
     int hitsPerPageLimit = 1000,
   }) async {
@@ -23696,12 +23833,18 @@ class AdminProvider with ChangeNotifier {
             (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
                 ? null
                 : dsrBottlesQuery,
+        'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
+            ? null
+            : staffTypeQuery,
       };
 
       List<String> filtersList = [];
 
       if (fromWhere == "Existing") {
         filtersList.add('EXISTING_CUSTOMER:"YES"');
+        filtersList.add('CALL_TYPE:"EXISTING CUSTOMER"');
       }
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
@@ -23805,7 +23948,7 @@ class AdminProvider with ChangeNotifier {
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
                 .millisecondsSinceEpoch;
         filtersList.add(
-            'ADDED_DATE_MILLIS >= $fromMillis AND ADDED_DATE_MILLIS <= $toMillis');
+            'ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -26919,6 +27062,7 @@ class AdminProvider with ChangeNotifier {
     fromCustomerReportDate = DateTime.now();
     toCustomerReportDate = DateTime.now();
     _selectedServiceAgreementFilter = "NEW";
+    selectedSalesMan = '';
 
     notifyListeners();
   }
@@ -28754,8 +28898,8 @@ class AdminProvider with ChangeNotifier {
 
     if (fromCustomerReportDate != null && toCustomerReportDate != null) {
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-          .value =
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+              .value =
           'Date Range: ${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}';
     }
 
@@ -28777,8 +28921,8 @@ class AdminProvider with ChangeNotifier {
 
     // Style headers
     for (var i = 0; i < headers.length; i++) {
-      final cell = customSheet.cell(
-          CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
+      final cell = customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
       cell.value = headers[i];
       cell.cellStyle = CellStyle(
         bold: true,
@@ -28793,7 +28937,8 @@ class AdminProvider with ChangeNotifier {
       final settlement = filterComplaintReportList[idx];
 
       final raisedDate = settlement.ticketRaisedDate != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(settlement.ticketRaisedDate!)
+          ? DateFormat('dd/MM/yyyy hh:mm a')
+              .format(settlement.ticketRaisedDate!)
           : '';
 
       customSheet
@@ -28827,8 +28972,9 @@ class AdminProvider with ChangeNotifier {
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
           .value = settlement.assignedStaff ?? '';
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.assignedToStaffName.isNotEmpty
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value =
+          settlement.assignedToStaffName.isNotEmpty
               ? settlement.assignedToStaffName.join('; ')
               : '';
       customSheet
@@ -29894,6 +30040,7 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     isLoadingDepositReport = true;
     notifyListeners();
@@ -29934,6 +30081,7 @@ class AdminProvider with ChangeNotifier {
           serviceDay: serviceDay,
           buildingNameQuery: buildingName,
           buildingNumberQuery: buildingNumber,
+          staffType: staffType,
           page: 0,
         );
 
@@ -29959,6 +30107,7 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumber,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
   }) async {
     if (!isUsingAlgoliaForDepositReport) return;
     if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
@@ -29978,6 +30127,7 @@ class AdminProvider with ChangeNotifier {
         buildingNumberQuery: buildingNumber,
         fromDate: fromDate,
         toDate: toDate,
+        staffType: staffType,
       );
 
       assignSerialNumbersDepositReport(
@@ -30010,6 +30160,7 @@ class AdminProvider with ChangeNotifier {
     String? buildingNumberQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? staffType,
     int page = 0,
   }) async {
     print("building   " + buildingNameQuery!);
@@ -30029,13 +30180,19 @@ class AdminProvider with ChangeNotifier {
             ? null
             : serviceDay,
         'BUILDING_NAME':
-            (buildingNameQuery == '' || buildingNameQuery.trim().isEmpty)
+            (buildingNameQuery == '' || buildingNameQuery!.trim().isEmpty)
                 ? null
                 : buildingNameQuery,
         'BUILDING_NUMBER':
-            (buildingNumberQuery == '' || buildingNumberQuery.trim().isEmpty)
+            (buildingNumberQuery == '' || buildingNumberQuery!.trim().isEmpty)
                 ? null
                 : buildingNumberQuery,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null ||
+                    staffType == 'Staff Type' ||
+                    staffType.trim().isEmpty)
+                ? null
+                : staffType,
       };
 
       List<String> filtersList = [];
@@ -32646,7 +32803,8 @@ class AdminProvider with ChangeNotifier {
 
   /// Fetches all coupon issue report data from Firestore using batch pagination
   /// while preserving all active filters (region, staff type, date range, search query, coupon name).
-  Future<List<CouponIssueReportModel>> fetchAllCouponIssueDataForExport() async {
+  Future<List<CouponIssueReportModel>>
+      fetchAllCouponIssueDataForExport() async {
     print("🚀 fetchAllCouponIssueDataForExport started");
     final List<DocumentSnapshot> allDocs = [];
     const int batchSize = 500;
@@ -32661,15 +32819,18 @@ class AdminProvider with ChangeNotifier {
 
     try {
       // Build base Firestore query on collection "STOCK_TRANSFER"
-      Query query = db.collection("STOCK_TRANSFER")
+      Query query = db
+          .collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER");
 
       // Apply date range filter
       if (fromDate != null && toDate != null) {
         query = query
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-            .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            .where("ADDED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where("ADDED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
 
       // Order by date descending
@@ -32686,7 +32847,8 @@ class AdminProvider with ChangeNotifier {
         if (snapshot.docs.isNotEmpty) {
           allDocs.addAll(snapshot.docs);
           lastDoc = snapshot.docs.last;
-          print("   Fetched ${snapshot.docs.length} docs. Total so far: ${allDocs.length}");
+          print(
+              "   Fetched ${snapshot.docs.length} docs. Total so far: ${allDocs.length}");
           if (snapshot.docs.length < batchSize) {
             hasMore = false;
           }
@@ -32695,7 +32857,8 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      print("✅ fetchAllCouponIssueDataForExport database fetch completed. Mapping and filtering...");
+      print(
+          "✅ fetchAllCouponIssueDataForExport database fetch completed. Mapping and filtering...");
 
       final List<CouponIssueReportModel> allResults = [];
       final normalizedQueryText = queryText.toLowerCase();
@@ -32707,15 +32870,22 @@ class AdminProvider with ChangeNotifier {
         if (model.totalQuantity == 0) continue;
 
         // Apply region filter in-memory
-        if (regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
-          if (model.regionName.toLowerCase() != regionQuery.toLowerCase()) continue;
+        if (regionQuery.isNotEmpty &&
+            regionQuery != "Region" &&
+            regionQuery != "All") {
+          if (model.regionName.toLowerCase() != regionQuery.toLowerCase())
+            continue;
         }
         // Apply staff type filter in-memory
-        if (staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
-          if (model.staffType.toLowerCase() != staffType.toLowerCase()) continue;
+        if (staffType.isNotEmpty &&
+            staffType != "Staff Type" &&
+            staffType != "All") {
+          if (model.staffType.toLowerCase() != staffType.toLowerCase())
+            continue;
         }
         // Apply coupon name filter in-memory
-        if (selectedCouponNameForReport != 'Coupon Name' && selectedCouponNameForReport.isNotEmpty) {
+        if (selectedCouponNameForReport != 'Coupon Name' &&
+            selectedCouponNameForReport.isNotEmpty) {
           bool hasCoupon = model.coupons.any((c) =>
               c.couponName.trim().toLowerCase() ==
               selectedCouponNameForReport.trim().toLowerCase());
@@ -32757,7 +32927,8 @@ class AdminProvider with ChangeNotifier {
         allResults[i].serialNumber = i + 1;
       }
 
-      print("✅ fetchAllCouponIssueDataForExport processed. Total models: ${allResults.length}");
+      print(
+          "✅ fetchAllCouponIssueDataForExport processed. Total models: ${allResults.length}");
       return allResults;
     } catch (e, st) {
       print("❌ Error in fetchAllCouponIssueDataForExport: $e\n$st");
@@ -33711,6 +33882,8 @@ class AdminProvider with ChangeNotifier {
   }) async {
     for (int page = 0; page < totalPages; page++) {
       await fetchChangeCustomersReportAtPage(
+        mFoc:bulkFromMfocCtlr.text.trim(),
+        foc:bulkFromFocCtlr.text.trim(),
         page,
         salesExecutiveQuery: selectedSalesExecutive?['name'],
         salesManQuery: selectedSalesMans?['name'],
@@ -33732,6 +33905,8 @@ class AdminProvider with ChangeNotifier {
       );
     }
     await fetchChangeCustomersReportAtPage(
+      mFoc:bulkFromMfocCtlr.text.trim(),
+      foc:bulkFromFocCtlr.text.trim(),
       0,
       salesExecutiveQuery: selectedSalesExecutive?['name'],
       salesManQuery: selectedSalesMans?['name'],
@@ -33808,6 +33983,8 @@ class AdminProvider with ChangeNotifier {
       'Salesman',
       'Sales Executive',
       'Customer Care',
+      'Customer Care Agent',
+      'Customer Care Manager',
     ];
 
     log("🔄 fetchStaffForPhoneOrderFilter called with regionId: $regionId");
@@ -34066,7 +34243,12 @@ class AdminProvider with ChangeNotifier {
   }
 
   TextEditingController bulkFromPriceCtlr = TextEditingController();
+  TextEditingController bulkFromFocCtlr = TextEditingController();
+  TextEditingController bulkFromMfocCtlr = TextEditingController();
   TextEditingController bulkToPriceCtlr = TextEditingController();
+  TextEditingController bulkToFocCtlr = TextEditingController();
+  TextEditingController bulkToMfocCtlr = TextEditingController();
+  TextEditingController bulkSerachController = TextEditingController();
 
   Future<void> downloadBulkChangeReportAsExcel(
       List<BulkChangeModel> filteredList) async {
@@ -34108,6 +34290,8 @@ class AdminProvider with ChangeNotifier {
         'From Salesman',
         'From Service Day',
         'From Customer Price',
+        'From Foc',
+        'From Mfoc',
         'From Customer Status',
         'From Customer Category',
         'From Customer Type',
@@ -34123,6 +34307,8 @@ class AdminProvider with ChangeNotifier {
         'To Salesman',
         'To Service Day',
         'To Customer Price',
+        'To Foc',
+        'To Mfoc',
         'To Customer Status',
         'To Customer Category',
         'To Customer Type',
@@ -34225,6 +34411,12 @@ class AdminProvider with ChangeNotifier {
             .value = item.fromCustomerPrice?.toString() ?? '';
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.fromFoc.toString() ?? '';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.fromMfoc.toString() ?? '';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.fromCustomerStatus ?? '';
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
@@ -34264,6 +34456,12 @@ class AdminProvider with ChangeNotifier {
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.toCustomerPrice?.toString() ?? '';
+       sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.toFoc.toString() ?? '';
+       sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
+            .value = item.toMfoc.toString() ?? '';
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.toCustomerStatus ?? '';
@@ -34334,6 +34532,7 @@ class AdminProvider with ChangeNotifier {
     String? customerLocation,
     String? customerBuildingName,
     String? customerBuildingNumber,
+    String? staffTypeQuery,
   }) async {
     List<CustomerReportModel> allCustomers = [];
     int page = 0;
@@ -34372,6 +34571,7 @@ class AdminProvider with ChangeNotifier {
         customerLocation: customerLocation,
         customerBuildingName: customerBuildingName,
         customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
       );
 
       allCustomers.addAll(result.customers);

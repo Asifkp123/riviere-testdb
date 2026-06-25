@@ -69,6 +69,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
             _customerFormData.mobileNumberController.text;
       }
     });
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   context.read<CustomerCareWebMainProvider>().clearPhoneOrder();
+    // });
   }
 
   bool isAltPressed = false;
@@ -2422,58 +2426,71 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
-                                      "Delivery Date",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF9B9B9B),
-                                      ),
+                                    Text_Widget(
+                                      text: "Delivery Date",
+                                      fontSize: font14,
+                                      fontweight: wt400,
+                                      color: const Color(0xfff545454),
                                     ),
                                     const SizedBox(height: 8),
                                     InkWell(
                                       onTap: () async {
-                                        final pickedDate = await showDatePicker(
+                                        DateTime? pickedDate = await showDatePicker(
                                           context: context,
-                                          initialDate: log
-                                              .selectedDeliveryDate, // Use provider value
-                                          firstDate: DateTime.now().subtract(
-                                              const Duration(days: 30)),
-                                          lastDate: DateTime.now()
-                                              .add(const Duration(days: 365)),
+                                          initialDate: DateTime.now(),
+                                          firstDate: DateTime.now(),
+                                          lastDate: DateTime(2101),
                                         );
                                         if (pickedDate != null) {
-                                          log.setDeliveryDate(
-                                              pickedDate); // Use provider method
+                                          log.updateDate(pickedDate);
                                         }
                                       },
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 16, vertical: 12),
+                                        width: width / 3.5,
+                                        height: 45,
+                                        padding: const EdgeInsets.symmetric(vertical: 13),
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          border: Border.all(
-                                              color: const Color(0xFFEEEEEE)),
+                                          color: const Color(0xffF4F4F4),
+                                          borderRadius: BorderRadius.circular(12),
                                         ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w400,
+                                        child: Padding(
+                                          padding:
+                                              const EdgeInsets.symmetric(horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                log.selectedDate != null
+                                                    ? "${log.selectedDate!.day}/${log.selectedDate!.month}/${log.selectedDate!.year}"
+                                                    : "Select",
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.black,
+                                                ),
                                               ),
-                                            ),
-                                            const Icon(
-                                              Icons.calendar_month,
-                                              color: Color(0xFF3F9DD1),
-                                              size: 18,
-                                            ),
-                                          ],
+                                              GestureDetector(
+                                                onTap: () async {
+                                                  DateTime? pickedDate =
+                                                      await showDatePicker(
+                                                    context: context,
+                                                    initialDate: DateTime.now(),
+                                                    firstDate: DateTime.now(),
+                                                    lastDate: DateTime(2101),
+                                                  );
+                                                  if (pickedDate != null) {
+                                                    log.updateDate(pickedDate);
+                                                  }
+                                                },
+                                                child: const Icon(
+                                                  Icons.calendar_month,
+                                                  color: Colors.black,
+                                                  size: 18,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -3555,12 +3572,20 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                               log: log);
                                                           print(
                                                               "jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
-                                                          if (validationResult[
-                                                              'isValid']) {
-                                                            if (_formKey
-                                                                .currentState!
-                                                                .validate()) {
-                                                              log.addNewCustomerForCC(
+                                                          if (validationResult['isValid']) {
+                                                             if (log.selectedDate == null ||
+                                                                 log.selectedDate.toString().isEmpty) {
+                                                               ScaffoldMessenger.of(context).showSnackBar(
+                                                                 const SnackBar(
+                                                                   content: Text("Please select a date"),
+                                                                   backgroundColor: Colors.red,
+                                                                 ),
+                                                               );
+                                                               return;
+                                                             }
+                                                             log.setDeliveryDate(log.selectedDate!);
+                                                             if (_formKey.currentState!.validate()) {
+                                                               log.addNewCustomerForCC(
                                                                   context,
                                                                   value100
                                                                       .selectedCustomerID,

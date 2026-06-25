@@ -15,6 +15,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Provider/StoreOperator_provider.dart';
+import '../../Provider/authProviderForStoreOperator.dart';
 import '../DashBoard/dashBoardScreen.dart';
 import '../Inventory/inventoryStoreOperator.dart';
 import '../routeHomeScreen/routeHomeScreen_storeOperator.dart';
@@ -107,11 +108,25 @@ class NavBar_storeOparator extends StatelessWidget {
                       color: blue3F9D,
                       fontweight: wt600,
                     ),
-                    Text_Widget(
-                      text: addedByName ?? "User Name",
-                      fontSize: font14,
-                      color: grey5454,
-                      fontweight: wt600,
+                    Consumer<AuthProviderForStoreOperator>(
+                      builder: (context, authPro, child) {
+                        String nameToShow = authPro.operatorFirstName.isNotEmpty
+                            ? authPro.operatorFirstName
+                            : addedByName;
+                        return ConstrainedBox(
+                          constraints:
+                              BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.32),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Text_Widget(
+                              text: nameToShow,
+                              fontSize: font14,
+                              color: grey5454,
+                              fontweight: wt600,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

@@ -131,6 +131,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
   }) async {
     isLoadingMissingAdjustment = true;
@@ -147,8 +148,7 @@ class ReportsProvider with ChangeNotifier {
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
-          approvalStatus:
-              '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
+          approvalStatus: '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
 
       if (!hasFilters) {
         isUsingMissingAdjustmentAlgolia = false;
@@ -171,6 +171,7 @@ class ReportsProvider with ChangeNotifier {
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
+          staffType: staffType,
           approvalStatus:
               '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
           page: 0,
@@ -195,6 +196,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
   }) async {
     if (!isUsingMissingAdjustmentAlgolia) return;
@@ -214,6 +216,7 @@ class ReportsProvider with ChangeNotifier {
         productCategory: productCategory,
         quantity: quantity,
         staff: staff,
+        staffType: staffType,
         page: pageIndex,
       );
 
@@ -233,6 +236,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
     String? approvalStatus,
     DateTime? fromDate,
@@ -252,8 +256,15 @@ class ReportsProvider with ChangeNotifier {
             : null,
         'ROUTE_NUMBER':
             (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
-        'ADDED_BY_NAME':
-            (staff != null && staff != "Staff Name") ? staff : null,
+
+        'ADDED_BY_NAME': (staff != null && staff != "Staff Name") ? staff : null,
+
+        'ADDED_BY_TYPE':
+            (staffType == null ||
+                    staffType == 'Staff Type' ||
+                    staffType.trim().isEmpty)
+                ? null
+                : staffType,
       };
 
       if (fromDate != null && toDate != null) {
@@ -485,8 +496,7 @@ class ReportsProvider with ChangeNotifier {
         final fromMs = fromDate.millisecondsSinceEpoch;
         final toMs = toDate.millisecondsSinceEpoch;
         filtersList.add(
-          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
-        );
+            'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
       }
 
       // Ensure we only retrieve completed bills that have coupon data
@@ -774,8 +784,7 @@ class ReportsProvider with ChangeNotifier {
       final fromMs = fromDate.millisecondsSinceEpoch;
       final toMs = toDate.millisecondsSinceEpoch;
       filtersList.add(
-        'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
-      );
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
     }
 
     // Ensure we only retrieve completed bills that have coupon data
@@ -2578,8 +2587,7 @@ class ReportsProvider with ChangeNotifier {
       final fromMs = fromDate.millisecondsSinceEpoch;
       final toMs = toDate.millisecondsSinceEpoch;
       filtersList.add(
-        'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
-      );
+          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
     }
 
     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -2862,8 +2870,7 @@ class ReportsProvider with ChangeNotifier {
         final fromMs = fromDate.millisecondsSinceEpoch;
         final toMs = toDate.millisecondsSinceEpoch;
         filtersList.add(
-          'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs'
-        );
+            'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
       }
 
       /// Only completed bills
@@ -3068,7 +3075,8 @@ class ReportsProvider with ChangeNotifier {
 
     // FALLBACK TO FIRESTORE DIRECT QUERY (WITH IN-MEMORY FILTERING & SORTING)
     try {
-      debugPrint("🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
+      debugPrint(
+          "🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
       final querySnapshot = await db.collection("CANCELLED_DSR").get();
       List<CancelledDsrReportModel> list = [];
 
@@ -3076,21 +3084,27 @@ class ReportsProvider with ChangeNotifier {
         final data = doc.data();
 
         // 1. Region filter
-        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+        if (regionQuery != null &&
+            regionQuery != "Region" &&
+            regionQuery.isNotEmpty) {
           if (data['REGION'] != regionQuery) {
             continue;
           }
         }
 
         // 2. Route filter
-        if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+        if (routeQuery != null &&
+            routeQuery != "Route" &&
+            routeQuery.isNotEmpty) {
           if (data['ROUTE'] != routeQuery) {
             continue;
           }
         }
 
         // 3. Service day filter
-        if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery.isNotEmpty) {
+        if (serviceDayQuery != null &&
+            serviceDayQuery != "Service Day" &&
+            serviceDayQuery.isNotEmpty) {
           final serviceDays = data['SERVICE_DAY'];
           if (serviceDays is List) {
             if (!serviceDays.contains(serviceDayQuery)) {
@@ -3118,9 +3132,12 @@ class ReportsProvider with ChangeNotifier {
 
         if (fromDate != null && toDate != null) {
           if (cancelledDate == null) continue;
-          final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-          if (cancelledDate.isBefore(startOfDay) || cancelledDate.isAfter(endOfDay)) {
+          final startOfDay =
+              DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final endOfDay =
+              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          if (cancelledDate.isBefore(startOfDay) ||
+              cancelledDate.isAfter(endOfDay)) {
             continue;
           }
         }
@@ -3130,19 +3147,26 @@ class ReportsProvider with ChangeNotifier {
         // 5. Query text search (name, code/id, phone no)
         if (queryText != null && queryText.isNotEmpty) {
           final queryLower = queryText.toLowerCase();
-          final nameMatch = model.customerName.toLowerCase().contains(queryLower);
-          final codeMatch = model.customerCode.toLowerCase().contains(queryLower);
+          final nameMatch =
+              model.customerName.toLowerCase().contains(queryLower);
+          final codeMatch =
+              model.customerCode.toLowerCase().contains(queryLower);
           final idMatch = model.customerId.toLowerCase().contains(queryLower);
-          final phoneMatch = model.customerPhone.toLowerCase().contains(queryLower);
+          final phoneMatch =
+              model.customerPhone.toLowerCase().contains(queryLower);
           if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) {
             continue;
           }
         }
 
         // 6. Customer type (classification)
-        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
-          final docCategory = data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
-          if (docCategory.toString().toLowerCase() != customerTypeQuery.toLowerCase()) {
+        if (customerTypeQuery != null &&
+            customerTypeQuery != "Customer Type" &&
+            customerTypeQuery.isNotEmpty) {
+          final docCategory =
+              data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
+          if (docCategory.toString().toLowerCase() !=
+              customerTypeQuery.toLowerCase()) {
             continue;
           }
         }
@@ -3165,7 +3189,9 @@ class ReportsProvider with ChangeNotifier {
       if (startIdx >= list.length) {
         return [];
       }
-      final endIdx = (startIdx + finalHitsPerPage) < list.length ? (startIdx + finalHitsPerPage) : list.length;
+      final endIdx = (startIdx + finalHitsPerPage) < list.length
+          ? (startIdx + finalHitsPerPage)
+          : list.length;
       return list.sublist(startIdx, endIdx);
     } catch (e, st) {
       debugPrint("❌ Firestore fallback search error: $e\n$st");
@@ -3350,6 +3376,8 @@ class ReportsProvider with ChangeNotifier {
         'Service Day',
         'Cancelled Reason',
         'Cancelled Staff',
+        'Follow Up Staff',
+        'Follow Up Remark',
       ];
 
       // Header styling
@@ -3418,6 +3446,12 @@ class ReportsProvider with ChangeNotifier {
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
             .value = item.cancelledStaff;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+            .value = item.followUpStaff;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+            .value = item.followUpRemark;
         row++;
       }
 

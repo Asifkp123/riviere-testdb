@@ -380,6 +380,71 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     if (myTicketModelSm.callType == "SHIFT_LOCATION") {
                                       var taskData = CustomerCareTaskClass.fromJson(myTicketModelSm.toMap());
                                       callNext(EditShiftLocationScreen(taskData: taskData), context);
+                                    } else if (myTicketModelSm.callType == "NEW CUSTOMER" || myTicketModelSm.callType == "ENQUIRY") {
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      showLoaderDialog(context);
+                                      try {
+                                        final customerDetailsModel =
+                                            await provider
+                                                .getCustomerDetailsFromEnquiries(
+                                                    myTicketModelSm.docId);
+                                        if (customerDetailsModel != null) {
+                                          provider.clearAddEnquiryControllers();
+                                          await provider.fetchLocation(
+                                              customerDetailsModel.route, region);
+                                          await provider.fetchBuildings(
+                                              region,
+                                              customerDetailsModel.route,
+                                              '',
+                                              fromLoc: true);
+                                          await provider.fetchSuppliers();
+                                          final prefs =
+                                              await SharedPreferences.getInstance();
+                                          String jobRole =
+                                              prefs.getString('job_role') ?? '';
+                                          provider.setCustomerWaterPrice(
+                                              customerDetailsModel.customerPrice);
+                                          provider.initializeControllers(
+                                              customerDetailsModel);
+                                          Navigator.pop(context);
+                                          callNext(
+                                            EnquiryButtonTabScreen(
+                                              callType:
+                                                  myTicketModelSm.callType,
+                                              userId: addedById,
+                                              userName: addedbyName,
+                                              userPhone: addedbyPhone,
+                                              customerPhone: customerDetailsModel
+                                                  .customerPhone,
+                                              region: region,
+                                              regionId: regionId,
+                                              fromWhere: 'EDIT',
+                                              enquiryId: customerDetailsModel
+                                                  .enquiryId,
+                                              userJobRole: jobRole,
+                                              taskId: taskId,
+                                              isFromTask: true,
+                                              customerId: customerDetailsModel
+                                                  .customerId,
+                                              logId: 'ENQUIRY',
+                                              isFromCustReq: true,
+                                            ),
+                                            context,
+                                          );
+                                        } else {
+                                          Navigator.pop(context);
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      } catch (e) {
+                                        Navigator.pop(context);
+                                        print('Error occurred: $e');
+                                      }
                                     } else {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(const SnackBar(
@@ -405,6 +470,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                            Navigator.pop(context);
                                         if (customerDetailsModel != null) {
                                           provider
                                               .setFollowupNotRequired(false);
@@ -450,6 +516,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       MainProvider mainPro =
                                           Provider.of<MainProvider>(context,
                                               listen: false);
+                                      showLoaderDialog(context);
                                       provider.clearAddEnquiryControllers();
                                       provider.fetchSuppliers();
                                       provider.fetchPetBottlesAndAccessories(
@@ -475,6 +542,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                            Navigator.pop(context);
                                         if (customerDetailsModel != null) {
                                           provider.setCustomerWaterPrice(
                                               customerDetailsModel
@@ -512,6 +580,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   content: Text(
                                                       'Customer details not found')));
                                         }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
                                       });
                                       break;
                                     case "NEW_CONNECTION":
@@ -520,6 +591,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               context,
                                               listen: false);
 
+                                      showLoaderDialog(context);
                                       provider.clearCalenderController();
                                       provider.setHomeRouteForEnquiryRoute();
                                       provider.clearAddEnquiryControllers();
@@ -549,6 +621,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromCustomers(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                            Navigator.pop(context);
                                         if (customerDetailsModel != null) {
                                           provider.initializeControllers(
                                               customerDetailsModel);
@@ -583,6 +656,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   content: Text(
                                                       'Customer details not found')));
                                         }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
                                       });
                                       break;
                                     case "SHIFT_LOCATION":
@@ -3490,6 +3566,23 @@ void showRescheduleDialog(
             ),
           );
         },
+      );
+    },
+  );
+}
+
+
+void showLoaderDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return Center(
+        child: Image.asset(
+          'assets/loading.gif',
+          height: 300,
+          width: 300,
+        ),
       );
     },
   );

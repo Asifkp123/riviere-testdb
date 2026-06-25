@@ -551,7 +551,9 @@ class DsrCancelledReportTable extends StatelessWidget {
       'Room',
       'Service Day',
       'Cancelled Reason',
-      'Cancelled Staff'
+      'Cancelled Staff',
+      'Follow Up Staff',
+      'Follow Up Remark'
     ];
 
     final List<double> colWidths = [
@@ -570,6 +572,8 @@ class DsrCancelledReportTable extends StatelessWidget {
       150, // Service Day
       220, // Cancelled Reason
       150, // Cancelled Staff
+      150, // Follow Up Staff
+      220, // Follow Up Remark
     ];
 
     double totalWidth =
@@ -644,6 +648,8 @@ class DsrCancelledReportTable extends StatelessWidget {
                       req.serviceDay.join(', '),
                       req.cancelledReason,
                       req.cancelledStaff,
+                      req.followUpStaff,
+                      req.followUpRemark,
                     ];
 
                     return Container(

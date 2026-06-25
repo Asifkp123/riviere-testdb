@@ -833,13 +833,26 @@ class StaffEditPage extends StatelessWidget {
                           children: [
                             Expanded(
                               child: buildTextFieldAddStaffValidator(
-                                'Staff Name',
-                                'Enter staff name',
-                                staffValue.staffNameController,
+                                'First Name',
+                                'Enter first name',
+                                staffValue.staffFirstNameController,
                                 isInteger: false,
                               ),
                             ),
                             SizedBox(width: 16),
+                            Expanded(
+                              child: buildTextFieldAddStaffValidator(
+                                'Last Name',
+                                'Enter last name',
+                                staffValue.staffLastNameController,
+                                isInteger: false,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 14),
+                        Row(
+                          children: [
                             Expanded(
                               child: buildTextFieldAddStaff(
                                 isRequired: false,
@@ -847,6 +860,10 @@ class StaffEditPage extends StatelessWidget {
                                 'Enter emirates id',
                                 staffValue.staffEmiratesIdController,
                               ),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: SizedBox(),
                             ),
                           ],
                         ),
@@ -1213,7 +1230,8 @@ class StaffEditPage extends StatelessWidget {
                                       staffValue.staffEmployeeIdController.text.isEmpty ||
                                           // staffValue.staffEmiratesIdController.text.isEmpty ||
                                           staffValue.selectedJobRole == "Select JobRole" ||
-                                          staffValue.staffNameController.text.isEmpty ||
+                                          staffValue.staffFirstNameController.text.isEmpty ||
+                                          staffValue.staffLastNameController.text.isEmpty ||
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||

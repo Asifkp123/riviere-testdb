@@ -34,6 +34,7 @@ class AuthProviderForDriver with ChangeNotifier {
   // Driver data
   String driverId = "";
   String driverName = "";
+  String driverFirstName = "";
   String driverPhone = "";
   String driverEmployeeId = "";
   String driverRegion = "";
@@ -497,6 +498,7 @@ class AuthProviderForDriver with ChangeNotifier {
   Future<void> userAuthorizedForDriver(String? phoneNumber,String fromWhere, BuildContext context) async {
     driverId = "";
     driverName = "";
+    driverFirstName = "";
     driverPhone = "";
     driverEmployeeId = "";
     driverRegion = "";
@@ -521,6 +523,7 @@ class AuthProviderForDriver with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       driverId = map["STAFF_ID"] ?? "";
       driverName = map["STAFF_NAME"] ?? "";
+      driverFirstName = map["FIRST_NAME"]?.toString().trim() ?? "";
       driverPhone = map["STAFF_PHONE_NUMBER"] ?? "";
       driverRegion = map["STAFF_REGION"] ?? "";
       driverRegionId = map["STAFF_REGION_ID"] ?? "";
@@ -556,6 +559,7 @@ class AuthProviderForDriver with ChangeNotifier {
       prefs.setString('regionId', driverRegionId);
       prefs.setString('userId', driverId);
       prefs.setString('userName', driverName);
+      prefs.setString('firstName', driverFirstName);
       prefs.setString('staff_phone', driverPhone);
       prefs.setString('routeId', userRoute);
       prefs.setString('driverrouteId', driverRouteId);

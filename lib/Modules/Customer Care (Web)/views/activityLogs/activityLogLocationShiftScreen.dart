@@ -687,6 +687,14 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                     ),
                                     SizedBox(
                                       width: width / 9,
+                                      child: Text("Shifted Date",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 9,
                                       child: Text("Date&Time",
                                           style: GoogleFonts.poppins(
                                               color: Colors.black,
@@ -758,8 +766,9 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                             10: FixedColumnWidth(width / 10), // Assigned To
                                             11: FixedColumnWidth(width / 9), // Customer Message
                                             12: FixedColumnWidth(width / 9), // Status
-                                            13: FixedColumnWidth(width / 9), // Status Date&Time
-                                          },
+                                            13: FixedColumnWidth(width / 9), // Shifted Date
+                                            14: FixedColumnWidth(width / 9), // Status Date&Time
+                                           },
                                           children: List.generate(
                                               tval.activityLogsList.length,
                                               (index) {
@@ -898,6 +907,13 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
+                                                tableCellText(
+                                                    (activity.shiftedStatus.trim().toLowerCase() == 'completed' ||
+                                                     activity.otherCallStatus.trim().toLowerCase() == 'completed')
+                                                        ? activity.statusActionDateTime
+                                                        : "-",
+                                                    width,
+                                                    height),
                                                 tableCellText(
                                                     activity.statusActionDateTime.isEmpty ? "-" : activity.statusActionDateTime,
                                                     width,

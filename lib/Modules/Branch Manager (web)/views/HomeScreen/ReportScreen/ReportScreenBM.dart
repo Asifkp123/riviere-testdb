@@ -41,6 +41,7 @@ import 'ServiceAgreementReportScreenBM.dart';
 import 'ServiceReportScreen.dart';
 import 'ShiftedCustomersReportScreen.dart';
 import '../../../../Admin(web)/views/reportsScreen/existing_customers_screen.dart';
+import '../../../../Admin(web)/views/reportsScreen/dsrCancelledReportScreen.dart';
 
 class ReportScreen_BM extends StatelessWidget {
   final String userRole;
@@ -160,6 +161,7 @@ class ReportScreen_BM extends StatelessWidget {
         userRole == 'General Manager'
             ? FOCReportGM()
             : FOCReportBM(), // index 18
+        DsrCancelledReportScreen(), // index 19
       ];
   @override
   Widget build(BuildContext context) {

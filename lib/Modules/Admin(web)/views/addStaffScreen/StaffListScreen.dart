@@ -439,17 +439,17 @@ class StaffListPage extends StatelessWidget {
                           initialValue: adminPro.selectedRouteNoForReport,
                           width: 110,
                           key: ValueKey(adminPro.selectedRegionName),
-                          onChanged: (v) {
-                            final route = v ?? 'Route';
-                            adminPro.setSelectedRouteForCustomerReport(route);
-                            adminPro.fetchInitialStaffReport(
-                              routeNumber: route,
-                              queryText: adminPro.searchStaffController.text,
-                              regionQuery: adminPro.selectedRegionId,
-                              staffRoleQuery: adminPro.selectedStaffRole,
-                              statusQuery: adminPro.selectedStatuss,
-                            );
-                          },
+                          // onChanged: (v) {
+                          //   final route = v ?? 'Route';
+                          //   adminPro.setSelectedRouteForCustomerReport(route);
+                          //   adminPro.fetchInitialStaffReport(
+                          //     routeNumber: route,
+                          //     queryText: adminPro.searchStaffController.text,
+                          //     regionQuery: adminPro.selectedRegionId,
+                          //     staffRoleQuery: adminPro.selectedStaffRole,
+                          //     statusQuery: adminPro.selectedStatuss,
+                          //   );
+                          // },
                           hintText: "Route",
                           options: adminPro.getRoutesByRegion(
                               context, adminPro.selectedRegionName),
@@ -653,6 +653,9 @@ class StaffListPage extends StatelessWidget {
                                             staff.staffRoute.join(", ");
                                         adminPro.staffNameController.text =
                                             staff.staffName;
+                                        List<String> parts = staff.staffName.trim().split(' ');
+                                        adminPro.staffFirstNameController.text = parts.isNotEmpty ? parts.first : '';
+                                        adminPro.staffLastNameController.text = parts.length > 1 ? parts.sublist(1).join(' ') : '';
                                         adminPro.staffPhoneNumberController
                                             .text = staff.staffPhoneNumber;
                                         adminPro.staffWhatsappController.text =

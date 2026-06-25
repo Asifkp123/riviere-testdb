@@ -63,13 +63,20 @@ class ProfileScreenForSalesManager extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      userName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
+                    Consumer<AuthProviderForSalesManager>(
+                      builder: (context, authPro, child) {
+                        String nameToShow = authPro.salesManagerFirstName.isNotEmpty
+                            ? authPro.salesManagerFirstName
+                            : userName;
+                        return Text(
+                          nameToShow,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        );
+                      },
                     ),
                     Text(
                       userPhone,

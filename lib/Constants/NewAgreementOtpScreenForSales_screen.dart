@@ -212,7 +212,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               .customerPhoneControllers
                               .map((controller) => controller.text.trim())
                               .toList();
-                          provider.addEnquiry(
+                          await provider.addEnquiry(
                             context,
                             callType,
                             route,

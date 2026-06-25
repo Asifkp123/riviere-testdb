@@ -610,100 +610,181 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                      child: Consumer<CustomerDetailsProvider>(
-                          builder: (context25,customerPro,child) {
-                            return InkWell(
-                              onTap: () {
-                                print("testttt");
-                                DateTime day = DateTime.now();
-                                DateTime firstDate = DateTime(
-                                  day.subtract(const Duration(days: 180)).year,
-                                  day.subtract(const Duration(days: 180)).month,
-                                  day.subtract(const Duration(days: 180)).day,
-                                );
-                                // DateTime firstDate =
-                                //     DateTime(day.year, day.month, day.day);
-                                DateTime endDate = DateTime(
-                                    day.year, day.month, day.day, 23, 59, 59, 999);
-                                customerPro.defaultSalesDate(firstDate,endDate);
-                                customerPro.fetchCustomerActivities(customerData!.customerId,startDate: firstDate,endDate: endDate);
-                                callNext( CustomerDetailsActivity(from: "8888888",customerId: customerData!.customerId,), context);
-
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(14)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Activity',
-                                      fontSize: 14,
-                                      fontweight: wt400,
+                  Row(
+                    children: [
+                      Expanded(
+                          child: Consumer<CustomerDetailsProvider>(
+                              builder: (context25,customerPro,child) {
+                                return InkWell(
+                                  onTap: () {
+                                    print("testttt");
+                                    DateTime day = DateTime.now();
+                                    DateTime firstDate = DateTime(
+                                      day.subtract(const Duration(days: 180)).year,
+                                      day.subtract(const Duration(days: 180)).month,
+                                      day.subtract(const Duration(days: 180)).day,
+                                    );
+                                    // DateTime firstDate =
+                                    //     DateTime(day.year, day.month, day.day);
+                                    DateTime endDate = DateTime(
+                                        day.year, day.month, day.day, 23, 59, 59, 999);
+                                    customerPro.defaultSalesDate(firstDate,endDate);
+                                    customerPro.fetchCustomerActivities(customerData!.customerId,startDate: firstDate,endDate: endDate);
+                                    callNext( CustomerDetailsActivity(from: "8888888",customerId: customerData!.customerId,), context);
+    
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(14)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Activity',
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_sharp,
+                                          size: 18,
+                                          color: black454F,
+                                        )
+                                      ],
                                     ),
-                                    const Icon(
-                                      Icons.arrow_forward_ios_sharp,
-                                      size: 18,
-                                      color: black454F,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      )),
-                  sizedBoxWT10,
-                  Expanded(
-                      child: Consumer<CustomerDetailsProvider>(
-                          builder: (context25,customerPro,child) {
-                            return InkWell(
-                              onTap: () {
-                                DateTime day = DateTime.now();
-                                DateTime firstDate = DateTime(
-                                  day.subtract(const Duration(days: 180)).year,
-                                  day.subtract(const Duration(days: 180)).month,
-                                  day.subtract(const Duration(days: 180)).day,
+                                  ),
                                 );
-                                // DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                DateTime endDate = DateTime(day.year, day.month-1, day.day, 23, 59, 59, 999);
-                                // CT1745991290047
-                                customerPro.defaultSalesDate(firstDate,endDate);
-                                customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
-                                callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
-                              },
-                              // callNext(const CustomerDetailsSales(), context);
-
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(14)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Sales',
-                                      fontSize: 14,
-                                      fontweight: wt400,
+                              }
+                          )),
+                      sizedBoxWT10,
+                      Expanded(
+                          child: Consumer<CustomerDetailsProvider>(
+                              builder: (context25,customerPro,child) {
+                                return InkWell(
+                                  onTap: () {
+                                    DateTime day = DateTime.now();
+                                    DateTime firstDate = DateTime(
+                                      day.subtract(const Duration(days: 180)).year,
+                                      day.subtract(const Duration(days: 180)).month,
+                                      day.subtract(const Duration(days: 180)).day,
+                                    );
+                                    // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                    DateTime endDate = DateTime(day.year, day.month-1, day.day, 23, 59, 59, 999);
+                                    // CT1745991290047
+                                    customerPro.defaultSalesDate(firstDate,endDate);
+                                    customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
+                                    callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
+                                  },
+                                  // callNext(const CustomerDetailsSales(), context);
+    
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(14)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Sales',
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_sharp,
+                                          size: 18,
+                                          color: black454F,
+                                        )
+                                      ],
                                     ),
-                                    const Icon(
-                                      Icons.arrow_forward_ios_sharp,
-                                      size: 18,
-                                      color: black454F,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ))
+                                  ),
+                                );
+                              }
+                          ))
+                    ],
+                  ),
+                  sizedBoxHT10,
+                  Row(
+                    children: [
+                      Expanded(
+                          child: Consumer<CustomerDetailsProvider>(
+                              builder: (context25, customerPro, child) {
+                                return InkWell(
+                                  onTap: () {
+                                    customerPro.loadInHandProductData(customerData.customerId);
+                                    callNext(const InHandProductForSalesman(), context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(14)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'In Hand Products',
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_sharp,
+                                          size: 18,
+                                          color: black454F,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                          )),
+                      sizedBoxWT10,
+                      Expanded(
+                          child: Consumer<ServiceAgreementProviderForSalesMan>(
+                              builder: (context55, serviceProvider, child) {
+                                return InkWell(
+                                  onTap: () {
+                                    serviceProvider.fetchServiceAgreementsForCustomer(
+                                        customerData.customerId, "NEW");
+                                    callNext(
+                                        ServiceAgreementsScreenCustomerDetails(
+                                          customerId: customerData.customerId,
+                                        ),
+                                        context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(14)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Service Agreements',
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_sharp,
+                                          size: 18,
+                                          color: black454F,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                          ))
+                    ],
+                  ),
                 ],
               ),
             ),

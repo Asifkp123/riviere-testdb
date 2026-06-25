@@ -15976,6 +15976,9 @@ print("routeForStockCalculation");
               "LostAdjustment",
               "CancelAgreement",
               "LostAgreement",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
               "Quality",
               "Other"
             ])
@@ -15995,6 +15998,9 @@ print("routeForStockCalculation");
               "LostAdjustment",
               "CancelAgreement",
               "LostAgreement",
+              "NEW CUSTOMER",
+              "NEW_CONNECTION",
+              "ENQUIRY",
               "Quality",
               "Other"
             ])
@@ -16015,6 +16021,9 @@ print("routeForStockCalculation");
                 "LostAdjustment",
                 "CancelAgreement",
                 "LostAgreement",
+                "NEW CUSTOMER",
+                "NEW_CONNECTION",
+                "ENQUIRY",
                 "Quality",
                 "Other"
               ])
@@ -16129,8 +16138,25 @@ print("routeForStockCalculation");
         }
         bool shouldAdd = false;
         if (status == "Pending") {
-          // Pending tasks should be shown regardless of date to ensure overdue/drifted tasks are never missed
-          shouldAdd = true;
+          // Pending tasks should be shown regardless of date to ensure overdue/drifted tasks are never missed,
+          // but we should filter out future tasks whose EFFECTIVE_DATE is strictly after today.
+          bool isFuture = false;
+          if (data['EFFECTIVE_DATE'] != null) {
+            DateTime effDate;
+            if (data['EFFECTIVE_DATE'] is Timestamp) {
+              effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
+            } else if (data['EFFECTIVE_DATE'] is String) {
+              effDate = DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
+            } else {
+              effDate = DateTime.now();
+            }
+            DateTime now = DateTime.now();
+            DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+            if (effDate.isAfter(endOfToday)) {
+              isFuture = true;
+            }
+          }
+          shouldAdd = !isFuture;
         } else {
           // For Rescheduled or other statuses, filter by dateStr matching todayDate
           // Support both dd-MM-yyyy and yyyy-MM-dd formats by parsing them safely
