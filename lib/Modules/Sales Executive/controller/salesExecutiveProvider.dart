@@ -4737,6 +4737,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerFollowUpDateCt.text =
           outputDateFormat.format(customerDetails.followUpDate!);
     }
+    print(customerDetails.classification);
+    print(customerDetails.isPetBottleCustomer);
+    print("customerDetails.classification");
     if (customerDetails.classification == "Corporate Customer") {
       enquiryCustomerAuthorityNameCt.text = customerDetails.authorityName;
       enquiryCustomerDesignationCt.text = customerDetails.designation;
@@ -4765,7 +4768,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // Preload Products
     if (customerDetails.products.isNotEmpty) {
-      isPetBottleCustomer = true;
+      isPetBottleCustomer = customerDetails.isPetBottleCustomer == "YES";
       customerDetails.products.forEach((key, value) {
         if (value is ProductsModel) {
           // Check Pet Bottles
@@ -5140,8 +5143,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("sssssssregionId ${loginRegionId!}");
     Map<String, dynamic> productsMap = {};
     Map<String, dynamic> couponMap = {};
+    String newCode2 = key.replaceFirst("EN", "");
 
-    String newCode = key.replaceFirst("EN", "");
+    String newCode = key.replaceFirst("CCE", "").replaceFirst("EN", "");
+    print(newCode);
+    print(newCode2);
+    print("newCode2123");
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
@@ -5370,6 +5377,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         }, SetOptions(merge: true));
       }
     }
+
+    print(enquiryMap);
+    print(customerId);
+    print("customerId123444");
     filterEnquiriesList.removeWhere((element) => element.enquiryId == key);
 
     print("wertyuiuytreweth $loginRegionId");

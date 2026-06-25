@@ -385,6 +385,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           Provider.of<SalesExecutiveProvider>(
                                               context,
                                               listen: false);
+                                      showLoaderDialog(context);
                                       try {
                                         final customerDetailsModel =
                                             await provider
@@ -408,6 +409,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               customerDetailsModel.customerPrice);
                                           provider.initializeControllers(
                                               customerDetailsModel);
+                                          Navigator.pop(context);
                                           callNext(
                                             EnquiryButtonTabScreen(
                                               callType:
@@ -433,12 +435,14 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             context,
                                           );
                                         } else {
+                                          Navigator.pop(context);
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(const SnackBar(
                                                   content: Text(
                                                       'Customer details not found')));
                                         }
                                       } catch (e) {
+                                        Navigator.pop(context);
                                         print('Error occurred: $e');
                                       }
                                     } else {
@@ -466,6 +470,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                            Navigator.pop(context);
                                         if (customerDetailsModel != null) {
                                           provider
                                               .setFollowupNotRequired(false);
@@ -511,6 +516,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       MainProvider mainPro =
                                           Provider.of<MainProvider>(context,
                                               listen: false);
+                                      showLoaderDialog(context);
                                       provider.clearAddEnquiryControllers();
                                       provider.fetchSuppliers();
                                       provider.fetchPetBottlesAndAccessories(
@@ -536,6 +542,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                            Navigator.pop(context);
                                         if (customerDetailsModel != null) {
                                           provider.setCustomerWaterPrice(
                                               customerDetailsModel
@@ -573,6 +580,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   content: Text(
                                                       'Customer details not found')));
                                         }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
                                       });
                                       break;
                                     case "NEW_CONNECTION":
@@ -581,6 +591,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               context,
                                               listen: false);
 
+                                      showLoaderDialog(context);
                                       provider.clearCalenderController();
                                       provider.setHomeRouteForEnquiryRoute();
                                       provider.clearAddEnquiryControllers();
@@ -610,6 +621,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetailsFromCustomers(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
+                                            Navigator.pop(context);
                                         if (customerDetailsModel != null) {
                                           provider.initializeControllers(
                                               customerDetailsModel);
@@ -644,6 +656,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   content: Text(
                                                       'Customer details not found')));
                                         }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
                                       });
                                       break;
                                     case "SHIFT_LOCATION":
@@ -3551,6 +3566,23 @@ void showRescheduleDialog(
             ),
           );
         },
+      );
+    },
+  );
+}
+
+
+void showLoaderDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return Center(
+        child: Image.asset(
+          'assets/loading.gif',
+          height: 300,
+          width: 300,
+        ),
       );
     },
   );
