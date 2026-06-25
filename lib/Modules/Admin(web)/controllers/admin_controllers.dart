@@ -7783,7 +7783,6 @@ class AdminProvider with ChangeNotifier {
     /// HEADERS
     List<String> fixedHeaders = [
       'SL',
-      'Region',
       'Date',
       'Region',
       'Route',
@@ -24517,7 +24516,7 @@ class AdminProvider with ChangeNotifier {
         sheetObject
             .cell(
           CellIndex.indexByColumnRow(
-            rowIndex: 2,
+            rowIndex: 1,
             columnIndex: i,
           ),
         )
@@ -24597,7 +24596,7 @@ class AdminProvider with ChangeNotifier {
       // Column Width
       // ------------------------------------------------
       for (int i = 0; i < headers.length; i++) {
-        sheetObject.setColWidth(i, 20);
+        sheetObject.setColWidth(i, 40);
       }
 
       // ------------------------------------------------
