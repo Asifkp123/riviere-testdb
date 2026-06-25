@@ -284,6 +284,8 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
   String status = "";
 
   String getActivityType(String type) {
+    print(type);
+    print("type1234433");
     String activityType = '';
     switch (type) {
       case 'TICKET':

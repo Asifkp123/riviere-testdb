@@ -2609,7 +2609,37 @@ class TaskListItem extends StatelessWidget {
   }
 }
 
+String getActivityType(String type) {
+  switch (type.trim().toUpperCase()) {
+    case 'TICKET':
+      return 'Tickets Raised';
+    case 'PHONEORDER':
+      return 'Phone Order';
+    case 'SHIFT_LOCATION':
+      return 'Location Shifted';
+    case 'MARK VACATION':
+      return 'On Vacation';
+    case 'PRODUCT RETURN':
+      return 'Return Product';
+    case 'OTHERCALL':
+      return 'Other';
+    case 'NEW_CONNECTION':
+      return 'New Connection';
+    case 'SERVICE_REQUEST':
+      return 'Service Request';
+    case 'NEW CUSTOMER':
+      return 'New Customer';
+    case 'EXISTING CUSTOMER':
+      return 'Existing Customer';
+    default:
+      return 'New Connection';
+  }
+}
+
 Widget _buildStatusDisplay(ActivityModel task) {
+  print(task.callType);
+  print("task.callType1111");
+  print(task.calledStatus);
   Color backgroundColor;
   Color textColor;
   IconData? icon;
@@ -2617,6 +2647,7 @@ Widget _buildStatusDisplay(ActivityModel task) {
   String status = "";
 
   switch (getActivityType(task.callType)) {
+
     case 'Phone Order':
       status = task.phoneOrderDeliveryStatus;
       break;
@@ -2634,7 +2665,10 @@ Widget _buildStatusDisplay(ActivityModel task) {
       break;
 
     case 'New Customer':
-      status = task.customerStatus;
+      status = task.calledStatus;
+      break;
+      case 'NEW CUSTOMER':
+      status = task.calledStatus;
       break;
 
     case 'Location Shifted':
@@ -2650,7 +2684,7 @@ Widget _buildStatusDisplay(ActivityModel task) {
       break;
 
     case 'New Connection':
-      status = task.customerStatus;
+      status = task.calledStatus;
       break;
 
     case 'Other':
