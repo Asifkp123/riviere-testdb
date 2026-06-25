@@ -148,8 +148,7 @@ class ReportsProvider with ChangeNotifier {
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
-          approvalStatus:
-              '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
+          approvalStatus: '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
 
       if (!hasFilters) {
         isUsingMissingAdjustmentAlgolia = false;
@@ -257,9 +256,10 @@ class ReportsProvider with ChangeNotifier {
             : null,
         'ROUTE_NUMBER':
             (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
-        'ADDED_BY_NAME':
-            (staff != null && staff != "Staff Name") ? staff : null,
-        'ADDED_ADMIN_TYPE':
+
+        'ADDED_BY_NAME': (staff != null && staff != "Staff Name") ? staff : null,
+
+        'ADDED_BY_TYPE':
             (staffType == null ||
                     staffType == 'Staff Type' ||
                     staffType.trim().isEmpty)
