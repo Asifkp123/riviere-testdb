@@ -52,6 +52,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
   String staffId = "";
   String staffName = "";
   String staffPhone = "";
+  String salesManagerFirstName = "";
   AuthProviderForSE() {
     otpController = TextEditingController();
     // initConnectivity();
@@ -466,6 +467,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
       String staffPhone = map["STAFF_PHONE_NUMBER"] ?? "";
       String staffRegion = map["STAFF_REGION"] ?? "";
       String staffRegionId = map["STAFF_REGION_ID"] ?? "";
+      salesManagerFirstName = map["FIRST_NAME"]?.toString().trim() ?? "";
 
       String staffJobRole = map["STAFF_JOB_ROLE"] ?? "";
       String staffEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
@@ -486,6 +488,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
+      prefs.setString('salesManagerFirstName', salesManagerFirstName);
       if (kIsWeb) {
         callNextReplacement(
             HomeScreenForSalesManagerWeb(

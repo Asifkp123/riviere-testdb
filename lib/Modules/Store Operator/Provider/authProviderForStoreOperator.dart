@@ -40,6 +40,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
   String operatorRegionId = "";
   String operatorStoreId = "";
   String operatorStoreName = "";
+  String operatorFirstName = "";
 
   // Authentication state
   String _mobileNumber = '';
@@ -647,6 +648,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     operatorEmployeeId = "";
     operatorId = "";
     operatorName = "";
+    operatorFirstName = "";
     operatorPhone = "";
     operatorRegion = "";
     operatorRegionId = "";
@@ -687,6 +689,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       operatorEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
       operatorStoreId = map["STAFF_STORE_ID"] ?? "";
       operatorStoreName = map["STAFF_STORE_NAME"] ?? "";
+      operatorFirstName = map["FIRST_NAME"]?.toString().trim() ?? "";
 
       await prefs.setBool('isLoggedIn', true);
       prefs.setString('operatorEmployeeId', operatorEmployeeId);
@@ -698,6 +701,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       prefs.setString('operatorName', operatorName);
       prefs.setString('operatorStoreId', operatorStoreId);
       prefs.setString('operatorStoreName', operatorStoreName);
+      prefs.setString('operatorFirstName', operatorFirstName);
 print("region.........."+operatorRegion);
       final endPrefs = DateTime.now();
       // debugPrint("✅ SharedPreferences saved at $endPrefs , took: ${endPrefs.difference(startPrefs).inMilliseconds} ms");

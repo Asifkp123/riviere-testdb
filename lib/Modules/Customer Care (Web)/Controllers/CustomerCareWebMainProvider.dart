@@ -8630,8 +8630,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ?.toString()
         .trim() ??
         '';
-    print(status);
-    print("status");
+
     if (status.isEmpty) {
       return "PENDING";
     }
@@ -19567,12 +19566,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final salesExPro =
     Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-    print(regionsList.map(
-          (e) => e.regionName,
-    ));
-    print(regionsList.map(
-          (e) => e.isSelected,
-    ));
     print("regionsList.map((e) => e.regionName,)");
     final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
           (role) => role.isJobRollSelected,

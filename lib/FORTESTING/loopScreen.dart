@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMER_CARE_LOGS")
-        .where("ROUTE_NUMBER", isEqualTo: "9058")
+        .where("ROUTE_NUMBER", isEqualTo: "9048")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -1836,7 +1836,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
-                    child: const Text('Delete 9058 loop customer',style: TextStyle(
+                    child: const Text('Delete 9048 loop customer',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),

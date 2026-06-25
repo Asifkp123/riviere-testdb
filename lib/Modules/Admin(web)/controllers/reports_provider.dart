@@ -131,6 +131,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
   }) async {
     isLoadingMissingAdjustment = true;
@@ -171,6 +172,7 @@ class ReportsProvider with ChangeNotifier {
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
+          staffType: staffType,
           approvalStatus:
               '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
           page: 0,
@@ -195,6 +197,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
   }) async {
     if (!isUsingMissingAdjustmentAlgolia) return;
@@ -214,6 +217,7 @@ class ReportsProvider with ChangeNotifier {
         productCategory: productCategory,
         quantity: quantity,
         staff: staff,
+        staffType: staffType,
         page: pageIndex,
       );
 
@@ -233,6 +237,7 @@ class ReportsProvider with ChangeNotifier {
     String? productCategory,
     String? quantity,
     String? staff,
+    String? staffType,
     String? status,
     String? approvalStatus,
     DateTime? fromDate,
@@ -254,6 +259,12 @@ class ReportsProvider with ChangeNotifier {
             (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
         'ADDED_BY_NAME':
             (staff != null && staff != "Staff Name") ? staff : null,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null ||
+                    staffType == 'Staff Type' ||
+                    staffType.trim().isEmpty)
+                ? null
+                : staffType,
       };
 
       if (fromDate != null && toDate != null) {
