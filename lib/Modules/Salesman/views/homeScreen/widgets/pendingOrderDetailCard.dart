@@ -1279,17 +1279,50 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
 
                   // 5. Action Buttons
                   ElevatedButton(
-                    onPressed: () {
+                    // onPressed: () {
+                    //   if (latestOrder.deliveryTime.isEmpty) {
+                    //     ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    //       const SnackBar(
+                    //           content:
+                    //               Text("Please select delivery time first")),
+                    //     );
+                    //   } else {
+                    //     Navigator.pop(dialogContext);
+                    //     salesmanPro.updatePhoneOrderAcknowledgmentStatus(
+                    //         latestOrder.phoneOrderId, 'ACCEPTED', context);
+                    //   }
+                    // },
+                    onPressed: () async {
                       if (latestOrder.deliveryTime.isEmpty) {
                         ScaffoldMessenger.of(dialogContext).showSnackBar(
-                          const SnackBar(
-                              content:
-                                  Text("Please select delivery time first")),
+                          const SnackBar(content: Text("Please select delivery time first")),
                         );
-                      } else {
-                        Navigator.pop(dialogContext);
-                        salesmanPro.updatePhoneOrderAcknowledgmentStatus(
-                            latestOrder.phoneOrderId, 'ACCEPTED', context);
+                        return;
+                      }
+
+
+                      Navigator.pop(dialogContext);
+
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (_) =>  Center(
+                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                        ),
+                      );
+
+                      try {
+                        await salesmanPro.updatePhoneOrderAcknowledgmentStatus(
+                          latestOrder.phoneOrderId, 'ACCEPTED', context,
+                        );
+                      } catch (e) {
+                        print(e);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Failed to accept task")),
+                        );
+                      } finally {
+
+                        if (Navigator.canPop(context)) Navigator.pop(context);
                       }
                     },
                     style: ElevatedButton.styleFrom(

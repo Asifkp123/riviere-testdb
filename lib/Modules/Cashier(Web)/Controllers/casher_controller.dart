@@ -258,9 +258,15 @@ class CashierProvider with ChangeNotifier {
       // double waterLineAmount = netFilled * waterPrice;
       double fiveGallonVat =
       (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
-          ? fiveGallonVat
-          : netFilled * waterPrice;
+      // double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+      //     ? fiveGallonVat
+      //     : netFilled * waterPrice;
+      double waterLineAmount = 0;
+      if (netFilled > 0) {
+        waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+            ? fiveGallonVat
+            : netFilled * waterPrice;
+      }
       print("🔵 WATER BILL: $billId");
       print("🔵   filled: $filled, coupon: $coupon, netFilled: $netFilled");
       print("🔵   waterPrice: $waterPrice, taxCategory: $taxCategory");
@@ -717,9 +723,15 @@ class CashierProvider with ChangeNotifier {
       // ✅ FIX: use qty × price so amount is always consistent with unitPrice
       double fiveGallonVat =
           (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
-          ? fiveGallonVat
-          : netFilled * waterPrice;
+      // double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+      //     ? fiveGallonVat
+      //     : netFilled * waterPrice;
+      double waterLineAmount = 0;
+      if (netFilled > 0) {
+        waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+            ? fiveGallonVat
+            : netFilled * waterPrice;
+      }
       totalDsrBottles += netFilled;
       totalDsrBottlesAmount += waterLineAmount; // ✅ fixed
       totalFocBottles += foc;
@@ -8558,7 +8570,8 @@ class CashierProvider with ChangeNotifier {
     int penaltyCount,
     double receivedAmount,
     DateTime now,
-  ) async {
+  )
+  async {
     try {
       notifyLoader(true);
       print("Adding daily settlement for staff ID: $searchStaffId");
@@ -8582,6 +8595,32 @@ class CashierProvider with ChangeNotifier {
       final currentDate = DateFormat('dd/MM/yyyy').format(settlementDateTime);
       final currentTime = DateFormat('hh:mm a').format(settlementDateTime);
       final millisEpoch = settlementDateTime.millisecondsSinceEpoch.toString();
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate =
+          "${settlementDateTime.year}-"
+          "${settlementDateTime.month.toString().padLeft(2,'0')}-"
+          "${settlementDateTime.day.toString().padLeft(2,'0')} "
+          "${settlementDateTime.hour.toString().padLeft(2,'0')}:"
+          "${settlementDateTime.minute.toString().padLeft(2,'0')}:"
+          "${settlementDateTime.second.toString().padLeft(2,'0')}";
 
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -8604,8 +8643,8 @@ class CashierProvider with ChangeNotifier {
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
-        'ADDED_DATE': settlementDateTime,
-        'ADDED_BY_DATE': settlementDateTime,
+        'ADDED_DATE': addedDate,
+        'ADDED_BY_DATE': addedDate,
         'DATE': currentDate,
         'ADDED_TIME': currentTime,
         'CASHIER': cashierName,
@@ -8641,7 +8680,7 @@ class CashierProvider with ChangeNotifier {
         'SALES_BY_CARD': salesByCard,
         'SALES_BY_CARD_COUNT': salesByCardCount,
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
-        'CREATED_AT': settlementDateTime,
+        'CREATED_AT': addedDate,
         'STATUS': 'Closed',
         'CREDIT_CUSTOMER_COUNT': totalCreditCustomerCount,
         'CREDIT_CUSTOMER_AMOUNT': totalCreditCustomerAmount,
@@ -8850,24 +8889,23 @@ class CashierProvider with ChangeNotifier {
   Future<bool> cashSettledOrNot(
       String staffId, DateTime startDate, DateTime endDate) async {
     // Convert to UTC to match Firestore timestamps
-    DateTime utcStart =
-        DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0)
-            .toUtc();
-    DateTime utcEnd =
-        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999)
-            .toUtc();
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+    String startStr = formatter.format(
+        DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0));
+    String endStr = formatter.format(
+        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59));
 
     print("🔴 cashSettledOrNot staffId: $staffId");
     print("🔴 startDate original: $startDate");
     print("🔴 endDate original: $endDate");
-    print("🔴 utcStart: $utcStart");
-    print("🔴 utcEnd: $utcEnd");
+    // print("🔴 utcStart: $utcStart");
+    // print("🔴 utcEnd: $utcEnd");
 
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
         .where('STAFF_ID', isEqualTo: staffId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: utcStart)
-        .where('ADDED_DATE', isLessThanOrEqualTo: utcEnd)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endStr)
         .get();
 
     print("🔴 snapshot docs count: ${snapshot.docs.length}");
@@ -8878,11 +8916,16 @@ class CashierProvider with ChangeNotifier {
 
   Future<bool> cashSettledOrNotRouteWise(
       String routeNo, DateTime startDate, DateTime endDate) async {
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+    String startStr = formatter.format(
+        DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0));
+    String endStr = formatter.format(
+        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59));
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
         .where('ROUTE_NUMBER', arrayContains: routeNo)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endStr)
         .get();
     return snapshot.docs.isNotEmpty;
   }
@@ -9294,7 +9337,10 @@ class CashierProvider with ChangeNotifier {
       final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
       final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
       final netFilled = filled - coupon;
-      if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      // if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      if (filled == 0 && netFilled == 0 && (data['PRODUCTS'] == null || (data['PRODUCTS'] as Map).isEmpty)) {
+        totalVatAmount += vatAmount;
+      }
       print("🔴 totalVatAmount: $totalVatAmount");
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -9314,9 +9360,15 @@ class CashierProvider with ChangeNotifier {
       // double waterLineAmount = netFilled * waterPrice;
       double fiveGallonVat =
           (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
-          ? fiveGallonVat
-          : netFilled * waterPrice;
+      // double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+      //     ? fiveGallonVat
+      //     : netFilled * waterPrice;
+      double waterLineAmount = 0;
+      if (netFilled > 0) {
+        waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+            ? fiveGallonVat
+            : netFilled * waterPrice;
+      }
       print("🔵 WATER BILL: $billId");
       print("🔵   filled: $filled, coupon: $coupon, netFilled: $netFilled");
       print("🔵   waterPrice: $waterPrice, taxCategory: $taxCategory");
@@ -9734,7 +9786,10 @@ class CashierProvider with ChangeNotifier {
       final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
       final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
       final netFilled = filled - coupon;
-      if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      // if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      if (filled == 0 && netFilled == 0 && (data['PRODUCTS'] == null || (data['PRODUCTS'] as Map).isEmpty)) {
+        totalVatAmount += vatAmount;
+      }
       print("🔴 totalVatAmount: $totalVatAmount");
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -9754,9 +9809,15 @@ class CashierProvider with ChangeNotifier {
       // double waterLineAmount = netFilled * waterPrice;
       double fiveGallonVat =
           (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
-          ? fiveGallonVat
-          : netFilled * waterPrice;
+      // double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+      //     ? fiveGallonVat
+      //     : netFilled * waterPrice;
+      double waterLineAmount = 0;
+      if (netFilled > 0) {
+        waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+            ? fiveGallonVat
+            : netFilled * waterPrice;
+      }
       print("🔵 WATER BILL: $billId");
       print("🔵   filled: $filled, coupon: $coupon, netFilled: $netFilled");
       print("🔵   waterPrice: $waterPrice, taxCategory: $taxCategory");
@@ -17436,11 +17497,13 @@ class CashierProvider with ChangeNotifier {
       DateTime startOfDay = DateTime(date.year, date.month, date.day);
       DateTime endOfDay =
           DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
-
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      String startOfDayStr = formatter.format(startOfDay);
+      String endOfDayStr = formatter.format(endOfDay);
       Query query = FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
-          .where('CREATED_AT', isGreaterThanOrEqualTo: startOfDay)
-          .where('CREATED_AT', isLessThanOrEqualTo: endOfDay)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('CREATED_AT', isLessThanOrEqualTo: endOfDayStr)
           .where('STATUS', isEqualTo: 'Closed');
 
       if (isRoute && regionId != null && routeNumber != null) {
@@ -17501,7 +17564,11 @@ class CashierProvider with ChangeNotifier {
         String? selectedStaffId,
       }) async {
     try {
-
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      String startStr = formatter.format(
+          DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0));
+      String endStr = formatter.format(
+          DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59));
       print("fetchSettlementDetailsForRegion QUERY:");
       print("   REGION_ID: $regionId");
       print("   DATE: $startDate → $endDate");  // ✅
@@ -17511,8 +17578,8 @@ class CashierProvider with ChangeNotifier {
       Query query = FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('CREATED_AT', isGreaterThanOrEqualTo: startDate)  // ✅
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)       // ✅
+          .where('CREATED_AT', isGreaterThanOrEqualTo: startStr)  // ✅
+          .where('CREATED_AT', isLessThanOrEqualTo: endStr)       // ✅
           .where('STATUS', isEqualTo: 'Closed');
 
       if (selectedRoute != null && selectedRoute.isNotEmpty) {
@@ -20868,7 +20935,7 @@ class CashierProvider with ChangeNotifier {
         updateSalesmanData(sid, sname, sroute, 'M_FOC_AMT', 0.0);
 
         updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF_QTY', couponCount);
-        
+
         double couponAmt = 0.0;
         for (var entry in couponDetailsList) {
           if (entry is Map) {
