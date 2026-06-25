@@ -20,7 +20,7 @@ import '../../controllers/admin_controllers.dart';
 import 'allCustomersScreen.dart';
 
 class CustomerConsumptionReportScreen extends StatelessWidget {
-  CustomerConsumptionReportScreen({super.key});
+   CustomerConsumptionReportScreen({super.key});
 
   List<String> headingsForCustomerConsumption = [
     'SL',
@@ -591,9 +591,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           .toList()
                                         ..sort(),
                                       onChanged: (String value) {
-                                        adminPro
-                                            .setSelectedCustomerNameForReport(
-                                            value);
+                                        adminPro.updateSelectedValue(value);
                                       },
                                     ),
                                   ),
@@ -1021,13 +1019,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 16),
                                 child: _buildDataTable(
                                     headingsForCustomerConsumption,
-                                    adminPro.selectedCustomerNameForReport.isEmpty
-                                        ? adminPro.filterCustomerConsumptionReportList
-                                        : adminPro.filterCustomerConsumptionReportList
-                                            .where((customer) =>
-                                                customer.customerName ==
-                                                adminPro.selectedCustomerNameForReport)
-                                            .toList(),
+                                    adminPro.filterCustomerConsumptionReportList,
                                     context),
                               ),
                             ),
