@@ -27062,6 +27062,7 @@ class AdminProvider with ChangeNotifier {
     fromCustomerReportDate = DateTime.now();
     toCustomerReportDate = DateTime.now();
     _selectedServiceAgreementFilter = "NEW";
+    selectedSalesMan = '';
 
     notifyListeners();
   }
