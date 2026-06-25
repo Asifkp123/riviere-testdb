@@ -1625,6 +1625,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> submitUnifiedAgreementAd(
     BuildContext context, {
     required CustomerDetailsModel customerData,
+    required CustomerDetailsModel oldData,
     String? phoneOrderId,
   }) async {
     updateAgreementLoader = true;
@@ -1817,6 +1818,7 @@ class AdminProvider with ChangeNotifier {
         // }
 
         Map<String, dynamic> updatedProductsMap = {};
+        Map<String, dynamic> PreviusProductsMap = {};
         for (var p in currentProductsAd) {
           if ((p.facilityQty) != 0) {
             updatedProductsMap['${p.productId}_0'] = {
@@ -2027,7 +2029,15 @@ class AdminProvider with ChangeNotifier {
           },
           "UPDATED_AT": FieldValue.serverTimestamp(),
         });
+        Map<String, dynamic> previousProducts = {};
 
+        oldData.products.forEach((key, value) {
+          if (value is ProductsModel) {
+            previousProducts[key] = value.toMap();
+          } else {
+            previousProducts[key] = value;
+          }
+        });
         // 8. Log the update to UPDATE_AGREEMENTS
         String updateDocId = "${timestamp}_UPDATE";
         Map<String, dynamic> updateHistoryMap = {
@@ -2073,6 +2083,7 @@ class AdminProvider with ChangeNotifier {
           "CUSTOMER_STATUS": customerData.customerStatus,
           "CUSTOMER_TAX_CATEGORY": customerData.customerTaxCategory ?? "",
           "PRODUCTS": updatedProductsMap,
+          "PRE_PRODUCTS": previousProducts,
           "COUPON_DATA": customerData.coupons,
           "UPDATED_AT": FieldValue.serverTimestamp(),
         };
@@ -7773,23 +7784,38 @@ class AdminProvider with ChangeNotifier {
     List<String> fixedHeaders = [
       'SL',
       'Region',
+      'Date',
+      'Region',
       'Route',
-      'Sales Executive',
-      'Executive Remark',
-      'Sales Manager',
-      'Sales Manager Remark',
       'Customer Type',
       'Customer Name',
       'Customer ID',
-      'Customer Code',
       'Phone Number',
-      'Service Day',
-      'DSR Bottles',
       'Location',
       'Building Name',
       'Building Number',
       'Floor',
       'Room Number',
+      'Service Day',
+
+      'Cancel Date',
+      'Executive',
+      'Staff Remark',
+
+      'Cancel Date',
+      'Executive',
+      'Staff Remark',
+
+      'Cancel Date',
+      'Executive',
+      'Staff Remark',
+
+      'Cancel Date',
+      'Executive',
+      'Staff Remark',
+
+      'Sales Manager',
+      'Sales Manager Remark',
     ];
 
     /// CONVERT DATA TO ROWS
@@ -7995,27 +8021,43 @@ class AdminProvider with ChangeNotifier {
       });
 
       String serviceDay = report.serviceDay.join(",");
-
+      String formattedDate =
+      DateFormat('MM/dd/yyyy').format(report.addedDate);
       List<String> row = [
         sl.toString(),
+        formattedDate,
         report.region,
         report.routeNumber,
-        report.executiveName,
-        report.executiveRemark,
-        report.managerName,
-        report.managerRemark,
         report.customerCategory,
         report.customerName,
-        report.customerId,
-        report.customerCode,
+        report.customerCode==''?report.customerId:report.customerCode,
         report.customerPhone,
-        serviceDay,
-        report.dsrBottle.toString(),
         report.location,
         report.buildingName,
         report.buildingNumber,
         report.floor,
         report.roomNumber,
+        serviceDay,
+
+        "",
+        report.executiveName,
+        report.executiveRemark,
+
+        "",
+        report.executiveName,
+        report.executiveRemark,
+         "",
+        report.executiveName,
+        report.executiveRemark,
+
+        "",
+        report.executiveName,
+        report.executiveRemark,
+
+
+        report.managerName,
+        report.managerRemark,
+
       ];
 
       /// ADD PRODUCT QUANTITY IN SAME ROW
@@ -23331,6 +23373,9 @@ class AdminProvider with ChangeNotifier {
   bool _isDownloadingCustomerDetailsExcel = false;
   bool get isDownloadingCustomerDetailsExcel =>
       _isDownloadingCustomerDetailsExcel;
+  bool _isDownloadingUpdateAgreementExcel = false;
+  bool get isDownloadingUpdateAgreementExcel =>
+      _isDownloadingUpdateAgreementExcel;
   // Future<void> downloadCustomerDetailsListAsExcel() async {
   //   if (_isDownloadingCustomerDetailsExcel) return;
   //   _isDownloadingCustomerDetailsExcel = true;
@@ -24351,6 +24396,230 @@ class AdminProvider with ChangeNotifier {
       print("StackTrace => $stackTrace");
     } finally {
       _isDownloadingCustomerDetailsExcel = false;
+      notifyListeners();
+    }
+  }
+  Future<void> downloadUpdateAgreementAsExcel() async {
+    if (_isDownloadingUpdateAgreementExcel) return;
+
+    _isDownloadingUpdateAgreementExcel = true;
+    notifyListeners();
+
+    try {
+      var excel = Excel.createExcel();
+
+      Sheet sheetObject = excel['Update Agreement'];
+      excel.setDefaultSheet('Update Agreement');
+
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          excel.delete('Sheet1');
+        } catch (_) {}
+      }
+
+      // Fetch customers
+      final customers = await fetchAllUpdateAgreementExcel(
+        routeNumber: selectedRouteNoForUpdate,
+        regionQuery: selectedCityForUpdate,
+        customerTypeQuery: selectedCustomerTypeForUpdate,
+        queryText: searchCustomerController.text,
+      );
+
+      // ------------------------------------------------
+      // Collect all unique product names
+      // ------------------------------------------------
+      final Set<String> allProducts = {};
+      final Set<String> allOldProducts = {};
+
+      for (final customer in customers) {
+        if (customer.products != null) {
+          customer.products!.forEach((key, value) {
+            try {
+              final productName = value['NAME']?.toString() ?? '';
+
+              if (productName.isNotEmpty) {
+                allProducts.add(productName);
+              }
+            } catch (_) {}
+          });
+        }
+      }
+      for (final customer in customers) {
+        if (customer.oldProducts != null) {
+          customer.oldProducts!.forEach((key, value) {
+            try {
+              final productName = value['NAME']?.toString() ?? '';
+
+              if (productName.isNotEmpty) {
+                allOldProducts.add(productName);
+              }
+            } catch (_) {}
+          });
+        }
+      }
+
+      final List<String> productHeaders = allProducts.toList()..sort();
+      final List<String> oldProductHeaders = allOldProducts.toList()..sort();
+
+      // ------------------------------------------------
+      // Title
+      // ------------------------------------------------
+      sheetObject.appendRow(['Update Agreement Report']);
+      sheetObject.appendRow([]);
+
+      // ------------------------------------------------
+      // Headers
+      // ------------------------------------------------
+      final headers = [
+        'Sl',
+        'Date',
+        'Updated By',
+        'Region',
+        'Route',
+        'Customer ID',
+        'Name',
+        'Phone',
+        'Location',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room',
+        ...oldProductHeaders,
+        ...productHeaders.map((e) => 'Updated $e'),
+      ];
+
+      sheetObject.appendRow(headers);
+
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        fontFamily: getFontFamily(FontFamily.Calibri),
+        horizontalAlign: HorizontalAlign.Center,
+      );
+
+      for (int i = 0; i < headers.length; i++) {
+        sheetObject
+            .cell(
+          CellIndex.indexByColumnRow(
+            rowIndex: 2,
+            columnIndex: i,
+          ),
+        )
+            .cellStyle = headerStyle;
+      }
+
+      // ------------------------------------------------
+      // Data Rows
+      // ------------------------------------------------
+      int serial = 1;
+      final dateFormat = DateFormat('dd-MM-yyyy');
+
+      for (final customer in customers) {
+        // Product Name -> Total Qty
+        final Map<String, String> productQtyMap = {};
+        final Map<String, String> productOldQtyMap = {};
+
+        if (customer.products != null) {
+          customer.products!.forEach((key, value) {
+            try {
+              final productName = value['NAME']?.toString() ?? '';
+
+              final qty = (value['QUANTITY']?.toString().trim().isNotEmpty ?? false)
+                  ? value['QUANTITY'].toString()
+                  : '';
+
+              productQtyMap[productName] = qty;
+            } catch (_) {}
+          });
+        }
+        if (customer.oldProducts != null) {
+          customer.oldProducts!.forEach((key, value) {
+            try {
+              final productName = value['NAME']?.toString() ?? '';
+
+              final qty = (value['QUANTITY']?.toString().trim().isNotEmpty ?? false)
+                  ? value['QUANTITY'].toString()
+                  : '';
+
+              productOldQtyMap[productName] = qty;
+            } catch (_) {}
+          });
+        }
+
+        final row = [
+          serial++,
+          customer.addedDate != null
+              ? dateFormat.format(customer.addedDate!)
+              : '',
+          customer.addedBy ?? '',
+          customer.region ?? '',
+          customer.route ?? '',
+          (customer.customerCode ?? '').isEmpty
+              ? (customer.customerId ?? '')
+              : customer.customerCode,
+          customer.customerName ?? '',
+          customer.customerPhone ?? '',
+          customer.location ?? '',
+          customer.buildingName ?? '',
+          customer.buildingNumber ?? '',
+          customer.floor ?? '',
+          customer.roomNumber ?? '',
+        ];
+        for (final product in oldProductHeaders) {
+          row.add(productOldQtyMap[product] ?? '');
+        }
+        // Add product quantities dynamically
+        for (final product in productHeaders) {
+          row.add(productQtyMap[product] ?? '');
+        }
+
+
+        sheetObject.appendRow(row);
+      }
+
+      // ------------------------------------------------
+      // Column Width
+      // ------------------------------------------------
+      for (int i = 0; i < headers.length; i++) {
+        sheetObject.setColWidth(i, 20);
+      }
+
+      // ------------------------------------------------
+      // Download (Web)
+      // ------------------------------------------------
+      if (kIsWeb) {
+        final fileBytes = excel.save();
+
+        if (fileBytes == null) {
+          return;
+        }
+
+        final fileName =
+            "customer_details_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [Uint8List.fromList(fileBytes)],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+
+        anchor.click();
+
+        anchor.remove();
+
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e, stackTrace) {
+      print('Excel Export Error => $e');
+      print(stackTrace);
+    } finally {
+      _isDownloadingUpdateAgreementExcel = false;
       notifyListeners();
     }
   }
@@ -33916,7 +34185,8 @@ class AdminProvider with ChangeNotifier {
     List<CustomerReportModel> items,
   ) {
     for (var item in items) {
-      selectedBulkCustomerListIndex.add(item.customerId);
+      var custId=item.customerCode==''?item.customerId:item.customerCode;
+      selectedBulkCustomerListIndex.add(custId);
     }
   }
 
@@ -34555,7 +34825,74 @@ class AdminProvider with ChangeNotifier {
     print("TOTAL CUSTOMERS FOR EXCEL => ${allCustomers.length}");
     return allCustomers;
   }
+  Future<List<CustomerReportModel>> fetchAllUpdateAgreementExcel({
+    // String? fromWhere,
+    // String? fromPetBottle,
+    // String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    // String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    // String? serviceDayQuery,
+    // String? statusQuery,
+    String? routeNumber,
+    // String? dsrBottlesQuery,
+    // String? building,
+    // String? buildingNumber,
+    // String? location,
+    // String? salesManQuery,
+    // DateTime? fromDate,
+    // DateTime? toDate,
+    // String? foc,
+    // String? mFoc,
+    // String? staffId,
+    // String? productQuery,
+    // String? customerPrice,
+    // String? customerStatus,
+    // String? customerVatCategory,
+    // String? customerCategory,
+    // String? customerType,
+    // String? customerLocation,
+    // String? customerBuildingName,
+    // String? customerBuildingNumber,
+    // String? staffTypeQuery,
+  }) async {
+    List<CustomerReportModel> allCustomers = [];
+    try {
+      Query query = db.collection('UPDATE_AGREEMENTS');
 
+      // 1. apply filters
+      if (regionQuery != null &&
+          regionQuery != "All" &&
+          regionQuery != "Region") {
+        query = query.where('REGION', isEqualTo: regionQuery);
+      }
+      if (routeNumber != null && routeNumber != "Route") {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+      }
+      if (customerTypeQuery != null && customerTypeQuery != "Customer Type") {
+        query = query.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+      }
+
+      if (queryText != null && queryText.isNotEmpty) {
+        // Naive prefix search on CUSTOMER_NAME
+        query = query
+            .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: queryText)
+            .where('CUSTOMER_NAME', isLessThan: queryText + 'z');
+      }
+
+      query = query.orderBy('ADDED_DATE', descending: true); // Field must exist
+
+      QuerySnapshot snapshot = await query.get();
+      return snapshot.docs
+          .map((doc) =>
+          CustomerReportModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+    } catch (e, st) {
+      print("Firestore upd query error: $e\n$st");
+      return [];
+    }
+  }
   Future<void> selectDateFilterDsr(BuildContext context,
       {bool fetchEnquiries = true}) async {
     await showDialog(
