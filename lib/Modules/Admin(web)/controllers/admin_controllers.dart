@@ -19168,6 +19168,18 @@ class AdminProvider with ChangeNotifier {
   List<NewEnquiryReportModel> filterNewEnquiryReportList = [];
   List<String> NewEnquiryReportLocationList = [];
   String? selectedNewEnquiryLocation;
+  String? selectedNewEnquiryCustomerName;
+  TextEditingController newEnquiryCustomerNameFilterCT = TextEditingController();
+
+  void setSelectedNewEnquiryCustomerName(String? val) {
+    selectedNewEnquiryCustomerName = val;
+    if (val == null) {
+      newEnquiryCustomerNameFilterCT.clear();
+    } else {
+      newEnquiryCustomerNameFilterCT.text = val;
+    }
+    notifyListeners();
+  }
 
   int newEnquiryPageSize = 10;
   int newEnquiryCurrentPageIndex = 0;
@@ -19195,6 +19207,7 @@ class AdminProvider with ChangeNotifier {
     String? fromPetFoc,
     String? fromPetBottle,
     String? locationQuery,
+    String? customerNameQuery,
   }) {
     return [
       queryText,
@@ -19210,6 +19223,7 @@ class AdminProvider with ChangeNotifier {
       fromPetFoc,
       fromPetBottle,
       locationQuery,
+      customerNameQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -19274,6 +19288,7 @@ class AdminProvider with ChangeNotifier {
     String? foc,
     String? mFoc,
     String? locationQuery,
+    String? customerNameQuery,
   }) async {
     try {
       isLoadingEnquiry = true;
@@ -19293,6 +19308,7 @@ class AdminProvider with ChangeNotifier {
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
         locationQuery: locationQuery,
+        customerNameQuery: customerNameQuery,
       );
 
       if (!hasFilters) {
@@ -19321,6 +19337,7 @@ class AdminProvider with ChangeNotifier {
           foc: foc,
           page: 0,
           locationQuery: locationQuery,
+          customerNameQuery: customerNameQuery,
         );
         assignNewEnquirySerialNumbers(results,
             start: newEnquiryCurrentPageIndex * newEnquiryPageSize + 1);
@@ -19419,6 +19436,7 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     int page = 0,
     String? locationQuery,
+    String? customerNameQuery,
   }) async {
     try {
       //  Step 1: Build filters
@@ -19442,6 +19460,9 @@ class AdminProvider with ChangeNotifier {
         'LOCATION': (locationQuery == null || locationQuery.isEmpty)
             ? null
             : locationQuery,
+        'CUSTOMER_NAME': (customerNameQuery == null || customerNameQuery.trim().isEmpty)
+            ? null
+            : customerNameQuery,
       };
 
       List<String> filtersList = [];
@@ -19544,6 +19565,8 @@ class AdminProvider with ChangeNotifier {
     isUsingNewEnquiryAlgolia = false;
     selectedNewEnquiryLocation = null;
     NewEnquiryReportLocationFilterCT.clear();
+    selectedNewEnquiryCustomerName = null;
+    newEnquiryCustomerNameFilterCT.clear();
     notifyListeners();
   }
 
@@ -19653,6 +19676,12 @@ class AdminProvider with ChangeNotifier {
   int shiftedCustomerDocCount = 0;
   bool isUsingShiftedCustomerAlgolia = false;
   bool isLoadingShiftedCustomer = false;
+  String? selectedShiftedCustomerName;
+
+  void setSelectedShiftedCustomerName(String? val) {
+    selectedShiftedCustomerName = val;
+    notifyListeners();
+  }
 
   static final SearchClient _shifted = SearchClient(
     appId: 'Z1LKBOALVV',
@@ -19667,6 +19696,8 @@ class AdminProvider with ChangeNotifier {
     String? customerTypeQuery,
     String? routeNumber,
     String? shiftedRouteNumber,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -19679,7 +19710,9 @@ class AdminProvider with ChangeNotifier {
       fromDate,
       toDate,
       shiftedRegionQuery,
-      shiftedRouteNumber
+      shiftedRouteNumber,
+      salesExecutiveQuery,
+      customerNameQuery
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -19708,6 +19741,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
   }) async {
     isLoadingShiftedCustomer = true;
     notifyListeners();
@@ -19721,6 +19756,8 @@ class AdminProvider with ChangeNotifier {
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
       );
 
       if (!hasFilters) {
@@ -19745,6 +19782,8 @@ class AdminProvider with ChangeNotifier {
           shiftedRegionQuery: shiftedRegionQuery,
           shiftedRouteNumber: shiftedRouteNumber,
           staffType: staffType,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerNameQuery: customerNameQuery,
           page: 0,
         );
         print(results);
@@ -19772,6 +19811,7 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? customerNameQuery,
   }) async {
     if (!isUsingShiftedCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= shiftedCustomerTotalPages) return;
@@ -19792,6 +19832,8 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
         staffType: staffType,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
       );
       assignShiftedCustomerSerialNumbers(results,
           start: pageIndex * shiftedCustomerPageSize + 1);
@@ -19814,6 +19856,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
     int page = 0,
     bool isFromExcel = false,
   }) async {
@@ -19849,6 +19893,12 @@ class AdminProvider with ChangeNotifier {
                     staffType.trim().isEmpty)
                 ? null
                 : staffType,
+
+        'CUSTOMER_NAME': (customerNameQuery != null &&
+                customerNameQuery.trim().isNotEmpty &&
+                customerNameQuery != "Customer Name")
+            ? customerNameQuery
+            : null,
       };
 
       // Convert filters map to a list of strings
@@ -19915,6 +19965,8 @@ class AdminProvider with ChangeNotifier {
     String? customerTypeQuery,
     String? routeNumber,
     String? shiftedRouteNumber,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -19932,6 +19984,8 @@ class AdminProvider with ChangeNotifier {
         customerTypeQuery: customerTypeQuery,
         routeNumber: routeNumber,
         shiftedRouteNumber: shiftedRouteNumber,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
         fromDate: fromDate,
         toDate: toDate,
         page: page,
@@ -20015,6 +20069,8 @@ class AdminProvider with ChangeNotifier {
       shiftedRegionQuery: selectedShiftedRegionForCustomerReport,
       queryText: shiftedCustomerSearchController.text,
       callType: 'SHIFT_LOCATION',
+      salesExecutiveQuery: selectedExecutive,
+      customerNameQuery: selectedShiftedCustomerName,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -20129,6 +20185,7 @@ class AdminProvider with ChangeNotifier {
     shiftedCustomerTotalPages = 0;
     shiftedCustomerDocCount = 0;
     isUsingShiftedCustomerAlgolia = false;
+    selectedShiftedCustomerName = null;
     notifyListeners();
   }
 

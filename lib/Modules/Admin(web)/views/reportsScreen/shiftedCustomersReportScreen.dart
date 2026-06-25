@@ -251,6 +251,62 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                               },
                                             );
                                           }),
+                                      Consumer<AdminProvider>(
+                                          builder: (ctx, p, child) {
+                                            return Container(
+                                              width: 180,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(30),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.grey
+                                                        .withOpacity(0.5),
+                                                    spreadRadius: 1,
+                                                    blurRadius: 2,
+                                                    offset: const Offset(0, 1),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: DropdownServiceAgreement(
+                                                options: const [
+                                                  'Staff Type',
+                                                  'Sales Man',
+                                                  'Sales Executive',
+                                                  'Driver',
+                                                  'Customer Care'
+                                                ],
+                                                value:
+                                                    p.selectedStaffTypeReport,
+                                                onChanged: (String? selection) {
+                                                  if (selection != null) {
+                                                    p.setSelectedStaffTypeReport(
+                                                        selection);
+                                                    p.setSelectedExecutive("");
+                                                  }
+                                                },
+                                              ),
+                                            );
+                                          }),
+
+                                      Consumer<AdminProvider>(
+                                          builder: (context, adminController, _) {
+                                            return SizedBox(
+                                              width: 180,
+                                              child: CustomAutocompleteCustomerReport(
+                                                options: adminController
+                                                    .filterShiftedCustomerReportList
+                                                    .map((e) => e.customerName)
+                                                    .where((name) => name.isNotEmpty)
+                                                    .toSet()
+                                                    .toList(),
+                                                initialValue: adminController.selectedShiftedCustomerName?? '',
+                                                onChanged: (value) {
+                                                  adminController.setSelectedShiftedCustomerName(value);
+                                                },
+                                              ),
+                                            );
+                                          }),
                                     ],
                                   ),
                                 ),
@@ -278,6 +334,9 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                                   .selectedRouteNoForReport,
                                         shiftedRouteNumber: adminPro
                                                   .selectedShiftedRouteNoForReport,
+                                              staffType: adminPro.selectedStaffTypeReport,
+                                              salesExecutiveQuery: adminPro.selectedExecutive,
+                                              customerNameQuery: adminPro.selectedShiftedCustomerName,
                                       ),
                                     ),
                                     sizedBoxWT12,
@@ -544,7 +603,10 @@ class PaginationShiftedWidget extends StatelessWidget {
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
               shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
-              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport
+              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport,
+              staffType: provider.selectedStaffTypeReport,
+              salesExecutiveQuery: provider.selectedExecutive,
+              customerNameQuery: provider.selectedShiftedCustomerName,
             );
           },
           onPreviousPage: () {
@@ -556,8 +618,11 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
-                shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
-                shiftedRouteNumber: provider.selectedShiftedRouteNoForReport
+              shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
+              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport,
+              staffType: provider.selectedStaffTypeReport,
+              salesExecutiveQuery: provider.selectedExecutive,
+              customerNameQuery: provider.selectedShiftedCustomerName,
             );
           },
           onNextPage: (callType) {
@@ -569,8 +634,11 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
-                shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
-                shiftedRouteNumber: provider.selectedShiftedRouteNoForReport
+              shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
+              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport,
+              staffType: provider.selectedStaffTypeReport,
+              salesExecutiveQuery: provider.selectedExecutive,
+              customerNameQuery: provider.selectedShiftedCustomerName,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),
