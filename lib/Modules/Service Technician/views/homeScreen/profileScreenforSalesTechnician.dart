@@ -60,13 +60,20 @@ class ProfileScreenForServiceTechnician extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    userName,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
+                  Consumer<AuthProviderForServiceTechnician>(
+                    builder: (context, authPro, child) {
+                      String nameToShow = authPro.serviceTechnicianFirstName.isNotEmpty
+                          ? authPro.serviceTechnicianFirstName
+                          : userName;
+                      return Text(
+                        nameToShow,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
+                      );
+                    },
                   ),
                   Text(
                     userPhone,

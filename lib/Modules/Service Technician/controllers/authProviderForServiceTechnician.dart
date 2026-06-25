@@ -70,6 +70,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
   String serviceTechinicianRouteNumber = "";
   String serviceTechinicianDesignation = "";
   String serviceTechinicianPhoto = "";
+  String serviceTechnicianFirstName = "";
   AuthProviderForSE() {
     lockApp();
     getPackageName();
@@ -808,6 +809,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
     final String serviceTechinicianEmployeeId = data["STAFF_EMPLOYEE_ID"] ?? "";
     final String serviceTechinicianDesignation = data["STAFF_JOB_ROLE"] ?? "";
     final String serviceTechinicianPhoto = data["STAFF_IMAGE"] ?? "";
+    serviceTechnicianFirstName = data["FIRST_NAME"]?.toString().trim() ?? "";
     final List<dynamic> staffRouteList = data['STAFF_ROUTE'] as List<dynamic>? ?? [];
     final String serviceTechinicianRouteNumber =
     staffRouteList.isNotEmpty ? staffRouteList.first.toString() : "";
@@ -829,6 +831,7 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       prefs.setString('userimage', serviceTechinicianPhoto),
       prefs.setString('route', serviceTechinicianRouteNumber),
       prefs.setStringList('routeId', staffRouteId),
+      prefs.setString('serviceTechnicianFirstName', serviceTechnicianFirstName),
     ]);
 print("djkffuuffufu $staffRouteId");
     // Get current location and update Firestore
