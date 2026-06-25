@@ -28617,6 +28617,29 @@ class AdminProvider with ChangeNotifier {
           isEqualTo: selectedAddedByReportList,
         );
       }
+      if (selectedStaffTypeReport.isNotEmpty &&
+          selectedStaffTypeReport != "Staff Type") {
+        query = query.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: selectedStaffTypeReport,
+        );
+
+        countQuery = countQuery.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: selectedStaffTypeReport,
+        );
+      }
+      if (selectedCustomerNameForReport.isNotEmpty) {
+        query = query.where(
+          "CUSTOMER_NAME",
+          isEqualTo: selectedCustomerNameForReport,
+        );
+
+        countQuery = countQuery.where(
+          "CUSTOMER_NAME",
+          isEqualTo: selectedCustomerNameForReport,
+        );
+      }
       // Customer Type Filter
       if (selectedCustomerTypeForReport != null &&
           selectedCustomerTypeForReport.isNotEmpty &&
@@ -28735,6 +28758,29 @@ class AdminProvider with ChangeNotifier {
             query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
       }
 
+      if (selectedAddedByReportList != null &&
+          selectedAddedByReportList != "Added By") {
+        query = query.where(
+          "ADDED_ADMIN_NAME",
+          isEqualTo: selectedAddedByReportList,
+        );
+      }
+
+      if (selectedStaffTypeReport.isNotEmpty &&
+          selectedStaffTypeReport != "Staff Type") {
+        query = query.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo: selectedStaffTypeReport,
+        );
+      }
+
+      if (selectedCustomerNameForReport.isNotEmpty) {
+        query = query.where(
+          "CUSTOMER_NAME",
+          isEqualTo: selectedCustomerNameForReport,
+        );
+      }
+
       if (selectedCustomerTypeForReport != null &&
           selectedCustomerTypeForReport.isNotEmpty &&
           selectedCustomerTypeForReport != "Customer Type") {
@@ -28748,7 +28794,7 @@ class AdminProvider with ChangeNotifier {
             isEqualTo: selectedComplaintTypeForReport);
       }
 
-      if (fromDate != null && toDate != null) {
+      if (fromCustomerReportDate != null && toCustomerReportDate != null) {
         query = query
             .where("CREATED_AT",
                 isGreaterThanOrEqualTo:
@@ -29016,6 +29062,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
   }) {
@@ -29025,9 +29073,11 @@ class AdminProvider with ChangeNotifier {
       routeQuery,
       customerTypeQuery,
       complaintType,
+      staffType,
+      customerName,
       fromDate,
       toDate,
-    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty && e.toString() != "Staff Type" && e.toString() != "Customer Name");
   }
 
   Future<void> fetchInitialComplaintReport({
@@ -29036,6 +29086,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -29049,6 +29101,8 @@ class AdminProvider with ChangeNotifier {
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
         complaintType: complaintType,
+        staffType: staffType,
+        customerName: customerName,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -29072,6 +29126,8 @@ class AdminProvider with ChangeNotifier {
           fromDate: fromDate,
           toDate: toDate,
           complaintType: complaintType,
+          staffType: staffType,
+          customerName: customerName,
           page: 0,
         );
 
@@ -29079,7 +29135,7 @@ class AdminProvider with ChangeNotifier {
         _processFetchedDataForComplaintReport(results);
       }
     } catch (e, st) {
-      print("Error in fetchInitialServiceAgreements: $e\n$st");
+      print("Error in fetchInitialComplaintReport: $e\n$st");
     } finally {
       isLoadingComplaintReport = false;
       notifyListeners();
@@ -29093,6 +29149,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -29110,6 +29168,8 @@ class AdminProvider with ChangeNotifier {
         routeQuery: routeQuery,
         complaintType: complaintType,
         customerTypeQuery: customerTypeQuery,
+        staffType: staffType,
+        customerName: customerName,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -29139,6 +29199,8 @@ class AdminProvider with ChangeNotifier {
     String? routeQuery,
     String? customerTypeQuery,
     String? complaintType,
+    String? staffType,
+    String? customerName,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -29157,6 +29219,12 @@ class AdminProvider with ChangeNotifier {
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
                 : customerTypeQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty)
+            ? null
+            : staffType,
+        'CUSTOMER_NAME': (customerName == null || customerName == "Customer Name" || customerName.trim().isEmpty)
+            ? null
+            : customerName,
       };
 
       List<String> filtersList = [];
@@ -29221,6 +29289,8 @@ class AdminProvider with ChangeNotifier {
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
     selectedComplaintTypeForReport = null;
+    selectedStaffTypeReport = "Staff Type";
+    selectedCustomerNameForReport = "";
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     filterComplaintReportList.clear();
