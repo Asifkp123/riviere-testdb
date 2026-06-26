@@ -14,9 +14,26 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/reports_provider.dart';
+import 'allCustomersScreen.dart';
 
-class DsrCancelledReportScreen extends StatelessWidget {
+class DsrCancelledReportScreen extends StatefulWidget {
   const DsrCancelledReportScreen({super.key});
+
+  @override
+  State<DsrCancelledReportScreen> createState() =>
+      _DsrCancelledReportScreenState();
+}
+
+class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Load all staff names on screen open so the dropdown is ready immediately
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.fetchCancelledDsrStaffNames();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +322,8 @@ class DsrCancelledReportScreen extends StatelessWidget {
                                 reportsPro.selectedServiceDayForCancelledDsr,
                             fromDate: adminPro.fromCustomerReportDate,
                             toDate: adminPro.toCustomerReportDate,
+                            staff: adminPro.selectedValueforreport,
+                            staffType: adminPro.selectedStaffTypeReport,
                           );
                         },
                         child: Container(
@@ -381,6 +400,64 @@ class DsrCancelledReportScreen extends StatelessWidget {
                       ),
                       sizedBoxWT10,
 
+                      // Staff Type dropdown
+                      Consumer<AdminProvider>(
+                        builder: (ctx, p, child) {
+                          return Container(
+                            width: 180,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: DropdownServiceAgreement(
+                              options: const [
+                                'Staff Type',
+                                'Sales Man',
+                                'Sales Executive',
+                                'Driver',
+                                'Customer Care'
+                              ],
+                              value: p.selectedStaffTypeReport,
+                              onChanged: (String? selection) {
+                                if (selection != null) {
+                                  p.setSelectedStaffTypeReport(selection);
+                                  p.setSelectedExecutive("");
+                                }
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxWT10,
+
+                      // Select Staff Autocomplete
+                      Consumer<AdminProvider>(
+                        builder: (context, adminController, _) {
+                          return SizedBox(
+                            width: 180,
+                            child: CustomAutocompleteCustomerReport(
+                              // Uses staff names fetched from STAFF_DETAILS;
+                              // list is pre-loaded on init and re-filtered when
+                              // Staff Type is changed — no prior search needed.
+                              options: adminController.cancelledDsrStaffNames,
+                              initialValue:
+                                  adminController.selectedValueforreport ?? '',
+                              onChanged: (val) {
+                                adminController.updateSelectedValue(val);
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxWT10,
+
                       // Action Buttons: Search & Clear/Reset
                       Row(
                         children: [
@@ -399,6 +476,8 @@ class DsrCancelledReportScreen extends StatelessWidget {
                                     .selectedServiceDayForCancelledDsr,
                                 fromDate: adminPro.fromCustomerReportDate,
                                 toDate: adminPro.toCustomerReportDate,
+                                staff: adminPro.selectedValueforreport,
+                                staffType: adminPro.selectedStaffTypeReport,
                               );
                             },
                             child: Container(
@@ -732,6 +811,8 @@ class paginationWidget extends StatelessWidget {
               serviceDayQuery: provider.selectedServiceDayForCancelledDsr,
               fromDate: adminPro.fromCustomerReportDate,
               toDate: adminPro.toCustomerReportDate,
+              staff: adminPro.selectedValueforreport,
+              staffType: adminPro.selectedStaffTypeReport,
             );
           },
           onPreviousPage: () {
@@ -744,6 +825,8 @@ class paginationWidget extends StatelessWidget {
               serviceDayQuery: provider.selectedServiceDayForCancelledDsr,
               fromDate: adminPro.fromCustomerReportDate,
               toDate: adminPro.toCustomerReportDate,
+              staff: adminPro.selectedValueforreport,
+              staffType: adminPro.selectedStaffTypeReport,
             );
           },
           onNextPage: (callType) {
@@ -756,6 +839,8 @@ class paginationWidget extends StatelessWidget {
               serviceDayQuery: provider.selectedServiceDayForCancelledDsr,
               fromDate: adminPro.fromCustomerReportDate,
               toDate: adminPro.toCustomerReportDate,
+              staff: adminPro.selectedValueforreport,
+              staffType: adminPro.selectedStaffTypeReport,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

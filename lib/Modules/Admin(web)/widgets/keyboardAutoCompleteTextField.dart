@@ -334,104 +334,110 @@ class _KeyboardAutocompleteTextFieldForRouteState extends State<KeyboardAutocomp
 
   @override
   Widget build(BuildContext context) {
-    return CompositedTransformTarget(
-      link: _layerLink,
-      child: Focus(
-        onKey: (FocusNode node, RawKeyEvent event) {
-          if (event is RawKeyDownEvent && _overlayEntry != null && _filteredOptions.isNotEmpty) {
-            if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-              setState(() {
-                _selectedIndex = (_selectedIndex + 1) % _filteredOptions.length;
-
-                _updateOverlay();
-              });
-              return KeyEventResult.handled;
-            }
-            else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-              setState(() {
-                _selectedIndex = _selectedIndex <= 0
-                    ? _filteredOptions.length - 1
-                    : _selectedIndex - 1;
-                _updateOverlay();
-              });
-              return KeyEventResult.handled;
-            }
-            else if (event.logicalKey == LogicalKeyboardKey.enter ||
-                event.logicalKey == LogicalKeyboardKey.numpadEnter) {
-              if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
-                _selectOption(_selectedIndex);
-                  print(_filteredOptions[_selectedIndex].toString());
-                  print("_filteredOptions[_selectedIndex].toString()");
-              } else if (_filteredOptions.isNotEmpty) {
-                _selectOption(0);
+    return TapRegion(
+      onTapOutside: (event) {
+        _focusNode.unfocus();
+      },
+      child: CompositedTransformTarget(
+        link: _layerLink,
+        child: Focus(
+          onKey: (FocusNode node, RawKeyEvent event) {
+            if (event is RawKeyDownEvent && _overlayEntry != null && _filteredOptions.isNotEmpty) {
+              if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                setState(() {
+                  _selectedIndex = (_selectedIndex + 1) % _filteredOptions.length;
+  
+                  _updateOverlay();
+                });
+                return KeyEventResult.handled;
               }
-              return KeyEventResult.handled;
+              else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                setState(() {
+                  _selectedIndex = _selectedIndex <= 0
+                      ? _filteredOptions.length - 1
+                      : _selectedIndex - 1;
+                  _updateOverlay();
+                });
+                return KeyEventResult.handled;
+              }
+              else if (event.logicalKey == LogicalKeyboardKey.enter ||
+                  event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+                if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
+                  _selectOption(_selectedIndex);
+                    print(_filteredOptions[_selectedIndex].toString());
+                    print("_filteredOptions[_selectedIndex].toString()");
+                } else if (_filteredOptions.isNotEmpty) {
+                  _selectOption(0);
+                }
+                return KeyEventResult.handled;
+              }
             }
-          }
-          return KeyEventResult.ignored;
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.showTitle)
-              Text(
-                "  ${widget.title}",
-                style: widget.titleStyle ??
-                    GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
+            return KeyEventResult.ignored;
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.showTitle)
+                Text(
+                  "  ${widget.title}",
+                  style: widget.titleStyle ??
+                      GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                    ),
-              ),
-            Container(
-              width: widget.width ?? MediaQuery.of(context).size.width - 32,
-              height: 35,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TextField(
-                controller: _controller,
-                focusNode: _focusNode,
-                autofocus: widget.autofocus,
-                decoration: InputDecoration(
-                  hintText: widget.hintText,
-                  hintStyle: widget.hintStyle,
-                  prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
-                  suffixIcon: _controller.text.isNotEmpty
-                      ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      setState(() {
-                        _controller.clear();
-                        _filteredOptions = List.from(widget.options);
-                        _selectedIndex = -1;
-                      });
-                      _removeOverlay();
-                    },
-                  )
-                      : null,
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16.0,
-                    horizontal: 16.0,
-                  ),
                 ),
-                onSubmitted: (value) {
-                  if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
-                    _selectOption(_selectedIndex);
-                  } else if (_filteredOptions.isNotEmpty) {
-                    _selectOption(0);
-                  }
-                },
+              Container(
+                width: widget.width ?? MediaQuery.of(context).size.width - 32,
+                height: 35,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  autofocus: widget.autofocus,
+                  decoration: InputDecoration(
+                    hintText: widget.hintText,
+                    hintStyle: widget.hintStyle,
+                    prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
+                    suffixIcon: _controller.text.isNotEmpty
+                        ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _focusNode.unfocus();
+                        setState(() {
+                          _controller.clear();
+                          _filteredOptions = List.from(widget.options);
+                          _selectedIndex = -1;
+                        });
+                        _removeOverlay();
+                      },
+                    )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 16.0,
+                      horizontal: 16.0,
+                    ),
+                  ),
+                  onSubmitted: (value) {
+                    if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
+                      _selectOption(_selectedIndex);
+                    } else if (_filteredOptions.isNotEmpty) {
+                      _selectOption(0);
+                    }
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -682,100 +688,106 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
 
   @override
   Widget build(BuildContext context) {
-    return CompositedTransformTarget(
-      link: _layerLink,
-      child: Focus(
-        onKey: (FocusNode node, RawKeyEvent event) {
-          if (event is RawKeyDownEvent && _overlayEntry != null && _filteredOptions.isNotEmpty) {
-            if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-              setState(() {
-                _selectedIndex = (_selectedIndex + 1) % _filteredOptions.length;
-                _updateOverlay();
-              });
-              return KeyEventResult.handled;
-            } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-              setState(() {
-                _selectedIndex = _selectedIndex <= 0
-                    ? _filteredOptions.length - 1
-                    : _selectedIndex - 1;
-                _updateOverlay();
-              });
-              return KeyEventResult.handled;
-            } else if (event.logicalKey == LogicalKeyboardKey.enter ||
-                event.logicalKey == LogicalKeyboardKey.numpadEnter) {
-                print("3333333333333333333");
-              if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
-                _selectOption(_selectedIndex);
-              } else if (_filteredOptions.isNotEmpty) {
-                _selectOption(0);
+    return TapRegion(
+      onTapOutside: (event) {
+        _focusNode.unfocus();
+      },
+      child: CompositedTransformTarget(
+        link: _layerLink,
+        child: Focus(
+          onKey: (FocusNode node, RawKeyEvent event) {
+            if (event is RawKeyDownEvent && _overlayEntry != null && _filteredOptions.isNotEmpty) {
+              if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                setState(() {
+                  _selectedIndex = (_selectedIndex + 1) % _filteredOptions.length;
+                  _updateOverlay();
+                });
+                return KeyEventResult.handled;
+              } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                setState(() {
+                  _selectedIndex = _selectedIndex <= 0
+                      ? _filteredOptions.length - 1
+                      : _selectedIndex - 1;
+                  _updateOverlay();
+                });
+                return KeyEventResult.handled;
+              } else if (event.logicalKey == LogicalKeyboardKey.enter ||
+                  event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+                  print("3333333333333333333");
+                if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
+                  _selectOption(_selectedIndex);
+                } else if (_filteredOptions.isNotEmpty) {
+                  _selectOption(0);
+                }
+                return KeyEventResult.handled;
               }
-              return KeyEventResult.handled;
             }
-          }
-          return KeyEventResult.ignored;
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.showTitle)
-              Text(
-                "  ${widget.title}",
-                style: widget.titleStyle ??
-                    GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        color: Colors.grey, // Replaced grey5454
-                        fontSize: 13, // Replaced font13
-                        fontWeight: FontWeight.w400, // Replaced wt400
+            return KeyEventResult.ignored;
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.showTitle)
+                Text(
+                  "  ${widget.title}",
+                  style: widget.titleStyle ??
+                      GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.grey, // Replaced grey5454
+                          fontSize: 13, // Replaced font13
+                          fontWeight: FontWeight.w400, // Replaced wt400
+                        ),
                       ),
-                    ),
-              ),
-            Container(
-              width: widget.width ?? MediaQuery.of(context).size.width - 32,
-              height: 35,
-              decoration: BoxDecoration(
-                color: Colors.white, // Replaced whiteFFFF
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TextField(
-                controller: _controller,
-                focusNode: _focusNode,
-                autofocus: widget.autofocus,
-                decoration: InputDecoration(
-                  hintText: widget.hintText,
-                  hintStyle: widget.hintStyle,
-                  prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
-                  suffixIcon: _controller.text.isNotEmpty
-                      ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      setState(() {
-                        _controller.clear();
-                        _filteredOptions = [];
-                        _selectedIndex = -1;
-                      });
-                      _removeOverlay();
-                    },
-                  )
-                      : null,
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 16.0,
-                    horizontal: 16.0,
-                  ),
                 ),
-                onSubmitted: (value) {
-                  if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
-                    _selectOption(_selectedIndex);
-                  } else if (_filteredOptions.isNotEmpty) {
-                    _selectOption(0);
-                  }
-                },
+              Container(
+                width: widget.width ?? MediaQuery.of(context).size.width - 32,
+                height: 35,
+                decoration: BoxDecoration(
+                  color: Colors.white, // Replaced whiteFFFF
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  autofocus: widget.autofocus,
+                  decoration: InputDecoration(
+                    hintText: widget.hintText,
+                    hintStyle: widget.hintStyle,
+                    prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
+                    suffixIcon: _controller.text.isNotEmpty
+                        ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _focusNode.unfocus();
+                        setState(() {
+                          _controller.clear();
+                          _filteredOptions = [];
+                          _selectedIndex = -1;
+                        });
+                        _removeOverlay();
+                      },
+                    )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 16.0,
+                      horizontal: 16.0,
+                    ),
+                  ),
+                  onSubmitted: (value) {
+                    if (_selectedIndex >= 0 && _filteredOptions.isNotEmpty) {
+                      _selectOption(_selectedIndex);
+                    } else if (_filteredOptions.isNotEmpty) {
+                      _selectOption(0);
+                    }
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

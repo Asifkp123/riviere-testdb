@@ -19,6 +19,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart'
 import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/firestore_pagination_widget.dart';
 import '../../models/adminModels.dart';
+import 'allCustomersScreen.dart';
 
 class DSRClearanceReportScreen extends StatelessWidget {
   final String? userRole;
@@ -521,6 +522,28 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                             },
                                           );
                                         }),
+                                        SizedBox(
+                                          width: 220,
+                                          child: Consumer<ReportsProvider>(
+                                              builder: (context,value,child) {
+                                                return CustomAutocompleteCustomerReport(
+                                                  initialValue: adminPro
+                                                      .selectedValueforreport,
+                                                  options: value
+                                                      .filterDsrClearanceReportListAdmin
+                                                      .map((e) => e.customerName)
+                                                      .where((name) => name.isNotEmpty)
+                                                      .toSet()
+                                                      .toList()
+                                                    ..sort(),
+                                                  onChanged: (String value) {
+                                                    adminPro.updateSelectedValue(value);
+                                                  },
+                                                );
+                                              }
+                                          ),
+                                        ),
+
                                       ],
                                     ),
                                   ),

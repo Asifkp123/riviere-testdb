@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 
 import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ServiceAgreementReportScreenBM.dart';
 import '../../models/lost_adjustment_model.dart';
+import 'allCustomersScreen.dart';
 
 class LostAdjustmentReportScreen extends StatelessWidget {
   final String? userRole;
@@ -54,6 +55,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
             toDate: adProForInit.toEnquiryReportDate,
             routeNumber: reportsProForInit.selectedRouteNoForReport,
             queryText: reportsProForInit.lostAdjustmentSearchController.text,
+            staffType: adProForInit.selectedStaffTypeReport,
           );
         }
       });
@@ -216,6 +218,66 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                 }
                               },
                             ),
+                            Consumer<AdminProvider>(
+                                builder: (ctx, p, child) {
+                                  return Container(
+                                    width: 180,
+                                    decoration: BoxDecoration(
+                                      borderRadius:
+                                      BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey
+                                              .withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: DropdownServiceAgreement(
+                                      options: const [
+                                        'Staff Type',
+                                        'Sales Man',
+                                        'Sales Executive',
+                                        'Driver',
+                                        'Customer Care'
+                                      ],
+                                      value:
+                                      p.selectedStaffTypeReport,
+                                      onChanged: (String? selection) {
+                                        if (selection != null) {
+                                          p.setSelectedStaffTypeReport(
+                                              selection);
+                                          p.setSelectedExecutive("");
+                                        }
+                                      },
+                                    ),
+                                  );
+                                }),
+
+                            Consumer<ReportsProvider>(
+                                builder: (context, value, _) {
+                                  return SizedBox(
+                                    width: 180,
+                                    child:                             Consumer<AdminProvider>(
+                                        builder: (context, adminController, _) {
+                                          return CustomAutocompleteCustomerReport(
+                                          options: value
+                                              .filteredLostAdjustmentReportList
+                                              .map((e) => e.customerName)
+                                              .where((name) => name.isNotEmpty)
+                                              .toSet()
+                                              .toList(),
+                                          initialValue: adminController.selectedValueforreport?? '',
+                                          onChanged: (value) {
+                                            adminController.updateSelectedValue(value);
+                                          },
+                                        );
+                                      }
+                                    ),
+                                  );
+                                }),
                             SizedBox(
                               width: context.width/28,
                               child: ExcelDownloadButton(
@@ -231,6 +293,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                   staff: adPro.selectedValueforreport,
                                   fromDate: adPro.fromEnquiryReportDate,
                                   toDate: adPro.toEnquiryReportDate,
+                                  staffType: adPro.selectedStaffTypeReport,
                                 ),
                               ),
                             ),
@@ -251,6 +314,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                                 routeNumber: adminPro.selectedRouteNoForReport,
                                 queryText: adminPro
                                     .lostAdjustmentSearchController.text,
+                                staffType: adPro.selectedStaffTypeReport,
                               ),
                             ),
 
@@ -538,6 +602,7 @@ class PaginationLostAdjustmentWidget extends StatelessWidget {
             staff: ap.selectedValueforreport,
             deliveryDay: ap.selectedServiceDayForReport,
             queryText: p.lostAdjustmentSearchController.text,
+            staffType: ap.selectedStaffTypeReport,
           ),
           onPreviousPage: () => p.fetchLostAdjustmentReportAtPage(
             p.lostAdjustmentCurrentPageIndex - 1,
@@ -551,6 +616,7 @@ class PaginationLostAdjustmentWidget extends StatelessWidget {
             staff: ap.selectedValueforreport,
             deliveryDay: ap.selectedServiceDayForReport,
             queryText: p.lostAdjustmentSearchController.text,
+            staffType: ap.selectedStaffTypeReport,
           ),
           onNextPage: (_) => p.fetchLostAdjustmentReportAtPage(
             p.lostAdjustmentCurrentPageIndex + 1,
@@ -564,6 +630,7 @@ class PaginationLostAdjustmentWidget extends StatelessWidget {
             staff: ap.selectedValueforreport,
             deliveryDay: ap.selectedServiceDayForReport,
             queryText: p.lostAdjustmentSearchController.text,
+            staffType: ap.selectedStaffTypeReport,
           ),
           callType: '',
         );

@@ -14,6 +14,7 @@ import '../../../../Constants/report_section_widgets.dart';
 import '../../../Branch Manager (web)/views/CRM/views/agentScreen/widgets/DropDouwnButtonExapmle.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/adminModels.dart';
+import 'allCustomersScreen.dart';
 
 class CouponIssueReport extends StatelessWidget {
   CouponIssueReport({super.key});
@@ -181,24 +182,7 @@ class CouponIssueReport extends StatelessWidget {
                                           adminPro.onRegionChanged(value),
                                     ),
 
-                                    CustomDropdownButton(
-                                      width: 130,
-                                      options: const [
-                                        'Staff Type',
-                                        'Salesman',
-                                        'Sales Executive',
-                                        'Driver',
-                                      ],
-                                      onSelected: (String? selection) {
-                                        if (selection != null) {
-                                          adminPro.setSelectedStaffTypeReport(
-                                              selection);
-                                        }
-                                      },
-                                      initialValue:
-                                          adminPro.selectedStaffTypeReport,
-                                      hintText: 'Staff Type',
-                                    ),
+
                                     CustomDropdownButton(
                                       width: 150,
                                       options: adminPro.uniqueCouponNamesInReport,
@@ -209,6 +193,62 @@ class CouponIssueReport extends StatelessWidget {
                                       },
                                       initialValue: adminPro.selectedCouponNameForReport,
                                       hintText: 'Coupon Name',
+                                    ),
+
+                                    SizedBox(
+                                      width: 180,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                          BorderRadius.circular(30),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.grey
+                                                  .withOpacity(0.5),
+                                              spreadRadius: 1,
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                        child: DropdownServiceAgreement(
+                                          options: const [
+                                            'Staff Type',
+                                            'SALES MAN',
+                                            'SALES EXECUTIVE',
+                                            'DRIVER',
+                                          ],
+                                          value: adminPro
+                                              .selectedStaffTypeReport,
+                                          onChanged: (String? selection) {
+                                            if (selection != null) {
+                                              adminPro.setSelectedStaffTypeReport(selection);
+                                              adminPro.updateSelectedValue('');
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 220,
+                                      child: Consumer<AdminProvider>(
+                                          builder: (context,value,child) {
+                                            return CustomAutocompleteCustomerReport(
+                                              initialValue: adminPro
+                                                  .selectedValueforreport,
+                                              options: value
+                                                  .filterCouponIssueReportList
+                                                  .map((e) => e.staff)
+                                                  .where((name) => name.isNotEmpty)
+                                                  .toSet()
+                                                  .toList()
+                                                ..sort(),
+                                              onChanged: (String value) {
+                                                adminPro.updateSelectedValue(value);
+                                              },
+                                            );
+                                          }
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -221,6 +261,8 @@ class CouponIssueReport extends StatelessWidget {
                                         adminPro.fetchInitialCouponIssueReport(
                                       staffType:
                                           adminPro.selectedStaffTypeReport,
+                                      staffQuery:
+                                          adminPro.selectedValueforreport,
                                       routeQuery: null,
                                       regionQuery: adminPro
                                           .selectedRegionForCustomerReport,
@@ -535,6 +577,7 @@ class PaginationCiWidget extends StatelessWidget {
             provider.fetchCouponIssueReportAtPage(
               pageIndex,
               staffType: provider.selectedStaffTypeReport,
+              staffQuery: provider.selectedValueforreport,
               routeQuery: null,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.couponIssueReportSearchQuery.text,
@@ -546,6 +589,7 @@ class PaginationCiWidget extends StatelessWidget {
             provider.fetchCouponIssueReportAtPage(
               provider.couponIssueReportCurrentPageIndex - 1,
               staffType: provider.selectedStaffTypeReport,
+              staffQuery: provider.selectedValueforreport,
               routeQuery: null,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.couponIssueReportSearchQuery.text,
@@ -557,6 +601,7 @@ class PaginationCiWidget extends StatelessWidget {
             provider.fetchCouponIssueReportAtPage(
               provider.couponIssueReportCurrentPageIndex + 1,
               staffType: provider.selectedStaffTypeReport,
+              staffQuery: provider.selectedValueforreport,
               routeQuery: null,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.couponIssueReportSearchQuery.text,
