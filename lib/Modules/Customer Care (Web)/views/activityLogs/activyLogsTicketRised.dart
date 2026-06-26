@@ -236,7 +236,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                   .complaintBrief
                                                   ?.trim();
                                               final status =
-                                              activity.correspondedStatus.trim().toLowerCase();
+                                              activity.otherCallStatus.trim().toLowerCase();
 
                                               Color colorRow = index.isEven
                                                   ? Colors.white

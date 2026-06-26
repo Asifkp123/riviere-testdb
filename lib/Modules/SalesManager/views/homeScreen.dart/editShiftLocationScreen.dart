@@ -23,6 +23,7 @@ import 'route_selector_sales_manager.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../modalClass/modalClass.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class EditShiftLocationScreen extends StatefulWidget {
   final CustomerCareTaskClass taskData;
@@ -37,6 +38,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   final _formKey = GlobalKey<FormState>();
   bool isLoading = true;
   bool isSubmitting = false;
+  String userRole = '';
 
   @override
   void initState() {
@@ -47,6 +49,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
 
   Future<void> _loadRegionsAndData() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      setState(() {
+        userRole = prefs.getString('job_role') ?? '';
+      });
       final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       // Load regions first
       provider.getRegionsForAddNewCustomer();
@@ -464,7 +470,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                             ],
                           ),
                           sizedBoxHT10,
-                          const RouteSelectorSalesManager(),
+                          RouteSelectorSalesManager(enabled: userRole == 'Sales Manager'),
                           // Location and Route - Responsive Layout
                           LayoutBuilder(
                             builder: (context, constraints) {
@@ -1278,7 +1284,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                      child: Column(
                                                        crossAxisAlignment: CrossAxisAlignment.start,
                                                        children: [
-                                                         const RouteSelectorSalesManager(),
+                                                         RouteSelectorSalesManager(enabled: userRole == 'Sales Manager'),
                                                        ],
                                                      ),
                                                    ),

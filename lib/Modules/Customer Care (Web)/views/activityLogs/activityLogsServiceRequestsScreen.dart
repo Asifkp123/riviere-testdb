@@ -758,7 +758,7 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                   .activityLogsList[index];
 
                                               final status =
-                                              activity.correspondedStatus.trim().toLowerCase();
+                                              activity.customerStatus.trim().toLowerCase();
                                               Color colorRow = index.isEven
                                                   ? Colors.white
                                                   : whiteF4F4;
