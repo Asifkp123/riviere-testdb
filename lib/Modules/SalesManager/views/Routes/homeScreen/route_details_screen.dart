@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -9,19 +7,16 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
-import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/buidingWidget.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_executive_for_route.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
-import '../../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
@@ -37,11 +32,7 @@ import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../salesExecutiveScreen/sale_executive_screen_info.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
-import '../add_sales_executive.dart';
-import '../Addsalesman_FoRoute.dart';
 import '../BuildingSettings.dart';
-import '../add_driver_for_route.dart';
-import 'driver_for_route.dart';
 
 class RouteDetailsScreen extends StatelessWidget {
   String addedById;
@@ -52,13 +43,14 @@ class RouteDetailsScreen extends StatelessWidget {
   String regionId;
   String? routeId;
   RouteDetailsScreen({
-    super.key,required this.addedById,
+    super.key,
+    required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRegion,
     required this.routeNumber,
     required this.regionId,
-     this.routeId,
+    this.routeId,
   });
 
   final ScrollController scrollController = ScrollController();
@@ -77,11 +69,12 @@ class RouteDetailsScreen extends StatelessWidget {
       // "assets/images/petBottle.png"
     ];
     var width = MediaQuery.of(context).size.width;
-    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    final managerProvider =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar:  Appbar_Widget(
+      appBar: Appbar_Widget(
         title: 'Route $routeNumber',
         fontSize: 16,
         fontWeight: FontWeight.w600,
@@ -93,75 +86,84 @@ class RouteDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
-                      builder: (context55,  managerPro,homePro, _) {
-                        return Container(
-                            padding:
-                            const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: grey.withOpacity(0.1),
-                                  spreadRadius: 0,
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 0),
-                                ),
-                              ],
+                  Consumer2<SalesManagerMainProvider,
+                          SalesManagerHomeScreenProvider>(
+                      builder: (context55, managerPro, homePro, _) {
+                    return Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0,
+                              blurRadius: 2,
+                              offset: const Offset(0, 0),
                             ),
-                            child:  buildHorizontalCalendar(
+                          ],
+                        ),
+                        child: buildHorizontalCalendar(
+                          context: context,
+                          staffRegion: addedRegion,
+                          selectedDate: managerPro.routeSelectedDate,
+                          currentMonth: managerPro.routeCurrentMonth,
+                          scrollController: scrollController,
+                          onMonthChanged: (DateTime newMonth) {
+                            managerPro.setRouteCurrentMonth(newMonth);
+                            managerPro.setRouteCurrentDate(
+                                DateTime(newMonth.year, newMonth.month, 1));
+                          },
+                          onDateSelected: (DateTime date) async {
+                            final managerProviderServive =
+                                Provider.of<SalesManagerHomeScreenProvider>(
+                                    context,
+                                    listen: false);
+                            // 1. Open the loading overlay
+                            final today = DateFormat('EEEE').format(date);
+                            showDialog(
                               context: context,
-                              staffRegion: addedRegion,
-                              selectedDate: managerPro.routeSelectedDate,
-                              currentMonth: managerPro.routeCurrentMonth,
-                              scrollController: scrollController,
-                              onMonthChanged: (DateTime newMonth) {
-                                managerPro.setRouteCurrentMonth(newMonth);
-                                managerPro.setRouteCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
-                              },
-                              onDateSelected: (DateTime date) async {
-                                final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                                // 1. Open the loading overlay
-                                final today = DateFormat('EEEE').format(date);
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (_) => Center(
-                                    child: Image.asset('assets/loading.gif', scale: 4.5),
-                                  ),
-                                );
-        
-                                managerPro.setRouteCurrentDate(date);
-                                // managerPro.filterSalesExecutiveByDate(date);
-                                // homePro.updateSelectedDate(date);
-                                final first = DateTime(date.year, date.month, date.day);
-                                final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                                try {
-                                  await Future.wait<void>([
-                                  managerProviderServive.fetchServiceAgreementsForSalesMan(first,'route', routeNumber),
-                                  managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last),
-                                  managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
-        
-                                ]);
-                                } catch (e, stackTrace) {
-                                  print('Error in parallel fetching: $e');
-                                  print(stackTrace);
-                                }
-        
-                                // 3. Close the overlay
-                                if (context.mounted) Navigator.of(context).pop();
-                              },
-                            )
-                        );
-                      }
-                  ),
-        
+                              barrierDismissible: false,
+                              builder: (_) => Center(
+                                child: Image.asset('assets/loading.gif',
+                                    scale: 4.5),
+                              ),
+                            );
+
+                            managerPro.setRouteCurrentDate(date);
+                            // managerPro.filterSalesExecutiveByDate(date);
+                            // homePro.updateSelectedDate(date);
+                            final first =
+                                DateTime(date.year, date.month, date.day);
+                            final last = first.add(const Duration(
+                                hours: 23, minutes: 59, seconds: 59));
+                            try {
+                              await Future.wait<void>([
+                                managerProviderServive
+                                    .fetchServiceAgreementsForSalesMan(
+                                        first, 'route', routeNumber),
+                                managerProvider.fetchTodayDeliveriesCount(
+                                    regionId, routeNumber, first, last),
+                                managerProvider.getBuildingsAndFloorsByRoute(
+                                    routeNumber, today),
+                              ]);
+                            } catch (e, stackTrace) {
+                              print('Error in parallel fetching: $e');
+                              print(stackTrace);
+                            }
+
+                            // 3. Close the overlay
+                            if (context.mounted) Navigator.of(context).pop();
+                          },
+                        ));
+                  }),
+
                   // _buildOptimizedSection(
                   //   child: _buildCalendarContainer(),
                   //   bottomPadding: 10,
                   // ),
-        
+
                   _buildOptimizedSection(
                     child: _buildTodayOverviewTitle(),
                     bottomPadding: 10,
@@ -170,116 +172,150 @@ class RouteDetailsScreen extends StatelessWidget {
                     child: _buildStatusLegend(),
                     bottomPadding: 10,
                   ),
-        
+
                   /// Progress bar ...........................................
-        
+
                   Consumer<SalesManagerMainProvider>(
                       builder: (context58, provider, child) {
-                        return Container(
-                          width: width,
-                          padding:  const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 10),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
-                              color: whiteFFFF),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 53,
-                                child: Column(
+                    return Container(
+                      width: width,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 10),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          color: whiteFFFF),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 53,
+                            child: Column(
+                              children: [
+                                Image.asset(
+                                  color: blue2C3F,
+                                  "assets/images/buildings.png",
+                                  scale: 3.9,
+                                ),
+                                const SizedBox(
+                                  height: 3,
+                                ),
+                                Text(
+                                  'Building',
+                                  style: GoogleFonts.inter(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 7.34,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Expanded(
+                            child: Table(
+                              border: TableBorder.all(
+                                color: Colors.grey.shade300,
+                                width: 1,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              columnWidths: const {
+                                0: FlexColumnWidth(1),
+                                1: FlexColumnWidth(1),
+                                2: FlexColumnWidth(1),
+                              },
+                              children: [
+                                TableRow(
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade50,
+                                  ),
                                   children: [
-                                    Image.asset(
-                                      color:blue2C3F,
-                                      "assets/images/buildings.png", scale:3.9,),
-                                    const SizedBox(height: 3,),
-                                    Text('Building',
-                                      style: GoogleFonts.inter(
-                                        color: grey5454,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 7.34,
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      child: Text(
+                                        'Pending',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 10,
+                                        ),
                                       ),
-                                      maxLines: 1,
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      child: Text(
+                                        'Delivered',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      child: Text(
+                                        'Cancelled',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 10,
+                                        ),
+                                      ),
                                     ),
                                   ],
-                                )
-                                ,
-                              ),
-                              const SizedBox(
-                                width: 10,
-                              ),
-        
-        
-                              SizedBox(
-                                width: MediaQuery.of(context).size.width * .56,
-                                height: 33,
-                                child: SfCartesianChart(
-                                    margin: EdgeInsets.zero,
-                                    plotAreaBorderWidth: 0,
-                                    primaryXAxis: const CategoryAxis(isVisible: false),
-                                    primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
-                                    series: <CartesianSeries>[
-                                      StackedBar100Series<ChartData, String>(
-                                        color: green34C7,
-                                        borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
-                                        dataSource: provider.buildingOverViewFromRoute,
-                                        xValueMapper: (ChartData data, _) => '',
-                                        yValueMapper: (ChartData data, _) =>
-                                        data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
-                                        dataLabelSettings: DataLabelSettings(
-                                          isVisible: provider.totalDeliveredBuilding!=0,
-                                          labelPosition: ChartDataLabelPosition.inside,
-                                          textStyle: GoogleFonts.inter(
-                                            color: whiteFFFF,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ),
-                                      StackedBar100Series<ChartData, String>(
-                                        color: blue32AD,
-                                        borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
-                                            provider.totalDeliveredBuilding!=0?0:4)),
-                                        dataSource: provider.buildingOverViewFromRoute,
-                                        xValueMapper: (ChartData data, _) => '',
-                                        yValueMapper: (ChartData data, _) =>
-                                        data.pending == 0 ? null : data.pending,
-                                        dataLabelSettings: DataLabelSettings(
-                                          showZeroValue: false,
-                                          isVisible: provider.totalPendingBuilding!=0,
-                                          labelPosition: ChartDataLabelPosition.inside,
-                                          textStyle: GoogleFonts.inter(
-                                            color: whiteFFFF,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ),
-        
-                                    ]
                                 ),
-                              ),
-        
-                              const SizedBox(
-                                width: 5,
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 5),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(5),
-                                    color: blueDBF3),
-                                child: Text(provider.totalBuildings.toString(),
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 12,
-                                    )),
-                              )
-                            ],
+                                TableRow(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      child: Text(
+                                        provider.totalPendingBuilding.toString(),
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          color: blue32AD,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      child: Text(
+                                        provider.totalDeliveredBuilding.toString(),
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          color: green34C7,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      child: Text(
+                                        provider.totalCancelledBuildings.toString(),
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.inter(
+                                          color: redFF3B30,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        );
-                      }
-                  ),
+                        ],
+                      ),
+                    );
+                  }),
                   sizedBoxHT10,
                   Consumer<SalesManagerMainProvider>(
                     builder: (context, provider, _) {
@@ -288,7 +324,7 @@ class RouteDetailsScreen extends StatelessWidget {
                           provider.deliveredProgressItems.isEmpty) {
                         return Image.asset('assets/loading.gif', scale: 4.5);
                       }
-        
+
                       return ListView.separated(
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemCount: productType.length,
@@ -298,32 +334,18 @@ class RouteDetailsScreen extends StatelessWidget {
                           if (provider.totalProgressItems[index] <= 0.0) {
                             return const SizedBox.shrink();
                           }
-        
-                          final chartData = [
-                            ChartData(
-                              delivered: provider.deliveredProgressItems[index],
-                              cancelled: provider.cancelledProgressItems[index],
-                              pending:   provider.pendingProgressItems[index],
-                            ),
-                          ];
-                          // Dynamic border radius conditions for current row
-                          final currentDelivered = provider.deliveredProgressItems[index];
-                          final currentCancelled = provider.cancelledProgressItems[index];
-                          final currentPending = provider.pendingProgressItems[index];
-        
-                          // Check which segments exist for this specific row
-                          bool hasDelivered = currentDelivered > 0;
-                          bool hasCancelled = currentCancelled > 0;
-                          bool hasPending = currentPending > 0;
-        
-                          // Determine if only one segment exists
-                          bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
-                          bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
-                          bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
-        
+
+                          final currentDelivered =
+                              provider.deliveredProgressItems[index];
+                          final currentCancelled =
+                              provider.cancelledProgressItems[index];
+                          final currentPending =
+                              provider.pendingProgressItems[index];
+
                           return Container(
                             width: width,
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 10),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(6),
                               color: whiteFFFF,
@@ -335,7 +357,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                   width: 50,
                                   child: Column(
                                     children: [
-                                      Image.asset(listItems[index], scale: 3.9, color: blue2C3F),
+                                      Image.asset(listItems[index],
+                                          scale: 3.9, color: blue2C3F),
                                       const SizedBox(height: 3),
                                       Text(
                                         productType[index],
@@ -350,96 +373,105 @@ class RouteDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-        
-                                // 2. Stacked bar (three segments)
-                                SizedBox(
-                                  width: MediaQuery.of(context).size.width * 0.54,
-                                  height: 36,
-                                  child: SfCartesianChart(
-                                    margin: EdgeInsets.zero,
-                                    plotAreaBorderWidth: 0,
-                                    primaryXAxis: const CategoryAxis(isVisible: false),
-                                    primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
-                                    series: <CartesianSeries>[
-                                      // delivered
-                                      StackedBar100Series<ChartData, String>(
-                                        dataSource: chartData,
-                                        xValueMapper: (ChartData d, _) => '',
-                                        yValueMapper: (ChartData d, _) => d.delivered,
-                                        pointColorMapper: (_, __) => green34C7,
-                                        borderRadius: onlyDelivered
-                                            ? BorderRadius.circular(4)  // All corners when only delivered
-                                            : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
-                                        dataLabelSettings: DataLabelSettings(
-                                          isVisible: true,
-                                          showZeroValue: false,
-                                          labelPosition: ChartDataLabelPosition.inside,
-                                          textStyle: GoogleFonts.inter(
-                                            color: whiteFFFF,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 12,
-                                          ),
+
+                                // 3-column table
+                                Expanded(
+                                  child: Table(
+                                    border: TableBorder.all(
+                                      color: Colors.grey.shade300,
+                                      width: 1,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    columnWidths: const {
+                                      0: FlexColumnWidth(1),
+                                      1: FlexColumnWidth(1),
+                                      2: FlexColumnWidth(1),
+                                    },
+                                    children: [
+                                      TableRow(
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey.shade50,
                                         ),
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            child: Text(
+                                              'Pending',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            child: Text(
+                                              'Delivered',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            child: Text(
+                                              'Cancelled',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      // cancelled
-                                      StackedBar100Series<ChartData, String>(
-                                        dataSource: chartData,
-                                        xValueMapper: (ChartData d, _) => '',
-                                        yValueMapper: (ChartData d, _) => d.cancelled,
-                                        pointColorMapper: (_, __) => Colors.red.shade400,
-                                        borderRadius: onlyCancelled
-                                            ? BorderRadius.circular(4)  // All corners when only cancelled
-                                            : BorderRadius.zero,
-                                        dataLabelSettings: DataLabelSettings(
-                                          isVisible: true,
-                                          showZeroValue: false,
-                                          labelPosition: ChartDataLabelPosition.inside,
-                                          textStyle: GoogleFonts.inter(
-                                            color: whiteFFFF,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 12,
+                                      TableRow(
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            child: Text(
+                                              currentPending.toString(),
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: blue32AD,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
-                                      // pending
-                                      StackedBar100Series<ChartData, String>(
-                                        dataSource: chartData,
-                                        xValueMapper: (ChartData d, _) => '',
-                                        yValueMapper: (ChartData d, _) => d.pending,
-                                        pointColorMapper: (_, __) => blue32AD,
-                                        borderRadius: onlyPending
-                                            ? BorderRadius.circular(4)  // All corners when only pending
-                                            : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
-                                        dataLabelSettings: DataLabelSettings(
-                                          isVisible: true,
-                                          showZeroValue: false,
-                                          labelPosition: ChartDataLabelPosition.inside,
-                                          textStyle: GoogleFonts.inter(
-                                            color: whiteFFFF,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 12,
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            child: Text(
+                                              currentDelivered.toString(),
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: green34C7,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                           ),
-                                        ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            child: Text(
+                                              currentCancelled.toString(),
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: redFF3B30,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
-                                  ),
-                                ),
-        
-                                const SizedBox(width: 5),
-                                Container(
-                                  padding:
-                                  const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(5),
-                                    color: blueDBF3,
-                                  ),
-                                  child: Text(
-                                    provider.totalProgressItems[index].toString(),
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 12,
-                                    ),
                                   ),
                                 ),
                               ],
@@ -449,30 +481,40 @@ class RouteDetailsScreen extends StatelessWidget {
                       );
                     },
                   ),
-        
-        
-                   // Service Agreement ...
-        
-                   sizedBoxHT10,
+
+                  // Service Agreement ...
+
+                  sizedBoxHT10,
                   InkWell(
-                    onTap: () async{
+                    onTap: () async {
                       print("Route Number for clik : $routeNumber");
-        
-                      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+
+                      final managerProviderServive =
+                          Provider.of<SalesManagerHomeScreenProvider>(context,
+                              listen: false);
                       // managerProviderServive.CheckServiceAgreementsForSalesMan(route: "8181",selectedDate: DateTime.now(),);
-                      await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                          DateTime.now(),'route',
-                          routeNumber,
-                          agreementType: "NEW"
-                      );
-        
-                      print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
-                      callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
-                        userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',from: "route",), context);
+                      await managerProviderServive
+                          .fetchServiceAgreementsForSalesMan(
+                              DateTime.now(), 'route', routeNumber,
+                              agreementType: "NEW");
+
+                      print(
+                          "Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
+                      callNext(
+                          ServiceAgreementScreenForSalesManager(
+                            route: routeNumber,
+                            userId: addedById,
+                            userName: addedByName,
+                            userPhone: addedByPhone,
+                            staffId: '',
+                            from: "route",
+                          ),
+                          context);
                     },
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 13),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(10),
@@ -486,54 +528,55 @@ class RouteDetailsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 7),
                           Consumer<SalesManagerHomeScreenProvider>(
-                            builder: (context1,value,child) {
-                              return Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center, // Center vertically
-                                  children: [
-                                    Text(
-                                      value.serviceAgreementsCount.toString(),
-                                      style: GoogleFonts.inter(
-                                        color: black1111,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 16,
-                                      ),
+                              builder: (context1, value, child) {
+                            return Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment
+                                    .center, // Center vertically
+                                children: [
+                                  Text(
+                                    value.serviceAgreementsCount.toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      "Service Agreements",
-                                      style: GoogleFonts.inter(
-                                        color: grey5454,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 9,
-                                      ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "Service Agreements",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
                                     ),
-                                  ],
-                                ),
-                              );
-                            }
-                          ),
-                          Icon(Icons.arrow_forward_ios, size: 14, color: grey5454), // Moved outside Column
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                          Icon(Icons.arrow_forward_ios,
+                              size: 14,
+                              color: grey5454), // Moved outside Column
                         ],
                       ),
                     ),
                   ),
-        
-        
+
                   // managerProvider.executivesForRoute.isEmpty?
                   // SizedBox():
                   _buildSectionWithHeader(
                     title: 'Sales Executives',
-                    onAddTap: (){},
+                    onAddTap: () {},
                     // onAddTap: () => callNext(AddSalesExecutive(), context),
-                    child: _buildSalesExecutiveContent(context,addedById),
+                    child: _buildSalesExecutiveContent(context, addedById),
                   ),
                   // managerProvider.salesMenForRoute.isEmpty?
                   // SizedBox():
                   _buildSectionWithHeader(
                     title: 'Salesman',
-                    onAddTap: (){},
+                    onAddTap: () {},
                     // onAddTap: () => callNext(AddSalesmanScreen(), context),
                     child: _buildSalesmanContent(context),
                   ),
@@ -541,25 +584,38 @@ class RouteDetailsScreen extends StatelessWidget {
                   //     SizedBox():
                   _buildSectionWithHeader(
                     title: 'Driver',
-                    onAddTap: (){},
+                    onAddTap: () {},
                     // onAddTap: () => callNext(AddDriverForRoute(), context),
-                    child: _buildDriverContent(context,),
+                    child: _buildDriverContent(
+                      context,
+                    ),
                   ),
                   sizedBoxHT10,
                   Consumer<SalesManagerMainProvider>(
-                    builder: (context15, managerProvider, _) {
-                      return _buildBuildingTitleHeader(
-                          title: 'Buildings',
-                          onTap: () {
-                            final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
-                            // managerProvider.getBuildingSettings(routeNumber,today);
-                            managerProvider.setWeekDay(routeNumber,today);
-                            callNext( BuildingSettings(routeNumber: routeNumber,), context); });
-                    }
-                  ),
+                      builder: (context15, managerProvider, _) {
+                    return _buildBuildingTitleHeader(
+                        title: 'Buildings',
+                        onTap: () {
+                          final today = DateFormat('EEEE')
+                              .format(managerProvider.routeSelectedDate);
+                          // managerProvider.getBuildingSettings(routeNumber,today);
+                          managerProvider.setWeekDay(routeNumber, today);
+                          callNext(
+                              BuildingSettings(
+                                routeNumber: routeNumber,
+                              ),
+                              context);
+                        });
+                  }),
                   sizedBoxHT20,
-                  BuildingWithFloorsCardList(addedByPhone: '',addedById: '',
-                    addedByName: '',region: addedRegion,regionId: regionId,fromWhere: '',),
+                  BuildingWithFloorsCardList(
+                    addedByPhone: '',
+                    addedById: '',
+                    addedByName: '',
+                    region: addedRegion,
+                    regionId: regionId,
+                    fromWhere: '',
+                  ),
                   sizedBoxHT10,
                 ]),
               ),
@@ -569,19 +625,17 @@ class RouteDetailsScreen extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildProgressBarsColumn(BuildContext context) {
     return Consumer<MainProvider>(
       builder: (context, provider, _) {
         return Column(
           children: List.generate(
             4,
-                (index) => Padding(
+            (index) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: _buildProgressBarItem(
-                  MediaQuery.of(context).size.width,
-                  index,
-                  provider
-              ),
+                  MediaQuery.of(context).size.width, index, provider),
             ),
           ),
         );
@@ -620,42 +674,44 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSalesExecutiveContent(BuildContext context,String addedById) {
+  Widget _buildSalesExecutiveContent(BuildContext context, String addedById) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
-    final salesExecutivePro = Provider.of<SalesExecutiveScreenProvider>(context);
-
+    final salesExecutivePro =
+        Provider.of<SalesExecutiveScreenProvider>(context);
 
     if (managerProvider.filteredExecutivesForRoute.isEmpty) {
-      return const Center(child: Text('No Sales Executives found for this route'));
+      return const Center(
+          child: Text('No Sales Executives found for this route'));
     }
 
     return _buildOptimizedSection(
       child:
-      Consumer<SalesManagerMainProvider>(
-          builder: (context1,admin,child) {
-              return ListView.builder(
-                itemCount: managerProvider.filteredExecutivesForRoute.length,
-                shrinkWrap: true,
-                physics: const ScrollPhysics(),
-                itemBuilder: (context2, index) {
-                  final executive = managerProvider.filteredExecutivesForRoute[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-
-                    child: InkWell(
-                      onTap: () {
-                        final todayMidnight = DateTime(
-                          DateTime.now().year,
-                          DateTime.now().month,
-                          DateTime.now().day,
-                        );
-                        admin.getSalesExecutiveEnquiry(
-                          executive.staffId,
-                          'SAVED',executive.staffRegionId,
-                          filterByDate: true, filterDate:todayMidnight,
-                        );
-                        admin.getPhoneOrdersCount(addedById);
-                        callNext(SaleExecutiveScreenInfo(
+          Consumer<SalesManagerMainProvider>(builder: (context1, admin, child) {
+        return ListView.builder(
+          itemCount: managerProvider.filteredExecutivesForRoute.length,
+          shrinkWrap: true,
+          physics: const ScrollPhysics(),
+          itemBuilder: (context2, index) {
+            final executive = managerProvider.filteredExecutivesForRoute[index];
+            return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: InkWell(
+                  onTap: () {
+                    final todayMidnight = DateTime(
+                      DateTime.now().year,
+                      DateTime.now().month,
+                      DateTime.now().day,
+                    );
+                    admin.getSalesExecutiveEnquiry(
+                      executive.staffId,
+                      'SAVED',
+                      executive.staffRegionId,
+                      filterByDate: true,
+                      filterDate: todayMidnight,
+                    );
+                    admin.getPhoneOrdersCount(addedById);
+                    callNext(
+                        SaleExecutiveScreenInfo(
                           vacationStatus: executive.vacationCustomer,
                           userId: addedById,
                           staffName: executive.staffName,
@@ -666,54 +722,51 @@ class RouteDetailsScreen extends StatelessWidget {
                           staffEMPID: executive.staffEmployeeId,
                           staffId: executive.staffId,
                           status: executive.staffId,
-                          staffLatitude:executive.stafflatitude,
-                          staffLongitude:executive.stafflongitude,
+                          staffLatitude: executive.stafflatitude,
+                          staffLongitude: executive.stafflongitude,
                           staffRegion: executive.staffRegion,
                           staffRegionId: executive.staffRegionId,
-
-                        ), context);
-                      },
-
-                      // onTap: ()async {
-                      //   managerProvider.getRouteNumbersForChange(regionId);
-                      //   managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
-                      //     filterDate: DateTime.now(),);
-                      //   salesExecutivePro.onCategorySelected("Enquiries");
-                      //   managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
-                      //   callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
-                      //
-                      // },
-                      child: Container(
-                        child: _buildContainersCard(
-                          context,
-                          staffData: executive,
-                          section: "",
-                          type: "Sales Executive",
-                          executiveMemoryImage: executive.settingsimage,
-                          personName: executive.staffName,
                         ),
-                      ),
-                    ));
+                        context);
+                  },
 
-              },);
-            }
-          ),
-
+                  // onTap: ()async {
+                  //   managerProvider.getRouteNumbersForChange(regionId);
+                  //   managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
+                  //     filterDate: DateTime.now(),);
+                  //   salesExecutivePro.onCategorySelected("Enquiries");
+                  //   managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                  //   callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
+                  //
+                  // },
+                  child: Container(
+                    child: _buildContainersCard(
+                      context,
+                      staffData: executive,
+                      section: "",
+                      type: "Sales Executive",
+                      executiveMemoryImage: executive.settingsimage,
+                      personName: executive.staffName,
+                    ),
+                  ),
+                ));
+          },
+        );
+      }),
     );
   }
 
   Widget _buildSalesmanContent(BuildContext context) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
-    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-
+    final managerProviderServive =
+        Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
 
     if (managerProvider.salesExecutives.isEmpty) {
       return Center(child: Text('No SalesMen found for this route'));
     }
 
     return _buildOptimizedSection(
-      child:
-      ListView.builder(
+      child: ListView.builder(
         itemCount: managerProvider.salesMenForRoute.length,
         shrinkWrap: true,
         physics: ScrollPhysics(),
@@ -722,7 +775,6 @@ class RouteDetailsScreen extends StatelessWidget {
           final executive = managerProvider.salesMenForRoute[index];
           return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
-
               child: InkWell(
                 onTap: () async {
                   showDialog(
@@ -734,56 +786,78 @@ class RouteDetailsScreen extends StatelessWidget {
                       );
                     },
                   );
-                  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                  final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+                  final managerProviderServive =
+                      Provider.of<SalesManagerHomeScreenProvider>(context,
+                          listen: false);
+                  final categoryProvider =
+                      Provider.of<SalesmenHomescreenProvider>(context,
+                          listen: false);
                   categoryProvider.selectCategory("Pending");
                   managerProvider.getRouteNumbersForChange(regionId);
                   print("1111111111111111");
-                  managerProvider.getDriverEnquiry(addedById,'SAVED',regionId,filterByDate: true,
-                    filterDate: DateTime.now(),);
+                  managerProvider.getDriverEnquiry(
+                    addedById,
+                    'SAVED',
+                    regionId,
+                    filterByDate: true,
+                    filterDate: DateTime.now(),
+                  );
                   // final today = DateFormat('EEEE').format(date);
-                  DateTime date=DateTime.now();
+                  DateTime date = DateTime.now();
                   final first = DateTime(date.year, date.month, date.day);
-                  final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  final last = first
+                      .add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-
-                  await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                    DateTime.now(),'salesman',
+                  await managerProviderServive
+                      .fetchServiceAgreementsForSalesMan(
+                    DateTime.now(),
+                    'salesman',
                     executive.staffRoute.first,
                     agreementType: "NEW",
                     staffId: executive.staffId,
                   );
-                  await managerProvider.fetchSalesGraphDataForSalesMen(first,last,executive.staffRouteId.first,executive.staffRoute.first,executive.staffRegionId,executive.staffId,executive.section);
-                  print("222222222222222"+executive.staffId);
+                  await managerProvider.fetchSalesGraphDataForSalesMen(
+                      first,
+                      last,
+                      executive.staffRouteId.first,
+                      executive.staffRoute.first,
+                      executive.staffRegionId,
+                      executive.staffId,
+                      executive.section);
+                  print("222222222222222" + executive.staffId);
                   Navigator.of(context).pop();
-                  print("werftgh"+executive.staffRegionId);
+                  print("werftgh" + executive.staffRegionId);
                   print(executive.vacationCustomer);
                   print("erftggggggggg");
-                  callNext(SalesmanDetailsWithThreeTab(
-                    vacationStatus:executive.vacationCustomer ,
-                    staffEMPID: executive.staffEmployeeId ?? '',
-                    staffEID: executive.staffEmiratesId??'',
-                    staffPhoneNumber: executive.staffPhoneNumber??'',
-                    staffImage: executive.settingsimage,
-                    staffName: executive.staffName??'',
-                    staffRoutes: executive.staffRoute.join(",")??"",
-                    staffId: executive.staffId??'',
-                    status: executive.staffPhoneNumber??"",
-                    staffLatitude:executive.stafflatitude??"",
-                    staffLongitude:executive.stafflongitude??"",
-                    addedByPhone: addedByPhone,
-                    addedByName: addedByName,
-                    addedById: addedById,addedRegion: addedRegion,
-                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,from: "route",
-                  ), context);
-
+                  callNext(
+                      SalesmanDetailsWithThreeTab(
+                        vacationStatus: executive.vacationCustomer,
+                        staffEMPID: executive.staffEmployeeId ?? '',
+                        staffEID: executive.staffEmiratesId ?? '',
+                        staffPhoneNumber: executive.staffPhoneNumber ?? '',
+                        staffImage: executive.settingsimage,
+                        staffName: executive.staffName ?? '',
+                        staffRoutes: executive.staffRoute.join(",") ?? "",
+                        staffId: executive.staffId ?? '',
+                        status: executive.staffPhoneNumber ?? "",
+                        staffLatitude: executive.stafflatitude ?? "",
+                        staffLongitude: executive.stafflongitude ?? "",
+                        addedByPhone: addedByPhone,
+                        addedByName: addedByName,
+                        addedById: addedById,
+                        addedRegion: addedRegion,
+                        routeId: routeId,
+                        staffRegionId: executive.staffRegionId,
+                        staffSection: executive.section,
+                        from: "route",
+                      ),
+                      context);
                 },
 
-
-                  // callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
+                // callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
 
                 child: Container(
-                  child:  _buildContainersCard(
+                  child: _buildContainersCard(
                     context,
                     staffData: executive,
                     section: executive.section,
@@ -793,25 +867,23 @@ class RouteDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ));
-
-        },),
-
+        },
+      ),
     );
   }
 
-
-  Widget _buildDriverContent(BuildContext context,) {
+  Widget _buildDriverContent(
+    BuildContext context,
+  ) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
     final driver = Provider.of<DriverProvider>(context);
-
 
     if (managerProvider.driverForRoute.isEmpty) {
       return Center(child: Text('No driver found for this route'));
     }
 
     return _buildOptimizedSection(
-      child:
-      ListView.builder(
+      child: ListView.builder(
         itemCount: managerProvider.driverForRoute.length,
         shrinkWrap: true,
         physics: const ScrollPhysics(),
@@ -819,37 +891,43 @@ class RouteDetailsScreen extends StatelessWidget {
           final executive = managerProvider.driverForRoute[index];
           return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
-
               child: InkWell(
-                onTap: () async{
-                  final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                  provider.fetchDailyClosingStatus(executive.staffRouteId.first,executive.staffRegionId);
+                onTap: () async {
+                  final provider = Provider.of<SalesManagerMainProvider>(
+                      context,
+                      listen: false);
+                  provider.fetchDailyClosingStatus(
+                      executive.staffRouteId.first, executive.staffRegionId);
                   provider.fetchAccountClosingStatusSalesMen(executive.staffId);
 
                   driver.fetchDriverStatus(executive.staffRouteId.first);
-                  driver.getDamageDataForSalesManager(executive.staffRouteId.first);
+                  driver.getDamageDataForSalesManager(
+                      executive.staffRouteId.first);
                   String routeStr = "";
-                  int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
+                  int damagedCount = await managerProvider
+                      .fetchDamagedBottlesCount(routeNumber);
 
-                  if (executive.staffRoute != null && executive.staffRoute.isNotEmpty) {
+                  if (executive.staffRoute != null &&
+                      executive.staffRoute.isNotEmpty) {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
                   // managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
-                  callNext(SaleExecutiveForRoute(
-                    userId: addedById,
-                    executive: executive,
-                    isDriver: true,
-                    route: routeStr,
-                    damageCount: damagedCount,
-                    regionId: regionId,
-                      routeId:executive.staffRouteId.first,
-                    staffId: executive.staffId??'',
-
-                  ), context);
+                  callNext(
+                      SaleExecutiveForRoute(
+                        userId: addedById,
+                        executive: executive,
+                        isDriver: true,
+                        route: routeStr,
+                        damageCount: damagedCount,
+                        regionId: regionId,
+                        routeId: executive.staffRouteId.first,
+                        staffId: executive.staffId ?? '',
+                      ),
+                      context);
                 },
                 child: Container(
-                  child:  _buildContainersCard(
+                  child: _buildContainersCard(
                     context,
                     staffData: executive,
                     section: "",
@@ -859,13 +937,10 @@ class RouteDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ));
-
-        },),
-
+        },
+      ),
     );
   }
-
-
 
   Widget _buildCalendarContainer() {
     return Container(
@@ -874,7 +949,9 @@ class RouteDetailsScreen extends StatelessWidget {
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(12),
       ),
-      child:  HorizontalCalendar( routeNumber: routeNumber,),
+      child: HorizontalCalendar(
+        routeNumber: routeNumber,
+      ),
     );
   }
 
@@ -1002,13 +1079,14 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContainersCard(BuildContext context,{
+  Widget _buildContainersCard(
+    BuildContext context, {
     required StaffDetailsClass staffData,
     required MemoryImage? executiveMemoryImage,
     required String personName,
     required String type,
     required String section,
-      }) {
+  }) {
     final width = MediaQuery.of(context).size.width;
 
     return Container(
@@ -1028,21 +1106,20 @@ class RouteDetailsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(17),
                   color: Colors.grey[300], // Background color
                 ),
-          child: executiveMemoryImage != null
-              ? Image(
-            image: executiveMemoryImage,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              print("MemoryImage error: $error");
-              return _buildDefaultImage();
-            },
-
-                )
+                child: executiveMemoryImage != null
+                    ? Image(
+                        image: executiveMemoryImage,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          print("MemoryImage error: $error");
+                          return _buildDefaultImage();
+                        },
+                      )
                     : const Icon(
-                  Icons.account_circle,
-                  size: 50,
-                  color: Colors.grey,
-                ),
+                        Icons.account_circle,
+                        size: 50,
+                        color: Colors.grey,
+                      ),
               ),
               sizedBoxWT5,
               Expanded(
@@ -1058,14 +1135,14 @@ class RouteDetailsScreen extends StatelessWidget {
                           fontweight: FontWeight.w500,
                           color: black1111,
                         ),
-
-                        type=="SalesMan"?   Text_Widget(
-                          text: section,
-                          fontSize: 14,
-                          fontweight: FontWeight.w500,
-                          color: black1111,
-                        ):SizedBox(),
-
+                        type == "SalesMan"
+                            ? Text_Widget(
+                                text: section,
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: black1111,
+                              )
+                            : SizedBox(),
                       ],
                     ),
                     Row(
@@ -1098,14 +1175,14 @@ class RouteDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT3,
-                               Text_Widget(
+                              Text_Widget(
                                 text: staffData.staffPhoneNumber,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
                                 color: grey5454,
                               ),
                               sizedBoxWT3,
-                               Text_Widget(
+                              Text_Widget(
                                 text: staffData.staffEmiratesId,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
@@ -1117,58 +1194,69 @@ class RouteDetailsScreen extends StatelessWidget {
                         // sizedBoxHT20,
                         Consumer<SalesManagerHomeScreenProvider>(
                             builder: (context1, value1, child) {
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 0.0,horizontal: 20),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 0.0, horizontal: 20),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    print('map Button clicked');
+                                    final double latitude = double.tryParse(
+                                            staffData.stafflatitude
+                                                .toString()) ??
+                                        0.0;
+                                    final double longitude = double.tryParse(
+                                            staffData.stafflongitude
+                                                .toString()) ??
+                                        0.0;
 
-                                  children: [
-                                    sizedBoxWT10,
-                                    InkWell(
-                                      onTap: () {
-                                        print('map Button clicked');
-                                        final double latitude = double.tryParse(staffData.stafflatitude.toString()) ?? 0.0;
-                                        final double longitude = double.tryParse(staffData.stafflongitude.toString()) ?? 0.0;
-
-                                        launchMaps(latitude, longitude);
-                                      },
-                                      child: Image.asset(
-                                        'assets/mapButton.png',
-                                        scale: 3,
-                                      ),
-                                    ),
-                                    SizedBox(width: 10,),
-                                    InkWell(
-                                      onTap: () {
-                                        whatsappLaunch(number:staffData.staffPhoneNumber, message: '');
-                                      },
-                                      child: Image.asset(
-                                        'assets/whatsAppButton.png',
-                                        scale: 3,
-                                      ),
-                                    ),
-                                    SizedBox(width: 10,),
-                                    InkWell(
-                                      onTap: () {
-                                        launchUrl(Uri.parse("tel://${staffData.staffPhoneNumber}"));
-                                      },
-                                      child: Image.asset(
-                                        'assets/callButton.png',
-                                        scale: 2.8,
-                                      ),
-                                    ),
-                                  ],
+                                    launchMaps(latitude, longitude);
+                                  },
+                                  child: Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 3,
+                                  ),
                                 ),
-                              );
-                            }),
+                                SizedBox(
+                                  width: 10,
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    whatsappLaunch(
+                                        number: staffData.staffPhoneNumber,
+                                        message: '');
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 3,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 10,
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    launchUrl(Uri.parse(
+                                        "tel://${staffData.staffPhoneNumber}"));
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.8,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                       ],
                     ),
-
                   ],
                 ),
               ),
-
             ],
           ),
 
@@ -1268,9 +1356,11 @@ class RouteDetailsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(  // 👈 Wrap your Left side inside Flexible
+              Flexible(
+                // 👈 Wrap your Left side inside Flexible
                 child: Container(
-                  padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                  padding: const EdgeInsets.only(
+                      top: 1, left: 6, right: 6, bottom: 1),
                   decoration: const BoxDecoration(
                     borderRadius: BorderRadius.only(
                       topRight: Radius.circular(26),
@@ -1287,48 +1377,52 @@ class RouteDetailsScreen extends StatelessWidget {
                         color: blue2C3F,
                       ),
                       sizedBoxWT5,
-                      Expanded(  // 👈 Important: Expanded here for routes to scroll if needed
+                      Expanded(
+                        // 👈 Important: Expanded here for routes to scroll if needed
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: staffData.staffRoute.isNotEmpty
                                 ? staffData.staffRoute.map((route) {
-                              return Padding(
-                                padding: const EdgeInsets.only(left: 5),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: route,
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList()
+                                    return Padding(
+                                      padding: const EdgeInsets.only(left: 5),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(18),
+                                        ),
+                                        child: Center(
+                                          child: Text_Widget(
+                                            text: route,
+                                            fontSize: 12,
+                                            fontweight: FontWeight.w400,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList()
                                 : [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: 'None',
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              )
-                            ],
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text: 'None',
+                                          fontSize: 12,
+                                          fontweight: FontWeight.w400,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    )
+                                  ],
                           ),
                         ),
                       ),
@@ -1339,7 +1433,6 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxWT5, // Optional, small space after
             ],
           )
-
         ],
       ),
     );
@@ -1348,9 +1441,7 @@ class RouteDetailsScreen extends StatelessWidget {
   Widget _buildTitleHeader({
     required String title,
     required VoidCallback onTap,
-
     required Color backgroundColor,
-
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1387,11 +1478,9 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-
-
   Widget _buildProgressBarItem(double width, int index, MainProvider provider) {
     final progressBarItem = provider.progressBarsForRoute[index];
-    List<String> percentText = ['60','182','560','40'];
+    List<String> percentText = ['60', '182', '560', '40'];
 
     return Container(
       width: width,
@@ -1403,9 +1492,7 @@ class RouteDetailsScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          SizedBox(
-              width: width/5,
-              child: _buildItemIcon(index)),
+          SizedBox(width: width / 5, child: _buildItemIcon(index)),
           const SizedBox(width: 5),
           Expanded(child: _buildProgressBar(width, progressBarItem)),
           const SizedBox(width: 5),
@@ -1417,30 +1504,10 @@ class RouteDetailsScreen extends StatelessWidget {
 
   Widget _buildItemIcon(int index) {
     final iconDetails = [
-      (
-      "assets/images/buildings.png",
-      "Buildings",
-      4.0,
-      blue8ED0
-      ),
-      (
-      "assets/images/user-group.png",
-      "Customers",
-      3.8,
-      blue8ED0
-      ),
-      (
-      "assets/images/waterbottle.png",
-      "Bottles",
-      4.0,
-      blue8ED0
-      ),
-      (
-      "assets/images/orderbox.png",
-      "Phone Orders",
-      4.0,
-      blue8ED0
-      )
+      ("assets/images/buildings.png", "Buildings", 4.0, blue8ED0),
+      ("assets/images/user-group.png", "Customers", 3.8, blue8ED0),
+      ("assets/images/waterbottle.png", "Bottles", 4.0, blue8ED0),
+      ("assets/images/orderbox.png", "Phone Orders", 4.0, blue8ED0)
     ];
 
     final details = iconDetails[index];
@@ -1481,7 +1548,8 @@ class RouteDetailsScreen extends StatelessWidget {
             _buildProgressSection(
               progressBarItem.percentage1.toInt(),
               green34C7,
-              isLeftRounded: progressBarItem.percentage2 == 0 && progressBarItem.percentage3 == 0,
+              isLeftRounded: progressBarItem.percentage2 == 0 &&
+                  progressBarItem.percentage3 == 0,
             ),
             _buildProgressSection(
               progressBarItem.percentage2.toInt(),
@@ -1490,7 +1558,8 @@ class RouteDetailsScreen extends StatelessWidget {
             _buildProgressSection(
               progressBarItem.percentage3.toInt(),
               blue32AD,
-              isRightRounded: progressBarItem.percentage1 == 0 && progressBarItem.percentage2 == 0,
+              isRightRounded: progressBarItem.percentage1 == 0 &&
+                  progressBarItem.percentage2 == 0,
             ),
           ],
         ),
@@ -1498,12 +1567,8 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressSection(
-      int percentage,
-      Color color,
-      {bool isLeftRounded = false,
-        bool isRightRounded = false}
-      ) {
+  Widget _buildProgressSection(int percentage, Color color,
+      {bool isLeftRounded = false, bool isRightRounded = false}) {
     return Expanded(
       flex: percentage,
       child: Container(
@@ -1517,19 +1582,19 @@ class RouteDetailsScreen extends StatelessWidget {
         ),
         child: percentage != 0
             ? Padding(
-          padding: const EdgeInsets.only(left: 3),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              percentage.toString(),
-              style: GoogleFonts.inter(
-                color: whiteFFFF,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        )
+                padding: const EdgeInsets.only(left: 3),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    percentage.toString(),
+                    style: GoogleFonts.inter(
+                      color: whiteFFFF,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              )
             : const SizedBox(),
       ),
     );
@@ -1571,7 +1636,8 @@ class RouteDetailsScreen extends StatelessWidget {
         InkWell(
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
+            padding:
+                const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(30),
               color: blueDBF3,
@@ -1579,9 +1645,18 @@ class RouteDetailsScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                  Image.asset('assets/images/buildingSettings.png',scale: 4,color: blue3F9D,),
+                Image.asset(
+                  'assets/images/buildingSettings.png',
+                  scale: 4,
+                  color: blue3F9D,
+                ),
                 const SizedBox(width: 3),
-                Text_Widget(text: 'Building Settings', fontSize: 14, fontweight: wt500,color: blue3F9D,),
+                Text_Widget(
+                  text: 'Building Settings',
+                  fontSize: 14,
+                  fontweight: wt500,
+                  color: blue3F9D,
+                ),
               ],
             ),
           ),
@@ -1591,7 +1666,8 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 }
 
-Widget _buildContainersCard(BuildContext context, {
+Widget _buildContainersCard(
+  BuildContext context, {
   required List<String> routeNumbers,
   required String personImage,
   required String personName,
@@ -1711,7 +1787,8 @@ Widget _buildContainersCard(BuildContext context, {
         Row(
           children: [
             Container(
-              padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+              padding:
+                  const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.only(
                   topRight: Radius.circular(26),
@@ -1737,7 +1814,8 @@ Widget _buildContainersCard(BuildContext context, {
                         return Padding(
                           padding: const EdgeInsets.only(left: 5),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(18),
@@ -1766,7 +1844,6 @@ Widget _buildContainersCard(BuildContext context, {
     ),
   );
 }
-
 
 // Assume this is part of HorizontalCalendar widget ....
 
@@ -1810,35 +1887,40 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
     });
   }
 
-
   void _scrollToCurrentDate() {
     if (!_isInitialScroll) return;
     List<DateTime> dateList = generateDateList(currentMonth);
     int currentIndex = dateList.indexWhere((date) =>
-    date.day == selectedDate.day &&
+        date.day == selectedDate.day &&
         date.month == selectedDate.month &&
         date.year == selectedDate.year);
     if (currentIndex != -1) {
-      double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
-      _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
+      double scrollTo =
+          (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+      _scrollController.jumpTo(
+          scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
     }
     _isInitialScroll = false;
   }
 
   String? _getEffectiveRouteNumber() {
-    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-
+    final managerProvider =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     String? routeNumber = widget.routeNumber ??
-        (managerProvider.routeNumber.isNotEmpty ? managerProvider.routeNumber[0] : null);
+        (managerProvider.routeNumber.isNotEmpty
+            ? managerProvider.routeNumber[0]
+            : null);
 
-
-    return (routeNumber != null && routeNumber != "Select Route") ? routeNumber : null;
+    return (routeNumber != null && routeNumber != "Select Route")
+        ? routeNumber
+        : null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    final managerProvider =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
     List<DateTime> dateList = generateDateList(currentMonth);
 
     return Column(
@@ -1852,7 +1934,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 icon: const Icon(Icons.arrow_back_ios, size: 12),
                 onPressed: () {
                   setState(() {
-                    currentMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+                    currentMonth =
+                        DateTime(currentMonth.year, currentMonth.month - 1);
                   });
                 },
               ),
@@ -1865,7 +1948,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 icon: const Icon(Icons.arrow_forward_ios, size: 12),
                 onPressed: () {
                   setState(() {
-                    currentMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+                    currentMonth =
+                        DateTime(currentMonth.year, currentMonth.month + 1);
                   });
                 },
               ),
@@ -1887,41 +1971,39 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                   date.month == DateTime.now().month &&
                   date.year == DateTime.now().year;
 
-              final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+              final today = DateTime(DateTime.now().year, DateTime.now().month,
+                  DateTime.now().day);
               bool isPastOrToday = date.compareTo(today) <= 0;
               bool isFuture = date.compareTo(today) > 0;
 
               return GestureDetector(
-
                 onTap: isPastOrToday
                     ? () async {
-                  setState(() {
-                    selectedDate = date;
-                  });
-                  managerProvider.setSelectedDate(date);
+                        setState(() {
+                          selectedDate = date;
+                        });
+                        managerProvider.setSelectedDate(date);
 
-                  String? routeNumber = _getEffectiveRouteNumber();
+                        String? routeNumber = _getEffectiveRouteNumber();
 
-                  if (routeNumber != null) {
-                    print('Loading data for route: $routeNumber, date: $selectedDate');
+                        if (routeNumber != null) {
+                          print(
+                              'Loading data for route: $routeNumber, date: $selectedDate');
 
+                          DateTime startDate =
+                              DateTime(date.year, date.month, date.day);
+                          DateTime endDate = DateTime(
+                              date.year, date.month, date.day, 23, 59, 59);
 
-                    DateTime startDate = DateTime(date.year, date.month, date.day);
-                    DateTime endDate = DateTime(date.year, date.month, date.day, 23, 59, 59);
-
-                    await managerProvider.fetchTodayDeliveriesCount(
-                      '',
-                        routeNumber,
-                        startDate,
-                        endDate
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('route not fetch ..')),
-                    );
-                    print('No route selected or invalid route');
-                  }
-                }
+                          await managerProvider.fetchTodayDeliveriesCount(
+                              '', routeNumber, startDate, endDate);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('route not fetch ..')),
+                          );
+                          print('No route selected or invalid route');
+                        }
+                      }
                     : null,
                 child: Container(
                   width: 60,
@@ -1931,8 +2013,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                       colors: isSelected
                           ? [blueE9FF, blueFAFC, whiteFFFF]
                           : isToday
-                          ? [blueE9FF.withOpacity(0.5), blueFAFC.withOpacity(0.5), whiteFFFF]
-                          : [transparent, transparent],
+                              ? [
+                                  blueE9FF.withOpacity(0.5),
+                                  blueFAFC.withOpacity(0.5),
+                                  whiteFFFF
+                                ]
+                              : [transparent, transparent],
                       begin: FractionalOffset.bottomCenter,
                       end: FractionalOffset.topCenter,
                     ),
@@ -1948,11 +2034,13 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                           color: isSelected
                               ? blue3F9D
                               : isToday
-                              ? blue3F9D.withOpacity(0.7)
-                              : isFuture
-                              ? Colors.grey.withOpacity(0.5)  // Future dates are grayed out
-                              : Colors.black,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                  ? blue3F9D.withOpacity(0.7)
+                                  : isFuture
+                                      ? Colors.grey.withOpacity(
+                                          0.5) // Future dates are grayed out
+                                      : Colors.black,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                       Text(
@@ -1962,10 +2050,11 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                           color: isSelected
                               ? blue3F9D
                               : isToday
-                              ? blue3F9D.withOpacity(0.7)
-                              : isFuture
-                              ? Colors.grey.withOpacity(0.5)  // Future dates are grayed out
-                              : Colors.black,
+                                  ? blue3F9D.withOpacity(0.7)
+                                  : isFuture
+                                      ? Colors.grey.withOpacity(
+                                          0.5) // Future dates are grayed out
+                                      : Colors.black,
                         ),
                       ),
                       if (isSelected)
@@ -1990,7 +2079,6 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   }
 }
 
-
 class PendingDetailsCardWidget extends StatelessWidget {
   final String locationName;
   final String bottleCount;
@@ -2004,18 +2092,19 @@ class PendingDetailsCardWidget extends StatelessWidget {
   String addedByName;
   String addedByPhone;
 
-  PendingDetailsCardWidget({
-    super.key,
-    required this.locationName,
-    required this.bottleCount,
-    required this.showDeliveryButton,
-    required this.showFloorToggleButton,
-    this.shareToDriveButtonName,
-    this.shareToDriveButtonColor,
-    this.shareToDriveButtonTextColor,
-    this.shareToDriveButtonIconColor,
-    required this.addedById,required this.addedByName,required this.addedByPhone
-  });
+  PendingDetailsCardWidget(
+      {super.key,
+      required this.locationName,
+      required this.bottleCount,
+      required this.showDeliveryButton,
+      required this.showFloorToggleButton,
+      this.shareToDriveButtonName,
+      this.shareToDriveButtonColor,
+      this.shareToDriveButtonTextColor,
+      this.shareToDriveButtonIconColor,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -2158,18 +2247,20 @@ class PendingDetailsCardWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,orders: [],),
+          if (controller.isDropdownOpen(index))
+            OrderCardList(
+              addedByPhone: addedByPhone,
+              addedById: addedById,
+              addedByName: addedByName,
+              orders: [],
+            ),
         ],
       ),
     );
   }
 
-
-
-
-
-  Widget _buildDeliveryButton(double width, double height,
-      BuildContext context) {
+  Widget _buildDeliveryButton(
+      double width, double height, BuildContext context) {
     return InkWell(
       onTap: () {
         if (shareToDriveButtonName == "Change Day or Route") {
@@ -2193,7 +2284,6 @@ class PendingDetailsCardWidget extends StatelessWidget {
               color: shareToDriveButtonIconColor ?? blue3F9D,
               scale: 3,
             ),
-
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: Text(
@@ -2289,7 +2379,6 @@ class PendingDetailsCardWidget extends StatelessWidget {
   }
 }
 
-
 class MultiSegmentLinearIndicatorCustom extends StatefulWidget {
   final double width;
   final double lineHeight;
@@ -2339,19 +2428,16 @@ class _MultiSegmentLinearIndicatorCustomState
   }
 
   List<SegmentLinearIndicatorCustom> get _normSegments {
-    final total = widget.segments.fold<double>(
-        0.0, (sum, s) => sum + s.percent);
+    final total =
+        widget.segments.fold<double>(0.0, (sum, s) => sum + s.percent);
 
     if (total == 0) {
       // avoid /0
-      return widget.segments
-          .map((s) => s.copyWith(percent: 0))
-          .toList();
+      return widget.segments.map((s) => s.copyWith(percent: 0)).toList();
     }
 
     return widget.segments
-        .map((s) =>
-        s.copyWith(percent: s.percent / total))
+        .map((s) => s.copyWith(percent: s.percent / total))
         .toList();
   }
 
@@ -2402,12 +2488,11 @@ class _MultiSegmentLinearIndicatorCustomState
     });
   }
 
-
   /// --------  Build labels  ------------------------------------------------
 
   Widget _buildPercentageLabels(List<SegmentLinearIndicatorCustom> segs) {
-    return Stack(alignment: Alignment.center,
-        children: _buildPercentagePositions(segs));
+    return Stack(
+        alignment: Alignment.center, children: _buildPercentagePositions(segs));
   }
 
   // List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
@@ -2440,7 +2525,8 @@ class _MultiSegmentLinearIndicatorCustomState
   //   return labels;
   // }
 
-  List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
+  List<Widget> _buildPercentagePositions(
+      List<SegmentLinearIndicatorCustom> segs) {
     List<Widget> labels = [];
     double left = 0;
 
@@ -2456,12 +2542,15 @@ class _MultiSegmentLinearIndicatorCustomState
 
       // Ensure text stays within bounds
       double textPosition = centerPos;
-      if (textPosition < 10) textPosition = 10; // Keep text from going too far left
-      if (textPosition > widget.width - 10) textPosition = widget.width - 10; // Keep text from going too far right
+      if (textPosition < 10)
+        textPosition = 10; // Keep text from going too far left
+      if (textPosition > widget.width - 10)
+        textPosition = widget.width - 10; // Keep text from going too far right
 
       labels.add(Positioned(
         top: 0,
-        left: textPosition - 10, // Center around the position with some adjustment
+        left: textPosition -
+            10, // Center around the position with some adjustment
         width: 20, // Fixed width for the text container
         height: 20,
         child: Center(
@@ -2482,7 +2571,6 @@ class _MultiSegmentLinearIndicatorCustomState
     return labels;
   }
 }
-
 
 class SegmentLinearIndicatorCustom {
   final double percent;
@@ -2506,6 +2594,7 @@ class SegmentLinearIndicatorCustom {
         color: color ?? this.color,
       );
 }
+
 Widget _buildDefaultImage() {
   return Image.asset(
     'assets/images/personimg.png',

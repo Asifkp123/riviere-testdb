@@ -28359,6 +28359,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CANCELLED_REASON': cancellationReason,
       'CANCELLED_STAFF': agentName.isNotEmpty ? agentName : "Staff",
       'CANCELLED_STAFF_ID': agentID,
+      'CANCELLED_STAFF_TYPE': agentDesignation.isNotEmpty ? agentDesignation : "Customer Care",
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? customerData['CLASSIFICATION'] ?? '',
     };
     await db.collection('CANCELLED_DSR').doc(billId).set(cancelledDsrMap);

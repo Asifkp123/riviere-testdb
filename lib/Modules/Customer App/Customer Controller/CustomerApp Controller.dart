@@ -4481,6 +4481,7 @@ class CustomerProvider extends ChangeNotifier {
         'SERVICE_DAY': customerData.serviceDay,
         'CANCELLED_REASON': reason,
         'CANCELLED_STAFF': "Customer",
+        'CANCELLED_STAFF_TYPE': "Customer",
         'CUSTOMER_CATEGORY': customerData.classification,
       };
 
