@@ -4697,7 +4697,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerDetails.weeklyConsumption.toString();
     enquiryCustomerCurrentPrizeCt.text =
         customerDetails.currentPrice.toString();
-    enquiryCustomerWaterPriceCt.text = customerDetails.customerPrice.toString();
+    if (customerDetails.customerPrice > 0.0) {
+      enquiryCustomerWaterPriceCt.text = customerDetails.customerPrice.toString();
+    } else if (regionWaterPrice > 0.0) {
+      enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
+    } else {
+      enquiryCustomerWaterPriceCt.text = "0.0";
+    }
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
@@ -22250,19 +22256,30 @@ class SalesExecutiveProvider with ChangeNotifier {
         Map<String, dynamic>? data =
             regionPriceDoc.data() as Map<String, dynamic>?;
 
-        double waterPrice = (data?["WATER_PRICE"] ?? 0).toDouble();
-        regionWaterPrice = waterPrice;
-        enquiryCustomerWaterPriceCt.text = waterPrice.toString();
+        double waterPriceVal = (data?["WATER_PRICE"] ?? 0).toDouble();
+        regionWaterPrice = waterPriceVal;
+        waterPrice = waterPriceVal;
+
+        double bottlePrice = (data?["BOTTLE_PRICE"] ?? 0).toDouble();
+        fiveGallonBottlePrice = bottlePrice;
+
+        enquiryCustomerWaterPriceCt.text = waterPriceVal.toString();
         notifyListeners();
       } else {
         enquiryCustomerWaterPriceCt.clear();
+        fiveGallonBottlePrice = 0.0;
+        waterPrice = 0.0;
+        notifyListeners();
       }
-      print("Fetched water price for region $regionName: $regionWaterPrice");
+      print("Fetched water price for region $regionName: $regionWaterPrice, bottle price: $fiveGallonBottlePrice");
       print(
           "Fetched water price for region controller .... $regionName: $enquiryCustomerWaterPriceCt");
     } catch (e) {
       print("Error fetching water price: $e");
       enquiryCustomerWaterPriceCt.clear();
+      fiveGallonBottlePrice = 0.0;
+      waterPrice = 0.0;
+      notifyListeners();
     }
   }
 

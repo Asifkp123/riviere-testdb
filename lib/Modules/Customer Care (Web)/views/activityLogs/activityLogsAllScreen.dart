@@ -225,8 +225,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
 
                                                   var activity = tValue
                                                       .activityLogsList[index];
-                                                  final status =
-                                                  activity.correspondedStatus.trim().toLowerCase();
+                                                  final status = _getStatusText(activity).trim().toLowerCase();
 
                                                   Color colorRow = index.isEven
                                                       ? Colors.white

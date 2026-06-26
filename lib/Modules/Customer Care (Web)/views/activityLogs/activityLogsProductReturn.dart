@@ -256,7 +256,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     .activityLogsList[index];
 
                                                 final status =
-                                                activity.correspondedStatus.trim().toLowerCase();
+                                                activity.returnStatus.trim().toLowerCase();
                                                 Color colorRow = index.isEven
                                                     ? Colors.white
                                                     : whiteF4F4;

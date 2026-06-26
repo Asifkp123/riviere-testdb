@@ -732,22 +732,54 @@ class CustomerDetailsModel {
     print(map["EXTRA_FOC_REQUEST_STATUS"]);
     print(map["TOTAL_BILL_AMOUNT"]);
     print("fwjbhbghjfsbgfh");
-    List<FollowUpHistoryModel> followUpHistory = [
-      FollowUpHistoryModel(
-        'Initial contact made. Customer interested in our service',
-        DateTime.now(),
-        DateTime.now(),
-      )
-    ];
+    List<FollowUpHistoryModel> followUpHistory = [];
+    String initialRemark = map['REMARKS']?.toString() ?? '';
+    if (initialRemark.isEmpty) {
+      initialRemark = 'Nil';
+    }
+
+    DateTime addedDate = DateTime.now();
+    if (map['ADDED_DATE'] != null) {
+      if (map['ADDED_DATE'] is Timestamp) {
+        addedDate = (map['ADDED_DATE'] as Timestamp).toDate();
+      } else if (map['ADDED_DATE'] is int) {
+        addedDate = DateTime.fromMillisecondsSinceEpoch(map['ADDED_DATE']);
+      }
+    }
+
+    DateTime followUpDate = addedDate.add(const Duration(days: 7));
+    if (map['FOLLOW_UP_DATE'] != null) {
+      if (map['FOLLOW_UP_DATE'] is Timestamp) {
+        followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
+      } else if (map['FOLLOW_UP_DATE'] is int) {
+        followUpDate = DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE']);
+      }
+    }
+
     if (map['FOLLOWUP_HISTORY'] != null) {
       try {
         followUpHistory =
             (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
           final itemMap = item as Map<String, dynamic>;
+          
+          DateTime dateVal = DateTime.now();
+          if (itemMap['DATE'] != null) {
+            dateVal = itemMap['DATE'] is Timestamp 
+                ? (itemMap['DATE'] as Timestamp).toDate() 
+                : DateTime.fromMillisecondsSinceEpoch(itemMap['DATE'] as int);
+          }
+          
+          DateTime addedDateVal = DateTime.now();
+          if (itemMap['ADDED_DATE'] != null) {
+            addedDateVal = itemMap['ADDED_DATE'] is Timestamp 
+                ? (itemMap['ADDED_DATE'] as Timestamp).toDate() 
+                : DateTime.fromMillisecondsSinceEpoch(itemMap['ADDED_DATE'] as int);
+          }
+
           return FollowUpHistoryModel(
             itemMap['REMARKS'] ?? '',
-            (itemMap['DATE'] as Timestamp).toDate(),
-            (itemMap['ADDED_DATE'] as Timestamp).toDate(),
+            dateVal,
+            addedDateVal,
           );
         }).toList();
         followUpHistory.sort((b, a) => a.addedDate.compareTo(b.addedDate));
@@ -755,6 +787,16 @@ class CustomerDetailsModel {
         print('Error parsing FOLLOWUP_HISTORY: $e');
         followUpHistory = [];
       }
+    }
+
+    if (followUpHistory.isEmpty) {
+      followUpHistory = [
+        FollowUpHistoryModel(
+          initialRemark,
+          followUpDate,
+          addedDate,
+        )
+      ];
     }
 
     FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(

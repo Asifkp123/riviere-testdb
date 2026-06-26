@@ -2448,6 +2448,7 @@ class TaskListItem extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
 
+
                 // Time
                 // SvgPicture.asset(
                 //   'assets/icons/timeHalfPassIcon.svg',

@@ -16365,6 +16365,9 @@ print("routeForStockCalculation");
             "SHIFT_LOCATION",
             "OTHERCALL",
             "PRODUCT RETURN",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
             "Other",
           ])
           .where("REGION_ID", isEqualTo: regionId)
