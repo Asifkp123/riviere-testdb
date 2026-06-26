@@ -194,7 +194,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
           }
           
           // Additional wait to ensure notifyListeners has been called and regionList is stable
-          await Future.delayed(const Duration(milliseconds: 300));
+          // await Future.delayed(const Duration(milliseconds: 300));
           
           // Find and select the region in the list
           bool regionFound = false;
@@ -2192,6 +2192,13 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   void _showBuildingNameBottomSheet(BuildContext context, CustomerCareWebMainProvider provider) {
     TextEditingController searchController = TextEditingController();
     searchController.text = provider.buildingNameShiftCustomerController.text;
+    final ScrollController scrollController = ScrollController();
+    // scrollController.addListener(() {
+    //   if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
+    //     final selectedRegion = provider.regionName ?? '';
+    //     provider.fetchMoreBuildings(selectedRegion);
+    //   }
+    // });
 
     showModalBottomSheet(
       context: context,
@@ -2199,8 +2206,23 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
       builder: (context) {
+        StateSetter? sheetSetState;
         return StatefulBuilder(
           builder: (context, setState) {
+            sheetSetState = setState;
+
+
+            if (!scrollController.hasListeners) {
+              scrollController.addListener(() {
+                if (scrollController.position.pixels >=
+                    scrollController.position.maxScrollExtent - 200) {
+                  provider.fetchMoreBuildings(provider.regionName ?? '').then((_) {
+                    sheetSetState?.call(() {});
+                  });
+                }
+              });
+            }
+
             final filteredList = provider.buildingList
                 .where((building) => building.buildingName
                     .toLowerCase()
@@ -2303,11 +2325,20 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                       Expanded(
                         child: filteredList.isNotEmpty
                             ? ListView.separated(
-                                itemCount: filteredList.length,
-                                padding: const EdgeInsets.only(bottom: 15),
-                                separatorBuilder: (_, index) =>
-                                    const Divider(height: 1),
-                                itemBuilder: (_, index) {
+                          controller: scrollController, 
+                          itemCount: filteredList.length + 1,
+                          padding: const EdgeInsets.only(bottom: 15),
+                          separatorBuilder: (_, index) => const Divider(height: 1),
+                          itemBuilder: (_, index) {
+                            
+                            if (index == filteredList.length) {
+                              return provider.hasMoreBuildings
+                                  ? const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Center(child: CircularProgressIndicator()),
+                              )
+                                  : const SizedBox.shrink();
+                            }
                                   var item = filteredList[index];
                                   bool isSelected = provider.buildingNameShiftCustomerController.text == item.buildingName;
                                   return InkWell(
@@ -2364,6 +2395,13 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   void _showBuildingNumberBottomSheet(BuildContext context, CustomerCareWebMainProvider provider) {
     TextEditingController searchController = TextEditingController();
     searchController.text = provider.buildingNumberShiftCustomerController.text;
+    final ScrollController scrollController = ScrollController();
+    // scrollController.addListener(() {
+    //   if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 50) {
+    //     final selectedRegion = provider.regionName ?? '';
+    //     provider.fetchMoreBuildings(selectedRegion);
+    //   }
+    // });
 
     showModalBottomSheet(
       context: context,
@@ -2371,8 +2409,22 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
       builder: (context) {
+        StateSetter? sheetSetState;
         return StatefulBuilder(
           builder: (context, setState) {
+            sheetSetState = setState;
+
+
+            if (!scrollController.hasListeners) {
+              scrollController.addListener(() {
+                if (scrollController.position.pixels >=
+                    scrollController.position.maxScrollExtent - 200) {
+                  provider.fetchMoreBuildings(provider.regionName ?? '').then((_) {
+                    sheetSetState?.call(() {});
+                  });
+                }
+              });
+            }
             final filteredList = provider.buildingList
                 .where((building) => building.buildingNumber
                     .toLowerCase()
@@ -2475,11 +2527,20 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                       Expanded(
                         child: filteredList.isNotEmpty
                             ? ListView.separated(
-                                itemCount: filteredList.length,
-                                padding: const EdgeInsets.only(bottom: 15),
-                                separatorBuilder: (_, index) =>
-                                    const Divider(height: 1),
-                                itemBuilder: (_, index) {
+                          controller: scrollController,
+                          itemCount: filteredList.length + 1,
+                          padding: const EdgeInsets.only(bottom: 15),
+                          separatorBuilder: (_, index) => const Divider(height: 1),
+                          itemBuilder: (_, index) {
+
+                            if (index == filteredList.length) {
+                              return provider.hasMoreBuildings
+                                  ? const Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Center(child: CircularProgressIndicator()),
+                              )
+                                  : const SizedBox.shrink();
+                            }
                                   var item = filteredList[index];
                                   bool isSelected = provider.buildingNumberShiftCustomerController.text == item.buildingNumber;
                                   return InkWell(

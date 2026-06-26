@@ -1287,56 +1287,111 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               ),
                                             ),
                                             const SizedBox(width: 10),
+                                            // Expanded(
+                                            //   child: ElevatedButton(
+                                            //     onPressed: () {
+                                            //       showDialog(
+                                            //         context: context,
+                                            //         builder: (context) =>
+                                            //             AlertDialog(
+                                            //           title: const Text(
+                                            //               "Accept Task"),
+                                            //           content: const Text(
+                                            //               "Are you sure you want to accept this task?"),
+                                            //           actions: [
+                                            //             TextButton(
+                                            //               onPressed: () =>
+                                            //                   Navigator.pop(
+                                            //                       context),
+                                            //               child: const Text(
+                                            //                   "Cancel"),
+                                            //             ),
+                                            //             TextButton(
+                                            //               onPressed: () {
+                                            //                 Navigator.pop(
+                                            //                     context);
+                                            //                 sPro.updateTicketAcknowledgmentStatus(
+                                            //                     myTicketModelSm
+                                            //                         .docId,
+                                            //                     'ACCEPTED',
+                                            //                     context);
+                                            //               },
+                                            //               child: const Text(
+                                            //                   "Accept",
+                                            //                   style: TextStyle(
+                                            //                       color: Colors
+                                            //                           .green)),
+                                            //             ),
+                                            //           ],
+                                            //         ),
+                                            //       );
+                                            //     },
+                                            //     style: ElevatedButton.styleFrom(
+                                            //       backgroundColor: Colors.green,
+                                            //       shape: RoundedRectangleBorder(
+                                            //         borderRadius:
+                                            //             BorderRadius.circular(
+                                            //                 10),
+                                            //       ),
+                                            //     ),
+                                            //     child: const Text("Accept",
+                                            //         style: TextStyle(
+                                            //             color: Colors.white)),
+                                            //   ),
+                                            // ),
+                                            const SizedBox(width: 10),
+                                            const SizedBox(width: 10),
                                             Expanded(
                                               child: ElevatedButton(
                                                 onPressed: () {
+                                                  final pageContext = context; // ✅ page context store
                                                   showDialog(
-                                                    context: context,
-                                                    builder: (context) =>
+                                                    context: pageContext,
+                                                    builder: (dialogContext) =>
                                                         AlertDialog(
-                                                      title: const Text(
-                                                          "Accept Task"),
-                                                      content: const Text(
-                                                          "Are you sure you want to accept this task?"),
-                                                      actions: [
-                                                        TextButton(
-                                                          onPressed: () =>
-                                                              Navigator.pop(
-                                                                  context),
-                                                          child: const Text(
-                                                              "Cancel"),
+                                                          title: const Text("Accept Task"),
+                                                          content: const Text(
+                                                              "Are you sure you want to accept this task?"),
+                                                          actions: [
+                                                            TextButton(
+                                                              onPressed: () =>
+                                                                  Navigator.pop(dialogContext),
+                                                              child: const Text("Cancel"),
+                                                            ),
+                                                            TextButton(
+                                                              onPressed: () async {
+                                                                Navigator.pop(dialogContext); // alert close
+                                                                showDialog(
+                                                                  context: pageContext, // ✅ page context
+                                                                  barrierDismissible: false,
+                                                                  builder: (_) => Center(
+                                                                    child: Image.asset('assets/loading.gif', scale: 4.5),
+                                                                  ),
+                                                                );
+                                                                try {
+                                                                  await sPro.updateTicketAcknowledgmentStatus(
+                                                                      myTicketModelSm.docId,
+                                                                      'ACCEPTED',
+                                                                      pageContext);
+                                                                } finally {
+                                                                  if (pageContext.mounted) Navigator.pop(pageContext); // ✅ loader close
+                                                                }
+                                                              },
+                                                              child: const Text("Accept",
+                                                                  style: TextStyle(color: Colors.green)),
+                                                            ),
+                                                          ],
                                                         ),
-                                                        TextButton(
-                                                          onPressed: () {
-                                                            Navigator.pop(
-                                                                context);
-                                                            sPro.updateTicketAcknowledgmentStatus(
-                                                                myTicketModelSm
-                                                                    .docId,
-                                                                'ACCEPTED',
-                                                                context);
-                                                          },
-                                                          child: const Text(
-                                                              "Accept",
-                                                              style: TextStyle(
-                                                                  color: Colors
-                                                                      .green)),
-                                                        ),
-                                                      ],
-                                                    ),
                                                   );
                                                 },
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Colors.green,
                                                   shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
+                                                    borderRadius: BorderRadius.circular(10),
                                                   ),
                                                 ),
                                                 child: const Text("Accept",
-                                                    style: TextStyle(
-                                                        color: Colors.white)),
+                                                    style: TextStyle(color: Colors.white)),
                                               ),
                                             ),
                                           ],
@@ -2300,6 +2355,7 @@ class TicketCard extends StatelessWidget {
               if (ticket.callType == "SHIFT_LOCATION" && isPending)
                 InkWell(
                   onTap: () {
+                    print("fsdfdsfsdfsdfsdfsdf");
                     var taskData =
                         CustomerCareTaskClass.fromJson(ticket.toMap());
                     callNext(
