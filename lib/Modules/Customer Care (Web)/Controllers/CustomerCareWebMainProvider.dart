@@ -4508,11 +4508,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ASSIGNED_ROUTE"] = '';
         map["ASSIGNED_ROUTE_ID"] = '';
       }
-      // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
-      map['ASSIGNED_EXECUTIVE_STAFF_ID'] = selectedAgents.isNotEmpty
-          ? selectedAgents.map((a) => a.agentID).toList()
-          : selectedExecutive.map((a) => a.agentID).toList();
-      // map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
+      map['ASSIGNED_EXECUTIVE_STAFF_ID'] = selectedJobRoll.jobRollName == 'Sales Executive'
+          ? selectedExecutive.map((a) => a.agentID).toList()
+          : [];
       map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
           : selectedExecutive.map((a) => a.agentID).toList();
@@ -13917,9 +13915,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ORDER_NUMBER':
         (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
-        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
-            ? selectedAgents.map((a) => a.agentID).toList()
-            : selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedJobRoll.jobRollName == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : [],
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
@@ -15494,10 +15492,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
-        // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
-            ? selectedAgents.map((a) => a.agentID).toList()
-            : selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : [],
 
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
@@ -15733,10 +15730,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_ROUTE': selectedRole == "Route" ? routeNumber : '',
-        'ASSIGNED_EXECUTIVE_STAFF_ID':
-        selectedAgents.map((a) => a.agentID).toList(),
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : [],
+        'ASSIGNED_STAFF_ID': selectedRole == 'Sales Manager'
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedRole == 'Sales Manager'
+            ? selectedAgents.map((a) => a.agentName).toList()
+            : selectedExecutive.map((a) => a.agentName).toList(),
 
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',

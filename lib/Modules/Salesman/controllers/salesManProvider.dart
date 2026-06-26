@@ -15961,6 +15961,9 @@ print("routeForStockCalculation");
     print("RegionId: '$regionId'");
     print("RouteNumber: '$routeNumber'");
     print("FromWhere: '$fromWhere'");
+    print("FromWhere: '$userId'");
+    print("FromWhere: '$userId'");
+
     print("---------------------------------------");
 
     ticketPendingTasks.clear();
@@ -16058,6 +16061,7 @@ print("routeForStockCalculation");
               "CancelAgreement",
               "LostAgreement",
               "NEW CUSTOMER",
+
               "NEW_CONNECTION",
               "ENQUIRY",
               "Quality",
@@ -16209,7 +16213,12 @@ print("routeForStockCalculation");
         }
 
         if (shouldAdd) {
-          tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+          try {
+            tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+          } catch (e, stack) {
+            print("Error parsing pending ticket/task ${doc.id}: $e");
+            print(stack);
+          }
         }
       }
     }
@@ -16247,7 +16256,12 @@ print("routeForStockCalculation");
     final Map<String, TicketModelSm> tempMap = {};
 
     for (var doc in snapshot.docs) {
-      tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
+      try {
+        tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
+      } catch (e, stack) {
+        print("Error parsing shifted location task ${doc.id}: $e");
+        print(stack);
+      }
     }
 
     shiftedLocationTasks = tempMap.values.toList();
@@ -16401,9 +16415,14 @@ print("routeForStockCalculation");
     if (querySnapshot.docs.isNotEmpty) {
       completedAssignedTasksList.clear();
       for (var doc in querySnapshot.docs) {
-        completedAssignedTasksList.add(
-          TicketModelSm.fromMap(doc.data(), doc.id),
-        );
+        try {
+          completedAssignedTasksList.add(
+            TicketModelSm.fromMap(doc.data(), doc.id),
+          );
+        } catch (e, stack) {
+          print("Error parsing completed assigned task ${doc.id}: $e");
+          print(stack);
+        }
       }
     }
 
@@ -16422,9 +16441,14 @@ print("routeForStockCalculation");
 
     if (replacementSnapshot.docs.isNotEmpty) {
       for (var doc in replacementSnapshot.docs) {
-        completedAssignedTasksList.add(
-          TicketModelSm.fromMap(doc.data(), doc.id),
-        );
+        try {
+          completedAssignedTasksList.add(
+            TicketModelSm.fromMap(doc.data(), doc.id),
+          );
+        } catch (e, stack) {
+          print("Error parsing completed replacement task ${doc.id}: $e");
+          print(stack);
+        }
       }
     }
     completedAssignedTasksList

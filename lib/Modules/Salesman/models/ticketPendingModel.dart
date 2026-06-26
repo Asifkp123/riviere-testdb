@@ -190,7 +190,9 @@ class TicketModelSm {
       subIssue: map['SUB_ISSUE']?.toString() ?? '',
       subDetailsIssue: map['SUB_DETAILS_ISSUE']?.toString() ?? '',
       dsrBottles: map['DSR_BOTTLES'] is int ? map['DSR_BOTTLES'] : int.tryParse(map['DSR_BOTTLES']?.toString() ?? '0') ?? 0,
-      customerPrice: (map['CUSTOMER_PRICE'] ?? 0).toDouble(),
+      customerPrice: map['CUSTOMER_PRICE'] is num
+          ? (map['CUSTOMER_PRICE'] as num).toDouble()
+          : double.tryParse(map['CUSTOMER_PRICE']?.toString() ?? '0') ?? 0.0,
       buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
       complaintBrief: map['COMPLAINT_BRIEF']?.toString() ?? '', enquiryId:map['ENQUIRY_ID']?.toString() ?? '',
       customerMessage: map['CUSTOMER_MESSAGE']?.toString() ?? '',
@@ -208,14 +210,12 @@ class TicketModelSm {
       complaintDetails: map['COMPLAINT_DETAILS'] ?? '-',
       complaintId: map['COMPLAINT_ID']?.toString() ?? '-',
       filledFiveGallonBottleId: map['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString() ?? '-',
-      latitude: (map['LATITUDE'] is String
-          ? double.tryParse(map['LATITUDE']) ?? 0.0
-          : map['LATITUDE'] ?? 0.0)
-          .toDouble(),
-      longitude: (map['LONGITUDE'] is String
-          ? double.tryParse(map['LONGITUDE']) ?? 0.0
-          : map['LONGITUDE'] ?? 0.0)
-          .toDouble(),
+      latitude: map['LATITUDE'] is num
+          ? (map['LATITUDE'] as num).toDouble()
+          : double.tryParse(map['LATITUDE']?.toString() ?? '0') ?? 0.0,
+      longitude: map['LONGITUDE'] is num
+          ? (map['LONGITUDE'] as num).toDouble()
+          : double.tryParse(map['LONGITUDE']?.toString() ?? '0') ?? 0.0,
       customerStatus: map['CUSTOMER_STATUS'] ?? '-',
       customerWhatsapp: map['CUSTOMER_WHATSAP']?.toString() ?? '-',
       emailId: map['EMAIL_ID'] ?? '-',
@@ -238,14 +238,12 @@ class TicketModelSm {
       shiftedBuildingNumber: map['SHIFTED_BUILDING_NUMBER']?.toString(),
       shiftedLandMark: map['SHIFTED_LAND_MARK']?.toString(),
       shiftedStreetName: map['SHIFTED_STREET_NAME']?.toString(),
-      shiftedStreetLat: (map['SHIFTED_STREET_LAT'] is String
-          ? double.tryParse(map['SHIFTED_STREET_LAT']) ?? 0.0
-          : map['SHIFTED_STREET_LAT'] ?? 0.0)
-          .toDouble(),
-      shiftedStreetLong: (map['SHIFTED_STREET_LONG'] is String
-          ? double.tryParse(map['SHIFTED_STREET_LONG']) ?? 0.0
-          : map['SHIFTED_STREET_LONG'] ?? 0.0)
-          .toDouble(),
+      shiftedStreetLat: map['SHIFTED_STREET_LAT'] is num
+          ? (map['SHIFTED_STREET_LAT'] as num).toDouble()
+          : double.tryParse(map['SHIFTED_STREET_LAT']?.toString() ?? '0') ?? 0.0,
+      shiftedStreetLong: map['SHIFTED_STREET_LONG'] is num
+          ? (map['SHIFTED_STREET_LONG'] as num).toDouble()
+          : double.tryParse(map['SHIFTED_STREET_LONG']?.toString() ?? '0') ?? 0.0,
       shiftedLocation: (map['SHIFTED_LOCATION'] != null &&
               map['SHIFTED_LOCATION'].toString().trim().isNotEmpty &&
               map['SHIFTED_LOCATION'].toString().trim().toLowerCase() != 'unknown addresss')
@@ -255,25 +253,27 @@ class TicketModelSm {
       shiftedBuildingId: map['SHIFTED_BUILDING_ID']?.toString(),
       assignedRegion: map['ASSIGNED_REGION']?.toString(),
       assignedRegionId: map['ASSIGNED_REGION_ID']?.toString(),
-      orderedProducts: (map['ORDERED_PRODUCTS'] as Map<String, dynamic>?)?.entries.map((e) {
-        final product = Map<String, dynamic>.from(e.value as Map);
-        return {
-          'id': e.key,
-          'category': product['CATEGORY']?.toString() ?? '',
-          'image': product['IMAGE']?.toString() ?? '',
-          'name': product['NAME']?.toString() ?? '',
-          'price': (product['PRICE'] is num) ? (product['PRICE'] as num).toDouble() : double.tryParse(product['PRICE']?.toString() ?? '0') ?? 0.0,
-          'quantity': (product['QUANTITY'] is int) ? product['QUANTITY'] : int.tryParse(product['QUANTITY']?.toString() ?? '0') ?? 0,
-          'totalPrice': (product['TOTAL_PRICE'] is num) ? (product['TOTAL_PRICE'] as num).toDouble() : double.tryParse(product['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0,
-        };
-      }).toList(),
-        fromCustomer : map['FROM_CUSTOMER'] ??'',
-        acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
-        rejectionRemark: map['REJECTION_REMARK']?.toString(),
-        rescheduledDate: resDate,
-        rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
-        shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
-        damageItems: map['DAMAGE_ITEMS'] is List ? List<dynamic>.from(map['DAMAGE_ITEMS']) : [],
+      orderedProducts: map['ORDERED_PRODUCTS'] is Map
+          ? (Map<String, dynamic>.from(map['ORDERED_PRODUCTS'] as Map)).entries.map((e) {
+              final product = Map<String, dynamic>.from(e.value as Map);
+              return {
+                'id': e.key.toString(),
+                'category': product['CATEGORY']?.toString() ?? '',
+                'image': product['IMAGE']?.toString() ?? '',
+                'name': product['NAME']?.toString() ?? '',
+                'price': (product['PRICE'] is num) ? (product['PRICE'] as num).toDouble() : double.tryParse(product['PRICE']?.toString() ?? '0') ?? 0.0,
+                'quantity': (product['QUANTITY'] is int) ? product['QUANTITY'] : int.tryParse(product['QUANTITY']?.toString() ?? '0') ?? 0,
+                'totalPrice': (product['TOTAL_PRICE'] is num) ? (product['TOTAL_PRICE'] as num).toDouble() : double.tryParse(product['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0,
+              };
+            }).toList()
+          : null,
+      fromCustomer: map['FROM_CUSTOMER'] ?? '',
+      acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
+      rejectionRemark: map['REJECTION_REMARK']?.toString(),
+      rescheduledDate: resDate,
+      rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
+      shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
+      damageItems: map['DAMAGE_ITEMS'] is List ? List<dynamic>.from(map['DAMAGE_ITEMS']) : [],
     );
 
   }

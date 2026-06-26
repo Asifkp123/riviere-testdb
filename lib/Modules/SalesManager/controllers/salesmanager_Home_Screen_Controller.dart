@@ -916,14 +916,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         } else if (callType == 'NEW_CONNECTION' ||
             callType == 'NEW CUSTOMER' ||
             callType == 'ENQUIRY') {
-          // taskAssignedBySm = 'Sales Executive';
-          // isNeedCheckBox(false);
-          // isAssignedTaskTo(true);
-          // await fetchExecutive(regionId!);
-          taskAssignedBySm = 'Route';
-          isNeedCheckBox(false);
-          isAssignedTaskTo(false);
+          taskAssignedBySm = 'Sales Executive';
+          isNeedCheckBox(true);
+          isAssignedTaskTo(true);
+          updateItem(CheckBoxModel(title: "Sales Executive", value: true));
           await fetchRoutes(regionId!);
+          await fetchExecutive(regionId!);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -1001,10 +999,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   List<CheckBoxModel> taskAssignList = [
     CheckBoxModel(title: "Route", value: false),
-    // CheckBoxModel(title: "Sales Executive", value: false),
+    CheckBoxModel(title: "Sales Executive", value: false),
   ];
 
   clearTaskControllers() {
+    taskAssignList = [
+      CheckBoxModel(title: "Route", value: false),
+      CheckBoxModel(title: "Sales Executive", value: false),
+    ];
     updateItem(CheckBoxModel(title: "Route", value: true));
     selectedRouteId = null;
     selectedExecutiveId = null;
