@@ -433,6 +433,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
         staffRoute = staffRouteList.first.toString();
       }
     }
+    print(staffRoute);
+    print("staffRout12222e");
 
     await Future.wait([
       prefs.setString('phoneNumber', phoneNumber),
@@ -446,6 +448,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       prefs.setStringList('routeId', staffRouteId),
       prefs.setString('job_role', map["STAFF_JOB_ROLE"] ?? ""),
       prefs.setString('route', staffRoute),
+      prefs.setString('staffRouteNew', staffRoute),
     ]);
 
     // Run location update in background

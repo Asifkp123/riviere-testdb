@@ -8373,9 +8373,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchSalesmanStaff() async {
     salesmanStaffList.clear();
 
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? driverId = prefs.getString('staffRouteNew');
+
     final snapshot = await FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
-        .where('STAFF_ROUTE', arrayContains: selectedRoute)
+        .where('STAFF_ROUTE', arrayContains: driverId)
         .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
         .get();
 
@@ -21266,7 +21270,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (querySnapshot.docs.isNotEmpty) {
       ticketPendingTasksForSe.clear();
       for (var doc in querySnapshot.docs) {
-        ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data(), doc.id));
+        try {
+          ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data(), doc.id));
+        } catch (e, stack) {
+          print("Error parsing pending ticket/task for SE ${doc.id}: $e");
+          print(stack);
+        }
       }
       notifyListeners();
     }

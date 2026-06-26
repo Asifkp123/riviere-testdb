@@ -5,25 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_saleman_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CustomeTabbarthree.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/PendingSalesmenList_Salesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/cancelledOrderList_salesmenSalesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
-import '../../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
@@ -33,13 +28,10 @@ import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
-import '../../../modalClass/deliveryOrdelModel.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
 import '../../salesExecutiveScreen/vehicle_status.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
-import '../Widgets/LinearProgressIndicator.dart';
 import 'Customer/CustomersSalesman_salesManager.dart';
-import 'VehicleStatus.dart';
 
 class SalesmanDetailsWithThreeTab extends StatefulWidget {
   String addedById;
@@ -58,41 +50,43 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   final String staffLatitude;
   final String staffLongitude;
   final String staffSection;
-   String? routeId;
-   String? from;
+  String? routeId;
+  String? from;
   final String? vacationStatus;
-   SalesmanDetailsWithThreeTab({super.key,
-     required this.staffName,
-     required this.staffEMPID,
-     required this.staffPhoneNumber,
-     required this.staffEID,
-     required this.staffRoutes,
-     required this.staffImage,
-     required this.staffId,
-     required this.status,
-     required this.addedById,
-     required this.addedByName,
-     required this.addedByPhone,
-     required this.staffLatitude,
-     required this.staffLongitude,
-     required this.staffSection,
-     required this.addedRegion,
-     required this.staffRegionId,
-     this.routeId,
-     this.from,
-     required this.vacationStatus
-   });
+  SalesmanDetailsWithThreeTab(
+      {super.key,
+      required this.staffName,
+      required this.staffEMPID,
+      required this.staffPhoneNumber,
+      required this.staffEID,
+      required this.staffRoutes,
+      required this.staffImage,
+      required this.staffId,
+      required this.status,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone,
+      required this.staffLatitude,
+      required this.staffLongitude,
+      required this.staffSection,
+      required this.addedRegion,
+      required this.staffRegionId,
+      this.routeId,
+      this.from,
+      required this.vacationStatus});
 
   @override
-  State<SalesmanDetailsWithThreeTab> createState() => _SalesmanDetailsWithThreeTabState();
+  State<SalesmanDetailsWithThreeTab> createState() =>
+      _SalesmanDetailsWithThreeTabState();
 }
 
-class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTab> {
+class _SalesmanDetailsWithThreeTabState
+    extends State<SalesmanDetailsWithThreeTab> {
   late Future<Widget> contentFuture;
   String? _currentCategory;
   Timer? _debounceTimer;
   DateTime selectedDate = DateTime.now(); // Define this in your State class
-  DateTime currentMonth =  DateTime.now();
+  DateTime currentMonth = DateTime.now();
   final ScrollController scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
@@ -100,29 +94,34 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   void initState() {
     super.initState();
     super.initState();
-    _currentCategory = Provider.of<SalesmanProvider_SalesManager>(context, listen: false).selectedSalesMenCategory;
+    _currentCategory =
+        Provider.of<SalesmanProvider_SalesManager>(context, listen: false)
+            .selectedSalesMenCategory;
     contentFuture = getContentForSelectedCategory(
       _currentCategory!,
       widget.staffId,
       widget.staffId,
-      widget.staffRegionId, widget.routeId??"",
-      widget.staffRoutes,widget.staffSection,
+      widget.staffRegionId, widget.routeId ?? "",
+      widget.staffRoutes, widget.staffSection,
       context,
       selectedDate, // Add the selectedDate
     );
   }
+
   void _onSearchChanged(String query) {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
     _debounceTimer = Timer(Duration(milliseconds: 300), () {
       setState(() {
         _searchQuery = query;
-        final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+        final salesmanProvider =
+            Provider.of<SalesManagerMainProvider>(context, listen: false);
         salesmanProvider.setSearchQuery(query);
         contentFuture = getContentForSelectedCategory(
           _currentCategory!,
           widget.staffId,
           widget.staffId,
-          widget.staffRegionId, widget.routeId??"",
+          widget.staffRegionId,
+          widget.routeId ?? "",
           widget.staffRoutes,
           widget.staffSection,
           context,
@@ -132,22 +131,26 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     });
   }
 
-  void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
+  void _debouncedCategoryChange(
+      String category, SalesmanProvider_SalesManager provider) {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
     _debounceTimer = Timer(Duration(milliseconds: 100), () {
       provider.setSalesMenCategory(category);
       // Clear the search controller and reset the search query
       _searchController.clear();
       _searchQuery = '';
-      final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-      salesmanProvider.setSearchQuery(''); // Reset the search query in the provider
+      final salesmanProvider =
+          Provider.of<SalesManagerMainProvider>(context, listen: false);
+      salesmanProvider
+          .setSearchQuery(''); // Reset the search query in the provider
       // Update contentFuture to reflect the new category and cleared search
       setState(() {
         contentFuture = getContentForSelectedCategory(
           category,
           widget.staffId,
           widget.staffId,
-          widget.staffRegionId, widget.routeId??"",
+          widget.staffRegionId,
+          widget.routeId ?? "",
           widget.staffRoutes,
           widget.staffSection,
           context,
@@ -156,6 +159,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       });
     });
   }
+
   List<String> productType = [
     'Customers',
     'Bottles',
@@ -171,44 +175,55 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
   @override
   Widget build(BuildContext context) {
-
-    final phoneOrderProvider = Provider.of<SalesmanProvider_SalesManager>(context);
+    final phoneOrderProvider =
+        Provider.of<SalesmanProvider_SalesManager>(context);
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     final value = Provider.of<SalesManagerMainProvider>(context);
-    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+    final managerProviderServive =
+        Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
     if (phoneOrderProvider.selectedSalesMenCategory != _currentCategory) {
       _currentCategory = phoneOrderProvider.selectedSalesMenCategory;
-      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById,widget.staffId, widget.staffRegionId,  widget.routeId??"",widget.staffRoutes,widget.staffSection,context,selectedDate);
+      contentFuture = getContentForSelectedCategory(
+          _currentCategory!,
+          widget.addedById,
+          widget.staffId,
+          widget.staffRegionId,
+          widget.routeId ?? "",
+          widget.staffRoutes,
+          widget.staffSection,
+          context,
+          selectedDate);
     }
     void showChangeRouteDialog(BuildContext context) {
       showDialog(
         context: context,
         builder: (BuildContext dialogContext) {
-          return _buildOptimizedRouteChangeDialog(
-              dialogContext, widget.staffId,widget.staffRoutes,widget.addedRegion,widget.from);
+          return _buildOptimizedRouteChangeDialog(dialogContext, widget.staffId,
+              widget.staffRoutes, widget.addedRegion, widget.from);
         },
       );
     }
 
     log("From : ${widget.from}");
     return Scaffold(
-      backgroundColor: whiteF4F4,
-      appBar: Appbar_WidgetSalesMen(
-        title: "Salesman",
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-        onBackPressed: () {
-          back(context);
-        },
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
+        backgroundColor: whiteF4F4,
+        appBar: Appbar_WidgetSalesMen(
+          title: "Salesman",
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          onBackPressed: () {
+            back(context);
+          },
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+              child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
             child: Column(
               children: [
@@ -224,9 +239,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 10),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-        
                             Row(
                               children: [
                                 Container(
@@ -236,32 +251,35 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                     borderRadius: BorderRadius.circular(17),
                                     color: Colors.grey[300], // Background color
                                   ),
-                                  child: widget.staffImage!= null
+                                  child: widget.staffImage != null
                                       ? ClipRRect(
-                                    borderRadius: BorderRadius.circular(17),
-                                    child: Image(
-                                      image: widget.staffImage!,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) {
-                                        return const Icon(
+                                          borderRadius:
+                                              BorderRadius.circular(17),
+                                          child: Image(
+                                            image: widget.staffImage!,
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                              return const Icon(
+                                                Icons.account_circle,
+                                                size: 50,
+                                                color: Colors.grey,
+                                              );
+                                            },
+                                          ),
+                                        )
+                                      : const Icon(
                                           Icons.account_circle,
                                           size: 50,
                                           color: Colors.grey,
-                                        );
-                                      },
-                                    ),
-                                  )
-                                      : const Icon(
-                                    Icons.account_circle,
-                                    size: 50,
-                                    color: Colors.grey,
-                                  ),
+                                        ),
                                 ),
                                 Expanded(
                                   child: Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           mainAxisAlignment:
@@ -272,7 +290,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 SizedBox(
-                                                  width:100,
+                                                  width: 100,
                                                   child: Text_Widget(
                                                     text: widget.staffName,
                                                     fontSize: 14,
@@ -281,12 +299,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                   ),
                                                 ),
                                                 RichText(
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   text: TextSpan(
                                                     children: [
                                                       TextSpan(
                                                         text: "EMP ID ",
-                                                        style: GoogleFonts.poppins(
+                                                        style:
+                                                            GoogleFonts.poppins(
                                                           fontSize: 10,
                                                           color: grey5454,
                                                           fontWeight:
@@ -294,16 +314,18 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                         ),
                                                       ),
                                                       TextSpan(
-                                                        text: widget.staffEMPID.length > 5
+                                                        text: widget.staffEMPID
+                                                                    .length >
+                                                                5
                                                             ? "${widget.staffEMPID.substring(0, 5)}..."
                                                             : widget.staffEMPID,
-                                                        style: GoogleFonts.poppins(
+                                                        style:
+                                                            GoogleFonts.poppins(
                                                           fontSize: 12,
                                                           color: blue008E,
                                                           fontWeight:
                                                               FontWeight.w600,
                                                         ),
-        
                                                       ),
                                                     ],
                                                   ),
@@ -319,20 +341,26 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                     children: [
                                                       TextSpan(
                                                         text: "EMIRATE ID ",
-                                                        style: GoogleFonts.poppins(
+                                                        style:
+                                                            GoogleFonts.poppins(
                                                           fontSize: 10,
                                                           color: grey5454,
-                                                          fontWeight: FontWeight.w400,
+                                                          fontWeight:
+                                                              FontWeight.w400,
                                                         ),
                                                       ),
                                                       TextSpan(
-                                                        text: widget.staffEID.length > 5
+                                                        text: widget.staffEID
+                                                                    .length >
+                                                                5
                                                             ? "${widget.staffEID.substring(0, 5)}..."
                                                             : widget.staffEID,
-                                                        style: GoogleFonts.poppins(
+                                                        style:
+                                                            GoogleFonts.poppins(
                                                           fontSize: 12,
                                                           color: grey5454,
-                                                          fontWeight: FontWeight.w600,
+                                                          fontWeight:
+                                                              FontWeight.w600,
                                                         ),
                                                       ),
                                                     ],
@@ -347,9 +375,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                 children: [
                                                   GestureDetector(
                                                     onTap: () {
-        
-        
-                                                      showChangeRouteDialog(context);
+                                                      showChangeRouteDialog(
+                                                          context);
                                                     },
                                                     child: Container(
                                                       width: 97,
@@ -360,13 +387,13 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                       decoration: BoxDecoration(
                                                         color: blueDBF3,
                                                         borderRadius:
-                                                        BorderRadius.circular(
-                                                            30),
+                                                            BorderRadius
+                                                                .circular(30),
                                                       ),
                                                       child: Row(
                                                         mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
+                                                            MainAxisAlignment
+                                                                .center,
                                                         children: [
                                                           const Icon(
                                                             Icons
@@ -381,7 +408,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                               fontSize: 14,
                                                               fontweight: wt500,
                                                               color: blue3F9D,
-                                                              textOverflow: TextOverflow.ellipsis,
+                                                              textOverflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
                                                             ),
                                                           ),
                                                         ],
@@ -399,12 +428,23 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                       sizedBoxWT5,
                                                       InkWell(
                                                         onTap: () {
-                                                          print('map Button clicked');
-                                                          final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
-                                                          final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
-        
-                                                          launchMaps(latitude, longitude);
-        
+                                                          print(
+                                                              'map Button clicked');
+                                                          final double
+                                                              latitude =
+                                                              double.tryParse(widget
+                                                                      .staffLatitude
+                                                                      .toString()) ??
+                                                                  0.0;
+                                                          final double
+                                                              longitude =
+                                                              double.tryParse(widget
+                                                                      .staffLongitude
+                                                                      .toString()) ??
+                                                                  0.0;
+
+                                                          launchMaps(latitude,
+                                                              longitude);
                                                         },
                                                         child: Image.asset(
                                                           'assets/mapButton.png',
@@ -414,7 +454,10 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                       // sizedBoxWT5,
                                                       InkWell(
                                                         onTap: () {
-                                                          whatsappLaunch(number:widget.staffPhoneNumber, message: '');
+                                                          whatsappLaunch(
+                                                              number: widget
+                                                                  .staffPhoneNumber,
+                                                              message: '');
                                                         },
                                                         child: Image.asset(
                                                           'assets/whatsAppButton.png',
@@ -424,7 +467,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                       // sizedBoxWT5,
                                                       InkWell(
                                                         onTap: () {
-                                                          launchUrl(Uri.parse("tel://${widget.staffPhoneNumber}"));
+                                                          launchUrl(Uri.parse(
+                                                              "tel://${widget.staffPhoneNumber}"));
                                                         },
                                                         child: Image.asset(
                                                           'assets/callButton.png',
@@ -436,7 +480,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                 ],
                                               ),
                                             ),
-        
+
                                             // Column(
                                             //   children: [
                                             //     InkWell(
@@ -480,166 +524,183 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               ],
                             ),
                             sizedBoxHT10,
-                      widget.from =="vacation"||widget.vacationStatus=="On Vacation"?
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.orange[100],
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text_Widget(
-                          text: "On Vacation",
-                          fontSize: 12,
-                          fontweight: FontWeight.w600,
-                          color: Colors.orange[700],
-                        ),
-                      ):
-                      Container(
-                        padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.only(
-                            topRight: Radius.circular(26),
-                            bottomRight: Radius.circular(26),
-                          ),
-                          color: blueDBF3,
-                        ),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const Text_Widget(
-                                text: "In charge Route",
-                                fontSize: 10,
-                                fontweight: FontWeight.w400,
-                                color: blue2C3F,
-                              ),
-                              sizedBoxWT5,
-        
-                              if (widget.staffId != null && widget.staffRoutes != null)
-                                ...widget.staffRoutes!.split(',').map(
-                                      (route) => Padding(
-                                    padding: const EdgeInsets.only(right: 6),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(18),
+                            widget.from == "vacation" ||
+                                    widget.vacationStatus == "On Vacation"
+                                ? Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 5, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange[100],
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text_Widget(
+                                      text: "On Vacation",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w600,
+                                      color: Colors.orange[700],
+                                    ),
+                                  )
+                                : Container(
+                                    padding: const EdgeInsets.only(
+                                        top: 1, left: 6, right: 6, bottom: 1),
+                                    decoration: const BoxDecoration(
+                                      borderRadius: BorderRadius.only(
+                                        topRight: Radius.circular(26),
+                                        bottomRight: Radius.circular(26),
                                       ),
-                                      child: Center(
-                                        child: Text_Widget(
-                                          text: route.trim(),
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: Colors.black,
-                                        ),
+                                      color: blueDBF3,
+                                    ),
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          const Text_Widget(
+                                            text: "In charge Route",
+                                            fontSize: 10,
+                                            fontweight: FontWeight.w400,
+                                            color: blue2C3F,
+                                          ),
+                                          sizedBoxWT5,
+                                          if (widget.staffId != null &&
+                                              widget.staffRoutes != null)
+                                            ...widget.staffRoutes!
+                                                .split(',')
+                                                .map(
+                                                  (route) => Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            right: 6),
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 10,
+                                                          vertical: 4),
+                                                      decoration: BoxDecoration(
+                                                        color: whiteFFFF,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(18),
+                                                      ),
+                                                      child: Center(
+                                                        child: Text_Widget(
+                                                          text: route.trim(),
+                                                          fontSize: 12,
+                                                          fontweight:
+                                                              FontWeight.w400,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-        
-                      ],
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
                 sizedBoxHT5,
-          Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
-            builder: (context4, provider, managerPro, _) {
-              return Container(
-                padding: EdgeInsets.symmetric(vertical: 17),
-                decoration: BoxDecoration(
-                  color: Colors.white, // Assuming whiteFFFF is Colors.white
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: buildHorizontalCalendar(
-                  context: context,
-                  staffRegion: widget.staffRoutes,
-                  selectedDate: selectedDate,
-                  currentMonth: currentMonth,
-                  scrollController: scrollController,
-                  onMonthChanged: (DateTime newMonth) {
-                    setState(() {
-                      currentMonth = newMonth;
-                    });
-                  },
-                  // onDateSelected: (DateTime date)async  {
-                  //   print("clikkkkkkkkkkkkkkkkkkkkkkk");
-                  //   setState(() {
-                  //     selectedDate = date;
-                  //     // Update contentFuture with new selectedDate
-                  //     contentFuture = getContentForSelectedCategory(
-                  //       _currentCategory ?? "Pending", // Fallback to "Pending" if null
-                  //       widget.addedById,
-                  //       widget.staffId,
-                  //       widget.staffRegionId,widget.staffRoutes,widget.staffSection,
-                  //       context,
-                  //       selectedDate,
-                  //     );
-                  //   });
-                  //   managerPro.setSelectedDate2(date);
-                  //   final first = DateTime(date.year, date.month, date.day);
-                  //   final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                  //
-                  //   // Progress bar data fetch API call
-                  //   await managerPro.fetchTodayDeliveriesCount(
-                  //     widget.staffRegionId,
-                  //     widget.staffRoutes,
-                  //     first,
-                  //     last,
-                  //   );
-                  // },
-                  onDateSelected: (DateTime date) async {
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (_) => Center(
-                        child: Image.asset('assets/loading.gif', scale: 4.5),
+                Consumer2<SalesExecutiveScreenProvider,
+                    SalesManagerMainProvider>(
+                  builder: (context4, provider, managerPro, _) {
+                    return Container(
+                      padding: EdgeInsets.symmetric(vertical: 17),
+                      decoration: BoxDecoration(
+                        color:
+                            Colors.white, // Assuming whiteFFFF is Colors.white
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: buildHorizontalCalendar(
+                        context: context,
+                        staffRegion: widget.staffRoutes,
+                        selectedDate: selectedDate,
+                        currentMonth: currentMonth,
+                        scrollController: scrollController,
+                        onMonthChanged: (DateTime newMonth) {
+                          setState(() {
+                            currentMonth = newMonth;
+                          });
+                        },
+                        // onDateSelected: (DateTime date)async  {
+                        //   print("clikkkkkkkkkkkkkkkkkkkkkkk");
+                        //   setState(() {
+                        //     selectedDate = date;
+                        //     // Update contentFuture with new selectedDate
+                        //     contentFuture = getContentForSelectedCategory(
+                        //       _currentCategory ?? "Pending", // Fallback to "Pending" if null
+                        //       widget.addedById,
+                        //       widget.staffId,
+                        //       widget.staffRegionId,widget.staffRoutes,widget.staffSection,
+                        //       context,
+                        //       selectedDate,
+                        //     );
+                        //   });
+                        //   managerPro.setSelectedDate2(date);
+                        //   final first = DateTime(date.year, date.month, date.day);
+                        //   final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                        //
+                        //   // Progress bar data fetch API call
+                        //   await managerPro.fetchTodayDeliveriesCount(
+                        //     widget.staffRegionId,
+                        //     widget.staffRoutes,
+                        //     first,
+                        //     last,
+                        //   );
+                        // },
+                        onDateSelected: (DateTime date) async {
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) => Center(
+                              child:
+                                  Image.asset('assets/loading.gif', scale: 4.5),
+                            ),
+                          );
+
+                          setState(() {
+                            selectedDate = date;
+                            contentFuture = getContentForSelectedCategory(
+                              _currentCategory ?? "Pending",
+                              widget.addedById,
+                              widget.staffId,
+                              widget.staffRegionId,
+                              widget.routeId ?? "",
+                              widget.staffRoutes,
+                              widget.staffSection,
+                              context,
+                              selectedDate,
+                            );
+                          });
+                          managerPro.setSelectedDate2(date);
+
+                          final first =
+                              DateTime(date.year, date.month, date.day);
+                          final last = first.add(const Duration(
+                              hours: 23, minutes: 59, seconds: 59));
+
+                          await managerPro.fetchSalesGraphDataForSalesMen(
+                            first,
+                            last,
+                            widget.routeId ?? '',
+                            widget.staffRoutes,
+                            widget.staffRegionId,
+                            widget.staffId,
+                            widget.staffSection,
+                          );
+
+                          if (context.mounted) Navigator.of(context).pop();
+                        },
                       ),
                     );
-        
-                    setState(() {
-                      selectedDate = date;
-                      contentFuture = getContentForSelectedCategory(
-                        _currentCategory ?? "Pending",
-                        widget.addedById,
-                        widget.staffId,
-                        widget.staffRegionId,
-                        widget.routeId??"",
-                        widget.staffRoutes,
-                        widget.staffSection,
-                        context,
-                        selectedDate,
-                      );
-                    });
-                    managerPro.setSelectedDate2(date);
-        
-                    final first = DateTime(date.year, date.month, date.day);
-                    final last = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-        
-                    await managerPro.fetchSalesGraphDataForSalesMen(
-                        first,
-                        last,
-                      widget.routeId??'',
-                      widget.staffRoutes,
-                      widget.staffRegionId,
-                      widget.staffId,
-                      widget.staffSection,
-                    );
-        
-                    if (context.mounted) Navigator.of(context).pop();
                   },
                 ),
-              );
-            },
-          ),
-        
-        
+
                 /// progress bar ............
                 sizedBoxHT10,
                 _buildStatusLegend(),
@@ -903,149 +964,157 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 //
                 //   },
                 // ),
-        
+
                 Consumer<SalesManagerMainProvider>(
                     builder: (context58, provider, child) {
-                      return Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 10),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            color: whiteFFFF),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 53,
-                              child: Column(
-                                children: [
-                                  Image.asset(
-                                    color: blue2C3F,
-                                    "assets/images/buildings.png",
-                                    scale: 3.9,
-                                  ),
-                                  const SizedBox(
-                                    height: 3,
-                                  ),
-                                  Text(
-                                    'Building',
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 7.34,
-                                    ),
-                                    maxLines: 1,
-                                  ),
-                                ],
+                  return Container(
+                    width: width,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        color: whiteFFFF),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 53,
+                          child: Column(
+                            children: [
+                              Image.asset(
+                                color: blue2C3F,
+                                "assets/images/buildings.png",
+                                scale: 3.9,
                               ),
-                            ),
-                            const SizedBox(
-                              width: 10,
-                            ),
-                            Expanded(
-                              child: Table(
-                                border: TableBorder.all(
-                                  color: Colors.grey.shade300,
-                                  width: 1,
-                                  borderRadius: BorderRadius.circular(4),
+                              const SizedBox(
+                                height: 3,
+                              ),
+                              Text(
+                                'Building',
+                                style: GoogleFonts.inter(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 7.34,
                                 ),
-                                columnWidths: const {
-                                  0: FlexColumnWidth(1),
-                                  1: FlexColumnWidth(1),
-                                  2: FlexColumnWidth(1),
-                                },
+                                maxLines: 1,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        Expanded(
+                          child: Table(
+                            border: TableBorder.all(
+                              color: Colors.grey.shade300,
+                              width: 1,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            columnWidths: const {
+                              0: FlexColumnWidth(1),
+                              1: FlexColumnWidth(1),
+                              2: FlexColumnWidth(1),
+                            },
+                            children: [
+                              TableRow(
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade50,
+                                ),
                                 children: [
-                                  TableRow(
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade50,
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 4),
+                                    child: Text(
+                                      'Pending',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.inter(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 10,
+                                      ),
                                     ),
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 4),
-                                        child: Text(
-                                          'Pending',
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 4),
-                                        child: Text(
-                                          'Delivered',
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 4),
-                                        child: Text(
-                                          'Cancelled',
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
                                   ),
-                                  TableRow(
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 6),
-                                        child: Text(
-                                          provider.totalPendingBuildingSalesMen.toString(),
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(
-                                            color: blue32AD,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
-                                        ),
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 4),
+                                    child: Text(
+                                      'Delivered',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.inter(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 10,
                                       ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 6),
-                                        child: Text(
-                                          provider.totalDeliveredBuildingSalesMen.toString(),
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(
-                                            color: green34C7,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
-                                        ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 4),
+                                    child: Text(
+                                      'Cancelled',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.inter(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 10,
                                       ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 6),
-                                        child: Text(
-                                          provider.totalCancelledBuildingsSalesMen.toString(),
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(
-                                            color: redFF3B30,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
+                              TableRow(
+                                children: [
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 6),
+                                    child: Text(
+                                      provider.totalPendingBuildingSalesMen
+                                          .toString(),
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.inter(
+                                        color: blue32AD,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 6),
+                                    child: Text(
+                                      provider.totalDeliveredBuildingSalesMen
+                                          .toString(),
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.inter(
+                                        color: green34C7,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 6),
+                                    child: Text(
+                                      provider.totalCancelledBuildingsSalesMen
+                                          .toString(),
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.inter(
+                                        color: redFF3B30,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      );
-                    }
-                ),
+                      ],
+                    ),
+                  );
+                }),
                 Consumer<SalesManagerMainProvider>(
                   builder: (context15, provider, _) {
                     if (provider.pendingProgressItemsSalesMen.isEmpty ||
@@ -1053,7 +1122,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         provider.deliveredProgressItemsSalesMen.isEmpty) {
                       return Image.asset('assets/loading.gif', scale: 4.5);
                     }
-        
+
                     return ListView.separated(
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemCount: productType.length,
@@ -1063,14 +1132,18 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         if (provider.totalProgressItemsSalesMen[index] <= 0.0) {
                           return const SizedBox.shrink();
                         }
-        
-                        final currentDelivered = provider.deliveredProgressItemsSalesMen[index];
-                        final currentCancelled = provider.cancelledProgressItemsSalesMen[index];
-                        final currentPending = provider.pendingProgressItemsSalesMen[index];
-        
+
+                        final currentDelivered =
+                            provider.deliveredProgressItemsSalesMen[index];
+                        final currentCancelled =
+                            provider.cancelledProgressItemsSalesMen[index];
+                        final currentPending =
+                            provider.pendingProgressItemsSalesMen[index];
+
                         return Container(
                           width: width,
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 10),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(6),
                             color: whiteFFFF,
@@ -1082,7 +1155,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                 width: 50,
                                 child: Column(
                                   children: [
-                                    Image.asset(listItems[index], scale: 3.9, color: blue2C3F),
+                                    Image.asset(listItems[index],
+                                        scale: 3.9, color: blue2C3F),
                                     const SizedBox(height: 3),
                                     Text(
                                       productType[index],
@@ -1097,7 +1171,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                 ),
                               ),
                               const SizedBox(width: 10),
-        
+
                               // 3-column table
                               Expanded(
                                 child: Table(
@@ -1118,7 +1192,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                       ),
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 4),
                                           child: Text(
                                             'Pending',
                                             textAlign: TextAlign.center,
@@ -1130,7 +1205,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 4),
                                           child: Text(
                                             'Delivered',
                                             textAlign: TextAlign.center,
@@ -1142,7 +1218,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 4),
                                           child: Text(
                                             'Cancelled',
                                             textAlign: TextAlign.center,
@@ -1158,7 +1235,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                     TableRow(
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 6),
                                           child: Text(
                                             currentPending.toString(),
                                             textAlign: TextAlign.center,
@@ -1170,7 +1248,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 6),
                                           child: Text(
                                             currentDelivered.toString(),
                                             textAlign: TextAlign.center,
@@ -1182,7 +1261,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                           ),
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 6),
                                           child: Text(
                                             currentCancelled.toString(),
                                             textAlign: TextAlign.center,
@@ -1205,7 +1285,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     );
                   },
                 ),
-        
+
                 // Consumer<SalesManagerMainProvider>(
                 //   builder: (context15, provider, _) {
                 //     if (provider.pendingProgressItemsSalesMen.isEmpty ||
@@ -1384,26 +1464,36 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 //     );
                 //   },
                 // ),
-        
-        
+
                 sizedBoxHT20,
                 InkWell(
-                  onTap: () async{
+                  onTap: () async {
                     print("tapped............. ${widget.from}");
-                    if(widget.from=="salesMen"){
-                      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                      await managerProviderServive.fetchServiceAgreementsForSalesMan(
-                        DateTime.now(),'salesman',
+                    if (widget.from == "salesMen") {
+                      final managerProviderServive =
+                          Provider.of<SalesManagerHomeScreenProvider>(context,
+                              listen: false);
+                      await managerProviderServive
+                          .fetchServiceAgreementsForSalesMan(
+                        DateTime.now(),
+                        'salesman',
                         widget.staffRoutes,
                         agreementType: "NEW",
                         staffId: widget.staffId,
                       );
                     }
-        
-                    callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
-                      userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,staffId: widget.staffId,from: "salesman",), context);
-        
-        
+
+                    callNext(
+                        ServiceAgreementScreenForSalesManager(
+                          route: widget.staffRoutes,
+                          userId: widget.addedById,
+                          userName: widget.addedByName,
+                          userPhone: widget.addedByPhone,
+                          staffId: widget.staffId,
+                          from: "salesman",
+                        ),
+                        context);
+
                     // if(widget.from == "salesMen"){
                     //   await managerProviderServive.fetchServiceAgreementsForSalesMan(
                     //     DateTime.now(),
@@ -1424,11 +1514,11 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     //   callNext(ServiceAgreementScreenForSalesManager(route:widget.staffRoutes,
                     //     userId: widget.addedById,userName: widget.addedByName,userPhone: widget.addedByPhone,from: "route", staffId: '',), context);
                     // }
-        
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 13),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(10),
@@ -1442,46 +1532,49 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         ),
                         const SizedBox(width: 7),
                         Consumer<SalesManagerHomeScreenProvider>(
-                            builder: (context1,value,child) {
-                              return Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      value.salesmanServiceAgreementsCount.toString(),
-                                      style: GoogleFonts.inter(
-                                        color: black1111,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      "Service Agreements",
-                                      style: GoogleFonts.inter(
-                                        color: grey5454,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 9,
-                                      ),
-                                    ),
-                                  ],
+                            builder: (context1, value, child) {
+                          return Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  value.salesmanServiceAgreementsCount
+                                      .toString(),
+                                  style: GoogleFonts.inter(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16,
+                                  ),
                                 ),
-                              );
-                            }
-                        ),
-                        Icon(Icons.arrow_forward_ios, size: 14, color: grey5454), // Moved outside Column
+                                const SizedBox(height: 2),
+                                Text(
+                                  "Service Agreements",
+                                  style: GoogleFonts.inter(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                        Icon(Icons.arrow_forward_ios,
+                            size: 14, color: grey5454), // Moved outside Column
                       ],
                     ),
                   ),
                 ),
                 sizedBoxHT18,
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 16),
                   // height: height / 7,
                   width: width / 1,
                   decoration: BoxDecoration(
-                      color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(13)),
                   child: SizedBox(
                     height: 90,
                     child: Row(
@@ -1490,40 +1583,46 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                       children: [
                         Expanded(
                           child: Consumer<DriverProvider>(
-                            builder: (context22,value22,child) {
-                              return Consumer<SalesManagerMainProvider>(
-                                builder: (context11,value11,child) {
-                                  return InkWell(
-                                    onTap: () async{
-                                      // value11.fetchSalesMenStatus(widget.routeId??'');
-                                      value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
-                                      value22.fetchDriverStatus(widget.routeId??'');
-                                      print("routeId............${widget.routeId ?? ''}");
-                                      print("regionid............${widget.staffRegionId}");
-                                      value22.getDamageDataForSalesManager(widget.routeId??'');
-                                      value11.fetchAccountClosingStatusSalesMen(widget.staffId);
-                                      callNext(VehicleStatusForSalesMen(
-                                        addedByName:widget.addedByName,addedById:widget.addedById,
+                              builder: (context22, value22, child) {
+                            return Consumer<SalesManagerMainProvider>(
+                                builder: (context11, value11, child) {
+                              return InkWell(
+                                onTap: () async {
+                                  // value11.fetchSalesMenStatus(widget.routeId??'');
+                                  value11.fetchDailyClosingStatus(
+                                      widget.routeId ?? '',
+                                      widget.staffRegionId);
+                                  value22
+                                      .fetchDriverStatus(widget.routeId ?? '');
+                                  print(
+                                      "routeId............${widget.routeId ?? ''}");
+                                  print(
+                                      "regionid............${widget.staffRegionId}");
+                                  value22.getDamageDataForSalesManager(
+                                      widget.routeId ?? '');
+                                  value11.fetchAccountClosingStatusSalesMen(
+                                      widget.staffId);
+                                  callNext(
+                                      VehicleStatusForSalesMen(
+                                        addedByName: widget.addedByName,
+                                        addedById: widget.addedById,
                                         addedByPhone: widget.addedByPhone,
-                                        userRoute:widget.staffRoutes,
-                                        regionId: widget.staffRegionId,routeId:widget.routeId??'' ,
+                                        userRoute: widget.staffRoutes,
+                                        regionId: widget.staffRegionId,
+                                        routeId: widget.routeId ?? '',
                                       ),
-                                          context);
-                                    },
-                                    child:  _buildIconColumn(
-                                      iconWidget:
-                                      Image.asset(
-                                        "assets/icons/vehicleStatus_icon.png",
-                                        scale: 2,
-                                      ),
-                                      label: "Vehicle\n Status",
-                                    ),
-        
-                                  );
-                                }
+                                      context);
+                                },
+                                child: _buildIconColumn(
+                                  iconWidget: Image.asset(
+                                    "assets/icons/vehicleStatus_icon.png",
+                                    scale: 2,
+                                  ),
+                                  label: "Vehicle\n Status",
+                                ),
                               );
-                            }
-                          ),
+                            });
+                          }),
                         ),
                         const SizedBox(
                           width: 5,
@@ -1531,30 +1630,38 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         Expanded(
                           child: InkWell(
                             onTap: () {
-                              print(widget.staffRegionId+"staffRegionId");
-                              final provider = Provider.of<
-                                  SalesManagerMainProvider>(
-                                  context,
-                                  listen: false);
+                              print(widget.staffRegionId + "staffRegionId");
+                              final provider =
+                                  Provider.of<SalesManagerMainProvider>(context,
+                                      listen: false);
                               // if (widget.staffId != null) {
-                                // print("Selected Staff ID: ${executive!.staffId}");
-                                // print("Is Sales Executive: $isSalesExecutive");
-                                // print("Is Sales Men: $isSalesMen");
-                                print(widget.staffId+"idididdidid");
-                                print(widget.staffRoutes+"route salesMen");
-        
-                                provider.getCustomers(widget.staffId!, false, widget.staffRegionId,'SAVED');
-                                provider.getExecutiveCounts(widget.staffId,widget.staffRegionId);
+                              // print("Selected Staff ID: ${executive!.staffId}");
+                              // print("Is Sales Executive: $isSalesExecutive");
+                              // print("Is Sales Men: $isSalesMen");
+                              print(widget.staffId + "idididdidid");
+                              print(widget.staffRoutes + "route salesMen");
+
+                              provider.getCustomers(widget.staffId!, false,
+                                  widget.staffRegionId, 'SAVED');
+                              provider.getExecutiveCounts(
+                                  widget.staffId, widget.staffRegionId);
                               // }
-                              callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.staffRegionId,), context);
+                              callNext(
+                                  CustomersSalesman_salesManager(
+                                    addedById: widget.addedById,
+                                    addedByName: widget.addedByName,
+                                    addedByPhone: widget.addedByPhone,
+                                    staffRoute: widget.staffRoutes,
+                                    staffId: widget.staffId,
+                                    staffRegion: widget.staffRegionId,
+                                  ),
+                                  context);
                             },
-                            child:
-                            _buildIconColumn(
-                              iconWidget:
-                              Icon( Icons.person_2_outlined, color: Colors.white),
+                            child: _buildIconColumn(
+                              iconWidget: Icon(Icons.person_2_outlined,
+                                  color: Colors.white),
                               label: "Customers",
                             ),
-        
                           ),
                         ),
                         const SizedBox(
@@ -1562,93 +1669,127 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         ),
                         Expanded(
                           child: Consumer<SaleReportScreenProvider>(
-                              builder: (context12,salesReportPro,child) {
-                              return InkWell(
-                                onTap: () {
-                                  DateTime day = DateTime.now();
-                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                  salesReportPro.setSalesDashboardDateDefault();
-                                  salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
-                                  salesReportPro.selectCategory('Dashboard');
-                                  callNext(SalesReportScreen(userId: widget.staffId, route: widget.staffRoutes, fromWhere: 'SALES_MANAGER',), context);
-                                },
-        
-                                child: _buildIconColumn(
-                              iconWidget: Image.asset(
-                              "assets/icons/salesReport_Icon.png",
-                                width: 24,
-                                height: 24,
+                              builder: (context12, salesReportPro, child) {
+                            return InkWell(
+                              onTap: () {
+                                DateTime day = DateTime.now();
+                                DateTime firstDate =
+                                    DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(
+                                    hours: 23, seconds: 59, minutes: 59));
+                                salesReportPro.setSalesDashboardDateDefault();
+                                salesReportPro.fetchDashboardReportForSalesman(
+                                    widget.staffId, firstDate, endDate);
+                                salesReportPro.selectCategory('Dashboard');
+                                callNext(
+                                    SalesReportScreen(
+                                      userId: widget.staffId,
+                                      route: widget.staffRoutes,
+                                      fromWhere: 'SALES_MANAGER',
+                                    ),
+                                    context);
+                              },
+                              child: _buildIconColumn(
+                                iconWidget: Image.asset(
+                                  "assets/icons/salesReport_Icon.png",
+                                  width: 24,
+                                  height: 24,
+                                ),
+                                label: "Report",
                               ),
-                                label: "Report",),
-        
-                              );
-                            }
-                          ),
+                            );
+                          }),
                         ),
                         const SizedBox(
                           width: 5,
                         ),
                         Expanded(
-                          child: Consumer2<SaleReportScreenProvider,SalesManagerMainProvider>(
-                              builder: (context12,salesReportPro,value,child) {
-                                return InkWell(
-                                  onTap: () async {
-                                    DateTime day = DateTime.now();
-                                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                    SalesExecutiveScreenProvider salesExPro=Provider.of<SalesExecutiveScreenProvider>(context,listen: false);
-                                    salesExPro.setPhoneOrderCategory('Pending');
-                                    salesReportPro.setSalesDashboardDateDefault();
-                                    // salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
-                                    salesReportPro.selectCategory('Dashboard');
-                                    value.fetchPhoneOrdersForSalesMan(widget.staffRoutes,'PENDING',widget.staffId);
-                                    callNext(PhoneOrdersScreen(userName: widget.addedByName,
-                                      userId: widget.staffId,
-                                      userPhone: widget.addedByPhone,
-                                      userDesignation: 'SALESMAN',route: widget.staffRoutes,from:'Salesman',whereFrom: ''),context);
-                                    await value.markOrdersAsViewedForSm(widget.addedById);
-                                  },
-                                  child:   _buildIconColumn(
-                                    iconWidget: Stack(
-                                      alignment: Alignment.topRight,
-                                      children: [
-                                        const Center(child: Icon(Icons.phone, color: Colors.white)),
-                                        Consumer<SalesManProvider>(
-                                            builder: (context12,salesManPro,child) {
-        
-                                            return StreamBuilder<int>(
-                                                stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(widget.staffRoutes,widget.staffRegionId,widget.addedById),
-                                                initialData: 0,
-                                                builder: (context, snapshot) {
-                                                  int notViewedCount = snapshot.data ?? 0;
-                                                return notViewedCount>0?
-                                                  Positioned(
-                                                  right: 2,
-                                                  top: -2,
-                                                  child: Container(
-                                                    padding: const EdgeInsets.all(3),
-                                                    decoration: const BoxDecoration(
-                                                      color: Colors.red,
-                                                      shape: BoxShape.circle,
+                          child: Consumer2<SaleReportScreenProvider,
+                                  SalesManagerMainProvider>(
+                              builder:
+                                  (context12, salesReportPro, value, child) {
+                            return InkWell(
+                              onTap: () async {
+                                DateTime day = DateTime.now();
+                                DateTime firstDate =
+                                    DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(
+                                    hours: 23, seconds: 59, minutes: 59));
+                                SalesExecutiveScreenProvider salesExPro =
+                                    Provider.of<SalesExecutiveScreenProvider>(
+                                        context,
+                                        listen: false);
+                                salesExPro.setPhoneOrderCategory('Pending');
+                                salesReportPro.setSalesDashboardDateDefault();
+                                // salesReportPro.fetchDashboardReportForSalesman(widget.staffId,firstDate,endDate);
+                                salesReportPro.selectCategory('Dashboard');
+                                value.fetchPhoneOrdersForSalesMan(
+                                    widget.staffRoutes,
+                                    'PENDING',
+                                    widget.staffId);
+                                callNext(
+                                    PhoneOrdersScreen(
+                                        userName: widget.addedByName,
+                                        userId: widget.staffId,
+                                        userPhone: widget.addedByPhone,
+                                        userDesignation: 'SALESMAN',
+                                        route: widget.staffRoutes,
+                                        from: 'Salesman',
+                                        whereFrom: ''),
+                                    context);
+                                await value
+                                    .markOrdersAsViewedForSm(widget.addedById);
+                              },
+                              child: _buildIconColumn(
+                                iconWidget: Stack(
+                                  alignment: Alignment.topRight,
+                                  children: [
+                                    const Center(
+                                        child: Icon(Icons.phone,
+                                            color: Colors.white)),
+                                    Consumer<SalesManProvider>(builder:
+                                        (context12, salesManPro, child) {
+                                      return StreamBuilder<int>(
+                                          stream: salesManPro
+                                              .getNotViewedPendingOrdersStreamSalesMan(
+                                                  widget.staffRoutes,
+                                                  widget.staffRegionId,
+                                                  widget.addedById),
+                                          initialData: 0,
+                                          builder: (context, snapshot) {
+                                            int notViewedCount =
+                                                snapshot.data ?? 0;
+                                            return notViewedCount > 0
+                                                ? Positioned(
+                                                    right: 2,
+                                                    top: -2,
+                                                    child: Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              3),
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        color: Colors.red,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      child: Text(
+                                                        notViewedCount
+                                                            .toString(),
+                                                        style: const TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 8),
+                                                      ),
                                                     ),
-                                                    child: Text(
-                                                      notViewedCount.toString(),
-                                                      style: const TextStyle(color: Colors.white, fontSize: 8),
-                                                    ),
-                                                  ),
-                                                ):const SizedBox.shrink();
-                                              }
-                                            );
-                                          }
-                                        ),
-                                      ],
-                                    ),
-                                    label: "Phone\nOrders",
-                                  ),
-                                );
-                              }
-                          ),
+                                                  )
+                                                : const SizedBox.shrink();
+                                          });
+                                    }),
+                                  ],
+                                ),
+                                label: "Phone\nOrders",
+                              ),
+                            );
+                          }),
                         ),
                       ],
                     ),
@@ -1657,50 +1798,49 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 sizedBoxHT10,
                 Consumer<SalesManagerMainProvider>(
                     builder: (context58, smMainPro, child) {
-                    return CustomTabBarThree(
+                  return CustomTabBarThree(
                     showServiceTab: false,
-                    onCategorySelected: (category) => _debouncedCategoryChange(category, phoneOrderProvider),
-                      customersCount:smMainPro.buildingCustomerCount.toString() ,
-        
-                        );
-                  }
-                ),
-        
+                    onCategorySelected: (category) =>
+                        _debouncedCategoryChange(category, phoneOrderProvider),
+                    customersCount: smMainPro.buildingCustomerCount.toString(),
+                  );
+                }),
+
                 sizedBoxHT10,
-                 SearchBar_Widget(
+                SearchBar_Widget(
                   label: "Search",
                   onChanged: _onSearchChanged,
-                   controller: _searchController,
+                  controller: _searchController,
                 ),
                 // sizedBoxHT28,
                 sizedBoxHT18,
-        
-            Consumer<SalesmanProvider_SalesManager>(
-            builder: (context55, provider, child) {
-            return
-            FutureBuilder<Widget>(
-            future: contentFuture,
-            builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: Padding(
-        padding: EdgeInsets.only(top: 20),
-        child: CircularProgressIndicator(),
-            ));
-            } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-            } else if (!snapshot.hasData) {
-            return Center(child: Text('No data available.'));
-            } else {
-            return snapshot.data!;
-            }
-            },
-            );
-        
-            }),
-            ],
-        ),
-            )),
-      ));
+
+                Consumer<SalesmanProvider_SalesManager>(
+                    builder: (context55, provider, child) {
+                  return FutureBuilder<Widget>(
+                    future: contentFuture,
+                    builder:
+                        (BuildContext context, AsyncSnapshot<Widget> snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(
+                            child: Padding(
+                          padding: EdgeInsets.only(top: 20),
+                          child: CircularProgressIndicator(),
+                        ));
+                      } else if (snapshot.hasError) {
+                        return Center(child: Text('Error: ${snapshot.error}'));
+                      } else if (!snapshot.hasData) {
+                        return Center(child: Text('No data available.'));
+                      } else {
+                        return snapshot.data!;
+                      }
+                    },
+                  );
+                }),
+              ],
+            ),
+          )),
+        ));
   }
 
   // Future<Widget> getContentForSelectedCategory(
@@ -1760,19 +1900,32 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   //   }
   // }
   Future<Widget> getContentForSelectedCategory(
-      String categoryn, String id, String staffId, String regionId,String routeId,String route,String section, BuildContext context, DateTime selectedDate) async {
-    final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
+      String categoryn,
+      String id,
+      String staffId,
+      String regionId,
+      String routeId,
+      String route,
+      String section,
+      BuildContext context,
+      DateTime selectedDate) async {
+    final salesmanProvider =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
+    bool showPhoneOrderButton =
+        categoryn != "Pending" && categoryn != "Cancelled";
 
     // Use the selectedDate for filtering
-    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    DateTime firstDate =
+        DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       switch (categoryn) {
         case "Pending":
           print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, regionId,routeId,route,section);
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(
+              firstDate, endDate, id, regionId, routeId, route, section);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -1782,11 +1935,15 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedByPhone: widget.addedByPhone,
             addedById: widget.addedById,
             addedByName: widget.addedByName,
-            addedRegion: widget.addedRegion, userJobRole: '',
+            addedRegion: widget.addedRegion,
+            userJobRole: '',
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,routeId,route,section);
-          if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(
+              firstDate, endDate, staffId, regionId, routeId, route, section);
+          if (salesmanProvider
+                  .filterSalesBuildingsSMData?.buildings.isNotEmpty ??
+              false) {
             salesmanProvider.collapseAllBuildings();
           }
           return completedSalesmenList_salesmanager(
@@ -1796,8 +1953,11 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Cancelled":
-          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate,staffId, regionId,routeId,route,section);
-          if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
+          await salesmanProvider.fetchCancelledForBuilding(
+              firstDate, endDate, staffId, regionId, routeId, route, section);
+          if (salesmanProvider
+                  .filterSalesBuildingsSMData?.buildings.isNotEmpty ??
+              false) {
             salesmanProvider.collapseAllBuildings();
           }
           return cancelledOrderList_salesmenSalesmanager(
@@ -1816,7 +1976,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     }
   }
 }
-AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route,String region,from) {
+
+AlertDialog _buildOptimizedRouteChangeDialog(
+    BuildContext context, String id, String route, String region, from) {
   return AlertDialog(
     backgroundColor: whiteF4F4,
     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1828,87 +1990,89 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Consumer<SalesManagerMainProvider>(
           builder: (context58, value, child) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomDropDownButton(
+              items: value.routeNumberChange,
+              initialValue:
+                  value.changeroutes.isNotEmpty ? value.changeroutes : null,
+              onChanged: (selected) {
+                if (selected != null) {
+                  print("Route Selected: $selected");
+                  value.setChangeRoutes(selected);
+                }
+              },
+              label: 'Select Route',
+              title: 'Change to',
+              textColor: black1111,
+            ),
+            sizedBoxHT10,
+            CustomDropDownButton(
+              items: const ['Section A', 'Section B'],
+              initialValue:
+                  value.changeSection.isNotEmpty ? value.changeSection : null,
+              label: 'Section A',
+              title: 'Building Section',
+              textColor: black1111,
+              onChanged: (selected) {
+                if (selected != null) {
+                  print("Section Selected: $selected");
+                  value.setChangeSection(selected);
+                }
+              },
+            ),
+            Row(
               children: [
-
-                CustomDropDownButton(
-                  items: value.routeNumberChange,
-                  initialValue: value.changeroutes.isNotEmpty ? value.changeroutes : null,
-                  onChanged: (selected) {
-                    if (selected != null) {
-                      print("Route Selected: $selected");
-                      value.setChangeRoutes(selected);
-                    }
-                  },
-                  label: 'Select Route',
-                  title: 'Change to',
-                  textColor: black1111,
+                Expanded(
+                  child: SecondaryButton_Widget(
+                    text: 'Cancel',
+                    onPressed: () {
+                      back(context);
+                    },
+                  ),
                 ),
+                sizedBoxWT5,
+                Expanded(
+                  child: PrimaryButton_Widget(
+                    text: 'Confirm',
+                    onPressed: () async {
+                      showDialog(
+                          context: context,
+                          builder: (_) =>
+                              const Center(child: CircularProgressIndicator()));
+                      await value.updateStaffRoute(staffId: id);
 
-                sizedBoxHT10,
-                CustomDropDownButton(
-                  items: const ['Section A', 'Section B'],
-                  initialValue: value.changeSection.isNotEmpty ? value.changeSection : null,
-                  label: 'Section A',
-                  title: 'Building Section',
-                  textColor: black1111,
-                  onChanged: (selected) {
-                    if (selected != null) {
-                      print("Section Selected: $selected");
-                      value.setChangeSection(selected);
-                    }
-                  },
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SecondaryButton_Widget(
-                        text: 'Cancel',
-                        onPressed: () {
-                          back(context);
-                        },
-                      ),
-                    ),
-                    sizedBoxWT5,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: 'Confirm',
-                        onPressed: () async {
-                          showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
-                          await value.updateStaffRoute(staffId: id);
+                      value.getActiveAndVacationCount(region, "Salesman");
+                      // value.getExecutivesForRoute(route);
+                      // value.salesMenForRouteSelect(route);
+                      // value.driverForRouteSelect(route);
+                      if (from == "route") {
+                        back(context);
+                        back(context);
+                        back(context);
+                        back(context);
+                      } else {
+                        back(context);
+                        back(context);
+                        back(context);
+                      }
 
-                          value.getActiveAndVacationCount(region, "Salesman");
-                          // value.getExecutivesForRoute(route);
-                          // value.salesMenForRouteSelect(route);
-                          // value.driverForRouteSelect(route);
-                          if(from=="route"){
-                            back(context);
-                            back(context);
-                            back(context);
-                            back(context);
-
-                          }else{
-                            back(context);
-                            back(context);
-                            back(context);
-                          }
-
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                              backgroundColor:Colors.green,content: Text('Route updated')));
-                        },
-
-                      ),
-                    )
-                  ],
-                ),
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          backgroundColor: Colors.green,
+                          content: Text('Route updated')));
+                    },
+                  ),
+                )
               ],
-            );
-          }
-      ),
+            ),
+          ],
+        );
+      }),
     ),
   );
 }
+
 Widget _buildIconColumn({required Widget iconWidget, required String label}) {
   return Column(
     children: [
@@ -1930,7 +2094,6 @@ Widget _buildIconColumn({required Widget iconWidget, required String label}) {
     ],
   );
 }
-
 
 Widget _buildStatusItem(Color color, String label) {
   return Row(
@@ -1959,10 +2122,11 @@ Widget _buildStatusItem(Color color, String label) {
     ],
   );
 }
+
 Widget _buildStatusLegend() {
   return Row(
     children: [
-      _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
+      //_buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
       sizedBoxWT10,
       _buildStatusItem(green34C7, "Delivered"),
       sizedBoxWT10,
