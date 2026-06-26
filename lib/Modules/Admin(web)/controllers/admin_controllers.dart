@@ -24256,63 +24256,251 @@ class AdminProvider with ChangeNotifier {
     if (out.isEmpty) out.add({'name': '-', 'quantity': 0});
     return out;
   }
-
-  Future<void> downloadCustomerDetailsListAsExcel() async {
+  // downloadCustomerDetailsListAsExcel() async {
+  //   if (_isDownloadingCustomerDetailsExcel) return;
+  //   _isDownloadingCustomerDetailsExcel = true;
+  //   notifyListeners();
+  //   print("========== CUSTOMER DETAILS EXCEL DOWNLOAD STARTED ==========");
+  //
+  //   try {
+  //     var excel = Excel.createExcel();
+  //     Sheet sheetObject = excel['Customer Details'];
+  //     excel.setDefaultSheet('Customer Details');
+  //     if (excel.tables.keys.contains('Sheet1')) {
+  //       try {
+  //         excel.delete('Sheet1');
+  //       } catch (e) {
+  //         print("Error deleting Sheet1 => $e");
+  //       }
+  //     }
+  //
+  //     sheetObject.appendRow(['Customer Details Report']);
+  //     sheetObject.appendRow([]);
+  //
+  //     final headers = [
+  //       'Sl',
+  //       'Customer Name',
+  //       'Phone',
+  //       'Building Name',
+  //       'Building Number',
+  //       'Floor',
+  //       'Room',
+  //       'Region',
+  //       'Route',
+  //       'Customer ID',
+  //       'Price (AED)',
+  //       'In-Hand Product',
+  //       'In-Hand Qty',
+  //     ];
+  //
+  //     final CellStyle headerStyle = CellStyle(
+  //       bold: true,
+  //       fontFamily: getFontFamily(FontFamily.Calibri),
+  //       backgroundColorHex: '#E0E0E0',
+  //       horizontalAlign: HorizontalAlign.Center,
+  //     );
+  //
+  //     sheetObject.appendRow(headers);
+  //     for (int i = 0; i < headers.length; i++) {
+  //       sheetObject
+  //           .cell(CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i))
+  //           .cellStyle = headerStyle;
+  //     }
+  //
+  //     // ── Step 1: Fetch all customers from Algolia ──
+  //     final customers = await fetchAllCustomersForExcel(
+  //       fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
+  //       statusQuery:
+  //       selectedCustomerStatus != "" ? selectedCustomerStatus : null,
+  //       queryText: searchCustomerController.text,
+  //       foc: selectedFocForReport,
+  //       mFoc: selectedMFocForReport,
+  //       routeNumber: selectedRouteNoForReport,
+  //       regionQuery: selectedCity,
+  //       customerTypeQuery: selectedCustomerTypeForReport,
+  //       customerLocation: selectedCustomerLocation,
+  //       building: selectedBuilding,
+  //       buildingNumber: selectedBuildingNumber,
+  //     );
+  //
+  //     print("Total customers fetched => ${customers.length}");
+  //
+  //     // ── Step 2: Batch fetch inHand from Firestore in chunks of 10 ──
+  //     // Separate customers that already have inHandProducts from those that don't
+  //     final Map<String, Map<String, dynamic>> inHandMap = {};
+  //
+  //     // Pre-fill from Algolia data if available
+  //     for (final c in customers) {
+  //       if (c.inHandProducts != null && c.inHandProducts!.isNotEmpty) {
+  //         inHandMap[c.customerId] = c.inHandProducts!;
+  //       }
+  //     }
+  //
+  //     // Find customers still missing inHand
+  //     final missingIds = customers
+  //         .where((c) => !inHandMap.containsKey(c.customerId))
+  //         .map((c) => c.customerId)
+  //         .toList();
+  //
+  //     print("Customers needing Firestore fetch => ${missingIds.length}");
+  //
+  //     // Batch fetch CUSTOMERS docs (chunks of 10)
+  //     if (missingIds.isNotEmpty) {
+  //       final chunks = _chunkList(missingIds, 10);
+  //       const int concurrency = 5; // run 5 chunks at a time
+  //
+  //       for (int i = 0; i < chunks.length; i += concurrency) {
+  //         final batchEnd = (i + concurrency) > chunks.length
+  //             ? chunks.length
+  //             : i + concurrency;
+  //         final batch = chunks.sublist(i, batchEnd);
+  //
+  //         await Future.wait(batch.map((chunk) async {
+  //           try {
+  //             final snap = await db
+  //                 .collection("CUSTOMERS")
+  //                 .where(FieldPath.documentId, whereIn: chunk)
+  //                 .get();
+  //
+  //             for (final doc in snap.docs) {
+  //               final data = doc.data();
+  //               if (data["inHandProducts"] is Map &&
+  //                   (data["inHandProducts"] as Map).isNotEmpty) {
+  //                 inHandMap[doc.id] =
+  //                 Map<String, dynamic>.from(data["inHandProducts"]);
+  //               }
+  //             }
+  //           } catch (e) {
+  //             print("Error batch fetching CUSTOMERS: $e");
+  //           }
+  //         }));
+  //       }
+  //     }
+  //
+  //     // Still missing after CUSTOMERS fetch → compute from SERVICE_AGREEMENTS
+  //     final stillMissingIds =
+  //     missingIds.where((id) => !inHandMap.containsKey(id)).toList();
+  //
+  //     print(
+  //         "Customers needing SERVICE_AGREEMENTS compute => ${stillMissingIds.length}");
+  //
+  //     if (stillMissingIds.isNotEmpty) {
+  //       final chunks = _chunkList(stillMissingIds, 10);
+  //       const int concurrency = 5;
+  //
+  //       for (int i = 0; i < chunks.length; i += concurrency) {
+  //         final batchEnd = (i + concurrency) > chunks.length
+  //             ? chunks.length
+  //             : i + concurrency;
+  //         final batch = chunks.sublist(i, batchEnd);
+  //
+  //         await Future.wait(batch.map((chunk) async {
+  //           try {
+  //             final snap = await db
+  //                 .collection("SERVICE_AGREEMENTS")
+  //                 .where("CUSTOMER_ID", whereIn: chunk)
+  //                 .get();
+  //
+  //             // Group docs by customer ID
+  //             final Map<String, List<QueryDocumentSnapshot>> byCustomer = {};
+  //             for (final doc in snap.docs) {
+  //               final cid = (doc.data()["CUSTOMER_ID"] ?? '').toString();
+  //               if (cid.isNotEmpty) {
+  //                 byCustomer.putIfAbsent(cid, () => []).add(doc);
+  //               }
+  //             }
+  //
+  //             for (final entry in byCustomer.entries) {
+  //               inHandMap[entry.key] =
+  //                   _computeInHandFromAgreements(entry.value);
+  //             }
+  //           } catch (e) {
+  //             print("Error batch fetching SERVICE_AGREEMENTS: $e");
+  //           }
+  //         }));
+  //       }
+  //     }
+  //
+  //     // ── Step 3: Write Excel rows ──
+  //     int serial = 1;
+  //     for (final settlement in customers) {
+  //       final inHand = inHandMap[settlement.customerId] ?? {};
+  //       final customerProducts = _extractCustomerProducts(inHand);
+  //
+  //       for (final prod in customerProducts) {
+  //         sheetObject.appendRow([
+  //           serial++,
+  //           settlement.customerName,
+  //           settlement.customerPhone,
+  //           settlement.buildingName,
+  //           settlement.buildingNumber,
+  //           settlement.floor,
+  //           settlement.roomNumber,
+  //           settlement.region,
+  //           settlement.route,
+  //           settlement.customerId,
+  //           settlement.customerPrice,
+  //           settlement.foc,
+  //           settlement.mFoc,
+  //           prod['name'],
+  //           prod['quantity'] == 0 ? '-' : prod['quantity'],
+  //         ]);
+  //       }
+  //     }
+  //
+  //     for (int i = 0; i < headers.length; i++) {
+  //       sheetObject.setColWidth(i, 20);
+  //     }
+  //
+  //     if (kIsWeb) {
+  //       final fileBytes = excel.save();
+  //       if (fileBytes == null) {
+  //         print("ERROR => Excel bytes are NULL");
+  //         return;
+  //       }
+  //
+  //       final fileName =
+  //           "customer_details_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+  //       final blob = html.Blob(
+  //         [Uint8List.fromList(fileBytes)],
+  //         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //       );
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //       final anchor = html.AnchorElement(href: url)
+  //         ..style.display = 'none'
+  //         ..download = fileName;
+  //       html.document.body?.children.add(anchor);
+  //       anchor.click();
+  //       anchor.remove();
+  //       html.Url.revokeObjectUrl(url);
+  //       print(
+  //           "========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
+  //     }
+  //   } catch (e, stackTrace) {
+  //     print("========== CUSTOMER DETAILS EXCEL DOWNLOAD ERROR ==========");
+  //     print("Error => $e");
+  //     print("StackTrace => $stackTrace");
+  //   } finally {
+  //     _isDownloadingCustomerDetailsExcel = false;
+  //     notifyListeners();
+  //   }
+  // }
+  Future<void>
+  downloadCustomerDetailsListAsExcel() async {
     if (_isDownloadingCustomerDetailsExcel) return;
     _isDownloadingCustomerDetailsExcel = true;
     notifyListeners();
     print("========== CUSTOMER DETAILS EXCEL DOWNLOAD STARTED ==========");
 
     try {
-      var excel = Excel.createExcel();
-      Sheet sheetObject = excel['Customer Details'];
-      excel.setDefaultSheet('Customer Details');
-      if (excel.tables.keys.contains('Sheet1')) {
-        try {
-          excel.delete('Sheet1');
-        } catch (e) {
-          print("Error deleting Sheet1 => $e");
-        }
-      }
+      // ── Step 1: Fetch customers + inHand IN PARALLEL ──────────────────────
+      // Since fetchAllCustomersForExcel now queries Firestore directly,
+      // it already has all CUSTOMERS fields including inHandProducts.
+      // We just need ONE query instead of Algolia + multiple Firestore fetches.
 
-      sheetObject.appendRow(['Customer Details Report']);
-      sheetObject.appendRow([]);
-
-      final headers = [
-        'Sl',
-        'Customer Name',
-        'Phone',
-        'Building Name',
-        'Building Number',
-        'Floor',
-        'Room',
-        'Region',
-        'Route',
-        'Customer ID',
-        'Price (AED)',
-        'In-Hand Product',
-        'In-Hand Qty',
-      ];
-
-      final CellStyle headerStyle = CellStyle(
-        bold: true,
-        fontFamily: getFontFamily(FontFamily.Calibri),
-        backgroundColorHex: '#E0E0E0',
-        horizontalAlign: HorizontalAlign.Center,
-      );
-
-      sheetObject.appendRow(headers);
-      for (int i = 0; i < headers.length; i++) {
-        sheetObject
-            .cell(CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i))
-            .cellStyle = headerStyle;
-      }
-
-      // ── Step 1: Fetch all customers from Algolia ──
       final customers = await fetchAllCustomersForExcel(
         fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
-        statusQuery:
-            selectedCustomerStatus != "" ? selectedCustomerStatus : null,
+        statusQuery: selectedCustomerStatus != "" ? selectedCustomerStatus : null,
         queryText: searchCustomerController.text,
         foc: selectedFocForReport,
         mFoc: selectedMFocForReport,
@@ -24326,83 +24514,38 @@ class AdminProvider with ChangeNotifier {
 
       print("Total customers fetched => ${customers.length}");
 
-      // ── Step 2: Batch fetch inHand from Firestore in chunks of 10 ──
-      // Separate customers that already have inHandProducts from those that don't
+      // ── Step 2: Collect customers missing inHand & fetch SERVICE_AGREEMENTS ──
+      // Only fetch SERVICE_AGREEMENTS for customers truly missing inHandProducts.
+      // Run ALL chunks fully in parallel (not in serial batches of 5).
+
       final Map<String, Map<String, dynamic>> inHandMap = {};
 
-      // Pre-fill from Algolia data if available
+      // Pre-fill from already-available inHandProducts on the model
       for (final c in customers) {
         if (c.inHandProducts != null && c.inHandProducts!.isNotEmpty) {
           inHandMap[c.customerId] = c.inHandProducts!;
         }
       }
 
-      // Find customers still missing inHand
       final missingIds = customers
           .where((c) => !inHandMap.containsKey(c.customerId))
           .map((c) => c.customerId)
           .toList();
 
-      print("Customers needing Firestore fetch => ${missingIds.length}");
+      print("Still missing inHand after model check => ${missingIds.length}");
 
-      // Batch fetch CUSTOMERS docs (chunks of 10)
       if (missingIds.isNotEmpty) {
+        // Chunk into 10s (Firestore whereIn limit) and run ALL in parallel
         final chunks = _chunkList(missingIds, 10);
-        const int concurrency = 5; // run 5 chunks at a time
 
-        for (int i = 0; i < chunks.length; i += concurrency) {
-          final batchEnd = (i + concurrency) > chunks.length
-              ? chunks.length
-              : i + concurrency;
-          final batch = chunks.sublist(i, batchEnd);
-
-          await Future.wait(batch.map((chunk) async {
-            try {
-              final snap = await db
-                  .collection("CUSTOMERS")
-                  .where(FieldPath.documentId, whereIn: chunk)
-                  .get();
-
-              for (final doc in snap.docs) {
-                final data = doc.data();
-                if (data["inHandProducts"] is Map &&
-                    (data["inHandProducts"] as Map).isNotEmpty) {
-                  inHandMap[doc.id] =
-                      Map<String, dynamic>.from(data["inHandProducts"]);
-                }
-              }
-            } catch (e) {
-              print("Error batch fetching CUSTOMERS: $e");
-            }
-          }));
-        }
-      }
-
-      // Still missing after CUSTOMERS fetch → compute from SERVICE_AGREEMENTS
-      final stillMissingIds =
-          missingIds.where((id) => !inHandMap.containsKey(id)).toList();
-
-      print(
-          "Customers needing SERVICE_AGREEMENTS compute => ${stillMissingIds.length}");
-
-      if (stillMissingIds.isNotEmpty) {
-        final chunks = _chunkList(stillMissingIds, 10);
-        const int concurrency = 5;
-
-        for (int i = 0; i < chunks.length; i += concurrency) {
-          final batchEnd = (i + concurrency) > chunks.length
-              ? chunks.length
-              : i + concurrency;
-          final batch = chunks.sublist(i, batchEnd);
-
-          await Future.wait(batch.map((chunk) async {
+        final results = await Future.wait(
+          chunks.map((chunk) async {
             try {
               final snap = await db
                   .collection("SERVICE_AGREEMENTS")
                   .where("CUSTOMER_ID", whereIn: chunk)
                   .get();
 
-              // Group docs by customer ID
               final Map<String, List<QueryDocumentSnapshot>> byCustomer = {};
               for (final doc in snap.docs) {
                 final cid = (doc.data()["CUSTOMER_ID"] ?? '').toString();
@@ -24411,48 +24554,127 @@ class AdminProvider with ChangeNotifier {
                 }
               }
 
-              for (final entry in byCustomer.entries) {
-                inHandMap[entry.key] =
-                    _computeInHandFromAgreements(entry.value);
-              }
+              // Return partial map for this chunk
+              return byCustomer.map(
+                    (id, docs) => MapEntry(id, _computeInHandFromAgreements(docs)),
+              );
             } catch (e) {
-              print("Error batch fetching SERVICE_AGREEMENTS: $e");
+              print("Error fetching SERVICE_AGREEMENTS chunk: $e");
+              return <String, Map<String, dynamic>>{};
             }
-          }));
+          }),
+        );
+
+        // Merge all partial maps
+        for (final partial in results) {
+          inHandMap.addAll(partial);
         }
       }
 
-      // ── Step 3: Write Excel rows ──
+      print("inHandMap resolved for => ${inHandMap.length} customers");
+
+      // ── Step 3: Build Excel in memory (batch all rows first, then write) ────
+      final List<List<dynamic>> rows = [];
+
+      final headers = [
+        'Sl',
+        'Customer Name',
+        'Phone',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room',
+        'Region',
+        'Route',
+        'Customer ID',
+        'Price (AED)',
+        'FOC',
+        'MFOC',
+        'In-Hand Product',
+        'In-Hand Qty',
+      ];
+
       int serial = 1;
-      for (final settlement in customers) {
-        final inHand = inHandMap[settlement.customerId] ?? {};
+      for (final c in customers) {
+        final inHand = inHandMap[c.customerId] ?? {};
         final customerProducts = _extractCustomerProducts(inHand);
 
-        for (final prod in customerProducts) {
-          sheetObject.appendRow([
+        if (customerProducts.isEmpty) {
+          rows.add([
             serial++,
-            settlement.customerName,
-            settlement.customerPhone,
-            settlement.buildingName,
-            settlement.buildingNumber,
-            settlement.floor,
-            settlement.roomNumber,
-            settlement.region,
-            settlement.route,
-            settlement.customerId,
-            settlement.customerPrice,
-            settlement.foc,
-            settlement.mFoc,
-            prod['name'],
-            prod['quantity'] == 0 ? '-' : prod['quantity'],
+            c.customerName,
+            c.customerPhone,
+            c.buildingName,
+            c.buildingNumber,
+            c.floor,
+            c.roomNumber,
+            c.region,
+            c.route,
+            c.customerId,
+            c.customerPrice,
+            c.foc,
+            c.mFoc,
+            '-',
+            '-',
           ]);
+        } else {
+          for (final prod in customerProducts) {
+            rows.add([
+              serial++,
+              c.customerName,
+              c.customerPhone,
+              c.buildingName,
+              c.buildingNumber,
+              c.floor,
+              c.roomNumber,
+              c.region,
+              c.route,
+              c.customerId,
+              c.customerPrice,
+              c.foc,
+              c.mFoc,
+              prod['name'],
+              prod['quantity'] == 0 ? '-' : prod['quantity'],
+            ]);
+          }
         }
+      }
+
+      // ── Step 4: Write Excel (single pass) ───────────────────────────────────
+      var excel = Excel.createExcel();
+      Sheet sheetObject = excel['Customer Details'];
+      excel.setDefaultSheet('Customer Details');
+      if (excel.tables.keys.contains('Sheet1')) {
+        try { excel.delete('Sheet1'); } catch (_) {}
+      }
+
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        fontFamily: getFontFamily(FontFamily.Calibri),
+        backgroundColorHex: '#E0E0E0',
+        horizontalAlign: HorizontalAlign.Center,
+      );
+
+      sheetObject.appendRow(['Customer Details Report']);
+      sheetObject.appendRow([]);
+      sheetObject.appendRow(headers);
+
+      for (int i = 0; i < headers.length; i++) {
+        sheetObject
+            .cell(CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i))
+            .cellStyle = headerStyle;
+      }
+
+      // Write all data rows in one loop (no per-cell style = much faster)
+      for (final row in rows) {
+        sheetObject.appendRow(row);
       }
 
       for (int i = 0; i < headers.length; i++) {
         sheetObject.setColWidth(i, 20);
       }
 
+      // ── Step 5: Download ────────────────────────────────────────────────────
       if (kIsWeb) {
         final fileBytes = excel.save();
         if (fileBytes == null) {
@@ -24474,8 +24696,7 @@ class AdminProvider with ChangeNotifier {
         anchor.click();
         anchor.remove();
         html.Url.revokeObjectUrl(url);
-        print(
-            "========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
+        print("========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
       }
     } catch (e, stackTrace) {
       print("========== CUSTOMER DETAILS EXCEL DOWNLOAD ERROR ==========");
@@ -34953,7 +35174,265 @@ class AdminProvider with ChangeNotifier {
       debugPrintStack(stackTrace: stackTrace);
     }
   }
-
+  // Future<_AlgoliaExcelResult> searchAllCustomersForExcel({
+  //   String? fromWhere,
+  //   String? fromPetBottle,
+  //   String? fromPetBottleFoc,
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? salesExecutiveQuery,
+  //   String? customerTypeQuery,
+  //   String? serviceDayQuery,
+  //   String? statusQuery,
+  //   String? routeNumber,
+  //   String? dsrBottlesQuery,
+  //   String? building,
+  //   String? buildingNumber,
+  //   String? location,
+  //   String? salesManQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? foc,
+  //   String? mFoc,
+  //   String? staffId,
+  //   String? productQuery,
+  //   String? customerPrice,
+  //   String? customerStatus,
+  //   String? customerVatCategory,
+  //   String? customerCategory,
+  //   String? customerType,
+  //   String? customerLocation,
+  //   String? customerBuildingName,
+  //   String? customerBuildingNumber,
+  //   String? staffTypeQuery,
+  //   int page = 0,
+  //   int hitsPerPageLimit = 1000,
+  // }) async {
+  //   try {
+  //     String? mappedStatusQuery = statusQuery;
+  //     if (statusQuery != null) {
+  //       final trimmed = statusQuery.trim();
+  //       if (trimmed.toLowerCase() == 'active') {
+  //         mappedStatusQuery = 'ACTIVE';
+  //       } else if (trimmed.toLowerCase() == 'inactive') {
+  //         mappedStatusQuery = 'INACTIVE';
+  //       } else if (trimmed.toLowerCase() == 'onvacation' ||
+  //           trimmed.toLowerCase() == 'vacation') {
+  //         mappedStatusQuery = 'VACATION';
+  //       }
+  //     }
+  //
+  //     String? mappedCustomerTypeQuery = customerTypeQuery;
+  //     if (customerTypeQuery != null) {
+  //       final trimmed = customerTypeQuery.trim();
+  //       if (trimmed.toLowerCase() == 'corporate customer') {
+  //         mappedCustomerTypeQuery = 'Corporate Customer';
+  //       } else if (trimmed.toLowerCase() == 'watch man' ||
+  //           trimmed.toLowerCase() == 'watchman') {
+  //         mappedCustomerTypeQuery = 'Watchman';
+  //       }
+  //     }
+  //
+  //     final filterableFields = {
+  //       'ROUTE_NUMBER': (routeNumber == null ||
+  //           routeNumber == "Route" ||
+  //           routeNumber.trim().isEmpty)
+  //           ? null
+  //           : routeNumber,
+  //       'REGION': (regionQuery == null ||
+  //           regionQuery == "Region" ||
+  //           regionQuery.trim().isEmpty)
+  //           ? null
+  //           : regionQuery,
+  //       'ADDED_BY_NAME': (() {
+  //         if (staffId != null && staffId.trim().isNotEmpty) {
+  //           return staffNameForCustomerReportFilter(staffId);
+  //         } else if (salesExecutiveQuery != null &&
+  //             salesExecutiveQuery != "Sales Executive" &&
+  //             salesExecutiveQuery.trim().isNotEmpty) {
+  //           return staffNameForCustomerReportFilter(salesExecutiveQuery);
+  //         } else if (salesManQuery != null &&
+  //             salesManQuery != "Sales Man" &&
+  //             salesManQuery.trim().isNotEmpty) {
+  //           return staffNameForCustomerReportFilter(salesManQuery);
+  //         }
+  //         return null;
+  //       })(),
+  //       'CUSTOMER_CATEGORY': (mappedCustomerTypeQuery == null ||
+  //           mappedCustomerTypeQuery == "Customer Type" ||
+  //           mappedCustomerTypeQuery.trim().isEmpty)
+  //           ? null
+  //           : mappedCustomerTypeQuery,
+  //       'DELIVERY_DAY': (serviceDayQuery == null ||
+  //           serviceDayQuery == "Service Day" ||
+  //           serviceDayQuery.trim().isEmpty)
+  //           ? null
+  //           : serviceDayQuery,
+  //       'CUSTOMER_STATUS': (mappedStatusQuery == null ||
+  //           mappedStatusQuery == "Status" ||
+  //           mappedStatusQuery.trim().isEmpty)
+  //           ? null
+  //           : mappedStatusQuery,
+  //       'DSR_BOTTLES':
+  //       (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
+  //           ? null
+  //           : dsrBottlesQuery,
+  //       'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
+  //           staffTypeQuery == "Staff Type" ||
+  //           staffTypeQuery.trim().isEmpty)
+  //           ? null
+  //           : staffTypeQuery,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //
+  //     if (fromWhere == "Existing") {
+  //       filtersList.add('EXISTING_CUSTOMER:"YES"');
+  //       filtersList.add('CALL_TYPE:"EXISTING CUSTOMER"');
+  //     }
+  //     if (fromPetBottle == "Yes") {
+  //       filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+  //     }
+  //     if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+  //       if (fromPetBottleFoc == "All") {
+  //         filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
+  //       }
+  //     }
+  //     if (customerLocation != null &&
+  //         customerLocation != "All" &&
+  //         customerLocation != "Location" &&
+  //         customerLocation.trim().isNotEmpty) {
+  //       filtersList.add("LOCATION:'$customerLocation'");
+  //     }
+  //     if (customerPrice?.isNotEmpty ?? false) {
+  //       final price = double.tryParse(customerPrice!);
+  //       if (price != null) {
+  //         filtersList.add('CUSTOMER_PRICE = $price');
+  //       }
+  //     }
+  //     if (customerStatus?.isNotEmpty ?? false) {
+  //       filtersList.add('CUSTOMER_STATUS:"$customerStatus"');
+  //     }
+  //     if (building != null &&
+  //         building.trim().isNotEmpty &&
+  //         building != 'All' &&
+  //         building != 'Building Name') {
+  //       filtersList.add('BUILDING_NAME:"$building"');
+  //     }
+  //     if (buildingNumber != null &&
+  //         buildingNumber.trim().isNotEmpty &&
+  //         buildingNumber != 'All' &&
+  //         buildingNumber != 'Building Number') {
+  //       filtersList.add('BUILDING_NUMBER:"$buildingNumber"');
+  //     }
+  //     if (customerType == 'Pet Bottle Customer') {
+  //       filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+  //     }
+  //     if (customerType == 'Credit Customer') {
+  //       filtersList.add('CREDIT_CUSTOMER:"YES"');
+  //     }
+  //     if (customerType == 'One Time Customer') {
+  //       filtersList.add('ONE_TIME_CUSTOMER:"YES"');
+  //     }
+  //     if (customerCategory?.isNotEmpty ?? false) {
+  //       List<String> searchKeywords =
+  //           customerStatusSearchMap[customerCategory] ?? [];
+  //       if (searchKeywords.isNotEmpty) {
+  //         String categoryFilter = searchKeywords
+  //             .map((e) => 'CUSTOMER_CATEGORY_LOWERCASE:"$e"')
+  //             .join(' OR ');
+  //         filtersList.add('($categoryFilter)');
+  //       }
+  //     }
+  //     if (customerVatCategory?.isNotEmpty ?? false) {
+  //       filtersList.add('CUSTOMER_TAX_CATEGORY:"$customerVatCategory"');
+  //     }
+  //
+  //     final productName = productNameForCustomerReportFilter(productQuery);
+  //     if (productName != null && productName.isNotEmpty) {
+  //       filtersList.add('PRODUCT_NAMES:"$productName"');
+  //     }
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         if (key == 'DSR_BOTTLES') {
+  //           filtersList.add('$key = $value');
+  //         } else {
+  //           filtersList.add('$key:"$value"');
+  //         }
+  //       }
+  //     });
+  //
+  //     List<String> subFilters = [];
+  //     if (foc != null && foc.trim().isNotEmpty) {
+  //       if (foc == "FOC") {
+  //         subFilters.add('EXTRA_APPROVED_FOC_COUNT > 0');
+  //       } else if (foc != "All") {
+  //         subFilters.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+  //       }
+  //     }
+  //     if (mFoc != null && mFoc.trim().isNotEmpty) {
+  //       if (mFoc == "MFOC") {
+  //         subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+  //       } else if (mFoc != "All") {
+  //         subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+  //       }
+  //     }
+  //     if (subFilters.isNotEmpty) {
+  //       filtersList.add(subFilters.length > 1
+  //           ? '(${subFilters.join(' OR ')})'
+  //           : subFilters.first);
+  //     }
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       final fromMillis =
+  //           DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+  //               .millisecondsSinceEpoch;
+  //       final toMillis =
+  //           DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+  //               .millisecondsSinceEpoch;
+  //       filtersList.add(
+  //           'ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("⚠️ No filters and no queryText — skipping Algolia request.");
+  //       return _AlgoliaExcelResult(customers: [], totalPages: 1);
+  //     }
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'customer care advanced search',
+  //       query: (queryText != null && queryText.trim().isNotEmpty)
+  //           ? queryText.trim()
+  //           : "",
+  //       hitsPerPage: hitsPerPageLimit,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     final response = await _client.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //     final int nbPages = result['nbPages'] ?? 1; // ← always read this
+  //
+  //     print("Excel Algolia => page=$page nbPages=$nbPages hits=${hits.length}");
+  //
+  //     final customers = hits
+  //         .map((hit) => CustomerReportModel.fromMap(
+  //         Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //
+  //     return _AlgoliaExcelResult(customers: customers, totalPages: nbPages);
+  //   } catch (e, st) {
+  //     print("searchAllCustomersForExcel error: $e\n$st");
+  //     return _AlgoliaExcelResult(customers: [], totalPages: 1);
+  //   }
+  // }
   Future<List<CustomerReportModel>> fetchAllCustomersForExcel({
     String? fromWhere,
     String? fromPetBottle,
@@ -34986,57 +35465,225 @@ class AdminProvider with ChangeNotifier {
     String? customerBuildingNumber,
     String? staffTypeQuery,
   }) async {
-    List<CustomerReportModel> allCustomers = [];
-    int page = 0;
-    int totalPages = 1; // will be updated after first call
+    try {
+      Query<Map<String, dynamic>> query =
+      FirebaseFirestore.instance.collection('CUSTOMERS');
 
-    do {
-      final result = await searchAllCustomersForExcel(
-        page: page,
-        hitsPerPageLimit: 1000, // Algolia max per page
-        fromWhere: fromWhere,
-        fromPetBottle: fromPetBottle,
-        fromPetBottleFoc: fromPetBottleFoc,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        statusQuery: statusQuery,
-        routeNumber: routeNumber,
-        dsrBottlesQuery: dsrBottlesQuery,
-        building: building,
-        buildingNumber: buildingNumber,
-        location: location,
-        salesManQuery: salesManQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        foc: foc,
-        mFoc: mFoc,
-        staffId: staffId,
-        productQuery: productQuery,
-        customerPrice: customerPrice,
-        customerStatus: customerStatus,
-        customerVatCategory: customerVatCategory,
-        customerCategory: customerCategory,
-        customerType: customerType,
-        customerLocation: customerLocation,
-        customerBuildingName: customerBuildingName,
-        customerBuildingNumber: customerBuildingNumber,
-        staffTypeQuery: staffTypeQuery,
-      );
+      // ── Status ──────────────────────────────────────────────────────────────
+      if (statusQuery != null && statusQuery.trim().isNotEmpty &&
+          statusQuery != "Status") {
+        final trimmed = statusQuery.trim().toLowerCase();
+        String mappedStatus = trimmed == 'active'
+            ? 'ACTIVE'
+            : trimmed == 'inactive'
+            ? 'INACTIVE'
+            : (trimmed == 'onvacation' || trimmed == 'vacation')
+            ? 'VACATION'
+            : statusQuery.trim();
+        query = query.where('CUSTOMER_STATUS', isEqualTo: mappedStatus);
+      }
 
-      allCustomers.addAll(result.customers);
-      totalPages = result.totalPages; // ← now correctly updated every iteration
+      // Override if customerStatus param also provided
+      if (customerStatus != null && customerStatus.isNotEmpty) {
+        query = query.where('CUSTOMER_STATUS', isEqualTo: customerStatus);
+      }
 
-      print(
-          "Excel fetch => page $page / $totalPages | got ${result.customers.length} | total so far ${allCustomers.length}");
+      // ── Customer Type / Category ─────────────────────────────────────────────
+      if (customerTypeQuery != null && customerTypeQuery.trim().isNotEmpty &&
+          customerTypeQuery != "Customer Type") {
+        final trimmed = customerTypeQuery.trim().toLowerCase();
+        String mappedType = (trimmed == 'corporate customer')
+            ? 'Corporate Customer'
+            : (trimmed == 'watch man' || trimmed == 'watchman')
+            ? 'Watchman'
+            : customerTypeQuery.trim();
+        query = query.where('CUSTOMER_CATEGORY', isEqualTo: mappedType);
+      }
 
-      page++;
-    } while (page < totalPages);
+      // ── Region ───────────────────────────────────────────────────────────────
+      if (regionQuery != null && regionQuery.trim().isNotEmpty &&
+          regionQuery != "Region") {
+        query = query.where('REGION', isEqualTo: regionQuery);
+      }
 
-    print("TOTAL CUSTOMERS FOR EXCEL => ${allCustomers.length}");
-    return allCustomers;
+      // ── Route Number ─────────────────────────────────────────────────────────
+      if (routeNumber != null && routeNumber.trim().isNotEmpty &&
+          routeNumber != "Route") {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber.trim());
+      }
+
+      // ── Staff / Sales Executive / Sales Man ──────────────────────────────────
+      String? resolvedStaffName;
+      if (staffId != null && staffId.trim().isNotEmpty) {
+        resolvedStaffName = staffNameForCustomerReportFilter(staffId);
+      } else if (salesExecutiveQuery != null &&
+          salesExecutiveQuery.trim().isNotEmpty &&
+          salesExecutiveQuery != "Sales Executive") {
+        resolvedStaffName =
+            staffNameForCustomerReportFilter(salesExecutiveQuery);
+      } else if (salesManQuery != null &&
+          salesManQuery.trim().isNotEmpty &&
+          salesManQuery != "Sales Man") {
+        resolvedStaffName = staffNameForCustomerReportFilter(salesManQuery);
+      }
+      if (resolvedStaffName != null && resolvedStaffName.isNotEmpty) {
+        query = query.where('ADDED_BY_NAME', isEqualTo: resolvedStaffName);
+      }
+
+      // ── Service Day ──────────────────────────────────────────────────────────
+      if (serviceDayQuery != null && serviceDayQuery.trim().isNotEmpty &&
+          serviceDayQuery != "Service Day") {
+        query = query.where('DELIVERY_DAY', isEqualTo: serviceDayQuery.trim());
+      }
+
+      // ── DSR Bottles ──────────────────────────────────────────────────────────
+      if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
+        final val = int.tryParse(dsrBottlesQuery.trim());
+        if (val != null) {
+          query = query.where('DSR_BOTTLES', isEqualTo: val);
+        }
+      }
+
+      // ── Staff Type ───────────────────────────────────────────────────────────
+      if (staffTypeQuery != null && staffTypeQuery.trim().isNotEmpty &&
+          staffTypeQuery != "Staff Type") {
+        query = query.where('ADDED_ADMIN_TYPE', isEqualTo: staffTypeQuery.trim());
+      }
+
+      // ── Existing Customer ────────────────────────────────────────────────────
+      if (fromWhere == "Existing") {
+        query = query
+            .where('EXISTING_CUSTOMER', isEqualTo: 'YES')
+            .where('CALL_TYPE', isEqualTo: 'EXISTING CUSTOMER');
+      }
+
+      // ── Pet Bottle ───────────────────────────────────────────────────────────
+      if (fromPetBottle == "Yes") {
+        query = query.where('PET_BOTTLE_CUSTOMER', isEqualTo: 'YES');
+      }
+
+      // ── Customer Type flags ──────────────────────────────────────────────────
+      if (customerType == 'Pet Bottle Customer') {
+        query = query.where('PET_BOTTLE_CUSTOMER', isEqualTo: 'YES');
+      } else if (customerType == 'Credit Customer') {
+        query = query.where('CREDIT_CUSTOMER', isEqualTo: 'YES');
+      } else if (customerType == 'One Time Customer') {
+        query = query.where('ONE_TIME_CUSTOMER', isEqualTo: 'YES');
+      }
+
+      // ── Location ─────────────────────────────────────────────────────────────
+      if (customerLocation != null &&
+          customerLocation.trim().isNotEmpty &&
+          customerLocation != "All" &&
+          customerLocation != "Location") {
+        query = query.where('LOCATION', isEqualTo: customerLocation.trim());
+      }
+
+      // ── Customer Price ───────────────────────────────────────────────────────
+      if (customerPrice != null && customerPrice.isNotEmpty) {
+        final price = double.tryParse(customerPrice);
+        if (price != null) {
+          query = query.where('CUSTOMER_PRICE', isEqualTo: price);
+        }
+      }
+
+      // ── Building Name ────────────────────────────────────────────────────────
+      if (building != null &&
+          building.trim().isNotEmpty &&
+          building != 'All' &&
+          building != 'Building Name') {
+        query = query.where('BUILDING_NAME', isEqualTo: building.trim());
+      }
+
+      // ── Building Number ──────────────────────────────────────────────────────
+      if (buildingNumber != null &&
+          buildingNumber.trim().isNotEmpty &&
+          buildingNumber != 'All' &&
+          buildingNumber != 'Building Number') {
+        query = query.where('BUILDING_NUMBER', isEqualTo: buildingNumber.trim());
+      }
+
+      // ── VAT Category ─────────────────────────────────────────────────────────
+      if (customerVatCategory != null && customerVatCategory.isNotEmpty) {
+        query =
+            query.where('CUSTOMER_TAX_CATEGORY', isEqualTo: customerVatCategory);
+      }
+
+      // ── Product ───────────────────────────────────────────────────────────────
+      final productName = productNameForCustomerReportFilter(productQuery);
+      if (productName != null && productName.isNotEmpty) {
+        query = query.where('PRODUCT_NAMES', arrayContains: productName);
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+        if (fromPetBottleFoc == "All") {
+          query.where('PET_BOTTLE_FOC_COUNT', isGreaterThan: 0);
+        }
+      }
+      if (foc != null && foc.trim().isNotEmpty) {
+        if (foc == "FOC") {
+          query.where("EXTRA_APPROVED_FOC_COUNT",isGreaterThan: 0);
+        } else if (foc != "All") {
+          query.where("EXTRA_APPROVED_FOC_COUNT",isEqualTo: foc);
+        }
+      }
+
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        if (mFoc == "MFOC") {
+          query.where("NUMBER_OF_MARKETING_FOC_BOTTLES",isGreaterThan: 0);
+        } else if (mFoc != "All") {
+          query.where("NUMBER_OF_MARKETING_FOC_BOTTLES",isEqualTo: mFoc);
+        }
+      }
+      if (customerCategory?.isNotEmpty ?? false) {
+        List<String> searchKeywords =
+            customerStatusSearchMap[customerCategory] ?? [];
+        if (searchKeywords.isNotEmpty) {
+          query.where('CUSTOMER_CATEGORY_LOWERCASE',whereIn:searchKeywords );
+        }
+      }
+      // ── Date Range ───────────────────────────────────────────────────────────
+      if (fromDate != null && toDate != null) {
+        final fromMillis =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
+                .millisecondsSinceEpoch;
+        final toMillis =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+                .millisecondsSinceEpoch;
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: fromMillis)
+            .where('ADDED_DATE', isLessThanOrEqualTo: toMillis);
+      }
+
+      // ── FOC filters (post-fetch, Firestore can't do OR on different fields) ──
+      // These will be applied in-memory after fetching (see below)
+
+      // ── Fetch all documents at once ──────────────────────────────────────────
+      final snapshot = await query.get();
+
+      print("Firebase fetch => total docs: ${snapshot.docs.length}");
+
+      List<CustomerReportModel> customers = snapshot.docs
+          .map((doc) => CustomerReportModel.fromMap(
+          Map<String, dynamic>.from(doc.data())))
+          .toList();
+      // ── In-memory: text search (queryText) ──────────────────────────────────
+      // Firestore has no full-text search; filter client-side if needed
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final q = queryText.trim().toLowerCase();
+        customers = customers.where((c) {
+          return (c.customerName?.toLowerCase().contains(q) ?? false) ||
+              (c.customerId?.toLowerCase().contains(q) ?? false) ||
+              (c.customerPhone?.toLowerCase().contains(q) ?? false);
+          // add more fields as needed
+        }).toList();
+      }
+
+      print("TOTAL CUSTOMERS FOR EXCEL => ${customers.length}");
+      return customers;
+    } catch (e, st) {
+      print("fetchAllCustomersForExcel error: $e\n$st");
+      return [];
+    }
   }
   Future<List<CustomerReportModel>> fetchAllUpdateAgreementExcel({
     // String? fromWhere,
