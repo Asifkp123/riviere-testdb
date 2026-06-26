@@ -240,7 +240,7 @@ print("callType in CancelAgreement widget : $callType");
                   children: [
                     Image.asset(
                       "assets/images/agitha.png",
-                      scale: 4,
+                      scale: 10,
                     ),
                     const SizedBox(
                       height: 2,
