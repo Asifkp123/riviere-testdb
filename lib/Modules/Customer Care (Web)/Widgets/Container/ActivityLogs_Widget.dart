@@ -90,27 +90,32 @@ class ActivityLogs_Widget extends StatelessWidget {
     if (log.acknowledgmentStatus.isEmpty || log.acknowledgmentStatus == "-") {
       return const SizedBox.shrink();
     }
-    final status = log.acknowledgmentStatus.trim().toUpperCase();
-    final isRejected = status == 'REJECTED';
-    final isApprovedOrCompleted = status == 'APPROVED' || status == 'COMPLETED';
-    return Tooltip(
-      message: 'Acknowledgment Status ',
 
+    final status = log.acknowledgmentStatus.trim().toUpperCase();
+
+    final isRejected = status == 'REJECTED';
+    final isApprovedOrCompleted =
+        status == 'APPROVED' ||
+            status == 'COMPLETED' ||
+            status == 'ACCEPTED';
+
+    return Tooltip(
+      message: 'Acknowledgment Status',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: isRejected
               ? Colors.red.shade50
               : isApprovedOrCompleted
-                  ? Colors.green.shade50
-                  : Colors.orange.shade50,
+              ? const Color(0xFF4CAF50).withOpacity(0.1)
+              : Colors.orange.shade50,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isRejected
                 ? Colors.red.shade300
                 : isApprovedOrCompleted
-                    ? Colors.green.shade300
-                    : Colors.orange.shade300,
+                ? const Color(0xFF4CAF50)
+                : Colors.orange.shade300,
           ),
         ),
         child: Row(
@@ -120,13 +125,13 @@ class ActivityLogs_Widget extends StatelessWidget {
               isRejected
                   ? Icons.cancel
                   : isApprovedOrCompleted
-                      ? Icons.check_circle
-                      : Icons.info,
+                  ? Icons.check_circle
+                  : Icons.info,
               color: isRejected
                   ? Colors.red.shade400
                   : isApprovedOrCompleted
-                      ? Colors.green.shade400
-                      : Colors.orange.shade400,
+                  ? const Color(0xFF4CAF50)
+                  : Colors.orange.shade400,
               size: 12,
             ),
             const SizedBox(width: 4),
@@ -136,8 +141,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                 color: isRejected
                     ? Colors.red.shade600
                     : isApprovedOrCompleted
-                        ? Colors.green.shade600
-                        : Colors.orange.shade600,
+                    ? const Color(0xFF4CAF50)
+                    : Colors.orange.shade600,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
@@ -147,7 +152,6 @@ class ActivityLogs_Widget extends StatelessWidget {
       ),
     );
   }
-
   String _getCardStatusText(ActivityModel log, String callType) {
     switch (callType.toUpperCase()) {
       case 'PHONEORDER':

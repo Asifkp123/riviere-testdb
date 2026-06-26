@@ -5145,7 +5145,7 @@ print("starting the sectoin....................");
       couponReceivedCash = (results[21].getSum('CASH') ?? 0).toDouble();
       cashToCardTransfer = (results[22].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
       cardToCashTransfer = (results[23].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
-      salesByCreditInfo = salesByCreditInfo! - totalLostAmount + returnTotal;
+      salesByCreditInfo = salesByCreditInfo!- totalLostAmount + (returnTotal);
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
       totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
       totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
@@ -6421,7 +6421,10 @@ print("starting the sectoin....................");
       final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
       final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
       final netFilled = filled - coupon;
-      if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      // if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      if (filled == 0 && netFilled == 0 && (data['PRODUCTS'] == null || (data['PRODUCTS'] as Map).isEmpty)) {
+        totalVatAmount += vatAmount;
+      }
       print("🔴 totalVatAmount: $totalVatAmount");
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -6441,9 +6444,15 @@ print("starting the sectoin....................");
       // double waterLineAmount = netFilled * waterPrice;
       double fiveGallonVat =
       (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
-          ? fiveGallonVat
-          : netFilled * waterPrice;
+      // double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+      //     ? fiveGallonVat
+      //     : netFilled * waterPrice;
+      double waterLineAmount = 0;
+      if (netFilled > 0) {
+        waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+            ? fiveGallonVat
+            : netFilled * waterPrice;
+      }
       print("🔵 WATER BILL: $billId");
       print("🔵   filled: $filled, coupon: $coupon, netFilled: $netFilled");
       print("🔵   waterPrice: $waterPrice, taxCategory: $taxCategory");
@@ -6809,7 +6818,6 @@ print("starting the sectoin....................");
       'details': []
     });
 
-
     notifyListeners();
   }
   Future<void> fetchTotalProductsFromTotalSalesForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
@@ -7047,7 +7055,10 @@ print("starting the sectoin....................");
       final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
       final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
       final netFilled = filled - coupon;
-      if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      // if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      if (filled == 0 && netFilled == 0 && (data['PRODUCTS'] == null || (data['PRODUCTS'] as Map).isEmpty)) {
+        totalVatAmount += vatAmount;
+      }
       print("🔴 totalVatAmount: $totalVatAmount");
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -7067,9 +7078,15 @@ print("starting the sectoin....................");
       // double waterLineAmount = netFilled * waterPrice;
       double fiveGallonVat =
       (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
-          ? fiveGallonVat
-          : netFilled * waterPrice;
+      // double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+      //     ? fiveGallonVat
+      //     : netFilled * waterPrice;
+      double waterLineAmount = 0;
+      if (netFilled > 0) {
+        waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+            ? fiveGallonVat
+            : netFilled * waterPrice;
+      }
       print("🔵 WATER BILL: $billId");
       print("🔵   filled: $filled, coupon: $coupon, netFilled: $netFilled");
       print("🔵   waterPrice: $waterPrice, taxCategory: $taxCategory");
@@ -8047,6 +8064,7 @@ print("starting the sectoin....................");
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
         // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
@@ -8234,6 +8252,7 @@ print("starting the sectoin....................");
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'by coupon': 0.0,
@@ -8315,6 +8334,7 @@ print("starting the sectoin....................");
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'by coupon': 0.0,
@@ -8400,6 +8420,7 @@ print("starting the sectoin....................");
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': totalPrice,
           'by card': 0.0,
           'by coupon': 0.0,
@@ -8621,6 +8642,7 @@ print("starting the sectoin....................");
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
         'by coupon': 0.0,
@@ -8634,8 +8656,6 @@ print("starting the sectoin....................");
         'products': productsList,
       });
     }
-
-
 
     notifyListeners();
   }
@@ -8963,6 +8983,7 @@ print("starting the sectoin....................");
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
         // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
@@ -9150,6 +9171,7 @@ print("starting the sectoin....................");
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'by coupon': 0.0,
@@ -9231,6 +9253,7 @@ print("starting the sectoin....................");
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'by coupon': 0.0,
@@ -9316,6 +9339,7 @@ print("starting the sectoin....................");
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'by cash': totalPrice,
           'by card': 0.0,
           'by coupon': 0.0,
@@ -9537,6 +9561,7 @@ print("starting the sectoin....................");
         'customer name': data["CUSTOMER_NAME"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'by cash': (data["CASH"] ?? 0).toDouble(),
         'by card': (data["CARD"] ?? 0).toDouble(),
         'by coupon': 0.0,
@@ -10122,6 +10147,7 @@ print("starting the sectoin....................");
     customersByPaymentTypeList.clear();
 
     if (billsSnapshot == null) return;
+
 
     for (var doc in billsSnapshot.docs) {
       print('${doc.id} Document ID');
@@ -10873,6 +10899,7 @@ print("starting the sectoin....................");
 
     if (billsSnapshot == null) return;
 
+
     for (var doc in billsSnapshot.docs) {
       print('${doc.id} Document ID');
 
@@ -11471,8 +11498,6 @@ print("starting the sectoin....................");
         continue;
       }
     }
-
-
 
     notifyListeners();
   }
@@ -12755,6 +12780,7 @@ notifyListeners();
     final countSnapshot = await db
         .collection("BILLS")
         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
         .count()
@@ -12765,6 +12791,7 @@ notifyListeners();
     final billsSnapshot = await db
         .collection("BILLS")
         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
         .orderBy('ADDED_BY_DATE', descending: true)
@@ -12938,7 +12965,7 @@ notifyListeners();
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,
         'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
+            ? DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
             : DateTime.now(),
         'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
         'products': productsList,
@@ -13211,7 +13238,7 @@ print("regionId................."+regionId);
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,
         'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
+            ? DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
             : DateTime.now(),
         'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
         'products': productsList,

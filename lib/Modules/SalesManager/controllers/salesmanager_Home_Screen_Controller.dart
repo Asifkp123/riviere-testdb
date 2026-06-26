@@ -448,8 +448,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "NEW CUSTOMER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .get();
+          .where("CALL_TYPE_STATUS", whereIn: [
+        "PENDING",
+        "Pending",
+      ])          .get();
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -522,8 +524,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       ])
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .get();
+          .where("CALL_TYPE_STATUS", whereIn: [
+        "PENDING",
+        "Pending",
+      ])                    .get();
 
       // QuerySnapshot snapshot8 = await db
       //     .collection("CUSTOMER_CARE_LOGS")
