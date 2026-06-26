@@ -16542,6 +16542,31 @@ print("routeForStockCalculation");
     final String? userId = prefs.getString('userId');
     final String? userName = prefs.getString('userName');
     final String? phoneNumber = prefs.getString('phoneNumber');
+
+    // Retrieve SHIFTED_ROUTE and SHIFTED_ROUTE_ID before removing the task from the list
+    final taskIndex = ticketPendingTasks.indexWhere((e) => e.docId == taskId);
+    String? shiftedRoute;
+    String? shiftedRouteId;
+    if (taskIndex != -1) {
+      shiftedRoute = ticketPendingTasks[taskIndex].shiftedRoute;
+      shiftedRouteId = ticketPendingTasks[taskIndex].shiftedRouteId;
+    }
+
+    if (shiftedRoute == null || shiftedRoute.isEmpty) {
+      try {
+        final docSnap = await db.collection("CUSTOMER_LOGS").doc(taskId).get();
+        if (docSnap.exists) {
+          final data = docSnap.data();
+          if (data != null) {
+            shiftedRoute = data['SHIFTED_ROUTE']?.toString();
+            shiftedRouteId = data['SHIFTED_ROUTE_ID']?.toString();
+          }
+        }
+      } catch (e) {
+        print("Error fetching shifted route: $e");
+      }
+    }
+
     ticketPendingTasks.removeWhere((e) => e.docId == taskId);
     final Map<String, dynamic> taskMap = {
       "REMARKS": otherCallRemarkCt.text,
@@ -16554,6 +16579,13 @@ print("routeForStockCalculation");
       "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
       "TASK_COMPLETED_BY_DATE": DateTime.now(),
     };
+
+    if (shiftedRoute != null && shiftedRoute.isNotEmpty) {
+      taskMap["SHIFTED_ROUTE"] = shiftedRoute;
+    }
+    if (shiftedRouteId != null && shiftedRouteId.isNotEmpty) {
+      taskMap["SHIFTED_ROUTE_ID"] = shiftedRouteId;
+    }
 
     // Update CUSTOMER_LOGS
     await db
