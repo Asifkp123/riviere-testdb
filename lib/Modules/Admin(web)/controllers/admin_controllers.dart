@@ -22272,6 +22272,47 @@ class AdminProvider with ChangeNotifier {
     selectedStaffTypeReport = type;
     print("Updated Value : $selectedStaffTypeReport");
     notifyListeners();
+    // Refresh staff name list whenever staff type changes
+    fetchCancelledDsrStaffNames(staffType: type);
+  }
+
+  // Staff names for the DSR Cancelled Report Select Staff dropdown
+  List<String> cancelledDsrStaffNames = [];
+
+  /// Fetches all staff names from STAFF_DETAILS.
+  /// If [staffType] is provided and valid, filters by STAFF_JOB_ROLE.
+  /// This allows the Select Staff dropdown to be populated independently
+  /// without needing to run a search first.
+  Future<void> fetchCancelledDsrStaffNames({String? staffType}) async {
+    try {
+      Query<Map<String, dynamic>> query =
+          db.collection('STAFF_DETAILS');
+
+      // Map UI label → Firestore STAFF_JOB_ROLE value
+      final roleMap = {
+        'Sales Man': 'Salesman',
+        'Sales Executive': 'Sales Executive',
+        'Driver': 'Driver',
+        'Customer Care': 'Customer Care',
+      };
+
+      final role = roleMap[staffType];
+      if (role != null) {
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
+      }
+
+      final snapshot = await query.get();
+      cancelledDsrStaffNames = snapshot.docs
+          .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error fetching cancelled DSR staff names: $e');
+      cancelledDsrStaffNames = [];
+    }
   }
 
   String selectedCustomerStatusForReport = 'Active';
@@ -33266,6 +33307,7 @@ class AdminProvider with ChangeNotifier {
 
     final regionQuery = selectedRegionForCustomerReport;
     final staffType = selectedStaffTypeReport;
+    final staffQuery = selectedValueforreport;
     final fromDate = fromCustomerReportDate;
     final toDate = toCustomerReportDate;
     final queryText = couponIssueReportSearchQuery.text.trim();
@@ -33334,6 +33376,13 @@ class AdminProvider with ChangeNotifier {
             staffType != "Staff Type" &&
             staffType != "All") {
           if (model.staffType.toLowerCase() != staffType.toLowerCase())
+            continue;
+        }
+        // Apply staff name filter in-memory
+        if (staffQuery.isNotEmpty &&
+            staffQuery != "Staff" &&
+            staffQuery != "All") {
+          if (model.staff.toLowerCase() != staffQuery.toLowerCase())
             continue;
         }
         // Apply coupon name filter in-memory
