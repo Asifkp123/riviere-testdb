@@ -94,6 +94,7 @@ import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
@@ -570,7 +571,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
             // home: SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
@@ -578,7 +579,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: LoginScreen(),
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),

@@ -112,8 +112,14 @@ class SettlementClassForRoute {
   });
 
   factory SettlementClassForRoute.fromJson(Map<String, dynamic> json) {
+    DateTime parseDate(dynamic value) {
+      if (value is Timestamp) return value.toDate();
+      if (value is String) return DateTime.tryParse(value) ?? DateTime.now();
+      if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+      return DateTime.now();
+    }
     return SettlementClassForRoute(
-      addedDate: (json['ADDED_DATE'] as Timestamp).toDate(),
+      addedDate: parseDate(json['ADDED_DATE']),
       addedTime: json['ADDED_TIME'] as String,
       cashier: json['CASHIER'] as String,
       cashierId: json['CASHIER_ID'] as String,
@@ -124,7 +130,7 @@ class SettlementClassForRoute {
       corporateCustomerCount: json['CORPORATE_CUSTOMER_COUNT'] as int,
       couponBookSaleAmount: (json['COUPON_BOOK_SALE_AMOUNT'] as num).toDouble(),
       couponBookSaleCount: json['COUPON_BOOK_SALE_COUNT'] as int,
-      createdAt: (json['CREATED_AT'] as Timestamp).toDate(),
+      createdAt: parseDate(json['CREATED_AT']),
       credit: (json['CREDIT'] as num).toDouble(),
       creditLimit: (json['CREDIT_LIMIT'] as num).toDouble(),
       date: json['DATE'] as String,
@@ -336,6 +342,7 @@ class SettlementReportClass {
       if (value == null) return null;
       if (value is Timestamp) return value.toDate();
       if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+      if (value is String) return DateTime.tryParse(value);
       return null;
     }
 
