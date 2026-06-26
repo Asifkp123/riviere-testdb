@@ -2,56 +2,27 @@ import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/Customers/widgets/CustomCustomersTabBar.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/salesExecutiveListForAssignCancelDSRScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
-import '../../Widgets/custom_autocomplete_search.dart';
 import '../../controllers/Route_Controllers.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:percent_indicator/multi_segment_linear_indicator.dart';
-import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryDetailScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
-import 'package:riviere/Providers/MainProvider.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
-
-import '../../../../Constants/myColors.dart';
-
-import '../../../Salesman/controllers/serviceAgreementController.dart';
-import '../../controllers/salesManager/salesManagerMainProvider.dart';
-import '../../controllers/salesmanager_Home_Screen_Controller.dart';
-import '../../modalClass/deliveryOrdelModel.dart';
-import 'assignedToMe_Screen.dart';
-import 'focRequestsScreen.dart';
 import 'home_screen.dart';
-import 'missing_excess_Adjustment_Screen.dart';
 
 class Cancelleddsrscreen extends StatelessWidget {
   String regionId;
@@ -62,7 +33,7 @@ class Cancelleddsrscreen extends StatelessWidget {
     final provider = Provider.of<RouteProvider>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    var isWeb=width>600;
+    var isWeb = width > 600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -247,7 +218,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                     builder: (context32, salesManagerPro, child) {
                       return Container(
                         width: width,
-                        height: isWeb?50:40,
+                        height: isWeb ? 50 : 40,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 15, vertical: 8),
                         decoration: BoxDecoration(
@@ -302,7 +273,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                                 hintText: "Route",
                                 hintStyle: GoogleFonts.poppins(
                                   height: 1.4,
-                                  fontSize: isWeb?18:14,
+                                  fontSize: isWeb ? 18 : 14,
                                   color: Colors.black,
                                 ),
                                 border: InputBorder.none,
@@ -1011,7 +982,7 @@ class SalesOverview extends StatelessWidget {
     final provider = Provider.of<RouteProvider>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    var isWeb=width>600;
+    var isWeb = width > 600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -1322,32 +1293,32 @@ class SalesOverview extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              height: 12,
-                              width: 12,
-                              decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: blueDBF3,
-                                  border: Border.all(
-                                      color: black0000.withOpacity(0.04),
-                                      width: 1)),
-                            ),
-                            const SizedBox(
-                              width: 3,
-                            ),
-                            Text("Total",
-                                style: GoogleFonts.inter(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ))
-                          ],
-                        ),
-                      ),
+                      // SizedBox(
+                      //   child: Row(
+                      //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //     children: [
+                      //       // Container(
+                      //       //   height: 12,
+                      //       //   width: 12,
+                      //       //   decoration: BoxDecoration(
+                      //       //       shape: BoxShape.circle,
+                      //       //       color: blueDBF3,
+                      //       //       border: Border.all(
+                      //       //           color: black0000.withOpacity(0.04),
+                      //       //           width: 1)),
+                      //       // ),
+                      //       // const SizedBox(
+                      //       //   width: 3,
+                      //       // ),
+                      //       // Text("Total",
+                      //       //     style: GoogleFonts.inter(
+                      //       //       color: grey5454,
+                      //       //       fontWeight: FontWeight.w500,
+                      //       //       fontSize: 12,
+                      //       //     ))
+                      //     ],
+                      //   ),
+                      // ),
                       const SizedBox(
                         width: 10,
                       ),
@@ -1446,13 +1417,13 @@ class SalesOverview extends StatelessWidget {
                       child: Row(
                         children: [
                           SizedBox(
-                            width: isWeb?73:53,
+                            width: isWeb ? 73 : 53,
                             child: Column(
                               children: [
                                 Image.asset(
                                   color: blue2C3F,
                                   "assets/images/buildings.png",
-                                  scale: isWeb?2.9:3.9,
+                                  scale: isWeb ? 2.9 : 3.9,
                                 ),
                                 const SizedBox(
                                   height: 3,
@@ -1462,7 +1433,7 @@ class SalesOverview extends StatelessWidget {
                                   style: GoogleFonts.inter(
                                     color: grey5454,
                                     fontWeight: FontWeight.w500,
-                                    fontSize: isWeb?10:7.34,
+                                    fontSize: isWeb ? 10 : 7.34,
                                   ),
                                   maxLines: 1,
                                 ),
@@ -1491,38 +1462,41 @@ class SalesOverview extends StatelessWidget {
                                   ),
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
                                       child: Text(
                                         'Pending',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: grey5454,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isWeb?12:10,
+                                          fontSize: isWeb ? 12 : 10,
                                         ),
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
                                       child: Text(
                                         'Delivered',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: grey5454,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isWeb?12:10,
+                                          fontSize: isWeb ? 12 : 10,
                                         ),
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
                                       child: Text(
                                         'Cancelled',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: grey5454,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isWeb?12:10,
+                                          fontSize: isWeb ? 12 : 10,
                                         ),
                                       ),
                                     ),
@@ -1531,38 +1505,44 @@ class SalesOverview extends StatelessWidget {
                                 TableRow(
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 6),
                                       child: Text(
-                                        provider.totalPendingBuilding.toString(),
+                                        provider.totalPendingBuilding
+                                            .toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: blue32AD,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: isWeb?14:12,
+                                          fontSize: isWeb ? 14 : 12,
                                         ),
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 6),
                                       child: Text(
-                                        provider.totalDeliveredBuilding.toString(),
+                                        provider.totalDeliveredBuilding
+                                            .toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: green34C7,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: isWeb?14:12,
+                                          fontSize: isWeb ? 14 : 12,
                                         ),
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 6),
                                       child: Text(
-                                        provider.totalCancelledBuildings.toString(),
+                                        provider.totalCancelledBuildings
+                                            .toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: redFF3B30,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: isWeb?14:12,
+                                          fontSize: isWeb ? 14 : 12,
                                         ),
                                       ),
                                     ),
@@ -1617,14 +1597,15 @@ class SalesOverview extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Image.asset(listItems[index],
-                                          scale: isWeb?2.9:3.9, color: blue2C3F),
+                                          scale: isWeb ? 2.9 : 3.9,
+                                          color: blue2C3F),
                                       const SizedBox(height: 3),
                                       Text(
                                         productType[index],
                                         style: GoogleFonts.inter(
                                           color: grey5454,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: isWeb?10:7.34,
+                                          fontSize: isWeb ? 10 : 7.34,
                                         ),
                                         maxLines: 1,
                                       ),
@@ -1653,38 +1634,41 @@ class SalesOverview extends StatelessWidget {
                                         ),
                                         children: [
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
                                             child: Text(
                                               'Pending',
                                               textAlign: TextAlign.center,
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w600,
-                                                fontSize: isWeb?12:10,
+                                                fontSize: isWeb ? 12 : 10,
                                               ),
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
                                             child: Text(
                                               'Delivered',
                                               textAlign: TextAlign.center,
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w600,
-                                                fontSize: isWeb?12:10,
+                                                fontSize: isWeb ? 12 : 10,
                                               ),
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
                                             child: Text(
                                               'Cancelled',
                                               textAlign: TextAlign.center,
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w600,
-                                                fontSize: isWeb?12:10,
+                                                fontSize: isWeb ? 12 : 10,
                                               ),
                                             ),
                                           ),
@@ -1693,38 +1677,41 @@ class SalesOverview extends StatelessWidget {
                                       TableRow(
                                         children: [
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
                                             child: Text(
                                               currentPending.toString(),
                                               textAlign: TextAlign.center,
                                               style: GoogleFonts.inter(
                                                 color: blue32AD,
                                                 fontWeight: FontWeight.bold,
-                                                fontSize: isWeb?14:12,
+                                                fontSize: isWeb ? 14 : 12,
                                               ),
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
                                             child: Text(
                                               currentDelivered.toString(),
                                               textAlign: TextAlign.center,
                                               style: GoogleFonts.inter(
                                                 color: green34C7,
                                                 fontWeight: FontWeight.bold,
-                                                fontSize: isWeb?14:12,
+                                                fontSize: isWeb ? 14 : 12,
                                               ),
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
                                             child: Text(
                                               currentCancelled.toString(),
                                               textAlign: TextAlign.center,
                                               style: GoogleFonts.inter(
                                                 color: redFF3B30,
                                                 fontWeight: FontWeight.bold,
-                                                fontSize: isWeb?14:12,
+                                                fontSize: isWeb ? 14 : 12,
                                               ),
                                             ),
                                           ),
