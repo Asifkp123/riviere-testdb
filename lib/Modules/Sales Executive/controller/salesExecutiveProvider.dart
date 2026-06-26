@@ -3084,7 +3084,13 @@ class SalesExecutiveProvider with ChangeNotifier {
             DateTime.now().millisecondsSinceEpoch;
         double currentPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
-        if (isFromTask && fromWhere != "NEW_CONNECTION") {
+        if (addedType != "Continue") {
+          enquiryMap["ADDED_BY_ID"] = loginUserId;
+          enquiryMap["ADDED_BY_NAME"] = loginUserName;
+          enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+          enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
+          enquiryMap["ADDED_DATE"] = now;
+        } else if (isFromTask && fromWhere != "NEW_CONNECTION") {
           enquiryMap["ADDED_DATE"] = now;
           enquiryMap["ADDED_BY_ID"] = loginUserId;
           enquiryMap["ADDED_BY_NAME"] = loginUserName;
@@ -4691,7 +4697,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerDetails.weeklyConsumption.toString();
     enquiryCustomerCurrentPrizeCt.text =
         customerDetails.currentPrice.toString();
-    enquiryCustomerWaterPriceCt.text = customerDetails.customerPrice.toString();
+    if (customerDetails.customerPrice > 0.0) {
+      enquiryCustomerWaterPriceCt.text = customerDetails.customerPrice.toString();
+    } else if (regionWaterPrice > 0.0) {
+      enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
+    } else {
+      enquiryCustomerWaterPriceCt.text = "0.0";
+    }
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
@@ -7845,6 +7857,44 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  addNewBuildingToList({
+    required String buildingName,
+    required String buildingNumber,
+    required String section,
+    required String route,
+    required String region,
+  }) {
+    String key = "B${DateTime.now().millisecondsSinceEpoch}";
+    final newBuilding = BuildingModel(
+      key,
+      buildingName,
+      buildingNumber,
+      route,
+      enquiryCustomerBuildingLocationCt.text,
+      enquiryCustomerLocationCt.text,
+      selectedDeliveryDays,
+      region,
+      "",
+      enquiryBuildingLocationLatitude,
+      enquiryBuildingLocationLongitude,
+      section,
+    );
+    buildingsList.add(newBuilding);
+    filteredBuildingsList = List.from(buildingsList);
+
+    String currentLocation = enquiryCustomerLocationCt.text.trim();
+    if (currentLocation.isNotEmpty) {
+      bool containsLocation = locationList.any((loc) =>
+          loc.locationName.trim().toLowerCase() == currentLocation.toLowerCase());
+      if (!containsLocation) {
+        final newLoc = LocationModel("L${DateTime.now().microsecondsSinceEpoch}", currentLocation, region, route);
+        locationList.add(newLoc);
+        filteredLocationList.add(newLoc);
+      }
+    }
+    notifyListeners();
+  }
+
   setLocation(String location) {
     enquiryCustomerLocationCt.text = location;
     notifyListeners();
@@ -8461,6 +8511,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("enquiryStatus: $enquiryStatus");
     print("start date: $startDate");
     print("end  date: $endDate");
+    print("user iddd: $userId");
 
     homeListLoaderOn();
     isHomeListLoading = true;
@@ -8522,19 +8573,26 @@ class SalesExecutiveProvider with ChangeNotifier {
           querySnapshot = uniqueDocs;
           break;
         case "SAVED":
-          final snap = await db
-              .collection("ENQUIRIES")
-              .where("ADDED_BY_ID", isEqualTo: userId)
-              .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE_NUMBER", isEqualTo: route)
-              .where("ENQUIRY_STATUS",
-                  whereIn: ['SAVED', 'FOLLOW_UP', 'CANCELLED'])
-              .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
-              .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
-              .orderBy("ENQUIRY_DATE", descending: true)
-              .get();
+          print("FETCH_ENQUIRIES_DEBUG: userId='$userId', regionId='$regionId', route='$route', startDate='$startDate', endDate='$endDate'");
+          try {
+            final snap = await db
+                .collection("ENQUIRIES")
+                .where("ADDED_BY_ID", isEqualTo: userId)
+                .where("REGION_ID", isEqualTo: regionId)
+                .where("ROUTE_NUMBER", isEqualTo: route)
+                .where("ENQUIRY_STATUS",
+                    whereIn: ['SAVED', 'FOLLOW_UP', 'CANCELLED'])
+                .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+                .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+                .orderBy("ENQUIRY_DATE", descending: true)
+                .get();
 
-          querySnapshot = snap.docs;
+            print("FETCH_ENQUIRIES_DEBUG: Query succeeded. Found ${snap.docs.length} documents.");
+            querySnapshot = snap.docs;
+          } catch (e) {
+            print("FETCH_ENQUIRIES_DEBUG: Query failed with error: $e");
+            rethrow;
+          }
           break;
 
         case "CUSTOMERS":
@@ -8594,17 +8652,41 @@ class SalesExecutiveProvider with ChangeNotifier {
               followedUpDate = timestamp.toDate();
             }
             int bottleCount = 0;
+            int dsrBottlesCount = 0;
+            double customerPriceValue = 0.0;
+            int sortNumberValue = 0;
+
+            int safeInt(dynamic val) {
+              if (val == null) return 0;
+              if (val is int) return val;
+              if (val is double) return val.toInt();
+              if (val is String) return int.tryParse(val) ?? 0;
+              return 0;
+            }
+
+            double safeDouble(dynamic val) {
+              if (val == null) return 0.0;
+              if (val is double) return val;
+              if (val is int) return val.toDouble();
+              if (val is String) return double.tryParse(val) ?? 0.0;
+              return 0.0;
+            }
+
+            sortNumberValue = safeInt(map["SORT_NUMBER"]);
+            dsrBottlesCount = safeInt(map["DSR_BOTTLES"]);
+            customerPriceValue = safeDouble(map["CUSTOMER_PRICE"]);
+
             if (enquiryStatus == "CUSTOMERS" || enquiryStatus == "SALE") {
-              bottleCount = map["DSR_BOTTLES"] ?? 0;
+              bottleCount = dsrBottlesCount;
             } else {
-              bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
+              bottleCount = safeInt(map["REQUIRED_BOTTLES"]);
             }
             enquiriesList.add(EnquiryModel(
               element.id,
               map["CUSTOMER_CATEGORY"] ?? "",
               map["BUILDING_NAME"] ?? "",
               map["BUILDING_ID"] ?? "",
-              map["SORT_NUMBER"] ?? 0,
+              sortNumberValue,
               map["CUSTOMER_NAME"] ?? "",
               (map["CUSTOMER_PHONE_NUMBERS"] as List?)?.isNotEmpty == true
                   ? (map["CUSTOMER_PHONE_NUMBERS"] as List)[0].toString()
@@ -8621,8 +8703,8 @@ class SalesExecutiveProvider with ChangeNotifier {
               map["ROOM_NUMBER"] ?? '',
               map["FLOOR"] ?? '',
               bottleCount,
-              map["DSR_BOTTLES"] ?? 0,
-              (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+              dsrBottlesCount,
+              customerPriceValue,
               enquiryDate,
               followUpDate,
               followedUpDate,
@@ -22174,19 +22256,30 @@ class SalesExecutiveProvider with ChangeNotifier {
         Map<String, dynamic>? data =
             regionPriceDoc.data() as Map<String, dynamic>?;
 
-        double waterPrice = (data?["WATER_PRICE"] ?? 0).toDouble();
-        regionWaterPrice = waterPrice;
-        enquiryCustomerWaterPriceCt.text = waterPrice.toString();
+        double waterPriceVal = (data?["WATER_PRICE"] ?? 0).toDouble();
+        regionWaterPrice = waterPriceVal;
+        waterPrice = waterPriceVal;
+
+        double bottlePrice = (data?["BOTTLE_PRICE"] ?? 0).toDouble();
+        fiveGallonBottlePrice = bottlePrice;
+
+        enquiryCustomerWaterPriceCt.text = waterPriceVal.toString();
         notifyListeners();
       } else {
         enquiryCustomerWaterPriceCt.clear();
+        fiveGallonBottlePrice = 0.0;
+        waterPrice = 0.0;
+        notifyListeners();
       }
-      print("Fetched water price for region $regionName: $regionWaterPrice");
+      print("Fetched water price for region $regionName: $regionWaterPrice, bottle price: $fiveGallonBottlePrice");
       print(
           "Fetched water price for region controller .... $regionName: $enquiryCustomerWaterPriceCt");
     } catch (e) {
       print("Error fetching water price: $e");
       enquiryCustomerWaterPriceCt.clear();
+      fiveGallonBottlePrice = 0.0;
+      waterPrice = 0.0;
+      notifyListeners();
     }
   }
 

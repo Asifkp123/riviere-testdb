@@ -934,6 +934,10 @@ class SalesManProvider extends ChangeNotifier {
               ? userData["userName"]!
               : "Staff",
       'CANCELLED_STAFF_ID': userData["userId"] ?? '',
+      'CANCELLED_STAFF_TYPE':
+          (userData["job_role"] != null && userData["job_role"]!.isNotEmpty)
+              ? userData["job_role"]!
+              : "Staff",
       'CUSTOMER_CATEGORY': customerData.classification,
     };
 
@@ -16361,6 +16365,9 @@ print("routeForStockCalculation");
             "SHIFT_LOCATION",
             "OTHERCALL",
             "PRODUCT RETURN",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
             "Other",
           ])
           .where("REGION_ID", isEqualTo: regionId)

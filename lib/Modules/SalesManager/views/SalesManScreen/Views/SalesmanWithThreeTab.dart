@@ -920,10 +920,15 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               child: Column(
                                 children: [
                                   Image.asset(
-                                    color:blue2C3F,
-                                    "assets/images/buildings.png", scale:3.9,),
-                                  const SizedBox(height: 3,),
-                                  Text('Building',
+                                    color: blue2C3F,
+                                    "assets/images/buildings.png",
+                                    scale: 3.9,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  Text(
+                                    'Building',
                                     style: GoogleFonts.inter(
                                       color: grey5454,
                                       fontWeight: FontWeight.w500,
@@ -932,79 +937,110 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                     maxLines: 1,
                                   ),
                                 ],
-                              )
-                              ,
+                              ),
                             ),
                             const SizedBox(
                               width: 10,
                             ),
-        
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * .56,
-                              height: 33,
-                              child: SfCartesianChart(
-                                  margin: EdgeInsets.zero,
-                                  plotAreaBorderWidth: 0,
-                                  primaryXAxis: const CategoryAxis(isVisible: false),
-                                  primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
-                                  series: <CartesianSeries>[
-                                    StackedBar100Series<ChartData, String>(
-                                      color: green34C7,
-                                      borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
-                                      dataSource: provider.buildingOverViewFromRouteSalesMen,
-                                      xValueMapper: (ChartData data, _) => '',
-                                      yValueMapper: (ChartData data, _) =>
-                                      data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: provider.totalDeliveredBuildingSalesMen!=0,
-                                        labelPosition: ChartDataLabelPosition.outside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 10,
+                            Expanded(
+                              child: Table(
+                                border: TableBorder.all(
+                                  color: Colors.grey.shade300,
+                                  width: 1,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                columnWidths: const {
+                                  0: FlexColumnWidth(1),
+                                  1: FlexColumnWidth(1),
+                                  2: FlexColumnWidth(1),
+                                },
+                                children: [
+                                  TableRow(
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade50,
+                                    ),
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 4),
+                                        child: Text(
+                                          'Pending',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 10,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    StackedBar100Series<ChartData, String>(
-                                      color: blue32AD,
-                                      borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
-                                          provider.totalDeliveredBuildingSalesMen!=0?0:4)),
-                                      dataSource: provider.buildingOverViewFromRouteSalesMen,
-                                      xValueMapper: (ChartData data, _) => '',
-                                      yValueMapper: (ChartData data, _) =>
-                                      data.pending == 0 ? null : data.pending,
-                                      dataLabelSettings: DataLabelSettings(
-                                        showZeroValue: false,
-                                        isVisible: provider.totalPendingBuildingSalesMen!=0,
-                                        labelPosition: ChartDataLabelPosition.outside,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 10,
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 4),
+                                        child: Text(
+                                          'Delivered',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 10,
+                                          ),
                                         ),
                                       ),
-                                    ),
-        
-                                  ]
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 4),
+                                        child: Text(
+                                          'Cancelled',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  TableRow(
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        child: Text(
+                                          provider.totalPendingBuildingSalesMen.toString(),
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: blue32AD,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        child: Text(
+                                          provider.totalDeliveredBuildingSalesMen.toString(),
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: green34C7,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        child: Text(
+                                          provider.totalCancelledBuildingsSalesMen.toString(),
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: redFF3B30,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-        
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 5),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                  color: blueDBF3),
-                              child: Text(provider.totalBuildingsSalesMen.toString(),
-                                  style: GoogleFonts.inter(
-                                    color: black1111,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 12,
-                                  )),
-                            )
                           ],
                         ),
                       );
@@ -1028,29 +1064,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           return const SizedBox.shrink();
                         }
         
-                        // Build the single data item this row needs
-                        final chartData = [
-                          ChartData(
-                            delivered: provider.deliveredProgressItemsSalesMen[index],
-                            cancelled: provider.cancelledProgressItemsSalesMen[index],
-                            pending: provider.pendingProgressItemsSalesMen[index],
-                          ),
-                        ];
-        
-                        // Dynamic border radius conditions for current row
                         final currentDelivered = provider.deliveredProgressItemsSalesMen[index];
                         final currentCancelled = provider.cancelledProgressItemsSalesMen[index];
                         final currentPending = provider.pendingProgressItemsSalesMen[index];
-        
-                        // Check which segments exist for this specific row
-                        bool hasDelivered = currentDelivered > 0;
-                        bool hasCancelled = currentCancelled > 0;
-                        bool hasPending = currentPending > 0;
-        
-                        // Determine if only one segment exists
-                        bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
-                        bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
-                        bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
         
                         return Container(
                           width: width,
@@ -1082,102 +1098,104 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               ),
                               const SizedBox(width: 10),
         
-                              // Stacked bar (three segments) with dynamic border radius
-                              SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.54,
-                                height: 36,
-                                child: SfCartesianChart(
-                                  margin: EdgeInsets.zero,
-                                  plotAreaBorderWidth: 0,
-                                  primaryXAxis: const CategoryAxis(isVisible: false),
-                                  primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
-                                  series: <CartesianSeries>[
-                                    // DELIVERED SERIES
-                                    StackedBar100Series<ChartData, String>(
-                                      dataSource: chartData,
-                                      xValueMapper: (ChartData d, _) => '',
-                                      yValueMapper: (ChartData d, _) => d.delivered,
-                                      pointColorMapper: (_, __) => green34C7,
-                                      // Dynamic border radius for delivered
-                                      borderRadius: onlyDelivered
-                                          ? BorderRadius.circular(4)  // All corners when only delivered
-                                          : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: hasDelivered,
-                                        showZeroValue: false,
-                                        labelPosition: ChartDataLabelPosition.outside,
-                                        labelAlignment: ChartDataLabelAlignment.middle,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 8,
-                                        ),
+                              // 3-column table
+                              Expanded(
+                                child: Table(
+                                  border: TableBorder.all(
+                                    color: Colors.grey.shade300,
+                                    width: 1,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  columnWidths: const {
+                                    0: FlexColumnWidth(1),
+                                    1: FlexColumnWidth(1),
+                                    2: FlexColumnWidth(1),
+                                  },
+                                  children: [
+                                    TableRow(
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade50,
                                       ),
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                          child: Text(
+                                            'Pending',
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                          child: Text(
+                                            'Delivered',
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                          child: Text(
+                                            'Cancelled',
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-        
-                                    // CANCELLED SERIES
-                                    StackedBar100Series<ChartData, String>(
-                                      dataSource: chartData,
-                                      xValueMapper: (ChartData d, _) => '',
-                                      yValueMapper: (ChartData d, _) => d.cancelled,
-                                      pointColorMapper: (_, __) => Colors.red.shade400,
-                                      // Dynamic border radius for cancelled
-                                      borderRadius: onlyCancelled
-                                          ? BorderRadius.circular(4)  // All corners when only cancelled
-                                          : BorderRadius.zero,
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: hasCancelled,
-                                        showZeroValue: false,
-                                        labelPosition: ChartDataLabelPosition.outside,
-                                        labelAlignment: ChartDataLabelAlignment.middle,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 8,
+                                    TableRow(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                          child: Text(
+                                            currentPending.toString(),
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.inter(
+                                              color: blue32AD,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
-        
-                                    // PENDING SERIES
-                                    StackedBar100Series<ChartData, String>(
-                                      dataSource: chartData,
-                                      xValueMapper: (ChartData d, _) => '',
-                                      yValueMapper: (ChartData d, _) => d.pending,
-                                      pointColorMapper: (_, __) => blue32AD,
-                                      // Dynamic border radius for pending
-                                      borderRadius: onlyPending
-                                          ? BorderRadius.circular(4)  // All corners when only pending
-                                          : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
-                                      dataLabelSettings: DataLabelSettings(
-                                        isVisible: hasPending,
-                                        showZeroValue: false,
-                                        labelPosition: ChartDataLabelPosition.outside,
-                                        labelAlignment: ChartDataLabelAlignment.middle,
-                                        textStyle: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 8,
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                          child: Text(
+                                            currentDelivered.toString(),
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.inter(
+                                              color: green34C7,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                          child: Text(
+                                            currentCancelled.toString(),
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.inter(
+                                              color: redFF3B30,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
-                                ),
-                              ),
-        
-                              const SizedBox(width: 5),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                  color: blueDBF3,
-                                ),
-                                child: Text(
-                                  provider.totalProgressItemsSalesMen[index].toString(),
-                                  style: GoogleFonts.inter(
-                                    color: black1111,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 12,
-                                  ),
                                 ),
                               ),
                             ],

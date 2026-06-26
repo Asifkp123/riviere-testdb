@@ -138,6 +138,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 );
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
+                                print(selectedCategory);
 
                                 await serviceController
                                     .fetchApprovedServiceRequests(
@@ -432,7 +433,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 regionId: regionId,
                                                 fromWhere: 'UPDATE',
                                                 fromTasks: 'YES',
-                                                taskId: taskId,
+                                                taskId: myTicketModelSm.docId,
                                               ),
                                               context);
                                         } else {
@@ -500,7 +501,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               enquiryId: customerDetailsModel
                                                   .enquiryId,
                                               userJobRole: jobRole,
-                                              taskId: taskId,
+                                              taskId: myTicketModelSm.docId,
                                               isFromTask: true,
                                               customerId: customerDetailsModel
                                                   .customerId,
@@ -576,7 +577,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               enquiryId: customerDetailsModel
                                                   .customerId,
                                               userJobRole: 'Sales Executive',
-                                              taskId: taskId,
+                                              taskId: myTicketModelSm.docId,
                                               isFromTask: true,
                                               isFromCustReq: false,
                                               customerId: customerDetailsModel

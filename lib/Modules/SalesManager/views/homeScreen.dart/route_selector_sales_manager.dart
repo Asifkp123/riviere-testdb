@@ -9,7 +9,8 @@ import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dar
 
 class RouteSelectorSalesManager extends StatelessWidget {
   final double? customWidth;
-  const RouteSelectorSalesManager({super.key, this.customWidth});
+  final bool enabled;
+  const RouteSelectorSalesManager({super.key, this.customWidth, this.enabled = true});
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +19,46 @@ class RouteSelectorSalesManager extends StatelessWidget {
 
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, routeValue, child) {
+        if (!enabled) {
+          return SizedBox(
+            width: customWidth ?? (isMobile ? null : width / 3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Route',
+                  style: TextStyle(
+                    fontSize: font10 + 2,
+                    fontWeight: wt400,
+                    color: grey9B9B,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Container(
+                  height: 35,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: TextFormField(
+                    controller: routeValue.routeController,
+                    readOnly: true,
+                    enabled: false,
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    ),
+                    style: TextStyle(
+                      fontSize: font10 + 2,
+                      fontWeight: wt400,
+                      color: grey5454,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
         // Show loading indicator if routes are still loading
         if (routeValue.routesLoading) {
           return SizedBox(
@@ -69,7 +110,7 @@ class RouteSelectorSalesManager extends StatelessWidget {
         print("📋 RouteSelectorSalesManager - Final route options (${routeOptions.length}): $routeOptions");
 
         return KeyboardAutocompleteTextField(
-          showOptionsWhenEmpty: true,
+          showOptionsWhenEmpty: false,
           width: customWidth ?? (isMobile ? null : width / 3),
           options: routeOptions,
           title: 'Route',

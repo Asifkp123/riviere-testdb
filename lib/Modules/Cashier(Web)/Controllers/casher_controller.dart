@@ -17557,7 +17557,7 @@ class CashierProvider with ChangeNotifier {
   /// for region..........
 
   Future<void> fetchSettlementDetailsForRegion(
-      String regionId,
+      String cashier,
       DateTime startDate,
       DateTime endDate, {
         String? selectedRoute,
@@ -17570,14 +17570,14 @@ class CashierProvider with ChangeNotifier {
       String endStr = formatter.format(
           DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59));
       print("fetchSettlementDetailsForRegion QUERY:");
-      print("   REGION_ID: $regionId");
+      print("   cashieridddddddddddddddddd: $cashier");
       print("   DATE: $startDate → $endDate");  // ✅
       print("   selectedRoute: $selectedRoute");
       print("   selectedStaffId: $selectedStaffId");
 
       Query query = FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('CASHIER_ID', isEqualTo: cashier)
           .where('CREATED_AT', isGreaterThanOrEqualTo: startStr)  // ✅
           .where('CREATED_AT', isLessThanOrEqualTo: endStr)       // ✅
           .where('STATUS', isEqualTo: 'Closed');

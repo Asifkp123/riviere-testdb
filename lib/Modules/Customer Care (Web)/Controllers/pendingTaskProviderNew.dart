@@ -524,21 +524,19 @@ class PendingTaskProviderNew extends ChangeNotifier {
         borderColor =Color(0xFF7986CB) ;
         icon = Icons.person;
         break;
-      case 'completed':
+        case 'completed':
         backgroundColor = Color(0xFF4CAF50);
         textColor = Colors.white;
         borderColor = Color(0xFF4CAF50);
         icon = Icons.check_circle;
         break;
-      default:
+        default:
         backgroundColor = Colors.grey[50]!;
         textColor = Colors.grey[700]!;
         borderColor = Colors.grey[200]!;
         icon = Icons.info;
     }
-
     print('Building status widget with status: $status');
-
     Widget statusWidget = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

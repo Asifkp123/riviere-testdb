@@ -1444,6 +1444,13 @@ void addNewBuildingBottomSheet(BuildContext context, String route,
                                     buildingNumber,
                                     provider
                                         .enquiryCustomerBuildingSectionCt.text);
+                                provider.addNewBuildingToList(
+                                  buildingName: buildingName,
+                                  buildingNumber: buildingNumber,
+                                  section: provider.enquiryCustomerBuildingSectionCt.text,
+                                  route: route,
+                                  region: region,
+                                );
                                 finish(context);
                               }
                             },

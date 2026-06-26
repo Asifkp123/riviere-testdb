@@ -4340,7 +4340,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context,
       String? connectionAddedBy,
       String fromWhere,
-      List<ExistingProductModel> existingAccessoriesList) async {
+      List<ExistingProductModel> existingAccessoriesList)
+  async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     try {
@@ -5137,6 +5138,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Pop the dialog(s) immediately so the UI feels instant
       if (context.mounted) {
+        showGreenSnackbar(context, "Successfully added customer.");
         if (fromWhere == "New Connection") {
           back(context);
           back(context);
@@ -5152,9 +5154,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         pro.fetchLastThreeActivityLogs(connectionAddedBy);
       }
       debugPrint("Added customer with ID: $id");
-      if (context.mounted) {
-        showGreenSnackbar(context, "Successfully added customer.");
-      }
+      // if (context.mounted) {
+      //   showGreenSnackbar(context, "Successfully added customer.");
+      // }
       _resetFormValues();
       clearCustomerMessage();
       mobPro.clearAll();
@@ -28359,6 +28361,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'CANCELLED_REASON': cancellationReason,
       'CANCELLED_STAFF': agentName.isNotEmpty ? agentName : "Staff",
       'CANCELLED_STAFF_ID': agentID,
+      'CANCELLED_STAFF_TYPE': agentDesignation.isNotEmpty ? agentDesignation : "Customer Care",
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? customerData['CLASSIFICATION'] ?? '',
     };
     await db.collection('CANCELLED_DSR').doc(billId).set(cancelledDsrMap);

@@ -230,6 +230,9 @@ class _EnquiryCustomerDetailsScreenState
                                                                   .customerData
                                                                   .customerPrice);
                                                       await provider
+                                                          .fetchWaterPriceByRegion(
+                                                              regionName: widget.region);
+                                                      await provider
                                                           .fetchLocation(
                                                               provider
                                                                   .selectedRoute,

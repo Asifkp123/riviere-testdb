@@ -822,13 +822,15 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                       .length, (index) {
                                                 var activity = tValue
                                                     .activityLogsList[index];
+
+
                                                 Color colorRow = index.isEven
                                                     ? Colors.white
                                                     : whiteF4F4;
                                                 List<Map<String, dynamic>>
                                                     productsList = [];
                                                 final status =
-                                                activity.correspondedStatus.trim().toLowerCase();
+                                                activity.phoneOrderDeliveryStatus.trim().toLowerCase();
 
                                                 for (var product
                                                     in activity.productModel) {

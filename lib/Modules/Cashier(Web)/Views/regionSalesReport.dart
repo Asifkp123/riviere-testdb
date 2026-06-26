@@ -34,12 +34,14 @@ class RegionsalesReport extends StatefulWidget {
   final String adminRegionId;
   final String routeNumber;
   final String regionName;
+  final String cashierId;
 
   const RegionsalesReport({
     super.key,
     required this.adminRegionId,
     required this.routeNumber,
     required this.regionName,
+    required this.cashierId,
   });
 
   @override
@@ -55,6 +57,8 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
 
   @override
   Widget build(BuildContext context) {
+    print(widget.cashierId);
+    print("sddddddddddddddddddddddddddd");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
@@ -332,7 +336,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                 "Executives",
                                 context,
                                 widget.adminRegionId,
-                                widget.regionName))),
+                                widget.regionName,widget.cashierId))),
                     const SizedBox(
                       width: 10,
                     ),
@@ -342,7 +346,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                             width: context.width / 7,
                             color: clFFFFFF,
                             child: routeWiseDropdown("Routes", context,
-                                widget.adminRegionId, widget.regionName))),
+                                widget.adminRegionId, widget.regionName,widget.cashierId))),
                     sizedBoxWT10,
                     Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,CashierProvider>(
                         builder: (context1, headDashPro, headMainPro, cashierPro,child) {
@@ -399,7 +403,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                 print("   date passed: $startOfDay");
 
                                 await cashierPro.fetchSettlementDetailsForRegion(
-                                  widget.adminRegionId,
+                                  widget.cashierId,
                                   startOfDay,
                                   endOfDay,
                                   selectedRoute: headMainPro.selectedSalesReportRoute,
@@ -1371,6 +1375,7 @@ Widget routeSaleExecutiveDropdown(
   BuildContext context,
   String regionId,
   String regionName,
+  String cashierId,
 ) {
   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
       CashierProvider>(
@@ -1452,7 +1457,7 @@ Widget routeSaleExecutiveDropdown(
                 staffId: staffId,
               );
               await pro.fetchSettlementDetailsForRegion(
-                regionId,
+                cashierId,
                 headDashPro.startDateForRegionSalesReport!,
                 headDashPro.endDateForRegionSalesReport!,
                 selectedRoute: headMainPro.selectedSalesReportRoute,
@@ -1476,6 +1481,7 @@ Widget routeWiseDropdown(
   BuildContext context,
   String regionId,
   String regionName,
+  String cashierId,
 ) {
   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
       CashierProvider>(
@@ -1486,6 +1492,7 @@ Widget routeWiseDropdown(
             context,
             hint,
             regionId,
+            cashierId,
             headDashPro,
             headMainPro,
             pro,
@@ -1524,6 +1531,7 @@ void showRouteSearchDialog(
   BuildContext context,
   String hint,
   String regionId,
+  String cashierId,
   HeadCashierDashboardScreenProvider headDashPro,
   HeadCashierMainProvider headMainPro,
   CashierProvider pro,
@@ -1628,7 +1636,7 @@ void showRouteSearchDialog(
                                     targetRoute,
                                   );
                                   await pro.fetchSettlementDetailsForRegion(
-                                    regionId,
+                                    cashierId,
                                     headDashPro.startDateForRegionSalesReport!,
                                     headDashPro.endDateForRegionSalesReport!,
                                     selectedRoute: targetRoute,

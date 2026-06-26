@@ -219,7 +219,7 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                       ? Colors.white
                                                       : whiteF4F4;
                                                   final status =
-                                                  activity.correspondedStatus.trim().toLowerCase();
+                                                  activity.calledStatus.trim().toLowerCase();
 
                                                   return TableRow(
                                                     decoration: BoxDecoration(
