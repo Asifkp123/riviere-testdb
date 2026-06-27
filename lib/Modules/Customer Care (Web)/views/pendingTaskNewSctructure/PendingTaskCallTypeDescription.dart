@@ -443,7 +443,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 _buildReturnProductDetailsLayout(task,context)
               else if (task.callType.toUpperCase() == 'NEW_CONNECTION')
                   _buildNewConnectionDetailsLayout(task,context)
-                else if (task.callType.toUpperCase() == 'NEW CUSTOMER' || task.callType.toUpperCase() == 'EXISTING CUSTOMER')
+                else if (task.callType.toUpperCase() == 'NEW CUSTOMER' || task.callType.toUpperCase() == 'EXISTING CUSTOMER' || task.callType.toUpperCase() == 'EXISTING_CUSTOMER')
                   // _buildNewCustomerDetailsLayout(task,context)
                     const SizedBox(height: 0)
                   else if (task.callType.toUpperCase() == 'OTHERCALL')
@@ -1910,6 +1910,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       case 'NEW CUSTOMER':
         return 'New Customer Details';
       case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
         return 'Existing Customer Details';
       case 'PRODUCT RETURN':
         return 'Product Return Details';
@@ -1978,6 +1979,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         break;
 
       case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
       // Display required bottles
@@ -2009,6 +2011,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             ? task.phoneOrderDeliveryDate
             : 'Not specified';
       case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         return task.deliveryDate.isNotEmpty
@@ -2036,6 +2039,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     switch (task.callType.toUpperCase()) {
       case 'PHONEORDER':
       case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         return task.paymentType.isNotEmpty
@@ -2134,6 +2138,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         additionalRows.addAll(_buildProductReturnDetails(task));
         break;
       case 'EXISTING CUSTOMER':
+      case 'EXISTING_CUSTOMER':
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
         additionalRows.addAll(_buildNewCustomerDetails(task));
@@ -2237,7 +2242,25 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       ),
     ];
 
-    if (task.productModel.isNotEmpty) {
+    final List<Map<String, String>> products = [];
+    if (task.orderedProductsList != null && task.orderedProductsList!.isNotEmpty) {
+      task.orderedProductsList!.forEach((productId, productData) {
+        if (productData is Map) {
+          final name = productData['NAME']?.toString() ?? productData['productName']?.toString() ?? 'Unknown Product';
+          final qty = productData['QUANTITY']?.toString() ?? productData['qty']?.toString() ?? '0';
+          products.add({'name': name, 'qty': qty});
+        }
+      });
+    } else if (task.productModel.isNotEmpty) {
+      for (var product in task.productModel) {
+        products.add({
+          'name': product.productName,
+          'qty': product.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
+        });
+      }
+    }
+
+    if (products.isNotEmpty) {
       list.addAll([
         const SizedBox(height: 16),
         const Divider(height: 24),
@@ -2250,10 +2273,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ...List.generate((task.productModel.length / 2).ceil(), (index) {
+        ...List.generate((products.length / 2).ceil(), (index) {
           final firstProductIndex = index * 2;
           final secondProductIndex = firstProductIndex + 1;
-          final hasSecond = secondProductIndex < task.productModel.length;
+          final hasSecond = secondProductIndex < products.length;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 12.0),
@@ -2262,26 +2285,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 Expanded(
                   child: _buildDetailItem(
                     'Name',
-                    task.productModel[firstProductIndex].productName,
+                    products[firstProductIndex]['name'] ?? '',
                   ),
                 ),
                 Expanded(
                   child: _buildDetailItem(
                     'Qty.',
-                    task.productModel[firstProductIndex].quantity.toString(),
+                    products[firstProductIndex]['qty'] ?? '0',
                   ),
                 ),
                 if (hasSecond) ...[
                   Expanded(
                     child: _buildDetailItem(
                       'Name',
-                      task.productModel[secondProductIndex].productName,
+                      products[secondProductIndex]['name'] ?? '',
                     ),
                   ),
                   Expanded(
                     child: _buildDetailItem(
                       'Qty.',
-                      task.productModel[secondProductIndex].quantity.toString(),
+                      products[secondProductIndex]['qty'] ?? '0',
                     ),
                   ),
                 ] else ...[
