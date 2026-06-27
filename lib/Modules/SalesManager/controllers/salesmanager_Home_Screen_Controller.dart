@@ -1599,9 +1599,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     DateTime endDate,
   ) async {
     try {
-      log("Fetching from backend...");
+      log("Fetching from local firestore with dual date support...");
 
-      // RESET (same as your old code)
+      // RESET
       totalCustomersCount = 0;
       completedCustomersCount = 0;
       cancelledCustomersCount = 0;
@@ -1613,96 +1613,260 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       cancelledPhoneOrders = 0;
       smCurrentPercent = 0;
       totalPetBottles = 0;
+      totalBuildings = 0;
+      totalDeliveredBuilding = 0;
+      totalPendingBuilding = 0;
+      totalCancelledBuildings = 0;
 
-      final url = Uri.parse(
-        "$backendUrl/api/today-delivery-overview"
-        "?regionId=$regionId"
-        "&startDate=${startDate.toIso8601String()}"
-        "&endDate=${endDate.toIso8601String()}",
-      );
+      buildingOverView = [];
+      totalProgressItems = [];
+      cancelledProgressItems = [];
+      deliveredProgressItems = [];
+      pendingProgressItems = [];
 
-      final response = await http.get(url);
+      final today = DateFormat('EEEE').format(startDate);
+      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
-      if (response.statusCode != 200) {
-        throw Exception("Failed to load dashboard data");
+      // 1. Fetch CUSTOMERS
+      final custSnap = await db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('DELIVERY_DAY', arrayContains: today)
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+      // 2. Fetch BILLS (Dual query format)
+      final qBillTimestamp = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      final qBillString = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      // 3. Fetch PHONE_ORDERS (Dual query format)
+      final qPhoneTimestamp = db
+          .collection('PHONE_ORDERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      final qPhoneString = db
+          .collection('PHONE_ORDERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      final results = await Future.wait([
+        qBillTimestamp,
+        qBillString,
+        qPhoneTimestamp,
+        qPhoneString,
+      ]);
+
+      final billSnapTS = results[0];
+      final billSnapStr = results[1];
+      final phoneSnapTS = results[2];
+      final phoneSnapStr = results[3];
+
+      // Merge BILLS
+      final Map<String, QueryDocumentSnapshot> billDocsMap = {};
+      for (final doc in billSnapTS.docs) {
+        billDocsMap[doc.id] = doc;
+      }
+      for (final doc in billSnapStr.docs) {
+        billDocsMap[doc.id] = doc;
+      }
+      final allBillDocs = billDocsMap.values.toList();
+
+      // Merge PHONE_ORDERS
+      final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
+      for (final doc in phoneSnapTS.docs) {
+        phoneDocsMap[doc.id] = doc;
+      }
+      for (final doc in phoneSnapStr.docs) {
+        phoneDocsMap[doc.id] = doc;
+      }
+      final allPhoneDocs = phoneDocsMap.values.toList();
+
+      // Build customer map helper
+      final custById = <String, Map<String, dynamic>>{};
+      for (final d in custSnap.docs) {
+        final data = d.data() as Map<String, dynamic>;
+        data['id'] = d.id;
+        custById[d.id] = data;
       }
 
-      final body = jsonDecode(response.body);
-
-      if (body['success'] != true) {
-        throw Exception(body['message'] ?? "Something went wrong");
+      int sum(List<QueryDocumentSnapshot> docs, String field) {
+        return docs.fold<int>(0, (p, e) {
+          try {
+            final data = e.data() as Map<String, dynamic>?;
+            if (data == null) return p;
+            final value = data[field];
+            if (value is int) return p + value;
+            if (value is double) return p + value.toInt();
+            if (value is String) return p + (int.tryParse(value) ?? 0);
+          } catch (err) {
+            print("Error in sum for field $field: $err");
+          }
+          return p;
+        });
       }
 
-      final data = body['data'];
+      // CUSTOMERS metric
+      totalCustomersCount = custSnap.docs.length;
+      totalBottlesCount = custSnap.docs.fold<int>(0, (p, e) {
+        try {
+          final data = e.data() as Map<String, dynamic>?;
+          if (data == null) return p;
+          final value = data['DSR_BOTTLES'];
+          if (value is int) return p + value;
+          if (value is double) return p + value.toInt();
+          if (value is String) return p + (int.tryParse(value) ?? 0);
+        } catch (err) {
+          print("Error parsing DSR_BOTTLES: $err");
+        }
+        return p;
+      }).toDouble();
 
-      // ===============================
-      // ASSIGN EXISTING VARIABLES
-      // ===============================
+      // BILLS metric
+      final completedBills = allBillDocs.where((b) {
+        final data = b.data() as Map<String, dynamic>?;
+        return data?['STATUS'] == 'COMPLETED';
+      }).toList();
 
-      totalCustomersCount = (data['totalCustomersCount'] ?? 0);
-      completedCustomersCount = (data['completedCustomersCount'] ?? 0);
-      cancelledCustomersCount = (data['cancelledCustomersCount'] ?? 0);
+      final cancelledBills = allBillDocs.where((b) {
+        final data = b.data() as Map<String, dynamic>?;
+        return data?['STATUS'] == 'CANCELLED';
+      }).toList();
 
-      totalBottlesCount = (data['totalBottlesCount'] ?? 0).toDouble();
+      final completedCustIds = completedBills
+          .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
 
-      totalCompletedBottlesCount =
-          (data['totalCompletedBottlesCount'] ?? 0).toDouble();
+      final cancelledCustIds = cancelledBills
+          .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
 
-      totalCancelledBottlesCount =
-          (data['totalCancelledBottlesCount'] ?? 0).toDouble();
+      completedCustomersCount = custById.keys.where(completedCustIds.contains).length;
+      totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
 
-      totalPhoneOrders = (data['totalPhoneOrders'] ?? 0);
-      completedPhoneOrders = (data['completedPhoneOrders'] ?? 0);
-      cancelledPhoneOrders = (data['cancelledPhoneOrders'] ?? 0);
+      cancelledCustomersCount = custById.keys.where(cancelledCustIds.contains).length;
+      totalCancelledBottlesCount = sum(cancelledBills, 'DSR_BOTTLES').toDouble();
 
-      smCurrentPercent = (data['smCurrentPercent'] ?? 0).toDouble();
+      // PHONE ORDERS metric
+      totalPhoneOrders = allPhoneDocs.length;
+      completedPhoneOrders = allPhoneDocs.where((p) {
+        final data = p.data() as Map<String, dynamic>?;
+        return data?['PHONE_ORDER_STATUS'] == 'COMPLETED';
+      }).length;
+      cancelledPhoneOrders = allPhoneDocs.where((p) {
+        final data = p.data() as Map<String, dynamic>?;
+        return data?['PHONE_ORDER_STATUS'] == 'CANCELLED';
+      }).length;
 
-      totalPetBottles = (data['totalProgressItems']?[3] ?? 0);
+      // building overview
+      final Set<String> uniqueBuildings = {};
+      for (final doc in custSnap.docs) {
+        final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
+        if (bid != null && bid.isNotEmpty) {
+          uniqueBuildings.add(bid);
+        }
+      }
+      totalBuildings = uniqueBuildings.length;
 
-      // ===============================
-      // BUILDING OVERVIEW
-      // ===============================
+      final Set<String> uniqueCompletedBuildings = {};
+      for (final doc in completedBills) {
+        final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
+        if (bid != null && bid.isNotEmpty) {
+          uniqueCompletedBuildings.add(bid);
+        }
+      }
+      totalDeliveredBuilding = uniqueCompletedBuildings.length;
 
-      final buildingData = data['buildingOverView'] ?? {};
+      final Set<String> uniqueCancelledBuildings = {};
+      for (final doc in cancelledBills) {
+        final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
+        if (bid != null && bid.isNotEmpty) {
+          uniqueCancelledBuildings.add(bid);
+        }
+      }
+      totalCancelledBuildings = uniqueCancelledBuildings.length;
+
+      int totalDelivered = totalDeliveredBuilding + totalCancelledBuildings;
+      totalPendingBuilding = totalBuildings - totalDelivered;
+      if (totalPendingBuilding < 0) totalPendingBuilding = 0;
+
       buildingOverView = [
         ChartData(
-          delivered: buildingData['delivered'] ?? 0,
-          pending: buildingData['pending'] ?? 0,
-          cancelled: buildingData['cancelled'] ?? 0,
+          delivered: totalDelivered,
+          pending: totalPendingBuilding,
+          cancelled: totalCancelledBuildings,
         ),
       ];
-      // print("🏢 buildingData raw: $buildingData");
-      // print("🏢 delivered: ${buildingData['delivered']}");
-      // print("🏢 pending: ${buildingData['pending']}");
-      // print("🏢 cancelled: ${buildingData['cancelled']}");
-      // print("🏢 total: ${buildingData['total']}");
-      totalBuildings = buildingData['total'] ??
-          ((buildingData['delivered'] ?? 0) +
-              (buildingData['pending'] ?? 0) +
-              (buildingData['cancelled'] ?? 0));
-      totalDeliveredBuilding = buildingData['delivered'] ?? 0;
-      totalPendingBuilding = buildingData['pending'] ?? 0;
-      totalCancelledBuildings = buildingData['cancelled'] ?? 0;
 
-      // ===============================
-      // PROGRESS ARRAYS
-      // ===============================
+      // progress percent
+      if (totalCustomersCount > 0) {
+        smCurrentPercent = ((completedCustomersCount + cancelledCustomersCount) / totalCustomersCount) * 100;
+      } else {
+        smCurrentPercent = 0;
+      }
 
-      totalProgressItems = List<int>.from(data['totalProgressItems'] ?? []);
+      totalPetBottles = 0; 
 
-      cancelledProgressItems =
-          List<int>.from(data['cancelledProgressItems'] ?? []);
+      // Build progress items arrays
+      int pendingCustomers = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+      if (pendingCustomers < 0) pendingCustomers = 0;
 
-      deliveredProgressItems =
-          List<int>.from(data['deliveredProgressItems'] ?? []);
+      int pendingBottles = (totalBottlesCount - (totalCompletedBottlesCount + totalCancelledBottlesCount)).toInt();
+      if (pendingBottles < 0) pendingBottles = 0;
 
-      pendingProgressItems = List<int>.from(data['pendingProgressItems'] ?? []);
+      int pendingPhoneOrders = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+      if (pendingPhoneOrders < 0) pendingPhoneOrders = 0;
+
+      totalProgressItems = [
+        totalCustomersCount,
+        totalBottlesCount.toInt(),
+        totalPhoneOrders,
+        totalPetBottles
+      ];
+
+      cancelledProgressItems = [
+        cancelledCustomersCount,
+        totalCancelledBottlesCount.toInt(),
+        cancelledPhoneOrders,
+        0
+      ];
+
+      deliveredProgressItems = [
+        completedCustomersCount,
+        totalCompletedBottlesCount.toInt(),
+        completedPhoneOrders,
+        0
+      ];
+
+      pendingProgressItems = [
+        pendingCustomers,
+        pendingBottles,
+        pendingPhoneOrders,
+        0
+      ];
 
       notifyListeners();
-
-      print("Dashboard loaded successfully from backend");
+      print("Dashboard loaded successfully via dual-query client-side");
     } catch (e) {
-      print("Dashboard API Error: $e");
+      print("Dashboard local fetch error: $e");
     }
   }
 
@@ -1811,7 +1975,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     DateTime endDate,
   ) async {
     // ---------- reset ----------
-    log("fetching today deliveries count...");
+    log("fetching today deliveries count BM...");
     totalCustomersCount = 0;
     completedCustomersCount = 0;
     cancelledCustomersCount = 0;
@@ -1835,21 +1999,67 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
 
-    // ---------- 2nd network round ----------
-    final billSnap = await db
+    // ---------- 2nd network round (Dual queries) ----------
+    final qBillTimestamp = db
+        .collection('BILLS')
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    final qBillString = db
         .collection('BILLS')
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
         .where('REGION_ID', isEqualTo: regionId)
         .get();
 
-    // ---------- 3rd network round ----------
-    final phoneSnap = await db
+    // ---------- 3rd network round (Dual queries) ----------
+    final qPhoneTimestamp = db
         .collection('PHONE_ORDERS')
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .where('REGION_ID', isEqualTo: regionId)
         .get();
+
+    final qPhoneString = db
+        .collection('PHONE_ORDERS')
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    final results = await Future.wait([
+      qBillTimestamp,
+      qBillString,
+      qPhoneTimestamp,
+      qPhoneString,
+    ]);
+
+    final billSnapTS = results[0];
+    final billSnapStr = results[1];
+    final phoneSnapTS = results[2];
+    final phoneSnapStr = results[3];
+
+    // Merge BILLS
+    final Map<String, QueryDocumentSnapshot> billDocsMap = {};
+    for (final doc in billSnapTS.docs) {
+      billDocsMap[doc.id] = doc;
+    }
+    for (final doc in billSnapStr.docs) {
+      billDocsMap[doc.id] = doc;
+    }
+    final allBillDocs = billDocsMap.values.toList();
+
+    // Merge PHONE_ORDERS
+    final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
+    for (final doc in phoneSnapTS.docs) {
+      phoneDocsMap[doc.id] = doc;
+    }
+    for (final doc in phoneSnapStr.docs) {
+      phoneDocsMap[doc.id] = doc;
+    }
+    final allPhoneDocs = phoneDocsMap.values.toList();
 
     // ---------- build helper maps ----------
     final custById = {
@@ -1892,9 +2102,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     // ---------- BILLS ----------
     final completedBills =
-        billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
+        allBillDocs.where((b) => b['STATUS'] == 'COMPLETED').toList();
     final cancelledBills =
-        billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
+        allBillDocs.where((b) => b['STATUS'] == 'CANCELLED').toList();
 
     final completedCustIds = completedBills
         .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
@@ -1915,11 +2125,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCancelledBottlesCount = sum(cancelledBills, 'DSR_BOTTLES').toDouble();
 
     // ---------- PHONE ORDERS ----------
-    totalPhoneOrders = phoneSnap.docs.length;
-    completedPhoneOrders = phoneSnap.docs
+    totalPhoneOrders = allPhoneDocs.length;
+    completedPhoneOrders = allPhoneDocs
         .where((p) => p['PHONE_ORDER_STATUS'] == 'COMPLETED')
         .length;
-    cancelledPhoneOrders = phoneSnap.docs
+    cancelledPhoneOrders = allPhoneDocs
         .where((p) => p['PHONE_ORDER_STATUS'] == 'CANCELLED')
         .length;
 
@@ -1963,37 +2173,84 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     cancelledPhoneOrders = 0;
 
     final today = DateFormat('EEEE').format(startDate);
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
     Query custQuery = db
         .collection('CUSTOMERS')
         .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
 
-    Query billQuery = db
+    Query billQueryTS = db
         .collection('BILLS')
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
 
-    Query phoneQuery = db
+    Query billQueryStr = db
+        .collection('BILLS')
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay);
+
+    Query phoneQueryTS = db
         .collection('PHONE_ORDERS')
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+    Query phoneQueryStr = db
+        .collection('PHONE_ORDERS')
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
 
     if (selectedRegionIdForSalesOverview.isNotEmpty &&
         selectedRegionIdForSalesOverview != "all") {
       custQuery = custQuery.where('REGION_ID',
           isEqualTo: selectedRegionIdForSalesOverview);
-      billQuery = billQuery.where('REGION_ID',
+      billQueryTS = billQueryTS.where('REGION_ID',
           isEqualTo: selectedRegionIdForSalesOverview);
-      phoneQuery = phoneQuery.where('REGION_ID',
+      billQueryStr = billQueryStr.where('REGION_ID',
+          isEqualTo: selectedRegionIdForSalesOverview);
+      phoneQueryTS = phoneQueryTS.where('REGION_ID',
+          isEqualTo: selectedRegionIdForSalesOverview);
+      phoneQueryStr = phoneQueryStr.where('REGION_ID',
           isEqualTo: selectedRegionIdForSalesOverview);
     }
 
-    final custSnap = await custQuery.get();
+    final results = await Future.wait([
+      custQuery.get(),
+      billQueryTS.get(),
+      billQueryStr.get(),
+      phoneQueryTS.get(),
+      phoneQueryStr.get(),
+    ]);
 
-    final billSnap = await billQuery.get();
+    final custSnap = results[0];
+    final billSnapTS = results[1];
+    final billSnapStr = results[2];
+    final phoneSnapTS = results[3];
+    final phoneSnapStr = results[4];
 
-    final phoneSnap = await phoneQuery.get();
+    // Merge BILLS
+    final Map<String, QueryDocumentSnapshot> billDocsMap = {};
+    for (final doc in billSnapTS.docs) {
+      billDocsMap[doc.id] = doc;
+    }
+    for (final doc in billSnapStr.docs) {
+      billDocsMap[doc.id] = doc;
+    }
+    final allBillDocs = billDocsMap.values.toList();
+
+    // Merge PHONE_ORDERS
+    final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
+    for (final doc in phoneSnapTS.docs) {
+      phoneDocsMap[doc.id] = doc;
+    }
+    for (final doc in phoneSnapStr.docs) {
+      phoneDocsMap[doc.id] = doc;
+    }
+    final allPhoneDocs = phoneDocsMap.values.toList();
+
+    final billSnap = allBillDocs;
+    final phoneSnap = allPhoneDocs;
 
     final custById = <String, Map<String, dynamic>>{};
 
@@ -2022,7 +2279,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       return p;
     }).toDouble();
 
-    final completedBills = billSnap.docs.where((b) {
+    final completedBills = billSnap.where((b) {
       try {
         final data = b.data() as Map<String, dynamic>;
         return data['STATUS'] == 'COMPLETED';
@@ -2031,7 +2288,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     }).toList();
 
-    final cancelledBills = billSnap.docs.where((b) {
+    final cancelledBills = billSnap.where((b) {
       try {
         final data = b.data() as Map<String, dynamic>;
         return data['STATUS'] == 'CANCELLED';
@@ -2125,8 +2382,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     }
 
-    totalPhoneOrders = phoneSnap.docs.length;
-    completedPhoneOrders = phoneSnap.docs.where((p) {
+    totalPhoneOrders = phoneSnap.length;
+    completedPhoneOrders = phoneSnap.where((p) {
       try {
         final data = p.data() as Map<String, dynamic>;
         return data['PHONE_ORDER_STATUS'] == 'COMPLETED';
@@ -2135,7 +2392,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     }).length;
 
-    cancelledPhoneOrders = phoneSnap.docs.where((p) {
+    cancelledPhoneOrders = phoneSnap.where((p) {
       try {
         final data = p.data() as Map<String, dynamic>;
         return data['PHONE_ORDER_STATUS'] == 'CANCELLED';
@@ -2194,6 +2451,41 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String today = DateFormat('EEEE').format(startDate);
     final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
     final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+    // Completed BILLS: Timestamp and String queries
+    final qCompletedTS = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .get();
+
+    final qCompletedStr = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .get();
+
+    // Cancelled BILLS: Timestamp and String queries
+    final qCancelledTS = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .get();
+
+    final qCancelledStr = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .get();
+
     final results = await Future.wait([
       db
           .collection('CUSTOMERS')
@@ -2201,32 +2493,43 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get(),
-      db
-          .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .get(),
-      db
-          .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .get(),
+      qCompletedTS,
+      qCompletedStr,
+      qCancelledTS,
+      qCancelledStr,
     ]);
 
     final customersQuery = results[0];
-    final completedBillsQuery = results[1];
-    final cancelledBillsQuery = results[2];
+    final completedTSQuery = results[1];
+    final completedStrQuery = results[2];
+    final cancelledTSQuery = results[3];
+    final cancelledStrQuery = results[4];
+
+    // Merge unique completed bills
+    final Map<String, QueryDocumentSnapshot> completedMap = {};
+    for (final doc in completedTSQuery.docs) {
+      completedMap[doc.id] = doc;
+    }
+    for (final doc in completedStrQuery.docs) {
+      completedMap[doc.id] = doc;
+    }
+    final completedDocs = completedMap.values.toList();
+
+    // Merge unique cancelled bills
+    final Map<String, QueryDocumentSnapshot> cancelledMap = {};
+    for (final doc in cancelledTSQuery.docs) {
+      cancelledMap[doc.id] = doc;
+    }
+    for (final doc in cancelledStrQuery.docs) {
+      cancelledMap[doc.id] = doc;
+    }
+    final cancelledDocs = cancelledMap.values.toList();
 
     final Set<String> uniqueBuildings = {};
 
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
-        // Only count each building ID once
         if (!uniqueBuildings.contains(bid)) {
           uniqueBuildings.add(bid);
           totalBuildings++;
@@ -2234,11 +2537,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     }
 
-// Track unique completed building IDs
     final Set<String> uniqueCompletedBuildings = {};
 
-    for (final doc in completedBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+    for (final doc in completedDocs) {
+      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCompletedBuildings.contains(bid)) {
           uniqueCompletedBuildings.add(bid);
@@ -2246,10 +2548,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       }
     }
+
     final Set<String> uniqueCancelledBuildings = {};
 
-    for (final doc in cancelledBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+    for (final doc in cancelledDocs) {
+      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCancelledBuildings.contains(bid)) {
           uniqueCancelledBuildings.add(bid);
@@ -2260,6 +2563,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     int totalDelivered = totalDeliveredBuilding + totalCancelledBuildings;
     totalPendingBuilding = totalBuildings - totalDelivered;
+    if (totalPendingBuilding < 0) totalPendingBuilding = 0;
+
     buildingOverView = [
       ChartData(
         delivered: totalDelivered,
@@ -2312,43 +2617,85 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalDeliveredBuilding = 0;
 
     String today = DateFormat('EEEE').format(startDate);
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
     Query custQuery = db
         .collection('CUSTOMERS')
         .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
-    Query completedBillQuery = db
+    Query completedBillQueryTS = db
         .collection("BILLS")
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .where("STATUS", isEqualTo: "COMPLETED");
 
-    Query cancelledBillQuery = db
+    Query completedBillQueryStr = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+        .where("STATUS", isEqualTo: "COMPLETED");
+
+    Query cancelledBillQueryTS = db
         .collection("BILLS")
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: "CANCELLED");
+
+    Query cancelledBillQueryStr = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
         .where("STATUS", isEqualTo: "CANCELLED");
 
     if (selectedRegionIdForSalesOverview.isNotEmpty &&
         selectedRegionIdForSalesOverview != "all") {
       custQuery = custQuery.where("REGION_ID",
           isEqualTo: selectedRegionIdForSalesOverview);
-      completedBillQuery = completedBillQuery.where("REGION_ID",
+      completedBillQueryTS = completedBillQueryTS.where("REGION_ID",
           isEqualTo: selectedRegionIdForSalesOverview);
-      cancelledBillQuery = cancelledBillQuery.where("REGION_ID",
+      completedBillQueryStr = completedBillQueryStr.where("REGION_ID",
+          isEqualTo: selectedRegionIdForSalesOverview);
+      cancelledBillQueryTS = cancelledBillQueryTS.where("REGION_ID",
+          isEqualTo: selectedRegionIdForSalesOverview);
+      cancelledBillQueryStr = cancelledBillQueryStr.where("REGION_ID",
           isEqualTo: selectedRegionIdForSalesOverview);
     }
 
     final results = await Future.wait([
       custQuery.get(),
-      completedBillQuery.get(),
-      cancelledBillQuery.get(),
+      completedBillQueryTS.get(),
+      completedBillQueryStr.get(),
+      cancelledBillQueryTS.get(),
+      cancelledBillQueryStr.get(),
     ]);
 
     final customersQuery = results[0];
-    final completedBillsQuery = results[1];
-    final cancelledBillsQuery = results[2];
+    final completedTSQuery = results[1];
+    final completedStrQuery = results[2];
+    final cancelledTSQuery = results[3];
+    final cancelledStrQuery = results[4];
+
+    // Merge completed bills
+    final Map<String, QueryDocumentSnapshot> completedMap = {};
+    for (final doc in completedTSQuery.docs) {
+      completedMap[doc.id] = doc;
+    }
+    for (final doc in completedStrQuery.docs) {
+      completedMap[doc.id] = doc;
+    }
+    final completedDocs = completedMap.values.toList();
+
+    // Merge cancelled bills
+    final Map<String, QueryDocumentSnapshot> cancelledMap = {};
+    for (final doc in cancelledTSQuery.docs) {
+      cancelledMap[doc.id] = doc;
+    }
+    for (final doc in cancelledStrQuery.docs) {
+      cancelledMap[doc.id] = doc;
+    }
+    final cancelledDocs = cancelledMap.values.toList();
 
     final Set<String> uniqueBuildings = {};
 
@@ -2367,7 +2714,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final Set<String> uniqueCompletedBuildings = {};
 
-    for (final doc in completedBillsQuery.docs) {
+    for (final doc in completedDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data != null) {
         final bid = data['BUILDING_ID'] as String?;
@@ -2382,7 +2729,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final Set<String> uniqueCancelledBuildings = {};
 
-    for (final doc in cancelledBillsQuery.docs) {
+    for (final doc in cancelledDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data != null) {
         final bid = data['BUILDING_ID'] as String?;
@@ -2397,6 +2744,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     int totalDelivered = totalDeliveredBuilding + totalCancelledBuildings;
     totalPendingBuilding = totalBuildings - totalDelivered;
+    if (totalPendingBuilding < 0) totalPendingBuilding = 0;
 
     buildingOverView = [
       ChartData(
@@ -4048,6 +4396,45 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String today = DateFormat('EEEE').format(startDate);
     final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+    // Completed BILLS: Timestamp and String queries
+    final qCompletedTS = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .get();
+
+    final qCompletedStr = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .get();
+
+    // Cancelled BILLS: Timestamp and String queries
+    final qCancelledTS = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .get();
+
+    final qCancelledStr = db
+        .collection("BILLS")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+        .where("REGION_ID", isEqualTo: regionId)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .get();
+
     final results = await Future.wait([
       db
           .collection('CUSTOMERS')
@@ -4056,34 +4443,43 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .get(),
-      db
-          .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .get(),
-      db
-          .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .get(),
+      qCompletedTS,
+      qCompletedStr,
+      qCancelledTS,
+      qCancelledStr,
     ]);
 
     final customersQuery = results[0];
-    final completedBillsQuery = results[1];
-    final cancelledBillsQuery = results[2];
+    final completedTSQuery = results[1];
+    final completedStrQuery = results[2];
+    final cancelledTSQuery = results[3];
+    final cancelledStrQuery = results[4];
+
+    // Merge completed bills
+    final Map<String, QueryDocumentSnapshot> completedMap = {};
+    for (final doc in completedTSQuery.docs) {
+      completedMap[doc.id] = doc;
+    }
+    for (final doc in completedStrQuery.docs) {
+      completedMap[doc.id] = doc;
+    }
+    final completedDocs = completedMap.values.toList();
+
+    // Merge cancelled bills
+    final Map<String, QueryDocumentSnapshot> cancelledMap = {};
+    for (final doc in cancelledTSQuery.docs) {
+      cancelledMap[doc.id] = doc;
+    }
+    for (final doc in cancelledStrQuery.docs) {
+      cancelledMap[doc.id] = doc;
+    }
+    final cancelledDocs = cancelledMap.values.toList();
 
     final Set<String> uniqueBuildings = {};
 
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
-        // Only count each building ID once
         if (!uniqueBuildings.contains(bid)) {
           uniqueBuildings.add(bid);
           totalBuildings++;
@@ -4091,11 +4487,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
     }
 
-// Track unique completed building IDs
     final Set<String> uniqueCompletedBuildings = {};
 
-    for (final doc in completedBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+    for (final doc in completedDocs) {
+      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCompletedBuildings.contains(bid)) {
           uniqueCompletedBuildings.add(bid);
@@ -4103,10 +4498,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       }
     }
+
     final Set<String> uniqueCancelledBuildings = {};
 
-    for (final doc in cancelledBillsQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+    for (final doc in cancelledDocs) {
+      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
         if (!uniqueCancelledBuildings.contains(bid)) {
           uniqueCancelledBuildings.add(bid);
@@ -4117,6 +4513,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     int totalDelivered = totalDeliveredBuilding + totalCancelledBuildings;
     totalPendingBuilding = totalBuildings - totalDelivered;
+    if (totalPendingBuilding < 0) totalPendingBuilding = 0;
+
     buildingOverView = [
       ChartData(
         delivered: totalDelivered,
