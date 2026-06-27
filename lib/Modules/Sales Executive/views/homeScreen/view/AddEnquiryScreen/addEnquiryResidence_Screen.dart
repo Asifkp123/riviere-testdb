@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Services/PrefsHelper.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -350,39 +351,80 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: TextFormField_Widget(
-                      focusNode: phoneFocusNode,
-                      // validator: (value) {
-                      //   if (value == null || value.isEmpty) {
-                      //     return "Please enter  Primary Mobile Number";
-                      //   }
-                      //   return null;
-                      // },
-                      validator: (value) {
-                        // if (!provider.isOneTimeCustomer) {
-                          if (value == null || value.isEmpty) {
-                            return "Please enter Primary Mobile Number";
-                          }
-                        // }
-                        return null;
-                      },
-                      controller: provider.customerPhoneControllers[0],
-                      title: "Primary Mobile Number",
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      enabled: true, // 🔥 MUST
-                      readOnly: false,
-                      onChanged: (value) async {
-                        print("🔥 onChanged fired: $value");
-
-                        provider.validateRoomAndPhones(changedPhoneIndex: 0);
-                        if (provider.isSameAsMobile) {
-                          provider.updateWhatsAppNumber(value);
-                        }
-
-                      },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16.0),
+                          child: Row(
+                            children: [
+                              Text(
+                                "Primary Mobile Number",
+                                style: GoogleFonts.poppins(
+                                    textStyle:  TextStyle(
+                                        color: grey5454,
+                                        fontSize: font12,
+                                        fontWeight: wt400)),
+                              ),
+                               Text(
+                                ' *',
+                                style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                        color: red04700,
+                                        fontSize: font13,
+                                        fontWeight: wt400)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: IntlPhoneField(
+                            disableLengthCheck: true,
+                            key: Key(provider.primaryCountryCodeISO),
+                            focusNode: phoneFocusNode,
+                            initialCountryCode: provider.primaryCountryCodeISO,
+                            languageCode: 'en',
+                            keyboardType: TextInputType.phone,
+                            controller: provider.customerPhoneControllers[0],
+                            showDropdownIcon: true,
+                            dropdownIconPosition: IconPosition.trailing,
+                            style: GoogleFonts.poppins(
+                              fontSize: font12,
+                              fontWeight: wt400,
+                              color: black0000,
+                            ),
+                            decoration: const InputDecoration(
+                              contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            onCountryChanged: (country) {
+                              provider.setPrimaryCountryCode('+${country.dialCode}', country.code);
+                            },
+                            onChanged: (phone) {
+                              provider.validateRoomAndPhones(changedPhoneIndex: 0);
+                              if (provider.isSameAsMobile) {
+                                provider.updateWhatsAppNumber(phone.number);
+                              }
+                            },
+                            validator: (phone) {
+                              if (phone == null || phone.number.isEmpty) {
+                                return "Please enter Primary Mobile Number";
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
                     ),
-
                   ),
                   const SizedBox(width: 15),
                   CircleAvatar(
@@ -408,38 +450,76 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Expanded(
-                        child: TextFormField_Widget(
-                          focusNode: getAlternativePhoneFocusNode(realIndex),
-                          controller:
-                              provider.customerPhoneControllers[realIndex],
-                          showMandatoryIcon: true,
-                          // title: realIndex==1?"Primary number":"Alternative Number",
-                          title: "Alternate Mobile Number($realIndex)",
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            // LengthLimitingTextInputFormatter(10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 10),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 16.0),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    "Alternate Mobile Number($realIndex)",
+                                    style: GoogleFonts.poppins(
+                                        textStyle:  TextStyle(
+                                            color: grey5454,
+                                            fontSize: font12,
+                                            fontWeight: wt400)),
+                                  ),
+                                   Text(
+                                    ' *',
+                                    style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                            color: red04700,
+                                            fontSize: font13,
+                                            fontWeight: wt400)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Container(
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
+                              ),
+                              child: IntlPhoneField(
+                                disableLengthCheck: true,
+                                key: Key("${realIndex}_${provider.alternateCountryCodesISO[realIndex - 1]}"),
+                                focusNode: getAlternativePhoneFocusNode(realIndex),
+                                initialCountryCode: provider.alternateCountryCodesISO[realIndex - 1],
+                                languageCode: 'en',
+                                keyboardType: TextInputType.phone,
+                                controller: provider.customerPhoneControllers[realIndex],
+                                showDropdownIcon: true,
+                                dropdownIconPosition: IconPosition.trailing,
+                                style: GoogleFonts.poppins(
+                                  fontSize: font12,
+                                  fontWeight: wt400,
+                                  color: black0000,
+                                ),
+                                decoration: const InputDecoration(
+                                  contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                                onCountryChanged: (country) {
+                                  provider.setAlternateCountryCode(realIndex - 1, '+${country.dialCode}', country.code);
+                                },
+                                onChanged: (phone) {
+                                  provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                },
+                                validator: (phone) {
+                                  if (phone == null || phone.number.isEmpty) {
+                                    return 'Please enter your phone number';
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ),
                           ],
-                          onChanged: (value) async {
-                            provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
-                          },
-                          // validator: (value) {
-                          //   if (value == null || value.isEmpty) {
-                          //     return 'Please enter your phone number';
-                          //   }
-                          //   // else if (value.length != 10) {
-                          //   //   return 'Phone number must be 10 digits long';
-                          //   // }
-                          //   return null;
-                          // },
-                          validator: (value) {
-                            // if (!provider.isOneTimeCustomer) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your phone number';
-                              }
-                            // }
-                            return null;
-                          },
                         ),
                       ),
                       IconButton(
@@ -463,38 +543,77 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     onChanged: (value) =>
                         provider.toggleSameAsMobileNumber(value!),
                   ),
-                  TextFormField_Widget(
-                    focusNode: whatsappFocusNode,
-                    controller: provider.enquiryCustomerWhatsappCt,
-                    title: "WhatsApp Number",
-                    showMandatoryIcon: true,
-                    keyboardType: TextInputType.phone,
-                    enabled: !provider
-                        .isSameAsMobile, // Disable when checkbox is checked
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      // LengthLimitingTextInputFormatter(10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16.0),
+                        child: Row(
+                          children: [
+                            Text(
+                              "WhatsApp Number",
+                              style: GoogleFonts.poppins(
+                                  textStyle:  TextStyle(
+                                      color: grey5454,
+                                      fontSize: font12,
+                                      fontWeight: wt400)),
+                            ),
+                             Text(
+                              ' *',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: red04700,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: IntlPhoneField(
+                          disableLengthCheck: true,
+                          key: Key(provider.whatsAppCountryCodeISO),
+                          focusNode: whatsappFocusNode,
+                          initialCountryCode: provider.whatsAppCountryCodeISO,
+                          languageCode: 'en',
+                          keyboardType: TextInputType.phone,
+                          controller: provider.enquiryCustomerWhatsappCt,
+                          enabled: !provider.isSameAsMobile,
+                          showDropdownIcon: true,
+                          dropdownIconPosition: IconPosition.trailing,
+                          style: GoogleFonts.poppins(
+                            fontSize: font12,
+                            fontWeight: wt400,
+                            color: black0000,
+                          ),
+                          decoration: const InputDecoration(
+                            contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          onCountryChanged: (country) {
+                            provider.setWhatsAppCountryCode('+${country.dialCode}', country.code);
+                          },
+                          onChanged: (phone) {
+                            provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                          },
+                          validator: (phone) {
+                            if (phone == null || phone.number.isEmpty) {
+                              return 'Please enter your WhatsApp number';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
                     ],
-                    onChanged: (value) async {
-                      provider.validateRoomAndPhones(changedPhoneIndex: 999);
-                    },
-                    // validator: (value) {
-                    //   if (value == null || value.isEmpty) {
-                    //     return 'Please enter your phone number';
-                    //   }
-                    //   // else if (value.length != 10) {
-                    //   //   return 'Phone number must be 10 digits long';
-                    //   // }
-                    //   return null;
-                    // },
-                    validator: (value) {
-                      // if (!provider.isOneTimeCustomer) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your phone number';
-                        }
-                      // }
-                      return null;
-                    },
                   ),
 
                 ],

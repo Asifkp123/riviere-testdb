@@ -337,6 +337,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         focMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      addCountryCodesToMap(focMap);
 
       focMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       focMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
@@ -482,6 +483,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         focMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      addCountryCodesToMap(focMap);
 
       focMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       focMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
@@ -602,6 +604,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         focMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      addCountryCodesToMap(focMap);
 
       focMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       focMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
@@ -2335,11 +2338,95 @@ class SalesExecutiveProvider with ChangeNotifier {
   String whatsappNumber = '';
   bool isSameAsMobile = false;
 
+  String primaryCountryCode = '+971';
+  String primaryCountryCodeISO = 'AE';
+  String whatsAppCountryCode = '+971';
+  String whatsAppCountryCodeISO = 'AE';
+  List<String> alternateCountryCodes = ['+971', '+971', '+971'];
+  List<String> alternateCountryCodesISO = ['AE', 'AE', 'AE'];
+
+  Map<String, String> parsePhoneNumber(String phone) {
+    String clean = phone.trim();
+    if (!clean.startsWith('+')) {
+      if (clean.startsWith('971')) {
+        return {'dialCode': '+971', 'codeISO': 'AE', 'number': clean.substring(3)};
+      }
+      return {'dialCode': '+971', 'codeISO': 'AE', 'number': clean};
+    }
+    final prefixes = {
+      '+971': 'AE',
+      '+91': 'IN',
+      '+966': 'SA',
+      '+968': 'OM',
+      '+974': 'QA',
+      '+973': 'BH',
+      '+965': 'KW',
+    };
+    for (var prefix in prefixes.keys) {
+      if (clean.startsWith(prefix)) {
+        return {
+          'dialCode': prefix,
+          'codeISO': prefixes[prefix]!,
+          'number': clean.substring(prefix.length)
+        };
+      }
+    }
+    return {'dialCode': '+971', 'codeISO': 'AE', 'number': clean};
+  }
+
+  void setPrimaryCountryCode(String code, String iso) {
+    primaryCountryCode = code;
+    primaryCountryCodeISO = iso;
+    if (isSameAsMobile) {
+      whatsAppCountryCode = code;
+      whatsAppCountryCodeISO = iso;
+    }
+    notifyListeners();
+  }
+
+  void setWhatsAppCountryCode(String code, String iso) {
+    whatsAppCountryCode = code;
+    whatsAppCountryCodeISO = iso;
+    notifyListeners();
+  }
+
+  void setAlternateCountryCode(int index, String code, String iso) {
+    while (alternateCountryCodes.length <= index) {
+      alternateCountryCodes.add('+971');
+      alternateCountryCodesISO.add('AE');
+    }
+    alternateCountryCodes[index] = code;
+    alternateCountryCodesISO[index] = iso;
+    notifyListeners();
+  }
+
+  List<String> getPrependedPhoneNumbers() {
+    List<String> phoneNumbers = [];
+    for (int i = 0; i < customerPhoneControllers.length; i++) {
+      String num = customerPhoneControllers[i].text.trim();
+      if (i == 0) {
+        phoneNumbers.add(primaryCountryCode + num);
+      } else {
+        String code = (i - 1 < alternateCountryCodes.length) ? alternateCountryCodes[i - 1] : '+971';
+        phoneNumbers.add(code + num);
+      }
+    }
+    return phoneNumbers;
+  }
+
+  void addCountryCodesToMap(Map<String, dynamic> map) {
+    map["COUNTRY_CODE"] = primaryCountryCode;
+    map["WHATSAPP_COUNTRY_CODE"] = whatsAppCountryCode;
+    map["CUSTOMER_PHONE_NUMBERS"] = getPrependedPhoneNumbers();
+  }
+
   void toggleSameAsMobileNumber(bool value) {
     isSameAsMobile = value;
 
     if (isSameAsMobile && customerPhoneControllers[0].text.isNotEmpty) {
       enquiryCustomerWhatsappCt.text = customerPhoneControllers[0].text;
+      whatsAppCountryCode = primaryCountryCode;
+      whatsAppCountryCodeISO = primaryCountryCodeISO;
       validateRoomAndPhones(changedPhoneIndex: 999);
 
       print("eeeeeeeeeeeeeeeeeeee : ${enquiryCustomerWhatsappCt.text}");
@@ -2923,6 +3010,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         enquiryMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      addCountryCodesToMap(enquiryMap);
       Timestamp getUAETimestamp() {
         final now = DateTime.now().toUtc();
         final uaeTime = DateTime(
@@ -3361,6 +3449,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         } else {
           customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
         }
+        addCountryCodesToMap(customerMap);
         customerMap["REGION"] = region;
         customerMap["REGION_ID"] = regionId;
         customerMap["ROUTE_NUMBER"] = route;
@@ -3813,6 +3902,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         discountRequestMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      addCountryCodesToMap(discountRequestMap);
 
       discountRequestMap["TRN_NUMBER"] = enquiryTrnNumberController.text;
       discountRequestMap["REGION"] = region;
@@ -4025,6 +4115,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      addCountryCodesToMap(customerMap);
       customerMap["REGION"] = region;
       customerMap["REGION_ID"] = regionId;
       customerMap["ROUTE_NUMBER"] = route;
@@ -4310,6 +4401,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       enquiryMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
     }
+    addCountryCodesToMap(enquiryMap);
     enquiryMap["REGION"] = region;
     enquiryMap["REGION_ID"] = regionId;
     enquiryMap["ROUTE_NUMBER"] = route;
@@ -4446,6 +4538,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      addCountryCodesToMap(customerMap);
       customerMap["REGION"] = region;
       customerMap["REGION_ID"] = regionId;
       customerMap["ROUTE_NUMBER"] = route;
@@ -4740,10 +4833,31 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryBuildingLocationLatitude = customerDetails.latitude;
     enquiryBuildingLocationLongitude = customerDetails.longitude;
     selectedRoute = customerDetails.route;
-    customerPhoneControllers = customerDetails.customerPhoneNumbers
-        .map<TextEditingController>(
-            (phone) => TextEditingController(text: phone.toString()))
-        .toList();
+    customerPhoneControllers.clear();
+    alternateCountryCodes.clear();
+    alternateCountryCodesISO.clear();
+    for (int i = 0; i < customerDetails.customerPhoneNumbers.length; i++) {
+      String phone = customerDetails.customerPhoneNumbers[i].toString();
+      var parsed = parsePhoneNumber(phone);
+      if (i == 0) {
+        primaryCountryCode = parsed['dialCode']!;
+        primaryCountryCodeISO = parsed['codeISO']!;
+        customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+      } else {
+        alternateCountryCodes.add(parsed['dialCode']!);
+        alternateCountryCodesISO.add(parsed['codeISO']!);
+        customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+      }
+    }
+    if (customerPhoneControllers.isEmpty) {
+      customerPhoneControllers.add(TextEditingController());
+    }
+    if (customerDetails.whatsappNumber.isNotEmpty) {
+      var parsed = parsePhoneNumber(customerDetails.whatsappNumber);
+      whatsAppCountryCode = parsed['dialCode']!;
+      whatsAppCountryCodeISO = parsed['codeISO']!;
+      enquiryCustomerWhatsappCt.text = parsed['number']!;
+    }
     if (customerDetails.followUpDate != null) {
       enquiryFollowUpDate = customerDetails.followUpDate!;
       enquiryCustomerFollowUpDateCt.text =
@@ -4929,6 +5043,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   Future<void> clearAddEnquiryControllers() async {
+    primaryCountryCode = '+971';
+    primaryCountryCodeISO = 'AE';
+    whatsAppCountryCode = '+971';
+    whatsAppCountryCodeISO = 'AE';
+    alternateCountryCodes = ['+971', '+971', '+971'];
+    alternateCountryCodesISO = ['AE', 'AE', 'AE'];
+
     _customerVatType = 'INCLUDING';
     salesPaymentControllers.clear();
     isCheckingRoom = false;
@@ -22678,20 +22799,35 @@ class SalesExecutiveProvider with ChangeNotifier {
     final List<String> phoneNumbers =
         List<String>.from(data['CUSTOMER_PHONE_NUMBERS'] ?? []);
     customerPhoneControllers.clear();
+    alternateCountryCodes.clear();
+    alternateCountryCodesISO.clear();
     if (phoneNumbers.isNotEmpty) {
-      customerPhoneControllers
-          .add(TextEditingController(text: phoneNumbers[0]));
-      for (int i = 1; i < phoneNumbers.length; i++) {
-        customerPhoneControllers
-            .add(TextEditingController(text: phoneNumbers[i]));
+      for (int i = 0; i < phoneNumbers.length; i++) {
+        var parsed = parsePhoneNumber(phoneNumbers[i]);
+        if (i == 0) {
+          primaryCountryCode = parsed['dialCode']!;
+          primaryCountryCodeISO = parsed['codeISO']!;
+          customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+        } else {
+          alternateCountryCodes.add(parsed['dialCode']!);
+          alternateCountryCodesISO.add(parsed['codeISO']!);
+          customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+        }
       }
     } else {
       customerPhoneControllers.add(TextEditingController()); // At least one
     }
 
     // === WhatsApp Number ===
-    final String whatsapp = data['CUSTOMER_WHATSAP'] ?? '';
-    enquiryCustomerWhatsappCt.text = whatsapp;
+    final String whatsapp = data['CUSTOMER_WHATSAP'] ?? data['WHATSAPP_NUMBER'] ?? '';
+    if (whatsapp.isNotEmpty) {
+      var parsed = parsePhoneNumber(whatsapp);
+      whatsAppCountryCode = parsed['dialCode']!;
+      whatsAppCountryCodeISO = parsed['codeISO']!;
+      enquiryCustomerWhatsappCt.text = parsed['number']!;
+    } else {
+      enquiryCustomerWhatsappCt.clear();
+    }
     // Determine if "Same as Primary" should be checked
     isSameAsMobile = (whatsapp.isNotEmpty &&
         phoneNumbers.isNotEmpty &&
