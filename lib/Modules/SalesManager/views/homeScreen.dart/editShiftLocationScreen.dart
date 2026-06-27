@@ -352,6 +352,11 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
     }
   }
 
+  void _invalidateBuildingCheckCache() {
+    _lastCheckedName = null;
+    _lastCheckedNumber = null;
+  }
+
   Future<bool> _getBuildingCheckFuture(String name, String number) {
     if (name != _lastCheckedName || number != _lastCheckedNumber) {
       _lastCheckedName = name;
@@ -2965,6 +2970,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                   provider.routeController.text = route;
                                   provider.routeNo = route;
 
+                                  _invalidateBuildingCheckCache();
                                   provider.notify();
                                   Navigator.pop(context);
                                 }

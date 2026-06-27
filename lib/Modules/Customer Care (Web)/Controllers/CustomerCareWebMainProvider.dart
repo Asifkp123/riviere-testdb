@@ -1916,6 +1916,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> routesList = [];
 
   void toggleRegion(String regionName, String regionIdddd) {
+    if (_regionName == regionName && _regionId == regionIdddd) {
+      return;
+    }
     _regionName = regionName;
     _regionId = regionIdddd;
     print("🟢 Region Set: $_regionName ($_regionId)");
