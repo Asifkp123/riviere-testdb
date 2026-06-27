@@ -18871,6 +18871,7 @@ class AdminProvider with ChangeNotifier {
     int page = 0,
     int? hitsPerPageLimit,
     bool isForExcel = false,
+     String? serviceDay ,
   }) async {
     try {
       print(queryText);
@@ -18964,6 +18965,11 @@ class AdminProvider with ChangeNotifier {
       }
 
       if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+        if (fromPetBottleFoc == "All") {
+          filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
+        }
+      }
+      if (serviceDayQuery != null && fromPetBottleFoc != "") {
         if (fromPetBottleFoc == "All") {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
@@ -20835,8 +20841,9 @@ class AdminProvider with ChangeNotifier {
         // CHECK SELECTED CUSTOMERS
         if (selectedBulkCustomerListIndex.isNotEmpty &&
             isEnableBulkCustomerSelection == true) {
-          final isSelected =
-              selectedBulkCustomerListIndex.contains(customer.customerId);
+          final isSelected = selectedBulkCustomerListIndex.contains(
+            customer.customerCode ?? customer.customerId,
+          );
 
           if (!isSelected) {
             continue;
@@ -21344,6 +21351,7 @@ class AdminProvider with ChangeNotifier {
     String? customerBuildingName,
     String? customerBuildingNumber,
     String? customerLocation,
+    required String serviceDay,
   }) async {
     // if (!isUsingAlgolia) return;
 
@@ -21377,6 +21385,7 @@ class AdminProvider with ChangeNotifier {
         customerLocation: customerLocation,
         buildingNumber: customerBuildingNumber,
         building: customerBuildingName,
+          serviceDayQuery: serviceDay
       );
 
       assignSerialNumbers(
