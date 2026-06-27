@@ -242,40 +242,84 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 10),
 
-                                  // building name row
+                                  // building name and route row
                                   Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      const Icon(
-                                        Icons.corporate_fare_outlined,
-                                        color: black0000,
-                                        size: 24,
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 8),
-                                        child: SizedBox(
-                                          width: MediaQuery.of(context).size.width * 0.4,
-                                          child: Text_Widget(
-                                            text: customer.buildingName ?? "",
-                                            fontSize: font14,
-                                            fontweight: wt500,
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.corporate_fare_outlined,
+                                            color: black0000,
+                                            size: 20,
                                           ),
-                                        ),
-                                      )
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 8),
+                                            child: SizedBox(
+                                              width: MediaQuery.of(context).size.width * 0.4,
+                                              child: Text_Widget(
+                                                text: customer.buildingName ?? "",
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.alt_route,
+                                            color: black0000,
+                                            size: 18,
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 4),
+                                            child: Text_Widget(
+                                              text: customer.route.isNotEmpty ? customer.route : "No Route",
+                                              fontSize: font14,
+                                              fontweight: wt500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ],
                                   ),
                                   const SizedBox(height: 8),
 
-                                  // customer name row
+                                  // customer name & price row
                                   Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      const Icon(Icons.person_outline, color: black0000, size: 20),
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 8),
-                                        child: Text_Widget(
-                                          text: customer.customerName ?? "",
-                                          fontSize: font14,
-                                          fontweight: wt500,
-                                        ),
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.person_outline, color: black0000, size: 20),
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 8),
+                                            child: SizedBox(
+                                              width: MediaQuery.of(context).size.width * 0.4,
+
+                                              child: Text_Widget(
+                                                text: customer.customerName ?? "",
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.payments_outlined, color: black0000, size: 18),
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 4),
+                                            child: Text_Widget(
+                                              text: "${customer.customerPrice} AED",
+                                              fontSize: font14,
+                                              fontweight: wt500,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -321,6 +365,26 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                         padding: const EdgeInsets.only(left: 8),
                                         child: Text_Widget(
                                           text: customer.customerPhone ?? "",
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  // service day row
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.calendar_today_outlined, color: black0000, size: 18),
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 8),
+                                        child: Text_Widget(
+                                          text: customer.serviceDay.isNotEmpty
+                                              ? customer.serviceDay.map((day) {
+                                                  final d = day.toString().trim();
+                                                  return d.length > 3 ? d.substring(0, 3) : d;
+                                                }).join(", ")
+                                              : "No service days",
                                           fontSize: font14,
                                           fontweight: wt500,
                                         ),
