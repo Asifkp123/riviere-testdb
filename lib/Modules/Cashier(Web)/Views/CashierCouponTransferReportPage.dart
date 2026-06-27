@@ -66,8 +66,8 @@ class _CashierCouponTransferReportPageState
 
                             InkWell(
                               onTap: () async {
-                                await provider.generateCouponDistributionPDF(widget.regionId,
-                                    DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                                final String dateRangeStr = "${DateFormat("dd-MM-yyyy").format(provider.startCashierTransferDate!)} to ${DateFormat("dd-MM-yyyy").format(provider.endCashierTransferDate!)}";
+                                await provider.generateCouponDistributionPDF(widget.regionId, dateRangeStr);
                               },
                               child:Container(
                                 margin: EdgeInsets.only(bottom: 4),
@@ -97,8 +97,8 @@ class _CashierCouponTransferReportPageState
 
                             InkWell(
                               onTap: () async {
-                                await provider.generateCouponDistributionExcel(widget.regionId,
-                                    DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                                final String dateRangeStr = "${DateFormat("dd-MM-yyyy").format(provider.startCashierTransferDate!)} to ${DateFormat("dd-MM-yyyy").format(provider.endCashierTransferDate!)}";
+                                await provider.generateCouponDistributionExcel(widget.regionId, dateRangeStr);
                               },
                               child:Container(
                                 margin: EdgeInsets.only(bottom: 4),
@@ -786,7 +786,7 @@ class _CashierCouponTransferReportPageState
               columns: [
                 DataColumn(
                   label: Text(
-                    'Date',
+                    'Sl',
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -796,17 +796,7 @@ class _CashierCouponTransferReportPageState
                 ),
                 DataColumn(
                   label: Text(
-                    'Time',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: black1111,
-                    ),
-                  ),
-                ),
-                DataColumn(
-                  label: Text(
-                    'Particular',
+                    'Staff Name',
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -832,82 +822,128 @@ class _CashierCouponTransferReportPageState
                   ),
                 ),
               ],
-              rows: provider.filteredReportData.map((reportItem) {
-                return DataRow(
+              rows: [
+                ...provider.filteredReportData.asMap().entries.map((entry) {
+                  int idx = entry.key;
+                  var reportItem = entry.value;
+                  return DataRow(
+                    cells: [
+                      // Sl Cell
+                      DataCell(
+                        Text(
+                          "${idx + 1}",
+                          style: GoogleFonts.poppins(fontSize: 13),
+                        ),
+                      ),
+                      // Staff Name Cell
+                      DataCell(
+                        Text(
+                          reportItem['particular'] ?? 'N/A',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      // Coupon Count Cells
+                      ...couponColumns.map((couponName) {
+                        // Check if this row has this coupon
+                        String count = '0';
+
+                        // find couponId from coupon name
+                        var coupon = provider.reportCouponList.firstWhere(
+                              (c) => c['name'] == couponName,
+                          orElse: () => {'couponId': ''},
+                        );
+
+                        var couponId = coupon['couponId'];
+
+                        // now read from grouped coupons map
+                        if (reportItem['coupons'] != null &&
+                            reportItem['coupons'][couponId] != null) {
+                          count = reportItem['coupons'][couponId].toString();
+                        }
+                        return DataCell(
+                          Center(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: count != '0'
+                                    ? Colors.purple.shade50
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                count,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  fontWeight: count != '0'
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: count != '0'
+                                      ? Colors.purple.shade700
+                                      : Colors.grey,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  );
+                }).toList(),
+
+                // Bottom Total Row
+                DataRow(
                   cells: [
-                    // Date Cell
+                    // Empty cell for Sl
+                    DataCell(const SizedBox.shrink()),
+                    // Staff Name Column says TOTAL
                     DataCell(
                       Text(
-                        reportItem['date'] ?? 'N/A',
-                        style: GoogleFonts.poppins(fontSize: 13),
-                      ),
-                    ),
-                    // Time Cell
-                    DataCell(
-                      Text(
-                        reportItem['time'] ?? 'N/A',
-                        style:GoogleFonts.poppins(fontSize: 13),
-                      ),
-                    ),
-                    // Particular Cell (Staff Name or Store Manager)
-                    DataCell(
-                      Text(
-                        reportItem['particular'] ?? 'N/A',
+                        'TOTAL',
                         style: GoogleFonts.poppins(
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.bold,
+                          color: black1111,
                         ),
                       ),
                     ),
-                    // Coupon Count Cells
+                    // Dynamic coupon totals
                     ...couponColumns.map((couponName) {
-                      // Check if this row has this coupon
-                      String count = '0';
-
-// find couponId from coupon name
                       var coupon = provider.reportCouponList.firstWhere(
                             (c) => c['name'] == couponName,
+                        orElse: () => {'couponId': ''},
                       );
-
                       var couponId = coupon['couponId'];
 
-// now read from grouped coupons map
-                      if (reportItem['coupons'] != null &&
-                          reportItem['coupons'][couponId] != null) {
-                        count = reportItem['coupons'][couponId].toString();
+                      int colTotal = 0;
+                      for (var reportItem in provider.filteredReportData) {
+                        if (reportItem['coupons'] != null &&
+                            reportItem['coupons'][couponId] != null) {
+                          colTotal += int.tryParse(reportItem['coupons'][couponId].toString()) ?? 0;
+                        }
                       }
+
                       return DataCell(
                         Center(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: count != '0'
-                                  ? Colors.purple.shade50
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              count,
-                              style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                fontWeight: count != '0'
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                color: count != '0'
-                                    ? Colors.purple.shade700
-                                    : Colors.grey,
-                              ),
+                          child: Text(
+                            "$colTotal",
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.purple.shade700,
                             ),
                           ),
                         ),
                       );
                     }),
                   ],
-                );
-              }).toList(),
+                ),
+              ],
             ),
           ),
         ),
