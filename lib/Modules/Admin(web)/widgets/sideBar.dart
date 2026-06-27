@@ -284,6 +284,7 @@ class SidebarForAdmin extends StatelessWidget {
                     customerBuildingName: adminProvider.selectedBuilding,
                     customerBuildingNumber:
                         adminProvider.selectedBuildingNumber,
+                      serviceDay: adminProvider.selectedServiceDayForReport
                   );
                   // adminProvider.fetchInitialCustomersDetailsReport(
                   //   status: adminProvider.selectedCustomerStatus!=''?adminProvider.selectedCustomerStatus:null,

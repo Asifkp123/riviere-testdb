@@ -146,6 +146,23 @@ class CustomerScreen extends StatelessWidget {
       itemBuilder: (context, index) {
         final customer = dbProvider.filterCustomersReportList[index];
         final customerType=customer.petBottleCustomer=="YES"?'| Pet Bottle Customer':customer.oneTimeCustomer=="YES"?'| One Time Customer':'';
+        const dayMap = {
+          'Monday': 'MON',
+          'Tuesday': 'TUE',
+          'Wednesday': 'WED',
+          'Thursday': 'THU',
+          'Friday': 'FRI',
+          'Saturday': 'SAT',
+          'Sunday': 'SUN',
+        };
+
+        final serviceDay = customer.serviceDay == []
+            ? ''
+            : '| ${customer.serviceDay is List
+            ? (customer.serviceDay)
+            .map((e) => dayMap[e] ?? e)
+            .join(', ')
+            : (dayMap[customer.serviceDay] ?? customer.serviceDay)}';
         return Column(
           children: [
             Padding(
@@ -231,7 +248,7 @@ class CustomerScreen extends StatelessWidget {
                             Row(
                               children: [
                                 Text(
-                                  "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType",
+                                  "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType $serviceDay",
                                   style: GoogleFonts.poppins(fontSize: 16),
                                 ),
                               ],
@@ -428,6 +445,7 @@ class CustomerScreen extends StatelessWidget {
               customerLocation: adminPro.selectedCustomerLocation,
               customerBuildingName: adminPro.selectedBuilding,
               customerBuildingNumber: adminPro.selectedBuildingNumber,
+               serviceDay: adminPro.selectedServiceDayForReport
             );
           }),
 
@@ -617,6 +635,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                           customerLocation: dbProvider.selectedCustomerLocation,
                           customerBuildingName: dbProvider.selectedBuilding,
                           customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                            serviceDay: dbProvider.selectedServiceDayForReport
                         );
                 },
                 items:regions
@@ -675,6 +694,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerLocation: dbProvider.selectedCustomerLocation,
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
                 }
               },
@@ -723,6 +743,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
                     customerLocation: dbProvider.selectedCustomerLocation,
+                      serviceDay: dbProvider.selectedServiceDayForReport
 
                   );
                 }
@@ -772,6 +793,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerLocation: dbProvider.selectedCustomerLocation,
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
                 }
               },
@@ -822,6 +844,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
                     customerLocation: dbProvider.selectedCustomerLocation,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
                 }
               },
@@ -871,6 +894,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerLocation: dbProvider.selectedCustomerLocation,
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
                 }
               },
@@ -922,11 +946,48 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerLocation: dbProvider.selectedCustomerLocation,
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
                 }
               },
               initialValue: dbProvider.selectedCustomerStatus,
               hintText:'Status',
+            ),
+            const SizedBox(width: 15),
+            CustomDropdownButton(
+              width: 150,
+                options: const [
+                  'Sunday',
+                  'Monday',
+                  'Tuesday',
+                  'Wednesday',
+                  'Thursday',
+                  'Friday',
+                  'Saturday',
+                ],
+              onSelected: (String? selection) async {
+                if (selection != null) {
+                  dbProvider.setSelectedServiceDayForCustomerReport(
+                      selection);
+                  await dbProvider.fetchCustomersDetailsAtPage(
+                    0,
+                    fromPetBottle:dbProvider.isPetBottleFilterClicked?"Yes":null,
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
+                    routeNumber: dbProvider.selectedRouteNoForReport,
+                    regionQuery: dbProvider.selectedCity,
+                    customerTypeQuery: dbProvider.selectedCustomerTypeForReport,
+                    customerLocation: dbProvider.selectedCustomerLocation,
+                    customerBuildingName: dbProvider.selectedBuilding,
+                    customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
+                  );
+                }
+              },
+              initialValue: dbProvider.selectedServiceDayForReport,
+              hintText:'Service Day',
             ),
             const SizedBox(width: 15),
             InkWell(
@@ -965,6 +1026,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   customerLocation: dbProvider.selectedCustomerLocation,
                   customerBuildingName: dbProvider.selectedBuilding,
                   customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                    serviceDay: dbProvider.selectedServiceDayForReport
                 );
               },
               child: Container(
@@ -1069,6 +1131,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   customerLocation: dbProvider.selectedCustomerLocation,
                   customerBuildingName: dbProvider.selectedBuilding,
                   customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                    serviceDay: dbProvider.selectedServiceDayForReport
                 );
               },
               child: Container(
@@ -1168,6 +1231,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerLocation: dbProvider.selectedCustomerLocation,
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
 
                 },
@@ -1282,6 +1346,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerLocation: dbProvider.selectedCustomerLocation,
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
                 },
               ),
@@ -1366,6 +1431,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     customerLocation: dbProvider.selectedCustomerLocation,
                     customerBuildingName: dbProvider.selectedBuilding,
                     customerBuildingNumber: dbProvider.selectedBuildingNumber,
+                      serviceDay: dbProvider.selectedServiceDayForReport
                   );
                 },
               ),
@@ -1479,6 +1545,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerLocation: provider.selectedCustomerLocation,
               customerBuildingName: provider.selectedBuilding,
               customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           onPreviousPage: () {
@@ -1497,6 +1564,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerLocation: provider.selectedCustomerLocation,
               customerBuildingName: provider.selectedBuilding,
               customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           onNextPage: (callType) {
@@ -1514,6 +1582,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerLocation: provider.selectedCustomerLocation,
               customerBuildingName: provider.selectedBuilding,
               customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

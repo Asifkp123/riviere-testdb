@@ -878,6 +878,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerLocation: provider.selectedCustomerLocation,
               customerBuildingName: provider.selectedBuilding,
               customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           onPreviousPage: () {
@@ -896,6 +897,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerLocation: provider.selectedCustomerLocation,
               customerBuildingName: provider.selectedBuilding,
               customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           onNextPage: (callType) {
@@ -914,6 +916,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               customerLocation: provider.selectedCustomerLocation,
               customerBuildingName: provider.selectedBuilding,
               customerBuildingNumber: provider.selectedBuildingNumber,
+                serviceDay: provider.selectedServiceDayForReport
             );
           },
           selectedColor: const Color(0xFF3F9DFF),
