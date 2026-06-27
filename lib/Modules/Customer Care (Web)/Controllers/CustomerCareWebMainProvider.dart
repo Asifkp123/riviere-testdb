@@ -4508,11 +4508,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ASSIGNED_ROUTE"] = '';
         map["ASSIGNED_ROUTE_ID"] = '';
       }
-      // map["ASSIGNED_STAFF_ID"] =selectedAgents.map((a) => a.agentID ?? "").toList();
-      map['ASSIGNED_EXECUTIVE_STAFF_ID'] = selectedAgents.isNotEmpty
-          ? selectedAgents.map((a) => a.agentID).toList()
-          : selectedExecutive.map((a) => a.agentID).toList();
-      // map["ASSIGNED_STAFF_ID"] =selectedExecutive.map((a) => a.agentID ?? "").toList();
+      map['ASSIGNED_EXECUTIVE_STAFF_ID'] = selectedJobRoll.jobRollName == 'Sales Executive'
+          ? selectedExecutive.map((a) => a.agentID).toList()
+          : [];
       map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
           : selectedExecutive.map((a) => a.agentID).toList();
@@ -13917,9 +13915,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ORDER_NUMBER':
         (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
-        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
-            ? selectedAgents.map((a) => a.agentID).toList()
-            : selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedJobRoll.jobRollName == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : [],
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
@@ -15494,10 +15492,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
-        // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedAgents.isNotEmpty
-            ? selectedAgents.map((a) => a.agentID).toList()
-            : selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : [],
 
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
@@ -15733,10 +15730,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_ROUTE': selectedRole == "Route" ? routeNumber : '',
-        'ASSIGNED_EXECUTIVE_STAFF_ID':
-        selectedAgents.map((a) => a.agentID).toList(),
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+        'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : [],
+        'ASSIGNED_STAFF_ID': selectedRole == 'Sales Manager'
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedRole == 'Sales Manager'
+            ? selectedAgents.map((a) => a.agentName).toList()
+            : selectedExecutive.map((a) => a.agentName).toList(),
 
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
@@ -28002,12 +28004,51 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getBuildingsByRegion(String regionId,
-      [String? locationName]) async {
+  // Future<void> getBuildingsByRegion(String regionId,
+  //     [String? locationName])
+  // async {
+  //   print(locationName);
+  //   print("locationName123");
+  //   buildingList.clear();
+  //   selectedBuilding = null;
+  //
+  //   if (regionId.isEmpty || regionId == '') {
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   Query query = FirebaseFirestore.instance.collection('BUILDINGS');
+  //
+  //   query = query.where('REGION', isEqualTo: regionId);
+  //   if (locationName != null &&
+  //       locationName.isNotEmpty &&
+  //       locationName != '-') {
+  //     query = query.where('LOCATION', isEqualTo: locationName);
+  //   }
+  //
+  //   final querySnapshot = await query.get();
+  //
+  //   buildingList = querySnapshot.docs
+  //       .map((doc) => BuildingNewModel.fromFirestore(
+  //       doc as QueryDocumentSnapshot<Map<String, dynamic>>))
+  //       .toList();
+  //
+  //   print(buildingList.length);
+  //   print("buildingList.length");
+  //   notifyListeners();
+  // }
+
+  DocumentSnapshot? _lastBuildingDocument;
+  bool hasMoreBuildings = true;
+  bool _isFetchingMoreBuildings = false;
+
+  Future<void> getBuildingsByRegion(String regionId, [String? locationName]) async {
     print(locationName);
     print("locationName123");
     buildingList.clear();
     selectedBuilding = null;
+    _lastBuildingDocument = null;
+    hasMoreBuildings = true;
 
     if (regionId.isEmpty || regionId == '') {
       notifyListeners();
@@ -28015,15 +28056,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     Query query = FirebaseFirestore.instance.collection('BUILDINGS');
-
     query = query.where('REGION', isEqualTo: regionId);
-    if (locationName != null &&
-        locationName.isNotEmpty &&
-        locationName != '-') {
+    if (locationName != null && locationName.isNotEmpty && locationName != '-') {
       query = query.where('LOCATION', isEqualTo: locationName);
     }
 
+    query = query.limit(50);
+
     final querySnapshot = await query.get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      _lastBuildingDocument = querySnapshot.docs.last;
+    }
+    if (querySnapshot.docs.length < 50) {
+      hasMoreBuildings = false;
+    }
 
     buildingList = querySnapshot.docs
         .map((doc) => BuildingNewModel.fromFirestore(
@@ -28035,6 +28082,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  Future<void> fetchMoreBuildings(String regionId, [String? locationName]) async {
+    // print("🔵 fetchMoreBuildings called — regionId: $regionId");
+    // print("🔵 _isFetchingMoreBuildings: $_isFetchingMoreBuildings");
+    // print("🔵 hasMoreBuildings: $hasMoreBuildings");
+    // print("🔵 _lastBuildingDocument: $_lastBuildingDocument");
+
+    if (_isFetchingMoreBuildings || !hasMoreBuildings || _lastBuildingDocument == null) {
+      // print("🔴 EARLY RETURN — fetch blocked");
+      return;
+    }
+
+    _isFetchingMoreBuildings = true;
+
+    Query query = FirebaseFirestore.instance.collection('BUILDINGS');
+    query = query.where('REGION', isEqualTo: regionId);
+    if (locationName != null && locationName.isNotEmpty && locationName != '-') {
+      query = query.where('LOCATION', isEqualTo: locationName);
+    }
+
+    query = query.startAfterDocument(_lastBuildingDocument!).limit(50);
+
+    final querySnapshot = await query.get();
+    print("🟢 fetched: ${querySnapshot.docs.length} docs");
+
+    if (querySnapshot.docs.isNotEmpty) {
+      _lastBuildingDocument = querySnapshot.docs.last;
+      buildingList.addAll(querySnapshot.docs
+          .map((doc) => BuildingNewModel.fromFirestore(
+          doc as QueryDocumentSnapshot<Map<String, dynamic>>))
+          .toList());
+    }
+
+    if (querySnapshot.docs.length < 50) {
+      hasMoreBuildings = false;
+    }
+
+    _isFetchingMoreBuildings = false;
+    print("🟢 buildingList total: ${buildingList.length}");
+    notifyListeners();
+  }
   Future<RouteModel?> fetchRouteModelByRouteNumber(
       String routeNumber, regionId) async {
     final snapshot = await FirebaseFirestore.instance

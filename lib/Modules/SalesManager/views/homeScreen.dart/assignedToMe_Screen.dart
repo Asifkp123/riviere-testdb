@@ -355,27 +355,6 @@ print("assssssssssssssssssssss");
                                 ),
                               ],
                             ),
-                            Row(
-                              children: [
-                                Text(
-                                  task.formattedDate,
-                                  style: GoogleFonts.inter(
-                                    color: Colors.grey[600],
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                Text(
-                                  task.formattedTime,
-                                  style: GoogleFonts.inter(
-                                    color: Colors.grey[600],
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
                             const SizedBox(height: 15),
                           ],
 
@@ -458,7 +437,32 @@ print("assssssssssssssssssssss");
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 15),
                           ],
+
+                          // Date and Time (shown for all task types)
+                          Row(
+                            children: [
+                              Text(
+                                task.formattedDate,
+                                style: GoogleFonts.inter(
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              sizedBoxWT10,
+                              Text(
+                                task.formattedTime,
+                                style: GoogleFonts.inter(
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 15),
 
                           // Location Details Rows
                           Padding(
@@ -1271,7 +1275,7 @@ class RouteSelectionScreen extends StatelessWidget {
             return Column(
               children: [
                 sizedBoxHT12,
-                // if (provider.needTaskCheckBox && callType != "PHONEORDER")
+                if (provider.needTaskCheckBox && callType != "PHONEORDER")
                   CheckBoxList(
                     items: provider.taskAssignList,
                     onChanged: provider.updateItem,
@@ -1280,14 +1284,13 @@ class RouteSelectionScreen extends StatelessWidget {
                 Align(
                     alignment: const Alignment(-.9, 0),
                     child: Text_Widget(
-                      text: // provider.isAssignedToSalesEx
-                          // ? "Sales Executives"
-                          // : 
-                          "Routes",
+                      text: provider.isAssignedToSalesEx
+                          ? "Sales Executives"
+                          : "Routes",
                       fontSize: 14,
                       fontweight: FontWeight.w500,
                     )),
-                // if (!provider.isAssignedToSalesEx)
+                if (!provider.isAssignedToSalesEx)
                   Expanded(
                     child: provider.routesLoading
                         ? Center(
@@ -1307,7 +1310,7 @@ class RouteSelectionScreen extends StatelessWidget {
                                   final route = provider.routesList[index];
                                   bool isSelected =
                                       provider.selectedRouteId == route.routeId;
-
+ 
                                   return Container(
                                     margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
@@ -1343,65 +1346,65 @@ class RouteSelectionScreen extends StatelessWidget {
                                 },
                               ),
                   ),
-                // if (provider.isAssignedToSalesEx)
-                //   Expanded(
-                //     child: provider.loadingExecutives
-                //         ? Center(
-                //             child: Image.asset('assets/loading.gif', scale: 5))
-                //         : provider.salesExecutivesList.isEmpty
-                //             ? Center(
-                //                 child: Text(
-                //                   'No sales executives found for this region',
-                //                   style: GoogleFonts.inter(
-                //                       fontSize: 16, color: Colors.grey[600]),
-                //                 ),
-                //               )
-                //             : ListView.builder(
-                //                 padding: const EdgeInsets.all(16),
-                //                 itemCount: provider.salesExecutivesList.length,
-                //                 itemBuilder: (context, index) {
-                //                   final executive =
-                //                       provider.salesExecutivesList[index];
-                //                   bool isSelected =
-                //                       provider.selectedExecutiveId ==
-                //                           executive.userId;
-                // 
-                //                   return Container(
-                //                     margin: const EdgeInsets.only(bottom: 12),
-                //                     decoration: BoxDecoration(
-                //                       color: isSelected
-                //                           ? Colors.blue.withOpacity(0.1)
-                //                           : Colors.white,
-                //                       border: Border.all(
-                //                         color: isSelected
-                //                             ? Colors.blue
-                //                             : Colors.grey.withOpacity(0.3),
-                //                         width: isSelected ? 2 : 1,
-                //                       ),
-                //                       borderRadius: BorderRadius.circular(12),
-                //                       boxShadow: [
-                //                         BoxShadow(
-                //                           color: Colors.grey.withOpacity(0.1),
-                //                           spreadRadius: 1,
-                //                           blurRadius: 4,
-                //                           offset: Offset(0, 2),
-                //                         ),
-                //                       ],
-                //                     ),
-                //                     child: InkWell(
-                //                       borderRadius: BorderRadius.circular(12),
-                //                       onTap: () {
-                //                         provider.selectExecutive(
-                //                             executive.userId,
-                //                             executive.userName);
-                //                       },
-                //                       child: _buildExecutiveHeader(
-                //                           executive.userName, isSelected),
-                //                     ),
-                //                   );
-                //                 },
-                //               ),
-                //   ),
+                if (provider.isAssignedToSalesEx)
+                  Expanded(
+                    child: provider.loadingExecutives
+                        ? Center(
+                            child: Image.asset('assets/loading.gif', scale: 5))
+                        : provider.salesExecutivesList.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No sales executives found for this region',
+                                  style: GoogleFonts.inter(
+                                      fontSize: 16, color: Colors.grey[600]),
+                                ),
+                              )
+                            : ListView.builder(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: provider.salesExecutivesList.length,
+                                itemBuilder: (context, index) {
+                                  final executive =
+                                      provider.salesExecutivesList[index];
+                                  bool isSelected =
+                                      provider.selectedExecutiveId ==
+                                          executive.userId;
+ 
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? Colors.blue.withOpacity(0.1)
+                                          : Colors.white,
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Colors.blue
+                                            : Colors.grey.withOpacity(0.3),
+                                        width: isSelected ? 2 : 1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () {
+                                        provider.selectExecutive(
+                                            executive.userId,
+                                            executive.userName);
+                                      },
+                                      child: _buildExecutiveHeader(
+                                          executive.userName, isSelected),
+                                    ),
+                                  );
+                                },
+                              ),
+                  ),   //   ),
                 // Bottom Buttons
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1437,10 +1440,9 @@ class RouteSelectionScreen extends StatelessWidget {
                                   print(
                                       'bottleCount: "${provider.bottleCount}"');
 
-                                  if (provider.selectedRouteId == null
-                                      // && provider.selectedExecutiveId == null
-                                      ) {
-                                    print('❌ No route selected');
+                                  if ((provider.isAssignedToSalesEx && provider.selectedExecutiveId == null) ||
+                                      (!provider.isAssignedToSalesEx && provider.selectedRouteId == null)) {
+                                    print('❌ No selection made');
                                     showSnackbar(
                                         context, "Please select at least one");
                                   } else {
@@ -1538,53 +1540,43 @@ Widget _buildRouteHeader(String routeNumber, bool isSelected) {
   );
 }
 
-// Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
-//   return Padding(
-//     padding: const EdgeInsets.all(16),
-//     child: Row(
-//       children: [
-//         Container(
-//           padding: const EdgeInsets.all(5),
-//           width: 35,
-//           height: 30,
-//           decoration: BoxDecoration(
-//             color:
-//                 isSelected ? Colors.blue.withOpacity(0.2) : Color(0x26008ED0),
-//             shape: BoxShape.circle,
-//           ),
-//           // child: Image.asset(
-//           //   'assets/icons/route-03New.png',
-//           //   fit: BoxFit.contain,
-//           //   color: isSelected ? Colors.blue : Color(0xFF008ED0),
-//           // ),
-//           child: Icon(
-//             Icons.person,
-//             color: isSelected ? Colors.blue : const Color(0xFF008ED0),
-//           ),
-//         ),
-//         const SizedBox(width: 10),
-//         Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text(
-//               executiveName,
-//               style: TextStyle(
-//                 fontSize: 16,
-//                 fontWeight: FontWeight.w500,
-//                 color: isSelected ? Colors.blue : Colors.black,
-//               ),
-//             ),
-//           ],
-//         ),
-//         // Spacer(),
-//         // Icon(
-//         //   isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-//         //   color: isSelected ? Colors.blue : Colors.grey,
-//         // ),
-//       ],
-//     ),
-//   );
-// }
+Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
+  return Padding(
+    padding: const EdgeInsets.all(16),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(5),
+          width: 35,
+          height: 30,
+          decoration: BoxDecoration(
+            color:
+                isSelected ? Colors.blue.withOpacity(0.2) : Color(0x26008ED0),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.person,
+            color: isSelected ? Colors.blue : const Color(0xFF008ED0),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              executiveName,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? Colors.blue : Colors.black,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
 
 class CheckBoxModel {
   final String title;

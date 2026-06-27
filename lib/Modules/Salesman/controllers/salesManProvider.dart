@@ -15961,6 +15961,9 @@ print("routeForStockCalculation");
     print("RegionId: '$regionId'");
     print("RouteNumber: '$routeNumber'");
     print("FromWhere: '$fromWhere'");
+    print("FromWhere: '$userId'");
+    print("FromWhere: '$userId'");
+
     print("---------------------------------------");
 
     ticketPendingTasks.clear();
@@ -16058,6 +16061,7 @@ print("routeForStockCalculation");
               "CancelAgreement",
               "LostAgreement",
               "NEW CUSTOMER",
+
               "NEW_CONNECTION",
               "ENQUIRY",
               "Quality",
@@ -16209,7 +16213,12 @@ print("routeForStockCalculation");
         }
 
         if (shouldAdd) {
-          tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+          try {
+            tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+          } catch (e, stack) {
+            print("Error parsing pending ticket/task ${doc.id}: $e");
+            print(stack);
+          }
         }
       }
     }
@@ -16247,7 +16256,12 @@ print("routeForStockCalculation");
     final Map<String, TicketModelSm> tempMap = {};
 
     for (var doc in snapshot.docs) {
-      tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
+      try {
+        tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
+      } catch (e, stack) {
+        print("Error parsing shifted location task ${doc.id}: $e");
+        print(stack);
+      }
     }
 
     shiftedLocationTasks = tempMap.values.toList();
@@ -16401,9 +16415,14 @@ print("routeForStockCalculation");
     if (querySnapshot.docs.isNotEmpty) {
       completedAssignedTasksList.clear();
       for (var doc in querySnapshot.docs) {
-        completedAssignedTasksList.add(
-          TicketModelSm.fromMap(doc.data(), doc.id),
-        );
+        try {
+          completedAssignedTasksList.add(
+            TicketModelSm.fromMap(doc.data(), doc.id),
+          );
+        } catch (e, stack) {
+          print("Error parsing completed assigned task ${doc.id}: $e");
+          print(stack);
+        }
       }
     }
 
@@ -16422,9 +16441,14 @@ print("routeForStockCalculation");
 
     if (replacementSnapshot.docs.isNotEmpty) {
       for (var doc in replacementSnapshot.docs) {
-        completedAssignedTasksList.add(
-          TicketModelSm.fromMap(doc.data(), doc.id),
-        );
+        try {
+          completedAssignedTasksList.add(
+            TicketModelSm.fromMap(doc.data(), doc.id),
+          );
+        } catch (e, stack) {
+          print("Error parsing completed replacement task ${doc.id}: $e");
+          print(stack);
+        }
       }
     }
     completedAssignedTasksList
@@ -16542,6 +16566,31 @@ print("routeForStockCalculation");
     final String? userId = prefs.getString('userId');
     final String? userName = prefs.getString('userName');
     final String? phoneNumber = prefs.getString('phoneNumber');
+
+    // Retrieve SHIFTED_ROUTE and SHIFTED_ROUTE_ID before removing the task from the list
+    final taskIndex = ticketPendingTasks.indexWhere((e) => e.docId == taskId);
+    String? shiftedRoute;
+    String? shiftedRouteId;
+    if (taskIndex != -1) {
+      shiftedRoute = ticketPendingTasks[taskIndex].shiftedRoute;
+      shiftedRouteId = ticketPendingTasks[taskIndex].shiftedRouteId;
+    }
+
+    if (shiftedRoute == null || shiftedRoute.isEmpty) {
+      try {
+        final docSnap = await db.collection("CUSTOMER_LOGS").doc(taskId).get();
+        if (docSnap.exists) {
+          final data = docSnap.data();
+          if (data != null) {
+            shiftedRoute = data['SHIFTED_ROUTE']?.toString();
+            shiftedRouteId = data['SHIFTED_ROUTE_ID']?.toString();
+          }
+        }
+      } catch (e) {
+        print("Error fetching shifted route: $e");
+      }
+    }
+
     ticketPendingTasks.removeWhere((e) => e.docId == taskId);
     final Map<String, dynamic> taskMap = {
       "REMARKS": otherCallRemarkCt.text,
@@ -16554,6 +16603,13 @@ print("routeForStockCalculation");
       "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
       "TASK_COMPLETED_BY_DATE": DateTime.now(),
     };
+
+    if (shiftedRoute != null && shiftedRoute.isNotEmpty) {
+      taskMap["SHIFTED_ROUTE"] = shiftedRoute;
+    }
+    if (shiftedRouteId != null && shiftedRouteId.isNotEmpty) {
+      taskMap["SHIFTED_ROUTE_ID"] = shiftedRouteId;
+    }
 
     // Update CUSTOMER_LOGS
     await db

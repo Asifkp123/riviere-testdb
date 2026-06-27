@@ -6910,7 +6910,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     int cancelledPhoneOrders = 0;
     int totalCancelledBottlesCount = 0;
 
-    String today = DateFormat('EEEE').format(DateTime.now());
+    String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("Today is: $today");
     Query customersOverviewQuery = db
         .collection('CUSTOMERS')
@@ -6929,8 +6931,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
         .where("STATUS", isEqualTo: "COMPLETED")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr);
 
     if (form == "salesMen" && userId != null) {
       billsCompletedOverviewQuery =
@@ -6942,8 +6944,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
         .where("STATUS", isEqualTo: "CANCELLED")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr);
 
     if (form == "salesMen" && userId != null) {
       billsCancelledOverviewQuery =
@@ -7223,7 +7225,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     int cancelledPhoneOrders = 0;
     int totalCancelledBottlesCount = 0;
 
-    String today = DateFormat('EEEE').format(DateTime.now());
+    String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("Today is: $today");
     Query customersOverviewQuery = db
         .collection('CUSTOMERS')
@@ -7240,8 +7244,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         .collection("BILLS")
         .where("ROUTE_ID", isEqualTo: routeId)
         .where("STATUS", isEqualTo: "COMPLETED")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr);
 
     if (form == "salesMen" && userId != null) {
       billsCompletedOverviewQuery =
@@ -7252,8 +7256,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         .collection("BILLS")
         .where("ROUTE_ID", isEqualTo: routeId)
         .where("STATUS", isEqualTo: "CANCELLED")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr);
 
     if (form == "salesMen" && userId != null) {
       billsCancelledOverviewQuery =
@@ -7507,9 +7511,9 @@ class SalesManagerMainProvider with ChangeNotifier {
   //   notifyListeners();
   // }
   fetchPetBottlesOverview(String regionId, String route,
-      {String? form, String? userId}) async {
+      {String? form, String? userId, DateTime? selectedDate}) async {
     totalPetBottles = 0;
-    final String today = DateFormat('EEEE').format(DateTime.now());
+    final String today = DateFormat('EEEE').format(selectedDate ?? DateTime.now());
 
     Query petBottlesQuery = db
         .collection('CUSTOMERS')
@@ -7543,9 +7547,9 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   fetchPetBottlesOverviewBM(String routeId,
-      {String? form, String? userId}) async {
+      {String? form, String? userId, DateTime? selectedDate}) async {
     totalPetBottles = 0;
-    final String today = DateFormat('EEEE').format(DateTime.now());
+    final String today = DateFormat('EEEE').format(selectedDate ?? DateTime.now());
 
     Query petBottlesQuery = db
         .collection('CUSTOMERS')
@@ -7598,7 +7602,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     cancelledPhoneOrders = 0;
     notifyListeners();
 
-    String today = DateFormat('EEEE').format(DateTime.now());
+    String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     Query customersQuery = db
         .collection('CUSTOMERS')
@@ -7637,8 +7643,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCompletedQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("REGION_ID", isEqualTo: regionId)
         .where("STATUS", isEqualTo: "COMPLETED")
         .where("ROUTE_NUMBER", isEqualTo: rote);
@@ -7650,8 +7656,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCompletedBottlesQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "COMPLETED")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote);
@@ -7663,8 +7669,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCancelledQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote);
@@ -7676,8 +7682,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCancelledBottlesQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("ROUTE_NUMBER", isEqualTo: rote)
         .where("REGION_ID", isEqualTo: regionId);
@@ -7806,7 +7812,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     updatePercentage();
     await fetchTodayOverView(regionId, rote, startDate, endDate,
         form: form, userId: userId);
-    await fetchPetBottlesOverview(regionId, rote, form: form, userId: userId);
+    await fetchPetBottlesOverview(regionId, rote, form: form, userId: userId, selectedDate: startDate);
     isDeliveryLoading = false;
     notifyListeners();
   }
@@ -7832,7 +7838,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     cancelledPhoneOrders = 0;
     notifyListeners();
 
-    String today = DateFormat('EEEE').format(DateTime.now());
+    String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     Query customersQuery = db
         .collection('CUSTOMERS')
@@ -7868,8 +7876,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCompletedQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("ROUTE_ID", isEqualTo: routeId)
         .where("STATUS", isEqualTo: "COMPLETED");
 
@@ -7880,8 +7888,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCompletedBottlesQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "COMPLETED")
         .where("ROUTE_ID", isEqualTo: routeId);
 
@@ -7892,8 +7900,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCancelledQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("ROUTE_ID", isEqualTo: routeId);
 
@@ -7904,8 +7912,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCancelledBottlesQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("ROUTE_ID", isEqualTo: routeId);
 
@@ -8030,7 +8038,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     updatePercentage();
     await fetchTodayOverViewBM(routeId, startDate, endDate,
         form: form, userId: userId);
-    await fetchPetBottlesOverviewBM(routeId, form: form, userId: userId);
+    await fetchPetBottlesOverviewBM(routeId, form: form, userId: userId, selectedDate: startDate);
     isDeliveryLoading = false;
     notifyListeners();
   }
@@ -8068,7 +8076,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     cancelledPhoneOrdersSalesMen = 0;
     notifyListeners();
 
-    String today = DateFormat('EEEE').format(DateTime.now());
+    String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("DEBUG: Today = $today");
 
     Query customersQuery = db
@@ -8100,8 +8110,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCompletedQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("REGION_ID", isEqualTo: regionId)
         .where("STATUS", isEqualTo: "COMPLETED")
         // .where("ADDED_BY_ID", isEqualTo: userId)
@@ -8110,8 +8120,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCompletedBottlesQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "COMPLETED")
         .where("REGION_ID", isEqualTo: regionId)
         // .where("ADDED_BY_ID", isEqualTo: userId)
@@ -8120,8 +8130,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCancelledQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote);
@@ -8129,8 +8139,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Query billsCancelledBottlesQuery = db
         .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("ROUTE_NUMBER", isEqualTo: rote)
         .where("REGION_ID", isEqualTo: regionId);
@@ -8256,7 +8266,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     await fetchTodayOverViewSalesMen(regionId, rote, startDate, endDate,
         form: form, userId: userId);
     await fetchPetBottlesOverviewSalesMen(regionId, rote,
-        form: form, userId: userId);
+        form: form, userId: userId, selectedDate: startDate);
 
     // print("DEBUG_FINAL: totalCustomersCountSalesMen: $totalCustomersCountSalesMen");
     // print("DEBUG_FINAL: completedCustomersCountSalesMen: $completedCustomersCountSalesMen");
@@ -8529,7 +8539,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     int cancelledPhoneOrdersSalesMen = 0;
     int totalCancelledBottlesCountSalesMen = 0;
 
-    String today = DateFormat('EEEE').format(DateTime.now());
+    String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("Today is: $today");
 
     Query customersOverviewQuery = db
@@ -8550,8 +8562,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("ROUTE_NUMBER", isEqualTo: route)
         .where("STATUS", isEqualTo: "COMPLETED")
         // .where("ADDED_BY_ID", isEqualTo: userId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr);
 
     // if (form == "salesMen") {
     //   billsCompletedOverviewQuery = billsCompletedOverviewQuery.where("ADDED_BY_ID", isEqualTo: userId);
@@ -8562,8 +8574,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
         .where("STATUS", isEqualTo: "CANCELLED")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr);
 
     // if (form == "salesMen") {
     //   billsCancelledOverviewQuery = billsCancelledOverviewQuery.where("ADDED_BY_ID", isEqualTo: userId);
@@ -8773,9 +8785,9 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   fetchPetBottlesOverviewSalesMen(String regionId, String route,
-      {String? form, String? userId}) async {
+      {String? form, String? userId, DateTime? selectedDate}) async {
     totalPetBottlesSalesMen = 0;
-    final String today = DateFormat('EEEE').format(DateTime.now());
+    final String today = DateFormat('EEEE').format(selectedDate ?? DateTime.now());
 
     Query petBottlesSalesMenQuery = db
         .collection('CUSTOMERS')
@@ -15675,6 +15687,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       // print(" Region ID: $regionId");
       // print(" Added By ID: $addedById");
       String today = DateFormat('EEEE').format(startDate);
+      final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       print(today);
       print(regionId);
       print(section);
@@ -15700,8 +15714,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: addedById)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("SECTION", isEqualTo: section)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .get(),
 
         // 3. Cancelled Buildings - STOCK_TRANSFER STATUS="CANCELLED"
@@ -15714,8 +15728,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: addedById)
             .where("STATUS", isEqualTo: "CANCELLED")
             .where("SECTION", isEqualTo: section)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .get(),
 
         // 4. Total Customers - CUSTOMERS collection
@@ -15736,8 +15750,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: addedById)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("SECTION", isEqualTo: section)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .get(),
 
         // 6. Completed Bottles Sum
@@ -15748,8 +15762,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: addedById)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("SECTION", isEqualTo: section)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -15761,8 +15775,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: addedById)
             .where("STATUS", isEqualTo: "CANCELLED")
             .where("SECTION", isEqualTo: section)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .get(),
 
         // 8. Cancelled Bottles Sum
@@ -15773,8 +15787,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: addedById)
             .where("STATUS", isEqualTo: "CANCELLED")
             .where("SECTION", isEqualTo: section)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .aggregate(sum('DSR_BOTTLES'))
             .get(),
 

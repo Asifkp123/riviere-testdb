@@ -12,7 +12,6 @@ import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_execut
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/fontSize.dart';
@@ -27,7 +26,6 @@ import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
-import '../../../modalClass/deliveryOrdelModel.dart';
 import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../salesExecutiveScreen/sale_executive_screen_info.dart';
@@ -232,7 +230,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                   ),
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
                                       child: Text(
                                         'Pending',
                                         textAlign: TextAlign.center,
@@ -244,7 +243,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
                                       child: Text(
                                         'Delivered',
                                         textAlign: TextAlign.center,
@@ -256,7 +256,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 4),
                                       child: Text(
                                         'Cancelled',
                                         textAlign: TextAlign.center,
@@ -272,9 +273,11 @@ class RouteDetailsScreen extends StatelessWidget {
                                 TableRow(
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 6),
                                       child: Text(
-                                        provider.totalPendingBuilding.toString(),
+                                        provider.totalPendingBuilding
+                                            .toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: blue32AD,
@@ -284,9 +287,11 @@ class RouteDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 6),
                                       child: Text(
-                                        provider.totalDeliveredBuilding.toString(),
+                                        provider.totalDeliveredBuilding
+                                            .toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: green34C7,
@@ -296,9 +301,11 @@ class RouteDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 6),
                                       child: Text(
-                                        provider.totalCancelledBuildings.toString(),
+                                        provider.totalCancelledBuildings
+                                            .toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: redFF3B30,
@@ -394,7 +401,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                         ),
                                         children: [
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
                                             child: Text(
                                               'Pending',
                                               textAlign: TextAlign.center,
@@ -406,7 +414,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
                                             child: Text(
                                               'Delivered',
                                               textAlign: TextAlign.center,
@@ -418,7 +427,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4),
                                             child: Text(
                                               'Cancelled',
                                               textAlign: TextAlign.center,
@@ -434,7 +444,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                       TableRow(
                                         children: [
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
                                             child: Text(
                                               currentPending.toString(),
                                               textAlign: TextAlign.center,
@@ -446,7 +457,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
                                             child: Text(
                                               currentDelivered.toString(),
                                               textAlign: TextAlign.center,
@@ -458,7 +470,8 @@ class RouteDetailsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 6),
                                             child: Text(
                                               currentCancelled.toString(),
                                               textAlign: TextAlign.center,
@@ -1040,7 +1053,7 @@ class RouteDetailsScreen extends StatelessWidget {
   Widget _buildStatusLegend() {
     return Row(
       children: [
-        _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
+        //  _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
         sizedBoxWT10,
         _buildStatusItem(green34C7, "Delivered"),
         sizedBoxWT10,

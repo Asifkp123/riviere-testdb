@@ -448,8 +448,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "NEW CUSTOMER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .get();
+          .where("CALL_TYPE_STATUS", whereIn: [
+        "PENDING",
+        "Pending",
+      ])          .get();
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -522,8 +524,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       ])
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("SHIFTED_REGION_ID", isEqualTo: regionId)
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .get();
+          .where("CALL_TYPE_STATUS", whereIn: [
+        "PENDING",
+        "Pending",
+      ])                    .get();
 
       // QuerySnapshot snapshot8 = await db
       //     .collection("CUSTOMER_CARE_LOGS")
@@ -912,14 +916,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         } else if (callType == 'NEW_CONNECTION' ||
             callType == 'NEW CUSTOMER' ||
             callType == 'ENQUIRY') {
-          // taskAssignedBySm = 'Sales Executive';
-          // isNeedCheckBox(false);
-          // isAssignedTaskTo(true);
-          // await fetchExecutive(regionId!);
-          taskAssignedBySm = 'Route';
-          isNeedCheckBox(false);
-          isAssignedTaskTo(false);
+          taskAssignedBySm = 'Sales Executive';
+          isNeedCheckBox(true);
+          isAssignedTaskTo(true);
+          updateItem(CheckBoxModel(title: "Sales Executive", value: true));
           await fetchRoutes(regionId!);
+          await fetchExecutive(regionId!);
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -997,10 +999,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   List<CheckBoxModel> taskAssignList = [
     CheckBoxModel(title: "Route", value: false),
-    // CheckBoxModel(title: "Sales Executive", value: false),
+    CheckBoxModel(title: "Sales Executive", value: false),
   ];
 
   clearTaskControllers() {
+    taskAssignList = [
+      CheckBoxModel(title: "Route", value: false),
+      CheckBoxModel(title: "Sales Executive", value: false),
+    ];
     updateItem(CheckBoxModel(title: "Route", value: true));
     selectedRouteId = null;
     selectedExecutiveId = null;
@@ -1362,6 +1368,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     _filteredRouteProgressBars = []; // Clear existing route progress data
 
     String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     FirebaseFirestore db = FirebaseFirestore.instance;
 
     try {
@@ -1402,8 +1410,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         // Query 4: Get completed bills for date range
         db
             .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("REGION_ID", isEqualTo: regionId)
             .get(),
@@ -1411,18 +1419,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         // Query 5: Get completed bottles count
         db
             .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("REGION_ID", isEqualTo: regionId)
-            .aggregate(sum('DSR_BOTTLES'))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
         // Query 6: Get cancelled bills
         db
             .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("STATUS", isEqualTo: "CANCELLED")
             .where("REGION_ID", isEqualTo: regionId)
             .get(),
@@ -1430,8 +1438,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         // Query 7: Get cancelled bottles count
         db
             .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("STATUS", isEqualTo: "CANCELLED")
             .where("REGION_ID", isEqualTo: regionId)
             .aggregate(sum('DSR_BOTTLES'))
@@ -1523,7 +1531,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // Assign counts
       completedCustomersCount = filteredCustomers.length;
       totalCompletedBottlesCount =
-          billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+          billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
       cancelledCustomersCount = cancelFilteredCustomers.length;
       totalCancelledBottlesCount =
           cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
@@ -4038,6 +4046,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
     String today = DateFormat('EEEE').format(startDate);
+    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     final results = await Future.wait([
       db
           .collection('CUSTOMERS')
@@ -4048,16 +4058,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .get(),
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
           .where("REGION_ID", isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where("STATUS", isEqualTo: "COMPLETED")
           .get(),
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
           .where("REGION_ID", isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where("STATUS", isEqualTo: "CANCELLED")
