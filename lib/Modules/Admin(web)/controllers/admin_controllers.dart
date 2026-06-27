@@ -20757,7 +20757,7 @@ class AdminProvider with ChangeNotifier {
     try {
       isUpdatingBulkChange = true;
       notifyListeners();
-      if (filterCustomersReportList.isEmpty) {
+      if (customersForBulk.isEmpty) {
         print("⚠️ No customers to change.");
         return;
       }
@@ -20767,13 +20767,11 @@ class AdminProvider with ChangeNotifier {
           toRegion != null && toRegion.isNotEmpty && toRegion != 'Region';
       bool isRouteSelected =
           toRoute != null && toRoute.isNotEmpty && toRoute != 'Route';
-
       if (isRegionSelected && !isRouteSelected) {
         throw Exception("Please select Route along with Region.");
       }
-
       print(
-          "🟡 Bulk changing ${filterCustomersReportList.length} customers...");
+          "🟡 Bulk changing ${customersForBulk.length} customers...");
 
       final batch = db.batch();
       final now = DateTime.now();
@@ -20835,15 +20833,18 @@ class AdminProvider with ChangeNotifier {
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
         'CHANGED_DATE': now.millisecondsSinceEpoch,
       };
-
       // Loop through each selected customer
-      for (var customer in filterCustomersReportList) {
+      for (var customer in customersForBulk) {
         // CHECK SELECTED CUSTOMERS
         if (selectedBulkCustomerListIndex.isNotEmpty &&
             isEnableBulkCustomerSelection == true) {
-          final isSelected = selectedBulkCustomerListIndex.contains(
-            customer.customerCode ?? customer.customerId,
-          );
+          final key = (customer.customerCode.isNotEmpty ?? false)
+              ? customer.customerCode
+              : customer.customerId;
+
+          final isSelected = key != null &&
+              key.isNotEmpty &&
+              selectedBulkCustomerListIndex.contains(key);
 
           if (!isSelected) {
             continue;
@@ -20972,6 +20973,8 @@ class AdminProvider with ChangeNotifier {
             'CUSTOMER_VAT_CATEGORY': fromVatCategory ?? '',
             'CUSTOMER_CATEGORY': fromCustomerCategory ?? "",
             'CUSTOMER_TYPE': fromCustomerType ?? "",
+            'FOC': fromFoc ?? "",
+            'MFOC': fromMfoc ?? "",
           },
           'to': {
             'REGION': (fromRegion == null ||
@@ -20991,18 +20994,17 @@ class AdminProvider with ChangeNotifier {
             'CUSTOMER_VAT_CATEGORY': toVatCategory ?? '',
             'CUSTOMER_CATEGORY': toCustomerCategory ?? "",
             'CUSTOMER_TYPE': toCustomerType ?? "",
+            'FOC': toFoc ?? "",
+            'MFOC': toMfoc ?? "",
           },
         });
       }
-
       batch.set(
           db.collection('BULK_CHANGE').doc(bulkChangeId), bulkChangeSummary);
       await batch.commit();
-
       // ✅ Local State Update for Bulk Change List
       final newBulkChange = BulkChangeModel.fromMap(bulkChangeSummary);
       bulkChangeList.insert(0, newBulkChange);
-
       print("✅ Bulk change completed & recorded successfully.");
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -21014,6 +21016,7 @@ class AdminProvider with ChangeNotifier {
       await fetchInitialCustomersReport();
       isEnableBulkCustomerSelection = false;
       selectedBulkCustomerListIndex.clear();
+      customersForBulk.clear();
       clearAllChangeScreenFilters();
       back(context);
     } catch (e, st) {
@@ -34525,11 +34528,15 @@ class AdminProvider with ChangeNotifier {
   List<String> selectedBulkCustomerListIndex = [];
   void addBulkCustomerSelectedIndex(String customerId) {
     final exists = selectedBulkCustomerListIndex.contains(customerId);
-
+    final customer = filterCustomersReportList.firstWhere(
+          (item) => item.customerId == customerId || item.customerCode == customerId,
+    );
     if (exists) {
       selectedBulkCustomerListIndex.remove(customerId);
+      customersForBulk.remove(customer);
     } else {
       selectedBulkCustomerListIndex.add(customerId);
+      customersForBulk.add(customer);
     }
     notifyListeners();
   }
@@ -34672,13 +34679,15 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
-
+List<CustomerReportModel>customersForBulk=[];
   void _addItemsToBulkCustomerSelection(
     List<CustomerReportModel> items,
   ) {
     for (var item in items) {
       var custId=item.customerCode==''?item.customerId:item.customerCode;
       selectedBulkCustomerListIndex.add(custId);
+      customersForBulk.add(item);
+      print(selectedBulkCustomerListIndex);
     }
   }
 
@@ -34694,6 +34703,7 @@ class AdminProvider with ChangeNotifier {
   void removeBulkCustomerAllIndex() {
     isEnableBulkCustomerSelection = false;
     selectedBulkCustomerListIndex.clear();
+    customersForBulk.clear();
     notifyListeners();
   }
 
