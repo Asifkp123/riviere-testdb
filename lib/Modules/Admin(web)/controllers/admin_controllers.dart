@@ -20841,8 +20841,9 @@ class AdminProvider with ChangeNotifier {
         // CHECK SELECTED CUSTOMERS
         if (selectedBulkCustomerListIndex.isNotEmpty &&
             isEnableBulkCustomerSelection == true) {
-          final isSelected =
-              selectedBulkCustomerListIndex.contains(customer.customerId);
+          final isSelected = selectedBulkCustomerListIndex.contains(
+            customer.customerCode ?? customer.customerId,
+          );
 
           if (!isSelected) {
             continue;
