@@ -879,11 +879,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                         ),
                                                         onTap: () {
                                                           FocusScope.of(context).unfocus();
+                                                          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                                           addNewBuildingBottomSheet(
                                                             context,
                                                             selectedRoute,
                                                             selectedRegion,
                                                             GlobalKey<FormState>(),
+                                                            salesExPro.enquiryCustomerLocationCt.text.trim(),
                                                             initialName: provider.buildingNameShiftCustomerController.text,
                                                             initialNumber: provider.buildingNumberShiftCustomerController.text,
                                                           );
@@ -1068,11 +1070,13 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                               ),
                                                               onTap: () {
                                                                 FocusScope.of(context).unfocus();
+                                                                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                                                 addNewBuildingBottomSheet(
                                                                   context,
                                                                   selectedRoute,
                                                                   selectedRegion,
                                                                   GlobalKey<FormState>(),
+                                                                  salesExPro.enquiryCustomerLocationCt.text.trim(),
                                                                   initialName: provider.buildingNameShiftCustomerController.text,
                                                                   initialNumber: provider.buildingNumberShiftCustomerController.text,
                                                                 );
@@ -2347,7 +2351,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
     );
   }
   void addNewBuildingBottomSheet(BuildContext context, String route,
-      String region, GlobalKey<FormState> formKey, {String? initialName, String? initialNumber}) {
+      String region, GlobalKey<FormState> formKey, String location, {String? initialName, String? initialNumber}) {
     TextEditingController searchController = TextEditingController(text: initialName);
     TextEditingController buildingNumberController = TextEditingController(text: initialNumber);
     var height = MediaQuery.of(context).size.height;
@@ -2605,6 +2609,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                     'BUILDING_NAME': buildingName,
                                     'BUILDING_NUMBER': buildingNumber,
                                     'REGION': region,
+                                    'REGION_ID': provider.regionId,
+                                    'LOCATION': location,
                                     'ROUTE_NUMBER': route,
                                     'ROUTE': route,
                                     'ADDED_TIME': FieldValue.serverTimestamp(),
