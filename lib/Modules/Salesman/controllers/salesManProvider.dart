@@ -15991,7 +15991,9 @@ print("routeForStockCalculation");
               "NEW_CONNECTION",
               "ENQUIRY",
               "Quality",
-              "Other"
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
             ])
             .where("REGION_ID", isEqualTo: regionId)
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -16013,7 +16015,9 @@ print("routeForStockCalculation");
               "NEW_CONNECTION",
               "ENQUIRY",
               "Quality",
-              "Other"
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
             ])
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
             .where("CALLED_STATUS", isEqualTo: status)
@@ -16036,7 +16040,9 @@ print("routeForStockCalculation");
                 "NEW_CONNECTION",
                 "ENQUIRY",
                 "Quality",
-                "Other"
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
               ])
               .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
@@ -16061,11 +16067,12 @@ print("routeForStockCalculation");
               "CancelAgreement",
               "LostAgreement",
               "NEW CUSTOMER",
-
               "NEW_CONNECTION",
               "ENQUIRY",
               "Quality",
-              "Other"
+              "Other",
+              "EXISTING CUSTOMER",
+              "EXISTING_CUSTOMER"
             ])
             .where("REGION_ID", isEqualTo: regionId)
             .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
@@ -16088,7 +16095,9 @@ print("routeForStockCalculation");
                 "NEW_CONNECTION",
                 "ENQUIRY",
                 "Quality",
-                "Other"
+                "Other",
+                "EXISTING CUSTOMER",
+                "EXISTING_CUSTOMER"
               ])
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
@@ -16383,6 +16392,8 @@ print("routeForStockCalculation");
             "NEW_CONNECTION",
             "ENQUIRY",
             "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -16405,6 +16416,8 @@ print("routeForStockCalculation");
             "NEW_CONNECTION",
             "ENQUIRY",
             "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)

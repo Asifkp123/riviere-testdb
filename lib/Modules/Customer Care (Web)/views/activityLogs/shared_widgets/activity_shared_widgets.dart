@@ -353,6 +353,10 @@ Widget buildActivityStatusDisplay(ActivityModel task) {
     case 'On Vacation':
       status = task.vacationStatus;
       break;
+    case 'Existing Customer':
+    case 'EXISTING CUSTOMER':
+      status = task.calledStatus;
+      break;
     default:
       status = task.customerStatus;
   }

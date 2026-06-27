@@ -2696,6 +2696,12 @@ Widget _buildStatusDisplay(ActivityModel task) {
       status = task.vacationStatus;
       break;
 
+
+      case 'Existing Customer':
+      case 'EXISTING CUSTOMER':
+      status = task.calledStatus;
+      break;
+
     default:
       status = task.customerStatus;
   }
@@ -3182,6 +3188,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         iconColor = Colors.blue[600]!;
         break;
       case 'New Customer':
+      case 'Existing Customer':
         icon = Icons.person;
         assetIcon = 'assets/icons/newCusBlkColor.jpg';
         iconColor = Colors.blue[600]!;
@@ -3421,6 +3428,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'On Vacation ':
         return _buildOnVacation(activity);
       case 'New Customer':
+      case 'Existing Customer':
         return const SizedBox();
 
       case 'New Connection':
@@ -5105,6 +5113,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         return _buildServiceRequestCustomerDetails(activity);
       case 'New Customer':
         return _buildNewCustomerDetails(activity);
+      case 'Existing Customer':
+        return _buildGenericCustomerDetails(activity);
       case 'New Connection':
         return _buildNewConnectionCustomerDetails(activity);
       case 'Other':
@@ -5737,6 +5747,68 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             const Expanded(child: SizedBox()),
           ],
         ),
+        Builder(
+          builder: (context) {
+            final List<Map<String, String>> products = [];
+            if (activity.orderedProductsList != null && activity.orderedProductsList!.isNotEmpty) {
+              activity.orderedProductsList!.forEach((productId, productData) {
+                if (productData is Map) {
+                  final name = productData['NAME']?.toString() ?? productData['productName']?.toString() ?? 'Unknown Product';
+                  final qty = productData['QUANTITY']?.toString() ?? productData['qty']?.toString() ?? '0';
+                  products.add({'name': name, 'qty': qty});
+                }
+              });
+            } else if (activity.productModel.isNotEmpty) {
+              for (var product in activity.productModel) {
+                products.add({
+                  'name': product.productName,
+                  'qty': product.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
+                });
+              }
+            }
+
+            if (products.isEmpty) {
+              return const SizedBox.shrink();
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                const Divider(height: 1, color: Colors.grey, thickness: 0.2),
+                const SizedBox(height: 16),
+                Text(
+                  'Ordered Products',
+                  style: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                for (var i = 0; i < products.length; i += 5) ...[
+                  Row(
+                    children: List.generate(5, (index) {
+                      final prodIndex = i + index;
+                      if (prodIndex < products.length) {
+                        final p = products[prodIndex];
+                        return Expanded(
+                          child: _buildDetailItem(
+                            p['name'] ?? '',
+                            p['qty'] ?? '0',
+                          ),
+                        );
+                      } else {
+                        return const Expanded(child: SizedBox());
+                      }
+                    }),
+                  ),
+                  if (i + 5 < products.length) const SizedBox(height: 12),
+                ],
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -5935,6 +6007,68 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                 _buildDetailItem('Room Number', activity.customerRoomNo)),
             Expanded(child: _buildDetailItem('Location', activity.location)),
           ],
+        ),
+        Builder(
+          builder: (context) {
+            final List<Map<String, String>> products = [];
+            if (activity.orderedProductsList != null && activity.orderedProductsList!.isNotEmpty) {
+              activity.orderedProductsList!.forEach((productId, productData) {
+                if (productData is Map) {
+                  final name = productData['NAME']?.toString() ?? productData['productName']?.toString() ?? 'Unknown Product';
+                  final qty = productData['QUANTITY']?.toString() ?? productData['qty']?.toString() ?? '0';
+                  products.add({'name': name, 'qty': qty});
+                }
+              });
+            } else if (activity.productModel.isNotEmpty) {
+              for (var product in activity.productModel) {
+                products.add({
+                  'name': product.productName,
+                  'qty': product.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
+                });
+              }
+            }
+
+            if (products.isEmpty) {
+              return const SizedBox.shrink();
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                const Divider(height: 1, color: Colors.grey, thickness: 0.2),
+                const SizedBox(height: 16),
+                Text(
+                  'Ordered Products',
+                  style: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                for (var i = 0; i < products.length; i += 5) ...[
+                  Row(
+                    children: List.generate(5, (index) {
+                      final prodIndex = i + index;
+                      if (prodIndex < products.length) {
+                        final p = products[prodIndex];
+                        return Expanded(
+                          child: _buildDetailItem(
+                            p['name'] ?? '',
+                            p['qty'] ?? '0',
+                          ),
+                        );
+                      } else {
+                        return const Expanded(child: SizedBox());
+                      }
+                    }),
+                  ),
+                  if (i + 5 < products.length) const SizedBox(height: 12),
+                ],
+              ],
+            );
+          },
         ),
       ],
     );
