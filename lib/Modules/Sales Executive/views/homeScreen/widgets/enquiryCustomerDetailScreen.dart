@@ -428,6 +428,13 @@ class _EnquiryCustomerDetailsScreenState
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
+                                  if (widget.customerData.isPetBottleCustomer == 'YES') ...[
+                                    Image.asset(
+                                      'assets/petBottles/petBottleCustomerIcon.png',
+                                      scale: 29,
+                                    ),
+                                    sizedBoxWT5,
+                                  ],
                                   InkWell(
                                     onTap: () {
                                       print('map Button clicked');
@@ -440,13 +447,7 @@ class _EnquiryCustomerDetailsScreenState
                                     ),
                                   ),
                                   sizedBoxWT20,
-                                  if (widget.customerData.isPetBottleCustomer != 'YES') ...[
-                                    Image.asset(
-                                      'assets/petBottles/petBottleCustomerIcon.png',
-                                      scale: 29,
-                                    ),
-                                    sizedBoxWT20,
-                                  ],
+
                                   InkWell(
                                     onTap: () {
                                       whatsappLaunch(
