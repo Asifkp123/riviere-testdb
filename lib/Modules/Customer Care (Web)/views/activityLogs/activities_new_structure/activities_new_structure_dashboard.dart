@@ -2018,6 +2018,7 @@ class TasksListPanel extends StatelessWidget {
                   final task = tasks[index];
                   return InkWell(
                     onTap: () {
+                      print("Selected Activity Document ID: ${task.id}");
                       provider.selectActivityIndex(index);
                       provider.changeThisPageValue('description');
                     },
@@ -2887,6 +2888,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
                         return InkWell(
                           onTap: () {
+                            print("Selected Activity Document ID (Split View): ${task.id}");
                             provider.selectActivityIndex(index);
                           },
                           child: Container(
@@ -3060,7 +3062,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             const SizedBox(
               width: 12,
             ),
-
             /// RIGHT PANEL - Task details
             Expanded(
               flex: 3,

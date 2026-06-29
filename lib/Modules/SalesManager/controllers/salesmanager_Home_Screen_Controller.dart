@@ -955,14 +955,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             ),
           );
         } else {
-          await docRef.set({
+          final Map<String, dynamic> updateMap = {
             'REQUESTED_TYPE_ID': addedById,
             'REQUESTED_REGION_ID': regionId,
             'REQUESTED_TYPE_NAME': addedByName,
             'REQUESTED_DATE': DateTime.now(),
             'CALL_TYPE_STATUS': 'REQUESTED',
             "ASSIGNED_ROUTE": customerRoute,
-          }, SetOptions(merge: true));
+            "ASSIGNED_TO": "Route",
+            "ASSIGNED_STAFF_ID": [],
+            "ASSIGNED_STAFF_NAME": [],
+            "ASSIGNED_EXECUTIVE_STAFF_ID": [],
+            "ASSIGNED_EXECUTIVE_STAFF_NAME": [],
+          };
+          await docRef.set(updateMap, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_LOGS')
+              .doc(docId)
+              .set(updateMap, SetOptions(merge: true));
 
           pendingCustomerCareList.removeWhere((task) => task.id == docId);
           filteredPendingCustomerCareList
@@ -1065,6 +1075,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         taskMap["SHIFTED_STATUS"] = 'ASSIGNED';
         taskMap["REQUESTED_DATE"] = DateTime.now();
         taskMap["CALL_TYPE_STATUS"] = 'REQUESTED';
+        taskMap["ASSIGNED_TO"] = "Route";
+        taskMap["ASSIGNED_STAFF_ID"] = [];
+        taskMap["ASSIGNED_STAFF_NAME"] = [];
+        taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+        taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
       } else {
         taskMap["REQUESTED_TYPE_ID"] = userId ?? "";
         taskMap["REQUESTED_REGION_ID"] = regionId ?? "";
@@ -1072,17 +1087,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         taskMap["REQUESTED_DATE"] = DateTime.now();
         taskMap["CALL_TYPE_STATUS"] = "REQUESTED";
         taskMap["SALESMANAGER_ASSIGNED_TO"] = taskAssignedBySm;
+        taskMap["ASSIGNED_TO"] = taskAssignedBySm;
         if (taskAssignedBySm == "Route") {
           taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
           taskMap["ASSIGNED_ROUTE_ID"] = selectedRouteId ?? "";
+          taskMap["ASSIGNED_STAFF_ID"] = [];
+          taskMap["ASSIGNED_STAFF_NAME"] = [];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
           if (callType == "PHONEORDER") {
             phoneMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+            phoneMap["ASSIGNED_TO"] = taskAssignedBySm;
           }
         } else {
           taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
           taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
             selectedExecutiveName ?? ""
           ];
+          taskMap["ASSIGNED_STAFF_ID"] = [];
+          taskMap["ASSIGNED_STAFF_NAME"] = [];
         }
         if (callType == "ENQUIRY") {
           taskMap["ASSIGNED_STAFF_ID"] = [userId ?? ""];
@@ -1090,6 +1113,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
 
       await docRef.set(taskMap, SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection('CUSTOMER_LOGS')
+          .doc(taskId)
+          .set(taskMap, SetOptions(merge: true));
       await phoneRef.set(phoneMap, SetOptions(merge: true));
 
       pendingCustomerCareList.removeWhere((task) => task.id == taskId);
