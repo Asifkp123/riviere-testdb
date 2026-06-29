@@ -238,8 +238,12 @@ class CashierProvider with ChangeNotifier {
 
       final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
       final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
-
       final netFilled = filled - coupon;
+      // if (filled == 0 && netFilled == 0) totalVatAmount += vatAmount;
+      if (filled == 0 && netFilled == 0 && (data['PRODUCTS'] == null || (data['PRODUCTS'] as Map).isEmpty)) {
+        totalVatAmount += vatAmount;
+      }
+      print("🔴 totalVatAmount: $totalVatAmount");
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
       // ----------------------------------------------------------
@@ -466,6 +470,10 @@ class CashierProvider with ChangeNotifier {
         for (var entry in productsMap.entries) {
           final productData = Map<String, dynamic>.from(entry.value);
 
+          final productStatus =
+          (productData["PRODUCT_STATUS"] ?? "").toString();
+          if (productStatus == "COUPON_PRODUCT") continue;
+
           final name = (productData["NAME"] ?? "").toString();
           final quantity = (productData["QUANTITY"] ?? 0).toDouble();
           final price = (productData["PRICE"] ?? 0).toDouble();
@@ -477,6 +485,33 @@ class CashierProvider with ChangeNotifier {
 
           if (name.isEmpty) continue;
           if (category == "Accessories" && plan == "Facility") continue;
+          if (agreement == "FOC") {
+            if (quantity > 0) {
+              if (!productMap.containsKey(name)) {
+                productMap[name] = {
+                  'name': name,
+                  'count': 0.0,
+                  'totalAmount': 0.0,
+                  'category': category,
+                  'isFacility': false,
+                  'details': []
+                };
+              }
+              double saleAmount = quantity * price;
+              print(
+                  "🔴 FOC SALE: name=$name, qty=$quantity, price=$price, saleAmount=$saleAmount");
+              productMap[name]!['count'] += quantity;
+              productMap[name]!['totalAmount'] += saleAmount;
+              productMap[name]!['details'].add({
+                'billId': billId,
+                'date': data["ADDED_BY_DATE"],
+                'quantity': quantity,
+                'unitPrice': price,
+                'amount': saleAmount,
+              });
+            }
+            continue;
+          }
           if (!(agreement == "NEW" ||
               agreement == "EXTRA" ||
               agreement == "NIL")) continue;
@@ -546,7 +581,7 @@ class CashierProvider with ChangeNotifier {
         }
       }
     }
-
+    print("🔴 totalVatAmount: $totalVatAmount");
     // ----------------------------------------------------------
     // AGGREGATE + RECALCULATE TOTALS (IMPORTANT)
     // ----------------------------------------------------------
@@ -586,19 +621,23 @@ class CashierProvider with ChangeNotifier {
     // ----------------------------------------------------------
     // SUMMARY ROW
     // ----------------------------------------------------------
+    print(
+        "🔴 fold total before vat: ${totalSalesProductsHistory.fold(0.0, (a, b) => a + (b['totalAmount'] ?? 0.0))}");
     totalSalesProductsHistory.add({
       'name': 'Total',
       'count': totalSalesProductsHistory.fold(
           0.0, (a, b) => a + (b['count'] ?? 0.0)),
+      // 'totalAmount': totalSalesProductsHistory.fold(
+      //     0.0, (a, b) => a + (b['totalAmount'] ?? 0.0)),
       'totalAmount': totalSalesProductsHistory.fold(
-          0.0, (a, b) => a + (b['totalAmount'] ?? 0.0)),
+          0.0, (a, b) => a + (b['totalAmount'] ?? 0.0)) +
+          totalVatAmount,
       'category': 'Total',
       'details': []
     });
 
     notifyListeners();
   }
-
 
   Future<void> fetchTotalProductsFromTotalSalesForCashier(
     String regionId,
@@ -2723,9 +2762,10 @@ class CashierProvider with ChangeNotifier {
           'products': productsList,
         });
       }
+
       notifyListeners();
     } catch (e, stack) {
-      print("Error fetchCustomersByCashReceivedForHC: $e");
+      print("Error fetching customers by cash received: $e");
       print(stack);
     }
   }
@@ -4532,6 +4572,8 @@ class CashierProvider with ChangeNotifier {
           (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
       print(
           '${totalSalesCouponAmount} NFKRFNKRFNKRFN $lostBillsTotal $startDate $endDate $userId');
+      print("fsddfddddddddddddddddd");
+      print(depositReturnedAmount);
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
       totalCreditCustomerAmount =
@@ -4546,8 +4588,8 @@ class CashierProvider with ChangeNotifier {
       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
           .collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
@@ -4932,16 +4974,14 @@ class CashierProvider with ChangeNotifier {
           depositCount = depositValue is int
               ? depositValue
               : (depositValue is double
-                  ? depositValue.toInt()
-                  : int.tryParse(depositValue.toString()) ?? 0);
+              ? depositValue.toInt()
+              : int.tryParse(depositValue.toString()) ?? 0);
         }
 
         if (depositCount <= 0) continue;
         totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-
         // totalDepositReturnAmount += amount;
-        print("amounttttttttttttttttttt" + amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
@@ -4958,9 +4998,7 @@ class CashierProvider with ChangeNotifier {
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
           // 'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ??'',
           'payment_type': data["PAYMENT_TYPE"] ?? [],
           'product_count': bottleCount,
         });
@@ -14199,8 +14237,21 @@ class CashierProvider with ChangeNotifier {
           'by cash': data["CASH"] ?? 0,
           'by card': data["CARD"] ?? 0,
           'totalAmount': grandTotalAmount,
+
+          // // 'time': data["ADDED_BY_DATE"] != null
+          // //     ? data["ADDED_BY_DATE"].toDate()
+          // //     : DateTime.now(),
+          // 'time': data["ADDED_BY_DATE"] != null
+          //     ? data["ADDED_BY_DATE"] is DateTime
+          //     ? data["ADDED_BY_DATE"]
+          //     : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
+          //     : DateTime.now(),
           'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"] is Timestamp
               ? data["ADDED_BY_DATE"].toDate()
+              : data["ADDED_BY_DATE"] is DateTime
+              ? data["ADDED_BY_DATE"]
+              : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
               : DateTime.now(),
           'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
@@ -16272,6 +16323,8 @@ class CashierProvider with ChangeNotifier {
         totalCouponBookSaleAmount =
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
+      print("fsddfddddddddddasasasasddddddd");
+      print(depositReturnedAmount);
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $totalPenalty");
         cashierSalesReportAmountList = [
