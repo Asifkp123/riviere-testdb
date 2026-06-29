@@ -392,6 +392,66 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   }
                                   switch (myTicketModelSm.callType) {
                                     // case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                    case "EXISTING CUSTOMER":
+                                    case "EXISTING_CUSTOMER":
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      MainProvider mainPro =
+                                          Provider.of<MainProvider>(context,
+                                              listen: false);
+                                      provider.clearPickUpControllers();
+                                      mainPro.toggleDismiss();
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(
+                                              child: Image.asset(
+                                                  'assets/loading.gif',
+                                                  scale: 5));
+                                        },
+                                      );
+                                      salesmanPro
+                                          .getCustomerDetails(
+                                              myTicketModelSm.customerId)
+                                          .then((customerDetailsModel) {
+                                             Navigator.pop(context);
+                                        if (customerDetailsModel != null) {
+                                          provider
+                                              .setFollowupNotRequired(false);
+                                          provider.fetchFocRequestStatus(
+                                              customerDetailsModel.customerId);
+                                          provider
+                                              .fetchCouponRegionWise(region);
+                                          provider
+                                              .fetchPetBottlesAndAccessories(
+                                                  region);
+                                          callNext(
+                                              EnquiryCustomerDetailsScreen(
+                                                callType:
+                                                    myTicketModelSm.callType,
+                                                customerData:
+                                                    customerDetailsModel,
+                                                userId: addedById,
+                                                userName: addedbyName,
+                                                userPhone: addedbyPhone,
+                                                region: region,
+                                                regionId: regionId,
+                                                fromWhere: 'UPDATE',
+                                                fromTasks: 'YES',
+                                                taskId: myTicketModelSm.docId,
+                                              ),
+                                              context);
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      });
+                                      break;
                                     case "NEW CUSTOMER":
                                       SalesExecutiveProvider provider =
                                           Provider.of<SalesExecutiveProvider>(
@@ -1559,7 +1619,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             return InkWell(
                               onTap: () async {
                                 switch (myTicketModelSm.callType) {
-                                  case "NEW_CONNECTION" || "NEW CUSTOMER":
+                                  case "NEW_CONNECTION" || "NEW CUSTOMER" || "EXISTING CUSTOMER" || "EXISTING_CUSTOMER":
                                     break;
                                   case "SHIFT_LOCATION":
                                     break;
@@ -2879,6 +2939,15 @@ class TicketCard extends StatelessWidget {
         return _buildRowWithIcon(
           icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
           text: "New Enquiry",
+          fontSize: font15,
+          color: Colors.black87,
+          fontWeight: wt500,
+        );
+      case "EXISTING CUSTOMER":
+      case "EXISTING_CUSTOMER":
+        return _buildRowWithIcon(
+          icon: Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
+          text: "Existing Customer",
           fontSize: font15,
           color: Colors.black87,
           fontWeight: wt500,

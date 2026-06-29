@@ -1754,7 +1754,6 @@ class SalesManagerMainProvider with ChangeNotifier {
               (map["ORDER_STATUS"] ?? "").toString(),
               (map["PET_BOTTLE_CUSTOMER"] ?? "").toString(),
               (map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "").toString(),
-
             ),
           );
           // salesExecutiveEnquiryList.add(
@@ -6911,8 +6910,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     int totalCancelledBottlesCount = 0;
 
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("Today is: $today");
     Query customersOverviewQuery = db
         .collection('CUSTOMERS')
@@ -7226,8 +7227,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     int totalCancelledBottlesCount = 0;
 
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("Today is: $today");
     Query customersOverviewQuery = db
         .collection('CUSTOMERS')
@@ -7513,7 +7516,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   fetchPetBottlesOverview(String regionId, String route,
       {String? form, String? userId, DateTime? selectedDate}) async {
     totalPetBottles = 0;
-    final String today = DateFormat('EEEE').format(selectedDate ?? DateTime.now());
+    final String today =
+        DateFormat('EEEE').format(selectedDate ?? DateTime.now());
 
     Query petBottlesQuery = db
         .collection('CUSTOMERS')
@@ -7549,7 +7553,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   fetchPetBottlesOverviewBM(String routeId,
       {String? form, String? userId, DateTime? selectedDate}) async {
     totalPetBottles = 0;
-    final String today = DateFormat('EEEE').format(selectedDate ?? DateTime.now());
+    final String today =
+        DateFormat('EEEE').format(selectedDate ?? DateTime.now());
 
     Query petBottlesQuery = db
         .collection('CUSTOMERS')
@@ -7603,8 +7608,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     Query customersQuery = db
         .collection('CUSTOMERS')
@@ -7812,7 +7819,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     updatePercentage();
     await fetchTodayOverView(regionId, rote, startDate, endDate,
         form: form, userId: userId);
-    await fetchPetBottlesOverview(regionId, rote, form: form, userId: userId, selectedDate: startDate);
+    await fetchPetBottlesOverview(regionId, rote,
+        form: form, userId: userId, selectedDate: startDate);
     isDeliveryLoading = false;
     notifyListeners();
   }
@@ -7839,8 +7847,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     Query customersQuery = db
         .collection('CUSTOMERS')
@@ -8038,7 +8048,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     updatePercentage();
     await fetchTodayOverViewBM(routeId, startDate, endDate,
         form: form, userId: userId);
-    await fetchPetBottlesOverviewBM(routeId, form: form, userId: userId, selectedDate: startDate);
+    await fetchPetBottlesOverviewBM(routeId,
+        form: form, userId: userId, selectedDate: startDate);
     isDeliveryLoading = false;
     notifyListeners();
   }
@@ -8077,8 +8088,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
 
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("DEBUG: Today = $today");
 
     Query customersQuery = db
@@ -8540,8 +8553,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     int totalCancelledBottlesCountSalesMen = 0;
 
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     print("Today is: $today");
 
     Query customersOverviewQuery = db
@@ -8787,7 +8802,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   fetchPetBottlesOverviewSalesMen(String regionId, String route,
       {String? form, String? userId, DateTime? selectedDate}) async {
     totalPetBottlesSalesMen = 0;
-    final String today = DateFormat('EEEE').format(selectedDate ?? DateTime.now());
+    final String today =
+        DateFormat('EEEE').format(selectedDate ?? DateTime.now());
 
     Query petBottlesSalesMenQuery = db
         .collection('CUSTOMERS')
@@ -15687,8 +15703,10 @@ class SalesManagerMainProvider with ChangeNotifier {
       // print(" Region ID: $regionId");
       // print(" Added By ID: $addedById");
       String today = DateFormat('EEEE').format(startDate);
-      final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       print(today);
       print(regionId);
       print(section);

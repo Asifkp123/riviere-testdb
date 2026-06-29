@@ -1916,6 +1916,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> routesList = [];
 
   void toggleRegion(String regionName, String regionIdddd) {
+    if (_regionName == regionName && _regionId == regionIdddd) {
+      return;
+    }
     _regionName = regionName;
     _regionId = regionIdddd;
     print("🟢 Region Set: $_regionName ($_regionId)");
@@ -5070,6 +5073,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map,
           SetOptions(merge: true),
         );
+        batch.set(
+          db.collection("ENQUIRIES").doc(id),
+          map,
+          SetOptions(merge: true),
+        );
       }
       print(selectedIndex);
       print("designationID: $designationID");
@@ -5647,6 +5655,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         await db
             .collection("CUSTOMERS")
+            .doc(id)
+            .set(map, SetOptions(merge: true));
+        await db
+            .collection("ENQUIRIES")
             .doc(id)
             .set(map, SetOptions(merge: true));
       }

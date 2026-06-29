@@ -412,13 +412,12 @@ class _EnquiryCustomerDetailsScreenState
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
-                                          text: "Bottle Price",
+                                          text: "Region",
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text:
-                                              "${widget.customerData.customerPrice.toStringAsFixed(2)} AED",
+                                          text: widget.customerData.region,
                                           fontSize: font14),
                                     ],
                                   ),
@@ -429,6 +428,13 @@ class _EnquiryCustomerDetailsScreenState
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
+                                  if (widget.customerData.isPetBottleCustomer == 'YES') ...[
+                                    Image.asset(
+                                      'assets/petBottles/petBottleCustomerIcon.png',
+                                      scale: 29,
+                                    ),
+                                    sizedBoxWT5,
+                                  ],
                                   InkWell(
                                     onTap: () {
                                       print('map Button clicked');
@@ -441,6 +447,7 @@ class _EnquiryCustomerDetailsScreenState
                                     ),
                                   ),
                                   sizedBoxWT20,
+
                                   InkWell(
                                     onTap: () {
                                       whatsappLaunch(
@@ -467,6 +474,36 @@ class _EnquiryCustomerDetailsScreenState
                                 ],
                               ),
                             ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: "Route",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(
+                                text: widget.customerData.route,
+                                fontSize: font14),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: "Location",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(
+                                text: widget.customerData.location.isNotEmpty
+                                    ? widget.customerData.location
+                                    : 'Nil',
+                                fontSize: font14),
                           ],
                         ),
                         sizedBoxHT10,
@@ -508,79 +545,54 @@ class _EnquiryCustomerDetailsScreenState
                             ),
                           ],
                         ),
-
-
-
+                        sizedBoxHT10,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  sizedBoxHT10,
-                                  Text_Widget(
-                                      text: "Region",
-                                      color: grey9B9B,
-                                      fontSize: font12),
-                                  sizedBoxHT5,
-                                  Text_Widget(
-                                      text: widget.customerData.region,
-                                      fontSize: font14),
-                                ],
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                    text: "Floor",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                    text: widget.customerData.floor,
+                                    fontSize: font14),
+                              ],
                             ),
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  sizedBoxHT10,
-                                  Text_Widget(
-                                      text: "Route",
-                                      color: grey9B9B,
-                                      fontSize: font12),
-                                  sizedBoxHT5,
-                                  Text_Widget(
-                                      text: widget.customerData.route,
-                                      fontSize: font14),
-                                ],
-                              ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text_Widget(
+                                    text: "Room Number",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                    text: widget.customerData.roomNumber.isNotEmpty
+                                        ? widget.customerData.roomNumber
+                                        : 'Nil',
+                                    fontSize: font14),
+                              ],
                             ),
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  sizedBoxHT10,
-                                  Text_Widget(
-                                      text: "Floor",
-                                      color: grey9B9B,
-                                      fontSize: font12),
-                                  sizedBoxHT5,
-                                  Text_Widget(
-                                      text: widget.customerData.floor,
-                                      fontSize: font14),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  sizedBoxHT10,
-                                  Text_Widget(
-                                      text: "Room Number",
-                                      color: grey9B9B,
-                                      fontSize: font12),
-                                  sizedBoxHT5,
-                                  Text_Widget(
-                                      text: widget.customerData.roomNumber
-                                              .isNotEmpty
-                                          ? widget.customerData.roomNumber
-                                          : 'Nil',
-                                      fontSize: font14),
-                                ],
-                              ),
-                            )
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: "Building Location",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(
+                                text: widget.customerData.buildingLocation.isNotEmpty
+                                    ? widget.customerData.buildingLocation
+                                    : 'Nil',
+                                fontSize: font14),
                           ],
                         ),
                         sizedBoxHT10,
@@ -589,419 +601,406 @@ class _EnquiryCustomerDetailsScreenState
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Phone Number",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: widget.customerData.customerPhone,
+                                          fontSize: font14),
+                                    ],
+                                  ),
+                                  if (widget.customerData.customerPhoneNumbers.length > 1)
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Secondary Number",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: widget.customerData.customerPhoneNumbers[1],
+                                            fontSize: font14),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                              if (widget.customerData.customerPhoneNumbers.length > 2) ...[
+                                sizedBoxHT10,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: widget.customerData.customerPhoneNumbers
+                                      .asMap()
+                                      .entries
+                                      .where((entry) => entry.key > 1)
+                                      .map((entry) {
+                                    final index = entry.key;
+                                    final number = entry.value;
+                                    final label = index == 2
+                                        ? "Third Mobile Number"
+                                        : index == 3
+                                            ? "Fourth Mobile Number"
+                                            : "Mobile Number ${index + 1}";
+
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                          text: label,
+                                          fontSize: font12,
+                                          color: grey9B9B,
+                                        ),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                          text: number,
+                                          fontSize: font14,
+                                        ),
+                                        sizedBoxHT10,
+                                      ],
+                                    );
+                                  }).toList(),
+                                ),
+                              ],
+                              sizedBoxHT10,
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  sizedBoxHT10,
                                   Text_Widget(
-                                      text: "FollowUp Date",
+                                      text: "WhatsApp Number",
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Consumer<SalesExecutiveProvider>(
-                                      builder: (context23, provider, child) {
-                                    return Text_Widget(
-                                        text: provider.outputDateFormat.format(
-                                            widget.customerData.followUpDate ??
-                                                DateTime.now()),
-                                        fontSize: font14);
-                                  }),
+                                  Text_Widget(
+                                      text: widget.customerData.whatsappNumber,
+                                      fontSize: font14),
                                 ],
                               ),
                               sizedBoxHT10,
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                children: widget.customerData
-                                            .customerPhoneNumbers.length >
-                                        1
-                                    ? widget.customerData.customerPhoneNumbers
-                                        .asMap()
-                                        .entries
-                                        .where((entry) => entry.key > 0)
-                                        .map((entry) {
-                                        final index = entry.key;
-                                        final number = entry.value;
-                                        final label = index == 1
-                                            ? "Second Mobile Number"
-                                            : index == 2
-                                                ? "Third Mobile Number"
-                                                : index == 3
-                                                    ? "Fourth Mobile Number"
-                                                    : "Mobile Number ${index + 1}";
-
-                                        return Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                              text: label,
-                                              fontSize: font12,
-                                              color: grey9B9B,
-                                            ),
-                                            sizedBoxHT5,
-                                            Text_Widget(
-                                              text: number,
-                                              fontSize: font14,
-                                            ),
-                                            sizedBoxHT10,
-                                          ],
-                                        );
-                                      }).toList()
-                                    : [],
-                              ),
-                              sizedBoxHT10,
-                              Text_Widget(
-                                  text: "WhatsApp Number",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: widget.customerData.whatsappNumber,
-                                  fontSize: font14),
-                              sizedBoxHT10,
-                              Text_Widget(
-                                  text: "Email ID",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: widget.customerData.email.isNotEmpty
-                                      ? widget.customerData.email
-                                      : 'Nil',
-                                  fontSize: font14),
-                              sizedBoxHT10,
-                              Text_Widget(
-                                  text: "Location",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: widget.customerData.buildingLocation,
-                                  fontSize: font14),
-
-
-                              sizedBoxHT10,
-                              widget.customerData.trnNumber.isEmpty
-                                  ? const SizedBox()
-                                  : Text_Widget(
-                                      text: "TR Number",
+                                children: [
+                                  Text_Widget(
+                                      text: "Email ID",
                                       color: grey9B9B,
                                       fontSize: font12),
-                              widget.customerData.trnNumber.isEmpty
-                                  ? const SizedBox()
-                                  : sizedBoxHT5,
-                              widget.customerData.trnNumber.isEmpty
-                                  ? const SizedBox()
-                                  : Text_Widget(
-                                      text: widget.customerData.trnNumber,
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                      text: widget.customerData.email.isNotEmpty
+                                          ? widget.customerData.email
+                                          : 'Nil',
                                       fontSize: font14),
+                                ],
+                              ),
+                              sizedBoxHT10,
                               widget.customerData.trnNumber.isEmpty
-                                  ? const SizedBox()
-                                  : sizedBoxHT10,
-                              Text_Widget(
-                                  text: "Street Name",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: widget.customerData.streetName,
-                                  fontSize: font14),
-                              sizedBoxHT10,
-                              Text_Widget(
-                                  text: "Main Road",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: widget.customerData.mainRoad,
-                                  fontSize: font14),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  SizedBox(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                  ? const SizedBox.shrink()
+                                  : Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        sizedBoxHT10,
                                         Text_Widget(
-                                            text: "Required Bottles",
+                                            text: "TR Number",
                                             color: grey9B9B,
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: widget
-                                                .customerData.requiredBottles
-                                                .toString(),
+                                            text: widget.customerData.trnNumber,
                                             fontSize: font14),
+                                        sizedBoxHT10,
                                       ],
                                     ),
-                                  ),
-                                  if (widget.customerData.classification ==
-                                      "Watchman")
-                                    SizedBox(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          sizedBoxHT10,
-                                          Text_Widget(
-                                              text: "Required FOC Bottles",
-                                              color: grey9B9B,
-                                              fontSize: font12),
-                                          sizedBoxHT5,
-                                          Text_Widget(
-                                            text:
-                                                widget.customerData
-                                                            .approvedFocBottles !=
-                                                        0
-                                                    ? widget.customerData
-                                                        .approvedFocBottles
-                                                        .toString()
-                                                    : widget.customerData
-                                                        .focBottlesCount
-                                                        .toString(),
-                                            fontSize: font14,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  if ((widget.customerData
-                                                  .marketingFocBottlesCount ??
-                                              0) >
-                                          0 ||
-                                      (widget.customerData
-                                                  .approvedMarketingFocBottles ??
-                                              0) >
-                                          0)
-                                    SizedBox(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          sizedBoxHT10,
-                                          Text_Widget(
-                                              text: "Marketing FOC",
-                                              color: grey9B9B,
-                                              fontSize: font12),
-                                          sizedBoxHT5,
-                                          Text_Widget(
-                                            text: (widget.customerData
-                                                            .approvedMarketingFocBottles ??
-                                                        0) !=
-                                                    0
-                                                ? widget.customerData
-                                                    .approvedMarketingFocBottles
-                                                    .toString()
-                                                : widget.customerData
-                                                    .marketingFocBottlesCount
-                                                    .toString(),
-                                            fontSize: font14,
-                                          ),
-                                        ],
-                                      ),
-                                    )
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                      text: "Delivery",
+                                      color: grey9B9B,
+                                      fontSize: font12),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                      text: widget.customerData.serviceDay.isNotEmpty
+                                          ? widget.customerData.serviceDay.map((day) {
+                                              final s = day.toString();
+                                              return s.length >= 3 ? s.substring(0, 3) : s;
+                                            }).join(", ")
+                                          : 'Nil',
+                                      fontSize: font14),
                                 ],
                               ),
                               sizedBoxHT10,
-                              widget.customerData.classification !=
-                                      "Corporate Customer"
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                            text: "Previous Supplier",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: widget.customerData
-                                                    .previousSupplier.isNotEmpty
-                                                ? widget.customerData
-                                                    .previousSupplier
-                                                : 'Nil',
-                                            fontSize: font14),
-                                      ],
-                                    )
-                                  : Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                                text: "Previous Supplier",
-                                                color: grey9B9B,
-                                                fontSize: font12),
-                                            sizedBoxHT5,
-                                            Text_Widget(
-                                                text: widget
-                                                        .customerData
-                                                        .previousSupplier
-                                                        .isNotEmpty
-                                                    ? widget.customerData
-                                                        .previousSupplier
-                                                    : 'Nil',
-                                                fontSize: font14),
-                                          ],
-                                        ),
-                                        SizedBox(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.end,
-                                            children: [
-                                              Text_Widget(
-                                                  text: "Credit Customer",
-                                                  color: grey9B9B,
-                                                  fontSize: font12),
-                                              sizedBoxHT5,
-                                              Text_Widget(
-                                                  text: widget.customerData
-                                                      .isCreditCustomer,
-                                                  fontSize: font14),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                              sizedBoxHT10,
-                              widget.customerData.classification ==
-                                      "Corporate Customer"
-                                  ? Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(
-                                                text: "Payment Mode",
-                                                color: grey9B9B,
-                                                fontSize: font12),
-                                            sizedBoxHT5,
-                                            Text_Widget(
-                                                text: widget
-                                                    .customerData.paymentMode,
-                                                fontSize: font14),
-                                          ],
-                                        ),
-                                        SizedBox(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.end,
-                                            children: [
-                                              Text_Widget(
-                                                  text: "Payment Term",
-                                                  color: grey9B9B,
-                                                  fontSize: font12),
-                                              sizedBoxHT5,
-                                              Text_Widget(
-                                                  text: widget
-                                                      .customerData.paymentTerm,
-                                                  fontSize: font14),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : const SizedBox.shrink(),
-                              sizedBoxHT10,
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  SizedBox(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        sizedBoxHT10,
-                                        Text_Widget(
-                                            text: "Current Price",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: widget.customerData
-                                                        .currentPrice !=
-                                                    0
-                                                ? widget
-                                                    .customerData.currentPrice
-                                                    .toStringAsFixed(1)
-                                                : 'Nil',
-                                            fontSize: font14),
-                                      ],
-                                    ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Street Name",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: widget.customerData.streetName.isNotEmpty
+                                              ? widget.customerData.streetName
+                                              : 'Nil',
+                                          fontSize: font14),
+                                    ],
                                   ),
-                                  SizedBox(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        sizedBoxHT10,
-                                        Text_Widget(
-                                            text: "Current Weekly Consumption",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: widget
-                                                .customerData.weeklyConsumption
-                                                .toString(),
-                                            fontSize: font14),
-                                      ],
-                                    ),
-                                  )
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Landmark",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: widget.customerData.landMark.isNotEmpty
+                                              ? widget.customerData.landMark
+                                              : 'Nil',
+                                          fontSize: font14),
+                                    ],
+                                  ),
                                 ],
                               ),
-                              if (widget.customerData.classification ==
-                                  "Corporate Customer")
+                              sizedBoxHT10,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Main Road",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: widget.customerData.mainRoad.isNotEmpty
+                                              ? widget.customerData.mainRoad
+                                              : 'Nil',
+                                          fontSize: font14),
+                                    ],
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text_Widget(
+                                          text: "1 Bottle Price",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: "${widget.customerData.customerPrice.toStringAsFixed(2)} AED",
+                                          fontSize: font14),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Required Bottles",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: widget.customerData.requiredBottles.toString(),
+                                          fontSize: font14),
+                                    ],
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Previous Supplier",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: widget.customerData.previousSupplier.isNotEmpty
+                                              ? widget.customerData.previousSupplier
+                                              : 'Nil',
+                                          fontSize: font14),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              if (widget.customerData.classification == "Watchman") ...[
+                                sizedBoxHT10,
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    sizedBoxHT10,
                                     Text_Widget(
-                                        text: "Credit limit",
+                                        text: "Required FOC Bottles",
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: widget.customerData.creditLimit
-                                                .isNotEmpty
-                                            ? widget.customerData.creditLimit
-                                            : '0',
-                                        fontSize: font14),
+                                      text: widget.customerData.approvedFocBottles != 0
+                                          ? widget.customerData.approvedFocBottles.toString()
+                                          : widget.customerData.focBottlesCount.toString(),
+                                      fontSize: font14,
+                                    ),
                                   ],
                                 ),
+                              ],
+                              if ((widget.customerData.marketingFocBottlesCount ?? 0) > 0 ||
+                                  (widget.customerData.approvedMarketingFocBottles ?? 0) > 0) ...[
+                                sizedBoxHT10,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                        text: "Marketing FOC",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                      text: (widget.customerData.approvedMarketingFocBottles ?? 0) != 0
+                                          ? widget.customerData.approvedMarketingFocBottles.toString()
+                                          : widget.customerData.marketingFocBottlesCount.toString(),
+                                      fontSize: font14,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              if (widget.customerData.classification == "Corporate Customer") ...[
+                                sizedBoxHT10,
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Credit Customer",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: widget.customerData.isCreditCustomer,
+                                            fontSize: font14),
+                                      ],
+                                    ),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Credit limit",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: widget.customerData.creditLimit.isNotEmpty
+                                                ? widget.customerData.creditLimit
+                                                : '0',
+                                            fontSize: font14),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Payment Mode",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: widget.customerData.paymentMode,
+                                            fontSize: font14),
+                                      ],
+                                    ),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Payment Term",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: widget.customerData.paymentTerm,
+                                            fontSize: font14),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
                               sizedBoxHT10,
-                              Text_Widget(
-                                  text: "Remarks",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: widget.customerData.remarks.isNotEmpty
-                                      ? widget.customerData.remarks
-                                      : 'Nil',
-                                  fontSize: font14),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Current Price",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: widget.customerData.currentPrice != 0
+                                              ? widget.customerData.currentPrice.toStringAsFixed(1)
+                                              : 'Nil',
+                                          fontSize: font14),
+                                    ],
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text_Widget(
+                                          text: "FollowUp Date",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Consumer<SalesExecutiveProvider>(
+                                          builder: (context23, provider, child) {
+                                        return Text_Widget(
+                                            text: provider.outputDateFormat.format(
+                                                widget.customerData.followUpDate ??
+                                                    DateTime.now()),
+                                            fontSize: font14);
+                                      }),
+                                    ],
+                                  ),
+                                ],
+                              ),
                               sizedBoxHT10,
-                              Text_Widget(
-                                  text: "Delivery Day",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text:
-                                      widget.customerData.serviceDay.isNotEmpty
-                                          ? widget.customerData.serviceDay
-                                              .join(", ")
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                      text: "Remarks",
+                                      color: grey9B9B,
+                                      fontSize: font12),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                      text: widget.customerData.remarks.isNotEmpty
+                                          ? widget.customerData.remarks
                                           : 'Nil',
-                                  fontSize: font14),
+                                      fontSize: font14),
+                                ],
+                              ),
                             ],
                           ),
 

@@ -208,7 +208,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
               provider.selectRegion(i);
               // Fetch routes for the region
               await provider.getRoutesByRegionCCForRoute(context, shiftedRegion);
-              await provider.getBuildingsByRegion(shiftedRegion);
+              String? shiftedLocation = data['SHIFTED_LOCATION']?.toString() ?? widget.taskData.shiftedLocation;
+              await provider.getBuildingsByRegion(shiftedRegion, shiftedLocation);
               regionFound = true;
               print("✅ Restored region: $shiftedRegion (index: $i, id: ${provider.regionList[i].regionId})");
               print("✅ Region isSelected: ${provider.regionList[i].isSelected}");
@@ -299,7 +300,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
               if (provider.regionList[i].regionName == shiftedRegion) {
                 provider.selectRegion(i);
                 provider.toggleRegion(shiftedRegion, provider.regionList[i].regionId);
-                provider.getBuildingsByRegion(shiftedRegion);
+                final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                provider.getBuildingsByRegion(shiftedRegion, salesExPro.enquiryCustomerLocationCt.text.trim());
                 print("🔄 Re-selected region after UI build: $shiftedRegion (index: $i)");
                 if (mounted) {
                   setState(() {});
@@ -311,6 +313,57 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
         }
       });
     }
+  }
+
+  Future<bool>? _buildingCheckFuture;
+  String? _lastCheckedName;
+  String? _lastCheckedNumber;
+
+  Future<bool> _checkIfBuildingExistsInDb(String name, String number) async {
+    if (name.isEmpty) return true;
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .where('BUILDING_NAME', isEqualTo: name)
+          .where('BUILDING_NUMBER', isEqualTo: number)
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        return true;
+      }
+      
+      final queryByName = await FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .where('BUILDING_NAME', isEqualTo: name)
+          .get();
+      for (var doc in queryByName.docs) {
+        final data = doc.data();
+        if ((data['BUILDING_NAME']?.toString().toLowerCase().trim() == name.toLowerCase().trim()) &&
+            (data['BUILDING_NUMBER']?.toString().toLowerCase().trim() == number.toLowerCase().trim())) {
+          return true;
+        }
+      }
+      
+      return false;
+    } catch (e) {
+      print("Error checking building existence: $e");
+      return false;
+    }
+  }
+
+  void _invalidateBuildingCheckCache() {
+    _lastCheckedName = null;
+    _lastCheckedNumber = null;
+  }
+
+  Future<bool> _getBuildingCheckFuture(String name, String number) {
+    if (name != _lastCheckedName || number != _lastCheckedNumber) {
+      _lastCheckedName = name;
+      _lastCheckedNumber = number;
+      _buildingCheckFuture = _checkIfBuildingExistsInDb(name, number);
+    }
+    return _buildingCheckFuture!;
   }
 
   Future<void> _selectDate(BuildContext context) async {
@@ -712,56 +765,74 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             readOnly: false,
                                           ),
                                         ),
-                                        if (provider.buildingNameShiftCustomerController.text.isNotEmpty && !provider.buildingList.any((location) =>
-                                            location.buildingName.trim().toLowerCase() == provider.buildingNameShiftCustomerController.text.trim().toLowerCase() &&
-                                            location.buildingNumber.trim().toLowerCase() == provider.buildingNumberShiftCustomerController.text.trim().toLowerCase())) ...[
-                                          sizedBoxHT10,
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.amber.shade50,
-                                              border: Border.all(color: Colors.amber.shade300),
-                                              borderRadius: BorderRadius.circular(12),
+                                        if (provider.buildingNameShiftCustomerController.text.isNotEmpty)
+                                          FutureBuilder<bool>(
+                                            future: _getBuildingCheckFuture(
+                                              provider.buildingNameShiftCustomerController.text,
+                                              provider.buildingNumberShiftCustomerController.text,
                                             ),
-                                            child: Row(
-                                              children: [
-                                                Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
-                                                const SizedBox(width: 8),
-                                                Expanded(
-                                                  child: Text(
-                                                    "Building '${provider.buildingNameShiftCustomerController.text}' (No: ${provider.buildingNumberShiftCustomerController.text}) is not registered.",
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.w500,
-                                                      color: Colors.amber.shade900,
+                                            builder: (context, snapshot) {
+                                              if (snapshot.connectionState == ConnectionState.waiting) {
+                                                return const SizedBox.shrink();
+                                              }
+                                              final exists = snapshot.data ?? false;
+                                              if (exists) {
+                                                return const SizedBox.shrink();
+                                              }
+                                              return Column(
+                                                children: [
+                                                  sizedBoxHT10,
+                                                  Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.amber.shade50,
+                                                      border: Border.all(color: Colors.amber.shade300),
+                                                      borderRadius: BorderRadius.circular(12),
+                                                    ),
+                                                    child: Row(
+                                                      children: [
+                                                        Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                                                        const SizedBox(width: 8),
+                                                        Expanded(
+                                                          child: Text(
+                                                            "Building '${provider.buildingNameShiftCustomerController.text}' (No: ${provider.buildingNumberShiftCustomerController.text}) is not registered.",
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 11,
+                                                              fontWeight: FontWeight.w500,
+                                                              color: Colors.amber.shade900,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 8),
+                                                        InkWell(
+                                                          onTap: () {
+                                                            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                            _addNewBuildingBottomSheet(
+                                                              context,
+                                                              provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
+                                                              provider.regionName ?? '',
+                                                              salesExPro.enquiryCustomerLocationCt.text.trim(),
+                                                              initialName: provider.buildingNameShiftCustomerController.text,
+                                                              initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                            );
+                                                          },
+                                                          child: Text(
+                                                            "Add Building",
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 11,
+                                                              fontWeight: FontWeight.bold,
+                                                              color: blue3F9D,
+                                                              decoration: TextDecoration.underline,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                InkWell(
-                                                  onTap: () {
-                                                    _addNewBuildingBottomSheet(
-                                                      context,
-                                                      provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
-                                                      provider.regionName ?? '',
-                                                      initialName: provider.buildingNameShiftCustomerController.text,
-                                                      initialNumber: provider.buildingNumberShiftCustomerController.text,
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    "Add Building",
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.bold,
-                                                      color: blue3F9D,
-                                                      decoration: TextDecoration.underline,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
+                                                ],
+                                              );
+                                            },
                                           ),
-                                        ],
 
                                         sizedBoxHT10,
                                         Row(
@@ -1883,56 +1954,74 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   onTap: () => _showBuildingNameBottomSheet(context, provider),
                                                 ),
                                               ),
-                                              if (provider.buildingNameShiftCustomerController.text.isNotEmpty && !provider.buildingList.any((location) =>
-                                                  location.buildingName.trim().toLowerCase() == provider.buildingNameShiftCustomerController.text.trim().toLowerCase() &&
-                                                  location.buildingNumber.trim().toLowerCase() == provider.buildingNumberShiftCustomerController.text.trim().toLowerCase())) ...[
-                                                sizedBoxHT10,
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.amber.shade50,
-                                                    border: Border.all(color: Colors.amber.shade300),
-                                                    borderRadius: BorderRadius.circular(12),
+                                              if (provider.buildingNameShiftCustomerController.text.isNotEmpty)
+                                                FutureBuilder<bool>(
+                                                  future: _getBuildingCheckFuture(
+                                                    provider.buildingNameShiftCustomerController.text,
+                                                    provider.buildingNumberShiftCustomerController.text,
                                                   ),
-                                                  child: Row(
-                                                    children: [
-                                                      Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
-                                                      const SizedBox(width: 8),
-                                                      Expanded(
-                                                        child: Text(
-                                                          "Building '${provider.buildingNameShiftCustomerController.text}' (No: ${provider.buildingNumberShiftCustomerController.text}) is not registered.",
-                                                          style: GoogleFonts.poppins(
-                                                            fontSize: 11,
-                                                            fontWeight: FontWeight.w500,
-                                                            color: Colors.amber.shade900,
+                                                  builder: (context, snapshot) {
+                                                    if (snapshot.connectionState == ConnectionState.waiting) {
+                                                      return const SizedBox.shrink();
+                                                    }
+                                                    final exists = snapshot.data ?? false;
+                                                    if (exists) {
+                                                      return const SizedBox.shrink();
+                                                    }
+                                                    return Column(
+                                                      children: [
+                                                        sizedBoxHT10,
+                                                        Container(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.amber.shade50,
+                                                            border: Border.all(color: Colors.amber.shade300),
+                                                            borderRadius: BorderRadius.circular(12),
+                                                          ),
+                                                          child: Row(
+                                                            children: [
+                                                              Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                                                              const SizedBox(width: 8),
+                                                              Expanded(
+                                                                child: Text(
+                                                                  "Building '${provider.buildingNameShiftCustomerController.text}' (No: ${provider.buildingNumberShiftCustomerController.text}) is not registered.",
+                                                                  style: GoogleFonts.poppins(
+                                                                    fontSize: 11,
+                                                                    fontWeight: FontWeight.w500,
+                                                                    color: Colors.amber.shade900,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              const SizedBox(width: 8),
+                                                              InkWell(
+                                                                onTap: () {
+                                                                  final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                                  _addNewBuildingBottomSheet(
+                                                                    context,
+                                                                    provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
+                                                                    provider.regionName ?? '',
+                                                                    salesExPro.enquiryCustomerLocationCt.text.trim(),
+                                                                    initialName: provider.buildingNameShiftCustomerController.text,
+                                                                    initialNumber: provider.buildingNumberShiftCustomerController.text,
+                                                                  );
+                                                                },
+                                                                child: Text(
+                                                                  "Add Building",
+                                                                  style: GoogleFonts.poppins(
+                                                                    fontSize: 11,
+                                                                    fontWeight: FontWeight.bold,
+                                                                    color: blue3F9D,
+                                                                    decoration: TextDecoration.underline,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
                                                           ),
                                                         ),
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                      InkWell(
-                                                        onTap: () {
-                                                          _addNewBuildingBottomSheet(
-                                                            context,
-                                                            provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
-                                                            provider.regionName ?? '',
-                                                            initialName: provider.buildingNameShiftCustomerController.text,
-                                                            initialNumber: provider.buildingNumberShiftCustomerController.text,
-                                                          );
-                                                        },
-                                                        child: Text(
-                                                          "Add Building",
-                                                          style: GoogleFonts.poppins(
-                                                            fontSize: 11,
-                                                            fontWeight: FontWeight.bold,
-                                                            color: blue3F9D,
-                                                            decoration: TextDecoration.underline,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                                      ],
+                                                    );
+                                                  },
                                                 ),
-                                              ],
                                               sizedBoxHT10,
                                               Text_Widget(
                                                 text: "Delivery Days",
@@ -2296,10 +2385,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                         child: InkWell(
                           onTap: () {
                             Navigator.pop(context);
+                            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                             _addNewBuildingBottomSheet(
                               context,
                               provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
                               provider.regionName ?? '',
+                              salesExPro.enquiryCustomerLocationCt.text.trim(),
                               initialName: searchController.text,
                               initialNumber: provider.buildingNumberShiftCustomerController.text,
                             );
@@ -2498,10 +2589,12 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                         child: InkWell(
                           onTap: () {
                             Navigator.pop(context);
+                            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                             _addNewBuildingBottomSheet(
                               context,
                               provider.selectedPhoneOrderRouteId ?? provider.routeNo ?? '',
                               provider.regionName ?? '',
+                              salesExPro.enquiryCustomerLocationCt.text.trim(),
                               initialName: provider.buildingNameShiftCustomerController.text,
                               initialNumber: searchController.text,
                             );
@@ -2595,7 +2688,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
   }
 
   void _addNewBuildingBottomSheet(BuildContext context, String route,
-      String region, {String? initialName, String? initialNumber}) {
+      String region, String location, {String? initialName, String? initialNumber}) {
     final formKey = GlobalKey<FormState>();
     TextEditingController searchController = TextEditingController(text: initialName);
     TextEditingController buildingNumberController = TextEditingController(text: initialNumber);
@@ -2854,6 +2947,8 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                     'BUILDING_NAME': buildingName,
                                     'BUILDING_NUMBER': buildingNumber,
                                     'REGION': region,
+                                    'REGION_ID': provider.regionId,
+                                    'LOCATION': location,
                                     'ROUTE_NUMBER': route,
                                     'ROUTE': route,
                                     'ADDED_TIME': FieldValue.serverTimestamp(),
@@ -2875,6 +2970,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                   provider.routeController.text = route;
                                   provider.routeNo = route;
 
+                                  _invalidateBuildingCheckCache();
                                   provider.notify();
                                   Navigator.pop(context);
                                 }
