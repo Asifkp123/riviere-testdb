@@ -15720,6 +15720,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("SECTION", isEqualTo: section)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .get(),
 
         // 2. Completed Buildings - STOCK_TRANSFER STATUS="COMPLETED"
