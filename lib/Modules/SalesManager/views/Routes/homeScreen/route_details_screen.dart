@@ -860,6 +860,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         addedById: addedById,
                         addedRegion: addedRegion,
                         routeId: routeId,
+                        routeNumber: routeNumber,
                         staffRegionId: executive.staffRegionId,
                         staffSection: executive.section,
                         from: "route",

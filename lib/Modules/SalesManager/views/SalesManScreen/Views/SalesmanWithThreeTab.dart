@@ -52,6 +52,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   final String staffSection;
   String? routeId;
   String? from;
+  String? routeNumber;
   final String? vacationStatus;
   SalesmanDetailsWithThreeTab(
       {super.key,
@@ -73,6 +74,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
       required this.staffRegionId,
       this.routeId,
       this.from,
+      this.routeNumber,
       required this.vacationStatus});
 
   @override
@@ -102,7 +104,7 @@ class _SalesmanDetailsWithThreeTabState
       widget.staffId,
       widget.staffId,
       widget.staffRegionId, widget.routeId ?? "",
-      widget.staffRoutes, widget.staffSection,
+      widget.routeNumber ?? widget.staffRoutes, widget.staffSection,
       context,
       selectedDate, // Add the selectedDate
     );
@@ -122,7 +124,7 @@ class _SalesmanDetailsWithThreeTabState
           widget.staffId,
           widget.staffRegionId,
           widget.routeId ?? "",
-          widget.staffRoutes,
+          widget.routeNumber ?? widget.staffRoutes,
           widget.staffSection,
           context,
           selectedDate,
@@ -151,7 +153,7 @@ class _SalesmanDetailsWithThreeTabState
           widget.staffId,
           widget.staffRegionId,
           widget.routeId ?? "",
-          widget.staffRoutes,
+          widget.routeNumber ?? widget.staffRoutes,
           widget.staffSection,
           context,
           selectedDate,
@@ -195,7 +197,7 @@ class _SalesmanDetailsWithThreeTabState
           widget.staffId,
           widget.staffRegionId,
           widget.routeId ?? "",
-          widget.staffRoutes,
+          widget.routeNumber ?? widget.staffRoutes,
           widget.staffSection,
           context,
           selectedDate);
@@ -671,7 +673,7 @@ class _SalesmanDetailsWithThreeTabState
                               widget.staffId,
                               widget.staffRegionId,
                               widget.routeId ?? "",
-                              widget.staffRoutes,
+                              widget.routeNumber ?? widget.staffRoutes,
                               widget.staffSection,
                               context,
                               selectedDate,
@@ -688,7 +690,7 @@ class _SalesmanDetailsWithThreeTabState
                             first,
                             last,
                             widget.routeId ?? '',
-                            widget.staffRoutes,
+                            widget.routeNumber ?? widget.staffRoutes,
                             widget.staffRegionId,
                             widget.staffId,
                             widget.staffSection,
