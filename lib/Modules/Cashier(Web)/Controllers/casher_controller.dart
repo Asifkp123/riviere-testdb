@@ -5069,9 +5069,7 @@ class CashierProvider with ChangeNotifier {
         if (depositCount <= 0) continue;
         totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-
         // totalDepositReturnAmount += amount;
-        print("amounttttttttttttttttttt" + amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
@@ -5088,9 +5086,7 @@ class CashierProvider with ChangeNotifier {
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
           // 'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ??'',
           'payment_type': data["PAYMENT_TYPE"] ?? [],
           'product_count': bottleCount,
         });
