@@ -955,14 +955,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             ),
           );
         } else {
-          await docRef.set({
+          final Map<String, dynamic> updateMap = {
             'REQUESTED_TYPE_ID': addedById,
             'REQUESTED_REGION_ID': regionId,
             'REQUESTED_TYPE_NAME': addedByName,
             'REQUESTED_DATE': DateTime.now(),
             'CALL_TYPE_STATUS': 'REQUESTED',
             "ASSIGNED_ROUTE": customerRoute,
-          }, SetOptions(merge: true));
+            "ASSIGNED_TO": "Route",
+            "ASSIGNED_STAFF_ID": [],
+            "ASSIGNED_STAFF_NAME": [],
+            "ASSIGNED_EXECUTIVE_STAFF_ID": [],
+            "ASSIGNED_EXECUTIVE_STAFF_NAME": [],
+          };
+          await docRef.set(updateMap, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_LOGS')
+              .doc(docId)
+              .set(updateMap, SetOptions(merge: true));
 
           pendingCustomerCareList.removeWhere((task) => task.id == docId);
           filteredPendingCustomerCareList
@@ -1065,6 +1075,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         taskMap["SHIFTED_STATUS"] = 'ASSIGNED';
         taskMap["REQUESTED_DATE"] = DateTime.now();
         taskMap["CALL_TYPE_STATUS"] = 'REQUESTED';
+        taskMap["ASSIGNED_TO"] = "Route";
+        taskMap["ASSIGNED_STAFF_ID"] = [];
+        taskMap["ASSIGNED_STAFF_NAME"] = [];
+        taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+        taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
       } else {
         taskMap["REQUESTED_TYPE_ID"] = userId ?? "";
         taskMap["REQUESTED_REGION_ID"] = regionId ?? "";
@@ -1072,17 +1087,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         taskMap["REQUESTED_DATE"] = DateTime.now();
         taskMap["CALL_TYPE_STATUS"] = "REQUESTED";
         taskMap["SALESMANAGER_ASSIGNED_TO"] = taskAssignedBySm;
+        taskMap["ASSIGNED_TO"] = taskAssignedBySm;
         if (taskAssignedBySm == "Route") {
           taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
           taskMap["ASSIGNED_ROUTE_ID"] = selectedRouteId ?? "";
+          taskMap["ASSIGNED_STAFF_ID"] = [];
+          taskMap["ASSIGNED_STAFF_NAME"] = [];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
           if (callType == "PHONEORDER") {
             phoneMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+            phoneMap["ASSIGNED_TO"] = taskAssignedBySm;
           }
         } else {
           taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [selectedExecutiveId ?? ""];
           taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [
             selectedExecutiveName ?? ""
           ];
+          taskMap["ASSIGNED_STAFF_ID"] = [];
+          taskMap["ASSIGNED_STAFF_NAME"] = [];
         }
         if (callType == "ENQUIRY") {
           taskMap["ASSIGNED_STAFF_ID"] = [userId ?? ""];
@@ -1090,6 +1113,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
 
       await docRef.set(taskMap, SetOptions(merge: true));
+      await FirebaseFirestore.instance
+          .collection('CUSTOMER_LOGS')
+          .doc(taskId)
+          .set(taskMap, SetOptions(merge: true));
       await phoneRef.set(phoneMap, SetOptions(merge: true));
 
       pendingCustomerCareList.removeWhere((task) => task.id == taskId);
@@ -1349,6 +1376,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   bool isRouteProgressLoading = false;
   setRouteProgressLoading(bool value) {
     isRouteProgressLoading = value;
+    notifyListeners();
+  }
+
+  bool isGMLoading = false;
+  setGMLoading(bool value) {
+    isGMLoading = value;
     notifyListeners();
   }
 
@@ -2160,6 +2193,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future<void> fetchTodayDeliveriesCountGM(
       DateTime startDate, DateTime endDate) async {
     print("fetching today deliveries count gm,,,,,...");
+    setGMLoading(true);
 
     // ---------- reset ----------
     totalCustomersCount = 0;
@@ -2172,14 +2206,33 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     completedPhoneOrders = 0;
     cancelledPhoneOrders = 0;
 
-    final today = DateFormat('EEEE').format(startDate);
-    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+    // Build the list of weekdays spanned by this period (max 7)
+    List<String> weekdays = [];
+    DateTime tempDate = startDate;
+    while (tempDate.isBefore(endDate) || tempDate.isAtSameMomentAs(endDate)) {
+      String dayName = DateFormat('EEEE').format(tempDate);
+      if (!weekdays.contains(dayName)) {
+        weekdays.add(dayName);
+      }
+      if (weekdays.length == 7) break;
+      tempDate = tempDate.add(const Duration(days: 1));
+    }
+
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     Query custQuery = db
         .collection('CUSTOMERS')
-        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
+
+    if (startDate == endDate) {
+      final today = DateFormat('EEEE').format(startDate);
+      custQuery = custQuery.where('DELIVERY_DAY', arrayContains: today);
+    } else if (weekdays.isNotEmpty) {
+      custQuery = custQuery.where('DELIVERY_DAY', arrayContainsAny: weekdays);
+    }
 
     Query billQueryTS = db
         .collection('BILLS')
@@ -2215,196 +2268,166 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           isEqualTo: selectedRegionIdForSalesOverview);
     }
 
-    final results = await Future.wait([
-      custQuery.get(),
-      billQueryTS.get(),
-      billQueryStr.get(),
-      phoneQueryTS.get(),
-      phoneQueryStr.get(),
-    ]);
+    try {
+      final results = await Future.wait([
+        custQuery.get(),
+        billQueryTS.get(),
+        billQueryStr.get(),
+        phoneQueryTS.get(),
+        phoneQueryStr.get(),
+      ]);
 
-    final custSnap = results[0];
-    final billSnapTS = results[1];
-    final billSnapStr = results[2];
-    final phoneSnapTS = results[3];
-    final phoneSnapStr = results[4];
+      final custSnap = results[0];
+      final billSnapTS = results[1];
+      final billSnapStr = results[2];
+      final phoneSnapTS = results[3];
+      final phoneSnapStr = results[4];
 
-    // Merge BILLS
-    final Map<String, QueryDocumentSnapshot> billDocsMap = {};
-    for (final doc in billSnapTS.docs) {
-      billDocsMap[doc.id] = doc;
+      // Merge and cache BILLS
+      final Map<String, QueryDocumentSnapshot> billDocsMap = {};
+      for (final doc in billSnapTS.docs) {
+        billDocsMap[doc.id] = doc;
+      }
+      for (final doc in billSnapStr.docs) {
+        billDocsMap[doc.id] = doc;
+      }
+      final allBillDocs = billDocsMap.values.toList();
+      final List<Map<String, dynamic>> billSnapData = allBillDocs
+          .map((b) => b.data() as Map<String, dynamic>)
+          .toList();
+
+      // Merge and cache PHONE_ORDERS
+      final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
+      for (final doc in phoneSnapTS.docs) {
+        phoneDocsMap[doc.id] = doc;
+      }
+      for (final doc in phoneSnapStr.docs) {
+        phoneDocsMap[doc.id] = doc;
+      }
+      final allPhoneDocs = phoneDocsMap.values.toList();
+      final List<Map<String, dynamic>> phoneSnapData = allPhoneDocs
+          .map((p) => p.data() as Map<String, dynamic>)
+          .toList();
+
+      final custById = <String, Map<String, dynamic>>{};
+      for (final doc in custSnap.docs) {
+        try {
+          final data = doc.data() as Map<String, dynamic>;
+          data['id'] = doc.id;
+          custById[doc.id] = data;
+        } catch (e) {
+          print("Error processing customer doc ${doc.id}: $e");
+        }
+      }
+
+      totalCustomersCount = custSnap.docs.length;
+
+      totalBottlesCount = custSnap.docs.fold<num>(0, (p, e) {
+        try {
+          final data = e.data() as Map<String, dynamic>;
+          final value = data['DSR_BOTTLES'];
+          if (value is int) return p + value;
+          if (value is double) return p + value;
+          if (value is num) return p + value;
+        } catch (err) {
+          print("Error calculating bottles: $err");
+        }
+        return p;
+      }).toDouble();
+
+      final completedBillsData = billSnapData.where((b) {
+        return b['STATUS'] == 'COMPLETED';
+      }).toList();
+
+      final cancelledBillsData = billSnapData.where((b) {
+        return b['STATUS'] == 'CANCELLED';
+      }).toList();
+
+      final completedCustIds = completedBillsData
+          .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+      final cancelledCustIds = cancelledBillsData
+          .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+      completedCustomersCount =
+          custById.keys.where(completedCustIds.contains).length;
+      totalCompletedBottlesCount = 0;
+      for (var billData in completedBillsData) {
+        try {
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          int bottleCount = 0;
+          if (bottleData is int)
+            bottleCount = bottleData;
+          else if (bottleData is double)
+            bottleCount = bottleData.toInt();
+          else if (bottleData is String)
+            bottleCount = int.tryParse(bottleData) ?? 0;
+
+          final focBottleData = billData["FOC_BOTTLES"];
+          int focBottleCount = 0;
+          if (focBottleData is int)
+            focBottleCount = focBottleData;
+          else if (focBottleData is double)
+            focBottleCount = focBottleData.toInt();
+          else if (focBottleData is String)
+            focBottleCount = int.tryParse(focBottleData) ?? 0;
+
+          totalCompletedBottlesCount += (bottleCount + focBottleCount);
+        } catch (e) {
+          print("Error calculating completed bottles: $e");
+        }
+      }
+
+      cancelledCustomersCount =
+          custById.keys.where(cancelledCustIds.contains).length;
+      totalCancelledBottlesCount = 0;
+      for (var billData in cancelledBillsData) {
+        try {
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          int bottleCount = 0;
+          if (bottleData is int)
+            bottleCount = bottleData;
+          else if (bottleData is double)
+            bottleCount = bottleData.toInt();
+          else if (bottleData is String)
+            bottleCount = int.tryParse(bottleData) ?? 0;
+
+          final focBottleData = billData["FOC_BOTTLES"];
+          int focBottleCount = 0;
+          if (focBottleData is int)
+            focBottleCount = focBottleData;
+          else if (focBottleData is double)
+            focBottleCount = focBottleData.toInt();
+          else if (focBottleData is String)
+            focBottleCount = int.tryParse(focBottleData) ?? 0;
+
+          totalCancelledBottlesCount += (bottleCount + focBottleCount);
+        } catch (e) {
+          print("Error calculating cancelled bottles: $e");
+        }
+      }
+
+      totalPhoneOrders = phoneSnapData.length;
+      completedPhoneOrders = phoneSnapData
+          .where((data) => data['PHONE_ORDER_STATUS'] == 'COMPLETED')
+          .length;
+      cancelledPhoneOrders = phoneSnapData
+          .where((data) => data['PHONE_ORDER_STATUS'] == 'CANCELLED')
+          .length;
+
+      await updatePercentage();
+      await fetchTodayOverViewGM(
+          custSnap.docs, completedBillsData, cancelledBillsData);
+      await fetchPetBottlesOverviewGM(custSnap.docs);
+    } catch (e) {
+      print("Error in fetchTodayDeliveriesCountGM: $e");
+    } finally {
+      setGMLoading(false);
     }
-    for (final doc in billSnapStr.docs) {
-      billDocsMap[doc.id] = doc;
-    }
-    final allBillDocs = billDocsMap.values.toList();
-
-    // Merge PHONE_ORDERS
-    final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
-    for (final doc in phoneSnapTS.docs) {
-      phoneDocsMap[doc.id] = doc;
-    }
-    for (final doc in phoneSnapStr.docs) {
-      phoneDocsMap[doc.id] = doc;
-    }
-    final allPhoneDocs = phoneDocsMap.values.toList();
-
-    final billSnap = allBillDocs;
-    final phoneSnap = allPhoneDocs;
-
-    final custById = <String, Map<String, dynamic>>{};
-
-    for (final doc in custSnap.docs) {
-      try {
-        final data = doc.data() as Map<String, dynamic>;
-        data['id'] = doc.id;
-        custById[doc.id] = data;
-      } catch (e) {
-        print("Error processing customer doc ${doc.id}: $e");
-      }
-    }
-
-    totalCustomersCount = custSnap.docs.length;
-
-    totalBottlesCount = custSnap.docs.fold<num>(0, (p, e) {
-      try {
-        final data = e.data() as Map<String, dynamic>;
-        final value = data['DSR_BOTTLES'];
-        if (value is int) return p + value;
-        if (value is double) return p + value;
-        if (value is num) return p + value;
-      } catch (err) {
-        print("Error calculating bottles: $err");
-      }
-      return p;
-    }).toDouble();
-
-    final completedBills = billSnap.where((b) {
-      try {
-        final data = b.data() as Map<String, dynamic>;
-        return data['STATUS'] == 'COMPLETED';
-      } catch (e) {
-        return false;
-      }
-    }).toList();
-
-    final cancelledBills = billSnap.where((b) {
-      try {
-        final data = b.data() as Map<String, dynamic>;
-        return data['STATUS'] == 'CANCELLED';
-      } catch (e) {
-        return false;
-      }
-    }).toList();
-
-    final completedCustIds = completedBills
-        .map((b) {
-          try {
-            final data = b.data() as Map<String, dynamic>;
-            return (data['CUSTOMER_ID'] as String?) ?? '';
-          } catch (e) {
-            return '';
-          }
-        })
-        .where((id) => id.isNotEmpty)
-        .toSet();
-
-    final cancelledCustIds = cancelledBills
-        .map((b) {
-          try {
-            final data = b.data() as Map<String, dynamic>;
-            return (data['CUSTOMER_ID'] as String?) ?? '';
-          } catch (e) {
-            return '';
-          }
-        })
-        .where((id) => id.isNotEmpty)
-        .toSet();
-
-    completedCustomersCount =
-        custById.keys.where(completedCustIds.contains).length;
-    totalCompletedBottlesCount = 0;
-    for (var bill in completedBills) {
-      try {
-        final billData = bill.data() as Map<String, dynamic>;
-        final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
-        int bottleCount = 0;
-        if (bottleData is int)
-          bottleCount = bottleData;
-        else if (bottleData is double)
-          bottleCount = bottleData.toInt();
-        else if (bottleData is String)
-          bottleCount = int.tryParse(bottleData) ?? 0;
-
-        final focBottleData = billData["FOC_BOTTLES"];
-        int focBottleCount = 0;
-        if (focBottleData is int)
-          focBottleCount = focBottleData;
-        else if (focBottleData is double)
-          focBottleCount = focBottleData.toInt();
-        else if (focBottleData is String)
-          focBottleCount = int.tryParse(focBottleData) ?? 0;
-
-        totalCompletedBottlesCount += (bottleCount + focBottleCount);
-      } catch (e) {
-        print("Error calculating completed bottles: $e");
-      }
-    }
-
-    cancelledCustomersCount =
-        custById.keys.where(cancelledCustIds.contains).length;
-    totalCancelledBottlesCount = 0;
-    for (var bill in cancelledBills) {
-      try {
-        final billData = bill.data() as Map<String, dynamic>;
-
-        final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
-        int bottleCount = 0;
-        if (bottleData is int)
-          bottleCount = bottleData;
-        else if (bottleData is double)
-          bottleCount = bottleData.toInt();
-        else if (bottleData is String)
-          bottleCount = int.tryParse(bottleData) ?? 0;
-
-        final focBottleData = billData["FOC_BOTTLES"];
-        int focBottleCount = 0;
-        if (focBottleData is int)
-          focBottleCount = focBottleData;
-        else if (focBottleData is double)
-          focBottleCount = focBottleData.toInt();
-        else if (focBottleData is String)
-          focBottleCount = int.tryParse(focBottleData) ?? 0;
-
-        totalCancelledBottlesCount += (bottleCount + focBottleCount);
-      } catch (e) {
-        print("Error calculating cancelled bottles: $e");
-      }
-    }
-
-    totalPhoneOrders = phoneSnap.length;
-    completedPhoneOrders = phoneSnap.where((p) {
-      try {
-        final data = p.data() as Map<String, dynamic>;
-        return data['PHONE_ORDER_STATUS'] == 'COMPLETED';
-      } catch (e) {
-        return false;
-      }
-    }).length;
-
-    cancelledPhoneOrders = phoneSnap.where((p) {
-      try {
-        final data = p.data() as Map<String, dynamic>;
-        return data['PHONE_ORDER_STATUS'] == 'CANCELLED';
-      } catch (e) {
-        return false;
-      }
-    }).length;
-
-    await updatePercentage();
-    await fetchTodayOverViewGM(startDate, endDate);
-    await fetchPetBottlesOverviewGM(startDate);
-    notifyListeners();
   }
 
   List<int> totalProgressItems = [];
@@ -2604,7 +2627,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   /// FOR GM...........
-  fetchTodayOverViewGM(DateTime startDate, DateTime endDate) async {
+  fetchTodayOverViewGM(
+    List<QueryDocumentSnapshot> customersDocs,
+    List<Map<String, dynamic>> completedDocs,
+    List<Map<String, dynamic>> cancelledDocs,
+  ) async {
     buildingOverView = [];
     totalProgressItems = [];
     deliveredProgressItems = [];
@@ -2616,90 +2643,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
 
-    String today = DateFormat('EEEE').format(startDate);
-    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
-
-    Query custQuery = db
-        .collection('CUSTOMERS')
-        .where("DELIVERY_DAY", arrayContains: today)
-        .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
-
-    Query completedBillQueryTS = db
-        .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .where("STATUS", isEqualTo: "COMPLETED");
-
-    Query completedBillQueryStr = db
-        .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-        .where("STATUS", isEqualTo: "COMPLETED");
-
-    Query cancelledBillQueryTS = db
-        .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .where("STATUS", isEqualTo: "CANCELLED");
-
-    Query cancelledBillQueryStr = db
-        .collection("BILLS")
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-        .where("STATUS", isEqualTo: "CANCELLED");
-
-    if (selectedRegionIdForSalesOverview.isNotEmpty &&
-        selectedRegionIdForSalesOverview != "all") {
-      custQuery = custQuery.where("REGION_ID",
-          isEqualTo: selectedRegionIdForSalesOverview);
-      completedBillQueryTS = completedBillQueryTS.where("REGION_ID",
-          isEqualTo: selectedRegionIdForSalesOverview);
-      completedBillQueryStr = completedBillQueryStr.where("REGION_ID",
-          isEqualTo: selectedRegionIdForSalesOverview);
-      cancelledBillQueryTS = cancelledBillQueryTS.where("REGION_ID",
-          isEqualTo: selectedRegionIdForSalesOverview);
-      cancelledBillQueryStr = cancelledBillQueryStr.where("REGION_ID",
-          isEqualTo: selectedRegionIdForSalesOverview);
-    }
-
-    final results = await Future.wait([
-      custQuery.get(),
-      completedBillQueryTS.get(),
-      completedBillQueryStr.get(),
-      cancelledBillQueryTS.get(),
-      cancelledBillQueryStr.get(),
-    ]);
-
-    final customersQuery = results[0];
-    final completedTSQuery = results[1];
-    final completedStrQuery = results[2];
-    final cancelledTSQuery = results[3];
-    final cancelledStrQuery = results[4];
-
-    // Merge completed bills
-    final Map<String, QueryDocumentSnapshot> completedMap = {};
-    for (final doc in completedTSQuery.docs) {
-      completedMap[doc.id] = doc;
-    }
-    for (final doc in completedStrQuery.docs) {
-      completedMap[doc.id] = doc;
-    }
-    final completedDocs = completedMap.values.toList();
-
-    // Merge cancelled bills
-    final Map<String, QueryDocumentSnapshot> cancelledMap = {};
-    for (final doc in cancelledTSQuery.docs) {
-      cancelledMap[doc.id] = doc;
-    }
-    for (final doc in cancelledStrQuery.docs) {
-      cancelledMap[doc.id] = doc;
-    }
-    final cancelledDocs = cancelledMap.values.toList();
-
     final Set<String> uniqueBuildings = {};
 
-    for (final doc in customersQuery.docs) {
+    for (final doc in customersDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data != null) {
         final bid = data['BUILDING_ID'] as String?;
@@ -2714,30 +2660,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final Set<String> uniqueCompletedBuildings = {};
 
-    for (final doc in completedDocs) {
-      final data = doc.data() as Map<String, dynamic>?;
-      if (data != null) {
-        final bid = data['BUILDING_ID'] as String?;
-        if (bid != null && bid.isNotEmpty) {
-          if (!uniqueCompletedBuildings.contains(bid)) {
-            uniqueCompletedBuildings.add(bid);
-            totalDeliveredBuilding++;
-          }
+    for (final data in completedDocs) {
+      final bid = data['BUILDING_ID'] as String?;
+      if (bid != null && bid.isNotEmpty) {
+        if (!uniqueCompletedBuildings.contains(bid)) {
+          uniqueCompletedBuildings.add(bid);
+          totalDeliveredBuilding++;
         }
       }
     }
 
     final Set<String> uniqueCancelledBuildings = {};
 
-    for (final doc in cancelledDocs) {
-      final data = doc.data() as Map<String, dynamic>?;
-      if (data != null) {
-        final bid = data['BUILDING_ID'] as String?;
-        if (bid != null && bid.isNotEmpty) {
-          if (!uniqueCancelledBuildings.contains(bid)) {
-            uniqueCancelledBuildings.add(bid);
-            totalCancelledBuildings++;
-          }
+    for (final data in cancelledDocs) {
+      final bid = data['BUILDING_ID'] as String?;
+      if (bid != null && bid.isNotEmpty) {
+        if (!uniqueCancelledBuildings.contains(bid)) {
+          uniqueCancelledBuildings.add(bid);
+          totalCancelledBuildings++;
         }
       }
     }
@@ -2813,24 +2753,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  fetchPetBottlesOverviewGM(DateTime startDate) async {
+  fetchPetBottlesOverviewGM(List<QueryDocumentSnapshot> customerDocs) async {
     totalPetBottles = 0;
-    final String today = DateFormat('EEEE').format(startDate);
-    Query custQuery = db
-        .collection('CUSTOMERS')
-        .where('DELIVERY_DAY', arrayContains: today)
-        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
-    if (selectedRegionIdForSalesOverview.isNotEmpty &&
-        selectedRegionIdForSalesOverview != "all") {
-      custQuery = custQuery.where('REGION_ID',
-          isEqualTo: selectedRegionIdForSalesOverview);
-    }
+    if (customerDocs.isEmpty) return;
 
-    final querySnap = await custQuery.get();
-
-    if (querySnap.docs.isEmpty) return;
-
-    for (final doc in querySnap.docs) {
+    for (final doc in customerDocs) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) continue;
 

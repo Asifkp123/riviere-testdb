@@ -777,7 +777,8 @@ class ChangeScreen extends StatelessWidget {
         report.foc.toString(),
         report.mFoc.toString(),
         report.taxCategory,
-        report.customerStatus
+        report.customerStatus,
+        report.customerId
       ];
     }).toList();
   }
@@ -1055,12 +1056,11 @@ class ChangeScreen extends StatelessWidget {
                   
                       // ROWS
                       ...rows.asMap().entries.map((entry) {
-                  
+
                         int index = entry.key;
                         List<String> r = entry.value;
-                  
-                        final custId = r[10];
-                        var isSelected=adminPro.selectedBulkCustomerListIndex.contains(custId);
+                        final customerId = r.last;
+                        var isSelected=adminPro.selectedBulkCustomerListIndex.contains(customerId);
                   
                         return TableRow(
                           children: [
@@ -1074,7 +1074,7 @@ class ChangeScreen extends StatelessWidget {
                                       value: isSelected,
                                       onChanged: (value) {
                                         adminPro.addBulkCustomerSelectedIndex(
-                                          custId,
+                                          customerId,
                                         );
                                       },
                                       shape: RoundedRectangleBorder(
@@ -1087,7 +1087,9 @@ class ChangeScreen extends StatelessWidget {
                             ),
                   
                             // OTHER CELLS
-                            ...r.map(
+                            ...r
+                                .take(r.length - 1)
+                                .map(
                                   (cell) => Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: Text(

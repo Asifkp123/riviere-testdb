@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:algolia_client_search/algolia_client_search.dart';
@@ -20757,7 +20758,7 @@ class AdminProvider with ChangeNotifier {
     try {
       isUpdatingBulkChange = true;
       notifyListeners();
-      if (customersForBulk.isEmpty) {
+      if (selectedBulkCustomerListIndex.isEmpty) {
         print("⚠️ No customers to change.");
         return;
       }
@@ -20771,7 +20772,7 @@ class AdminProvider with ChangeNotifier {
         throw Exception("Please select Route along with Region.");
       }
       print(
-          "🟡 Bulk changing ${customersForBulk.length} customers...");
+          "🟡 Bulk changing ${selectedBulkCustomerListIndex.length} customers...");
 
       final batch = db.batch();
       final now = DateTime.now();
@@ -20830,178 +20831,173 @@ class AdminProvider with ChangeNotifier {
           'MFOC': toMfoc ?? "",
         },
 
-        'CHANGED_CUSTOMERS': filterCustomersReportList.length,
+        'CHANGED_CUSTOMERS': selectedBulkCustomerListIndex.length,
         'CHANGED_DATE': now.millisecondsSinceEpoch,
       };
       // Loop through each selected customer
-      for (var customer in customersForBulk) {
-        // CHECK SELECTED CUSTOMERS
-        if (selectedBulkCustomerListIndex.isNotEmpty &&
-            isEnableBulkCustomerSelection == true) {
-          final key = (customer.customerCode.isNotEmpty ?? false)
-              ? customer.customerCode
-              : customer.customerId;
+      // final now = DateTime.now();
+      // final bulkChangeId = now.millisecondsSinceEpoch.toString();
 
-          final isSelected = key != null &&
-              key.isNotEmpty &&
-              selectedBulkCustomerListIndex.contains(key);
+      const int customersPerBatch = 200;
 
-          if (!isSelected) {
-            continue;
+      for (int start = 0;
+      start < selectedBulkCustomerListIndex.length;
+      start += customersPerBatch) {
+
+        final batch = db.batch();
+
+        final end = math.min(
+          start + customersPerBatch,
+          selectedBulkCustomerListIndex.length,
+        );
+
+        final customers =
+        selectedBulkCustomerListIndex.sublist(start, end);
+
+        for (final customer in customers) {
+
+          final docRef = db.collection('CUSTOMERS').doc(customer);
+
+          final Map<String, dynamic> updateData = {};
+
+          if (toRegion != null &&
+              toRegion.isNotEmpty &&
+              toRegion != "Region") {
+            updateData['REGION'] = toRegion;
           }
-        }
-        final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
-        final updateData = <String, dynamic>{};
 
-        if (toRegion != null && toRegion.isNotEmpty && toRegion != "Region") {
-          updateData['REGION'] = toRegion;
-          customer.region = toRegion;
-        }
-        if (toCustomerStatus?.isNotEmpty ?? false) {
-          updateData['CUSTOMER_STATUS'] = toCustomerStatus;
-          customer.customerStatus = toCustomerStatus!;
-        }
-        if (toRoute?.isNotEmpty ?? false) {
-          updateData['ROUTE_NUMBER'] = toRoute;
-          customer.route = toRoute!;
-        }
-        if (toLocation?.isNotEmpty ?? false) {
-          updateData['LOCATION'] = toLocation;
-          customer.location = toLocation!;
-        }
-        if (toCustomerCategory?.isNotEmpty ?? false) {
-          updateData['CUSTOMER_CATEGORY'] = toCustomerCategory;
-          customer.customerCategory = toCustomerCategory!;
-        }
-        if (toVatCategory?.isNotEmpty ?? false) {
-          updateData['CUSTOMER_TAX_CATEGORY'] = toVatCategory;
-          customer.taxCategory = toVatCategory!;
-        }
-        if (toBuilding?.isNotEmpty ?? false) {
-          updateData['BUILDING_NAME'] = toBuilding;
-          customer.buildingName = toBuilding!;
-        }
-        if (toBuildingNumber?.isNotEmpty ?? false) {
-          updateData['BUILDING_NUMBER'] = toBuildingNumber;
-          customer.buildingNumber = toBuildingNumber!;
-        }
-        if (toServiceDay?.isNotEmpty ?? false) {
-          updateData['DELIVERY_DAY'] = [toServiceDay];
-          customer.serviceDay = [toServiceDay!];
-        }
-        if (toFoc?.isNotEmpty ?? false) {
-          updateData['EXTRA_APPROVED_FOC_COUNT'] = toFoc;
-          customer.foc = toFoc!;
-        }
-        if (toMfoc?.isNotEmpty ?? false) {
-          updateData['NUMBER_OF_MARKETING_FOC_BOTTLES'] = toMfoc;
-          customer.mFoc = toMfoc!;
-        }
-        if (toCustomerType == "Pet Bottle Customer" ?? false) {
-          updateData['PET_BOTTLE_CUSTOMER'] = "YES";
-          updateData['CREDIT_CUSTOMER'] = "NO";
-          updateData['ONE_TIME_CUSTOMER'] = "NO";
-          customer.petBottleCustomer = "YES";
-          customer.creditCustomer = "NO";
-          customer.oneTimeCustomer = "NO";
-        }
-        if (toCustomerType == "Credit Customer" ?? false) {
-          updateData['CREDIT_CUSTOMER'] = "YES";
-          updateData['ONE_TIME_CUSTOMER'] = "NO";
-          updateData['PET_BOTTLE_CUSTOMER'] = "NO";
-          customer.creditCustomer = "YES";
-          customer.oneTimeCustomer = "NO";
-          customer.petBottleCustomer = "NO";
-        }
-        if (toCustomerType == 'One Time Customer' ?? false) {
-          updateData['ONE_TIME_CUSTOMER'] = "YES";
-          updateData['CREDIT_CUSTOMER'] = "NO";
-          updateData['PET_BOTTLE_CUSTOMER'] = "NO";
-          customer.oneTimeCustomer = "YES";
-          customer.petBottleCustomer = "NO";
-          customer.creditCustomer = "NO";
-        }
-        if (toCustomerPrice?.trim().isNotEmpty ?? false) {
-          final parsedPrice = double.tryParse(toCustomerPrice ?? '');
-
-          if (parsedPrice != null) {
-            updateData['CUSTOMER_PRICE'] = parsedPrice;
-            customer.customerPrice = parsedPrice;
+          if (toCustomerStatus?.isNotEmpty ?? false) {
+            updateData['CUSTOMER_STATUS'] = toCustomerStatus;
           }
+
+          if (toRoute?.isNotEmpty ?? false) {
+            updateData['ROUTE_NUMBER'] = toRoute;
+          }
+
+          if (toLocation?.isNotEmpty ?? false) {
+            updateData['LOCATION'] = toLocation;
+          }
+
+          if (toCustomerCategory?.isNotEmpty ?? false) {
+            updateData['CUSTOMER_CATEGORY'] = toCustomerCategory;
+          }
+
+          if (toVatCategory?.isNotEmpty ?? false) {
+            updateData['CUSTOMER_TAX_CATEGORY'] = toVatCategory;
+          }
+
+          if (toBuilding?.isNotEmpty ?? false) {
+            updateData['BUILDING_NAME'] = toBuilding;
+          }
+
+          if (toBuildingNumber?.isNotEmpty ?? false) {
+            updateData['BUILDING_NUMBER'] = toBuildingNumber;
+          }
+
+          if (toServiceDay?.isNotEmpty ?? false) {
+            updateData['DELIVERY_DAY'] = [toServiceDay];
+          }
+
+          if (toFoc?.isNotEmpty ?? false) {
+            updateData['EXTRA_APPROVED_FOC_COUNT'] = toFoc;
+          }
+
+          if (toMfoc?.isNotEmpty ?? false) {
+            updateData['NUMBER_OF_MARKETING_FOC_BOTTLES'] = toMfoc;
+          }
+
+          if (toCustomerType == "Pet Bottle Customer") {
+            updateData['PET_BOTTLE_CUSTOMER'] = "YES";
+            updateData['CREDIT_CUSTOMER'] = "NO";
+            updateData['ONE_TIME_CUSTOMER'] = "NO";
+          } else if (toCustomerType == "Credit Customer") {
+            updateData['PET_BOTTLE_CUSTOMER'] = "NO";
+            updateData['CREDIT_CUSTOMER'] = "YES";
+            updateData['ONE_TIME_CUSTOMER'] = "NO";
+          } else if (toCustomerType == "One Time Customer") {
+            updateData['PET_BOTTLE_CUSTOMER'] = "NO";
+            updateData['CREDIT_CUSTOMER'] = "NO";
+            updateData['ONE_TIME_CUSTOMER'] = "YES";
+          }
+
+          if (toCustomerPrice?.trim().isNotEmpty ?? false) {
+            final price = double.tryParse(toCustomerPrice!);
+            if (price != null) {
+              updateData['CUSTOMER_PRICE'] = price;
+            }
+          }
+
+          if (toSalesMan?.isNotEmpty ?? false) {
+            updateData['ADDED_BY_NAME'] = toSalesMan;
+          } else if (toSalesExecutive?.isNotEmpty ?? false) {
+            updateData['ADDED_BY_NAME'] = toSalesExecutive;
+          }
+
+          if (updateData.isEmpty) continue;
+
+          updateData['UPDATED_DATE'] = now.millisecondsSinceEpoch;
+
+          batch.set(
+            docRef,
+            updateData,
+            SetOptions(merge: true),
+          );
+
+          final historyRef = docRef.collection('CHANGE_HISTORY').doc();
+
+          batch.set(historyRef, {
+            'CHANGE_ID': historyRef.id,
+            'BULK_CHANGE_ID': bulkChangeId,
+            'ADDED_BY_NAME': addedByName,
+            'ADDED_TIME': now.millisecondsSinceEpoch,
+            'FROM': 'BULK_CHANGE',
+
+            'from': {
+              'REGION': fromRegion ?? '',
+              'ROUTE': fromRoute ?? '',
+              'LOCATION': fromLocation ?? '',
+              'BUILDING': fromBuilding ?? '',
+              'BUILDING_NUMBER': fromBuildingNumber ?? '',
+              'DELIVERY_DAY': [fromServiceDay ?? ''],
+              'SALES_EXECUTIVE': fromSalesExecutive ?? '',
+              'SALES_MAN': fromSalesMan ?? '',
+              'CUSTOMER_PRICE': double.tryParse(fromCustomerPrice ?? ''),
+              'CUSTOMER_STATUS': fromCustomerStatus ?? '',
+              'CUSTOMER_VAT_CATEGORY': fromVatCategory ?? '',
+              'CUSTOMER_CATEGORY': fromCustomerCategory ?? '',
+              'CUSTOMER_TYPE': fromCustomerType ?? '',
+              'FOC': fromFoc ?? '',
+              'MFOC': fromMfoc ?? '',
+            },
+
+            'to': {
+              'REGION': toRegion ?? '',
+              'ROUTE': toRoute ?? '',
+              'LOCATION': toLocation ?? '',
+              'BUILDING': toBuilding ?? '',
+              'BUILDING_NUMBER': toBuildingNumber ?? '',
+              'DELIVERY_DAY': [toServiceDay ?? ''],
+              'SALES_EXECUTIVE': toSalesExecutive ?? '',
+              'SALES_MAN': toSalesMan ?? '',
+              'CUSTOMER_PRICE': double.tryParse(toCustomerPrice ?? ''),
+              'CUSTOMER_STATUS': toCustomerStatus ?? '',
+              'CUSTOMER_VAT_CATEGORY': toVatCategory ?? '',
+              'CUSTOMER_CATEGORY': toCustomerCategory ?? '',
+              'CUSTOMER_TYPE': toCustomerType ?? '',
+              'FOC': toFoc ?? '',
+              'MFOC': toMfoc ?? '',
+            },
+          });
         }
 
-        if (toSalesMan?.isNotEmpty ?? false) {
-          updateData['ADDED_BY_NAME'] = toSalesMan;
-          customer.salesman = toSalesMan!;
-          customer.salesexecutive = toSalesMan;
-        } else if (toSalesExecutive?.isNotEmpty ?? false) {
-          updateData['ADDED_BY_NAME'] = toSalesExecutive;
-          customer.salesexecutive = toSalesExecutive!;
-          customer.salesman = toSalesExecutive;
-        }
+        await batch.commit();
 
-        if (updateData.isEmpty) continue;
-        updateData['UPDATED_DATE'] = now.millisecondsSinceEpoch;
-
-        // 🔥 Database Update for Customer
-
-        batch.set(docRef, updateData, SetOptions(merge: true));
-
-        // 🔥 Change History Record
-        final subRef = docRef.collection('CHANGE_HISTORY').doc();
-        batch.set(subRef, {
-          'CHANGE_ID': subRef.id,
-          'BULK_CHANGE_ID': bulkChangeId,
-          'ADDED_BY_NAME': addedByName,
-          'ADDED_TIME': now.millisecondsSinceEpoch,
-          "FROM": "BULK_CHANGE",
-          'from': {
-            'REGION': (fromRegion == null ||
-                    fromRegion == 'Region' ||
-                    fromRegion.isEmpty)
-                ? ''
-                : fromRegion,
-            'ROUTE': fromRoute ?? '',
-            'LOCATION': fromLocation ?? '',
-            'BUILDING': fromBuilding ?? '',
-            'BUILDING_NUMBER': fromBuildingNumber ?? '',
-            'DELIVERY_DAY': [fromServiceDay ?? ''],
-            'SALES_EXECUTIVE': fromSalesExecutive ?? '',
-            'SALES_MAN': fromSalesMan ?? '',
-            'CUSTOMER_PRICE': double.tryParse(fromCustomerPrice ?? ''),
-            'CUSTOMER_STATUS': fromCustomerStatus ?? "",
-            'CUSTOMER_VAT_CATEGORY': fromVatCategory ?? '',
-            'CUSTOMER_CATEGORY': fromCustomerCategory ?? "",
-            'CUSTOMER_TYPE': fromCustomerType ?? "",
-            'FOC': fromFoc ?? "",
-            'MFOC': fromMfoc ?? "",
-          },
-          'to': {
-            'REGION': (fromRegion == null ||
-                    fromRegion == 'Region' ||
-                    fromRegion.isEmpty)
-                ? ''
-                : fromRegion,
-            'ROUTE': toRoute ?? '',
-            'LOCATION': toLocation ?? '',
-            'BUILDING': toBuilding ?? '',
-            'BUILDING_NUMBER': toBuildingNumber ?? '',
-            'DELIVERY_DAY': [toServiceDay ?? ''],
-            'SALES_EXECUTIVE': toSalesExecutive ?? '',
-            'SALES_MAN': toSalesMan ?? '',
-            'CUSTOMER_PRICE': double.tryParse(toCustomerPrice ?? ''),
-            'CUSTOMER_STATUS': toCustomerStatus ?? "",
-            'CUSTOMER_VAT_CATEGORY': toVatCategory ?? '',
-            'CUSTOMER_CATEGORY': toCustomerCategory ?? "",
-            'CUSTOMER_TYPE': toCustomerType ?? "",
-            'FOC': toFoc ?? "",
-            'MFOC': toMfoc ?? "",
-          },
-        });
+        print(
+          "Batch ${(start ~/ customersPerBatch) + 1} committed (${customers.length} customers)",
+        );
       }
-      batch.set(
-          db.collection('BULK_CHANGE').doc(bulkChangeId), bulkChangeSummary);
-      await batch.commit();
+
+      await db.collection('BULK_CHANGE').doc(bulkChangeId).set(bulkChangeSummary);
       // ✅ Local State Update for Bulk Change List
       final newBulkChange = BulkChangeModel.fromMap(bulkChangeSummary);
       bulkChangeList.insert(0, newBulkChange);
@@ -21016,7 +21012,6 @@ class AdminProvider with ChangeNotifier {
       await fetchInitialCustomersReport();
       isEnableBulkCustomerSelection = false;
       selectedBulkCustomerListIndex.clear();
-      customersForBulk.clear();
       clearAllChangeScreenFilters();
       back(context);
     } catch (e, st) {
@@ -34533,10 +34528,8 @@ class AdminProvider with ChangeNotifier {
     );
     if (exists) {
       selectedBulkCustomerListIndex.remove(customerId);
-      customersForBulk.remove(customer);
     } else {
       selectedBulkCustomerListIndex.add(customerId);
-      customersForBulk.add(customer);
     }
     notifyListeners();
   }
@@ -34679,14 +34672,12 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
-List<CustomerReportModel>customersForBulk=[];
   void _addItemsToBulkCustomerSelection(
     List<CustomerReportModel> items,
   ) {
     for (var item in items) {
-      var custId=item.customerCode==''?item.customerId:item.customerCode;
+      var custId=item.customerId;
       selectedBulkCustomerListIndex.add(custId);
-      customersForBulk.add(item);
       print(selectedBulkCustomerListIndex);
     }
   }
@@ -34703,7 +34694,6 @@ List<CustomerReportModel>customersForBulk=[];
   void removeBulkCustomerAllIndex() {
     isEnableBulkCustomerSelection = false;
     selectedBulkCustomerListIndex.clear();
-    customersForBulk.clear();
     notifyListeners();
   }
 

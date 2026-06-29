@@ -242,8 +242,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   (context, anim1, anim2, child) {
                                 return SlideTransition(
                                   position: Tween(
-                                          begin: const Offset(0, 1),
-                                          end: const Offset(0, 0))
+                                          begin: const Offset(0,1),
+                                          end: const Offset(0,0))
                                       .animate(anim1),
                                   child: child,
                                 );
