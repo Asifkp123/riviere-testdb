@@ -136,6 +136,15 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   addedById,
                                   status: "Rescheduled",
                                 );
+                                if (fromWhere == "SE") {
+                                  print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
+
+                                  await salesExecutiveProvider
+                                      .fetchDeliveriesCount(
+                                    regionId,
+                                    'RESCHEDULED',
+                                  );
+                                }
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
                                 print(selectedCategory);
@@ -249,13 +258,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              Text(
-                                "${salesExe.cancelledDeliveriesCount}",
-                                style: GoogleFonts.inter(
-                                  fontSize: 18,
-                                  color: red3B30,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              Consumer<SalesExecutiveProvider>(
+                                builder: (context, salesExPro, _) {
+                                  return Text(
+                                    "${salesExPro.cancelledDeliveriesCount}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 18,
+                                      color: red3B30,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  );
+                                },
                               ),
                               Text(
                                 "Cancelled deliveries ",
@@ -1544,13 +1557,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text(
-                              "${salesExe.cancelledDeliveriesCount}",
-                              style: GoogleFonts.inter(
-                                fontSize: 18,
-                                color: red3B30,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            Consumer<SalesExecutiveProvider>(
+                              builder: (context, salesExPro, _) {
+                                return Text(
+                                  "${salesExPro.cancelledDeliveriesCount}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 18,
+                                    color: red3B30,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              },
                             ),
                             Text(
                               "Cancelled deliveries ",
