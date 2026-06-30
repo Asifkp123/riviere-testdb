@@ -476,12 +476,9 @@ class AuthProviderForSalesManager with ChangeNotifier {
           'routeNo', List<String>.from(map["STAFF_ROUTE"] ?? []));
 
       List<String> routeNo = prefs.getStringList('routeNo') ?? [];
-      print(routeNo);
-      print("routeNorouteNorouteNorouteNo");
 
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
-      print("staffid $staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber!);
       prefs.setString('commonPhoneNumber', phoneNumber!);

@@ -446,6 +446,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "ENQUIRY",
             "PHONEORDER",
             "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", whereIn: [
@@ -673,6 +675,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "SHIFT_LOCATION",
             "ENQUIRY",
             "PHONEORDER",
+            "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
@@ -762,6 +767,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "SHIFT_LOCATION",
             "ENQUIRY",
             "PHONEORDER",
+            "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
@@ -915,6 +923,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         } else if (callType == 'NEW_CONNECTION' ||
             callType == 'NEW CUSTOMER' ||
+            callType == 'EXISTING CUSTOMER' ||
+            callType == 'EXISTING_CUSTOMER' ||
             callType == 'ENQUIRY') {
           taskAssignedBySm = 'Sales Executive';
           isNeedCheckBox(true);
@@ -3261,6 +3271,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "NEW_CONNECTION",
         "SHIFT_LOCATION",
         "PHONEORDER",
+        "ENQUIRY",
+        "NEW CUSTOMER",
+        "EXISTING CUSTOMER",
+        "EXISTING_CUSTOMER",
       ])
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
