@@ -261,6 +261,8 @@ print("assssssssssssssssssssss");
                                   ],
                                 ),
                               ),
+
+
                               if ((task.callType == "SHIFT_LOCATION" ||
                                       task.callType == "NEW_CONNECTION" ||
                                       task.callType == "ENQUIRY" ||
@@ -410,6 +412,7 @@ print("assssssssssssssssssssss");
                                   fontSize: 12,
                                 ),
                               ),
+
                             ],
                           ),
 
@@ -546,7 +549,9 @@ print("assssssssssssssssssssss");
 
                           // Date and Time (shown for all task types)
                           Row(
+
                             children: [
+
                               Text(
                                 task.formattedDate,
                                 style: GoogleFonts.inter(
