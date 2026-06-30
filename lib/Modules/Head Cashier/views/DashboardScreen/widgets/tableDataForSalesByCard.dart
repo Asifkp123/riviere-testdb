@@ -43,6 +43,7 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
     const headers = [
       'SL No.',
       'Customer Name',
+      'Route',
       'Mobile number',
       'Customer Id',
       'Product',
@@ -55,13 +56,12 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.7,
       'Customer Name': 2.0,
+      'Route': 1.3,
       'Mobile number': 1.5,
-
       'Customer Id': 1.4,
       'Product': 1.8,
       'Qty': 0.5,
       'Price': 1.7,
-
       'Amount': 1.2,
       'Time': 1.2,
     };
@@ -103,6 +103,7 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
     final flexMap = {
       'SL No.': 0.7,
       'Customer Name': 2.0,
+      'Route': 1.3,
       'Mobile number': 1.5,
       'Customer Id': 1.4,
       'Product': 1.8,
@@ -124,6 +125,7 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
             _buildCell('${index + 1}', flexMap['SL No.']!),
             _buildCell(row['customer name'] ?? '', flexMap['Customer Name']!,
                 alignLeft: true),
+            _buildCell(row['route'] ?? '', flexMap['Route']!),
             _buildCell(row['customer phone'] ?? '', flexMap['Mobile number']!),
             _buildCell(row['customer id'] ?? '', flexMap['Customer Id']!),
 

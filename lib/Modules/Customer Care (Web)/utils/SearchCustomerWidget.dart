@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:fl_country_code_picker/fl_country_code_picker.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 
 import '../../../Constants/fontSize.dart';
@@ -24,6 +25,8 @@ import '../views/ExistingCustomer_Details.dart';
 
 class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
   final FocusNode _focusNode = FocusNode();
+  final FlCountryCodePicker countryPicker = const FlCountryCodePicker();
+  CountryCode? _selectedCountryCode;
 
   @override
   void initState() {
@@ -33,8 +36,12 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       _focusNode.requestFocus();
     });
     
-    // Remove the aggressive focus listener that was causing JS errors
-    // The focus will be handled naturally by user interaction
+    // Default to UAE (+971)
+    _selectedCountryCode = const CountryCode(
+      name: 'United Arab Emirates',
+      code: 'AE',
+      dialCode: '+971',
+    );
   }
 
   @override
@@ -43,114 +50,6 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
     super.dispose();
   }
 
-  // Reusable search logic
-  // Future<void> handleSearch(
-  //     BuildContext context,
-  //     String searchText,
-  //     CustomerCareWebMainProvider carePro,
-  //     ActivityLogsProvider activityLogPro,
-  //     CustomerDetailsProvider customerPro,
-  //     SalesExecutiveProvider salesProvider,
-  //     ) async {
-  //   print("handleSearch called with input: $searchText");
-  //   if (searchText.isNotEmpty) {
-  //     print("Starting search process");
-  //     carePro.tempCustomerMessageController.clear();
-  //     carePro.messageSavedBool= false;
-  //
-  //     carePro.messageController.clear();
-  //     carePro.notifyListeners();
-  //
-  //     try {
-  //
-  //       var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
-  //
-  //       print("ddddddddddddddddddd ${carePro.recentSearches.length}");
-  //       print(customers);
-  //       // print("Customers fetched: $customers");
-  //       if (customers != null && customers.isNotEmpty) {
-  //         String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
-  //
-  //         String? region = customers.first['REGION']?.toString() ?? '-';
-  //         String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-  //         salesProvider.weeklyAverageConsumption(cusID);
-  //         String? routeID = (customers.first['ROUTE_ID'] != null &&
-  //             customers.first['ROUTE_ID'].toString().isNotEmpty)
-  //             ? customers.first['ROUTE_ID'].toString()
-  //             : customers.first['ROUTE_NUMBER']?.toString() ?? '-';          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
-  //         String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
-  //         int? dstBottles = customers.first['DSR_BOTTLES'] ?? 0;
-  //         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-  //
-  //         print(dstBottles);
-  //
-  //       await  carePro.setCustomerID(
-  //         customerStatus,
-  //           cusID,
-  //           context,
-  //           (region.isNotEmpty ? region : '-'),
-  //           (routeID.isNotEmpty ? routeID : '-'),
-  //           (routNumber.isNotEmpty ?routNumber  : '-'),
-  //           (customerPrice.isNotEmpty ?customerPrice : '-'),
-  //           (dstBottles != null ?dstBottles ?? 0 : 0),
-  //         );
-  //
-  //         print("Customer ID set: ${activityLogPro.selectedCustomerID}");
-  //         // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
-  //         carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
-  //         carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
-  //         carePro.getGreetingMessage();
-  //         carePro.getAllProducts(region,customerPrice);
-  //         carePro.getCoupenProducts(region);
-  //         activityLogPro.applyInitalActivityLogs("");
-  //         activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
-  //         activityLogPro.getUserName();
-  //         salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
-  //
-  //         await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
-  //         print("Navigating to ExistingCustomer_Details");
-  //         print(activityLogPro.selectedCustomerRegion);
-  //         callNext(
-  //           ExistingCustomer_Details(
-  //             customer: activityLogPro.selectedCustomerID,
-  //             region: activityLogPro.selectedCustomerRegion,
-  //             customers: customers,
-  //             from: "Customer Care",
-  //           ),
-  //           context,
-  //         );
-  //       } else {
-  //         print("No customers found or fetch failed");
-  //         ScaffoldMessenger.of(context).showSnackBar(
-  //           const SnackBar(
-  //             backgroundColor: Colors.red,
-  //             content: Text('No customers found for the provided data.'),
-  //             duration: Duration(seconds: 3),
-  //           ),
-  //         );
-  //       }
-  //     } catch (error) {
-  //       print("Error in handleSearch: $error");
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //           backgroundColor: Colors.red,
-  //           content: Text('Error: $error'),
-  //           duration: const Duration(seconds: 3),
-  //         ),
-  //       );
-  //     }
-  //   } else {
-  //     print("Search input is empty");
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(
-  //         backgroundColor: Colors.red,
-  //         content: Text('Please enter a valid phone number or customer ID.'),
-  //         duration: Duration(seconds: 3),
-  //       ),
-  //     );
-  //   }
-  //   // Focus will be handled naturally by the user interaction
-  // }
 
 
 
@@ -174,7 +73,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
         var customers = await carePro.fetchCustomerDetailsNewStructure(
             searchText, 
             context,
-            collectionName: carePro.selectedSearchType == "CUSTOMER" ? "CUSTOMERS" : "ENQUIRIES"
+            collectionName: "CUSTOMERS"
         );
         print(customers);
         print("Customers fetched#########################: $customers");
@@ -279,15 +178,6 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       customerPro,
       salesProvider,
       ) {
-    if (carePro.selectedSearchType.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please select Customer or Enquiry"),
-        ),
-      );
-      return;
-    }
-
     if (value.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -297,10 +187,24 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       return;
     }
 
-    // Both CUSTOMER and ENQUIRY types now use the same logic
+    String finalSearchText = value.trim();
+    String cleanedNumber = finalSearchText.replaceAll(RegExp(r'\D'), '');
+
+    if (RegExp(r'^\d{5,15}$').hasMatch(cleanedNumber)) {
+      String dialCode = _selectedCountryCode?.dialCode ?? "+971";
+      String rawDialCode = dialCode.replaceAll('+', '');
+
+      if (cleanedNumber.startsWith(rawDialCode)) {
+        finalSearchText = '+' + cleanedNumber;
+      } else {
+        finalSearchText = dialCode + cleanedNumber;
+      }
+      print("Formatted search phone number: $finalSearchText");
+    }
+
     handleSearch(
       context,
-      value,
+      finalSearchText,
       carePro,
       activityLogPro,
       customerPro,
@@ -413,33 +317,44 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
             child: Row(
                   children: [
 
-                    /// 🔽 SEARCH TYPE SELECTION (Buttons)
-                    if (carePro.selectedSearchType.isEmpty) ...[
-                      _buildTypeButton(
-                        label: "Customer",
-                        color: const Color(0xFF2C3F9D), // Primary Blue
-                        onTap: () => carePro.setSearchType("CUSTOMER"),
-                        height: height / 18,
-                      ),
-                      const SizedBox(width: 8),
-                      _buildTypeButton(
-                        label: "Enquiry",
-                        color: const Color(0xFF2C3F9D), // Primary Blue
-                        onTap: () => carePro.setSearchType("ENQUIRY"),
-                        height: height / 18,
-                      ),
-                    ] else ...[
-                      _buildSelectedType(
-                        label: carePro.selectedSearchType == "CUSTOMER"
-                            ? "Customer"
-                            : "Enquiry",
-                        color: const Color(0xFF2C3F9D), // Primary Blue
-                        onClose: () => carePro.setSearchType(""),
-                        height: height / 18,
-                      ),
-                    ],
 
-                    const SizedBox(width: 8),
+
+                    InkWell(
+                      onTap: () async {
+                        final code = await countryPicker.showPicker(context: context);
+                        if (code != null) {
+                          setState(() {
+                            _selectedCountryCode = code;
+                          });
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        margin: const EdgeInsets.only(right: 8),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            right: BorderSide(color: Colors.grey.shade300),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            if (_selectedCountryCode != null) ...[
+                              _selectedCountryCode!.flagImage,
+                              const SizedBox(width: 6),
+                              Text(
+                                _selectedCountryCode!.dialCode,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ],
+                            const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
 
                     /// 🔍 TEXTFIELD
                     Expanded(

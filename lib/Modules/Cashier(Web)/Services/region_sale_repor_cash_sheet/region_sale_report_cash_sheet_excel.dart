@@ -347,21 +347,11 @@ class RegionSalesReportCashSheetExcelService {
     for (int i = 10; i < topHeaders.length; i++)
       sheetObject.setColWidth(i, 18); // Other columns
 
-    var fileBytes = excel.save();
-
-    if (fileBytes != null) {
-      if (kIsWeb) {
-        final blob = html.Blob(
-          [fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        html.AnchorElement(href: url)
-          ..setAttribute(
-              "download", "Region_Sales_Report_Cash_Sheet_$dateText.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
-      } else {
+    if (kIsWeb) {
+      excel.save(fileName: "Region_Sales_Report_Cash_Sheet_$dateText.xlsx");
+    } else {
+      var fileBytes = excel.save();
+      if (fileBytes != null) {
         final directory = await getApplicationDocumentsDirectory();
         final file = File(
           "${directory.path}/Region_Sales_Report_Cash_Sheet_$dateText.xlsx",
