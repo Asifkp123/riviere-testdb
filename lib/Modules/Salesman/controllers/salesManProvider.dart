@@ -2402,7 +2402,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query) async {
+      String fromWhere, String route, String regionId, String query)
+  async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
 

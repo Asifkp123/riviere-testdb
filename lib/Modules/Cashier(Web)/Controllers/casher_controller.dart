@@ -7897,13 +7897,16 @@ class CashierProvider with ChangeNotifier {
       return matchesName && matchesRoute && matchesDate;
     }).toList();
 
-    calculateTotals();
+    getCreditSettlementCardTotals();
     notifyListeners();
   }
 
-  void setDateFilter(DateTime? start, DateTime? end) {
+  void setDateFilter(DateTime? start, DateTime? end)async  {
+    final prefs = await SharedPreferences.getInstance();
+    final region = prefs.getString('regionId') ?? '';
     filterStartDate = start;
     filterEndDate = end;
+    getCreditSettlementReport(region);
     filterSettlements();
   }
 
@@ -7918,23 +7921,105 @@ class CashierProvider with ChangeNotifier {
 
   void clearFilters() {
     creditSearchController.clear();
-    filterStartDate = null;
-    filterEndDate = null;
+    // filterStartDate = null;
+    // filterEndDate = null;
+    final today = DateTime.now();
+    filterStartDate = DateTime(today.year, today.month, today.day);
+    filterEndDate = DateTime(today.year, today.month, today.day);
     filterSettlements();
-    calculateTotals(); // Add this line after clearing
+    getCreditSettlementCardTotals(); // Add this line after clearing
   }
-
+  void setDefaultTodayDateCredit() {
+    final today = DateTime.now();
+    filterStartDate = DateTime(today.year, today.month, today.day);
+    filterEndDate = DateTime(today.year, today.month, today.day);
+  }
+  // Future<void> getCreditSettlementReport(String regionId) async {
+  //   try {
+  //     isLoadingSettlements = true;
+  //     notifyListeners();
+  //
+  //     final snapshot = await db
+  //         .collection('CREDIT_SETTLEMENT')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('TYPE', isEqualTo: "SETTLED")
+  //         .orderBy('SETTLEMENT_DATE', descending: true)
+  //         .get();
+  //
+  //     creditSettlements = snapshot.docs.map((doc) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       return CreditSettlementModel(
+  //         id: doc.id,
+  //         salesmanId: data['STAFF_ID'] ?? '',
+  //         settlementDate: data['SETTLEMENT_DATE'] != null
+  //             ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
+  //             : DateTime.now(),
+  //         totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
+  //         receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
+  //         pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
+  //         addedByDate: data['ADDED_BY_DATE'] != null
+  //             ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
+  //             : DateTime.now(),
+  //         addedByName: data['ADDED_BY_NAME'] ?? '',
+  //         employeeId: data['EMPLOYEE_ID'] ?? '',
+  //         cashierId: data['CASHIER_ID'] ?? '',
+  //         cashierPhone: data['CASHIER_PHONE'] ?? '',
+  //         region: data['REGION'] ?? '',
+  //         regionId: data['REGION_ID'] ?? '',
+  //         salesmanName: data['STAFF_NAME'] ?? '',
+  //         salesmanRoute: data['STAFF_ROUTE'] ?? '',
+  //         staffType: data['STAFF_JOB_ROLE'] ?? '',
+  //         excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+  //       );
+  //     }).toList();
+  //
+  //     filteredSettlements = List.from(creditSettlements);
+  //     calculateTotals();
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error fetching credit settlements: $e');
+  //     creditSettlements = [];
+  //     filteredSettlements = [];
+  //   } finally {
+  //     isLoadingSettlements = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> getCreditSettlementReport(String regionId) async {
     try {
       isLoadingSettlements = true;
       notifyListeners();
 
-      final snapshot = await db
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      Query query = db
           .collection('CREDIT_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('TYPE', isEqualTo: "SETTLED")
-          .orderBy('SETTLEMENT_DATE', descending: true)
-          .get();
+          .where('TYPE', isEqualTo: "SETTLED");
+
+      if (filterStartDate != null && filterEndDate != null) {
+        DateTime start = DateTime(
+            filterStartDate!.year, filterStartDate!.month, filterStartDate!.day);
+        DateTime end = DateTime(filterEndDate!.year, filterEndDate!.month,
+            filterEndDate!.day, 23, 59, 59);
+
+        String startStr = formatter.format(start);
+        String endStr = formatter.format(end);
+
+        print("Querying from: $startStr to $endStr");
+
+        query = query
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+      } else {
+        print("No date filter applied - fetching all");
+      }
+
+      query = query.orderBy('ADDED_BY_DATE', descending: true);
+
+      final snapshot = await query.get();
+      print("Docs fetched: ${snapshot.docs.length}");
 
       creditSettlements = snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
@@ -7964,11 +8049,12 @@ class CashierProvider with ChangeNotifier {
       }).toList();
 
       filteredSettlements = List.from(creditSettlements);
-      calculateTotals();
+      getCreditSettlementCardTotals();
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, stack) {
       print('Error fetching credit settlements: $e');
+      print('Stack: $stack');
       creditSettlements = [];
       filteredSettlements = [];
     } finally {
@@ -7976,7 +8062,6 @@ class CashierProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   /// For selected Staff
   Future<void> getSelectedStaffCreditSettlementReport(String staffId) async {
     try {
@@ -7987,7 +8072,7 @@ class CashierProvider with ChangeNotifier {
           .collection('CREDIT_SETTLEMENT')
           .where('STAFF_ID', isEqualTo: staffId)
           .where('TYPE', isEqualTo: "SETTLED")
-          .orderBy('SETTLEMENT_DATE', descending: true)
+          .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
       creditSettlements = snapshot.docs.map((doc) {
@@ -8019,7 +8104,7 @@ class CashierProvider with ChangeNotifier {
       }).toList();
 
       filteredSettlements = List.from(creditSettlements);
-      calculateTotals();
+      getCreditSettlementCardTotals();
 
       notifyListeners();
     } catch (e) {
@@ -8101,6 +8186,76 @@ class CashierProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
+  Future<void> getCreditSettlementCardTotals({
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    try {
+      isLoadingSettlements = true;
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+      final cashierId = prefs.getString('userId') ?? "Unknown";
+      print("cashierId....................." + cashierId);
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      // Build base queries
+      Query creditQuery = db
+          .collection("CREDIT_SETTLEMENT")
+          .where('CASHIER_ID', isEqualTo: cashierId);
+
+      if (fromDate != null && toDate != null) {
+        DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        DateTime end =
+        DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+        String startStr = formatter.format(start);
+        String endStr = formatter.format(end);
+
+        print("Querying from: $startStr to $endStr");
+
+        creditQuery = creditQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+      } else {
+        print("No date filter applied - fetching all");
+      }
+
+
+      final results = await Future.wait([
+        creditQuery.aggregate(sum('PENDING_AMOUNT')).get(),
+        creditQuery.aggregate(sum('CASH_RECEIVED')).get(),
+      ]);
+
+      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+      final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+
+      double creditAmt = totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0.0;
+      double settleAmt = totalSettledQuery.getSum('CASH_RECEIVED') ?? 0.0;
+
+      // Card 1 - Total Credit Amount
+      totalCreditAmount = creditAmt;
+
+      // Card 2 - Amount Paid
+      totalReceivedAmount = settleAmt;
+
+      // Card 3 - Total Credit Balance (last card)
+      totalPendingAmount = creditAmt;
+
+      print(totalPendingAmount.toString() + ' FIJRNFJRRNF ');
+    } catch (e) {
+      print('Error in getCardTotals: $e');
+      totalCreditAmount = 0.0;
+      totalReceivedAmount = 0.0;
+      totalPendingAmount = 0.0;
+    } finally {
+      isLoadingSettlements = false;
+      notifyListeners();
+    }
+  }
+
+
 
 //   Future<void> downloadFilteredSettlementsAsPDF() async {
 //   final pdf = pw.Document();
@@ -8526,8 +8681,7 @@ class CashierProvider with ChangeNotifier {
     double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
     double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
     double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-    double totalShortageTaken =
-        totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+    double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
     excessAmountSub = totalExcessAmount - totalShortageTaken;
     dbExcessAmount = totalExcessAmount - totalShortageTaken;
     print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
@@ -15301,18 +15455,18 @@ class CashierProvider with ChangeNotifier {
     }
 
     _currentPage = 1;
-    calculateTotals();
+    getCreditSettlementCardTotals();
     notifyListeners();
   }
 
   void clearFiltersForCredit() {
     creditSearchController.clear();
-    filterStartDate = null;
-    filterEndDate = null;
+    // filterStartDate = null;
+    // filterEndDate = null;
     selectedRouteNo = "Select Route";
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
-    calculateTotals();
+    getCreditSettlementCardTotals();
     notifyListeners();
   }
 
@@ -19018,7 +19172,7 @@ class CashierProvider with ChangeNotifier {
     try {
       DateTime targetDate = startCashierTransferDate ?? DateTime.now();
       DateTime startDate =
-          DateTime(targetDate.year, targetDate.month, targetDate.day);
+      DateTime(targetDate.year, targetDate.month, targetDate.day);
       DateTime endDate = DateTime(
         endCashierTransferDate!.year,
         endCashierTransferDate!.month,
@@ -19028,13 +19182,17 @@ class CashierProvider with ChangeNotifier {
         59,
         999,
       );
+
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      String startDateStr = formatter.format(startDate);
+      String endDateStr = formatter.format(endDate);
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
           .orderBy('ADDED_DATE', descending: true)
           .get();
 
