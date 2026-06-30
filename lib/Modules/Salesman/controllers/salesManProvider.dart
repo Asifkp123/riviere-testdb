@@ -54,6 +54,8 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController depositTextController = TextEditingController();
   TextEditingController facilityTextController = TextEditingController();
   TextEditingController lostTextController = TextEditingController();
+  TextEditingController otherCancelReasonController = TextEditingController();
+  TextEditingController otherUnavailableReasonController = TextEditingController();
   List<String> generateSearchKeywords(
     String name,
     String phone,
@@ -567,6 +569,8 @@ class SalesManProvider extends ChangeNotifier {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
+    otherCancelReasonController.dispose();
+    otherUnavailableReasonController.dispose();
     super.dispose();
   }
 
@@ -675,8 +679,24 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  String selectedCancelReason = "";
-  String unAvailableReason = "";
+  String _selectedCancelReason = "";
+  String get selectedCancelReason => _selectedCancelReason;
+  set selectedCancelReason(String value) {
+    _selectedCancelReason = value;
+    if (value != 'Other Reason') {
+      otherCancelReasonController.clear();
+    }
+  }
+
+  String _unAvailableReason = "";
+  String get unAvailableReason => _unAvailableReason;
+  set unAvailableReason(String value) {
+    _unAvailableReason = value;
+    if (value != 'Other Reason') {
+      otherUnavailableReasonController.clear();
+    }
+  }
+
   void selectedUnavailableReason(String value) {
     unAvailableReason = value;
     notifyListeners();
@@ -700,6 +720,18 @@ class SalesManProvider extends ChangeNotifier {
     HashMap<String, Object> cancelMap = HashMap();
     HashMap<String, Object> phoneOrderMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
+    String finalReason = "";
+    if (cancellationTye == "Cancelled") {
+      finalReason = (selectedCancelReason == 'Other Reason' &&
+              otherCancelReasonController.text.trim().isNotEmpty)
+          ? otherCancelReasonController.text.trim()
+          : selectedCancelReason;
+    } else {
+      finalReason = (unAvailableReason == 'Other Reason' &&
+              otherUnavailableReasonController.text.trim().isNotEmpty)
+          ? otherUnavailableReasonController.text.trim()
+          : unAvailableReason;
+    }
     final cancelMapForCustomerCare = {
       'BILL_ID': "${customerData.route}_$key",
       'CUSTOMER_ID': customerData.customerId,
@@ -715,12 +747,8 @@ class SalesManProvider extends ChangeNotifier {
       'ROUTE': customerData.route,
       'CANCELLATION_TYPE': cancellationTye,
       'RESPONSE_STATUS': "PENDING",
-      'REASON': cancellationTye == "Cancelled"
-          ? selectedCancelReason
-          : unAvailableReason,
-      'CANCELLATION_REASON': cancellationTye == "Cancelled"
-          ? selectedCancelReason
-          : unAvailableReason,
+      'REASON': finalReason,
+      'CANCELLATION_REASON': finalReason,
       'ADDED_BY_NAME': userData["userName"] ?? "",
       'ADDED_BY_ID': userData["userId"] ?? "",
       'ADDED_BY_PHONE': userData["phoneNumber"] ?? "",
@@ -814,17 +842,10 @@ class SalesManProvider extends ChangeNotifier {
     phoneOrderMap["CANCELLED_DATE_MILLIS"] =
         DateTime.now().microsecondsSinceEpoch;
     phoneOrderMap["CALLED_STATUS"] = "Pending";
-    if (cancellationTye == "Cancelled") {
-      cancelMap["REASON"] = selectedCancelReason;
-      cancelMap["CANCELLATION_REASON"] = selectedCancelReason;
-      phoneOrderMap["REASON"] = selectedCancelReason;
-      phoneOrderMap["CANCELLATION_REASON"] = selectedCancelReason;
-    } else {
-      cancelMap["REASON"] = unAvailableReason;
-      cancelMap["CANCELLATION_REASON"] = unAvailableReason;
-      phoneOrderMap["REASON"] = unAvailableReason;
-      phoneOrderMap["CANCELLATION_REASON"] = unAvailableReason;
-    }
+    cancelMap["REASON"] = finalReason;
+    cancelMap["CANCELLATION_REASON"] = finalReason;
+    phoneOrderMap["REASON"] = finalReason;
+    phoneOrderMap["CANCELLATION_REASON"] = finalReason;
     cancelMap["DELIVERY_STATUS"] = "PENDING";
 
     cancelMap["DSR_BOTTLES"] = customerData.dsrBottles;
@@ -926,9 +947,7 @@ class SalesManProvider extends ChangeNotifier {
       'BUILDING_NUMBER': customerData.buildingNumber,
       'ROOM': customerData.roomNumber,
       'SERVICE_DAY': customerData.serviceDay,
-      'CANCELLED_REASON': cancellationTye == "Cancelled"
-          ? selectedCancelReason
-          : unAvailableReason,
+      'CANCELLED_REASON': finalReason,
       'CANCELLED_STAFF':
           (userData["userName"] != null && userData["userName"]!.isNotEmpty)
               ? userData["userName"]!
@@ -952,37 +971,20 @@ class SalesManProvider extends ChangeNotifier {
         .set(cancelledDsrMap);
 
     notifyListeners();
-    if (cancellationTye == "Cancelled") {
-      db
-          .collection("CUSTOMERS")
-          .doc(customerData.customerId)
-          .collection("DSR_REMARKS")
-          .doc(DateTime.now().microsecondsSinceEpoch.toString())
-          .set({
-        "REMARKS": selectedCancelReason,
-        "CANCELLED_USER_TYPE": "Salesman",
-        "CANCELLED_USER": userData["userName"],
-        "CANCELLED_USER_PHONE": userData["phoneNumber"],
-        "CANCELLED_USER_DESIGNATION": userData["job_role"],
-        "CANCELLED_DATE": DateTime.now(),
-        "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
-      }, SetOptions(merge: true));
-    } else {
-      db
-          .collection("CUSTOMERS")
-          .doc(customerData.customerId)
-          .collection("DSR_REMARKS")
-          .doc(DateTime.now().microsecondsSinceEpoch.toString())
-          .set({
-        "REMARKS": unAvailableReason,
-        "CANCELLED_USER_TYPE": "Salesman",
-        "CANCELLED_USER": userData["userName"],
-        "CANCELLED_USER_PHONE": userData["phoneNumber"],
-        "CANCELLED_USER_DESIGNATION": userData["job_role"],
-        "CANCELLED_DATE": DateTime.now(),
-        "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
-      }, SetOptions(merge: true));
-    }
+    db
+        .collection("CUSTOMERS")
+        .doc(customerData.customerId)
+        .collection("DSR_REMARKS")
+        .doc(DateTime.now().microsecondsSinceEpoch.toString())
+        .set({
+      "REMARKS": finalReason,
+      "CANCELLED_USER_TYPE": "Salesman",
+      "CANCELLED_USER": userData["userName"],
+      "CANCELLED_USER_PHONE": userData["phoneNumber"],
+      "CANCELLED_USER_DESIGNATION": userData["job_role"],
+      "CANCELLED_DATE": DateTime.now(),
+      "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
+    }, SetOptions(merge: true));
     log("Customer remarks added successfully ${customerData.customerId}");
   }
 
@@ -16157,28 +16159,85 @@ print("routeForStockCalculation");
             dateStr = createdAt.trim();
           }
         }
+        // bool shouldAdd = false;
+        // if (status == "Pending") {
+        //   // Pending tasks should be shown regardless of date to ensure overdue/drifted tasks are never missed,
+        //   // but we should filter out future tasks whose EFFECTIVE_DATE is strictly after today.
+        //   bool isFuture = false;
+        //   if (data['EFFECTIVE_DATE'] != null) {
+        //     DateTime effDate;
+        //     if (data['EFFECTIVE_DATE'] is Timestamp) {
+        //       effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
+        //     } else if (data['EFFECTIVE_DATE'] is String) {
+        //       effDate = DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
+        //     } else {
+        //       effDate = DateTime.now();
+        //     }
+        //     DateTime now = DateTime.now();
+        //     DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+        //     if (effDate.isAfter(endOfToday)) {
+        //       isFuture = true;
+        //     }
+        //   }
+        //   shouldAdd = !isFuture;
+        // }
         bool shouldAdd = false;
-        if (status == "Pending") {
-          // Pending tasks should be shown regardless of date to ensure overdue/drifted tasks are never missed,
-          // but we should filter out future tasks whose EFFECTIVE_DATE is strictly after today.
-          bool isFuture = false;
-          if (data['EFFECTIVE_DATE'] != null) {
-            DateTime effDate;
-            if (data['EFFECTIVE_DATE'] is Timestamp) {
-              effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
-            } else if (data['EFFECTIVE_DATE'] is String) {
-              effDate = DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
-            } else {
-              effDate = DateTime.now();
-            }
-            DateTime now = DateTime.now();
-            DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-            if (effDate.isAfter(endOfToday)) {
-              isFuture = true;
-            }
+
+        // For Pending status, prefer EFFECTIVE_DATE if present; otherwise fall back to dateStr.
+        String? effectiveDateStr;
+        if (status == "Pending" && data['EFFECTIVE_DATE'] != null) {
+          var effRaw = data['EFFECTIVE_DATE'];
+          if (effRaw is Timestamp) {
+            effectiveDateStr = DateFormat('yyyy-MM-dd').format(effRaw.toDate());
+          } else if (effRaw is String && effRaw.trim().isNotEmpty) {
+            effectiveDateStr = effRaw.trim();
           }
-          shouldAdd = !isFuture;
-        } else {
+        }
+
+        String? compareDateStr = effectiveDateStr ?? dateStr;
+
+        // Parse compareDateStr, supporting both dd-MM-yyyy and yyyy-MM-dd formats.
+        DateTime? docDate;
+        if (compareDateStr != null &&
+            compareDateStr.isNotEmpty &&
+            compareDateStr != 'null') {
+          try {
+            if (compareDateStr.contains('-')) {
+              List<String> parts = compareDateStr.split('-');
+              if (parts.length == 3) {
+                if (parts[0].length == 4) {
+                  docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                      int.parse(parts[2]));
+                } else if (parts[2].length == 4) {
+                  docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                      int.parse(parts[0]));
+                }
+              }
+            } else if (compareDateStr.contains('/')) {
+              List<String> parts = compareDateStr.split('/');
+              if (parts.length == 3) {
+                if (parts[0].length == 4) {
+                  docDate = DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                      int.parse(parts[2]));
+                } else if (parts[2].length == 4) {
+                  docDate = DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                      int.parse(parts[0]));
+                }
+              }
+            }
+            docDate ??= DateTime.tryParse(compareDateStr);
+          } catch (_) {}
+        }
+
+        DateTime? today = DateTime.tryParse(todayDate);
+        if (docDate != null && today != null) {
+          if (docDate.year == today.year &&
+              docDate.month == today.month &&
+              docDate.day == today.day) {
+            shouldAdd = true;
+          }
+        }
+        else {
           // For Rescheduled or other statuses, filter by dateStr matching todayDate
           // Support both dd-MM-yyyy and yyyy-MM-dd formats by parsing them safely
           DateTime? docDate;
@@ -16377,6 +16436,9 @@ print("routeForStockCalculation");
   Future<void> fetchCompletedAssignedTasks(String regionId, String routeNumber,
       String fromWhere, String userId) async {
     completedAssignedTasksList.clear();
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot;
 
@@ -16398,6 +16460,8 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
     } else {
       querySnapshot = await db
@@ -16422,6 +16486,8 @@ print("routeForStockCalculation");
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
           .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
     }
 
@@ -16450,6 +16516,8 @@ print("routeForStockCalculation");
         .where("REGION_ID", isEqualTo: regionId)
         .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
         .where("CALLED_STATUS", isEqualTo: "Completed")
+        .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
         .get();
 
     if (replacementSnapshot.docs.isNotEmpty) {

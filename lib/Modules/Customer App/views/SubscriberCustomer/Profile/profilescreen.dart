@@ -1596,11 +1596,11 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                       customerId: custId!),
                                                   context);
                                             } else {
-                                              if (val.customer.serviceDay
-                                                  .toLowerCase()
-                                                  .contains(DateFormat('EEEE')
-                                                      .format(DateTime.now())
-                                                      .toLowerCase())) {
+                                              // if (val.customer.serviceDay
+                                              //     .toLowerCase()
+                                              //     .contains(DateFormat('EEEE')
+                                              //         .format(DateTime.now())
+                                              //         .toLowerCase())) {
                                                 val.clearCancellationState();
                                                 final result = await val
                                                     .hasCancelledTodaysDelivery();
@@ -1621,17 +1621,17 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                               "",
                                                     ),
                                                     context);
-                                              } else {
-                                                ScaffoldMessenger.of(context)
-                                                    .showSnackBar(
-                                                  const SnackBar(
-                                                    backgroundColor: Colors.red,
-                                                    content: Text(
-                                                        "Today is not a scheduled service day."),
-                                                  ),
-                                                );
-                                                return;
-                                              }
+                                              // } else {
+                                              //   ScaffoldMessenger.of(context)
+                                              //       .showSnackBar(
+                                              //     const SnackBar(
+                                              //       backgroundColor: Colors.red,
+                                              //       content: Text(
+                                              //           "Today is not a scheduled service day."),
+                                              //     ),
+                                              //   );
+                                              //   return;
+                                              // }
                                             }
                                           } catch (e) {
                                             debugPrint("Error: $e");
