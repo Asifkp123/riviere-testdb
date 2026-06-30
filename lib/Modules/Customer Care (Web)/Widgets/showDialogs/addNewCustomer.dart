@@ -3642,7 +3642,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                       await log
                                                           .addNewCustomerForCC(
                                                         context,
-                                                        "",
+                                                        log.selectedCustomerIDForNewStructure,
                                                         "",
                                                         salesPro
                                                             .existingAccessoriesList,

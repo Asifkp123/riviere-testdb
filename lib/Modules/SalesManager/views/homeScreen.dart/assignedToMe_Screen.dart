@@ -261,6 +261,8 @@ print("assssssssssssssssssssss");
                                   ],
                                 ),
                               ),
+
+
                               if ((task.callType == "SHIFT_LOCATION" ||
                                       task.callType == "NEW_CONNECTION" ||
                                       task.callType == "ENQUIRY" ||
@@ -310,16 +312,18 @@ print("assssssssssssssssssssss");
                                           prefs.getString('job_role') ?? '';
 
                                       final Future<dynamic> fetchFuture;
-                                      if (task.callType == "NEW_CONNECTION") {
-                                        String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
-                                            ? task.customerId
-                                            : task.id;
-                                        fetchFuture = provider
-                                            .getCustomerDetailsFromCustomers(targetId);
-                                      } else {
-                                        fetchFuture = provider
-                                            .getCustomerDetailsFromEnquiries(task.id);
-                                      }
+                                       if (task.callType == "NEW_CONNECTION" ||
+                                           task.callType == "EXISTING CUSTOMER" ||
+                                           task.callType == "EXISTING_CUSTOMER") {
+                                         String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
+                                             ? task.customerId
+                                             : task.id;
+                                         fetchFuture = provider
+                                             .getCustomerDetailsFromCustomers(targetId);
+                                       } else {
+                                         fetchFuture = provider
+                                             .getCustomerDetailsFromEnquiries(task.id);
+                                       }
 
                                       fetchFuture.then((customerDetailsModel) {
                                         Navigator.pop(context); // Dismiss loader
@@ -410,6 +414,7 @@ print("assssssssssssssssssssss");
                                   fontSize: 12,
                                 ),
                               ),
+
                             ],
                           ),
 
@@ -546,7 +551,9 @@ print("assssssssssssssssssssss");
 
                           // Date and Time (shown for all task types)
                           Row(
+
                             children: [
+
                               Text(
                                 task.formattedDate,
                                 style: GoogleFonts.inter(
