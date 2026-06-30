@@ -2454,7 +2454,7 @@ class SalesManProvider extends ChangeNotifier {
 
           customerList.add(customerModel);
         } catch (e, st) {
-          debugPrint('Error parsing customer data: $e, StackTrace: $st');
+          debugPrint('Error parsing customer datasssss: $e, StackTrace: $st');
         }
       }
       return customerList;
@@ -4168,7 +4168,7 @@ class SalesManProvider extends ChangeNotifier {
 
           return customerModel;
         } catch (e) {
-          print("Error parsing customer data: ${e.toString()}");
+          print("Error parsing customer data11111: ${e.toString()}");
           return null;
         }
       } else {
