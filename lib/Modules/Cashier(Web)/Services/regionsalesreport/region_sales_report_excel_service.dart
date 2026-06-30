@@ -10,6 +10,7 @@ class RegionSalesReportExcelService {
     required List<String> focHeaders,
     required List<String> productHeaders,
     required List<Map<String, dynamic>> dataRows,
+    required List<Map<String, dynamic>> executiveRows,
     required Map<String, double> columnTotals,
   }) async {
     try {
@@ -391,69 +392,9 @@ class RegionSalesReportExcelService {
       }
 
       // Add Executive Staff Rows at the end of the table with aggregated data
-      final Map<String, Map<String, dynamic>> executiveAggregates = {};
-      for (var row in dataRows) {
-        final String name = row['name']?.toString().trim() ?? '';
-        if (name.isEmpty) continue;
-        if (!executiveAggregates.containsKey(name)) {
-          executiveAggregates[name] = {
-            'name': name,
-            'DEPOSIT_QTY': 0.0,
-            'DEPOSIT_AMNT': 0.0,
-            'LOSS_QTY': 0.0,
-            'LOSS_AMNT': 0.0,
-            'TOTAL_SALES': 0.0,
-          };
-          for (var h in priceHeaders) {
-            executiveAggregates[name]!['${h}_QTY'] = 0.0;
-            executiveAggregates[name]!['${h}_AMT'] = 0.0;
-          }
-          for (var h in couponHeaders) {
-            executiveAggregates[name]!['${h}_QTY'] = 0.0;
-            executiveAggregates[name]!['${h}_AMT'] = 0.0;
-          }
-          for (var h in focHeaders) executiveAggregates[name]![h] = 0.0;
-          for (var h in couponBookHeaders) {
-            executiveAggregates[name]!['${h}_QTY'] = 0.0;
-            executiveAggregates[name]!['${h}_AMT'] = 0.0;
-          }
-          for (var h in productHeaders) {
-            executiveAggregates[name]!['${h}_QTY'] = 0.0;
-            executiveAggregates[name]!['${h}_AMT'] = 0.0;
-          }
-        }
-        final agg = executiveAggregates[name]!;
-        for (var h in priceHeaders) {
-          agg['${h}_QTY'] = (agg['${h}_QTY'] as double) + ((row['${h}_QTY'] ?? 0.0) as num).toDouble();
-          agg['${h}_AMT'] = (agg['${h}_AMT'] as double) + ((row['${h}_AMT'] ?? 0.0) as num).toDouble();
-        }
-        for (var h in couponHeaders) {
-          agg['${h}_QTY'] = (agg['${h}_QTY'] as double) + ((row['${h}_QTY'] ?? 0.0) as num).toDouble();
-          agg['${h}_AMT'] = (agg['${h}_AMT'] as double) + ((row['${h}_AMT'] ?? 0.0) as num).toDouble();
-        }
-        for (var h in focHeaders) {
-          agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-        }
-        for (var h in couponBookHeaders) {
-          agg['${h}_QTY'] = (agg['${h}_QTY'] as double) + ((row['${h}_QTY'] ?? 0.0) as num).toDouble();
-          agg['${h}_AMT'] = (agg['${h}_AMT'] as double) + ((row['${h}_AMT'] ?? 0.0) as num).toDouble();
-        }
-        for (var h in productHeaders) {
-          agg['${h}_QTY'] = (agg['${h}_QTY'] as double) + ((row['${h}_QTY'] ?? 0.0) as num).toDouble();
-          agg['${h}_AMT'] = (agg['${h}_AMT'] as double) + ((row['${h}_AMT'] ?? 0.0) as num).toDouble();
-        }
-        final fixedKeys = [
-          'DEPOSIT_QTY', 'DEPOSIT_AMNT', 'LOSS_QTY', 'LOSS_AMNT', 'TOTAL_SALES'
-        ];
-        for (var key in fixedKeys) {
-          agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
-        }
-      }
-
       int globalSlNo = dataRows.length + 1;
-      final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
-      for (var name in sortedExecutiveNames) {
-        final agg = executiveAggregates[name]!;
+      for (var agg in executiveRows) {
+        final String name = agg['name']?.toString().trim() ?? '';
         int currentCol = 0;
 
         // SL NO
@@ -699,17 +640,7 @@ class RegionSalesReportExcelService {
       }
 
       // ================= SAVE FILE =================
-      final fileBytes = excel.save();
-      if (fileBytes == null) return;
-
-      final blob = html.Blob([fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      html.AnchorElement(href: url)
-        ..setAttribute("download",
-            "Region_Sales_Report_${dateText.replaceAll('/', '-')}.xlsx")
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      excel.save(fileName: "Region_Sales_Report_${dateText.replaceAll('/', '-')}.xlsx");
     } catch (e) {
       print("Error generating Region Excel: $e");
     }

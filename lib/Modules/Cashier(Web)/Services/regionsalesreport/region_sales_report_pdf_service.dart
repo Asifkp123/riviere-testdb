@@ -10,6 +10,7 @@ class RegionSalesReportPdfService {
     required List<String> couponBookHeaders,
     required List<String> focHeaders,
     required List<Map<String, dynamic>> dataRows,
+    required List<Map<String, dynamic>> executiveRows,
     required Map<String, double> columnTotals,
   }) async {
     final pdf = pw.Document();
@@ -303,59 +304,8 @@ class RegionSalesReportPdfService {
                   }
 
                   // 2. Executive Rows with aggregated data
-                  final Map<String, Map<String, dynamic>> executiveAggregates = {};
-                  for (var row in dataRows) {
-                    final String name = row['name']?.toString().trim() ?? '';
-                    if (name.isEmpty) continue;
-                    if (!executiveAggregates.containsKey(name)) {
-                      executiveAggregates[name] = {
-                        'name': name,
-                        'DEPOSIT_QTY': 0.0,
-                        'DEPOSIT_AMNT': 0.0,
-                        'LOSS_QTY': 0.0,
-                        'LOSS_AMNT': 0.0,
-                        'COOLER_QTY': 0.0,
-                        'COOLER_AMNT': 0.0,
-                        'PUMP_AMNT': 0.0,
-                        'DISPENSER_AMNT': 0.0,
-                        'PET_TISSUE_AMNT': 0.0,
-                        'TOTAL_SALES': 0.0,
-                      };
-                      for (var h in priceHeaders) executiveAggregates[name]![h] = 0.0;
-                      for (var h in couponHeaders) executiveAggregates[name]![h] = 0.0;
-                      for (var h in focHeaders) executiveAggregates[name]![h] = 0.0;
-                      for (var h in couponBookHeaders) executiveAggregates[name]![h] = 0.0;
-                    }
-                    final agg = executiveAggregates[name]!;
-
-                    // Aggregate dynamic header values
-                    for (var h in priceHeaders) {
-                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-                    }
-                    for (var h in couponHeaders) {
-                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-                    }
-                    for (var h in focHeaders) {
-                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-                    }
-                    for (var h in couponBookHeaders) {
-                      agg[h] = (agg[h] as double) + ((row[h] ?? 0.0) as num).toDouble();
-                    }
-
-                    // Aggregate fixed keys
-                    final fixedKeys = [
-                      'DEPOSIT_QTY', 'DEPOSIT_AMNT', 'LOSS_QTY', 'LOSS_AMNT',
-                      'COOLER_QTY', 'COOLER_AMNT', 'PUMP_AMNT', 'DISPENSER_AMNT',
-                      'PET_TISSUE_AMNT', 'TOTAL_SALES'
-                    ];
-                    for (var key in fixedKeys) {
-                      agg[key] = (agg[key] as double) + ((row[key] ?? 0.0) as num).toDouble();
-                    }
-                  }
-
-                  final List<String> sortedExecutiveNames = executiveAggregates.keys.toList()..sort();
-                  for (var name in sortedExecutiveNames) {
-                    final agg = executiveAggregates[name]!;
+                  for (var agg in executiveRows) {
+                    final String name = agg['name']?.toString().trim() ?? '';
                     rows.add(
                       pw.TableRow(
                         children: [
