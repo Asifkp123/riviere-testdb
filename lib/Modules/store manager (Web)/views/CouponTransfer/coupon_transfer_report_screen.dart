@@ -78,22 +78,26 @@ class CouponTransferReportScreen extends StatelessWidget {
 
   Widget _buildExportActions(StoreManagerWebProvider provider,      BuildContext context
       ) {
+    print("clicking here");
     final String formattedDate;
     if (provider.reportStartDate != null && provider.reportEndDate != null) {
       formattedDate = "${DateFormat("dd-MM-yyyy").format(provider.reportStartDate!)} to ${DateFormat("dd-MM-yyyy").format(provider.reportEndDate!)}";
     } else {
       formattedDate = DateFormat("dd-MM-yyyy").format(DateTime.now());
     }
+    final bool isGeneratingExport = provider.isGeneratingExport;
     return Row(
       children: [
         _ActionButton(
           iconPath: "assets/images/vscode-icons_file-type-pdf2.png",
-          onTap: () => provider.generateCouponDistributionPDF(regionId, formattedDate,),
+          isLoading: provider.isGeneratingPdf,
+          onTap: isGeneratingExport ? () {} : () => provider.generateCouponDistributionPDF(regionId, formattedDate,),
         ),
         const SizedBox(width: 15),
         _ActionButton(
           iconPath: "assets/images/vscode-icons_file-type-excel.png",
-          onTap: () => provider.generateCouponDistributionExcel(regionId, formattedDate),
+          isLoading: provider.isGeneratingExcel,
+          onTap: isGeneratingExport ? () {} : () => provider.generateCouponDistributionExcel(regionId, formattedDate),
         ),
       ],
     );
@@ -576,12 +580,17 @@ class _LabelText extends StatelessWidget {
 class _ActionButton extends StatelessWidget {
   final String iconPath;
   final VoidCallback onTap;
-  const _ActionButton({required this.iconPath, required this.onTap});
+  final bool isLoading;
+  const _ActionButton({
+    required this.iconPath,
+    required this.onTap,
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: isLoading ? null : onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
         width: 44,
@@ -596,7 +605,15 @@ class _ActionButton extends StatelessWidget {
                 offset: const Offset(0, 2))
           ],
         ),
-        child: Center(child: Image.asset(iconPath, scale: 4)),
+        child: Center(
+          child: isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Image.asset(iconPath, scale: 4),
+        ),
       ),
     );
   }

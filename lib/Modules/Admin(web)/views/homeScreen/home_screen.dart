@@ -64,6 +64,7 @@ class HomeScreenForAdmin extends StatefulWidget {
 
 class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   late List<Widget> sections;
+  String? _previousRouteId;
 
   @override
   void initState() {
@@ -134,6 +135,10 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     AdminProvider adminProvider,
     AdminWebProvider adminWebProvider,
   ) {
+    if (sidebarProvider.selectedIndex != 4 || sidebarProvider.routeSubIndex != 1) {
+      _previousRouteId = null;
+    }
+
     switch (sidebarProvider.selectedIndex) {
       case 0:
         if (sidebarProvider.showEnquiryDetail == true) {
@@ -238,16 +243,19 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             sidebarProvider.selectedRoute != null) {
           return Builder(
             builder: (ctx) {
-              // Clear date filters when route changes
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                final salesManagerProvider =
-                Provider.of<SalesManagerMainProvider>(
-                  ctx,
-                  listen: false,
-                );
-                salesManagerProvider.setRouteSelectedFromDate(null);
-                salesManagerProvider.setRouteSelectedToDate(null);
-              });
+              final currentRouteId = sidebarProvider.selectedRoute!.routID;
+              if (_previousRouteId != currentRouteId) {
+                _previousRouteId = currentRouteId;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  final salesManagerProvider =
+                      Provider.of<SalesManagerMainProvider>(
+                    ctx,
+                    listen: false,
+                  );
+                  salesManagerProvider.setRouteSelectedFromDate(null);
+                  salesManagerProvider.setRouteSelectedToDate(null);
+                });
+              }
 
               return RouteDetailScreenForAdmin(
                 routeId: sidebarProvider.selectedRoute!.routID,

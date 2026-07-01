@@ -18719,6 +18719,9 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<Map<String, dynamic>> allReportData = [];
   List<Map<String, dynamic>> filteredReportData = [];
   bool isLoadingReport = false;
+  bool isGeneratingPdf = false;
+  bool isGeneratingExcel = false;
+  bool get isGeneratingExport => isGeneratingPdf || isGeneratingExcel;
   void selectReportDate(DateTime date) {
     selectedReportDate = date;
     notifyListeners();
@@ -18960,147 +18963,518 @@ class StoreManagerWebProvider with ChangeNotifier {
     return 'No Date';
   }
 
+  Future<List<Map<String, dynamic>>> _getCouponDistributionReportData(
+      String regionId) async {
+    DateTime startDate = reportStartDate ?? DateTime.now();
+    DateTime endDate = reportEndDate ?? startDate;
+
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+    DateTime yesterdayStartDateTime =
+    startDate.subtract(const Duration(days: 1));
+    DateTime yesterdayEndDateTime = endDate.subtract(const Duration(days: 1));
+    final yesterdayStart =
+        "${yesterdayStartDateTime.year}-${yesterdayStartDateTime.month.toString().padLeft(2, '0')}-${yesterdayStartDateTime.day.toString().padLeft(2, '0')} 00:00:00";
+    final yesterdayEnd =
+        "${yesterdayEndDateTime.year}-${yesterdayEndDateTime.month.toString().padLeft(2, '0')}-${yesterdayEndDateTime.day.toString().padLeft(2, '0')} 23:59:59";
+
+
+    // 1. Fetch Coupon IDs and Names
+    Map<String, String> couponIdToName = {};
+    try {
+      final couponsQuery =
+      await FirebaseFirestore.instance.collection('COUPONS').get();
+      for (var doc in couponsQuery.docs) {
+        final name = doc.data()['NAME']?.toString() ??
+            doc.data()['COUPON_NAME']?.toString() ??
+            'Unknown';
+        couponIdToName[doc.id] = name;
+      }
+    } catch (e) {
+      print("Error fetching COUPONS: $e");
+    }
+
+    // 2. Fetch Warehouse Products for Closing Stock
+    Map<String, String> productToCouponId = {};
+    Map<String, int> closingStock = {}; // couponId -> stock count
+    try {
+      final warehouseStockQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+
+          .limit(1)
+          .get();
+
+
+      if (warehouseStockQuery.docs.isNotEmpty) {
+        final productsSnapshot = await warehouseStockQuery.docs.first.reference
+            .collection('PRODUCTS')
+            .get();
+        for (var doc in productsSnapshot.docs) {
+          final data = doc.data();
+          final couponId = data['COUPON_ID']?.toString() ?? '';
+          if (couponId.isNotEmpty) {
+            final productId = data['PRODUCT_ID']?.toString() ?? doc.id;
+            productToCouponId[productId] = couponId;
+            final name = data['NAME']?.toString() ??
+                data['PRODUCT_NAME']?.toString() ??
+                'Unknown';
+            if (!couponIdToName.containsKey(couponId)) {
+              couponIdToName[couponId] = name;
+            }
+            closingStock[couponId] = (data['STOCK'] as num?)?.toInt() ?? 0;
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching Warehouse stock: $e");
+    }
+
+    // 3. Fetch Route + Sales Executive Stocks (In Hand)
+    Map<String, int> routeExeInHand = {}; // couponId -> stock count
+    Map<String, int> cashierInHand = {}; // couponId -> stock count (filled from approved transfers)
+    try {
+      final routeExeStocksQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TYPE_NAME', whereIn: ['Sales Executive', 'Route'])
+          .get();
+
+
+      for (var stockDoc in routeExeStocksQuery.docs) {
+        try {
+          final prodSnapshot =
+          await stockDoc.reference.collection('PRODUCTS').get();
+          print("STEP 3 -> stockDoc ${stockDoc.id} PRODUCTS count: ${prodSnapshot.docs.length}");
+          for (var pDoc in prodSnapshot.docs) {
+            final pData = pDoc.data();
+            final couponId = pData['COUPON_ID']?.toString() ?? '';
+            if (couponId.isNotEmpty) {
+              final stock = (pData['STOCK'] as num?)?.toInt() ?? 0;
+              routeExeInHand[couponId] =
+                  (routeExeInHand[couponId] ?? 0) + stock;
+            }
+          }
+        } catch (pe) {
+          print(
+              "Error fetching sub-products for stock doc ${stockDoc.id}: $pe");
+        }
+      }
+    } catch (e) {
+      print("Error fetching Route/Exe stocks: $e");
+    }
+
+    // 4. Fetch Yesterday's Sold Quantity
+    Map<String, int> soldQuantity = {}; // couponId -> quantity
+    try {
+      final billsSnapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'COMPLETED')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: yesterdayStart)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: yesterdayEnd)
+          .get();
+      for (var doc in billsSnapshot.docs) {
+        final couponData = doc.data()['COUPON_DATA'];
+        if (couponData is Map) {
+          couponData.forEach((key, val) {
+            if (val is Map) {
+              final name = val['NAME']?.toString() ?? '';
+              final qty = (val['QUANTITY'] as num?)?.toInt() ?? 0;
+              String? matchedCouponId;
+              couponIdToName.forEach((cId, cName) {
+                if (cName.toLowerCase().trim() == name.toLowerCase().trim()) {
+                  matchedCouponId = cId;
+                }
+              });
+              if (matchedCouponId != null) {
+                soldQuantity[matchedCouponId!] =
+                    (soldQuantity[matchedCouponId!] ?? 0) + qty;
+              }
+            }
+          });
+        }
+        final couponDetails = doc.data()['COUPON_DETAILS'];
+        if (couponDetails is List) {
+          for (var entry in couponDetails) {
+            if (entry is Map) {
+              final name = entry['coupon_name']?.toString() ?? '';
+              final qty = (entry['redeemed_count'] ?? 0) as num;
+              String? matchedCouponId;
+              couponIdToName.forEach((cId, cName) {
+                if (cName.toLowerCase().trim() == name.toLowerCase().trim()) {
+                  matchedCouponId = cId;
+                }
+              });
+              if (matchedCouponId != null) {
+                soldQuantity[matchedCouponId!] =
+                    (soldQuantity[matchedCouponId!] ?? 0) + qty.toInt();
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching Yesterday's bills/sales: $e");
+    }
+
+    // 5a. Opening Stock — pure Inventory In totals (warehouse receipts up to yesterday)
+    Map<String, int> inventoryInMap = {};
+    try {
+      final inventoryInSnapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON')
+          .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayStart)
+          .where('ADDED_DATE', isLessThanOrEqualTo: yesterdayEnd)
+          .get();
+
+
+      for (var doc in inventoryInSnapshot.docs) {
+        final coupons = doc.data()['COUPONS'];
+        if (coupons is List) {
+          for (var coupon in coupons) {
+            if (coupon is Map) {
+              final couponId = coupon['couponId']?.toString() ?? '';
+              final qty = (coupon['quantity'] as num?)?.toInt() ?? 0;
+              if (couponId.isNotEmpty) {
+                inventoryInMap[couponId] = (inventoryInMap[couponId] ?? 0) + qty;
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching opening inventory in: $e");
+    }
+
+    // 5b. Cashier In-Hand — approved transfers that have TRANSFER_TO_CASHIER_ID field
+    Map<String, int> cashierApprovedMap = {};
+    try {
+      final approvedTransfersSnapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('TRANSFER_TO_CASHIER_ID', isNotEqualTo: null)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayStart)
+          .where('ADDED_DATE', isLessThanOrEqualTo: yesterdayEnd)
+
+          .get();
+
+
+      for (var doc in approvedTransfersSnapshot.docs) {
+        final addedDate = doc.data()['ADDED_DATE']?.toString() ?? '';
+        if (addedDate.isNotEmpty && addedDate.compareTo(yesterdayEnd) <= 0) {
+          final coupons = doc.data()['COUPONS'];
+          if (coupons is List) {
+            for (var coupon in coupons) {
+              if (coupon is Map) {
+                final couponId = coupon['couponId']?.toString() ?? '';
+                final qty = (coupon['quantity'] as num?)?.toInt() ?? 0;
+                if (couponId.isNotEmpty) {
+                  cashierApprovedMap[couponId] =
+                      (cashierApprovedMap[couponId] ?? 0) + qty;
+                }
+              }
+            }
+          }
+        } else {
+        }
+      }
+    } catch (e) {
+      print("Error fetching cashier approved transfers: $e");
+    }
+
+    // 5c. Compute openingStock (inventory - approved) and cashierInHand (approved)
+    Map<String, int> openingStock = {};
+    inventoryInMap.forEach((couponId, qty) {
+      openingStock[couponId] = qty - (cashierApprovedMap[couponId] ?? 0);
+    });
+    cashierApprovedMap.forEach((couponId, qty) {
+      if (!openingStock.containsKey(couponId)) {
+        openingStock[couponId] = -qty;
+      }
+      cashierInHand[couponId] = qty;
+    });
+
+    // 6. Fetch Damage Quantity
+    Map<String, int> damageQuantity = {}; // couponId -> quantity
+    try {
+      final damageSnapshot = await FirebaseFirestore.instance
+          .collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+
+
+      for (var doc in damageSnapshot.docs) {
+        final items = doc.data()['DAMAGE_ITEMS'];
+        if (items is List) {
+          for (var item in items) {
+            if (item is Map) {
+              final productId = item['productId']?.toString() ?? '';
+              final qty = (item['quantity'] as num?)?.toInt() ?? 0;
+              final couponId = productToCouponId[productId];
+              if (couponId != null) {
+                damageQuantity[couponId] =
+                    (damageQuantity[couponId] ?? 0) + qty;
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching damages: $e");
+    }
+
+    // 7. Filter and compile rows — group by coupon NAME so same-name coupons merge into one row
+    List<String> displayCouponIds = [];
+    if (selectedReportCoupon == 'All') {
+      displayCouponIds = couponIdToName.keys.toList();
+    } else {
+      if (couponIdToName.containsKey(selectedReportCoupon)) {
+        displayCouponIds = [selectedReportCoupon];
+      } else {
+        displayCouponIds = couponIdToName.keys.toList();
+      }
+    }
+
+    // Group by name: merge multiple couponIds that share the same name into one row
+    Map<String, Map<String, dynamic>> groupedByName = {};
+    for (var couponId in displayCouponIds) {
+      final name = (couponIdToName[couponId] ?? 'Unknown').trim();
+      if (groupedByName.containsKey(name)) {
+        // Merge: add values for this couponId into the existing row
+        groupedByName[name]!['openingStock'] += openingStock[couponId] ?? 0;
+        groupedByName[name]!['soldQuantity'] += soldQuantity[couponId] ?? 0;
+        groupedByName[name]!['inHandRouteExe'] += routeExeInHand[couponId] ?? 0;
+        groupedByName[name]!['inHandCashier'] += cashierInHand[couponId] ?? 0;
+        groupedByName[name]!['damageQuantity'] += damageQuantity[couponId] ?? 0;
+        groupedByName[name]!['closingStock'] += closingStock[couponId] ?? 0;
+      } else {
+        groupedByName[name] = {
+          'couponName': name,
+          'openingStock': openingStock[couponId] ?? 0,
+          'soldQuantity': soldQuantity[couponId] ?? 0,
+          'inHandRouteExe': routeExeInHand[couponId] ?? 0,
+          'inHandCashier': cashierInHand[couponId] ?? 0,
+          'damageQuantity': damageQuantity[couponId] ?? 0,
+          'closingStock': closingStock[couponId] ?? 0,
+        };
+      }
+    }
+
+    // Sort by coupon name and return as list
+    List<Map<String, dynamic>> rows = groupedByName.values.toList();
+    rows.sort((a, b) =>
+        (a['couponName'] as String).compareTo(b['couponName'] as String));
+
+
+    return rows;
+  }
+
   Future<void> generateCouponDistributionPDF(
     String regionId,
     String selectedReportDate,
   ) async {
-    List<String> couponColumns = selectedReportCoupon == 'All'
-        ? reportCouponList.map((c) => c['name'].toString()).toList()
-        : [
-            reportCouponList
-                .firstWhere(
-                    (c) => c['couponId'] == selectedReportCoupon)['name']
-                .toString()
-          ];
+    isGeneratingPdf = true;
+    notifyListeners();
+    try {
+        final reportRows = await _getCouponDistributionReportData(regionId);
 
-    final pdf = pw.Document();
-    final boldFont = await PdfGoogleFonts.notoSansBold();
-    final normalFont = await PdfGoogleFonts.notoSansRegular();
+      // Calculate Column Sums
+      int totalOpening = 0;
+      int totalSold = 0;
+      int totalRouteExe = 0;
+      int totalCashier = 0;
+      int totalDamage = 0;
+      int totalClosing = 0;
 
-    PdfColor headerBlue = PdfColor.fromInt(0xffAFDDF3);
+      for (var row in reportRows) {
+        totalOpening += (row['openingStock'] as int? ?? 0);
+        totalSold += (row['soldQuantity'] as int? ?? 0);
+        totalRouteExe += (row['inHandRouteExe'] as int? ?? 0);
+        totalCashier += (row['inHandCashier'] as int? ?? 0);
+        totalDamage += (row['damageQuantity'] as int? ?? 0);
+        totalClosing += (row['closingStock'] as int? ?? 0);
+      }
 
-    final logoBytes =
-        (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
-    final logoImage = pw.MemoryImage(logoBytes);
+      final pdf = pw.Document();
+      final boldFont = await PdfGoogleFonts.notoSansBold();
+      final normalFont = await PdfGoogleFonts.notoSansRegular();
 
-    pw.Widget tableCell(String text, pw.Font font, {bool isHeader = false}) {
-      return pw.Container(
-        padding: const pw.EdgeInsets.all(4),
-        alignment: pw.Alignment.center,
-        child: pw.Text(
-          text,
-          style: pw.TextStyle(
-            font: font,
-            fontSize: 8,
-            fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
-          ),
-        ),
-      );
-    }
+      PdfColor headerBlue = PdfColor.fromInt(0xffAFDDF3);
 
-    pdf.addPage(
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4.landscape.copyWith(
-          marginLeft: 15,
-          marginRight: 15,
-          marginTop: 15,
-          marginBottom: 15,
-        ),
-        build: (context) => [
-          pw.Container(
-            padding: const pw.EdgeInsets.all(10),
-            decoration: pw.BoxDecoration(
-              color: headerBlue,
-              border: pw.Border.all(width: 1),
+      pw.MemoryImage? logoImage;
+      try {
+        final logoBytes =
+            (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
+        logoImage = pw.MemoryImage(logoBytes);
+      } catch (e) {
+        print("[PDF] Logo load error (skipping logo): $e");
+      }
+
+      pw.Widget tableCell(String text, pw.Font font,
+          {bool isHeader = false, bool alignLeft = false}) {
+        return pw.Container(
+          padding: const pw.EdgeInsets.all(6),
+          alignment: alignLeft ? pw.Alignment.centerLeft : pw.Alignment.center,
+          child: pw.Text(
+            text,
+            style: pw.TextStyle(
+              font: font,
+              fontSize: 8,
+              fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
             ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
+          ),
+        );
+      }
+
+      pdf.addPage(
+        pw.MultiPage(
+          pageFormat: PdfPageFormat.a4.landscape.copyWith(
+            marginLeft: 15,
+            marginRight: 15,
+            marginTop: 15,
+            marginBottom: 15,
+          ),
+          build: (context) => [
+            pw.Container(
+              padding: const pw.EdgeInsets.all(10),
+              decoration: pw.BoxDecoration(
+                color: headerBlue,
+                border: pw.Border.all(width: 1),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text("Date: $selectedReportDate",
+                      style: pw.TextStyle(font: normalFont, fontSize: 10)),
+                  pw.SizedBox(height: 5),
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text("Coupon Distribution Report",
+                              style:
+                                  pw.TextStyle(font: boldFont, fontSize: 16)),
+                        ],
+                      ),
+                      if (logoImage != null)
+                        pw.Container(
+                            width: 80,
+                            height: 40,
+                            child: pw.Image(logoImage, fit: pw.BoxFit.contain)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 25),
+            pw.Table(
+              border: pw.TableBorder.all(),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(3), // Item Description
+                1: const pw.FlexColumnWidth(2), // Opening Stock
+                2: const pw.FlexColumnWidth(2), // Sold Quantity
+                3: const pw.FlexColumnWidth(2), // In Hand (Route & Exe)
+                4: const pw.FlexColumnWidth(2), // In Hand (Cashier)
+                5: const pw.FlexColumnWidth(2), // Damage Quantity
+                6: const pw.FlexColumnWidth(2), // Closing Stock
+              },
               children: [
-                pw.Text("Date: $selectedReportDate",
-                    style: pw.TextStyle(font: normalFont, fontSize: 10)),
-                pw.SizedBox(height: 5),
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                // Header Row
+                pw.TableRow(
                   children: [
-                    pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text("Report Results",
-                            style: pw.TextStyle(font: boldFont, fontSize: 16)),
-                        pw.Text("${filteredReportData.length} Records",
-                            style: pw.TextStyle(
-                                font: boldFont,
-                                fontSize: 12,
-                                color: PdfColors.blue)),
-                      ],
-                    ),
-                    pw.Container(
-                        width: 80,
-                        height: 40,
-                        child: pw.Image(logoImage, fit: pw.BoxFit.contain)),
+                    tableCell("Item Description", boldFont,
+                        isHeader: true, alignLeft: true),
+                    tableCell("Opening Stock", boldFont, isHeader: true),
+                    tableCell("Sold Quantity", boldFont, isHeader: true),
+                    tableCell("In Hand Quantity\n(ROUTE & Executive)", boldFont,
+                        isHeader: true),
+                    tableCell("In Hand Quantity\n(Cashier)", boldFont,
+                        isHeader: true),
+                    tableCell("Damage Quantity", boldFont, isHeader: true),
+                    tableCell("Closing Stock", boldFont, isHeader: true),
+                  ],
+                ),
+                // Data Rows
+                ...reportRows.map((item) {
+                  return pw.TableRow(
+                    children: [
+                      tableCell(
+                          item['couponName']?.toString() ?? '', normalFont,
+                          alignLeft: true),
+                      tableCell(item['openingStock'].toString(), normalFont),
+                      tableCell(item['soldQuantity'].toString(), normalFont),
+                      tableCell(item['inHandRouteExe'].toString(), normalFont),
+                      tableCell(item['inHandCashier'].toString(), normalFont),
+                      tableCell(item['damageQuantity'].toString(), normalFont),
+                      tableCell(item['closingStock'].toString(), normalFont),
+                    ],
+                  );
+                }),
+                // Total Row
+                pw.TableRow(
+                  children: [
+                    tableCell("Total", boldFont,
+                        isHeader: true, alignLeft: true),
+                    tableCell(totalOpening.toString(), boldFont,
+                        isHeader: true),
+                    tableCell(totalSold.toString(), boldFont, isHeader: true),
+                    tableCell(totalRouteExe.toString(), boldFont,
+                        isHeader: true),
+                    tableCell(totalCashier.toString(), boldFont,
+                        isHeader: true),
+                    tableCell(totalDamage.toString(), boldFont, isHeader: true),
+                    tableCell(totalClosing.toString(), boldFont,
+                        isHeader: true),
                   ],
                 ),
               ],
             ),
-          ),
-          pw.SizedBox(height: 25),
-          pw.Table(
-            border: pw.TableBorder.all(),
-            children: [
-              // Header Row
-              pw.TableRow(
-                children: [
-                  tableCell("Date", boldFont, isHeader: true),
-                  tableCell("Time", boldFont, isHeader: true),
-                  tableCell("Cashier", boldFont, isHeader: true),
-                  ...couponColumns
-                      .map((name) => tableCell(name, boldFont, isHeader: true))
-                ],
-              ),
-              // Data Rows
-              ...filteredReportData.map((item) {
-                return pw.TableRow(
-                  children: [
-                    tableCell(formatDateStr(item['date'] ?? ''), normalFont),
-                    tableCell(formatTimeStr(item['time'] ?? ''), normalFont),
-                    tableCell(item['particular'] ?? '', normalFont),
-                    ...couponColumns.map((name) {
-                      var coupon =
-                          reportCouponList.firstWhere((c) => c['name'] == name);
-                      String count = (item['coupons'] != null &&
-                              item['coupons'][coupon['couponId']] != null)
-                          ? item['coupons'][coupon['couponId']].toString()
-                          : '0';
-                      return tableCell(count, normalFont);
-                    })
-                  ],
-                );
-              }),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    /// ================= SAVE PDF =================
-    final Uint8List bytes = await pdf.save();
-    final String fileName =
-        "Cashier_Coupon_Distribution_${DateTime.now().millisecondsSinceEpoch}.pdf";
-
-    if (kIsWeb) {
-      final blob = html.Blob([bytes], 'application/pdf');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute("download", fileName)
-        ..click();
-      html.Url.revokeObjectUrl(url);
-    } else {
-      final XFile xFile = XFile.fromData(
-        bytes,
-        name: fileName,
-        mimeType: 'application/pdf',
+          ],
+        ),
       );
-      await Share.shareXFiles([xFile]);
+
+      /// ================= SAVE PDF =================
+      print("[PDF] Saving PDF bytes...");
+      final Uint8List bytes = await pdf.save();
+      final String fileName =
+          "Coupon_Distribution_Report_${DateTime.now().millisecondsSinceEpoch}.pdf";
+      print("[PDF] Triggering download: $fileName");
+
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], 'application/pdf');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        final XFile xFile = XFile.fromData(
+          bytes,
+          name: fileName,
+          mimeType: 'application/pdf',
+        );
+        await Share.shareXFiles([xFile]);
+      }
+      print("[PDF] Download triggered successfully.");
+    } catch (e, stack) {
+      print("[PDF] generateCouponDistributionPDF ERROR: $e");
+      print(stack);
+    } finally {
+      isGeneratingPdf = false;
+      notifyListeners();
     }
   }
 
@@ -19124,120 +19498,169 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> generateCouponDistributionExcel(
       String regionId, String date) async {
-    List<String> couponColumns = selectedReportCoupon == 'All'
-        ? reportCouponList.map((c) => c['name'].toString()).toList()
-        : [
-            reportCouponList
-                .firstWhere(
-                    (c) => c['couponId'] == selectedReportCoupon)['name']
-                .toString()
-          ];
+    isGeneratingExcel = true;
+    notifyListeners();
+    try {
+      print(
+          "[Excel] Starting generateCouponDistributionExcel for region: $regionId");
+      final reportRows = await _getCouponDistributionReportData(regionId);
+      print("[Excel] Got ${reportRows.length} report rows");
 
-    /// ================= CREATE EXCEL =================
-    final xlsio.Workbook workbook = xlsio.Workbook();
-    final xlsio.Worksheet sheet = workbook.worksheets[0];
+      // Calculate Column Sums
+      int totalOpening = 0;
+      int totalSold = 0;
+      int totalRouteExe = 0;
+      int totalCashier = 0;
+      int totalDamage = 0;
+      int totalClosing = 0;
 
-    int row = 1;
-
-    /// ================= DATE =================
-    sheet.getRangeByIndex(row, 1)
-      ..setText("Date : $date")
-      ..cellStyle.bold = true;
-
-    row += 2;
-
-    /// ================= MAIN HEADER =================
-    // Columns: Date, Time, Cashier + Coupon Columns
-    int totalColumns = couponColumns.length + 3;
-
-    final xlsio.Range headerRange =
-        sheet.getRangeByIndex(row, 1, row, totalColumns);
-    headerRange.merge();
-    headerRange
-        .setText("Report Results (${filteredReportData.length} Records)");
-    headerRange.cellStyle.backColor = '#C5D9F1';
-    headerRange.cellStyle.bold = true;
-    headerRange.cellStyle.hAlign = xlsio.HAlignType.center;
-    headerRange.cellStyle.vAlign = xlsio.VAlignType.center;
-    headerRange.cellStyle.fontSize = 14;
-    headerRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.medium;
-
-    row += 2;
-    int tableStartRow = row;
-
-    /// ================= TABLE HEADER =================
-    sheet.getRangeByIndex(row, 1).setText("Date");
-    sheet.getRangeByIndex(row, 2).setText("Time");
-    sheet.getRangeByIndex(row, 3).setText("Cashier");
-
-    for (int i = 0; i < couponColumns.length; i++) {
-      sheet.getRangeByIndex(row, i + 4).setText(couponColumns[i]);
-    }
-
-    // Header Styling
-    final xlsio.Range tableHeaderRange =
-        sheet.getRangeByIndex(row, 1, row, totalColumns);
-    tableHeaderRange.cellStyle.bold = true;
-    tableHeaderRange.cellStyle.backColor = '#F2F2F2';
-    tableHeaderRange.cellStyle.hAlign = xlsio.HAlignType.center;
-
-    row++;
-
-    /// ================= DATA ROWS =================
-    for (var item in filteredReportData) {
-      sheet.getRangeByIndex(row, 1).setText(formatDateStr(item['date'] ?? ''));
-      sheet.getRangeByIndex(row, 2).setText(formatTimeStr(item['time'] ?? ''));
-      sheet.getRangeByIndex(row, 3).setText(item['particular'] ?? '');
-
-      for (int i = 0; i < couponColumns.length; i++) {
-        var coupon =
-            reportCouponList.firstWhere((c) => c['name'] == couponColumns[i]);
-        String count = (item['coupons'] != null &&
-                item['coupons'][coupon['couponId']] != null)
-            ? item['coupons'][coupon['couponId']].toString()
-            : '0';
-        sheet
-            .getRangeByIndex(row, i + 4)
-            .setNumber(double.tryParse(count) ?? 0);
+      for (var row in reportRows) {
+        totalOpening += (row['openingStock'] as int? ?? 0);
+        totalSold += (row['soldQuantity'] as int? ?? 0);
+        totalRouteExe += (row['inHandRouteExe'] as int? ?? 0);
+        totalCashier += (row['inHandCashier'] as int? ?? 0);
+        totalDamage += (row['damageQuantity'] as int? ?? 0);
+        totalClosing += (row['closingStock'] as int? ?? 0);
       }
+
+      /// ================= CREATE EXCEL =================
+      final xlsio.Workbook workbook = xlsio.Workbook();
+      final xlsio.Worksheet sheet = workbook.worksheets[0];
+
+      int row = 1;
+
+      /// ================= DATE =================
+      sheet.getRangeByIndex(row, 1)
+        ..setText("Date : $date")
+        ..cellStyle.bold = true;
+
+      row += 2;
+
+      /// ================= MAIN HEADER =================
+      int totalColumns = 7;
+
+      final xlsio.Range headerRange =
+          sheet.getRangeByIndex(row, 1, row, totalColumns);
+      headerRange.merge();
+      headerRange.setText("Coupon Distribution Report");
+      headerRange.cellStyle.backColor = '#C5D9F1';
+      headerRange.cellStyle.bold = true;
+      headerRange.cellStyle.hAlign = xlsio.HAlignType.center;
+      headerRange.cellStyle.vAlign = xlsio.VAlignType.center;
+      headerRange.cellStyle.fontSize = 14;
+      headerRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.medium;
+
+      row += 2;
+      int tableStartRow = row;
+
+      /// ================= TABLE HEADER =================
+      sheet.getRangeByIndex(row, 1).setText("Item Description");
+      sheet.getRangeByIndex(row, 2).setText("Opening Stock");
+      sheet.getRangeByIndex(row, 3).setText("Sold Quantity");
+      sheet
+          .getRangeByIndex(row, 4)
+          .setText("In Hand Quantity (ROUTE & Executive)");
+      sheet.getRangeByIndex(row, 5).setText("In Hand Quantity (Cashier)");
+      sheet.getRangeByIndex(row, 6).setText("Damage Quantity");
+      sheet.getRangeByIndex(row, 7).setText("Closing Stock");
+
+      // Header Styling
+      final xlsio.Range tableHeaderRange =
+          sheet.getRangeByIndex(row, 1, row, totalColumns);
+      tableHeaderRange.cellStyle.bold = true;
+      tableHeaderRange.cellStyle.backColor = '#F2F2F2';
+      tableHeaderRange.cellStyle.hAlign = xlsio.HAlignType.center;
+
       row++;
-    }
 
-    /// ================= BORDERS & STYLING =================
-    final xlsio.Range fullTableRange =
-        sheet.getRangeByIndex(tableStartRow, 1, row - 1, totalColumns);
-    fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
+      /// ================= DATA ROWS =================
+      for (var item in reportRows) {
+        sheet
+            .getRangeByIndex(row, 1)
+            .setText(item['couponName']?.toString() ?? '');
+        sheet
+            .getRangeByIndex(row, 2)
+            .setNumber((item['openingStock'] as int? ?? 0).toDouble());
+        sheet
+            .getRangeByIndex(row, 3)
+            .setNumber((item['soldQuantity'] as int? ?? 0).toDouble());
+        sheet
+            .getRangeByIndex(row, 4)
+            .setNumber((item['inHandRouteExe'] as int? ?? 0).toDouble());
+        sheet
+            .getRangeByIndex(row, 5)
+            .setNumber((item['inHandCashier'] as int? ?? 0).toDouble());
+        sheet
+            .getRangeByIndex(row, 6)
+            .setNumber((item['damageQuantity'] as int? ?? 0).toDouble());
+        sheet
+            .getRangeByIndex(row, 7)
+            .setNumber((item['closingStock'] as int? ?? 0).toDouble());
+        row++;
+      }
 
-    /// ================= COLUMN WIDTHS =================
-    sheet.getRangeByIndex(1, 1).columnWidth = 15;
-    sheet.getRangeByIndex(1, 2).columnWidth = 15;
-    sheet.getRangeByIndex(1, 3).columnWidth = 25;
-    for (int i = 0; i < couponColumns.length; i++) {
-      sheet.getRangeByIndex(1, i + 4).columnWidth = 15;
-    }
+      /// ================= TOTAL ROW =================
+      sheet.getRangeByIndex(row, 1).setText("Total");
+      sheet.getRangeByIndex(row, 1).cellStyle.bold = true;
+      sheet.getRangeByIndex(row, 2).setNumber(totalOpening.toDouble());
+      sheet.getRangeByIndex(row, 2).cellStyle.bold = true;
+      sheet.getRangeByIndex(row, 3).setNumber(totalSold.toDouble());
+      sheet.getRangeByIndex(row, 3).cellStyle.bold = true;
+      sheet.getRangeByIndex(row, 4).setNumber(totalRouteExe.toDouble());
+      sheet.getRangeByIndex(row, 4).cellStyle.bold = true;
+      sheet.getRangeByIndex(row, 5).setNumber(totalCashier.toDouble());
+      sheet.getRangeByIndex(row, 5).cellStyle.bold = true;
+      sheet.getRangeByIndex(row, 6).setNumber(totalDamage.toDouble());
+      sheet.getRangeByIndex(row, 6).cellStyle.bold = true;
+      sheet.getRangeByIndex(row, 7).setNumber(totalClosing.toDouble());
+      sheet.getRangeByIndex(row, 7).cellStyle.bold = true;
+      row++;
 
-    /// ================= SAVE FILE =================
-    final List<int> excelBytes = workbook.saveAsStream();
-    workbook.dispose();
-    final String fileName =
-        "Cashier_Coupon_Report_${date.replaceAll('-', '_')}.xlsx";
-    final String mimeType =
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      /// ================= BORDERS & STYLING =================
+      final xlsio.Range fullTableRange =
+          sheet.getRangeByIndex(tableStartRow, 1, row - 1, totalColumns);
+      fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
-    if (kIsWeb) {
-      final blob = html.Blob([excelBytes], mimeType);
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute("download", fileName)
-        ..click();
-      html.Url.revokeObjectUrl(url);
-    } else {
-      final XFile xFile = XFile.fromData(
-        Uint8List.fromList(excelBytes),
-        name: fileName,
-        mimeType: mimeType,
-      );
-      await Share.shareXFiles([xFile]);
+      /// ================= COLUMN WIDTHS =================
+      sheet.getRangeByIndex(1, 1).columnWidth = 25;
+      sheet.getRangeByIndex(1, 2).columnWidth = 15;
+      sheet.getRangeByIndex(1, 3).columnWidth = 15;
+      sheet.getRangeByIndex(1, 4).columnWidth = 30;
+      sheet.getRangeByIndex(1, 5).columnWidth = 25;
+      sheet.getRangeByIndex(1, 6).columnWidth = 15;
+      sheet.getRangeByIndex(1, 7).columnWidth = 15;
+
+      /// ================= SAVE FILE =================
+      final List<int> excelBytes = workbook.saveAsStream();
+      workbook.dispose();
+      final String fileName =
+          "Coupon_Distribution_Report_${date.replaceAll('-', '_')}.xlsx";
+      final String mimeType =
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      print("[Excel] Triggering download: $fileName");
+
+      if (kIsWeb) {
+        final blob = html.Blob([excelBytes], mimeType);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        final XFile xFile = XFile.fromData(
+          Uint8List.fromList(excelBytes),
+          name: fileName,
+          mimeType: mimeType,
+        );
+        await Share.shareXFiles([xFile]);
+      }
+      print("[Excel] Download triggered successfully.");
+    } catch (e, stack) {
+      print("[Excel] generateCouponDistributionExcel ERROR: $e");
+      print(stack);
+    } finally {
+      isGeneratingExcel = false;
+      notifyListeners();
     }
   }
 }
