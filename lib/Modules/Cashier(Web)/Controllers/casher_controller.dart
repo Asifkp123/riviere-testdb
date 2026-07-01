@@ -7709,6 +7709,8 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     String regionId,
   ) async {
     try {
+      print(userId);
+      print("adasdasdasdasdasdasdads");
       List results;
 
       // if (jobRole == "Sales Executive") {
@@ -7734,12 +7736,9 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       final totalSettledQuery = results[1];
       final totalShortageTakenQuery = results[2];
       // Use tryParse-like approach for safety
-      double totalCreditAmount =
-          (totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
-      double totalSettleAmount =
-          (totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
-      double totalShortageTaken =
-      (totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
+      double totalCreditAmount = (totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+      double totalSettleAmount = (totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
+      double totalShortageTaken = (totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
       print('Total Credit Amount: $totalCreditAmount');
       print('Total Settle Amount: $totalSettleAmount');
 
@@ -8388,7 +8387,7 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
 
         // Debug prints
         print("Region ID: $regionId");
-        print("Staff Job Role: $staffJobRole");
+        print("Staff Job Roledasdasd: $staffJobRole");
 
         // Calculate the staff's credit
         await calculateSalesmanCredits(
@@ -8435,12 +8434,30 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       final prefs = await SharedPreferences.getInstance();
       final cashierId = prefs.getString('userId') ?? "Unknown";
       print("cashierId....................." + cashierId);
+
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       // Build base queries
       Query creditQuery = db
           .collection("CREDIT_SETTLEMENT")
+          .where('TYPE', isEqualTo: "CREDIT")
           .where('CASHIER_ID', isEqualTo: cashierId);
+
+      Query settledQuery = db
+          .collection("CREDIT_SETTLEMENT")
+          .where('TYPE', isEqualTo: "SETTLED")
+          .where('CASHIER_ID', isEqualTo: cashierId);
+
+      // Query excessQuery = db
+      //     .collection("CASHIER_SETTLEMENT")
+      //     .where('CASHIER_ID', isEqualTo: cashierId);
+      //
+      // Query shortageQuery = db
+      //     .collection("CASHIER_SETTLEMENT")
+      //     .where('CASHIER_ID', isEqualTo: cashierId);
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -8455,37 +8472,62 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
         creditQuery = creditQuery
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        settledQuery = settledQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        // excessQuery = excessQuery
+        //     .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+        //     .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+        //
+        // shortageQuery = shortageQuery
+        //     .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+        //     .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
       } else {
         print("No date filter applied - fetching all");
       }
 
-
       final results = await Future.wait([
-        creditQuery.aggregate(sum('PENDING_AMOUNT')).get(),
-        creditQuery.aggregate(sum('CASH_RECEIVED')).get(),
+        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
+        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
+        // excessQuery.aggregate(sum('EXCESS_AMOUNT')).get(),
+        // shortageQuery.aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS')).get(),
       ]);
 
       final totalCreditQuery = results[0] as AggregateQuerySnapshot;
       final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+      // final totalExcessQuery = results[2] as AggregateQuerySnapshot;
+      // final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
 
-      double creditAmt = totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0.0;
-      double settleAmt = totalSettledQuery.getSum('CASH_RECEIVED') ?? 0.0;
+      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      // double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
+      // double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+
+      // excessAmountSub = totalExcessAmount - totalShortageTaken;
+      // dbExcessAmount = totalExcessAmount - totalShortageTaken;
+      print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
 
       // Card 1 - Total Credit Amount
-      totalCreditAmount = creditAmt;
+      totalCreditAmount = totalCreditAmount;
 
       // Card 2 - Amount Paid
-      totalReceivedAmount = settleAmt;
+      totalReceivedAmount = totalSettleAmount;
 
-      // Card 3 - Total Credit Balance (last card)
-      totalPendingAmount = creditAmt;
+      // Card 3 - Total Credit Balance
+      totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
 
-      print(totalPendingAmount.toString() + ' FIJRNFJRRNF ');
+
+      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
     } catch (e) {
       print('Error in getCardTotals: $e');
       totalCreditAmount = 0.0;
       totalReceivedAmount = 0.0;
       totalPendingAmount = 0.0;
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+      dbExcessAmount = 0;
     } finally {
       isLoadingSettlements = false;
       notifyListeners();
