@@ -18,6 +18,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
+import 'package:riviere/Constants/navigator_key.dart';
+import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
@@ -15951,14 +15953,71 @@ print("routeForStockCalculation");
   //     notifyListeners();
   //   }
   // }
+  DateTime? selectedTaskDate;
+
+  Future<void> selectTaskFilterDate({
+    required BuildContext context,
+    required String regionId,
+    required String routeNumber,
+    required String fromWhere,
+    required String userId,
+    String status = "Pending",
+    DateTime? firstDate,
+    DateTime? lastDate,
+    Color? iconColor,
+  }) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedTaskDate ?? DateTime.now(),
+      firstDate: firstDate ?? DateTime(2020),
+      lastDate: lastDate ?? DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: iconColor != null
+                ? ColorScheme.light(primary: iconColor)
+                : Theme.of(context).colorScheme,
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (pickedDate != null) {
+      selectedTaskDate = pickedDate;
+      dateController.text = DateFormat('E,dd MMM').format(pickedDate);
+      notifyListeners();
+
+      if (status == "Completed") {
+        await fetchCompletedAssignedTasks(
+          regionId,
+          routeNumber,
+          fromWhere,
+          userId,
+          filterDate: pickedDate,
+        );
+      } else {
+        await fetchAssignedPendingTasks(
+          regionId,
+          routeNumber,
+          fromWhere,
+          userId,
+          status: status,
+          filterDate: pickedDate,
+        );
+      }
+    }
+  }
 
   Future<void> fetchAssignedPendingTasks(
     String regionId,
     String routeNumber,
     String fromWhere,
-    String userId, {
+    String userId,
+      {
     String status = "Pending",
-  }) async {
+    DateTime? filterDate,
+      }) async {
     print("--- fetchAssignedPendingTasks DEBUG ---");
     print("Status requested: '$status'");
     print("RegionId: '$regionId'");
@@ -15971,9 +16030,31 @@ print("routeForStockCalculation");
 
     ticketPendingTasks.clear();
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
-
-    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    final DateTime effectiveFilterDate = filterDate ?? selectedTaskDate ?? DateTime.now();
+    final String todayDate = DateFormat('yyyy-MM-dd').format(effectiveFilterDate);
     print("Filtering by date: $todayDate");
+
+    try {
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+        final DateTime targetDate = filterDate ?? selectedTaskDate ?? DateTime.now();
+        final DateTime now = DateTime.now();
+        if (targetDate.year != now.year ||
+            targetDate.month != now.month ||
+            targetDate.day != now.day) {
+          serviceController.clearPendingServiceRequests();
+        } else {
+          if (status == "Pending") {
+            await serviceController.fetchPendingServiceRequests(routeNumber, regionId);
+          } else if (status == "Rescheduled") {
+            await serviceController.fetchRescheduledServiceRequests(routeNumber, regionId);
+          }
+        }
+      }
+    } catch (e) {
+      print("Error synchronizing pending service requests: $e");
+    }
 
     try {
       if (fromWhere == "SALESMAN" || fromWhere == "SM") {
@@ -16185,6 +16266,7 @@ print("routeForStockCalculation");
         bool shouldAdd = false;
 
         // For Pending status, prefer EFFECTIVE_DATE if present; otherwise fall back to dateStr.
+        // For Rescheduled status, prefer RESCHEDULED_DATE or RESCHEDULED_DATE_STR.
         String? effectiveDateStr;
         if (status == "Pending" && data['EFFECTIVE_DATE'] != null) {
           var effRaw = data['EFFECTIVE_DATE'];
@@ -16195,7 +16277,23 @@ print("routeForStockCalculation");
           }
         }
 
-        String? compareDateStr = effectiveDateStr ?? dateStr;
+        String? rescheduledDateStr;
+        if (status == "Rescheduled") {
+          if (data['RESCHEDULED_DATE'] != null) {
+            var resRaw = data['RESCHEDULED_DATE'];
+            if (resRaw is Timestamp) {
+              rescheduledDateStr = DateFormat('yyyy-MM-dd').format(resRaw.toDate());
+            } else if (resRaw is String && resRaw.trim().isNotEmpty) {
+              rescheduledDateStr = resRaw.trim();
+            }
+          } else if (data['RESCHEDULED_DATE_STR'] != null &&
+              data['RESCHEDULED_DATE_STR'].toString() != 'null' &&
+              data['RESCHEDULED_DATE_STR'].toString().trim().isNotEmpty) {
+            rescheduledDateStr = data['RESCHEDULED_DATE_STR'].toString().trim();
+          }
+        }
+
+        String? compareDateStr = rescheduledDateStr ?? effectiveDateStr ?? dateStr;
 
         // Parse compareDateStr, supporting both dd-MM-yyyy and yyyy-MM-dd formats.
         DateTime? docDate;
@@ -16435,11 +16533,28 @@ print("routeForStockCalculation");
   // }
 
   Future<void> fetchCompletedAssignedTasks(String regionId, String routeNumber,
-      String fromWhere, String userId) async {
+      String fromWhere, String userId, {DateTime? filterDate}) async {
     completedAssignedTasksList.clear();
-    final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
+    final targetDate = filterDate ?? selectedTaskDate ?? DateTime.now();
+    final startOfDay = DateTime(targetDate.year, targetDate.month, targetDate.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
+
+    try {
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+        final DateTime now = DateTime.now();
+        if (targetDate.year != now.year ||
+            targetDate.month != now.month ||
+            targetDate.day != now.day) {
+          serviceController.clearApprovedServiceRequests();
+        } else {
+          await serviceController.fetchApprovedServiceRequests(routeNumber, regionId);
+        }
+      }
+    } catch (e) {
+      print("Error synchronizing approved service requests: $e");
+    }
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot;
 
