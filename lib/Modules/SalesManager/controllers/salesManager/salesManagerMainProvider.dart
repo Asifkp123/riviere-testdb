@@ -7067,10 +7067,14 @@ class SalesManagerMainProvider with ChangeNotifier {
           .map((customer) => customer['CUSTOMER_ID'] as String)
           .toList();
 
-      bool allCustomersCompleted = buildingCustomerIds
-          .every((customerId) => completedCustomerIds.contains(customerId));
+      bool allCustomersProcessed = buildingCustomerIds.every((customerId) =>
+          completedCustomerIds.contains(customerId) ||
+          cancelledCustomerIds.contains(customerId));
 
-      if (allCustomersCompleted) {
+      bool atLeastOneCompleted = buildingCustomerIds.any((customerId) =>
+          completedCustomerIds.contains(customerId));
+
+      if (allCustomersProcessed && atLeastOneCompleted) {
         totalDeliveredBuilding++;
       }
     }
@@ -7367,11 +7371,15 @@ class SalesManagerMainProvider with ChangeNotifier {
           .map((customer) => customer['CUSTOMER_ID'] as String)
           .toList();
 
-      // Check if ALL customers in this building are completed
-      bool allCustomersCompleted = buildingCustomerIds
-          .every((customerId) => completedCustomerIds.contains(customerId));
+      // Check if ALL customers in this building are completed or cancelled (at least one completed)
+      bool allCustomersProcessed = buildingCustomerIds.every((customerId) =>
+          completedCustomerIds.contains(customerId) ||
+          cancelledCustomerIds.contains(customerId));
 
-      if (allCustomersCompleted) {
+      bool atLeastOneCompleted = buildingCustomerIds.any((customerId) =>
+          completedCustomerIds.contains(customerId));
+
+      if (allCustomersProcessed && atLeastOneCompleted) {
         totalDeliveredBuilding++;
       }
     }
@@ -8680,18 +8688,21 @@ class SalesManagerMainProvider with ChangeNotifier {
       }
     }
 
-    // Count delivered buildings (only when ALL customers in building are completed)
+    // Count delivered buildings (only when ALL customers in building are completed or cancelled with at least one completed)
     totalDeliveredBuildingSalesMen = 0;
     for (String buildingId in buildingCustomers.keys) {
       List<String> buildingCustomerIds = buildingCustomers[buildingId]!
           .map((customer) => customer['CUSTOMER_ID'] as String)
           .toList();
 
-      // Check if ALL customers in this building are completed
-      bool allCustomersCompleted = buildingCustomerIds
-          .every((customerId) => completedCustomerIds.contains(customerId));
+      bool allCustomersProcessed = buildingCustomerIds.every((customerId) =>
+          completedCustomerIds.contains(customerId) ||
+          cancelledCustomerIds.contains(customerId));
 
-      if (allCustomersCompleted) {
+      bool atLeastOneCompleted = buildingCustomerIds.any((customerId) =>
+          completedCustomerIds.contains(customerId));
+
+      if (allCustomersProcessed && atLeastOneCompleted) {
         totalDeliveredBuildingSalesMen++;
       }
     }
