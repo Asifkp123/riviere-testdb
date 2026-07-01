@@ -516,7 +516,10 @@ class ReportsProvider with ChangeNotifier {
         filtersList.add(
             'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
       }
-
+// Apply in-memory coupon name filter if set
+      if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+        filtersList.add('COUPON_NAMES:"$couponNameQuery"');
+      }
       // Ensure we only retrieve completed bills that have coupon data
       filtersList.add('STATUS:"COMPLETED"');
       filtersList.add('COUPON_COUNT > 0');
@@ -931,7 +934,126 @@ class ReportsProvider with ChangeNotifier {
       rethrow;
     }
   }
+  Future<void> downloadFilteredCustomerConsumptionAsCsvWebApi({
+    required String regionQuery,
+    required DateTime? fromDate,
+    required DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    if (_isDownloadingCustomerCsv) {
+      debugPrint('⏳ Download already in progress...');
+      return;
+    }
 
+    _isDownloadingCustomerCsv = true;
+    notifyListeners();
+
+    try {
+      debugPrint("🔍 Excel Download started - ${DateTime.now()}");
+
+      final routeQuery = selectedRouteNoForReport;
+      final customerCategory = selectedCouponCustomerReport;
+      final serviceDayQuery = selectedCouponCustomerForReport;
+      final queryText = couponCustomerSearchController.text.trim();
+      final couponNameQuery = selectedCouponNameCustomerReport;
+
+      // ---------------- BUILD QUERY PARAMS ----------------
+      final Map<String, String> queryParams = {};
+
+      if (regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+        queryParams['regionQuery'] = regionQuery;
+      }
+
+      if (routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+        queryParams['routeQuery'] = routeQuery;
+      }
+
+      if (customerCategory.isNotEmpty &&
+          customerCategory != "Customer Type" &&
+          customerCategory != "All") {
+        queryParams['customerCategory'] = customerCategory;
+      }
+
+      if (serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All") {
+        queryParams['serviceDayQuery'] = serviceDayQuery;
+      }
+
+      if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+        queryParams['staffType'] = staffType;
+      }
+
+      if (customerName != null && customerName.isNotEmpty) {
+        queryParams['customerName'] = customerName;
+      }
+
+      if (couponNameQuery.isNotEmpty && couponNameQuery != "Coupon Name") {
+        queryParams['couponNameQuery'] = couponNameQuery;
+      }
+
+      if (queryText.isNotEmpty) {
+        queryParams['queryText'] = queryText;
+      }
+
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/coupon-customers/report/customer-consumption-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API: $uri");
+
+      // ---------------- CALL API & DOWNLOAD FILE (WEB) ----------------
+      if (kIsWeb) {
+        final response = await http.get(uri);
+
+        if (response.statusCode != 200) {
+          debugPrint('❌ Excel download failed: ${response.statusCode} ${response.body}');
+          throw Exception('Failed to download report (${response.statusCode})');
+        }
+
+        final bytes = response.bodyBytes;
+
+        // Try to pull the filename the server suggested, else fall back
+        String fileName =
+            "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        final contentDisposition = response.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      }
+
+      debugPrint("✅ Excel Download completed");
+    } catch (e, st) {
+      debugPrint('❌ Error downloading Excel: $e\n$st');
+    } finally {
+      _isDownloadingCustomerCsv = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredCustomerConsumptionAsCsvWeb({
     required String regionQuery,
     required DateTime? fromDate,

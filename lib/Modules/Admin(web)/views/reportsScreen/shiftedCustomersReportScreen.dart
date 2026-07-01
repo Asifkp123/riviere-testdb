@@ -357,8 +357,7 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                           }
                                         return ExcelDownloadButton(onTap: () {
                                           adminPro
-                                              .downloadFilteredShiftedCustomerAsExcel(
-                                              adminPro.filterShiftedCustomerReportList,
+                                              .downloadFilteredShiftedCustomerAsExcelApi(
                                                   adminPro.fromEnquiryReportDate,
                                                   adminPro.toEnquiryReportDate);
                                         });
