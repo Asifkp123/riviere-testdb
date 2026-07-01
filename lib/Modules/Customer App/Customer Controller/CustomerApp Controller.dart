@@ -4332,6 +4332,7 @@ class CustomerProvider extends ChangeNotifier {
   String? selectedCancelReason;
   final TextEditingController otherReasonController = TextEditingController();
   bool isOtherSelected = false;
+  DateTime? selectedCancelDeliveryDate;
 
   void setSelectedCancelReason(String? reason) {
     selectedCancelReason = reason;
@@ -4339,10 +4340,16 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSelectedCancelDeliveryDate(DateTime date) {
+    selectedCancelDeliveryDate = date;
+    notifyListeners();
+  }
+
   void clearCancellationState() {
     selectedCancelReason = null;
     otherReasonController.clear();
     isOtherSelected = false;
+    selectedCancelDeliveryDate = null;
     notifyListeners();
   }
 
@@ -4363,6 +4370,27 @@ class CustomerProvider extends ChangeNotifier {
         showSnackbar(context, "Customer details not found");
         return;
       }
+
+      final DateTime selectedDate = selectedCancelDeliveryDate ?? DateTime.now();
+
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      String addedDateStr =
+          '${selectedDate.year}-'
+          '${selectedDate.month.toString().padLeft(2, '0')}-'
+          '${selectedDate.day.toString().padLeft(2, '0')} '
+          '${uaeTime.hour.toString().padLeft(2, '0')}:'
+          '${uaeTime.minute.toString().padLeft(2, '0')}:'
+          '${uaeTime.second.toString().padLeft(2, '0')}';
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String routeId = prefs.getString('routeId') ?? '';
@@ -4412,7 +4440,7 @@ class CustomerProvider extends ChangeNotifier {
         "REGION_ID": customerData.regionId,
         "FLOOR": customerData.floor,
         "ROOM_NUMBER": customerData.roomNumber,
-        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+        "ADDED_BY_DATE": addedDateStr,
         "ADDED_BY_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
         "ORDER_TYPE": 'DSR',
         "CANCELLED_USER_TYPE": "Customer",
@@ -4449,8 +4477,8 @@ class CustomerProvider extends ChangeNotifier {
           customerData.customerPhone,
           customerData.customerId.toLowerCase(),
         ],
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
+        'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "CANCELLED_ORDER",
         "CANCELLED_USER_TYPE": "Customer",

@@ -4568,6 +4568,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             int.tryParse(enquiryCustomerFOCBottleCt?.text.trim() ?? "0") ?? 0;
       }
       map["CALLED_STATUS"] = "Pending";
+      map["CALL_TYPE_STATUS"] = "PENDING";
+      map["DOC_ID"] = id;
+      map["id"] = id;
       map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
       map["remark"] = remarkController.text.trim();
       map["ENQUIRY_DATE"] = DateTime.now();
@@ -5298,6 +5301,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
       map["CALLED_STATUS"] = "Pending";
+      map["CALL_TYPE_STATUS"] = "PENDING";
+      map["DOC_ID"] = id;
+      map["id"] = id;
 
       print("convertttt");
       // Convert selected products to Firestore-compatible map
@@ -8148,8 +8154,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
       // .get();
 
-      // Phone numbers are typically 5-12 digits, longer numbers are treated as customer IDs
-      final isPhone = RegExp(r'^\d{5,12}$').hasMatch(phoneNumber);
+      final cleanedPhone = phoneNumber.replaceAll(RegExp(r'\D'), '');
+      final isPhone = RegExp(r'^\d{5,15}$').hasMatch(cleanedPhone);
 
       customerDataForNewStructireHome = [];
       Set<String> existingDocIds = {};
@@ -8159,9 +8165,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (isPhone) {
         print("h342322323 - Searching by phone number in $collectionName");
 
+        String dialCode = "+971";
+        String rawDialCode = "971";
+        String baseNumber = cleanedPhone;
+        if (baseNumber.startsWith(rawDialCode)) {
+          baseNumber = baseNumber.substring(rawDialCode.length);
+        }
+
+        String variationWithZero = baseNumber.startsWith('0') ? baseNumber : '0' + baseNumber;
+        String variationWithoutZero = baseNumber.startsWith('0') ? baseNumber.substring(1) : baseNumber;
+
+        List<String> variations = [
+          phoneNumber,
+          cleanedPhone,
+          '+' + cleanedPhone,
+          dialCode + variationWithZero,
+          dialCode + variationWithoutZero,
+          variationWithZero,
+          variationWithoutZero,
+        ];
+        variations = variations.where((e) => e.isNotEmpty).toSet().toList();
+        print("Search phone variations: $variations");
+
         querySnapshot = await db
             .collection(collectionName)
-            .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+            .where("CUSTOMER_PHONE_NUMBERS", arrayContainsAny: variations)
             .get();
 
         print("here111111111233333");
@@ -8193,9 +8221,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : "CUSTOMER_ID";
         print("hii1111 - Searching by ID ($idField) in $collectionName");
 
+        List<String> idQueries = [phoneNumber.toUpperCase()];
+        if (phoneNumber.startsWith('+')) {
+          idQueries.add(phoneNumber.substring(1));
+          if (phoneNumber.startsWith('+971')) {
+            idQueries.add(phoneNumber.substring(4));
+          } else if (phoneNumber.startsWith('+91')) {
+            idQueries.add(phoneNumber.substring(3));
+          }
+        }
+        idQueries = idQueries.where((e) => e.isNotEmpty).toSet().toList();
+
         querySnapshot = await db
             .collection(collectionName)
-            .where(idField, isEqualTo: phoneNumber.toUpperCase())
+            .where(idField, whereIn: idQueries)
             .get();
 
         print("here1111111144444");
@@ -8225,9 +8264,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (customerDataForNewStructireHome.isEmpty) {
         print("hii1111 - Searching by Customer Code in $collectionName");
 
+        List<String> codeQueries = [phoneNumber.toUpperCase()];
+        if (phoneNumber.startsWith('+')) {
+          codeQueries.add(phoneNumber.substring(1));
+          if (phoneNumber.startsWith('+971')) {
+            codeQueries.add(phoneNumber.substring(4));
+          } else if (phoneNumber.startsWith('+91')) {
+            codeQueries.add(phoneNumber.substring(3));
+          }
+        }
+        codeQueries = codeQueries.where((e) => e.isNotEmpty).toSet().toList();
+
         querySnapshot = await db
             .collection(collectionName)
-            .where("CUSTOMER_CODE", isEqualTo: phoneNumber.toUpperCase())
+            .where("CUSTOMER_CODE", whereIn: codeQueries)
             .get();
 
         print("here1111111155555");
@@ -8259,11 +8309,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print(
             "⚠️ Not found in $collectionName. Trying fallback collection: $fallbackCollection");
 
-        final isPhone = RegExp(r'^\d{5,12}$').hasMatch(phoneNumber);
+        final cleanedPhone = phoneNumber.replaceAll(RegExp(r'\D'), '');
+        final isPhone = RegExp(r'^\d{5,15}$').hasMatch(cleanedPhone);
         if (isPhone) {
+          String dialCode = "+971";
+          String rawDialCode = "971";
+          String baseNumber = cleanedPhone;
+          if (baseNumber.startsWith(rawDialCode)) {
+            baseNumber = baseNumber.substring(rawDialCode.length);
+          }
+
+          String variationWithZero = baseNumber.startsWith('0') ? baseNumber : '0' + baseNumber;
+          String variationWithoutZero = baseNumber.startsWith('0') ? baseNumber.substring(1) : baseNumber;
+
+          List<String> variations = [
+            phoneNumber,
+            cleanedPhone,
+            '+' + cleanedPhone,
+            dialCode + variationWithZero,
+            dialCode + variationWithoutZero,
+            variationWithZero,
+            variationWithoutZero,
+          ];
+          variations = variations.where((e) => e.isNotEmpty).toSet().toList();
+          print("Fallback search phone variations: $variations");
+
           querySnapshot = await db
               .collection(fallbackCollection)
-              .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+              .where("CUSTOMER_PHONE_NUMBERS", arrayContainsAny: variations)
               .get();
           if (querySnapshot.docs.isNotEmpty) {
             customerDataForNewStructireHome = querySnapshot.docs

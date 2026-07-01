@@ -5105,7 +5105,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         if (bottleCount > 0) {
           depositReturnedCount += 1;
-          totalDepositReturnBottles += 20.0 * bottleCount;   // 20 liter bottle
+          totalDepositReturnBottles += 20.0 * bottleCount;
         }
       }
 

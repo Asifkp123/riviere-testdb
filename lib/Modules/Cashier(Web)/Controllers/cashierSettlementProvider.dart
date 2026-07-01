@@ -136,7 +136,11 @@ class CashierSettlementProvider with ChangeNotifier {
           s.salesman.toLowerCase().contains(q);
     }).toList();
   }
-
+  void setDefaultTodayDate() {
+    final today = DateTime.now();
+    startSettlementDate = DateTime(today.year, today.month, today.day);
+    endSettlementDate = DateTime(today.year, today.month, today.day);
+  }
   // ---------------------------------------------------------------------------
   // Main fetch method
   // ---------------------------------------------------------------------------
@@ -640,7 +644,14 @@ class CashierSettlementProvider with ChangeNotifier {
   // Reset / reload
   // ---------------------------------------------------------------------------
   void resetAndFetchPendingTaskProvider({required String from}) {
-    resetPendingFilters();
+    final savedStart = startSettlementDate;
+    final savedEnd = endSettlementDate;
+
+    resetPendingFilters(); // this sets today
+
+    // Restore whatever was set (selected date OR today if null)
+    startSettlementDate = savedStart;
+    endSettlementDate = savedEnd;
     fetchSettlements(isRefresh: true, from: from);
     fetchTotalDocCount(from: from);
   }
