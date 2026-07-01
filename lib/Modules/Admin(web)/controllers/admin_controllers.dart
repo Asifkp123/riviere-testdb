@@ -17,9 +17,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:provider/provider.dart';
@@ -37,6 +39,7 @@ import 'package:universal_html/html.dart' as web_file;
 import '../../../Constants/my_functions.dart';
 import '../../../Models/productModel.dart' as pm;
 import '../../../Providers/MainProvider.dart';
+import '../../../utils/api_urls.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -23230,7 +23233,201 @@ class AdminProvider with ChangeNotifier {
       _isDownloadingExcel = false;
     }
   }
+  Future<void> downloadAllCustomersReportAsExcel({
+    String? fromWhere,
+    String? staffId,
+    String? productQuery,
+  }) async {
+    if (_isDownloadingExcel) return;
+    _isDownloadingExcel = true;
+    notifyListeners();
+    print("========== ALL CUSTOMERS EXCEL DOWNLOAD STARTED ==========");
 
+    try {
+      final Map<String, String> queryParams = {};
+
+      if (fromWhere != null && fromWhere.isNotEmpty)
+        queryParams['fromWhere'] = fromWhere;
+      if (staffId != null && staffId.isNotEmpty)
+        queryParams['staffId'] = staffId;
+      if (productQuery != null && productQuery.isNotEmpty)
+        queryParams['productQuery'] = productQuery;
+      if (isPetBottleFilterClicked)
+        queryParams['fromPetBottle'] = 'Yes';
+      if (isPetBottleFocFilterClicked)
+        queryParams['fromPetBottleFoc'] = 'All';
+      if (searchControllerforCustomerReport.text.trim().isNotEmpty)
+        queryParams['queryText'] = searchControllerforCustomerReport.text.trim();
+      if (selectedRegionForCustomerReport != null &&
+          selectedRegionForCustomerReport!.isNotEmpty)
+        queryParams['regionQuery'] = selectedRegionForCustomerReport!;
+      if (selectedValueforreport != null && selectedValueforreport!.isNotEmpty)
+        queryParams['salesExecutiveQuery'] = selectedValueforreport!;
+      if (selectedCustomerTypeForReport != null &&
+          selectedCustomerTypeForReport!.isNotEmpty)
+        queryParams['customerTypeQuery'] = selectedCustomerTypeForReport!;
+      if (selectedServiceDayForReport != null &&
+          selectedServiceDayForReport!.isNotEmpty)
+        queryParams['serviceDayQuery'] = selectedServiceDayForReport!;
+      if (selectedCustomerStatus.isNotEmpty)
+        queryParams['statusQuery'] = selectedCustomerStatus;
+      if (selectedRouteNoForReport != null &&
+          selectedRouteNoForReport!.isNotEmpty)
+        queryParams['routeNumber'] = selectedRouteNoForReport!;
+      if (dsrbottlecontroller.text.trim().isNotEmpty)
+        queryParams['dsrBottlesQuery'] = dsrbottlecontroller.text.trim();
+      if (fromCustomerReportDate != null)
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      if (toCustomerReportDate != null)
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      if (selectedMFocForReport != null && selectedMFocForReport!.isNotEmpty)
+        queryParams['mFoc'] = selectedMFocForReport!;
+      if (selectedFocForReport != null && selectedFocForReport!.isNotEmpty)
+        queryParams['foc'] = selectedFocForReport!;
+      if (selectedStaffTypeReport != null &&
+          selectedStaffTypeReport!.isNotEmpty)
+        queryParams['staffTypeQuery'] = selectedStaffTypeReport!;
+
+      // NOTE: confirm this prefix matches how the router is mounted in index.js
+      // e.g. app.use('/api', thisRouter)  ->  /api/reports/customers/excel
+      final url = Uri.parse("$backendUrl/api/customers/report/excel-direct")
+          .replace(queryParameters: queryParams);
+
+      print("Request URL: $url");
+
+      final response = await http.get(
+        url,
+        headers: {
+          "Accept":
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Accept-Encoding": "gzip",
+        },
+      );
+
+      print("Response status: ${response.statusCode}");
+
+      if (response.statusCode != 200) {
+        throw Exception("Excel download failed: ${response.statusCode}");
+      }
+
+      // ── Web: trigger browser download ────────────────────────────────────
+      if (kIsWeb) {
+        final bytes = response.bodyBytes;
+        final fileName = fromWhere == 'Existing'
+            ? "Existing_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx"
+            : "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: blobUrl)
+          ..setAttribute('download', fileName)
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(blobUrl);
+      }
+
+      print("========== ALL CUSTOMERS EXCEL DOWNLOAD COMPLETED ==========");
+    } catch (e, stackTrace) {
+      print("========== ALL CUSTOMERS EXCEL DOWNLOAD ERROR ==========");
+      print("Error => $e");
+      print("StackTrace => $stackTrace");
+    } finally {
+      _isDownloadingExcel = false;
+      notifyListeners();
+    }
+  }
+  Future<void> downloadFilteredCustomerAllReportAsExcelApi({
+    String? fromWhere,
+    String? staffId,
+    String? productQuery,
+  }) async {
+    if (_isDownloadingExcel) return;
+
+    _isDownloadingExcel = true;
+    notifyListeners();
+
+    try {
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllCustomers) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('fromWhere', fromWhere);
+      addIfNotEmpty('fromPetBottle', isPetBottleFilterClicked ? 'Yes' : null);
+      addIfNotEmpty('fromPetBottleFoc', isPetBottleFocFilterClicked ? 'All' : null);
+      addIfNotEmpty('queryText', searchControllerforCustomerReport.text);
+      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
+      addIfNotEmpty('salesExecutiveQuery', selectedValueforreport);
+      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
+      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
+      addIfNotEmpty('statusQuery', selectedCustomerStatus);
+      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
+      addIfNotEmpty('dsrBottlesQuery', dsrbottlecontroller.text);
+      addIfNotEmpty('mFoc', selectedMFocForReport);
+      addIfNotEmpty('foc', selectedFocForReport);
+      addIfNotEmpty('staffId', staffId);
+      addIfNotEmpty('productQuery', productQuery);
+      addIfNotEmpty('staffTypeQuery', selectedStaffTypeReport);
+
+      if (fromCustomerReportDate != null) {
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      }
+      if (toCustomerReportDate != null) {
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/existing-customers/report/existing-customers/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName = fromWhere == 'Existing'
+          ? 'Existing_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx'
+          : 'all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+
+        print('========== EXCEL DOWNLOAD COMPLETED ==========');
+      }
+    } catch (e, stackTrace) {
+      print('========== EXCEL DOWNLOAD ERROR ==========');
+      print('Error => $e');
+      print('StackTrace => $stackTrace');
+    } finally {
+      _isDownloadingExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredCustomerAllReportAsExcel({
     String? fromWhere,
     String? staffId,
@@ -24535,219 +24732,69 @@ class AdminProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future<void>
-  downloadCustomerDetailsListAsExcel() async {
+
+  Future<void> downloadCustomerDetailsListAsExcel() async {
     if (_isDownloadingCustomerDetailsExcel) return;
     _isDownloadingCustomerDetailsExcel = true;
     notifyListeners();
     print("========== CUSTOMER DETAILS EXCEL DOWNLOAD STARTED ==========");
 
     try {
-      // ── Step 1: Fetch customers + inHand IN PARALLEL ──────────────────────
-      // Since fetchAllCustomersForExcel now queries Firestore directly,
-      // it already has all CUSTOMERS fields including inHandProducts.
-      // We just need ONE query instead of Algolia + multiple Firestore fetches.
+      final Map<String, String> queryParams = {};
 
-      final customers = await fetchAllCustomersForExcel(
-        fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
-        statusQuery: selectedCustomerStatus != "" ? selectedCustomerStatus : null,
-        queryText: searchCustomerController.text,
-        foc: selectedFocForReport,
-        mFoc: selectedMFocForReport,
-        routeNumber: selectedRouteNoForReport,
-        regionQuery: selectedCity,
-        customerTypeQuery: selectedCustomerTypeForReport,
-        customerLocation: selectedCustomerLocation,
-        building: selectedBuilding,
-        buildingNumber: selectedBuildingNumber,
+      if (isPetBottleFilterClicked)                                        queryParams['fromPetBottle']    = 'Yes';
+      if (selectedCustomerStatus.isNotEmpty)                               queryParams['status']           = selectedCustomerStatus;
+      if (searchCustomerController.text.trim().isNotEmpty)                 queryParams['queryText']        = searchCustomerController.text.trim();
+      if (selectedFocForReport != null && selectedFocForReport!.isNotEmpty)     queryParams['foc']         = selectedFocForReport!;
+      if (selectedMFocForReport != null && selectedMFocForReport!.isNotEmpty)   queryParams['mFoc']        = selectedMFocForReport!;
+      if (selectedRouteNoForReport != null && selectedRouteNoForReport!.isNotEmpty) queryParams['route']   = selectedRouteNoForReport!;
+      if (selectedCity != null && selectedCity!.isNotEmpty)                queryParams['region']           = selectedCity!;
+      if (selectedCustomerTypeForReport != null && selectedCustomerTypeForReport!.isNotEmpty) queryParams['customerType'] = selectedCustomerTypeForReport!;
+      if (selectedCustomerLocation != null && selectedCustomerLocation!.isNotEmpty) queryParams['customerLocation'] = selectedCustomerLocation!;
+      if (selectedBuilding != null && selectedBuilding!.isNotEmpty)        queryParams['building']         = selectedBuilding!;
+      if (selectedBuildingNumber != null && selectedBuildingNumber!.isNotEmpty) queryParams['buildingNumber'] = selectedBuildingNumber!;
+
+      final url = Uri.parse("$backendUrl/api/customers/report/excel")
+          .replace(queryParameters: queryParams);
+
+      print("Request URL: $url");
+
+      final response = await http.get(
+        url,
+        headers: {
+          "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Accept-Encoding": "gzip",
+        },
       );
 
-      print("Total customers fetched => ${customers.length}");
+      print("Response status: ${response.statusCode}");
 
-      // ── Step 2: Collect customers missing inHand & fetch SERVICE_AGREEMENTS ──
-      // Only fetch SERVICE_AGREEMENTS for customers truly missing inHandProducts.
-      // Run ALL chunks fully in parallel (not in serial batches of 5).
-
-      final Map<String, Map<String, dynamic>> inHandMap = {};
-
-      // Pre-fill from already-available inHandProducts on the model
-      for (final c in customers) {
-        if (c.inHandProducts != null && c.inHandProducts!.isNotEmpty) {
-          inHandMap[c.customerId] = c.inHandProducts!;
-        }
+      if (response.statusCode != 200) {
+        throw Exception("Excel download failed: ${response.statusCode}");
       }
 
-      final missingIds = customers
-          .where((c) => !inHandMap.containsKey(c.customerId))
-          .map((c) => c.customerId)
-          .toList();
-
-      print("Still missing inHand after model check => ${missingIds.length}");
-
-      if (missingIds.isNotEmpty) {
-        // Chunk into 10s (Firestore whereIn limit) and run ALL in parallel
-        final chunks = _chunkList(missingIds, 10);
-
-        final results = await Future.wait(
-          chunks.map((chunk) async {
-            try {
-              final snap = await db
-                  .collection("SERVICE_AGREEMENTS")
-                  .where("CUSTOMER_ID", whereIn: chunk)
-                  .get();
-
-              final Map<String, List<QueryDocumentSnapshot>> byCustomer = {};
-              for (final doc in snap.docs) {
-                final cid = (doc.data()["CUSTOMER_ID"] ?? '').toString();
-                if (cid.isNotEmpty) {
-                  byCustomer.putIfAbsent(cid, () => []).add(doc);
-                }
-              }
-
-              // Return partial map for this chunk
-              return byCustomer.map(
-                    (id, docs) => MapEntry(id, _computeInHandFromAgreements(docs)),
-              );
-            } catch (e) {
-              print("Error fetching SERVICE_AGREEMENTS chunk: $e");
-              return <String, Map<String, dynamic>>{};
-            }
-          }),
-        );
-
-        // Merge all partial maps
-        for (final partial in results) {
-          inHandMap.addAll(partial);
-        }
-      }
-
-      print("inHandMap resolved for => ${inHandMap.length} customers");
-
-      // ── Step 3: Build Excel in memory (batch all rows first, then write) ────
-      final List<List<dynamic>> rows = [];
-
-      final headers = [
-        'Sl',
-        'Customer Name',
-        'Phone',
-        'Building Name',
-        'Building Number',
-        'Floor',
-        'Room',
-        'Region',
-        'Route',
-        'Customer ID',
-        'Price (AED)',
-        'FOC',
-        'MFOC',
-        'In-Hand Product',
-        'In-Hand Qty',
-      ];
-
-      int serial = 1;
-      for (final c in customers) {
-        final inHand = inHandMap[c.customerId] ?? {};
-        final customerProducts = _extractCustomerProducts(inHand);
-
-        if (customerProducts.isEmpty) {
-          rows.add([
-            serial++,
-            c.customerName,
-            c.customerPhone,
-            c.buildingName,
-            c.buildingNumber,
-            c.floor,
-            c.roomNumber,
-            c.region,
-            c.route,
-            c.customerId,
-            c.customerPrice,
-            c.foc,
-            c.mFoc,
-            '-',
-            '-',
-          ]);
-        } else {
-          for (final prod in customerProducts) {
-            rows.add([
-              serial++,
-              c.customerName,
-              c.customerPhone,
-              c.buildingName,
-              c.buildingNumber,
-              c.floor,
-              c.roomNumber,
-              c.region,
-              c.route,
-              c.customerId,
-              c.customerPrice,
-              c.foc,
-              c.mFoc,
-              prod['name'],
-              prod['quantity'] == 0 ? '-' : prod['quantity'],
-            ]);
-          }
-        }
-      }
-
-      // ── Step 4: Write Excel (single pass) ───────────────────────────────────
-      var excel = Excel.createExcel();
-      Sheet sheetObject = excel['Customer Details'];
-      excel.setDefaultSheet('Customer Details');
-      if (excel.tables.keys.contains('Sheet1')) {
-        try { excel.delete('Sheet1'); } catch (_) {}
-      }
-
-      final CellStyle headerStyle = CellStyle(
-        bold: true,
-        fontFamily: getFontFamily(FontFamily.Calibri),
-        backgroundColorHex: '#E0E0E0',
-        horizontalAlign: HorizontalAlign.Center,
-      );
-
-      sheetObject.appendRow(['Customer Details Report']);
-      sheetObject.appendRow([]);
-      sheetObject.appendRow(headers);
-
-      for (int i = 0; i < headers.length; i++) {
-        sheetObject
-            .cell(CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i))
-            .cellStyle = headerStyle;
-      }
-
-      // Write all data rows in one loop (no per-cell style = much faster)
-      for (final row in rows) {
-        sheetObject.appendRow(row);
-      }
-
-      for (int i = 0; i < headers.length; i++) {
-        sheetObject.setColWidth(i, 20);
-      }
-
-      // ── Step 5: Download ────────────────────────────────────────────────────
+      // ── Web: trigger browser download ────────────────────────────────────
       if (kIsWeb) {
-        final fileBytes = excel.save();
-        if (fileBytes == null) {
-          print("ERROR => Excel bytes are NULL");
-          return;
-        }
-
+        final bytes = response.bodyBytes;
         final fileName =
             "customer_details_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
         final blob = html.Blob(
-          [Uint8List.fromList(fileBytes)],
+          [bytes],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..style.display = 'none'
-          ..download = fileName;
+        final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: blobUrl)
+          ..setAttribute('download', fileName)
+          ..style.display = 'none';
         html.document.body?.children.add(anchor);
         anchor.click();
         anchor.remove();
-        html.Url.revokeObjectUrl(url);
-        print("========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
+        html.Url.revokeObjectUrl(blobUrl);
       }
+
+      print("========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
+
     } catch (e, stackTrace) {
       print("========== CUSTOMER DETAILS EXCEL DOWNLOAD ERROR ==========");
       print("Error => $e");
@@ -24757,6 +24804,228 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  // Future<void>
+  // downloadCustomerDetailsListAsExcel() async {
+  //   if (_isDownloadingCustomerDetailsExcel) return;
+  //   _isDownloadingCustomerDetailsExcel = true;
+  //   notifyListeners();
+  //   print("========== CUSTOMER DETAILS EXCEL DOWNLOAD STARTED ==========");
+  //
+  //   try {
+  //     // ── Step 1: Fetch customers + inHand IN PARALLEL ──────────────────────
+  //     // Since fetchAllCustomersForExcel now queries Firestore directly,
+  //     // it already has all CUSTOMERS fields including inHandProducts.
+  //     // We just need ONE query instead of Algolia + multiple Firestore fetches.
+  //
+  //     final customers = await fetchAllCustomersForExcel(
+  //       fromPetBottle: isPetBottleFilterClicked ? "Yes" : null,
+  //       statusQuery: selectedCustomerStatus != "" ? selectedCustomerStatus : null,
+  //       queryText: searchCustomerController.text,
+  //       foc: selectedFocForReport,
+  //       mFoc: selectedMFocForReport,
+  //       routeNumber: selectedRouteNoForReport,
+  //       regionQuery: selectedCity,
+  //       customerTypeQuery: selectedCustomerTypeForReport,
+  //       customerLocation: selectedCustomerLocation,
+  //       building: selectedBuilding,
+  //       buildingNumber: selectedBuildingNumber,
+  //     );
+  //
+  //     print("Total customers fetched => ${customers.length}");
+  //
+  //     // ── Step 2: Collect customers missing inHand & fetch SERVICE_AGREEMENTS ──
+  //     // Only fetch SERVICE_AGREEMENTS for customers truly missing inHandProducts.
+  //     // Run ALL chunks fully in parallel (not in serial batches of 5).
+  //
+  //     final Map<String, Map<String, dynamic>> inHandMap = {};
+  //
+  //     // Pre-fill from already-available inHandProducts on the model
+  //     for (final c in customers) {
+  //       if (c.inHandProducts != null && c.inHandProducts!.isNotEmpty) {
+  //         inHandMap[c.customerId] = c.inHandProducts!;
+  //       }
+  //     }
+  //
+  //     final missingIds = customers
+  //         .where((c) => !inHandMap.containsKey(c.customerId))
+  //         .map((c) => c.customerId)
+  //         .toList();
+  //
+  //     print("Still missing inHand after model check => ${missingIds.length}");
+  //
+  //     if (missingIds.isNotEmpty) {
+  //       // Chunk into 10s (Firestore whereIn limit) and run ALL in parallel
+  //       final chunks = _chunkList(missingIds, 10);
+  //
+  //       final results = await Future.wait(
+  //         chunks.map((chunk) async {
+  //           try {
+  //             final snap = await db
+  //                 .collection("SERVICE_AGREEMENTS")
+  //                 .where("CUSTOMER_ID", whereIn: chunk)
+  //                 .get();
+  //
+  //             final Map<String, List<QueryDocumentSnapshot>> byCustomer = {};
+  //             for (final doc in snap.docs) {
+  //               final cid = (doc.data()["CUSTOMER_ID"] ?? '').toString();
+  //               if (cid.isNotEmpty) {
+  //                 byCustomer.putIfAbsent(cid, () => []).add(doc);
+  //               }
+  //             }
+  //
+  //             // Return partial map for this chunk
+  //             return byCustomer.map(
+  //                   (id, docs) => MapEntry(id, _computeInHandFromAgreements(docs)),
+  //             );
+  //           } catch (e) {
+  //             print("Error fetching SERVICE_AGREEMENTS chunk: $e");
+  //             return <String, Map<String, dynamic>>{};
+  //           }
+  //         }),
+  //       );
+  //
+  //       // Merge all partial maps
+  //       for (final partial in results) {
+  //         inHandMap.addAll(partial);
+  //       }
+  //     }
+  //
+  //     print("inHandMap resolved for => ${inHandMap.length} customers");
+  //
+  //     // ── Step 3: Build Excel in memory (batch all rows first, then write) ────
+  //     final List<List<dynamic>> rows = [];
+  //
+  //     final headers = [
+  //       'Sl',
+  //       'Customer Name',
+  //       'Phone',
+  //       'Building Name',
+  //       'Building Number',
+  //       'Floor',
+  //       'Room',
+  //       'Region',
+  //       'Route',
+  //       'Customer ID',
+  //       'Price (AED)',
+  //       'FOC',
+  //       'MFOC',
+  //       'In-Hand Product',
+  //       'In-Hand Qty',
+  //     ];
+  //
+  //     int serial = 1;
+  //     for (final c in customers) {
+  //       final inHand = inHandMap[c.customerId] ?? {};
+  //       final customerProducts = _extractCustomerProducts(inHand);
+  //
+  //       if (customerProducts.isEmpty) {
+  //         rows.add([
+  //           serial++,
+  //           c.customerName,
+  //           c.customerPhone,
+  //           c.buildingName,
+  //           c.buildingNumber,
+  //           c.floor,
+  //           c.roomNumber,
+  //           c.region,
+  //           c.route,
+  //           c.customerId,
+  //           c.customerPrice,
+  //           c.foc,
+  //           c.mFoc,
+  //           '-',
+  //           '-',
+  //         ]);
+  //       } else {
+  //         for (final prod in customerProducts) {
+  //           rows.add([
+  //             serial++,
+  //             c.customerName,
+  //             c.customerPhone,
+  //             c.buildingName,
+  //             c.buildingNumber,
+  //             c.floor,
+  //             c.roomNumber,
+  //             c.region,
+  //             c.route,
+  //             c.customerId,
+  //             c.customerPrice,
+  //             c.foc,
+  //             c.mFoc,
+  //             prod['name'],
+  //             prod['quantity'] == 0 ? '-' : prod['quantity'],
+  //           ]);
+  //         }
+  //       }
+  //     }
+  //
+  //     // ── Step 4: Write Excel (single pass) ───────────────────────────────────
+  //     var excel = Excel.createExcel();
+  //     Sheet sheetObject = excel['Customer Details'];
+  //     excel.setDefaultSheet('Customer Details');
+  //     if (excel.tables.keys.contains('Sheet1')) {
+  //       try { excel.delete('Sheet1'); } catch (_) {}
+  //     }
+  //
+  //     final CellStyle headerStyle = CellStyle(
+  //       bold: true,
+  //       fontFamily: getFontFamily(FontFamily.Calibri),
+  //       backgroundColorHex: '#E0E0E0',
+  //       horizontalAlign: HorizontalAlign.Center,
+  //     );
+  //
+  //     sheetObject.appendRow(['Customer Details Report']);
+  //     sheetObject.appendRow([]);
+  //     sheetObject.appendRow(headers);
+  //
+  //     for (int i = 0; i < headers.length; i++) {
+  //       sheetObject
+  //           .cell(CellIndex.indexByColumnRow(rowIndex: 2, columnIndex: i))
+  //           .cellStyle = headerStyle;
+  //     }
+  //
+  //     // Write all data rows in one loop (no per-cell style = much faster)
+  //     for (final row in rows) {
+  //       sheetObject.appendRow(row);
+  //     }
+  //
+  //     for (int i = 0; i < headers.length; i++) {
+  //       sheetObject.setColWidth(i, 20);
+  //     }
+  //
+  //     // ── Step 5: Download ────────────────────────────────────────────────────
+  //     if (kIsWeb) {
+  //       final fileBytes = excel.save();
+  //       if (fileBytes == null) {
+  //         print("ERROR => Excel bytes are NULL");
+  //         return;
+  //       }
+  //
+  //       final fileName =
+  //           "customer_details_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+  //       final blob = html.Blob(
+  //         [Uint8List.fromList(fileBytes)],
+  //         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //       );
+  //       final url = html.Url.createObjectUrlFromBlob(blob);
+  //       final anchor = html.AnchorElement(href: url)
+  //         ..style.display = 'none'
+  //         ..download = fileName;
+  //       html.document.body?.children.add(anchor);
+  //       anchor.click();
+  //       anchor.remove();
+  //       html.Url.revokeObjectUrl(url);
+  //       print("========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
+  //     }
+  //   } catch (e, stackTrace) {
+  //     print("========== CUSTOMER DETAILS EXCEL DOWNLOAD ERROR ==========");
+  //     print("Error => $e");
+  //     print("StackTrace => $stackTrace");
+  //   } finally {
+  //     _isDownloadingCustomerDetailsExcel = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> downloadUpdateAgreementAsExcel() async {
     if (_isDownloadingUpdateAgreementExcel) return;
 
@@ -27799,7 +28068,406 @@ class AdminProvider with ChangeNotifier {
 
     return allData;
   }
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForNewApi(
+      BuildContext context) async {
+    if (isDownlodeServiceAgreementExcel) return;
+    isDownlodeServiceAgreementExcel = true;
+    notifyListeners();
 
+    try {
+      final custPro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
+      addIfNotEmpty('queryText', agreementSearchController.text);
+      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
+      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
+      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
+      addIfNotEmpty('staffType', selectedStaffTypeReport);
+      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
+
+      if (fromCustomerReportDate != null) {
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      }
+      if (toCustomerReportDate != null) {
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/service-agreements/report/new/service-agreement-csv-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          "service_agreement_new_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+      if (kIsWeb) {
+        // ---- DOWNLOAD (WEB) ----
+        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        if (context.mounted) {
+        }
+      }
+
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+    } catch (e) {
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+      print('Error downloading service agreement report: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download report: $e')),
+        );
+      }
+    }
+  }
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForExtraApi(
+      BuildContext context) async {
+    if (isDownlodeServiceAgreementExcel) return;
+    isDownlodeServiceAgreementExcel = true;
+    notifyListeners();
+
+    try {
+      final custPro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
+      addIfNotEmpty('queryText', agreementSearchController.text);
+      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
+      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
+      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
+      addIfNotEmpty('staffType', selectedStaffTypeReport);
+      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
+
+      if (fromCustomerReportDate != null) {
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      }
+      if (toCustomerReportDate != null) {
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/service-agreements/report/extra/service-agreement-extra-csv-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          "service_agreement_extra_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+      if (kIsWeb) {
+        // ---- DOWNLOAD (WEB) ----
+        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        if (context.mounted) {
+        }
+      }
+
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+    } catch (e) {
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+      print('Error downloading service agreement report: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download report: $e')),
+        );
+      }
+    }
+  }
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForReturnApi(
+      BuildContext context) async {
+    if (isDownlodeServiceAgreementExcel) return;
+    isDownlodeServiceAgreementExcel = true;
+    notifyListeners();
+
+    try {
+      final custPro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
+      addIfNotEmpty('queryText', agreementSearchController.text);
+      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
+      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
+      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
+      addIfNotEmpty('staffType', selectedStaffTypeReport);
+      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
+
+      if (fromCustomerReportDate != null) {
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      }
+      if (toCustomerReportDate != null) {
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/service-agreements/report/return/service-agreement-return-csv-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          "service_agreement_return_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+      if (kIsWeb) {
+        // ---- DOWNLOAD (WEB) ----
+        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        if (context.mounted) {
+        }
+      }
+
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+    } catch (e) {
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+      print('Error downloading service agreement report: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download report: $e')),
+        );
+      }
+    }
+  }
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForLostApi(
+      BuildContext context) async {
+    if (isDownlodeServiceAgreementExcel) return;
+    isDownlodeServiceAgreementExcel = true;
+    notifyListeners();
+
+    try {
+      final custPro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
+      addIfNotEmpty('queryText', agreementSearchController.text);
+      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
+      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
+      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
+      addIfNotEmpty('staffType', selectedStaffTypeReport);
+      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
+
+      if (fromCustomerReportDate != null) {
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      }
+      if (toCustomerReportDate != null) {
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/service-agreements/report/lost/service-agreement-lost-csv-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          "service_agreement_lost_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+      if (kIsWeb) {
+        // ---- DOWNLOAD (WEB) ----
+        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        if (context.mounted) {
+        }
+      }
+
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+    } catch (e) {
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+      print('Error downloading service agreement report: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download report: $e')),
+        );
+      }
+    }
+  }
+  Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelledApi(
+      BuildContext context) async {
+    if (isDownlodeServiceAgreementExcel) return;
+    isDownlodeServiceAgreementExcel = true;
+    notifyListeners();
+
+    try {
+      final custPro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
+      addIfNotEmpty('queryText', agreementSearchController.text);
+      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
+      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
+      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
+      addIfNotEmpty('staffType', selectedStaffTypeReport);
+      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
+
+      if (fromCustomerReportDate != null) {
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      }
+      if (toCustomerReportDate != null) {
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/service-agreements/report/cancel/service-agreement-cancelled-csv-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          "service_agreement_cancelled_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
+
+      if (kIsWeb) {
+        // ---- DOWNLOAD (WEB) ----
+        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      } else {
+        if (context.mounted) {
+        }
+      }
+
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+    } catch (e) {
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
+      print('Error downloading service agreement report: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download report: $e')),
+        );
+      }
+    }
+  }
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNew(
       BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
@@ -28579,18 +29247,18 @@ class AdminProvider with ChangeNotifier {
   Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) {
     switch (filter) {
       case 'NEW':
-        return downloadFilteredServiceAgreementReportAsExcelForNew(context);
+        return downloadFilteredServiceAgreementReportAsExcelForNewApi(context);
       case 'EXTRA':
-        return downloadFilteredServiceAgreementReportAsExcelForExtra(context);
+        return downloadFilteredServiceAgreementReportAsExcelForExtraApi(context);
       case 'RETURN':
-        return downloadFilteredServiceAgreementReportAsExcelForReturn(context);
+        return downloadFilteredServiceAgreementReportAsExcelForReturnApi(context);
       case 'LOST':
-        return downloadFilteredServiceAgreementReportAsExcelForLost(context);
+        return downloadFilteredServiceAgreementReportAsExcelForLostApi(context);
       case 'CANCEL':
-        return downloadFilteredServiceAgreementReportAsExcelForCancelled(
+        return downloadFilteredServiceAgreementReportAsExcelForCancelledApi(
             context);
       default:
-        return downloadFilteredServiceAgreementReportAsExcelForNew(context);
+        return downloadFilteredServiceAgreementReportAsExcelForNewApi(context);
     }
   }
 
@@ -30368,6 +31036,88 @@ class AdminProvider with ChangeNotifier {
   }
 
   bool isDownlodeCunsumptionExcel = false;
+  Future<void> downloadFilteredCustomerConsumptionReportModelReportAsExcelApi() async {
+    if (isDownlodeCunsumptionExcel) return;
+
+    isDownlodeCunsumptionExcel = true;
+    notifyListeners();
+
+    try {
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllCustomerConsumptionReport) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('productCategory', selectedProductFilter);
+      addIfNotEmpty('fromPetBottle', isPetBottleFilterClicked ? 'Yes' : null);
+      addIfNotEmpty('fromPetBottleFoc', isPetBottleFocFilterClicked ? 'All' : null);
+      addIfNotEmpty('foc', selectedFocForReport);
+      addIfNotEmpty('mFoc', selectedMFocForReport);
+      addIfNotEmpty('queryText', customerConsumptionReportSearchQuery.text);
+      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
+      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
+      addIfNotEmpty('routeQuery', selectedRouteNoForReport);
+      addIfNotEmpty('serviceDay', selectedServiceDayForReport);
+      addIfNotEmpty('staffType', selectedStaffTypeReport);
+      addIfNotEmpty('staffName', selectedValueforreport);
+
+      if (showConsumptionStatus != null) {
+        queryParams['consumptionStatus'] = showConsumptionStatus.toString();
+      }
+      if (fromCustomerReportDate != null) {
+        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
+      }
+      if (toCustomerReportDate != null) {
+        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse(
+          '$backendUrl/api/consumption-report/customer-consumption-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          'customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+
+        print('========== EXCEL DOWNLOAD COMPLETED ==========');
+      }
+    } catch (e, stackTrace) {
+      print('========== EXCEL DOWNLOAD ERROR ==========');
+      print('Error => $e');
+      print('StackTrace => $stackTrace');
+    } finally {
+      isDownlodeCunsumptionExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void>
       downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
     try {

@@ -3,10 +3,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:universal_html/html.dart' as html;
 
+import '../../../utils/api_urls.dart';
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../models/adminModels.dart';
 import '../models/cancelled_dsr_model.dart';
@@ -3473,7 +3475,89 @@ class ReportsProvider with ChangeNotifier {
   }
 
   bool _isDownloadingCancelledDsrExcel = false;
+  Future<void> exportAllCancelledDsrExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) async {
+    if (_isDownloadingCancelledDsrExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingCancelledDsrExcel = true;
+    notifyListeners();
 
+    try {
+      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchCancelledDsr) ----
+      final queryParams = <String, String>{};
+
+      void addIfNotEmpty(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfNotEmpty('queryText', queryText);
+      addIfNotEmpty('regionQuery', regionQuery);
+      addIfNotEmpty('routeQuery', routeQuery);
+      addIfNotEmpty('customerTypeQuery', customerTypeQuery);
+      addIfNotEmpty('serviceDayQuery', serviceDayQuery);
+      addIfNotEmpty('staff', staff);
+      addIfNotEmpty('staffType', staffType);
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      // ---- BUILD REQUEST URL ----
+      final uri = Uri.parse('$backendUrl/api/cancelled-dsr-report/cancelled-dsr/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      // ---- CALL API ----
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to download report: ${response.statusCode} ${response.body}');
+      }
+
+      final bytes = response.bodyBytes;
+
+      final fileName =
+          'cancelled_dsr_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+
+        debugPrint('✅ Cancelled DSR Excel downloaded');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('❌ Excel export error for Cancelled DSR: $e\n$stackTrace');
+    } finally {
+      _isDownloadingCancelledDsrExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void> exportAllCancelledDsrExcel({
     String? queryText,
     String? regionQuery,

@@ -717,7 +717,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                           ))
                                         : ExcelDownloadButton(
                                             onTap: () => adminPro
-                                                    .downloadFilteredCustomerAllReportAsExcel(
+                                                    .downloadAllCustomersReportAsExcel(
                                                   fromWhere: null,
                                                 )),
                                   ],
