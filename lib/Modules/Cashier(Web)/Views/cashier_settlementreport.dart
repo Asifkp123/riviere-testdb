@@ -200,8 +200,9 @@ class CashierSettlementReport extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(30)),
                           ),
                           onPressed: () {
-                            value10.startSettlementDate = null;
-                            value10.endSettlementDate = null;
+                            // value10.startSettlementDate = null;
+                            // value10.endSettlementDate = null;
+                            value10.setDefaultTodayDate();
                             value10.resetAndFetchPendingTaskProvider(
                                 from: "cashier");
                           },

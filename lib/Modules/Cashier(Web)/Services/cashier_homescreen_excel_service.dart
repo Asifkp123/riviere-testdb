@@ -569,23 +569,7 @@ class CashierHomeScreenExcelService {
       }
 
       // ================= SAVE FILE =================
-      final fileBytes = excel.save();
-      if (fileBytes == null) return;
-
-      final blob = html.Blob(
-        [fileBytes],
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      );
-
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      html.AnchorElement(href: url)
-        ..setAttribute(
-            "download",
-            "Total Sales Report${dateText.replaceAll('/', '-')}.xlsx")
-        ..click();
-
-      html.Url.revokeObjectUrl(url);
+      excel.save(fileName: "Total Sales Report${dateText.replaceAll('/', '-')}.xlsx");
     } catch (e) {
       print("Error generating Excel: $e");
     }

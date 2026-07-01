@@ -2945,6 +2945,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearApprovedServiceRequests() {
+    _approvedserviceRequests = [];
+    _completedRequestsCount = 0;
+    notifyListeners();
+  }
+
   Future<void> fetchServicedRequests(
       String servicetechroute, String regionId) async {
     print(servicetechroute + "ddddddddddjhjhjhj");
@@ -3222,6 +3228,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = true;
       _error = null;
       notifyListeners();
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = startOfDay.add(const Duration(days: 1));
 
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
@@ -3229,6 +3238,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE_NUMBER', isEqualTo: servicetechoute)
           .where('REGION_ID', isEqualTo: regionId)
           .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
+          .where("RETURNED_TIME", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("RETURNED_TIME", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
       _approvedserviceRequests = querySnapshot.docs

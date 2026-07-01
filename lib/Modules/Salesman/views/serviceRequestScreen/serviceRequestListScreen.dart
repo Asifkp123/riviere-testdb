@@ -136,6 +136,15 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   addedById,
                                   status: "Rescheduled",
                                 );
+                                if (fromWhere == "SE") {
+                                  print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
+
+                                  await salesExecutiveProvider
+                                      .fetchDeliveriesCount(
+                                    regionId,
+                                    'RESCHEDULED',
+                                  );
+                                }
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
                                 print(selectedCategory);
@@ -214,6 +223,51 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
           // }
           return Column(
             children: [
+              Consumer<SalesManProvider>(
+                  builder: (context2,salesManPro,_) {
+                    return GestureDetector(
+                      onTap: () {
+                        salesManPro.selectTaskFilterDate(
+                          context: context,
+                          regionId: regionId,
+                          routeNumber: addedRoute,
+                          fromWhere: fromWhere,
+                          userId: addedById,
+                          status: category,
+                        );
+                      },
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: width/2.6,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          margin: const EdgeInsets.symmetric(horizontal: 15),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              Text_Widget(
+                                text: salesManPro.dateController.text.isEmpty
+                                    ? DateFormat('E,dd MMM').format(DateTime.now())
+                                    : salesManPro.dateController.text,
+                                fontSize: 14,
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.calendar_month,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+              ),
+               sizedBoxHT10,
               if (fromWhere == "SE")
                 InkWell(
                   onTap: () async {
@@ -249,13 +303,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              Text(
-                                "${salesExe.cancelledDeliveriesCount}",
-                                style: GoogleFonts.inter(
-                                  fontSize: 18,
-                                  color: red3B30,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              Consumer<SalesExecutiveProvider>(
+                                builder: (context, salesExPro, _) {
+                                  return Text(
+                                    "${salesExPro.cancelledDeliveriesCount}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 18,
+                                      color: red3B30,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  );
+                                },
                               ),
                               Text(
                                 "Cancelled deliveries ",
@@ -1511,6 +1569,52 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
       case "Completed":
         return Column(
           children: [
+            Consumer<SalesManProvider>(
+                builder: (context2,salesManPro,_) {
+                  return GestureDetector(
+                    onTap: () {
+                      salesManPro.selectTaskFilterDate(
+                        context: context,
+                        regionId: regionId,
+                        routeNumber: addedRoute,
+                        fromWhere: fromWhere,
+                        userId: addedById,
+                        status: 'Completed',
+                      );
+                    },
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        width: width/2.6,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        margin: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Text_Widget(
+                              text: salesManPro.dateController.text.isEmpty
+                                  ? DateFormat('E,dd MMM').format(DateTime.now())
+                                  : salesManPro.dateController.text,
+                              fontSize: 14,
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.calendar_month,
+                              color: grey5454,
+                              size: 24,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+            ),
+            sizedBoxHT10,
             if (fromWhere == "SE")
               InkWell(
                 onTap: () async {
@@ -1544,13 +1648,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text(
-                              "${salesExe.cancelledDeliveriesCount}",
-                              style: GoogleFonts.inter(
-                                fontSize: 18,
-                                color: red3B30,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            Consumer<SalesExecutiveProvider>(
+                              builder: (context, salesExPro, _) {
+                                return Text(
+                                  "${salesExPro.cancelledDeliveriesCount}",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 18,
+                                    color: red3B30,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              },
                             ),
                             Text(
                               "Cancelled deliveries ",

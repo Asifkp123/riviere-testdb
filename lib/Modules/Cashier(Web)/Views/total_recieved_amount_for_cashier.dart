@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:universal_html/html.dart' as html;
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
@@ -64,6 +66,68 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                           fontSize: 16,
                           fontweight: wt600,
                           color: black1111,
+                        ),
+                        const Spacer(),
+                        InkWell(
+                          onTap: () {
+                            List<Map<String, dynamic>> dataList = [];
+                            if (fromWhere == "FINANCE" || fromWhere == "BM" || fromWhere == "GM") {
+                              dataList = Provider.of<FinanaceManagerMainProvider>(context, listen: false).customersByCashReceivedList;
+                            } else {
+                              final cashierPro = Provider.of<CashierProvider>(context, listen: false);
+                              dataList = [
+                                ...cashierPro.customersByCashReceivedList,
+                                ...cashierPro.couponReceivedList,
+                              ];
+                            }
+                            if (dataList.isNotEmpty) {
+                              _exportToExcel(context, dataList);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('No data available to download')),
+                              );
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xff238D3E)),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Image.asset(
+                                  "assets/images/excel icon.png",
+                                  height: 20,
+                                  width: 20,
+                                  color: const Color(0xff238D3E),
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return const Icon(
+                                      Icons.download,
+                                      color: Color(0xff238D3E),
+                                      size: 20,
+                                    );
+                                  },
+                                ),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: "Download Excel",
+                                  fontSize: 14,
+                                  fontweight: wt600,
+                                  color: const Color(0xff238D3E),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -711,5 +775,227 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
 
+  Future<void> _exportToExcel(BuildContext context, List<Map<String, dynamic>> dataList) async {
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = "Received Amount Report";
 
+    final headers = [
+      'SL No.',
+      'Customer Name',
+      'Mobile number',
+      'Route',
+      'Customer Id',
+      'Product',
+      'Price',
+      'Qty',
+      'Cash',
+      'Card',
+      'Coupon',
+      'Total',
+      'Time'
+    ];
+
+    // Main Heading (Merged and Centered)
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('Total Received Amount Report');
+    mainHeading.cellStyle.fontSize = 18;
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Header Row in Bold
+    for (int i = 0; i < headers.length; i++) {
+      final cell = sheet.getRangeByIndex(2, i + 1);
+      cell.setText(headers[i]);
+      cell.cellStyle.bold = true;
+      cell.cellStyle.backColor = '#D9EAF7';
+      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+      sheet.setColumnWidthInPixels(i + 1, 150);
+    }
+
+    int rowIndex = 3;
+    int slNo = 1;
+
+    for (int index = 0; index < dataList.length; index++) {
+      final row = dataList[index];
+
+      List<Map<String, dynamic>> productList = [];
+      if (row['products'] != null && row['products'] is List) {
+        productList = List<Map<String, dynamic>>.from(row['products']);
+      }
+      if (productList.isEmpty) {
+        productList.add({'productName': '', 'price': 0.0, 'qty': 0, 'category': ''});
+      }
+
+      final double totalCash = ((row['by cash'] ?? 0) as num).toDouble();
+      final double totalCard = ((row['by card'] ?? 0) as num).toDouble();
+      final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
+
+      // ✅ Step 1: Sum all CouponBook product totals
+      final double couponBookTotal = productList.fold(0.0, (sum, p) {
+        final cat = (p['category'] ?? '').toString().toLowerCase();
+        if (cat != 'couponbook') return sum;
+        return sum +
+            ((p['price'] ?? 0) as num).toDouble() *
+                ((p['qty'] ?? 0) as num).toDouble();
+      });
+
+      // ✅ Step 2: Figure out how much of coupon book was covered by cash vs card
+      final double couponBookCashCovered =
+      couponBookTotal <= totalCash ? couponBookTotal : totalCash;
+      final double couponBookCardCovered = couponBookTotal - couponBookCashCovered;
+
+      // ✅ Step 3: Remaining cash/card after coupon book
+      final double remainingCash = totalCash - couponBookCashCovered;
+      final double remainingCard = totalCard - couponBookCardCovered;
+
+      // ✅ NEW: Calculate total of Deposit rows to reserve from cash
+      final double depositTotal = productList.fold(0.0, (sum, p) {
+        final cat = (p['category'] ?? '').toString().toLowerCase();
+        if (cat != 'five gallon deposit' &&
+            cat != 'five gallon bottle(lost)' &&
+            cat != 'five gallon deposit(lost)') return sum;
+        return sum +
+            ((p['price'] ?? 0) as num).toDouble().abs() *
+                ((p['qty'] ?? 0) as num).toDouble();
+      });
+
+      // ✅ NEW: Cash reserved for deposit (deposit is always paid by cash)
+      final double depositCashReserved = depositTotal <= remainingCash ? depositTotal : remainingCash;
+
+      // ✅ NEW: Remaining cash/card after deposit is reserved
+      final double cashAfterDeposit = remainingCash - depositCashReserved;
+      final double cardAfterDeposit = remainingCard;
+
+      // ✅ Step 4: Total of regular products (Water, etc.) excluding deposit, coupon, couponbook
+      final double otherProductsTotal = productList.fold(0.0, (sum, p) {
+        final cat = (p['category'] ?? '').toString().toLowerCase();
+        if (cat == 'coupon' ||
+            cat == 'couponbook' ||
+            cat == 'five gallon deposit' ||
+            cat == 'five gallon bottle(lost)' ||
+            cat == 'five gallon deposit(lost)') return sum;
+        return sum +
+            ((p['price'] ?? 0) as num).toDouble() *
+                ((p['qty'] ?? 0) as num).toDouble();
+      });
+
+      final bool hasCouponProductRows = productList.any(
+            (p) => (p['category'] ?? '').toString().toLowerCase() == 'coupon',
+      );
+
+      for (int i = 0; i < productList.length; i++) {
+        final product = productList[i];
+        final cat = (product['category'] ?? '').toString().toLowerCase();
+
+        final bool isCouponRow = cat == 'coupon';
+        final bool isCouponBookRow = cat == 'couponbook';
+        final bool isDepositRow = cat == 'five gallon deposit' ||
+            cat == 'five gallon bottle(lost)' ||
+            cat == 'five gallon deposit(lost)';
+        final bool isCouponMissingRow = cat == 'coupon_missing';
+        final double productTotal =
+            ((product['price'] ?? 0) as num).toDouble().abs() *
+                ((product['qty'] ?? 0) as num).toDouble();
+
+        double cashShare;
+        double cardShare;
+
+        if (isCouponBookRow) {
+          cashShare = productTotal;
+          cardShare = 0.0;
+        } else if (isDepositRow) {
+          cashShare = productTotal;
+          cardShare = 0.0;
+        } else if (isCouponMissingRow) {
+          cashShare = productTotal;
+          cardShare = 0.0;
+        } else if (isCouponRow) {
+          cashShare = 0.0;
+          cardShare = 0.0;
+        } else {
+          final bool isWaterRow = cat == 'water';
+
+          if (!hasCouponProductRows && byCoupon > 0 && isWaterRow) {
+            cashShare = cashAfterDeposit;
+            cardShare = cardAfterDeposit;
+          } else {
+            final double waterTotal = !hasCouponProductRows && byCoupon > 0
+                ? productList.fold(0.0, (s, p) {
+              if ((p['category'] ?? '').toString().toLowerCase() != 'water') return s;
+              return s + ((p['price'] ?? 0) as num).toDouble() *
+                  ((p['qty'] ?? 0) as num).toDouble();
+            })
+                : 0.0;
+            final double nonWaterOtherTotal = otherProductsTotal - waterTotal;
+
+            cashShare = nonWaterOtherTotal > 0
+                ? cashAfterDeposit * (productTotal / nonWaterOtherTotal)
+                : cashAfterDeposit;
+            cardShare = nonWaterOtherTotal > 0
+                ? cardAfterDeposit * (productTotal / nonWaterOtherTotal)
+                : 0.0;
+
+            cashShare = cashShare.clamp(0.0, productTotal);
+            cardShare = cardShare.clamp(0.0, productTotal - cashShare);
+          }
+        }
+
+        double couponColValue;
+        if (isCouponBookRow) {
+          couponColValue = 0.0;
+        } else if (isCouponRow) {
+          couponColValue = productTotal;
+        } else if (isDepositRow) {
+          couponColValue = 0.0;
+        } else if (isCouponMissingRow) {
+          couponColValue = 0.0;
+        } else if (!hasCouponProductRows && byCoupon > 0) {
+          final bool isWaterRow = cat == 'water';
+          couponColValue = isWaterRow ? byCoupon.clamp(0.0, productTotal) : 0.0;
+        } else {
+          couponColValue = 0.0;
+        }
+
+        final timeStr = (i == 0 && row['time'] is DateTime) ? outputTimeFormat.format(row['time']) : '';
+
+        // Write row data to excel sheet
+        sheet.getRangeByIndex(rowIndex, 1).setText(i == 0 ? '$slNo' : '');
+        sheet.getRangeByIndex(rowIndex, 2).setText(i == 0 ? (row['customer name'] ?? '').toString() : '');
+        sheet.getRangeByIndex(rowIndex, 3).setText(i == 0 ? (row['customer phone'] ?? '').toString() : '');
+        sheet.getRangeByIndex(rowIndex, 4).setText(i == 0 ? (row['route'] ?? '').toString() : '');
+        sheet.getRangeByIndex(rowIndex, 5).setText(i == 0 ? (row['customer id'] ?? '').toString() : '');
+        sheet.getRangeByIndex(rowIndex, 6).setText((product['productName'] ?? '').toString());
+        sheet.getRangeByIndex(rowIndex, 7).setNumber(((product['price'] ?? 0) as num).toDouble());
+        sheet.getRangeByIndex(rowIndex, 8).setNumber(((product['qty'] ?? 0) as num).toDouble());
+        sheet.getRangeByIndex(rowIndex, 9).setNumber(cashShare);
+        sheet.getRangeByIndex(rowIndex, 10).setNumber(cardShare);
+        sheet.getRangeByIndex(rowIndex, 11).setNumber(couponColValue);
+        sheet.getRangeByIndex(rowIndex, 12).setText(i == 0 ? (row['totalAmount'] ?? 0).toStringAsFixed(2) : '');
+        sheet.getRangeByIndex(rowIndex, 13).setText(timeStr);
+
+        for (int col = 1; col <= headers.length; col++) {
+          final cell = sheet.getRangeByIndex(rowIndex, col);
+          cell.cellStyle.hAlign = xlsio.HAlignType.center;
+          cell.cellStyle.vAlign = xlsio.VAlignType.center;
+        }
+
+        rowIndex++;
+      }
+      slNo++;
+    }
+
+    final bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    html.AnchorElement(href: url)
+      ..setAttribute('download', 'Total_Received_Amount_Report.xlsx')
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
 }

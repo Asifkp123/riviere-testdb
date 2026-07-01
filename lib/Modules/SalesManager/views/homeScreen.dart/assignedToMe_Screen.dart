@@ -22,6 +22,8 @@ import '../../modalClass/modalClass.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
 import 'cutomerDetailsReplacement.dart';
 import 'editShiftLocationScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 
 class AssignedToMeScreen extends StatelessWidget {
   String addedById;
@@ -259,13 +261,119 @@ print("assssssssssssssssssssss");
                                   ],
                                 ),
                               ),
-                              if (task.callType == "SHIFT_LOCATION" &&
+
+
+                              if ((task.callType == "SHIFT_LOCATION" ||
+                                      task.callType == "NEW_CONNECTION" ||
+                                      task.callType == "ENQUIRY" ||
+                                      task.callType == "NEW CUSTOMER" ||
+                                      task.callType == "EXISTING CUSTOMER" ||
+                                      task.callType == "EXISTING_CUSTOMER") &&
                                   tabIndex == 0)
                                 InkWell(
-                                  onTap: () {
-                                    callNext(
-                                        EditShiftLocationScreen(taskData: task),
-                                        context);
+                                  onTap: () async {
+                                    if (task.callType == "SHIFT_LOCATION") {
+                                      callNext(
+                                          EditShiftLocationScreen(taskData: task),
+                                          context);
+                                    } else {
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(
+                                              child: Image.asset(
+                                                  'assets/loading.gif',
+                                                  scale: 5));
+                                        },
+                                      );
+                                      provider.clearAddEnquiryControllers();
+                                      provider.fetchSuppliers();
+                                      provider.fetchPetBottlesAndAccessories(
+                                          task.region);
+                                      provider.fetchLocation(
+                                          provider.homeSelectedRoute, task.region);
+                                      provider.fetchBuildings(task.region,
+                                          provider.homeSelectedRoute, '',
+                                          fromLoc: true);
+
+                                      provider.updateIndex('Residence Customer');
+                                      provider.setSelectedCategory(
+                                          'Residence Customer');
+                                      provider.fetchWaterPriceByRegion();
+
+                                      final prefs =
+                                          await SharedPreferences.getInstance();
+                                      String jobRole =
+                                          prefs.getString('job_role') ?? '';
+
+                                      final Future<dynamic> fetchFuture;
+                                       if (task.callType == "NEW_CONNECTION" ||
+                                           task.callType == "EXISTING CUSTOMER" ||
+                                           task.callType == "EXISTING_CUSTOMER") {
+                                         String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
+                                             ? task.customerId
+                                             : task.id;
+                                         fetchFuture = provider
+                                             .getCustomerDetailsFromCustomers(targetId);
+                                       } else {
+                                         fetchFuture = provider
+                                             .getCustomerDetailsFromEnquiries(task.id);
+                                       }
+
+                                      fetchFuture.then((customerDetailsModel) {
+                                        Navigator.pop(context); // Dismiss loader
+                                        if (customerDetailsModel != null) {
+                                          provider.setCustomerWaterPrice(
+                                              customerDetailsModel.customerPrice);
+                                          provider.initializeControllers(
+                                              customerDetailsModel);
+
+                                          callNext(
+                                            EnquiryButtonTabScreen(
+                                              callType: task.callType,
+                                              userId: addedById,
+                                              userName: addedByName,
+                                              userPhone: addedByPhone,
+                                              customerPhone: customerDetailsModel
+                                                  .customerPhone,
+                                              region: task.region,
+                                              regionId: task.regionId,
+                                              fromWhere: task.callType == "NEW_CONNECTION"
+                                                  ? 'NEW_CONNECTION'
+                                                  : 'EDIT',
+                                              enquiryId: customerDetailsModel.enquiryId != null && customerDetailsModel.enquiryId.isNotEmpty
+                                                  ? customerDetailsModel.enquiryId
+                                                  : customerDetailsModel.customerId,
+                                              userJobRole: jobRole.isNotEmpty ? jobRole : 'Sales Manager',
+                                              taskId: task.id,
+                                              isFromTask: true,
+                                              isFromCustReq: task.callType == "NEW_CONNECTION"
+                                                  ? false
+                                                  : true,
+                                              customerId: customerDetailsModel.customerId,
+                                              logId: task.id,
+                                            ),
+                                            context,
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(const SnackBar(
+                                                  content: Text(
+                                                      'Customer details not found')));
+                                        }
+                                      }).catchError((e) {
+                                        Navigator.pop(context);
+                                        print("Error: $e");
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                                content: Text('Error loading details: $e')));
+                                      });
+                                    }
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -306,6 +414,7 @@ print("assssssssssssssssssssss");
                                   fontSize: 12,
                                 ),
                               ),
+
                             ],
                           ),
 
@@ -442,7 +551,9 @@ print("assssssssssssssssssssss");
 
                           // Date and Time (shown for all task types)
                           Row(
+
                             children: [
+
                               Text(
                                 task.formattedDate,
                                 style: GoogleFonts.inter(

@@ -114,84 +114,108 @@ class CustomerUnavailableWidget extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 16),
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  _buildRadioRow(
-                    context,
-                    "Call Is Not Answered",
-                    'Call Is Not Answered',
-                    height,
-                    width,
+      child: Consumer<SalesManProvider>(
+        builder: (context, salesmanPro, child) {
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      _buildRadioRow(
+                        context,
+                        "Call Is Not Answered",
+                        'Call Is Not Answered',
+                        height,
+                        width,
+                      ),
+                      _divider(height, width),
+                      _buildRadioRow(
+                        context,
+                        "Switch Off",
+                        'Switch Off',
+                        height,
+                        width,
+                      ),
+                      _divider(height, width),
+                      _buildRadioRow(
+                        context,
+                        "Gated Community / Building With No Access",
+                        'Gated Community / Building With No Access',
+                        height,
+                        width,
+                      ),
+                      _divider(height, width),
+                      _buildRadioRow(
+                        context,
+                        "Shift location",
+                        "Shift location",
+                        height,
+                        width,
+                      ),
+                      _divider(height, width),
+                      _buildRadioRow(
+                        context,
+                        "Other Reason",
+                        'Other Reason',
+                        height,
+                        width,
+                      ),
+                      if (salesmanPro.unAvailableReason == 'Other Reason') ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                          child: TextField(
+                            controller: salesmanPro.otherUnavailableReasonController,
+                            maxLines: 2,
+                            decoration: InputDecoration(
+                              hintText: "Please enter details for Other Reason...",
+                              hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(color: Colors.grey),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(color: Colors.grey),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            ),
+                            style: const TextStyle(fontSize: 13, color: Colors.black),
+                          ),
+                        ),
+                      ],
+                      _divider(height, width),
+                      _buildRadioRow(
+                        context,
+                        "Not Available",
+                        'Not Available',
+                        height,
+                        width,
+                      ),
+                      _divider(height, width),
+                      _buildRadioRow(
+                        context,
+                        "Wrong Number",
+                        'Wrong Number',
+                        height,
+                        width,
+                      ),
+                      _divider(height, width),
+                      _buildRadioRow(
+                        context,
+                        "Bottle Loss",
+                        'Bottle Loss',
+                        height,
+                        width,
+                      ),
+                      _divider(height, width),
+                    ],
                   ),
-                  _divider(height, width),
-                  _buildRadioRow(
-                    context,
-                    "Switch Off",
-                    'Switch Off',
-                    height,
-                    width,
-                  ),
-                  _divider(height, width),
-                  _buildRadioRow(
-                    context,
-                    "Gated Community / Building With No Access",
-                    'Gated Community / Building With No Access',
-                    height,
-                    width,
-                  ),
-                  _divider(height, width),
-                  _buildRadioRow(
-                    context,
-                    "Shift location",
-                    "Shift location",
-                    height,
-                    width,
-                  ),
-                  _divider(height, width),
-                  _buildRadioRow(
-                    context,
-                    "Other Reason",
-                    'Other Reason',
-                    height,
-                    width,
-                  ),
-
-                  _divider(height, width),
-                  _buildRadioRow(
-                    context,
-                    "Not Available",
-                    'Not Available',
-                    height,
-                    width,
-                  ),
-                  _divider(height, width),
-
-                  _buildRadioRow(
-                    context,
-                    "Wrong Number",
-                    'Wrong Number',
-                    height,
-                    width,
-                  ),
-                  _divider(height, width),
-
-                  _buildRadioRow(
-                    context,
-                    "Bottle Loss",
-                    'Bottle Loss',
-                    height,
-                    width,
-                  ),
-                  _divider(height, width),
-                ],
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

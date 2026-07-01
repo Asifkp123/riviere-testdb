@@ -39,7 +39,7 @@ import '../modalClass/customerSearch.dart';
 import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
 // Current local app version (increment this to e.g. "2" before building and deploying)
-const String localCCVersion = "16";
+const String localCCVersion = "18";
 ///cc_version asif lock
 
 class HomeScreen_CustomerCare extends StatefulWidget {
@@ -242,8 +242,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   (context, anim1, anim2, child) {
                                 return SlideTransition(
                                   position: Tween(
-                                          begin: const Offset(0, 1),
-                                          end: const Offset(0, 0))
+                                          begin: const Offset(0,1),
+                                          end: const Offset(0,0))
                                       .animate(anim1),
                                   child: child,
                                 );

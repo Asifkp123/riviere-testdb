@@ -130,24 +130,52 @@ class CustomerCanceledWidget extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 16),
-      child: Column(
-        children: [
-          _buildRadioRow(context, 'Financial Constraints', height),
-          Divider(height: height / 1000, color: grey9B9B),
-          _buildRadioRow(context, 'Dissatisfied with delivery time', height),
-          Divider(height: height / 1000, color: grey9B9B),
-          _buildRadioRow(context, 'Customer On Vacation', height),
-          Divider(height: height / 1000, color: grey9B9B),
-          _buildRadioRow(context, 'Other Reason', height),
-          Divider(height: height / 1000, color: grey9B9B),
-          _buildRadioRow(context, 'No Need', height),
-          Divider(height: height / 1000, color: grey9B9B),
-
-          _buildRadioRow(context, 'Next Week', height),
-          Divider(height: height / 1000, color: grey9B9B),
-          _buildRadioRow(context, 'Already delivered', height),
-          Divider(height: height / 1000, color: grey9B9B),
-        ],
+      child: Consumer<SalesManProvider>(
+        builder: (context, salesmanPro, child) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                _buildRadioRow(context, 'Financial Constraints', height),
+                Divider(height: height / 1000, color: grey9B9B),
+                _buildRadioRow(context, 'Dissatisfied with delivery time', height),
+                Divider(height: height / 1000, color: grey9B9B),
+                _buildRadioRow(context, 'Customer On Vacation', height),
+                Divider(height: height / 1000, color: grey9B9B),
+                _buildRadioRow(context, 'Other Reason', height),
+                if (salesmanPro.selectedCancelReason == 'Other Reason') ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                    child: TextField(
+                      controller: salesmanPro.otherCancelReasonController,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        hintText: "Please enter details for Other Reason...",
+                        hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Colors.grey),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Colors.grey),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      ),
+                      style: const TextStyle(fontSize: 13, color: Colors.black),
+                    ),
+                  ),
+                ],
+                Divider(height: height / 1000, color: grey9B9B),
+                _buildRadioRow(context, 'No Need', height),
+                Divider(height: height / 1000, color: grey9B9B),
+                _buildRadioRow(context, 'Next Week', height),
+                Divider(height: height / 1000, color: grey9B9B),
+                _buildRadioRow(context, 'Already delivered', height),
+                Divider(height: height / 1000, color: grey9B9B),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

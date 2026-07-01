@@ -12568,9 +12568,7 @@ notifyListeners();
         if (depositCount <= 0) continue;
         totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-
         // totalDepositReturnAmount += amount;
-        print("amounttttttttttttttttttt" + amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
@@ -12582,13 +12580,12 @@ notifyListeners();
 
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
           // 'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ??'',
           'payment_type': data["PAYMENT_TYPE"] ?? [],
           'product_count': bottleCount,
         });
@@ -12679,9 +12676,7 @@ notifyListeners();
         if (depositCount <= 0) continue;
         totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-
         // totalDepositReturnAmount += amount;
-        print("amounttttttttttttttttttt" + amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
@@ -12693,13 +12688,12 @@ notifyListeners();
 
         depositReturnList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
+          'route': data["ROUTE_NUMBER"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
           // 'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ??'',
           'payment_type': data["PAYMENT_TYPE"] ?? [],
           'product_count': bottleCount,
         });
@@ -12800,6 +12794,7 @@ notifyListeners();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
 
+      // ✅ Parse grand total safely
       double grandTotalAmount = 0;
       final grandTotal = data["CREDIT"];
       if (grandTotal is int) {
@@ -12812,7 +12807,9 @@ notifyListeners();
 
       totalSalesByCreditAmount += grandTotalAmount;
 
+      // ✅ Parse product list
       List<Map<String, dynamic>> productsList = [];
+      // Five Gallon Deposit
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12959,13 +12956,14 @@ notifyListeners();
       // ✅ Add to list
       customersCreditList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': data["CASH"] ?? 0,
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,
         'time': data["ADDED_BY_DATE"] != null
-            ? DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
+            ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
         'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
         'products': productsList,
@@ -13073,6 +13071,7 @@ print("regionId................."+regionId);
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
 
+      // ✅ Parse grand total safely
       double grandTotalAmount = 0;
       final grandTotal = data["CREDIT"];
       if (grandTotal is int) {
@@ -13085,7 +13084,9 @@ print("regionId................."+regionId);
 
       totalSalesByCreditAmount += grandTotalAmount;
 
+      // ✅ Parse product list
       List<Map<String, dynamic>> productsList = [];
+      // Five Gallon Deposit
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -13232,13 +13233,14 @@ print("regionId................."+regionId);
       // ✅ Add to list
       customersCreditList.add({
         'customer name': data["CUSTOMER_NAME"] ?? "",
+        'route': data["ROUTE_NUMBER"] ?? "",
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'by cash': data["CASH"] ?? 0,
         'by card': data["CARD"] ?? 0,
         'totalAmount': grandTotalAmount,
         'time': data["ADDED_BY_DATE"] != null
-            ? DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now()
+            ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
         'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
         'products': productsList,

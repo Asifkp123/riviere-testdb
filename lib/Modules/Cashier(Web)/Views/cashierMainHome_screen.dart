@@ -30,7 +30,7 @@ import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 import 'notifications.dart';
 
-const String localCashierVersion = "4";
+const String localCashierVersion = "6";
 
 class CashierMainHomeScreen extends StatelessWidget {
   String userName, userId, userPhone, regionId, regionName, routeNumber;
@@ -259,6 +259,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           builder: (context, value10, child) {
                         return InkWell(
                           onTap: () {
+                            value10.setDefaultTodayDate();
                             value10.resetAndFetchPendingTaskProvider(
                                 from: 'cashier');
                             callNext(CashierSettlementReport(), context);
@@ -307,12 +308,13 @@ class CashierMainHomeScreen extends StatelessWidget {
                             CashierProvider cashierProvider =
                                 Provider.of<CashierProvider>(context,
                                     listen: false);
-                            cashierProvider.filterStartDate = null;
-                            cashierProvider.filterEndDate = null;
+                            // cashierProvider.filterStartDate = null;
+                            // cashierProvider.filterEndDate = null;
 
-                            cashierProvider.getCreditSettlementReport(regionId);
+
+                            cashierProvider.setDefaultTodayDateCredit();
                             cashierProvider.clearFiltersForCredit();
-
+                            cashierProvider.getCreditSettlementReport(regionId);
                             callNext(
                               CreditSettlementScreen(
                                   regionid: regionId, fromWhere: 'HOME'),
