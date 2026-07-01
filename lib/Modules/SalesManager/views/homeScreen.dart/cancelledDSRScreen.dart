@@ -1478,7 +1478,7 @@ class SalesOverview extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 4),
                                       child: Text(
-                                        'Delivered',
+                                        'Completed',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: grey5454,
@@ -1491,7 +1491,7 @@ class SalesOverview extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 4),
                                       child: Text(
-                                        'Cancelled',
+                                        'Total',
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
                                           color: grey5454,
@@ -1522,7 +1522,9 @@ class SalesOverview extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 6),
                                       child: Text(
-                                        provider.totalDeliveredBuilding
+                                        (provider.totalDeliveredBuilding +
+                                                provider
+                                                    .totalCancelledBuildings)
                                             .toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
@@ -1536,11 +1538,10 @@ class SalesOverview extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 6),
                                       child: Text(
-                                        provider.totalCancelledBuildings
-                                            .toString(),
+                                        provider.totalBuildings.toString(),
                                         textAlign: TextAlign.center,
                                         style: GoogleFonts.inter(
-                                          color: redFF3B30,
+                                          color: black1111,
                                           fontWeight: FontWeight.bold,
                                           fontSize: isWeb ? 14 : 12,
                                         ),

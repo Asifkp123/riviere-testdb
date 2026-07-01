@@ -1,6 +1,6 @@
-import 'dart:developer';
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -13,17 +13,15 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/bra
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/graphSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
-import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Widgets/pendingDetailsCardGM.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
@@ -35,13 +33,11 @@ import '../../../../Admin(web)/models/adminModels.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import '../../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
-import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/serviceAgreementController.dart';
-import '../New Customers/newCustomerScreen.dart';
 import '../../../Providers/branch_manager_provider.dart';
+import '../New Customers/newCustomerScreen.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
@@ -336,7 +332,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 4),
                                   child: Text(
-                                    'Delivered',
+                                    'Completed',
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       color: grey5454,
@@ -349,7 +345,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 4),
                                   child: Text(
-                                    'Cancelled',
+                                    'Total',
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       color: grey5454,
@@ -379,7 +375,9 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 6),
                                   child: Text(
-                                    provider.totalDeliveredBuilding.toString(),
+                                    (provider.totalDeliveredBuilding +
+                                            provider.totalCancelledBuildings)
+                                        .toString(),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       color: green34C7,
@@ -392,10 +390,10 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 6),
                                   child: Text(
-                                    provider.totalCancelledBuildings.toString(),
+                                    provider.totalBuildings.toString(),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
-                                      color: redFF3B30,
+                                      color: black1111,
                                       fontWeight: FontWeight.bold,
                                       fontSize: isWeb ? 14 : 12,
                                     ),
@@ -2788,7 +2786,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 4),
                                   child: Text(
-                                    'Delivered',
+                                    'Completed',
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       color: grey5454,
@@ -2801,7 +2799,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 4),
                                   child: Text(
-                                    'Cancelled',
+                                    'Total',
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       color: grey5454,
@@ -2831,7 +2829,9 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 6),
                                   child: Text(
-                                    provider.totalDeliveredBuilding.toString(),
+                                    (provider.totalDeliveredBuilding +
+                                            provider.totalCancelledBuildings)
+                                        .toString(),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       color: green34C7,
@@ -2844,10 +2844,10 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 6),
                                   child: Text(
-                                    provider.totalCancelledBuildings.toString(),
+                                    provider.totalBuildings.toString(),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
-                                      color: redFF3B30,
+                                      color: black1111, 
                                       fontWeight: FontWeight.bold,
                                       fontSize: isWeb ? 14 : 12,
                                     ),
