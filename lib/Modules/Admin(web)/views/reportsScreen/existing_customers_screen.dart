@@ -1057,7 +1057,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                           ))
                                         : ExcelDownloadButton(
                                             onTap: () => adminPro
-                                                    .downloadFilteredCustomerAllReportAsExcel(
+                                                    .downloadFilteredCustomerAllReportAsExcelApi(
                                                   fromWhere: "Existing",
                                                   staffId: adminPro
                                                       .selectedStaffForPhoneOrder,

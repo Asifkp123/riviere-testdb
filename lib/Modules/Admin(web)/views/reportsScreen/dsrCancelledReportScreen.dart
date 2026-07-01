@@ -310,7 +310,7 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
                             );
                             return;
                           }
-                          reportsPro.exportAllCancelledDsrExcel(
+                          reportsPro.exportAllCancelledDsrExcelApi(
                             queryText:
                                 reportsPro.cancelledDsrSearchQuery.text.trim(),
                             regionQuery:
