@@ -188,18 +188,30 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
     }
 
     String finalSearchText = value.trim();
+    bool isPossiblePhone = !RegExp(r'[a-zA-Z]').hasMatch(finalSearchText);
     String cleanedNumber = finalSearchText.replaceAll(RegExp(r'\D'), '');
 
-    if (RegExp(r'^\d{5,15}$').hasMatch(cleanedNumber)) {
+    if (isPossiblePhone) {
       String dialCode = _selectedCountryCode?.dialCode ?? "+971";
       String rawDialCode = dialCode.replaceAll('+', '');
 
+      bool isPhone = false;
       if (cleanedNumber.startsWith(rawDialCode)) {
-        finalSearchText = '+' + cleanedNumber;
+        // Starts with country code (e.g. 971). Phone number length including country code is typically 10 to 13 digits.
+        isPhone = cleanedNumber.length >= 10 && cleanedNumber.length <= 13;
       } else {
-        finalSearchText = dialCode + cleanedNumber;
+        // Does not start with country code. Local phone number is typically 8 to 11 digits.
+        isPhone = cleanedNumber.length >= 8 && cleanedNumber.length <= 11;
       }
-      print("Formatted search phone number: $finalSearchText");
+
+      if (isPhone) {
+        if (cleanedNumber.startsWith(rawDialCode)) {
+          finalSearchText = '+' + cleanedNumber;
+        } else {
+          finalSearchText = dialCode + cleanedNumber;
+        }
+        print("Formatted search phone number: $finalSearchText");
+      }
     }
 
     handleSearch(

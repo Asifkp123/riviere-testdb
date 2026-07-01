@@ -127,6 +127,16 @@ class _OrderCancellationForSalesmanState extends State<OrderCancellationForSales
                       showSnackbar(context,"Please select a reason for cancellation");
                       return;
                     }
+                    if (salesmanPro.selectedCancelReason == 'Other Reason' &&
+                        salesmanPro.otherCancelReasonController.text.trim().isEmpty) {
+                      showSnackbar(context, "Please enter the reason for cancellation");
+                      return;
+                    }
+                    if (salesmanPro.unAvailableReason == 'Other Reason' &&
+                        salesmanPro.otherUnavailableReasonController.text.trim().isEmpty) {
+                      showSnackbar(context, "Please enter the reason for cancellation");
+                      return;
+                    }
                     showDialog(
                       barrierDismissible:true,
                       context: context,

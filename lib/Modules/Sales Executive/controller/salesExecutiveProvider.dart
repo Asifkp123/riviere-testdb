@@ -21406,22 +21406,30 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<CancelDeliveryModel> cancelledDeliveriesList = [];
   int cancelledDeliveriesCount = 0;
   fetchDeliveriesCount(String regionId, String status) async {
-    print(status);
-    print("status111");
-    final prefs = await SharedPreferences.getInstance();
-    List<String> routeNumber = prefs.getStringList('routeString') ?? [];
-    cancelledDeliveriesCount = 0;
-    final cancelQueryCount = await db
-        .collection("BILLS")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ROUTE_NUMBER", whereIn: routeNumber)
-        .where("RESPONSE_STATUS", isEqualTo: status)
-        .where("STATUS", isEqualTo: 'CANCELLED')
-        .aggregate(count())
-        .get();
-    cancelledDeliveriesCount = cancelQueryCount.count ?? 0;
-    print("cancelledDeliveriesCount $cancelledDeliveriesCount");
-    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      List<String> routeNumber = prefs.getStringList('routeString') ?? [];
+      cancelledDeliveriesCount = 0;
+      notifyListeners();
+
+      Query<Map<String, dynamic>> query = db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("RESPONSE_STATUS", isEqualTo: status)
+          .where("STATUS", isEqualTo: 'CANCELLED');
+
+      if (routeNumber.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", whereIn: routeNumber);
+      }
+
+      final cancelQueryCount = await query.aggregate(count()).get();
+      cancelledDeliveriesCount = cancelQueryCount.count ?? 0;
+      // print("cancelledDeliveriesCount $cancelledDeliveriesCount");
+    } catch (e) {
+      debugPrint("Error in fetchDeliveriesCount: $e");
+    } finally {
+      notifyListeners();
+    }
   }
 
   String cancelledDeliveryFromDate = "";
@@ -21520,6 +21528,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       String regionId, List<String> routeNumber, String status) async {
     currentCancelledDeliveryStatus = status;
     cancelledDeliveriesList.clear();
+    notifyListeners();
 
     try {
       Query<Map<String, dynamic>> query = db
