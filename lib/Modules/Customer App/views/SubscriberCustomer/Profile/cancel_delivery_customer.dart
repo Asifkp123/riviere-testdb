@@ -5,12 +5,12 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
+import 'package:riviere/Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/myColors.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'previous_cancelled_delivery.dart';
 
 class CancelDeliveryCustomerScreen extends StatelessWidget {
   final dynamic customerData;
@@ -72,6 +72,52 @@ class CancelDeliveryCustomerScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                sizedBoxHT15,
+                Center(
+                  child: Consumer<CustomerProvider>(
+                    builder: (context1, custPro, _) {
+                      return InkWell(
+                        onTap: () async {
+                          if (custPro.isLoadingCancellations) {
+                            return;
+                          }
+                          SharedPreferences prefs = await SharedPreferences.getInstance();
+                          String? custId = prefs.getString("customerId");
+                          if (custId != null) {
+                            custPro.fetchCustomerCancellations(custId);
+                          }
+                          callNext(const PreviousCancelledDeliveryPage(), context);
+                        },
+                        child: Container(
+                          height: MediaQuery.of(context).size.height / 16,
+                          width: MediaQuery.of(context).size.width / 2.2,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: whiteFFFF),
+                            boxShadow: [
+                              BoxShadow(
+                                color: whiteEBEB,
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Text_Widget(
+                              text: "Previous Cancelled",
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: blue3F9D,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
                   ),
                 ),
                 sizedBoxHT25,
@@ -156,29 +202,79 @@ class CancelDeliveryCustomerScreen extends StatelessWidget {
               ],
             ):
             Center(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: blueDBF3FF.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: blueDBF3FF),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline, color: blue2C3F),
-                    sizedBoxWT15,
-                    Expanded(
-                      child: Text(
-                        "Your delivery for today has already been cancelled due to the reason: '$reason'.",
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: blue2C3F,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: blueDBF3FF.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: blueDBF3FF),
                     ),
-                  ],
-                ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline, color: blue2C3F),
+                        sizedBoxWT15,
+                        Expanded(
+                          child: Text(
+                            "Your delivery for today has already been cancelled due to the reason: '$reason'.",
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              color: blue2C3F,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  sizedBoxHT25,
+                  Consumer<CustomerProvider>(
+                    builder: (context1, custPro, _) {
+                      return InkWell(
+                        onTap: () async {
+                          if (custPro.isLoadingCancellations) {
+                            return;
+                          }
+                          SharedPreferences prefs = await SharedPreferences.getInstance();
+                          String? custId = prefs.getString("customerId");
+                          if (custId != null) {
+                            custPro.fetchCustomerCancellations(custId);
+                          }
+                          callNext(const PreviousCancelledDeliveryPage(), context);
+                        },
+                        child: Container(
+                          height: MediaQuery.of(context).size.height / 16,
+                          width: MediaQuery.of(context).size.width / 2.2,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: whiteFFFF),
+                            boxShadow: [
+                              BoxShadow(
+                                color: whiteEBEB,
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Text_Widget(
+                              text: "Previous Cancelled",
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: blue3F9D,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  ),
+                ],
               ),
             ),
 

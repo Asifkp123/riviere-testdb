@@ -34,6 +34,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/models/routessModel.dart';
 import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
+import '../Models/cancelledOrderModel.dart';
 import '../Models/customerComplaintModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/myOrdersModel.dart';
@@ -4588,6 +4589,34 @@ class CustomerProvider extends ChangeNotifier {
       return (hasCancelled: false, reason: '');
     }
   }
+
+  List<CancelledOrderModel> customerCancellationsList = [];
+
+  bool isLoadingCancellations = false;
+
+  Future<void> fetchCustomerCancellations(String customerId) async {
+    isLoadingCancellations = true;
+    notifyListeners();
+    try {
+      final querySnapshot = await db
+          .collection("CUSTOMER_LOGS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      customerCancellationsList = querySnapshot.docs
+          .map((doc) => CancelledOrderModel.fromMap(doc.data()))
+          .toList();
+      customerCancellationsList.sort((a, b) {
+        return b.cancelledDate.compareTo(a.cancelledDate);
+      });
+    } catch (e) {
+      debugPrint("Error fetching cancellations: $e");
+    } finally {
+      isLoadingCancellations = false;
+      notifyListeners();
+    }
+  }
+
 
   DateTime? nextDate;
   String nextDateString = "-";
