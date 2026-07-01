@@ -4810,7 +4810,22 @@ class CashierProvider with ChangeNotifier {
   void selectCashierDate(DateTime date) {
     selectedCashierDate = DateFormat('dd/MM/yyyy').format(date);
     selectedCashierDateTime = date;
+    cashierModeOfsaleDateFilterTime = date;
+    _isExpanded = false;
+    todayBillsMap = {};
+    todayLostAdjustmentMap = {};
+    notifyListeners();
+  }
 
+  void resetCashierDateFilter() {
+    DateTime now = DateTime.now();
+    selectedCashierDate = DateFormat('dd/MM/yyyy').format(now);
+    selectedCashierDateTime = now;
+    cashierModeOfsaleDateFilterTime = now;
+    _isExpanded = false;
+    todayBillsMap = {};
+    todayLostAdjustmentMap = {};
+    clearSettlementControllers();
     notifyListeners();
   }
 
@@ -19463,8 +19478,12 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       );
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-      String startDateStr = formatter.format(startDate);
-      String endDateStr = formatter.format(endDate);
+      // String startDateStr = formatter.format(startDate);
+      // String endDateStr = formatter.format(endDate);
+      String startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
@@ -19484,12 +19503,24 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
 
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
-
+          DateTime? addedDate;
+          var addedDateRaw = data['ADDED_DATE'];
+          if (addedDateRaw is Timestamp) {
+            addedDate = addedDateRaw.toDate();
+          } else if (addedDateRaw is String && addedDateRaw.isNotEmpty) {
+            addedDate = DateTime.tryParse(addedDateRaw);
+          }
           allReportData.add({
-            'date': DateFormat('dd/MM/yyyy')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
-            'time': DateFormat('hh:mm a')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            // 'date': DateFormat('dd/MM/yyyy')
+            //     .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            // 'time': DateFormat('hh:mm a')
+            //     .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'date': addedDate != null
+                ? DateFormat('dd/MM/yyyy').format(addedDate)
+                : '',
+            'time': addedDate != null
+                ? DateFormat('hh:mm a').format(addedDate)
+                : '',
             'particular': data['TRANSFER_TO_STAFF_NAME'] ??
                 data['ADDED_BY_TYPE'] ??
                 'Unknown',
