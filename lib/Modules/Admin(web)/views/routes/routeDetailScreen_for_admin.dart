@@ -2923,6 +2923,9 @@ import 'product_wise_sales_report_for_admin.dart';
 import 'views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import '../../../Branch Manager (web)/views/sales/New Customers/newCustomerScreen.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
+import '../../../Branch Manager (web)/views/sales/Drivers/driverView_Active.dart';
+import '../../../Branch Manager (web)/views/sales/Sales Men/sales MenView_Active.dart';
+import '../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
 
 import '../../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExecutiveModel.dart';
 import '../../../Branch Manager (web)/views/sales/Sales Men/models/BranchSalesManModel.dart';
@@ -3254,8 +3257,36 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                   ),
                                   actions: [
                                     TextButton(
-                                      onPressed: () {
+                                      onPressed: () async {
                                         _clearRouteDateRange(managerPro);
+
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (_) => const Center(
+                                            child: CircularProgressIndicator(),
+                                          ),
+                                        );
+
+                                        try {
+                                          final today = DateTime.now();
+                                          final start = DateTime(today.year, today.month, today.day);
+                                          final end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                                          await managerPro.fetchTodayDeliveriesCount(
+                                              regionId ?? "",
+                                              routeNumber ?? "",
+                                              start,
+                                              end);
+                                          dashPro.getDashBoardCountAdmin(bmSalesProvider.routeNoSelected, adminWeb.setRegionId);
+                                        } catch (e, stackTrace) {
+                                          print('Error in fetching default data: $e');
+                                          print(stackTrace);
+                                        }
+
+                                        if (context.mounted) {
+                                          Navigator.of(context).pop();
+                                        }
                                         Navigator.pop(context);
                                       },
                                       child: const Text(
@@ -3397,6 +3428,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
               Consumer<SalesManagerMainProvider>(
                   builder: (context58, provider, child) {
+                var isWeb = MediaQuery.of(context).size.width > 600;
                 return Container(
                   width: width,
                   padding:
@@ -3432,80 +3464,113 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       const SizedBox(
                         width: 10,
                       ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * .56,
-                        height: 33,
-                        child: SfCartesianChart(
-                            margin: EdgeInsets.zero,
-                            plotAreaBorderWidth: 0,
-                            primaryXAxis: const CategoryAxis(isVisible: false),
-                            primaryYAxis: const NumericAxis(
-                                isVisible: false, maximum: 100),
-                            series: <CartesianSeries>[
-                              StackedBar100Series<ChartData, String>(
-                                color: green34C7,
-                                borderRadius: const BorderRadius.horizontal(
-                                    left: Radius.circular(4)),
-                                dataSource: provider.buildingOverViewFromRoute,
-                                xValueMapper: (ChartData data, _) => '',
-                                yValueMapper: (ChartData data, _) => data
-                                            .delivered ==
-                                        0
-                                    ? null
-                                    : data
-                                        .delivered, // null hides the segment & label
-                                dataLabelSettings: DataLabelSettings(
-                                  isVisible:
-                                      provider.totalDeliveredBuilding != 0,
-                                  labelPosition: ChartDataLabelPosition.inside,
-                                  textStyle: GoogleFonts.inter(
-                                    color: whiteFFFF,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
+                      Expanded(
+                        child: Table(
+                          border: TableBorder.all(
+                            color: Colors.grey.shade300,
+                            width: 1,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          columnWidths: const {
+                            0: FlexColumnWidth(1),
+                            1: FlexColumnWidth(1),
+                            2: FlexColumnWidth(1),
+                          },
+                          children: [
+                            TableRow(
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade50,
+                              ),
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  child: Text(
+                                    'Pending',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: isWeb ? 12 : 10,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              StackedBar100Series<ChartData, String>(
-                                color: blue32AD,
-                                borderRadius: BorderRadius.horizontal(
-                                    right: const Radius.circular(4),
-                                    left: Radius.circular(
-                                        provider.totalDeliveredBuilding != 0
-                                            ? 0
-                                            : 4)),
-                                dataSource: provider.buildingOverViewFromRoute,
-                                xValueMapper: (ChartData data, _) => '',
-                                yValueMapper: (ChartData data, _) =>
-                                    data.pending == 0 ? null : data.pending,
-                                dataLabelSettings: DataLabelSettings(
-                                  showZeroValue: false,
-                                  isVisible: provider.totalPendingBuilding != 0,
-                                  labelPosition: ChartDataLabelPosition.inside,
-                                  textStyle: GoogleFonts.inter(
-                                    color: whiteFFFF,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  child: Text(
+                                    'Completed',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: isWeb ? 12 : 10,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ]),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  child: Text(
+                                    'Total',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: isWeb ? 12 : 10,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            TableRow(
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 6),
+                                  child: Text(
+                                    provider.totalPendingBuilding.toString(),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      color: blue32AD,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: isWeb ? 14 : 12,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 6),
+                                  child: Text(
+                                    (provider.totalDeliveredBuilding +
+                                            provider.totalCancelledBuildings)
+                                        .toString(),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      color: green34C7,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: isWeb ? 14 : 12,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 6),
+                                  child: Text(
+                                    provider.totalBuildings.toString(),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: isWeb ? 14 : 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(
-                        width: 5,
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 5),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(5),
-                            color: blueDBF3),
-                        child: Text(provider.totalBuildings.toString(),
-                            style: GoogleFonts.inter(
-                              color: black1111,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 12,
-                            )),
-                      )
                     ],
                   ),
                 );
@@ -3513,6 +3578,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
               sizedBoxHT10,
               Consumer<SalesManagerMainProvider>(
                 builder: (context, provider, _) {
+                  var isWeb = MediaQuery.of(context).size.width > 600;
                   if (provider.pendingProgressItems.isEmpty ||
                       provider.cancelledProgressItems.isEmpty ||
                       provider.deliveredProgressItems.isEmpty) {
@@ -3529,33 +3595,12 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                         return const SizedBox.shrink();
                       }
 
-                      final chartData = [
-                        ChartData(
-                          delivered: provider.deliveredProgressItems[index],
-                          cancelled: provider.cancelledProgressItems[index],
-                          pending: provider.pendingProgressItems[index],
-                        ),
-                      ];
-                      // Dynamic border radius conditions for current row
                       final currentDelivered =
                           provider.deliveredProgressItems[index];
                       final currentCancelled =
                           provider.cancelledProgressItems[index];
                       final currentPending =
                           provider.pendingProgressItems[index];
-
-                      // Check which segments exist for this specific row
-                      bool hasDelivered = currentDelivered > 0;
-                      bool hasCancelled = currentCancelled > 0;
-                      bool hasPending = currentPending > 0;
-
-                      // Determine if only one segment exists
-                      bool onlyDelivered =
-                          hasDelivered && !hasCancelled && !hasPending;
-                      bool onlyCancelled =
-                          !hasDelivered && hasCancelled && !hasPending;
-                      bool onlyPending =
-                          !hasDelivered && !hasCancelled && hasPending;
 
                       return Container(
                         width: width,
@@ -3589,110 +3634,110 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                             ),
                             const SizedBox(width: 10),
 
-                            // 2. Stacked bar (three segments)
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.54,
-                              height: 36,
-                              child: SfCartesianChart(
-                                margin: EdgeInsets.zero,
-                                plotAreaBorderWidth: 0,
-                                primaryXAxis:
-                                    const CategoryAxis(isVisible: false),
-                                primaryYAxis: const NumericAxis(
-                                    isVisible: false, maximum: 100),
-                                series: <CartesianSeries>[
-                                  // delivered
-                                  StackedBar100Series<ChartData, String>(
-                                    dataSource: chartData,
-                                    xValueMapper: (ChartData d, _) => '',
-                                    yValueMapper: (ChartData d, _) =>
-                                        d.delivered,
-                                    pointColorMapper: (_, __) => green34C7,
-                                    borderRadius: onlyDelivered
-                                        ? BorderRadius.circular(
-                                            4) // All corners when only delivered
-                                        : const BorderRadius.horizontal(
-                                            left: Radius.circular(
-                                                4)), // Left only when mixed
-                                    dataLabelSettings: DataLabelSettings(
-                                      isVisible: true,
-                                      showZeroValue: false,
-                                      labelPosition:
-                                          ChartDataLabelPosition.inside,
-                                      textStyle: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
-                                      ),
+                            // 3-column table
+                            Expanded(
+                              child: Table(
+                                border: TableBorder.all(
+                                  color: Colors.grey.shade300,
+                                  width: 1,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                columnWidths: const {
+                                  0: FlexColumnWidth(1),
+                                  1: FlexColumnWidth(1),
+                                  2: FlexColumnWidth(1),
+                                },
+                                children: [
+                                  TableRow(
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade50,
                                     ),
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 4),
+                                        child: Text(
+                                          'Pending',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: isWeb ? 12 : 10,
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 4),
+                                        child: Text(
+                                          'Delivered',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: isWeb ? 12 : 10,
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 4),
+                                        child: Text(
+                                          'Cancelled',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: isWeb ? 12 : 10,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  // cancelled
-                                  StackedBar100Series<ChartData, String>(
-                                    dataSource: chartData,
-                                    xValueMapper: (ChartData d, _) => '',
-                                    yValueMapper: (ChartData d, _) =>
-                                        d.cancelled,
-                                    pointColorMapper: (_, __) =>
-                                        Colors.red.shade400,
-                                    borderRadius: onlyCancelled
-                                        ? BorderRadius.circular(
-                                            4) // All corners when only cancelled
-                                        : BorderRadius.zero,
-                                    dataLabelSettings: DataLabelSettings(
-                                      isVisible: true,
-                                      showZeroValue: false,
-                                      labelPosition:
-                                          ChartDataLabelPosition.inside,
-                                      textStyle: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
+                                  TableRow(
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 6),
+                                        child: Text(
+                                          currentPending.toString(),
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: blue32AD,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: isWeb ? 14 : 12,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                  // pending
-                                  StackedBar100Series<ChartData, String>(
-                                    dataSource: chartData,
-                                    xValueMapper: (ChartData d, _) => '',
-                                    yValueMapper: (ChartData d, _) => d.pending,
-                                    pointColorMapper: (_, __) => blue32AD,
-                                    borderRadius: onlyPending
-                                        ? BorderRadius.circular(
-                                            4) // All corners when only pending
-                                        : const BorderRadius.horizontal(
-                                            right: Radius.circular(
-                                                4)), // Right only when mixed
-                                    dataLabelSettings: DataLabelSettings(
-                                      isVisible: true,
-                                      showZeroValue: false,
-                                      labelPosition:
-                                          ChartDataLabelPosition.inside,
-                                      textStyle: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 6),
+                                        child: Text(
+                                          currentDelivered.toString(),
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: green34C7,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: isWeb ? 14 : 12,
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 6),
+                                        child: Text(
+                                          currentCancelled.toString(),
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.inter(
+                                            color: redFF3B30,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: isWeb ? 14 : 12,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
-                              ),
-                            ),
-
-                            const SizedBox(width: 5),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 5),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(5),
-                                color: blueDBF3,
-                              ),
-                              child: Text(
-                                provider.totalProgressItems[index].toString(),
-                                style: GoogleFonts.inter(
-                                  color: black1111,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
                               ),
                             ),
                           ],
@@ -3814,7 +3859,6 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                         salesmanPro.setCurrentMonthBmSalesFilter(day);
                         salesmanPro.setDateBmSalesFilter(day);
                         // ✅ Navigation and data fetch
-                        provider.makeScreenFalse();
                         salesExecutiveProvider.fetchEnquiries(
                           id,
                           "SAVED",
@@ -3823,9 +3867,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                           firstDate,
                           endDate,
                         );
-                        provider.showSalesExecutiveActiveDetailScreen();
                         bmSalesProvider
                             .setBMSelectedExcecutiveData(selectedExecutive);
+                        callNext(const SalesExecutiveviewActive(from: 'GM'), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),
@@ -4147,7 +4191,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                           bmSalesProvider.salesmanDetails.section ?? '',
                         );
                         print(' 5555555555555555555555555     ');
-                        provider.showSalesmanActiveDetailScreen();
+                        callNext(SalesMenviewActive(from: 'GM'), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),
@@ -4525,11 +4569,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
                         // ✅ Now you can use the full model
                         bmPro.setSelectedDriverDetails(item);
-                        provider.showDriverActiveDetailScreen(
-                            item.staffRegionId,
-                            item.staffRoute.first,
-                            item.staffRouteId.first,
-                            item.staffId);
+                        callNext(DriverViewActive(from: 'GM'), context); 
 
                         driverPro.fetchDriverStatus(
                           item.staffRouteId.isNotEmpty

@@ -11,10 +11,6 @@ import '../../../store manager (Web)/Controllers/store_manager_web_controller.da
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'coupon_transfer_report_screen.dart';
 
-
-
-
-
 class CouponTransferScreen extends StatelessWidget {
   final String regionId;
   const CouponTransferScreen({super.key, required this.regionId});
