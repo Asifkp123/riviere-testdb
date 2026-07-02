@@ -1144,15 +1144,21 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   String selectedStatus = 'All';
 
   void filterRoutesByStatus(String status) {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     if (status == 'All') {
       filteredRoutesNotifier.value = List.from(allRoutes);
-    } else {
+    } else if (status == 'Closed') {
       List<RouteModel> filteredRoutes = allRoutes.where((route) {
-        String routeStatus = routeStatusMap[route.routeNo] ?? '';
-        bool matches = routeStatus == status;
-        return matches;
+        int pCount = provider.routePendingCount[route.routeId] ?? 0;
+        int cCount = provider.routeClosedCount[route.routeId] ?? 0;
+        return pCount == 0 && cCount > 0;
       }).toList();
-
+      filteredRoutesNotifier.value = List.from(filteredRoutes);
+    } else if (status == 'Pending') {
+      List<RouteModel> filteredRoutes = allRoutes.where((route) {
+        int pCount = provider.routePendingCount[route.routeId] ?? 0;
+        return pCount > 0;
+      }).toList();
       filteredRoutesNotifier.value = List.from(filteredRoutes);
     }
   }
@@ -1345,12 +1351,23 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                           SizedBox(height: 10),
                       Consumer<DbProviderForStoreOperator>(
                         builder: (context, provider, child) {
+                          int closedRoutesCount = 0;
+                          int pendingRoutesCount = 0;
+                          for (var route in allRoutes) {
+                            int pCount = provider.routePendingCount[route.routeId] ?? 0;
+                            int cCount = provider.routeClosedCount[route.routeId] ?? 0;
+                            if (pCount > 0) {
+                              pendingRoutesCount++;
+                            } else if (cCount > 0) {
+                              closedRoutesCount++;
+                            }
+                          }
                           return Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               _buildStatusContainer(
                                 context,
-                                value: filteredRoutesNotifier.value.length,
+                                value: allRoutes.length,
                                 label: "Total Routes",
                                 colors: [
                                   Color.fromARGB(255, 5, 150, 253),
@@ -1364,7 +1381,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
                               _buildStatusContainer(
                                 context,
-                                value: provider.routeClosedTotal,
+                                value: closedRoutesCount,
                                 label: "Closed",
                                 colors: [
                                   Color.fromARGB(255, 0, 207, 117),
@@ -1378,7 +1395,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
                               _buildStatusContainer(
                                 context,
-                                value: provider.routePendingTotal, // ✅ FIXED
+                                value: pendingRoutesCount,
                                 label: "Pending",
                                 colors: [
                                   Color.fromARGB(255, 255, 0, 0),
@@ -1459,10 +1476,10 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                           int closedCount = provider.routeClosedCount[route.routeId] ?? 0;
 
                           String status = '';
-                          if (closedCount > 0) {
-                            status = provider.closedStatus;   // "Closed"
-                          } else if (pendingCount > 0) {
+                          if (pendingCount > 0) {
                             status = provider.pendingStatus;  // "Pending"
+                          } else if (closedCount > 0) {
+                            status = provider.closedStatus;   // "Closed"
                           }
                           if (status.isEmpty) status = "";
 
@@ -1586,20 +1603,25 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     _loadData();
   }
   void filterExecutivesByStatus(String status) {
-
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     if (status == 'All') {
       filteredExecutivesNotifier.value = List.from(allExecutives);
       print('Showing all executives: ${allExecutives.length}');
-    } else {
-      List<StaffDetailsClass> filteredExecutives = allExecutives.where((executive) {
-        String executiveStatus = executiveStatusMap[executive.staffId] ?? '';
-        bool matches = executiveStatus == status;
-        print('Executive: ${executive.staffName}, Status: $executiveStatus, Matches: $matches');
-        return matches;
+    } else if (status == 'Closed') {
+      List<StaffDetailsClass> filtered = allExecutives.where((executive) {
+        int pCount = provider.executivePendingCount[executive.staffId] ?? 0;
+        int cCount = provider.executiveClosedCount[executive.staffId] ?? 0;
+        return pCount == 0 && cCount > 0;
       }).toList();
-
-      filteredExecutivesNotifier.value = List.from(filteredExecutives);
-      print('Filtered executives count: ${filteredExecutives.length}');
+      filteredExecutivesNotifier.value = List.from(filtered);
+      print('Filtered closed executives count: ${filtered.length}');
+    } else if (status == 'Pending') {
+      List<StaffDetailsClass> filtered = allExecutives.where((executive) {
+        int pCount = provider.executivePendingCount[executive.staffId] ?? 0;
+        return pCount > 0;
+      }).toList();
+      filteredExecutivesNotifier.value = List.from(filtered);
+      print('Filtered pending executives count: ${filtered.length}');
     }
 
     setState(() {
@@ -1719,11 +1741,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty && selectedStatus == 'All') {
           filteredExecutivesNotifier.value = regionExecutives;
         }
-        Map<String, int> statusCounts = {
-          'Total': 0,
-          value.closedStatus: 0,
-          value.pendingStatus: 0
-        };
+
         return FutureBuilder<Map<String, int>>(
           future: value.getStatusCounts(isExecutiveView: true),
           builder: (context2222222, filteredExecutives) {
@@ -1780,6 +1798,17 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                           SizedBox(height: 10),
                       Consumer<DbProviderForStoreOperator>(
                         builder: (context, value, child) {
+                          int closedExecutivesCount = 0;
+                          int pendingExecutivesCount = 0;
+                          for (var executive in regionExecutives) {
+                            int pCount = value.executivePendingCount[executive.staffId] ?? 0;
+                            int cCount = value.executiveClosedCount[executive.staffId] ?? 0;
+                            if (pCount > 0) {
+                              pendingExecutivesCount++;
+                            } else if (cCount > 0) {
+                              closedExecutivesCount++;
+                            }
+                          }
                           return Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
@@ -1787,7 +1816,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               /// TOTAL EXECUTIVES
                               _buildStatusContainer(
                                 context,
-                                value: allExecutives.length,
+                                value: regionExecutives.length,
                                 label: "Total Executive",
                                 colors: [
                                   Color.fromARGB(255, 5, 150, 253),
@@ -1802,7 +1831,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               /// CLOSED (EXECUTIVE-WISE)
                               _buildStatusContainer(
                                 context,
-                                value: value.executiveClosedTotal, // ✅ FIXED
+                                value: closedExecutivesCount,
                                 label: "Closed",
                                 colors: [
                                   Color.fromARGB(255, 0, 207, 117),
@@ -1817,7 +1846,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               /// PENDING (EXECUTIVE-WISE)
                               _buildStatusContainer(
                                 context,
-                                value: value.executivePendingTotal,
+                                value: pendingExecutivesCount,
                                 label: "Pending",
                                 colors: [
                                   Color.fromARGB(255, 255, 0, 0),
@@ -1893,10 +1922,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                               final int pendingCount =
                                   provider.executivePendingCount[executive.staffId] ?? 0;
 
-                              String status = closedCount > 0
-                                  ? provider.closedStatus
-                                  : pendingCount > 0
+                              String status = pendingCount > 0
                                   ? provider.pendingStatus
+                                  : closedCount > 0
+                                  ? provider.closedStatus
                                   : '';
 
                               Color statusColor = status == "Approval Pending"

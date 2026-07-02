@@ -985,7 +985,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                         if (adminPro.filterCustomerConsumptionReportList
                                             .isNotEmpty) {
                                           adminPro
-                                              .downloadFilteredCustomerConsumptionReportModelReportAsExcel();
+                                              .downloadFilteredCustomerConsumptionReportModelReportAsExcelApi();
                                         }
                                       },
                                       child: Container(

@@ -2945,6 +2945,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearApprovedServiceRequests() {
+    _approvedserviceRequests = [];
+    _completedRequestsCount = 0;
+    notifyListeners();
+  }
+
   Future<void> fetchServicedRequests(
       String servicetechroute, String regionId) async {
     print(servicetechroute + "ddddddddddjhjhjhj");

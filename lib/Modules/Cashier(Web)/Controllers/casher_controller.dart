@@ -4032,6 +4032,7 @@ class CashierProvider with ChangeNotifier {
   }
 
   List<SearchRouteAndSEModel> fillterSalesExecutiveAndRouteList = [];
+  String _cachedRegionIdForExecutives = '';
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
     notifyListeners();
@@ -4041,62 +4042,96 @@ class CashierProvider with ChangeNotifier {
     }
 
     print(regionId + ' FKERJFKERF ');
-    Set<String> addedDocumentIds = {};
-    final querySnapshot;
+    final String queryTrimmed = query.toLowerCase().trim();
+
     if (selectedSearchFilter != "ROUTE") {
-      querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-          .where('STAFF_NAME_LOWERCASE',
-              isGreaterThanOrEqualTo: query.toLowerCase().trim())
-          .where('STAFF_NAME_LOWERCASE',
-              isLessThanOrEqualTo: '${query.toLowerCase().trim()}\uf8ff')
-          .get();
+      // If the cache is empty or the region changed, fetch all Sales Executives
+      // for this region once and cache them. This allows client-side filtering
+      // by any part of the name (first name, last name, middle name), since
+      // Firestore range queries only support prefix matching on the full name.
+      if (fillterSalesExecutiveAndRouteList.isEmpty ||
+          _cachedRegionIdForExecutives != regionId) {
+        _cachedRegionIdForExecutives = regionId;
+        fillterSalesExecutiveAndRouteList.clear();
+
+        final querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+            .get();
+
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data();
+          List<String> allRoutes = [];
+          if (map["STAFF_ROUTE"] is List) {
+            allRoutes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            allRoutes = [map["STAFF_ROUTE"].toString()];
+          }
+          fillterSalesExecutiveAndRouteList.add(
+            SearchRouteAndSEModel(
+              element.id,
+              map["STAFF_NAME"] ?? "",
+              map["STAFF_ID"] ?? "",
+              map["STAFF_PHONE_NUMBER"] ?? "",
+              map["CREDIT_LIMIT"] ?? 0,
+              allRoutes,
+              map["STAFF_REGION"] ?? "",
+              map["STAFF_REGION_ID"] ?? "",
+              selectedSearchFilter,
+              map["STAFF_JOB_ROLE"] ?? "",
+            ),
+          );
+        }
+      }
+
+      // Client-side filter: match any word in the name so both first and
+      // last name searches work (e.g., "asif" and "mohammed" both match
+      // "Asif Mohammed")
+      salesExecutiveAndRouteList = fillterSalesExecutiveAndRouteList
+          .where((staff) =>
+              staff.staffName.toLowerCase().contains(queryTrimmed))
+          .toList();
     } else {
-      querySnapshot = await db
+      final querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where('STAFF_ROUTE_LOWERCASE',
-              arrayContains: query.toLowerCase().trim())
+          .where('STAFF_ROUTE_LOWERCASE', arrayContains: queryTrimmed)
           .get();
-    }
 
-    salesExecutiveAndRouteList.clear();
-    for (var element in querySnapshot.docs) {
-      if (!addedDocumentIds.contains(element.id)) {
-        Map<String, dynamic> map = element.data();
-        List<String> allRoutes = [];
+      Set<String> addedDocumentIds = {};
+      salesExecutiveAndRouteList.clear();
+      for (var element in querySnapshot.docs) {
+        if (!addedDocumentIds.contains(element.id)) {
+          Map<String, dynamic> map = element.data();
+          List<String> allRoutes = [];
 
-        if (map["STAFF_ROUTE"] is List) {
-          allRoutes = List<String>.from(map["STAFF_ROUTE"]);
-        } else if (map["STAFF_ROUTE"] != null) {
-          allRoutes = [map["STAFF_ROUTE"].toString()];
-        }
-        List<String> routes = [];
-        if (selectedSearchFilter == "ROUTE") {
-          routes = allRoutes
-              .where((r) => r.toLowerCase() == query.toLowerCase().trim())
+          if (map["STAFF_ROUTE"] is List) {
+            allRoutes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            allRoutes = [map["STAFF_ROUTE"].toString()];
+          }
+
+          List<String> routes = allRoutes
+              .where((r) => r.toLowerCase() == queryTrimmed)
               .toList();
-        } else {
-          routes = allRoutes;
-        }
 
-        salesExecutiveAndRouteList.add(
-          SearchRouteAndSEModel(
-            element.id,
-            map["STAFF_NAME"] ?? "",
-            map["STAFF_ID"] ?? "",
-            map["STAFF_PHONE_NUMBER"] ?? "",
-            map["CREDIT_LIMIT"] ?? 0,
-            routes,
-            map["STAFF_REGION"] ?? "",
-            map["STAFF_REGION_ID"] ?? "",
-            selectedSearchFilter,
-            map["STAFF_JOB_ROLE"] ?? "",
-          ),
-        );
-        addedDocumentIds.add(element.id);
+          salesExecutiveAndRouteList.add(
+            SearchRouteAndSEModel(
+              element.id,
+              map["STAFF_NAME"] ?? "",
+              map["STAFF_ID"] ?? "",
+              map["STAFF_PHONE_NUMBER"] ?? "",
+              map["CREDIT_LIMIT"] ?? 0,
+              routes,
+              map["STAFF_REGION"] ?? "",
+              map["STAFF_REGION_ID"] ?? "",
+              selectedSearchFilter,
+              map["STAFF_JOB_ROLE"] ?? "",
+            ),
+          );
+          addedDocumentIds.add(element.id);
+        }
       }
     }
     notifyListeners();
