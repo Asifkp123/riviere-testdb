@@ -128,6 +128,7 @@ class LoginScreenForRiviere extends StatelessWidget {
                   onPressed: authProvider.isLoading
                       ? null
                       : () async {
+                    print("clickeddd");
                     authProvider.isLoadingLogin();
 
                     bool staffExists = false;

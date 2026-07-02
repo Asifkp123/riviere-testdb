@@ -772,7 +772,19 @@ class DepositReportScreen extends StatelessWidget {
                                       onTap: (){
                                         if(adminPro.filterDepositReportList.isNotEmpty) {
                                           adminPro
-                                              .downloadFilteredDepositReportModelReportAsExcel();
+                                              .downloadFilteredDepositReportModelReportAsExcelApi(
+                                              queryText: adminPro.depositReportSearchQuery.text,
+                                              customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                              regionQuery: adminPro.selectedRegionForCustomerReport,
+                                              routeQuery: adminPro.selectedRouteNoForReport,
+                                              serviceDay: adminPro.selectedServiceDayForReport,
+                                              buildingNameQuery: adminPro.buildingNameForDepositReportController.text,
+                                              buildingNumberQuery: adminPro.buildingNumberForDepositReportController.text,
+                                              fromDate: adminPro.fromCustomerReportDate,
+                                              toDate: adminPro.toCustomerReportDate,
+                                              staffType: adminPro.selectedStaffTypeReport,
+                                              staffName: adminPro.selectedValueforreport,
+                                          );
                                         }
                                       },
                                       child: Container(

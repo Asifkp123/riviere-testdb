@@ -224,6 +224,8 @@ class AuthProviderForRiviere with ChangeNotifier {
     AuthProviderForServiceTechnician serviceTechAuthPro = Provider.of<AuthProviderForServiceTechnician>(context, listen: false);
     AuthProviderForSalesMan salesManPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
     final prefs = await SharedPreferences.getInstance();
+    print(phoneNumber);
+    print("phoneNumber");
     final staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -232,7 +234,7 @@ class AuthProviderForRiviere with ChangeNotifier {
         .get();
 
     if (staffSnapshot.docs.isEmpty) {
-      callNextReplacement(const LoginScreenForRiviere(), context);
+      // callNextReplacement(const LoginScreenForRiviere(), context);
       return;
     }
     print("hhajsdasodaod");

@@ -373,6 +373,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   List<CustomerCareTaskClass> pendingCustomerCareList = [];
   List<CustomerCareTaskClass> filteredPendingCustomerCareList = [];
+  List<CustomerCareTaskClass> assignedCustomerCareList = [];
+  List<CustomerCareTaskClass> filteredAssignedCustomerCareList = [];
+  List<CustomerCareTaskClass> completedCustomerCareList = [];
+  List<CustomerCareTaskClass> filteredCompletedCustomerCareList = [];
   bool pendingPhoneOrdersLoading = false;
   // Future fetchCustomerTask(String staffId) async {
   //   pendingPhoneOrdersLoading = true;
@@ -660,11 +664,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for regionId: $regionId");
 
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
       QuerySnapshot snapshot1 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -679,11 +678,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "EXISTING CUSTOMER",
             "EXISTING_CUSTOMER",
           ])
-          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("REQUESTED_DATE", descending: true)
           .get();
 
       QuerySnapshot snapshot2 = await db
@@ -694,9 +690,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVED_STATUS", isEqualTo: "APPROVED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
       QuerySnapshot snapshot3 = await db
@@ -704,15 +697,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CALL_TYPE', isEqualTo: 'Replacement')
           .where("ADDED_BY", whereIn: ["Salesman", "Driver", "CUSTOMER"])
           .where("REGION_ID", isEqualTo: regionId)
-          // .where("APPROVED_STATUS", isEqualTo: "APPROVED")
           .where("CALL_TYPE_STATUS", isEqualTo: "APPROVED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
 
-      pendingCustomerCareList.clear();
-      filteredPendingCustomerCareList.clear();
+      assignedCustomerCareList.clear();
+      filteredAssignedCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
         ...snapshot1.docs,
@@ -725,16 +714,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           CustomerCareTaskClass customerCareTask =
               CustomerCareTaskClass.fromJson(data);
-          pendingCustomerCareList.add(customerCareTask);
+          assignedCustomerCareList.add(customerCareTask);
         } catch (docError) {
           print("Error processing document ${doc.id}: $docError");
           continue;
         }
       }
 
-      filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      filteredAssignedCustomerCareList = List.from(assignedCustomerCareList);
+      filteredAssignedCustomerCareList.sort((a, b) {
+        DateTime dateA = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        DateTime dateB = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return dateB.compareTo(dateA); // Descending (newest first)
+      });
       print(
-          "Total fetched (assigned): ${filteredPendingCustomerCareList.length}");
+          "Total fetched (assigned): ${filteredAssignedCustomerCareList.length}");
     } catch (e) {
       print("Error fetching assigned tasks: $e");
     } finally {
@@ -771,7 +765,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "EXISTING CUSTOMER",
             "EXISTING_CUSTOMER",
           ])
-          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
@@ -832,8 +826,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
-      pendingCustomerCareList.clear();
-      filteredPendingCustomerCareList.clear();
+      completedCustomerCareList.clear();
+      filteredCompletedCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
         ...snapshot1.docs,
@@ -847,15 +841,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           CustomerCareTaskClass customerCareTask =
               CustomerCareTaskClass.fromJson(data);
-          pendingCustomerCareList.add(customerCareTask);
+          completedCustomerCareList.add(customerCareTask);
         } catch (docError) {
           print("Error processing document ${doc.id}: $docError");
           continue;
         }
       }
 
-      filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-      print("Total fetched: ${filteredPendingCustomerCareList.length}");
+      filteredCompletedCustomerCareList = List.from(completedCustomerCareList);
+      filteredCompletedCustomerCareList.sort((a, b) {
+        DateTime dateA = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        DateTime dateB = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return dateB.compareTo(dateA); // Descending (newest first)
+      });
+      print("Total fetched: ${filteredCompletedCustomerCareList.length}");
     } catch (e) {
       print("Error fetching tasks: $e");
     }
