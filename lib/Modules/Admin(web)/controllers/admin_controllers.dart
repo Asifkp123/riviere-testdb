@@ -19592,7 +19592,101 @@ class AdminProvider with ChangeNotifier {
     newEnquiryCustomerNameFilterCT.clear();
     notifyListeners();
   }
+  Future<void> downloadFilteredNewEnquiryAsExcelWebApi({
+    String? queryText,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? locationQuery,
+    String? customerNameQuery,
+  }) async {
+    isLoadingEnquiry = true;
+    notifyListeners();
 
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      // Mirrors the params passed into searchNewEnquiry() in the Dart source.
+      addIfPresent('queryText', queryText);
+      addIfPresent('fromPetBottle', fromPetBottle);
+      addIfPresent('fromPetBottleFoc', fromPetBottleFoc);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'Region');
+      addIfPresent('salesExecutiveQuery', salesExecutiveQuery, placeholder: 'Staff Name');
+      addIfPresent('customerTypeQuery', customerTypeQuery, placeholder: 'Customer Type');
+      addIfPresent('routeNumber', routeNumber, placeholder: 'Route');
+      addIfPresent('staffType', staffType, placeholder: 'Staff Type');
+      addIfPresent('foc', foc);
+      addIfPresent('mFoc', mFoc);
+      addIfPresent('locationQuery', locationQuery);
+      addIfPresent('customerNameQuery', customerNameQuery);
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/new-enquiries/report/new-enquiry-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Failed to fetch new enquiry report: $errorDetails');
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          'new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile/desktop fallback — save to disk then open it.
+        // Requires: path_provider, open_file (or open_filex)
+        // final dir = await getTemporaryDirectory();
+        // final filePath = '${dir.path}/$fileName';
+        // final file = File(filePath);
+        // await file.writeAsBytes(bytes);
+        // await OpenFile.open(filePath);
+        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+      }
+    } catch (e, st) {
+      print('Error downloading new enquiry report excel: $e\n$st');
+    } finally {
+      isLoadingEnquiry = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredNewEnquiryAsExcelWeb(
     List<NewEnquiryReportModel> enquiryList,
     DateTime? fromEnquiryReportDate,
@@ -20025,6 +20119,88 @@ class AdminProvider with ChangeNotifier {
   }
 
   bool isDownloadShiftCustomerExcel = false;
+  Future<void> downloadFilteredShiftedCustomerAsExcelApi(
+    DateTime? fromDate,
+    DateTime? toDate,
+  ) async {
+    if (isDownloadShiftCustomerExcel) return;
+    isDownloadShiftCustomerExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      // Mirrors the params passed into getAllFilteredShiftedCustomers() /
+      // searchShiftedCustomer() in the Dart source.
+      addIfPresent('callType', 'SHIFT_LOCATION');
+      addIfPresent('queryText', shiftedCustomerSearchController.text);
+      addIfPresent('regionQuery', selectedRegionForCustomerReport, placeholder: 'Region');
+      addIfPresent('shiftedRegionQuery', selectedShiftedRegionForCustomerReport, placeholder: 'Region');
+      addIfPresent('customerTypeQuery', selectedCustomerTypeForReport, placeholder: 'Customer Type');
+      addIfPresent('routeNumber', selectedRouteNoForReport, placeholder: 'Route');
+      addIfPresent('shiftedRouteNumber', selectedShiftedRouteNoForReport, placeholder: 'Route');
+      addIfPresent('salesExecutiveQuery', selectedExecutive);
+      addIfPresent('customerNameQuery', selectedShiftedCustomerName, placeholder: 'Customer Name');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/shifted-customers/report/shifted-customer-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Failed to fetch shifted customer report: $errorDetails');
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          'shifted_customer_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile/desktop fallback — save to disk then open it.
+        // Requires: path_provider, open_file (or open_filex)
+        // final dir = await getTemporaryDirectory();
+        // final filePath = '${dir.path}/$fileName';
+        // final file = File(filePath);
+        // await file.writeAsBytes(bytes);
+        // await OpenFile.open(filePath);
+        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+      }
+    } catch (e, st) {
+      print('❌ Error downloading shifted customer report excel: $e\n$st');
+    } finally {
+      isDownloadShiftCustomerExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredShiftedCustomerAsExcel(
       List<ShiftedCustomerReportModel> list,
       DateTime? fromDate,
@@ -31633,8 +31809,6 @@ class AdminProvider with ChangeNotifier {
 
     int page = 0,
   }) async {
-    print("building   " + buildingNameQuery!);
-    print("building   " + buildingNumberQuery!);
     try {
       final filterableFields = {
         'ROUTE_NUMBER':
@@ -31650,13 +31824,13 @@ class AdminProvider with ChangeNotifier {
             ? null
             : serviceDay,
         'BUILDING_NAME':
-            (buildingNameQuery == '' || buildingNameQuery!.trim().isEmpty)
+        (buildingNameQuery == null || buildingNameQuery.trim().isEmpty)
                 ? null
                 : buildingNameQuery,
         'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
 
         'BUILDING_NUMBER':
-            (buildingNumberQuery == '' || buildingNumberQuery!.trim().isEmpty)
+            (buildingNumberQuery == null || buildingNumberQuery.trim().isEmpty)
                 ? null
                 : buildingNumberQuery,
         'ADDED_ADMIN_TYPE':
@@ -31741,7 +31915,98 @@ class AdminProvider with ChangeNotifier {
     depositReportBuildingNumberList.clear();
     notifyListeners();
   }
+  Future<void> downloadFilteredDepositReportModelReportAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+  }) async {
+    isLoadingDepositReport = true;
+    notifyListeners();
 
+    try {
+      // Build query params, mirroring the filter param names the backend
+      // route expects (matches buildFilters() in deposit-report-excel.js).
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'Region');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('customerTypeQuery', customerTypeQuery, placeholder: 'Customer Type');
+      addIfPresent('serviceDay', serviceDay, placeholder: 'Service Day');
+      addIfPresent('buildingNameQuery', buildingNameQuery);
+      addIfPresent('buildingNumberQuery', buildingNumberQuery);
+      addIfPresent('staffType', staffType, placeholder: 'Staff Type');
+      addIfPresent('staffName', staffName);
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/deposit/deposit-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        // Backend returns JSON on error (see the route's catch block), so try
+        // to surface that message instead of a raw status code.
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Failed to fetch deposit report: $errorDetails');
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          'deposit_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile/desktop fallback — save to disk then open it.
+        // Requires: path_provider, open_file (or open_filex)
+        // final dir = await getTemporaryDirectory();
+        // final filePath = '${dir.path}/$fileName';
+        // final file = File(filePath);
+        // await file.writeAsBytes(bytes);
+        // await OpenFile.open(filePath);
+        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+      }
+    } catch (e, st) {
+      print('Error downloading deposit report excel: $e\n$st');
+    } finally {
+      isLoadingDepositReport = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredDepositReportModelReportAsExcel() async {
     final csvBuffer = StringBuffer();
 

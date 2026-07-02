@@ -550,7 +550,22 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                       RefreshButton(onTap: adminPro.refreshNewEnquiryReport),
                                       sizedBoxWT12,
                                       ExcelDownloadButton(onTap: (){
-                                        adminPro.downloadFilteredNewEnquiryAsExcelWeb(adminPro.filterNewEnquiryReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
+                                        adminPro.downloadFilteredNewEnquiryAsExcelWebApi(
+                                          fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+                                          fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+                                          foc: adminPro.selectedFocForReport,
+                                          mFoc: adminPro.selectedMFocForReport,
+                                          staffType: adminPro.selectedStaffTypeReport,
+                                          salesExecutiveQuery: adminPro.selectedExecutive,
+                                          fromDate: adminPro.fromEnquiryReportDate,
+                                          toDate: adminPro.toEnquiryReportDate,
+                                          queryText: adminPro.enquirySearchController.text,
+                                          regionQuery:adminPro.selectedRegionForCustomerReport,
+                                          routeNumber: adminPro.selectedRouteNoForReport,
+                                          customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+                                          locationQuery: adminPro.selectedNewEnquiryLocation,
+                                          customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
+                                        );
 
                                       }),
                                     ],

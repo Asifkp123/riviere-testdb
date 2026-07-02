@@ -15883,12 +15883,15 @@ class SalesManagerMainProvider with ChangeNotifier {
       int cancelledBuildingsCount = 0;
 
       buildingCustomerMap.forEach((buildingId, customerIds) {
-        bool allCompleted = customerIds
-            .every((custId) => completedCustomerIds.contains(custId));
-        bool allCancelled = customerIds
-            .every((custId) => cancelledCustomerIds.contains(custId));
+        bool allProcessed = customerIds.every((custId) =>
+            completedCustomerIds.contains(custId) ||
+            cancelledCustomerIds.contains(custId));
+        bool atLeastOneCompleted = customerIds.any((custId) =>
+            completedCustomerIds.contains(custId));
+        bool allCancelled = customerIds.every((custId) =>
+            cancelledCustomerIds.contains(custId));
 
-        if (allCompleted) {
+        if (allProcessed && atLeastOneCompleted) {
           completedBuildingsCount++;
         } else if (allCancelled) {
           cancelledBuildingsCount++;
@@ -15899,7 +15902,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       totalDeliveredBuildingSalesMen = completedBuildingsCount;
       totalCancelledBuildingsSalesMen = cancelledBuildingsCount;
       totalPendingBuildingSalesMen = totalBuildingsSalesMen -
-          totalDeliveredBuildingSalesMen -
+          totalDeliveredBuildingSalesMen - 
           totalCancelledBuildingsSalesMen;
 
       totalCustomersCountSalesMen = totalCustomersSnapshot.docs.length;
@@ -15908,7 +15911,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       cancelledCustomersCountSalesMen = cancelledCustomerIds.length;
 
-      int pendingCustomersCountSalesMen = totalCustomersCountSalesMen -
+      int pendingCustomersCountSalesMen = totalCustomersCountSalesMen - 
           (completedCustomersCountSalesMen + cancelledCustomersCountSalesMen);
 
       num? totalBottlesNum = totalBottlesAggSnapshot.getSum('DSR_BOTTLES');
