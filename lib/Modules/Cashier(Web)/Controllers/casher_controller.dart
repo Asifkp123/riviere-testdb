@@ -8160,6 +8160,7 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     creditSearchController.clear();
     // filterStartDate = null;
     // filterEndDate = null;
+
     final today = DateTime.now();
     filterStartDate = DateTime(today.year, today.month, today.day);
     filterEndDate = DateTime(today.year, today.month, today.day);
@@ -8438,7 +8439,7 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     try {
       final prefs = await SharedPreferences.getInstance();
       final cashierId = prefs.getString('userId') ?? "Unknown";
-      print("cashiezxzxzxzrId....................." + cashierId);
+      print("cashiezxzxzxzrIasdsd....................." + cashierId);
 
       totalCreditAmountForStaff = 0;
       excessAmountSub = 0;
