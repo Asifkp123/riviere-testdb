@@ -1819,33 +1819,45 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         return data?['PHONE_ORDER_STATUS'] == 'CANCELLED';
       }).length;
 
-      // building overview
-      final Set<String> uniqueBuildings = {};
+      // Group customers by building
+      final Map<String, List<String>> buildingCustomers = {};
       for (final doc in custSnap.docs) {
-        final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
-        if (bid != null && bid.isNotEmpty) {
-          uniqueBuildings.add(bid);
+        final data = doc.data() as Map<String, dynamic>?;
+        final bid = data?['BUILDING_ID'] as String?;
+        final customerId = data?['CUSTOMER_ID'] as String?;
+        if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+          if (!buildingCustomers.containsKey(bid)) {
+            buildingCustomers[bid] = [];
+          }
+          buildingCustomers[bid]!.add(customerId);
         }
       }
-      totalBuildings = uniqueBuildings.length;
+      totalBuildings = buildingCustomers.length;
 
-      final Set<String> uniqueCompletedBuildings = {};
-      for (final doc in completedBills) {
-        final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
-        if (bid != null && bid.isNotEmpty) {
-          uniqueCompletedBuildings.add(bid);
-        }
-      }
-      totalDeliveredBuilding = uniqueCompletedBuildings.length;
+      totalDeliveredBuilding = 0;
+      for (String buildingId in buildingCustomers.keys) {
+        final customerIds = buildingCustomers[buildingId]!;
+        bool allProcessed = customerIds.every((cid) =>
+            completedCustIds.contains(cid) ||
+            cancelledCustIds.contains(cid));
+        bool atLeastOneCompleted = customerIds.any((cid) =>
+            completedCustIds.contains(cid));
 
-      final Set<String> uniqueCancelledBuildings = {};
-      for (final doc in cancelledBills) {
-        final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
-        if (bid != null && bid.isNotEmpty) {
-          uniqueCancelledBuildings.add(bid);
+        if (allProcessed && atLeastOneCompleted) {
+          totalDeliveredBuilding++;
         }
       }
-      totalCancelledBuildings = uniqueCancelledBuildings.length;
+
+      totalCancelledBuildings = 0;
+      for (String buildingId in buildingCustomers.keys) {
+        final customerIds = buildingCustomers[buildingId]!;
+        bool allCancelled = customerIds.every((cid) =>
+            cancelledCustIds.contains(cid));
+
+        if (allCancelled) {
+          totalCancelledBuildings++;
+        }
+      }
 
       int totalDelivered = totalDeliveredBuilding + totalCancelledBuildings;
       totalPendingBuilding = totalBuildings - totalDelivered;
@@ -2558,39 +2570,51 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
     final cancelledDocs = cancelledMap.values.toList();
 
-    final Set<String> uniqueBuildings = {};
-
+    final Map<String, List<String>> buildingCustomers = {};
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueBuildings.contains(bid)) {
-          uniqueBuildings.add(bid);
-          totalBuildings++;
+      final customerId = doc.data()['CUSTOMER_ID'] as String?;
+      if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+        if (!buildingCustomers.containsKey(bid)) {
+          buildingCustomers[bid] = [];
         }
+        buildingCustomers[bid]!.add(customerId);
+      }
+    }
+    totalBuildings = buildingCustomers.length;
+
+    final Set<String> completedCustomerIds = completedDocs
+        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    final Set<String> cancelledCustomerIds = cancelledDocs
+        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    totalDeliveredBuilding = 0;
+    for (String buildingId in buildingCustomers.keys) {
+      final customerIds = buildingCustomers[buildingId]!;
+      bool allProcessed = customerIds.every((cid) =>
+          completedCustomerIds.contains(cid) ||
+          cancelledCustomerIds.contains(cid));
+      bool atLeastOneCompleted = customerIds.any((cid) =>
+          completedCustomerIds.contains(cid));
+
+      if (allProcessed && atLeastOneCompleted) {
+        totalDeliveredBuilding++;
       }
     }
 
-    final Set<String> uniqueCompletedBuildings = {};
+    totalCancelledBuildings = 0;
+    for (String buildingId in buildingCustomers.keys) {
+      final customerIds = buildingCustomers[buildingId]!;
+      bool allCancelled = customerIds.every((cid) =>
+          cancelledCustomerIds.contains(cid));
 
-    for (final doc in completedDocs) {
-      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueCompletedBuildings.contains(bid)) {
-          uniqueCompletedBuildings.add(bid);
-          totalDeliveredBuilding++;
-        }
-      }
-    }
-
-    final Set<String> uniqueCancelledBuildings = {};
-
-    for (final doc in cancelledDocs) {
-      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueCancelledBuildings.contains(bid)) {
-          uniqueCancelledBuildings.add(bid);
-          totalCancelledBuildings++;
-        }
+      if (allCancelled) {
+        totalCancelledBuildings++;
       }
     }
 
@@ -2653,42 +2677,52 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
 
-    final Set<String> uniqueBuildings = {};
-
+    final Map<String, List<String>> buildingCustomers = {};
     for (final doc in customersDocs) {
       final data = doc.data() as Map<String, dynamic>?;
-      if (data != null) {
-        final bid = data['BUILDING_ID'] as String?;
-        if (bid != null && bid.isNotEmpty) {
-          if (!uniqueBuildings.contains(bid)) {
-            uniqueBuildings.add(bid);
-            totalBuildings++;
-          }
+      final bid = data?['BUILDING_ID'] as String?;
+      final customerId = data?['CUSTOMER_ID'] as String?;
+      if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+        if (!buildingCustomers.containsKey(bid)) {
+          buildingCustomers[bid] = [];
         }
+        buildingCustomers[bid]!.add(customerId);
+      }
+    }
+    totalBuildings = buildingCustomers.length;
+
+    final Set<String> completedCustomerIds = completedDocs
+        .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    final Set<String> cancelledCustomerIds = cancelledDocs
+        .map((data) => (data['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    totalDeliveredBuilding = 0;
+    for (String buildingId in buildingCustomers.keys) {
+      final customerIds = buildingCustomers[buildingId]!;
+      bool allProcessed = customerIds.every((cid) =>
+          completedCustomerIds.contains(cid) ||
+          cancelledCustomerIds.contains(cid));
+      bool atLeastOneCompleted = customerIds.any((cid) =>
+          completedCustomerIds.contains(cid));
+
+      if (allProcessed && atLeastOneCompleted) {
+        totalDeliveredBuilding++;
       }
     }
 
-    final Set<String> uniqueCompletedBuildings = {};
+    totalCancelledBuildings = 0;
+    for (String buildingId in buildingCustomers.keys) {
+      final customerIds = buildingCustomers[buildingId]!;
+      bool allCancelled = customerIds.every((cid) =>
+          cancelledCustomerIds.contains(cid));
 
-    for (final data in completedDocs) {
-      final bid = data['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueCompletedBuildings.contains(bid)) {
-          uniqueCompletedBuildings.add(bid);
-          totalDeliveredBuilding++;
-        }
-      }
-    }
-
-    final Set<String> uniqueCancelledBuildings = {};
-
-    for (final data in cancelledDocs) {
-      final bid = data['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueCancelledBuildings.contains(bid)) {
-          uniqueCancelledBuildings.add(bid);
-          totalCancelledBuildings++;
-        }
+      if (allCancelled) {
+        totalCancelledBuildings++;
       }
     }
 
@@ -4416,39 +4450,51 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
     final cancelledDocs = cancelledMap.values.toList();
 
-    final Set<String> uniqueBuildings = {};
-
+    final Map<String, List<String>> buildingCustomers = {};
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueBuildings.contains(bid)) {
-          uniqueBuildings.add(bid);
-          totalBuildings++;
+      final customerId = doc.data()['CUSTOMER_ID'] as String?;
+      if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+        if (!buildingCustomers.containsKey(bid)) {
+          buildingCustomers[bid] = [];
         }
+        buildingCustomers[bid]!.add(customerId);
+      }
+    }
+    totalBuildings = buildingCustomers.length;
+
+    final Set<String> completedCustomerIds = completedDocs
+        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    final Set<String> cancelledCustomerIds = cancelledDocs
+        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    totalDeliveredBuilding = 0;
+    for (String buildingId in buildingCustomers.keys) {
+      final customerIds = buildingCustomers[buildingId]!;
+      bool allProcessed = customerIds.every((cid) =>
+          completedCustomerIds.contains(cid) ||
+          cancelledCustomerIds.contains(cid));
+      bool atLeastOneCompleted = customerIds.any((cid) =>
+          completedCustomerIds.contains(cid));
+
+      if (allProcessed && atLeastOneCompleted) {
+        totalDeliveredBuilding++;
       }
     }
 
-    final Set<String> uniqueCompletedBuildings = {};
+    totalCancelledBuildings = 0;
+    for (String buildingId in buildingCustomers.keys) {
+      final customerIds = buildingCustomers[buildingId]!;
+      bool allCancelled = customerIds.every((cid) =>
+          cancelledCustomerIds.contains(cid));
 
-    for (final doc in completedDocs) {
-      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueCompletedBuildings.contains(bid)) {
-          uniqueCompletedBuildings.add(bid);
-          totalDeliveredBuilding++;
-        }
-      }
-    }
-
-    final Set<String> uniqueCancelledBuildings = {};
-
-    for (final doc in cancelledDocs) {
-      final bid = (doc.data() as Map<String, dynamic>?)?['BUILDING_ID'] as String?;
-      if (bid != null && bid.isNotEmpty) {
-        if (!uniqueCancelledBuildings.contains(bid)) {
-          uniqueCancelledBuildings.add(bid);
-          totalCancelledBuildings++;
-        }
+      if (allCancelled) {
+        totalCancelledBuildings++;
       }
     }
 
