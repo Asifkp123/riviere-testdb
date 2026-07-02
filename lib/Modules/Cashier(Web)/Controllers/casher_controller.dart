@@ -4845,7 +4845,22 @@ class CashierProvider with ChangeNotifier {
   void selectCashierDate(DateTime date) {
     selectedCashierDate = DateFormat('dd/MM/yyyy').format(date);
     selectedCashierDateTime = date;
+    cashierModeOfsaleDateFilterTime = date;
+    _isExpanded = false;
+    todayBillsMap = {};
+    todayLostAdjustmentMap = {};
+    notifyListeners();
+  }
 
+  void resetCashierDateFilter() {
+    DateTime now = DateTime.now();
+    selectedCashierDate = DateFormat('dd/MM/yyyy').format(now);
+    selectedCashierDateTime = now;
+    cashierModeOfsaleDateFilterTime = now;
+    _isExpanded = false;
+    todayBillsMap = {};
+    todayLostAdjustmentMap = {};
+    clearSettlementControllers();
     notifyListeners();
   }
 
@@ -7839,6 +7854,7 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
           (element) => element['id'] == selectedSalesmanId,
         )['route'],
         "STAFF_JOB_ROLE": staffJobRole,
+        "IS_CREDIT_SETTLED": "YES",
       });
 
       // Update credit settlement status in bills
@@ -8194,11 +8210,15 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     creditSearchController.clear();
     // filterStartDate = null;
     // filterEndDate = null;
+
     final today = DateTime.now();
     filterStartDate = DateTime(today.year, today.month, today.day);
     filterEndDate = DateTime(today.year, today.month, today.day);
     filterSettlements();
-    getCreditSettlementCardTotals(); // Add this line after clearing
+    getCreditSettlementCardTotals(
+      fromDate: filterStartDate,
+      toDate: filterEndDate,
+    );// Add this line after clearing
   }
   void setDefaultTodayDateCredit() {
     final today = DateTime.now();
@@ -8320,7 +8340,10 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       }).toList();
 
       filteredSettlements = List.from(creditSettlements);
-      getCreditSettlementCardTotals();
+      getCreditSettlementCardTotals(
+        fromDate: filterStartDate,
+        toDate: filterEndDate,
+      );
 
       notifyListeners();
     } catch (e, stack) {
@@ -8457,104 +8480,116 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     }
     notifyListeners();
   }
-
+  double todayCreditAmountOneDayBack = 0.0;
   Future<void> getCreditSettlementCardTotals({
     DateTime? fromDate,
     DateTime? toDate,
-  }) async {
+  })
+  async {
     try {
-      isLoadingSettlements = true;
-      notifyListeners();
-
       final prefs = await SharedPreferences.getInstance();
       final cashierId = prefs.getString('userId') ?? "Unknown";
-      print("cashierId....................." + cashierId);
+      print("cashiezxzxzxzrIasdsd....................." + cashierId);
 
       totalCreditAmountForStaff = 0;
       excessAmountSub = 0;
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-      // Build base queries
+      // Card 1 & Today Credit — CREDIT_SETTLEMENT, CASHIER_ID filter
       Query creditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "CREDIT")
           .where('CASHIER_ID', isEqualTo: cashierId);
 
+      // Card 2 (Amount Paid) — IS_CREDIT_SETTLED = YES, RECEIVED_AMOUNT
       Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "SETTLED")
+          .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      // === NEW: Today Credit — one day before selected start date ===
+      Query todayCreditQuery = db
+          .collection("CREDIT_SETTLEMENT")
           .where('CASHIER_ID', isEqualTo: cashierId);
 
-      // Query excessQuery = db
-      //     .collection("CASHIER_SETTLEMENT")
-      //     .where('CASHIER_ID', isEqualTo: cashierId);
-      //
-      // Query shortageQuery = db
-      //     .collection("CASHIER_SETTLEMENT")
-      //     .where('CASHIER_ID', isEqualTo: cashierId);
+      // NEW query — CASHIER_SETTLEMENT, same cashierId
+      Query cashierSettlementQuery = db
+          .collection("CASHIER_SETTLEMENT")
+          .where('CASHIER_ID', isEqualTo: cashierId);
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
         DateTime end =
         DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
 
+        // === NEW: previous day = start - 1, end at 23:59:59 ===
+        DateTime prevDayEnd = DateTime(
+            start.year, start.month, start.day - 1, 23, 59, 59);
+        String prevDayEndStr = formatter.format(prevDayEnd);
+        print("Today Credit fetching up to: $prevDayEndStr");
+
         String startStr = formatter.format(start);
         String endStr = formatter.format(end);
 
         print("Querying from: $startStr to $endStr");
 
+        // Card 1 — string date filter (same as before)
         creditQuery = creditQuery
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
 
+        // Card 2 — Timestamp date filter (new db ADDED_BY_DATE is Timestamp)
         settledQuery = settledQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: Timestamp.fromDate(end));
 
-        // excessQuery = excessQuery
-        //     .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-        //     .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-        //
-        // shortageQuery = shortageQuery
-        //     .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-        //     .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+        todayCreditQuery = todayCreditQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: prevDayEndStr);
       } else {
         print("No date filter applied - fetching all");
       }
 
       final results = await Future.wait([
-        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
-        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
-        // excessQuery.aggregate(sum('EXCESS_AMOUNT')).get(),
-        // shortageQuery.aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS')).get(),
+        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),   // Card 1
+        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(), // Card 2
+        todayCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(), // for one day back
+        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
       ]);
 
       final totalCreditQuery = results[0] as AggregateQuerySnapshot;
-      final totalSettledQuery = results[1] as AggregateQuerySnapshot;
-      // final totalExcessQuery = results[2] as AggregateQuerySnapshot;
-      // final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
+      final totalCashQuery = results[1] as AggregateQuerySnapshot;
+      final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
+      final totalCashierSettlementQuery = results[3] as AggregateQuerySnapshot;
 
-      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-      // double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-      // double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+      double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double fetchedTodayCredit = totalTodayCreditQuery.getSum('CREDIT_AMOUNT') ?? 0; // NEW
+      double cashierSettlementAmt = totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0; // NEW
 
-      // excessAmountSub = totalExcessAmount - totalShortageTaken;
-      // dbExcessAmount = totalExcessAmount - totalShortageTaken;
-      print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
 
-      // Card 1 - Total Credit Amount
-      totalCreditAmount = totalCreditAmount;
+      print(totalSettleAmount.toString() + ' sdfasfasfsfsddfsdfds ');
+      print(fetchedCreditAmt.toString() + ' edfssdfsd ');
 
-      // Card 2 - Amount Paid
-      totalReceivedAmount = totalSettleAmount;
+      // Card -  Total Credit Amount
+      totalCreditAmount = fetchedCreditAmt;
+
+      // Card -  Amount Paid
+      totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
 
       // Card 3 - Total Credit Balance
-      totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
+      totalPendingAmount = (fetchedCreditAmt - totalSettleAmount - cashierSettlementAmt).clamp(0, double.infinity);
+      print('fetchedCreditAmt: $fetchedCreditAmt');
+      print('totalSettleAmount: $totalSettleAmount');
+      print('cashierSettlementAmt: $cashierSettlementAmt');
+      print('calculation: $fetchedCreditAmt - $totalSettleAmount - $cashierSettlementAmt = ${fetchedCreditAmt - totalSettleAmount - cashierSettlementAmt}');
 
+      /// for one day back - Today credit
+      todayCreditAmountOneDayBack = fetchedTodayCredit;
 
       print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
+      notifyListeners();
     } catch (e) {
       print('Error in getCardTotals: $e');
       totalCreditAmount = 0.0;
@@ -8562,9 +8597,8 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       totalPendingAmount = 0.0;
       totalCreditAmountForStaff = 0;
       excessAmountSub = 0;
+      todayCreditAmountOneDayBack = 0;
       dbExcessAmount = 0;
-    } finally {
-      isLoadingSettlements = false;
       notifyListeners();
     }
   }
@@ -15780,7 +15814,10 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     selectedRouteNo = "Select Route";
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
-    getCreditSettlementCardTotals();
+    getCreditSettlementCardTotals(
+      fromDate: filterStartDate,
+      toDate: filterEndDate,
+    );
     notifyListeners();
   }
 
@@ -19498,8 +19535,12 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       );
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-      String startDateStr = formatter.format(startDate);
-      String endDateStr = formatter.format(endDate);
+      // String startDateStr = formatter.format(startDate);
+      // String endDateStr = formatter.format(endDate);
+      String startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
@@ -19519,12 +19560,24 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
 
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
-
+          DateTime? addedDate;
+          var addedDateRaw = data['ADDED_DATE'];
+          if (addedDateRaw is Timestamp) {
+            addedDate = addedDateRaw.toDate();
+          } else if (addedDateRaw is String && addedDateRaw.isNotEmpty) {
+            addedDate = DateTime.tryParse(addedDateRaw);
+          }
           allReportData.add({
-            'date': DateFormat('dd/MM/yyyy')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
-            'time': DateFormat('hh:mm a')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            // 'date': DateFormat('dd/MM/yyyy')
+            //     .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            // 'time': DateFormat('hh:mm a')
+            //     .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'date': addedDate != null
+                ? DateFormat('dd/MM/yyyy').format(addedDate)
+                : '',
+            'time': addedDate != null
+                ? DateFormat('hh:mm a').format(addedDate)
+                : '',
             'particular': data['TRANSFER_TO_STAFF_NAME'] ??
                 data['ADDED_BY_TYPE'] ??
                 'Unknown',

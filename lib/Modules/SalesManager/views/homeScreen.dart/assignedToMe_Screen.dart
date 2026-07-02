@@ -25,13 +25,13 @@ import 'editShiftLocationScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 
-class AssignedToMeScreen extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String addedRegion;
-  String regionId;
-  AssignedToMeScreen({
+class AssignedToMeScreen extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String addedRegion;
+  final String regionId;
+  const AssignedToMeScreen({
     super.key,
     required this.addedById,
     required this.addedByName,
@@ -39,6 +39,28 @@ class AssignedToMeScreen extends StatelessWidget {
     required this.addedRegion,
     required this.regionId,
   });
+
+  @override
+  State<AssignedToMeScreen> createState() => _AssignedToMeScreenState();
+}
+
+class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final mainProvider = Provider.of<MainProvider>(context, listen: false);
+      final salesManagerProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      String selectedCategory = mainProvider.selectedRouteCategoryForAssignedToMe;
+      if (selectedCategory == "Pending") {
+        salesManagerProvider.fetchCustomerTask(widget.addedById);
+      } else if (selectedCategory == "Assigned") {
+        salesManagerProvider.fetchCustomerTaskAssigned(widget.addedById);
+      } else if (selectedCategory == "Completed") {
+        salesManagerProvider.fetchCustomerTaskCompleted(widget.addedById);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,22 +100,13 @@ class AssignedToMeScreen extends StatelessWidget {
                     onTabIndexChanged: (index) async {
                       value.setPageIndex(index);
                       if (index == 0) {
-                        SharedPreferences prefs =
-                            await SharedPreferences.getInstance();
-                        List<String> routeNo =
-                            prefs.getStringList('routeNo') ?? [];
-
-                        if (routeNo.isNotEmpty) {
-                          salesManagerProvider.fetchCustomerTask(addedById);
-                        } else {
-                          salesManagerProvider.fetchCustomerTask(addedById);
-                        }
+                        salesManagerProvider.fetchCustomerTask(widget.addedById);
                       } else if (index == 1) {
                         salesManagerProvider
-                            .fetchCustomerTaskAssigned(addedById);
+                            .fetchCustomerTaskAssigned(widget.addedById);
                       } else if (index == 2) {
                         salesManagerProvider
-                            .fetchCustomerTaskCompleted(addedById);
+                            .fetchCustomerTaskCompleted(widget.addedById);
                       }
                     },
                   ),
@@ -103,11 +116,11 @@ class AssignedToMeScreen extends StatelessWidget {
                   _getContentForSelectedCategoryForSalesManagerRouter(
                       selectedCategoryForAssignedToMe,
                       context,
-                      addedById,
-                      addedByName,
-                      addedByPhone,
-                      addedRegion,
-                      regionId),
+                      widget.addedById,
+                      widget.addedByName,
+                      widget.addedByPhone,
+                      widget.addedRegion,
+                      widget.regionId),
                 ],
               );
             }),
@@ -156,8 +169,14 @@ print("assssssssssssssssssssss");
         );
       }
 
-      final List<CustomerCareTaskClass> rawList =
-          provider.filteredPendingCustomerCareList;
+      final List<CustomerCareTaskClass> rawList;
+      if (tabIndex == 0) {
+        rawList = provider.filteredPendingCustomerCareList;
+      } else if (tabIndex == 1) {
+        rawList = provider.filteredAssignedCustomerCareList;
+      } else {
+        rawList = provider.filteredCompletedCustomerCareList;
+      }
 
       final hasLostCases = rawList.any((t) =>
           t.callType == "LostAdjustment" || t.callType == "LostAgreement");
