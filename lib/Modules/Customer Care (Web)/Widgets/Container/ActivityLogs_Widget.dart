@@ -188,6 +188,9 @@ class ActivityLogs_Widget extends StatelessWidget {
         return log.calledStatus == "Pending" ? "PENDING" : log.calledStatus.toUpperCase();
       case 'NEW_CONNECTION':
       case 'NEW CONNECTION':
+        if (log.customerStatus.toUpperCase() == "CANCELLED") {
+          return "CANCELLED";
+        }
         return log.customerStatus == "PENDING" ? "PENDING" : "COMPLETED";
       case 'OTHERCALL':
       case 'OTHER':
@@ -498,6 +501,28 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ),
               ],
             ),
+            if (log.cancellationReason.isNotEmpty && log.cancellationReason != "-") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Cancellation Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: red3B30,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.cancellationReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             // sizedBoxHT10,
             // Row 4: Added Agent, Added Date, Assigned to
             Row(
@@ -692,6 +717,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                               return CancelOrder_showDialogue(
                                 id: log.id,
                                 index: index,
+                                callType: log.callType,
                               );
                             },
                           );
@@ -898,6 +924,28 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ),
               ],
             ),
+            if (log.cancellationReason.isNotEmpty && log.cancellationReason != "-") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Cancellation Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: red3B30,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.cancellationReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             sizedBoxHT10,
 
             // Row 3: Added Agent, Added Date, Assigned to
@@ -1011,6 +1059,50 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
+                  sizedBoxWT10,
+                  Consumer<ActivityLogsProvider>(
+                    builder: (context1, value10, child) {
+                      return InkWell(
+                        onTap: () {
+                          value10.clearCancelCt();
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return CancelOrder_showDialogue(
+                                id: log.id,
+                                index: index,
+                                callType: log.callType,
+                              );
+                            },
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: red3B30),
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.cancel,
+                                color: red3B30,
+                                size: 16,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: "Cancel Return",
+                                fontSize: font11,
+                                fontweight: wt500,
+                                color: red3B30,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -1153,6 +1245,28 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ),
               ],
             ),
+            if (log.cancellationReason.isNotEmpty && log.cancellationReason != "-") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Cancellation Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: red3B30,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.cancellationReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             sizedBoxHT10,
 
             // Row 3: Added Agent, Added Date, Assigned to
@@ -1219,7 +1333,8 @@ class ActivityLogs_Widget extends StatelessWidget {
             ),
 
             // Row 5: Action buttons
-            if (log.vacationStatus == 'ON_VACATION') ...[
+            if (log.vacationStatus.toUpperCase() != 'CANCELLED' &&
+                log.vacationStatus.toUpperCase() != 'COMPLETED') ...[
               sizedBoxHT15,
               Consumer<ActivityLogsProvider>(
                 builder: (context1, value10, child) {
@@ -1291,6 +1406,20 @@ class ActivityLogs_Widget extends StatelessWidget {
         vacationStatus == "COMPLETED" || vacationStatus == "CANCELLED") {
       canReschedule = false;
     }
+
+    final typeUpper = log.callType.toUpperCase();
+    bool isCancellableCallType = typeUpper == "TICKET" ||
+        typeUpper == "TICKETS RAISED" ||
+        typeUpper == "SERVICE_REQUEST" ||
+        typeUpper == "SERVICE REQUEST" ||
+        typeUpper == "SHIFT_LOCATION" ||
+        typeUpper == "SHIFT LOCATION" ||
+        typeUpper == "LOCATION SHIFTED" ||
+        typeUpper == "NEW_CONNECTION" ||
+        typeUpper == "NEW CONNECTION" ||
+        typeUpper == "OTHERCALL" ||
+        typeUpper == "OTHER" ||
+        typeUpper == "OTHER CALL";
 
     // Determine the message text to show for this call type
     String messageText;
@@ -1460,6 +1589,28 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ),
               ],
             ),
+            if (log.cancellationReason.isNotEmpty && log.cancellationReason != "-") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Cancellation Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: red3B30,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.cancellationReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             sizedBoxHT10,
 
             // Row 3: Added Agent, Added Date, Assigned to
@@ -1572,6 +1723,52 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (isCancellableCallType) ...[
+                    sizedBoxWT10,
+                    Consumer<ActivityLogsProvider>(
+                      builder: (context1, value10, child) {
+                        return InkWell(
+                          onTap: () {
+                            value10.clearCancelCt();
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return CancelOrder_showDialogue(
+                                  id: log.id,
+                                  index: index,
+                                  callType: log.callType,
+                                );
+                              },
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: red3B30),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.cancel,
+                                  color: red3B30,
+                                  size: 16,
+                                ),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: "Cancel",
+                                  fontSize: font11,
+                                  fontweight: wt500,
+                                  color: red3B30,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ],
               ),
             ],

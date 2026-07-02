@@ -1967,6 +1967,158 @@ class ActivityLogsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> cancelTaskByCustomerCare(
+      String docID, int index, String callType, BuildContext context) async {
+    HashMap<String, Object> updateMap = HashMap();
+
+    final prefs = await SharedPreferences.getInstance();
+    String agentID = prefs.getString('id') ?? 'Unknown';
+    String agentName = prefs.getString('user_name') ?? 'Unknown';
+    String agentDesignation = prefs.getString('Designation') ?? 'Unknown';
+
+    updateMap["CANCELLED_BY_ID"] = agentID;
+    updateMap["CANCELLED_BY_NAME"] = agentName;
+    updateMap["CANCELLED_BY_DESIGNATION"] = agentDesignation;
+    updateMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
+    updateMap["CANCELLED_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
+    updateMap["CANCELLATION_REASON"] = cancellationReasonCt.text;
+    updateMap["REASON"] = cancellationReasonCt.text;
+    updateMap["CUSTOMER_MESSAGE"] = customerMessageCt.text;
+
+    // Set all status fields to CANCELLED in Firestore
+    updateMap["CALLED_STATUS"] = "CANCELLED";
+    updateMap["STATUS"] = "CANCELLED";
+    updateMap["CALL_TYPE_STATUS"] = "CANCELLED";
+
+    String type = callType.toUpperCase();
+    if (type == "TICKET" || type == "TICKETS RAISED") {
+      updateMap["COMPLAINT_STATUS"] = "CANCELLED";
+    } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+      updateMap["REQUEST_STATUS"] = "CANCELLED";
+      updateMap["CUSTOMER_STATUS"] = "CANCELLED";
+    } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+      updateMap["SHIFTED_STATUS"] = "CANCELLED";
+    } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+      updateMap["RETURN_STATUS"] = "CANCELLED";
+    } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+      updateMap["CUSTOMER_STATUS"] = "CANCELLED";
+    }
+
+    // Update local model object in all lists
+    ActivityModel? task;
+    // Find task in local lists
+    final filteredIndex = ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == docID);
+    if (filteredIndex != -1) {
+      task = ThreeitemfilteractivityLogsList[filteredIndex];
+    }
+    final activityIndex = activityLogsList.indexWhere((t) => t.id == docID);
+    if (activityIndex != -1) {
+      task ??= activityLogsList[activityIndex];
+    }
+
+    if (task != null) {
+      task.calledStatus = "CANCELLED";
+      task.cancellationReason = cancellationReasonCt.text;
+      
+      if (type == "TICKET" || type == "TICKETS RAISED") {
+        task.otherCallStatus = "CANCELLED";
+        task.complaintStatus = "CANCELLED";
+      } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+        task.customerStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+        task.shiftedStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+        task.returnStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+        task.customerStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
+      } else if (type == "OTHERCALL" || type == "OTHER" || type == "OTHER CALL") {
+        task.otherCallStatus = "CANCELLED";
+      }
+      
+      // Update back in lists
+      if (filteredIndex != -1) {
+        ThreeitemfilteractivityLogsList[filteredIndex] = task;
+      }
+      if (activityIndex != -1) {
+        activityLogsList[activityIndex] = task;
+      }
+    }
+
+    // 1. Universal Collections - ALWAYS UPDATED
+    List<String> universalCollections = [
+      'CUSTOMER_LOGS',
+      'CUSTOMER_CARE_PENDING_TASKS',
+      'CUSTOMER_CARE_LOGS',
+    ];
+
+    for (String coll in universalCollections) {
+      await db.collection(coll).doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+    }
+
+    // 2. Call-Type Specific Collections
+    if (type == "TICKET" || type == "TICKETS RAISED") {
+      await db.collection("CUSTOMER_COMPLAINTS").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+    } else if (type == "OTHERCALL" || type == "OTHER" || type == "OTHER CALL") {
+      await db.collection("OTHERCALL").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+      await db.collection("CUSTOMER_COMPLAINTS").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+    } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+      await db.collection("SERVICE_REQUEST").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+    } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+      await db.collection("PRODUCT RETURN").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+    } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+      await db.collection("ENQUIRIES").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+      await db.collection("FOC_REQUESTS").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+      await db.collection("CUSTOMERS").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+    } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+      await db.collection("SHIFT_LOCATION").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+      await db.collection("SHIFT_LOCATION_REQUEST").doc(docID).set(
+            updateMap,
+            SetOptions(merge: true),
+          );
+    }
+
+    // Refresh pending task counts
+    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+    _refreshCountsInBackground(pendingTasksProvider, callType, task ?? ActivityModel.fromMap({}));
+
+    finish(context);
+    notifyListeners();
+  }
+
   Future<void> cancelVacationByCustomerCare(
       String docID, int index, BuildContext context, String customerId) async {
     HashMap<String, Object> phoneOrderMap = HashMap();

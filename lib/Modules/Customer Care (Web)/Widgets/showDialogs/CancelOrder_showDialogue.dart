@@ -9,9 +9,10 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogs
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CancelOrder_showDialogue extends StatelessWidget {
-  String id;
-  int index;
-  CancelOrder_showDialogue({super.key, required this.id, required this.index});
+  final String id;
+  final int index;
+  final String callType;
+  const CancelOrder_showDialogue({super.key, required this.id, required this.index, required this.callType});
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +25,12 @@ class CancelOrder_showDialogue extends StatelessWidget {
       ),
       content: Consumer<ActivityLogsProvider>(
         builder: (context1, value10, child) {
+          String dialogTitle = _getDialogTitle();
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text_Widget(
-                text: "Cancel Order",
+                text: dialogTitle,
                 fontSize: font12,
                 fontweight: wt600,
                 color: black1111,
@@ -109,7 +111,7 @@ class CancelOrder_showDialogue extends StatelessWidget {
                           } else {
                             print(id);
                             print("idid");
-                            value10.cancelPhoneOrderByCustomerCare(id, index, context);
+                            value10.cancelTaskByCustomerCare(id, index, callType, context);
                           }
                         },
                         child: Container(
@@ -122,7 +124,7 @@ class CancelOrder_showDialogue extends StatelessWidget {
                               color: red30000),
                           child: Center(
                             child: Text_Widget(
-                              text: "Cancel Order",
+                              text: dialogTitle,
                               fontSize: font12,
                               fontweight: wt500,
                               color: whiteFFFF,
@@ -139,5 +141,31 @@ class CancelOrder_showDialogue extends StatelessWidget {
         },
       ),
     );
+  }
+
+  String _getDialogTitle() {
+    switch (callType.toUpperCase()) {
+      case 'PHONEORDER':
+      case 'PHONE ORDER':
+      case 'PHONE ORDERS':
+        return 'Cancel Order';
+      case 'PRODUCT RETURN':
+      case 'RETURN PRODUCT':
+        return 'Cancel Return';
+      case 'MARK VACATION':
+      case 'VACATION':
+        return 'Cancel Vacation';
+      case 'SHIFT_LOCATION':
+      case 'SHIFT LOCATION':
+        return 'Cancel Location Shift';
+      case 'NEW_CONNECTION':
+      case 'NEW CONNECTION':
+        return 'Cancel New Connection';
+      case 'TICKET':
+      case 'TICKETS RAISED':
+        return 'Cancel Ticket';
+      default:
+        return 'Cancel Task';
+    }
   }
 }
