@@ -8376,6 +8376,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .get();
 
+      final salesExecutiveSnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .get();
+
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
@@ -8418,6 +8424,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // 3️ Damaged filled bottles
           db
               .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isNotEqualTo: "Sales Executive")
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8439,6 +8446,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           // 5️ Empty damaged bottles
           db
               .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isNotEqualTo: "Sales Executive")
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
@@ -8466,7 +8474,90 @@ class DbProviderForStoreOperator with ChangeNotifier {
         ));
       }
 
-      routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
+      for (var executiveDoc in salesExecutiveSnapshot.docs) {
+        final executiveData = executiveDoc.data();
+        final executiveId = executiveData['STAFF_ID'] ?? '';
+        final executiveName = executiveData['STAFF_NAME'] ?? '';
+
+        final futures = await Future.wait([
+          // 1️ Loaded bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+              .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 2️ Unloaded (Returned) bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 3️ Damaged filled bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isEqualTo: "Sales Executive")
+              .where('ADDED_BY', isEqualTo: executiveId)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 4️ Empty bottles returned
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+          // 5️ Empty damaged bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ADDED_BY_TYPE', isEqualTo: "Sales Executive")
+              .where('ADDED_BY', isEqualTo: executiveId)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+        ]);
+
+        final totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalReturned =
+            futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final damageFilled =
+            futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyReturned =
+            futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyDamaged = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalDamage = (damageFilled + emptyDamaged).toInt();
+
+        routeStatsList.add(RouteStatsModel(
+          routeNumber: executiveName,
+          totalLoaded: totalLoaded.toInt(),
+          totalReturned: totalReturned.toInt(),
+          damage: totalDamage,
+          emptyBottles: emptyReturned.toInt(),
+        ));
+      }
+
+      // routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
 
       debugPrint('Fetched stats for ${routeStatsList.length} routes');
     } catch (e) {

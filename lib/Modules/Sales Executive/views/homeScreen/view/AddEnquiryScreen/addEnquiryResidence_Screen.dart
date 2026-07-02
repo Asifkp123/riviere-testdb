@@ -395,6 +395,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             controller: provider.customerPhoneControllers[0],
                             showDropdownIcon: true,
                             dropdownIconPosition: IconPosition.trailing,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(15),
+                            ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
                               fontWeight: wt400,
@@ -494,6 +498,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 controller: provider.customerPhoneControllers[realIndex],
                                 showDropdownIcon: true,
                                 dropdownIconPosition: IconPosition.trailing,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(15),
+                                ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
                                   fontWeight: wt400,
@@ -587,6 +595,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           controller: provider.enquiryCustomerWhatsappCt,
                           enabled: !provider.isSameAsMobile,
                           showDropdownIcon: true,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(15),
+                          ],
                           dropdownIconPosition: IconPosition.trailing,
                           style: GoogleFonts.poppins(
                             fontSize: font12,
