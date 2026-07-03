@@ -693,7 +693,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                     sizedBoxHT8,
                                     Text_Widget(
                                       text: NumberFormat("#,##0.00")
-                                          .format(provider.todayCreditAmountOneDayBack ?? 0), // ← Change to your actual variable
+                                          .format(provider.totalCreditAmount ?? 0), // ← Change to your actual variable
                                       fontSize: 14,
                                       fontweight: wt700,
                                       color: blue3F9D,
@@ -701,8 +701,9 @@ class CreditSettlementScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
+
                               const SizedBox(width: 8),
-                              // === Existing Cards ===
+
                               Container(
                                 height: 60,
                                 width: width / 7.8,
@@ -722,7 +723,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                     sizedBoxHT8,
                                     Text_Widget(
                                       text: NumberFormat("#,##0.00")
-                                          .format(provider.totalCreditAmount),
+                                          .format(provider.todayCreditAmountOneDayBack),
                                       fontSize: 14,
                                       fontweight: wt700,
                                       color: blue3F9D,
