@@ -1685,8 +1685,10 @@ class SalesManProvider extends ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .get(),
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber).
+            where("ROUTE_NUMBER", isEqualTo: routeNumber).
+            where("ADDED_BY_DESIGNATION", isEqualTo: "SALESMAN")
+        .get(),
         db
             .collection("DRIVER_SALES")
             .where("REGION_ID", isEqualTo: regionId)
@@ -1718,6 +1720,7 @@ class SalesManProvider extends ChangeNotifier {
           .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
           .where((id) => id.isNotEmpty)
           .toSet();
+      print(billCustomerIds);
 
       // Process DRIVER_SALES
       Map<String, String> shareTypeByBuilding = {};

@@ -33,7 +33,7 @@ class ActivityLogsProvider with ChangeNotifier {
   TextEditingController remarkController = TextEditingController();
 
   // Build status chip widget
-  Widget buildStatusChip(String status) {
+  Widget buildStatusChip(String status, {bool showDropdown = true}) {
     Color backgroundColor;
     Color textColor;
     Color borderColor;
@@ -115,8 +115,10 @@ class ActivityLogsProvider with ChangeNotifier {
               letterSpacing: 0.5,
             ),
           ),
-          const SizedBox(width: 4),
-          Icon(Icons.arrow_drop_down, size: 16, color: textColor),
+          if (showDropdown) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.arrow_drop_down, size: 16, color: textColor),
+          ],
         ],
       ),
     );
@@ -129,6 +131,11 @@ class ActivityLogsProvider with ChangeNotifier {
     String actualStatus = (activity.calledStatus?.isNotEmpty == true && activity.calledStatus != "-")
         ? activity.calledStatus!
         : currentStatus;
+
+    final actualStatusUpper = actualStatus.toUpperCase();
+    if (actualStatusUpper == 'CANCELLED' || actualStatusUpper == 'CANCEL') {
+      return child ?? buildStatusChip(actualStatus, showDropdown: false);
+    }
 
     return PopupMenuButton<String>(
       shape: RoundedRectangleBorder(
@@ -1969,44 +1976,11 @@ class ActivityLogsProvider with ChangeNotifier {
 
   Future<void> cancelTaskByCustomerCare(
       String docID, int index, String callType, BuildContext context) async {
-    HashMap<String, Object> updateMap = HashMap();
-
-    final prefs = await SharedPreferences.getInstance();
-    String agentID = prefs.getString('id') ?? 'Unknown';
-    String agentName = prefs.getString('user_name') ?? 'Unknown';
-    String agentDesignation = prefs.getString('Designation') ?? 'Unknown';
-
-    updateMap["CANCELLED_BY_ID"] = agentID;
-    updateMap["CANCELLED_BY_NAME"] = agentName;
-    updateMap["CANCELLED_BY_DESIGNATION"] = agentDesignation;
-    updateMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
-    updateMap["CANCELLED_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
-    updateMap["CANCELLATION_REASON"] = cancellationReasonCt.text;
-    updateMap["REASON"] = cancellationReasonCt.text;
-    updateMap["CUSTOMER_MESSAGE"] = customerMessageCt.text;
-
-    // Set all status fields to CANCELLED in Firestore
-    updateMap["CALLED_STATUS"] = "CANCELLED";
-    updateMap["STATUS"] = "CANCELLED";
-    updateMap["CALL_TYPE_STATUS"] = "CANCELLED";
-
-    String type = callType.toUpperCase();
-    if (type == "TICKET" || type == "TICKETS RAISED") {
-      updateMap["COMPLAINT_STATUS"] = "CANCELLED";
-    } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
-      updateMap["REQUEST_STATUS"] = "CANCELLED";
-      updateMap["CUSTOMER_STATUS"] = "CANCELLED";
-    } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
-      updateMap["SHIFTED_STATUS"] = "CANCELLED";
-    } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
-      updateMap["RETURN_STATUS"] = "CANCELLED";
-    } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
-      updateMap["CUSTOMER_STATUS"] = "CANCELLED";
-    }
-
-    // Update local model object in all lists
+    // 1. Update local model object in all lists instantly
+    String reason = cancellationReasonCt.text;
+    String message = customerMessageCt.text;
+    
     ActivityModel? task;
-    // Find task in local lists
     final filteredIndex = ThreeitemfilteractivityLogsList.indexWhere((t) => t.id == docID);
     if (filteredIndex != -1) {
       task = ThreeitemfilteractivityLogsList[filteredIndex];
@@ -2016,9 +1990,10 @@ class ActivityLogsProvider with ChangeNotifier {
       task ??= activityLogsList[activityIndex];
     }
 
+    String type = callType.toUpperCase();
     if (task != null) {
       task.calledStatus = "CANCELLED";
-      task.cancellationReason = cancellationReasonCt.text;
+      task.cancellationReason = reason;
       
       if (type == "TICKET" || type == "TICKETS RAISED") {
         task.otherCallStatus = "CANCELLED";
@@ -2037,9 +2012,11 @@ class ActivityLogsProvider with ChangeNotifier {
         task.otherCallStatus = "CANCELLED";
       } else if (type == "OTHERCALL" || type == "OTHER" || type == "OTHER CALL") {
         task.otherCallStatus = "CANCELLED";
+      } else if (type == "PHONEORDER" || type == "PHONE ORDER" || type == "PHONE ORDERS") {
+        task.phoneOrderDeliveryStatus = "CANCELLED";
+        task.otherCallStatus = "CANCELLED";
       }
       
-      // Update back in lists
       if (filteredIndex != -1) {
         ThreeitemfilteractivityLogsList[filteredIndex] = task;
       }
@@ -2048,120 +2025,138 @@ class ActivityLogsProvider with ChangeNotifier {
       }
     }
 
-    // 1. Universal Collections - ALWAYS UPDATED
-    List<String> universalCollections = [
-      'CUSTOMER_LOGS',
-      'CUSTOMER_CARE_PENDING_TASKS',
-      'CUSTOMER_CARE_LOGS',
-    ];
-
-    for (String coll in universalCollections) {
-      await db.collection(coll).doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-    }
-
-    // 2. Call-Type Specific Collections
-    if (type == "TICKET" || type == "TICKETS RAISED") {
-      await db.collection("CUSTOMER_COMPLAINTS").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-    } else if (type == "OTHERCALL" || type == "OTHER" || type == "OTHER CALL") {
-      await db.collection("OTHERCALL").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-      await db.collection("CUSTOMER_COMPLAINTS").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-    } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
-      await db.collection("SERVICE_REQUEST").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-    } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
-      await db.collection("PRODUCT RETURN").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-    } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
-      await db.collection("ENQUIRIES").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-      await db.collection("FOC_REQUESTS").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-      await db.collection("CUSTOMERS").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-    } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
-      await db.collection("SHIFT_LOCATION").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-      await db.collection("SHIFT_LOCATION_REQUEST").doc(docID).set(
-            updateMap,
-            SetOptions(merge: true),
-          );
-    }
-
-    // Refresh pending task counts
-    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
-    _refreshCountsInBackground(pendingTasksProvider, callType, task ?? ActivityModel.fromMap({}));
-
+    // 2. Pop dialog and notify listeners immediately so UI responds instantly
     finish(context);
     notifyListeners();
+
+    // 3. Perform async operations and background writes
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String agentID = prefs.getString('id') ?? 'Unknown';
+      String agentName = prefs.getString('user_name') ?? 'Unknown';
+      String agentDesignation = prefs.getString('Designation') ?? 'Unknown';
+
+      HashMap<String, Object> updateMap = HashMap();
+      updateMap["CANCELLED_BY_ID"] = agentID;
+      updateMap["CANCELLED_BY_NAME"] = agentName;
+      updateMap["CANCELLED_BY_DESIGNATION"] = agentDesignation;
+      updateMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
+      updateMap["CANCELLED_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
+      updateMap["CANCELLATION_REASON"] = reason;
+      updateMap["REASON"] = reason;
+      updateMap["CUSTOMER_MESSAGE"] = message;
+
+      // Set all status fields to CANCELLED in Firestore
+      updateMap["CALLED_STATUS"] = "CANCELLED";
+      updateMap["STATUS"] = "CANCELLED";
+      updateMap["CALL_TYPE_STATUS"] = "CANCELLED";
+
+      if (type == "TICKET" || type == "TICKETS RAISED") {
+        updateMap["COMPLAINT_STATUS"] = "CANCELLED";
+      } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+        updateMap["REQUEST_STATUS"] = "CANCELLED";
+        updateMap["CUSTOMER_STATUS"] = "CANCELLED";
+      } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+        updateMap["SHIFTED_STATUS"] = "CANCELLED";
+      } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+        updateMap["RETURN_STATUS"] = "CANCELLED";
+      } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+        updateMap["CUSTOMER_STATUS"] = "CANCELLED";
+      } else if (type == "PHONEORDER" || type == "PHONE ORDER" || type == "PHONE ORDERS") {
+        updateMap["PHONE_ORDER_STATUS"] = "CANCELLED";
+      }
+
+      WriteBatch batch = db.batch();
+
+      List<String> universalCollections = [
+        'CUSTOMER_LOGS',
+        'CUSTOMER_CARE_PENDING_TASKS',
+        'CUSTOMER_CARE_LOGS',
+      ];
+
+      for (String coll in universalCollections) {
+        batch.set(
+          db.collection(coll).doc(docID),
+          updateMap,
+          SetOptions(merge: true),
+        );
+      }
+
+      if (type == "TICKET" || type == "TICKETS RAISED") {
+        batch.set(db.collection("CUSTOMER_COMPLAINTS").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "OTHERCALL" || type == "OTHER" || type == "OTHER CALL") {
+        batch.set(db.collection("OTHERCALL").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMER_COMPLAINTS").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "SERVICE_REQUEST" || type == "SERVICE REQUEST") {
+        batch.set(db.collection("SERVICE_REQUEST").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "PRODUCT RETURN" || type == "RETURN PRODUCT") {
+        batch.set(db.collection("PRODUCT RETURN").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "NEW_CONNECTION" || type == "NEW CONNECTION" || type == "NEW CUSTOMER") {
+        batch.set(db.collection("ENQUIRIES").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("FOC_REQUESTS").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMERS").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "SHIFT_LOCATION" || type == "SHIFT LOCATION" || type == "LOCATION SHIFTED") {
+        batch.set(db.collection("SHIFT_LOCATION").doc(docID), updateMap, SetOptions(merge: true));
+        batch.set(db.collection("SHIFT_LOCATION_REQUEST").doc(docID), updateMap, SetOptions(merge: true));
+      } else if (type == "PHONEORDER" || type == "PHONE ORDER" || type == "PHONE ORDERS") {
+        batch.set(db.collection("PHONE_ORDERS").doc(docID), updateMap, SetOptions(merge: true));
+        addToCustomerOrders(docID, 'cancelled');
+      }
+
+      await batch.commit();
+
+      final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+      _refreshCountsInBackground(pendingTasksProvider, callType, task ?? ActivityModel.fromMap({}));
+    } catch (error) {
+      print("Error executing cancelTaskByCustomerCare in background: $error");
+    }
   }
 
   Future<void> cancelVacationByCustomerCare(
       String docID, int index, BuildContext context, String customerId) async {
-    HashMap<String, Object> phoneOrderMap = HashMap();
-
-    final pro =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    final prefs = await SharedPreferences.getInstance();
-    String agentID = prefs.getString('id') ?? 'Unknown';
-    String agentName = prefs.getString('user_name') ?? 'Unknown';
-    String? agentDesignation = prefs.getString('Designation');
-
-    phoneOrderMap["CANCELLED_BY_ID"] = agentID;
-    phoneOrderMap["CANCELLED_BY_NAME"] = agentName;
-    phoneOrderMap["CANCELLED_BY_DESIGNATION"] = agentDesignation!;
-    phoneOrderMap["VACATION_STATUS"] = "CANCELLED";
-    phoneOrderMap["CUSTOMER_STATUS"] = "ACTIVE";
-    // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
-    phoneOrderMap["CANCELLATION_REASON"] = vacationCancellationReasonCt.text;
-    phoneOrderMap["REASON"] = vacationCancellationReasonCt.text;
-    // phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
-    phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
-    phoneOrderMap["CANCELLED_DATE_MILLIS"] =
-        DateTime.now().microsecondsSinceEpoch;
-    print(docID);
-    print("docIDdocIDdocID");
+    // 1. Update local state instantly
     ThreeitemfilteractivityLogsList[index].vacationStatus = "CANCELLED";
-    db
-        .collection("CUSTOMER_LOGS")
-        .doc(docID)
-        .set(phoneOrderMap, SetOptions(merge: true));
-    db
-        .collection("CUSTOMER_CARE_PENDING_TASKS")
-        .doc(docID)
-        .set(phoneOrderMap, SetOptions(merge: true));
-    // Delete from CUSTOMER_CARE_LOGS when vacation is cancelled
-    db.collection("CUSTOMER_CARE_LOGS").doc(docID).delete();
-    db.collection("CUSTOMERS").doc(customerId).set({
-      "CUSTOMER_STATUS": "ACTIVE",
-      'VACATION_STATUS': 'NO',
-    }, SetOptions(merge: true));
-    pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
+    String reason = vacationCancellationReasonCt.text;
+
+    // 2. Pop dialog and notify listeners immediately so UI responds instantly
     finish(context);
     notifyListeners();
+
+    // 3. Perform async operations and background writes
+    try {
+      final pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      final prefs = await SharedPreferences.getInstance();
+      String agentID = prefs.getString('id') ?? 'Unknown';
+      String agentName = prefs.getString('user_name') ?? 'Unknown';
+      String agentDesignation = prefs.getString('Designation') ?? 'Unknown';
+
+      HashMap<String, Object> phoneOrderMap = HashMap();
+      phoneOrderMap["CANCELLED_BY_ID"] = agentID;
+      phoneOrderMap["CANCELLED_BY_NAME"] = agentName;
+      phoneOrderMap["CANCELLED_BY_DESIGNATION"] = agentDesignation;
+      phoneOrderMap["VACATION_STATUS"] = "CANCELLED";
+      phoneOrderMap["CUSTOMER_STATUS"] = "ACTIVE";
+      phoneOrderMap["CANCELLATION_REASON"] = reason;
+      phoneOrderMap["REASON"] = reason;
+      phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
+      phoneOrderMap["CANCELLED_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
+
+      WriteBatch batch = db.batch();
+
+      batch.set(db.collection("CUSTOMER_LOGS").doc(docID), phoneOrderMap, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docID), phoneOrderMap, SetOptions(merge: true));
+      batch.delete(db.collection("CUSTOMER_CARE_LOGS").doc(docID));
+      batch.set(db.collection("CUSTOMERS").doc(customerId), {
+        "CUSTOMER_STATUS": "ACTIVE",
+        'VACATION_STATUS': 'NO',
+      }, SetOptions(merge: true));
+
+      await batch.commit();
+
+      pro.customerDetailsForExistingCustomer!["CUSTOMER_STATUS"] = "ACTIVE";
+    } catch (error) {
+      print("Error executing cancelVacationByCustomerCare in background: $error");
+    }
   }
 
   void resetActivityLogsFilters() {
