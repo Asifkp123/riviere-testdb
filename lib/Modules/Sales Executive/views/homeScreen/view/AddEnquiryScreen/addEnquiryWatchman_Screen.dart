@@ -267,6 +267,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                             controller: provider.customerPhoneControllers[0],
                             showDropdownIcon: true,
                             dropdownIconPosition: IconPosition.trailing,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(15),
+                            ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
                               fontWeight: wt400,
@@ -365,6 +369,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                 controller: provider.customerPhoneControllers[realIndex],
                                 showDropdownIcon: true,
                                 dropdownIconPosition: IconPosition.trailing,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(15),
+                                ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
                                   fontWeight: wt400,
@@ -458,6 +466,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                           enabled: !provider.isSameAsMobile,
                           showDropdownIcon: true,
                           dropdownIconPosition: IconPosition.trailing,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(15),
+                          ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
                             fontWeight: wt400,
@@ -515,11 +527,17 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
+            final String inputLoc = provider.enquiryCustomerLocationCt.text.trim().toLowerCase();
+            final bool existsInDb = provider.locationList.any((loc) =>
+                loc.locationName.trim().toLowerCase() == inputLoc);
             final isNewLocation = provider.enquiryCustomerLocationCt.text.isNotEmpty &&
-                provider.locationList.isNotEmpty &&
-                !provider.locationList.any((loc) =>
-                    loc.locationName.trim().toLowerCase() ==
-                    provider.enquiryCustomerLocationCt.text.trim().toLowerCase());
+                !existsInDb;
+            
+            if (provider.enquiryCustomerLocationCt.text.isNotEmpty) {
+              print("🔍 DEBUG Watchman isNewLocation: Input Location: '${provider.enquiryCustomerLocationCt.text}', "
+                  "DB Locations: ${provider.locationList.map((l) => l.locationName).toList()}, "
+                  "Matched/Exists in DB: $existsInDb");
+            }
             return Column(
               children: [
                 TextFormField_Widget(
@@ -600,13 +618,20 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
+            final String inputBuildingName = provider.enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+            final String inputBuildingNum = provider.enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+            final bool existsBuildingInDb = provider.buildingsList.any((building) =>
+                building.buildingName.trim().toLowerCase() == inputBuildingName &&
+                building.buildingNumber.trim().toLowerCase() == inputBuildingNum);
             final isNewBuilding = provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
-                provider.buildingsList.isNotEmpty &&
-                !provider.buildingsList.any((building) =>
-                    building.buildingName.trim().toLowerCase() ==
-                        provider.enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-                    building.buildingNumber.trim().toLowerCase() ==
-                        provider.enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+                !existsBuildingInDb;
+
+            if (provider.enquiryCustomerBuildingNameCt.text.isNotEmpty) {
+              print("🔍 DEBUG Watchman isNewBuilding: Input Building Name: '${provider.enquiryCustomerBuildingNameCt.text}', "
+                  "Input Building Number: '${provider.enquiryCustomerBuildingNumberCt.text}', "
+                  "DB Buildings: ${provider.buildingsList.map((b) => '${b.buildingName} (${b.buildingNumber})').toList()}, "
+                  "Matched/Exists in DB: $existsBuildingInDb");
+            }
             return Column(
               children: [
                 Row(

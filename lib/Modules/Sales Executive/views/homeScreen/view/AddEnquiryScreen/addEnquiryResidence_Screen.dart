@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 
 import 'package:flutter/material.dart';
@@ -395,6 +397,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             controller: provider.customerPhoneControllers[0],
                             showDropdownIcon: true,
                             dropdownIconPosition: IconPosition.trailing,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(15),
+                            ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
                               fontWeight: wt400,
@@ -494,6 +500,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 controller: provider.customerPhoneControllers[realIndex],
                                 showDropdownIcon: true,
                                 dropdownIconPosition: IconPosition.trailing,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(15),
+                                ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
                                   fontWeight: wt400,
@@ -587,6 +597,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           controller: provider.enquiryCustomerWhatsappCt,
                           enabled: !provider.isSameAsMobile,
                           showDropdownIcon: true,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(15),
+                          ],
                           dropdownIconPosition: IconPosition.trailing,
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -645,11 +659,13 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
+            final String inputLoc = provider.enquiryCustomerLocationCt.text.trim().toLowerCase();
+            final bool existsInDb = provider.locationList.any((loc) =>
+                loc.locationName.trim().toLowerCase() == inputLoc);
             final isNewLocation = provider.enquiryCustomerLocationCt.text.isNotEmpty &&
-                provider.locationList.isNotEmpty &&
-                !provider.locationList.any((loc) =>
-                    loc.locationName.trim().toLowerCase() ==
-                    provider.enquiryCustomerLocationCt.text.trim().toLowerCase());
+                !existsInDb;
+            
+
             return Column(
               children: [
                 TextFormField_Widget(
@@ -731,13 +747,15 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
+            final String inputBuildingName = provider.enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+            final String inputBuildingNum = provider.enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+            final bool existsBuildingInDb = provider.buildingsList.any((building) =>
+                building.buildingName.trim().toLowerCase() == inputBuildingName &&
+                building.buildingNumber.trim().toLowerCase() == inputBuildingNum);
             final isNewBuilding = provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
-                provider.buildingsList.isNotEmpty &&
-                !provider.buildingsList.any((building) =>
-                    building.buildingName.trim().toLowerCase() ==
-                        provider.enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-                    building.buildingNumber.trim().toLowerCase() ==
-                        provider.enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+                !existsBuildingInDb;
+
+
             return Column(
               children: [
                 Row(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -9,18 +8,25 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class CancelVacationShowDialog extends StatelessWidget {
-  String id;
-  String customerId;
-  int index;
-  CancelVacationShowDialog({super.key, required this.id,required this.index,required this.customerId});
+class CancelVacationShowDialog extends StatefulWidget {
+  final String id;
+  final String customerId;
+  final int index;
+  const CancelVacationShowDialog({super.key, required this.id, required this.index, required this.customerId});
+
+  @override
+  State<CancelVacationShowDialog> createState() => _CancelVacationShowDialogState();
+}
+
+class _CancelVacationShowDialogState extends State<CancelVacationShowDialog> {
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return AlertDialog(
-      backgroundColor: whiteF7F7, 
+      backgroundColor: whiteF7F7,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -70,11 +76,13 @@ class CancelVacationShowDialog extends StatelessWidget {
               Row(
                 children: [
                   InkWell(
-                    onTap: () {
-                      back(context);
-                    },
+                    onTap: isLoading
+                        ? null
+                        : () {
+                            back(context);
+                          },
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
                       width: width / 10,
                       height: height / 25,
                       decoration: BoxDecoration(
@@ -94,28 +102,38 @@ class CancelVacationShowDialog extends StatelessWidget {
                   Consumer<ActivityLogsProvider>(
                     builder: (context1, value10, child) {
                       return InkWell(
-                        onTap: () {
-                          if (value10.vacationCancellationReasonCt.text.trim().isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text_Widget(
-                                  text: "Please enter a cancellation reason",
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: whiteFFFF,
-                                ),
-                                backgroundColor: red30000,
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          } else {
-                            print(id);
-                            print("idid");
-                            value10.cancelVacationByCustomerCare(id,index, context,customerId);
-                          }
-                        },
+                        onTap: isLoading
+                            ? null
+                            : () async {
+                                if (value10.vacationCancellationReasonCt.text.trim().isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text_Widget(
+                                        text: "Please enter a cancellation reason",
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                        color: whiteFFFF,
+                                      ),
+                                      backgroundColor: red30000,
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                } else {
+                                  setState(() {
+                                    isLoading = true;
+                                  });
+                                  try {
+                                    await value10.cancelVacationByCustomerCare(
+                                        widget.id, widget.index, context, widget.customerId);
+                                  } catch (e) {
+                                    setState(() {
+                                      isLoading = false;
+                                    });
+                                  }
+                                }
+                              },
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
                           width: width / 10,
                           height: height / 25,
                           decoration: BoxDecoration(
@@ -123,12 +141,21 @@ class CancelVacationShowDialog extends StatelessWidget {
                               borderRadius: BorderRadius.circular(15),
                               color: red30000),
                           child: Center(
-                            child: Text_Widget(
-                              text: "Cancel Vacation",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: whiteFFFF,
-                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 15,
+                                    width: 15,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text_Widget(
+                                    text: "Cancel Vacation",
+                                    fontSize: font12,
+                                    fontweight: wt500,
+                                    color: whiteFFFF,
+                                  ),
                           ),
                         ),
                       );

@@ -112,7 +112,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                   onTap: () {
                                     print('Tapped on ${customerCategoryList[0]}');
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[0]);
                                     value.setSelectedCategory(customerCategoryList[0]);
                                   },
@@ -137,7 +137,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[1]);
                                     value.setSelectedCategory(customerCategoryList[1]);
                                   },
@@ -167,7 +167,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[2]);
                                     value.setSelectedCategory(customerCategoryList[2]);
                                   },
@@ -192,7 +192,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.fetchWaterPriceByRegion();
-                                    value.clearAddEnquiryControllers();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[3]);
                                     value.setSelectedCategory(customerCategoryList[3]);
                                   },

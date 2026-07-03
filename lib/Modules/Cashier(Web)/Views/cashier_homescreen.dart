@@ -306,9 +306,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
-                                                builder: (_) => const Center(
-                                                    child:
-                                                        CircularProgressIndicator()),
+                                                builder: (_) => Center(
+                                                  child: Image.asset(
+                                                      'assets/loading.gif'),
+                                                ),
                                               );
                                               if (widget.fromWhere ==
                                                   'BRANCH_MANAGER') {
@@ -610,9 +611,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             barrierDismissible:
                                                                 false,
                                                             builder: (_) =>
-                                                                const Center(
-                                                                    child:
-                                                                        CircularProgressIndicator()),
+                                                                Center(
+                                                                  child: Image.asset(
+                                                                      'assets/loading.gif'),
+                                                                ),
                                                           );
 
                                                           try {
@@ -681,7 +683,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         .first
                                                                         .docId;
                                                                 await cashierPro
-                                                                    .fetchSeOrRouteSalesReport(
+                                                                        .fetchSeOrRouteSalesReport(
                                                                         firstDoc,
                                                                         firstDate,
                                                                         endDate,
@@ -1743,10 +1745,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             showDialog(
                               context: context,
                               barrierDismissible: false,
-                              builder: (_) => const Center(
-                                child: CircularProgressIndicator(
-                                  backgroundColor: Colors.transparent,
-                                ),
+                              builder: (_) => Center(
+                                child: Image.asset('assets/loading.gif'),
                               ),
                             );
 
@@ -2110,9 +2110,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         showDialog(
                                           context: context,
                                           barrierDismissible: false,
-                                          builder: (context) => const Center(
-                                            child: CircularProgressIndicator(
-                                                color: blue2C3F),
+                                          builder: (context) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif'),
                                           ),
                                         );
 
@@ -2313,9 +2313,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         showDialog(
                                           context: context,
                                           barrierDismissible: false,
-                                          builder: (context) => const Center(
-                                            child: CircularProgressIndicator(
-                                                color: blue2C3F),
+                                          builder: (context) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif'),
                                           ),
                                         );
 
@@ -2590,9 +2590,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         showDialog(
                                           context: context,
                                           barrierDismissible: false,
-                                          builder: (context) => const Center(
-                                            child: CircularProgressIndicator(
-                                                color: blue2C3F),
+                                          builder: (context) => Center(
+                                            child: Image.asset(
+                                                'assets/loading.gif'),
                                           ),
                                         );
 
