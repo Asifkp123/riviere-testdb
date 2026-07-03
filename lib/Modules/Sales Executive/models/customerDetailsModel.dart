@@ -1184,6 +1184,31 @@ class FiveGallonBottleModel {
       'LOST_FIVE_GALLON': lostFiveGallon,
     };
   }
+  FiveGallonBottleModel copyWith({
+    int? deposit,
+    int? facility,
+    double? totalVatAmount,
+    double? totalPrice,
+    double? totalCount,
+    double? depositPrice,
+    double? facilityPrice,
+    int? lostFiveGallon,
+    int? focExtra,
+    int? mFocExtra,
+  }) {
+    return FiveGallonBottleModel(
+      deposit: deposit ?? this.deposit,
+      facility: facility ?? this.facility,
+      totalVatAmount: totalVatAmount ?? this.totalVatAmount,
+      totalPrice: totalPrice ?? this.totalPrice,
+      totalCount: totalCount ?? this.totalCount,
+      depositPrice: depositPrice ?? this.depositPrice,
+      facilityPrice: facilityPrice ?? this.facilityPrice,
+      lostFiveGallon: lostFiveGallon ?? this.lostFiveGallon,
+      focExtra: focExtra ?? this.focExtra,
+      mFocExtra: mFocExtra ?? this.mFocExtra,
+    );
+  }
 }
 
 class ProductsModel {

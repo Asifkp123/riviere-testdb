@@ -3185,8 +3185,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           child: Consumer<SalesManProvider>(
                               builder: (context23, salesmanPro, child) {
                             return InkWell(
-                              onTap: () => runOnce(() {
-
+                              onTap: () => runOnce(() async{
+                                print('dsrBottles: ${widget.customerData.dsrBottles}, approvedFocBottles: ${widget.customerData.approvedFocBottles}');
+                                print('fiveGallonBottle.deposit: ${widget.customerData.fiveGallonBottle.deposit}, fiveGallonBottle.facility: ${widget.customerData.fiveGallonBottle.facility}');
                                 ServiceAgreementProviderForSalesMan
                                     agreementPro = Provider.of<
                                             ServiceAgreementProviderForSalesMan>(
@@ -3205,9 +3206,37 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.cancelledFocBottles = 0;
                                 salesmanPro.lostFocQuantity = 0;
                                 salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+
+
+                                final prefs = await SharedPreferences.getInstance();
+                                List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
+
+                                final balanceResult = await salesmanPro.todayBalanceDepositAndFacilityBottles(
+                                    staffRouteId.first, widget.customerData.customerId);
+
+                                print('🟢 BEFORE — Original Deposit: ${widget.customerData.fiveGallonBottle.deposit}, Original Facility: ${widget.customerData.fiveGallonBottle.facility}');
+                                print('🟢 TODAY SOLD — Deposit sold: ${balanceResult['deposit']}, Facility sold: ${balanceResult['facility']}');
+
+                                int balanceDeposit = widget.customerData.fiveGallonBottle.deposit - (balanceResult['deposit'] ?? 0);
+                                balanceDeposit = balanceDeposit < 0 ? 0 : balanceDeposit;
+
+                                int balanceFacility = widget.customerData.fiveGallonBottle.facility - (balanceResult['facility'] ?? 0);
+                                balanceFacility = balanceFacility < 0 ? 0 : balanceFacility;
+
+                                print('🔵 AFTER — Final Deposit: $balanceDeposit, Final Facility: $balanceFacility');
+
+                                final updatedFiveGallonBottle = widget.customerData.fiveGallonBottle.copyWith(
+                                  deposit: balanceDeposit,
+                                  facility: balanceFacility,
+                                );
+
+                                final updatedCustomerData = widget.customerData.copyWith(
+                                  fiveGallonBottle: updatedFiveGallonBottle,
+                                );
+                                print('🟣 FINAL updatedCustomerData — Deposit: ${updatedCustomerData.fiveGallonBottle.deposit}, Facility: ${updatedCustomerData.fiveGallonBottle.facility}');
                                 callNext(
                                     ServiceAgreementSubscreen(
-                                      customerData: widget.customerData,
+                                      customerData: updatedCustomerData,
                                       fromWhere: widget.fromWhere,
                                       phoneOrderId: widget.phoneOrderId,
                                       fromShiftLocation: widget.fromShiftLocation,

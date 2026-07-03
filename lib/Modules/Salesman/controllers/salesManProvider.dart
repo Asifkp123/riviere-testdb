@@ -7318,6 +7318,53 @@ class SalesManProvider extends ChangeNotifier {
 
     return dsrBottlesTotal + agreementTotal;
   }
+  Future<Map<String, int>> todayBalanceDepositAndFacilityBottles(
+      String routeId, String customerId) async {
+    final now = DateTime.now();
+    final String firstDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+
+    print('🔍 DEBUG START — routeId: $routeId, customerId: $customerId');
+
+    // --- SERVICE_AGREEMENTS mathram (RETURN, LOST, CANCEL) ---
+    final agreementSnapshot = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST", "CANCEL"])
+        .get();
+
+    print('🔍 DEBUG — SERVICE_AGREEMENTS docs found: ${agreementSnapshot.docs.length}');
+
+    int depositTotal = 0;
+    int facilityTotal = 0;
+
+    for (var doc in agreementSnapshot.docs) {
+      final map = doc.data();
+
+      if (map["FIVE_GALLON_BOTTLE"] is Map) {
+        final fiveGallonMap = map["FIVE_GALLON_BOTTLE"] as Map;
+
+        final depositValue = fiveGallonMap["DEPOSIT"] ?? 0;
+        final facilityValue = fiveGallonMap["FACILITY"] ?? 0;
+
+        int deposit = (depositValue is int) ? depositValue : int.tryParse(depositValue.toString()) ?? 0;
+        int facility = (facilityValue is int) ? facilityValue : int.tryParse(facilityValue.toString()) ?? 0;
+
+        print('🔍 DEBUG DOC [${doc.id}] — TYPE: ${map["AGREEMENT_TYPE"]}, DEPOSIT: $deposit, FACILITY: $facility');
+
+        depositTotal += deposit;
+        facilityTotal += facility;
+      }
+    }
+
+    print('✅ FINAL — depositTotal: $depositTotal, facilityTotal: $facilityTotal');
+
+    return {'deposit': depositTotal, 'facility': facilityTotal};
+  }
 
   Future<int> todayBalanceFocBottles(String routeId, String customerId) async {
     final now = DateTime.now();
