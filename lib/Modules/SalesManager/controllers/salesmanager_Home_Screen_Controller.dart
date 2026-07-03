@@ -1748,6 +1748,37 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         custById[d.id] = data;
       }
 
+      // BILLS metric
+      final completedBills = allBillDocs.where((b) {
+        final data = b.data() as Map<String, dynamic>?;
+        return data?['STATUS'] == 'COMPLETED';
+      }).toList();
+
+      final cancelledBills = allBillDocs.where((b) {
+        final data = b.data() as Map<String, dynamic>?;
+        return data?['STATUS'] == 'CANCELLED';
+      }).toList();
+
+      // Add any unscheduled/new billed customer to custById
+      for (final doc in allBillDocs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) continue;
+        final customerId = data['CUSTOMER_ID'] as String?;
+        if (customerId == null || customerId.isEmpty) continue;
+        if (!custById.containsKey(customerId)) {
+          final buildingId = data['BUILDING_ID'] as String? ?? '';
+          final buildingName = data['BUILDING_NAME'] as String? ?? '';
+          final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          custById[customerId] = {
+            'id': customerId,
+            'CUSTOMER_ID': customerId,
+            'BUILDING_ID': buildingId,
+            'BUILDING_NAME': buildingName,
+            'DSR_BOTTLES': dsrBottles,
+          };
+        }
+      }
+
       int sum(List<QueryDocumentSnapshot> docs, String field) {
         return docs.fold<int>(0, (p, e) {
           try {
@@ -1765,12 +1796,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
 
       // CUSTOMERS metric
-      totalCustomersCount = custSnap.docs.length;
-      totalBottlesCount = custSnap.docs.fold<int>(0, (p, e) {
+      totalCustomersCount = custById.length;
+      totalBottlesCount = custById.values.fold<int>(0, (p, e) {
         try {
-          final data = e.data() as Map<String, dynamic>?;
-          if (data == null) return p;
-          final value = data['DSR_BOTTLES'];
+          final value = e['DSR_BOTTLES'];
           if (value is int) return p + value;
           if (value is double) return p + value.toInt();
           if (value is String) return p + (int.tryParse(value) ?? 0);
@@ -1779,17 +1808,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
         return p;
       }).toDouble();
-
-      // BILLS metric
-      final completedBills = allBillDocs.where((b) {
-        final data = b.data() as Map<String, dynamic>?;
-        return data?['STATUS'] == 'COMPLETED';
-      }).toList();
-
-      final cancelledBills = allBillDocs.where((b) {
-        final data = b.data() as Map<String, dynamic>?;
-        return data?['STATUS'] == 'CANCELLED';
-      }).toList();
 
       final completedCustIds = completedBills
           .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
@@ -1820,15 +1838,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       // Group customers by building
       final Map<String, List<String>> buildingCustomers = {};
-      for (final doc in custSnap.docs) {
-        final data = doc.data() as Map<String, dynamic>?;
-        final bid = data?['BUILDING_ID'] as String?;
-        final customerId = data?['CUSTOMER_ID'] as String?;
+      for (final data in custById.values) {
+        final bid = data['BUILDING_ID'] as String?;
+        final customerId = data['CUSTOMER_ID'] as String?;
         if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
           if (!buildingCustomers.containsKey(bid)) {
             buildingCustomers[bid] = [];
           }
-          buildingCustomers[bid]!.add(customerId);
+          if (!buildingCustomers[bid]!.contains(customerId)) {
+            buildingCustomers[bid]!.add(customerId);
+          }
         }
       }
       totalBuildings = buildingCustomers.length;
@@ -2120,6 +2139,26 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
     };
 
+    // Add any unscheduled/new billed customer to custById
+    for (final doc in allBillDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!custById.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        custById[customerId] = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+          'DSR_BOTTLES': dsrBottles,
+        };
+      }
+    }
+
     int sum(List<QueryDocumentSnapshot> docs, String field) {
       return docs.fold<int>(0, (p, e) {
         try {
@@ -2137,13 +2176,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
 
     // ---------- CUSTOMERS ----------
-    totalCustomersCount = custSnap.docs.length;
-    totalBottlesCount = custSnap.docs
+    totalCustomersCount = custById.length;
+    totalBottlesCount = custById.values
         .fold<int>(0, (p, e) {
           try {
-            final data = e.data() as Map<String, dynamic>?;
-            if (data == null) return p;
-            final value = data['DSR_BOTTLES'];
+            final value = e['DSR_BOTTLES'];
             if (value is int) return p + value;
             if (value is double) return p + value.toInt();
             if (value is String) return p + (int.tryParse(value) ?? 0);
@@ -2341,12 +2378,29 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       }
 
-      totalCustomersCount = custSnap.docs.length;
+      // Add any unscheduled/new billed customer to custById
+      for (final data in billSnapData) {
+        final customerId = data['CUSTOMER_ID'] as String?;
+        if (customerId == null || customerId.isEmpty) continue;
+        if (!custById.containsKey(customerId)) {
+          final buildingId = data['BUILDING_ID'] as String? ?? '';
+          final buildingName = data['BUILDING_NAME'] as String? ?? '';
+          final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          custById[customerId] = {
+            'id': customerId,
+            'CUSTOMER_ID': customerId,
+            'BUILDING_ID': buildingId,
+            'BUILDING_NAME': buildingName,
+            'DSR_BOTTLES': dsrBottles,
+          };
+        }
+      }
 
-      totalBottlesCount = custSnap.docs.fold<num>(0, (p, e) {
+      totalCustomersCount = custById.length;
+
+      totalBottlesCount = custById.values.fold<num>(0, (p, e) {
         try {
-          final data = e.data() as Map<String, dynamic>;
-          final value = data['DSR_BOTTLES'];
+          final value = e['DSR_BOTTLES'];
           if (value is int) return p + value;
           if (value is double) return p + value;
           if (value is num) return p + value;
@@ -2441,8 +2495,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .length;
 
       await updatePercentage();
-      await fetchTodayOverViewGM(
-          custSnap.docs, completedBillsData, cancelledBillsData);
+       await fetchTodayOverViewGM(
+          custById.values.toList(), completedBillsData, cancelledBillsData);
       await fetchPetBottlesOverviewGM(custSnap.docs);
     } catch (e) {
       print("Error in fetchTodayDeliveriesCountGM: $e");
@@ -2569,15 +2623,58 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
     final cancelledDocs = cancelledMap.values.toList();
 
-    final Map<String, List<String>> buildingCustomers = {};
+    final custById = <String, Map<String, dynamic>>{};
     for (final doc in customersQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
-      final customerId = doc.data()['CUSTOMER_ID'] as String?;
+      final data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      custById[doc.id] = data;
+    }
+
+    for (final doc in completedDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!custById.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        custById[customerId] = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+        };
+      }
+    }
+
+    for (final doc in cancelledDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!custById.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        custById[customerId] = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+        };
+      }
+    }
+
+    final Map<String, List<String>> buildingCustomers = {};
+    for (final data in custById.values) {
+      final bid = data['BUILDING_ID'] as String?;
+      final customerId = data['CUSTOMER_ID'] as String?;
       if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
         if (!buildingCustomers.containsKey(bid)) {
           buildingCustomers[bid] = [];
         }
-        buildingCustomers[bid]!.add(customerId);
+        if (!buildingCustomers[bid]!.contains(customerId)) {
+          buildingCustomers[bid]!.add(customerId);
+        }
       }
     }
     totalBuildings = buildingCustomers.length;
@@ -2661,7 +2758,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   /// FOR GM...........
   fetchTodayOverViewGM(
-    List<QueryDocumentSnapshot> customersDocs,
+    List<dynamic> customersDocs,
     List<Map<String, dynamic>> completedDocs,
     List<Map<String, dynamic>> cancelledDocs,
   ) async {
@@ -2678,7 +2775,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final Map<String, List<String>> buildingCustomers = {};
     for (final doc in customersDocs) {
-      final data = doc.data() as Map<String, dynamic>?;
+      final data = doc is QueryDocumentSnapshot ? doc.data() as Map<String, dynamic>? : doc as Map<String, dynamic>?;
       final bid = data?['BUILDING_ID'] as String?;
       final customerId = data?['CUSTOMER_ID'] as String?;
       if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
@@ -4281,6 +4378,26 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
     };
 
+    // Add any unscheduled/new billed customer to custById
+    for (final doc in billSnap.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!custById.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        custById[customerId] = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+          'DSR_BOTTLES': dsrBottles,
+        };
+      }
+    }
+
     int sum(List<QueryDocumentSnapshot> docs, String field) {
       return docs.fold<int>(0, (p, e) {
         try {
@@ -4298,13 +4415,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
 
     // ---------- CUSTOMERS ----------
-    totalCustomersCount = custSnap.docs.length;
-    totalBottlesCount = custSnap.docs
+    totalCustomersCount = custById.length;
+    totalBottlesCount = custById.values
         .fold<int>(0, (p, e) {
           try {
-            final data = e.data() as Map<String, dynamic>?;
-            if (data == null) return p;
-            final value = data['DSR_BOTTLES'];
+            final value = e['DSR_BOTTLES'];
             if (value is int) return p + value;
             if (value is double) return p + value.toInt();
             if (value is String) return p + (int.tryParse(value) ?? 0);

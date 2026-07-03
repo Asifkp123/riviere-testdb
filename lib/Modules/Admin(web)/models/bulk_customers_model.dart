@@ -25,6 +25,7 @@ class BulkChangeModel {
   final String fromCustomerCategory;
   final String fromCustomerType;
   final String fromVatCategory;
+  final String fromSection;
 
   // TO
   final String toRegion;
@@ -42,6 +43,7 @@ class BulkChangeModel {
   final String toCustomerCategory;
   final String toCustomerType;
   final String toVatCategory;
+  final String toSection;
 
   BulkChangeModel({
     required this.bulkChangeId,
@@ -65,6 +67,7 @@ class BulkChangeModel {
     required this.fromVatCategory,
     required this.fromBuildingNumber,
     required this.fromCustomerType,
+    required this.fromSection,
     required this.toRegion,
     required this.toRoute,
     required this.toLocation,
@@ -80,6 +83,7 @@ class BulkChangeModel {
     required this.toVatCategory,
     required this.toBuildingNumber,
     required this.toCustomerType,
+    required this.toSection,
   });
 
   /// Factory to create from Firestore map
@@ -107,6 +111,7 @@ class BulkChangeModel {
       fromCustomerCategory: _s(map['from']?['CUSTOMER_CATEGORY']),
       fromCustomerType: _s(map['from']?['CUSTOMER_TYPE']),
       fromVatCategory: _s(map['from']?['CUSTOMER_VAT_CATEGORY']),
+      fromSection: _s(map['from']?['SECTION']),
 
       toRegion: _s(map['to']?['REGION']),
       toRoute: _s(map['to']?['ROUTE']),
@@ -123,6 +128,7 @@ class BulkChangeModel {
       toCustomerCategory: _s(map['to']?['CUSTOMER_CATEGORY']),
       toCustomerType: _s(map['to']?['CUSTOMER_TYPE']),
       toVatCategory: _s(map['to']?['CUSTOMER_VAT_CATEGORY']),
+      toSection: _s(map['to']?['SECTION']),
     );
   }
 

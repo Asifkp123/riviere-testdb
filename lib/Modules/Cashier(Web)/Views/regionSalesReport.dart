@@ -819,6 +819,28 @@ class StatsGridForHeadCashier extends StatelessWidget {
   String adminRegionId;
   StatsGridForHeadCashier({super.key, required this.adminRegionId});
 
+  Future<void> _showLoadingAndExecute(
+      BuildContext context, Future<void> Function() action) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) {
+        return Center(
+          child: Image.asset('assets/loading.gif'),
+        );
+      },
+    );
+    try {
+      await action();
+    } catch (e) {
+      print("Error during fetch operation: $e");
+    } finally {
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
@@ -841,10 +863,12 @@ class StatsGridForHeadCashier extends StatelessWidget {
               // print("mainPro.totalSalesAmount + mainPro.saleByCouponAmount");
 
               // cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
-              await cashierPro.fetchTotalProductsFromTotalSalesForCashier(
-                  adminRegionId,
-                  mainPro.selectedSalesReportRoute ?? "",
-                  context);
+              await _showLoadingAndExecute(context, () async {
+                await cashierPro.fetchTotalProductsFromTotalSalesForCashier(
+                    adminRegionId,
+                    mainPro.selectedSalesReportRoute ?? "",
+                    context);
+              });
               callNext(
                   TotalSalesAmountForCashier(
                     fromWhere: 'sale',
@@ -865,10 +889,12 @@ class StatsGridForHeadCashier extends StatelessWidget {
               mainPro.depositReturnedAmount.abs();
           return InkWell(
             onTap: () async {
-              await cashierPro.fetchCustomersByCashReceivedForCashier(
-                  adminRegionId,
-                  mainPro.selectedSalesReportRoute ?? "",
-                  context);
+              await _showLoadingAndExecute(context, () async {
+                await cashierPro.fetchCustomersByCashReceivedForCashier(
+                    adminRegionId,
+                    mainPro.selectedSalesReportRoute ?? "",
+                    context);
+              });
               callNext(
                   TotalReceivedAmountForCashier(
                     fromWhere: 'sale',
@@ -882,7 +908,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
           );
         }),
         InkWell(
-          onTap: () {
+          onTap: () async {
             final dateProvider =
                 Provider.of<HeadCashierDashboardScreenProvider>(context,
                     listen: false);
@@ -905,13 +931,15 @@ class StatsGridForHeadCashier extends StatelessWidget {
               999,
             );
 
-            mainprovider.fetchCustomersByPaymentTypeForCashier(
-                'CASH',
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForCashier(
+                  'CASH',
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(SalesByCashForCashier(fromWhere: 'sale'), context);
           },
@@ -925,7 +953,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
           ),
         ),
         InkWell(
-          onTap: () {
+          onTap: () async {
             final dateProvider =
                 Provider.of<HeadCashierDashboardScreenProvider>(context,
                     listen: false);
@@ -947,13 +975,15 @@ class StatsGridForHeadCashier extends StatelessWidget {
               59,
               999,
             );
-            mainprovider.fetchCustomersByPaymentTypeForCashier(
-                'CARD',
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForCashier(
+                  'CARD',
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(SalesByCardForCashier(fromWhere: 'sale'), context);
           },
@@ -968,7 +998,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
 
         InkWell(
-          onTap: () {
+          onTap: () async {
             final dateProvider =
                 Provider.of<HeadCashierDashboardScreenProvider>(context,
                     listen: false);
@@ -990,13 +1020,15 @@ class StatsGridForHeadCashier extends StatelessWidget {
               59,
               999,
             );
-            mainprovider.fetchCustomersByPaymentTypeForCashier(
-                'LOST',
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCustomersByPaymentTypeForCashier(
+                  'LOST',
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             callNext(BottleLossForCashier(fromWhere: 'sale'), context);
           },
@@ -1011,12 +1043,14 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
         InkWell(
           onTap: () async {
-            await mainprovider.fetchShortageOrExcessForCashier(
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                'Shortage',
-                context,
-                staffId: cash.selectedSalesExecutiveId);
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchShortageOrExcessForCashier(
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  'Shortage',
+                  context,
+                  staffId: cash.selectedSalesExecutiveId);
+            });
             callNext(shortageExcess(fromWhere: 'sale', dataType: 'Shortage'),
                 context);
           },
@@ -1044,7 +1078,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         //       color: Color(0xFFF0FFF4)),
         // ),
         InkWell(
-          onTap: () {
+          onTap: () async {
             print(' JR FHJBRHJRF ');
             CashierProvider cashierProvider =
                 Provider.of<CashierProvider>(context, listen: false);
@@ -1070,15 +1104,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
               999,
             );
 
-            mainprovider.fetchCouponSalesForCashier(adminRegionId, firstDate,
-                endDate, mainprovider.selectedSalesReportRoute ?? "",
-                staffId: cash.selectedSalesExecutiveId);
-
-            print(dateProvider.startDateForRegionSalesReport.toString() +
-                ' FJRFNRJKFRNF ');
-            print(dateProvider.endDateForRegionSalesReport.toString() +
-                ' FJRFNRJKFRNF ');
-
             final startday = dateProvider.startDateForRegionSalesReport;
             final endday = dateProvider.endDateForRegionSalesReport;
             if (startday == null || endday == null) {
@@ -1099,12 +1124,23 @@ class StatsGridForHeadCashier extends StatelessWidget {
               999,
             );
 
-            cashierProvider.fetchCouponReportsByRouteCashier(
-                startOfDay,
-                endOfDay,
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                'sale');
+            await _showLoadingAndExecute(context, () async {
+              await mainprovider.fetchCouponSalesForCashier(adminRegionId, firstDate,
+                  endDate, mainprovider.selectedSalesReportRoute ?? "",
+                  staffId: cash.selectedSalesExecutiveId);
+
+              print(dateProvider.startDateForRegionSalesReport.toString() +
+                  ' FJRFNRJKFRNF ');
+              print(dateProvider.endDateForRegionSalesReport.toString() +
+                  ' FJRFNRJKFRNF ');
+
+              await cashierProvider.fetchCouponReportsByRouteCashier(
+                  startOfDay,
+                  endOfDay,
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  'sale');
+            });
             callNext(CouponSaleForCashier(fromWhere: 'sale'), context);
           },
           child: StatCardForHeadCashier(
@@ -1147,7 +1183,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             }
 
             return InkWell(
-              onTap: () {
+              onTap: () async {
                 final dateProvider =
                     Provider.of<HeadCashierDashboardScreenProvider>(context,
                         listen: false);
@@ -1172,11 +1208,13 @@ class StatsGridForHeadCashier extends StatelessWidget {
                   59,
                   999,
                 );
-                cashierProvider.fetchCouponBookSalesForCashier(
-                    adminRegionId,
-                    mainprovider.selectedSalesReportRoute ?? "",
-                    firstDate,
-                    endDate);
+                await _showLoadingAndExecute(context, () async {
+                  await cashierProvider.fetchCouponBookSalesForCashier(
+                      adminRegionId,
+                      mainprovider.selectedSalesReportRoute ?? "",
+                      firstDate,
+                      endDate);
+                });
                 callNext(CouponBookSaleForCashier(fromWhere: 'sale'), context);
               },
               child: StatCardForHeadCashier(
@@ -1196,8 +1234,10 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
         InkWell(
           onTap: () async {
-            await cash.fetchDepositReturnsCashier(adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "", context);
+            await _showLoadingAndExecute(context, () async {
+              await cash.fetchDepositReturnsCashier(adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "", context);
+            });
             callNext(DepositReturn(fromWhere: 'HC'), context);
           },
           child: StatCardForHeadCashier(
@@ -1234,11 +1274,13 @@ class StatsGridForHeadCashier extends StatelessWidget {
               59,
               999,
             );
-            await cash.fetchCustomersCreditDashForCashier(
-                adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "",
-                firstDate,
-                endDate);
+            await _showLoadingAndExecute(context, () async {
+              await cash.fetchCustomersCreditDashForCashier(
+                  adminRegionId,
+                  mainprovider.selectedSalesReportRoute ?? "",
+                  firstDate,
+                  endDate);
+            });
             callNext(
                 SalesByCreditCutomersForCashier(fromWhere: 'sale'), context);
           },

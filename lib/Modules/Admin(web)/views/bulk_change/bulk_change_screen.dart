@@ -364,7 +364,7 @@ class BulkChangeScreen extends StatelessWidget {
                       item.fromRoute,
                       item.fromLocation,
                       item.fromSalesExecutive,
-                      item.fromSalesMan,
+                      // item.fromSalesMan,
                       item.fromBuilding,
                       item.fromBuildingNumber,
                       item.fromServiceDay.join(', '),
@@ -375,6 +375,7 @@ class BulkChangeScreen extends StatelessWidget {
                     item.fromCustomerCategory,
                     item.fromCustomerType,
                     item.fromVatCategory,
+                    item.fromSection
                   )),
 
               sizedBoxWT20,
@@ -385,7 +386,7 @@ class BulkChangeScreen extends StatelessWidget {
                       item.toRoute,
                       item.toLocation,
                       item.toSalesExecutive,
-                      item.toSalesMan,
+                      // item.toSalesMan,
                       item.toBuilding,
                       item.toBuildingNumber,
                       item.toServiceDay.join(', '),
@@ -396,6 +397,7 @@ class BulkChangeScreen extends StatelessWidget {
                     item.toCustomerCategory,
                     item.toCustomerType,
                     item.toVatCategory,
+                    item.toSection
                   )),
               Text(
                 DateFormat("dd-MM-yyyy").format(item.addedTime!),
@@ -418,7 +420,7 @@ class BulkChangeScreen extends StatelessWidget {
     String route,
     String location,
     String salesExecutive,
-    String salesman,
+    // String salesman,
     String building,
     String buildingNumber,
     String serviceDay,
@@ -429,6 +431,7 @@ class BulkChangeScreen extends StatelessWidget {
       String customerCategory,
       String customerType,
       String vatCategory,
+      String section,
   ) {
     TextStyle bold = GoogleFonts.poppins(fontWeight: FontWeight.w500);
     TextStyle normal = GoogleFonts.poppins(fontWeight: FontWeight.w400);
@@ -444,14 +447,15 @@ class BulkChangeScreen extends StatelessWidget {
         infoRow("Route", route, bold, normal),
         infoRow("Location", location, bold, normal),
         infoRow("Customer Price", customerPrice, bold, normal),
-        infoRow("Foc", customerPrice, bold, normal),
-        infoRow("Mfoc", customerPrice, bold, normal),
+        infoRow("Foc", foc, bold, normal),
+        infoRow("Mfoc", mFoc, bold, normal),
         infoRow("Customer Status", customerStatus, bold, normal),
         infoRow("Customer Category", customerCategory, bold, normal),
         infoRow("Customer Type", customerType, bold, normal),
         infoRow("Customer VAT Category", vatCategory, bold, normal),
-        infoRow("Sales Executive", salesExecutive, bold, normal),
-        infoRow("Salesman", salesman, bold, normal),
+        infoRow("Section", section, bold, normal),
+        infoRow("Added By", salesExecutive, bold, normal),
+        // infoRow("Salesman", salesman, bold, normal),
         infoRow("Building", building, bold, normal),
         infoRow("Building Number", buildingNumber, bold, normal),
         infoRow("Service Day", serviceDay, bold, normal),
@@ -472,10 +476,6 @@ class BulkChangeScreen extends StatelessWidget {
             child: Text(value,
                 style: bold.copyWith(color: black1111, fontSize: 16)),
           ),
-
-
-
-
         ],
       ),
     );

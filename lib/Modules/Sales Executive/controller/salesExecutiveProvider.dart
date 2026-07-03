@@ -2510,6 +2510,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController existingFacilityCt = TextEditingController();
   TextEditingController enquiryTrnNumberController = TextEditingController();
 
+  String? currentEnquiryId;
   DateTime enquiryFollowUpDate = DateTime.now();
   double enquiryBuildingLocationLatitude = 0;
   double enquiryBuildingLocationLongitude = 0;
@@ -4793,6 +4794,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void initializeControllers(CustomerDetailsModel customerDetails) {
+    currentEnquiryId = customerDetails.enquiryId;
     print("FOC DEBUG: ${customerDetails.focBottlesCount}");
     print("MFOC DEBUG: ${customerDetails.marketingFocBottlesCount}");
     enquiryTrnNumberController.text = customerDetails.trnNumber;
@@ -5072,6 +5074,121 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   Future<void> clearAddEnquiryControllers() async {
+    currentEnquiryId = null;
+    primaryCountryCode = '+971';
+    primaryCountryCodeISO = 'AE';
+    whatsAppCountryCode = '+971';
+    whatsAppCountryCodeISO = 'AE';
+    alternateCountryCodes = ['+971', '+971', '+971'];
+    alternateCountryCodesISO = ['AE', 'AE', 'AE'];
+
+    _customerVatType = 'INCLUDING';
+    salesPaymentControllers.clear();
+    isCheckingRoom = false;
+    roomErrorMessage = null;
+    roomExists = false;
+    phoneExistsMap.updateAll((key, value) => false);
+    selectedCoupons.clear();
+    isEnquiryLoading = false;
+    isExistingCustomer = false;
+    isPetBottleCustomer = false;
+    isOneTimeCustomer = false;
+    isCreditCustomer = false;
+    phoneExistsMap.clear();
+    for (var product in petBottleList) {
+      product.isSelected = false;
+      product.salesCount = 0;
+      product.focCount = 0;
+      product.focController.text = "0";
+      product.productSaleQuantity.clear();
+    }
+
+    isBachelor = false;
+    _localSerialNumbers.clear();
+    customerPhoneControllers.clear();
+    for (final controller in customerPhoneControllers) {
+      controller.dispose();
+    }
+
+    customerPhoneControllers.clear(); // Clear the list
+    customerPhoneControllers.add(TextEditingController());
+    enquiryTrnNumberController.clear();
+    enquiryCustomerNameCt.clear();
+    enquiryCustomerPhoneCt.clear();
+    enquiryCustomerEmailCt.clear();
+    enquiryCustomerFOCBottleCt.clear();
+    enquiryCustomerMarketingFOCBottleCt.clear();
+    enquiryCustomerWhatsappCt.clear();
+    enquiryCustomerLocationCt.clear();
+    enquiryCustomerAuthorityNameCt.clear();
+    enquiryCustomerDesignationCt.clear();
+    enquiryCustomerStaffPhoneCt.clear();
+    enquiryCustomerLandmarkCt.clear();
+    enquiryCustomerMainRoadCt.clear();
+    enquiryCustomerStreetCt.clear();
+    enquiryCustomerFloorCt.clear();
+    enquiryCustomerRoomNumberCt.clear();
+    enquiryCustomerRequiredBottleCt.clear();
+    enquiryCustomerWaterPriceCt.clear();
+    locallyAddedLocations.clear();
+    locallyAddedBuildings.clear();
+    // enquiryCustomerWaterPriceCt.text='6.5';
+    enquiryCustomerCreditLimitCt.clear();
+    enquiryCustomerNoOfDispenserCt.clear();
+    enquiryCustomerRemarkCt.clear();
+    // enquiryCustomerFollowUpDateCt.clear();
+    enquiryCustomerFollowUpDateCt.text =
+        outputDateFormat.format(DateTime.now());
+    enquiryCustomerBuildingLocationCt.clear();
+    enquiryCustomerCurrentPrizeCt.clear();
+    enquiryCustomerCurrentWeeklyConsumptionCt.clear();
+    enquiryCustomerBuildingNameCt.clear();
+    enquiryCustomerBuildingSectionCt.clear();
+    enquiryCustomerBuildingNumberCt.clear();
+    enquiryCustomerBuildingIdCt.clear();
+    enquiryCustomerCurrentSupplierCt.clear();
+    enquiryCustomerCurrentSupplierIdCt.clear();
+    enquiryCustomerDeliveryDayCt.clear();
+    selectedDeliveryDays.clear();
+    selectedDeliveryDays.clear();
+    existingFacilityCt.text = "0";
+    existingDepositCt.text = "0";
+    enquiryFollowUpDate = DateTime.now();
+    enquiryBuildingLocationLatitude = 0;
+    enquiryBuildingLocationLongitude = 0;
+    enquiryBottlePrice = 0;
+    enquiryCustomerDeliveryDayCt.text = "";
+    selectedDeliveryDays.clear();
+    selectedDeliveryDays.clear();
+    paymentMode = "";
+    paymentTerm = "";
+    enquiryDndStatus = false;
+    isSameAsMobile = false;
+    salesPaymentType = [];
+    selectedCustomerCategory = '';
+    for (var element in petBottleList) {
+      element.isSelected = false;
+      element.plans = '';
+      element.salesCount = 0;
+    }
+    for (var element in accessoriesList) {
+      element.isSelected = false;
+      element.plans = '';
+      element.salesCount = 0;
+    }
+    for (var element in manualCouponList) {
+      element.isSelected = false;
+    }
+    facilityQuantity = 0;
+    depositQuantity = 0;
+    depositCountCt.text = "0";
+    facilityCountCt.text = "0";
+    fiveGallonTotalPrize = 0;
+    saleGrandTotalAmount = 0;
+    numberOfCoupons = 0;
+    notifyListeners();
+  }
+  Future<void> clearAddEnquiryControllersForCategory() async {
     primaryCountryCode = '+971';
     primaryCountryCodeISO = 'AE';
     whatsAppCountryCode = '+971';
@@ -19714,10 +19831,19 @@ class SalesExecutiveProvider with ChangeNotifier {
           .where('BUILDING_NAME', isEqualTo: building)
           .where('FLOOR', isEqualTo: floor)
           .where('ROOM_NUMBER', isEqualTo: room)
-          .limit(1)
           .get();
 
-      roomExistsInDb = q.docs.isNotEmpty;
+      if (q.docs.isNotEmpty) {
+        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+          roomExistsInDb = q.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            return docEnquiryId != currentEnquiryId;
+          });
+        } else {
+          roomExistsInDb = true;
+        }
+      }
       print("🚪 Room exists in DB: $roomExistsInDb");
     }
 
@@ -19836,11 +19962,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       final q = await firestore
           .collection('ENQUIRIES')
           .where(field, isEqualTo: normalizedPhone)
-          .limit(1)
           .get();
 
       if (q.docs.isNotEmpty) {
-        return true; // 🔥 FOUND
+        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+          final existsElsewhere = q.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            return docEnquiryId != currentEnquiryId;
+          });
+          if (existsElsewhere) {
+            return true; // 🔥 FOUND on another document
+          }
+        } else {
+          return true; // 🔥 FOUND
+        }
       }
     }
 
@@ -19851,11 +19987,21 @@ class SalesExecutiveProvider with ChangeNotifier {
           'CUSTOMER_PHONE_NUMBERS',
           arrayContains: normalizedPhone,
         )
-        .limit(1)
         .get();
 
     if (arrayQuery.docs.isNotEmpty) {
-      return true; // 🔥 FOUND
+      if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+        final existsElsewhere = arrayQuery.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+          return docEnquiryId != currentEnquiryId;
+        });
+        if (existsElsewhere) {
+          return true; // 🔥 FOUND on another document
+        }
+      } else {
+        return true; // 🔥 FOUND
+      }
     }
 
     return false; // ❌ NOT FOUND
@@ -22894,6 +23040,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchEditEnquiryData(String enquiryId) async {
     try {
       isEnquiryLoading = true;
+      currentEnquiryId = enquiryId;
       notifyListeners();
 
       final doc = await FirebaseFirestore.instance
