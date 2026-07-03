@@ -6214,6 +6214,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc("${customerData.route}_$key")
           .set(salesMap);
     } else {
+      print(customerData.route);
+      print(loginUserId);
+      print("customerData.route for adding executive ");
       await db
           .collection("STOCKS")
           .doc(loginUserId)

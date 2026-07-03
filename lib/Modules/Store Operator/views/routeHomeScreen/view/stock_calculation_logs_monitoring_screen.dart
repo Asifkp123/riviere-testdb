@@ -21,12 +21,15 @@ class _StockCalculationLogsMonitoringScreenState extends State<StockCalculationL
   final TextEditingController _routeController = TextEditingController();
   final TextEditingController _staffController = TextEditingController();
   final TextEditingController _regionController = TextEditingController();
+  
+  late Stream<QuerySnapshot> _logsStream;
 
   @override
   void initState() {
     super.initState();
     _selectedRegion = widget.regionId;
     _regionController.text = widget.regionId;
+    _logsStream = _buildQuery().snapshots();
   }
 
   @override
@@ -53,7 +56,8 @@ class _StockCalculationLogsMonitoringScreenState extends State<StockCalculationL
   Query _buildQuery() {
     return FirebaseFirestore.instance
         .collection("STOCK_CALCULATION_LOGS")
-        .orderBy("TIMESTAMP", descending: true);
+        .orderBy("TIMESTAMP", descending: true)
+        .limit(50);
   }
 
   @override
@@ -230,7 +234,7 @@ class _StockCalculationLogsMonitoringScreenState extends State<StockCalculationL
 
   Widget _buildLogsList() {
     return StreamBuilder<QuerySnapshot>(
-      stream: _buildQuery().snapshots(),
+      stream: _logsStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           print("Firestore query error: ${snapshot.error}");

@@ -2167,6 +2167,7 @@ class TasksListPanel extends StatelessWidget {
                     }
                   }
 
+
                   return Consumer<PendingTaskProviderNew>(
                       builder: (context, taskProvider, child) {
                     return InkWell(

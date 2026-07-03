@@ -8,10 +8,18 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class CancelOrder_showDialogue extends StatelessWidget {
-  String id;
-  int index;
-  CancelOrder_showDialogue({super.key, required this.id, required this.index});
+class CancelOrder_showDialogue extends StatefulWidget {
+  final String id;
+  final int index;
+  final String callType;
+  const CancelOrder_showDialogue({super.key, required this.id, required this.index, required this.callType});
+
+  @override
+  State<CancelOrder_showDialogue> createState() => _CancelOrder_showDialogueState();
+}
+
+class _CancelOrder_showDialogueState extends State<CancelOrder_showDialogue> {
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +32,12 @@ class CancelOrder_showDialogue extends StatelessWidget {
       ),
       content: Consumer<ActivityLogsProvider>(
         builder: (context1, value10, child) {
+          String dialogTitle = _getDialogTitle();
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text_Widget(
-                text: "Cancel Order",
+                text: dialogTitle,
                 fontSize: font12,
                 fontweight: wt600,
                 color: black1111,
@@ -68,11 +77,13 @@ class CancelOrder_showDialogue extends StatelessWidget {
               Row(
                 children: [
                   InkWell(
-                    onTap: () {
-                      back(context);
-                    },
+                    onTap: isLoading
+                        ? null
+                        : () {
+                            back(context);
+                          },
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
                       width: width / 10,
                       height: height / 25,
                       decoration: BoxDecoration(
@@ -92,28 +103,38 @@ class CancelOrder_showDialogue extends StatelessWidget {
                   Consumer<ActivityLogsProvider>(
                     builder: (context1, value10, child) {
                       return InkWell(
-                        onTap: () {
-                          if (value10.cancellationReasonCt.text.trim().isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text_Widget(
-                                  text: "Please enter a cancellation reason",
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: whiteFFFF,
-                                ),
-                                backgroundColor: red30000,
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          } else {
-                            print(id);
-                            print("idid");
-                            value10.cancelPhoneOrderByCustomerCare(id, index, context);
-                          }
-                        },
+                        onTap: isLoading
+                            ? null
+                            : () async {
+                                if (value10.cancellationReasonCt.text.trim().isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text_Widget(
+                                        text: "Please enter a cancellation reason",
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                        color: whiteFFFF,
+                                      ),
+                                      backgroundColor: red30000,
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                } else {
+                                  setState(() {
+                                    isLoading = true;
+                                  });
+                                  try {
+                                    await value10.cancelTaskByCustomerCare(
+                                        widget.id, widget.index, widget.callType, context);
+                                  } catch (e) {
+                                    setState(() {
+                                      isLoading = false;
+                                    });
+                                  }
+                                }
+                              },
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
                           width: width / 10,
                           height: height / 25,
                           decoration: BoxDecoration(
@@ -121,12 +142,21 @@ class CancelOrder_showDialogue extends StatelessWidget {
                               borderRadius: BorderRadius.circular(15),
                               color: red30000),
                           child: Center(
-                            child: Text_Widget(
-                              text: "Cancel Order",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: whiteFFFF,
-                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 15,
+                                    width: 15,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text_Widget(
+                                    text: dialogTitle,
+                                    fontSize: font12,
+                                    fontweight: wt500,
+                                    color: whiteFFFF,
+                                  ),
                           ),
                         ),
                       );
@@ -139,5 +169,31 @@ class CancelOrder_showDialogue extends StatelessWidget {
         },
       ),
     );
+  }
+
+  String _getDialogTitle() {
+    switch (widget.callType.toUpperCase()) {
+      case 'PHONEORDER':
+      case 'PHONE ORDER':
+      case 'PHONE ORDERS':
+        return 'Cancel Order';
+      case 'PRODUCT RETURN':
+      case 'RETURN PRODUCT':
+        return 'Cancel Return';
+      case 'MARK VACATION':
+      case 'VACATION':
+        return 'Cancel Vacation';
+      case 'SHIFT_LOCATION':
+      case 'SHIFT LOCATION':
+        return 'Cancel Location Shift';
+      case 'NEW_CONNECTION':
+      case 'NEW CONNECTION':
+        return 'Cancel New Connection';
+      case 'TICKET':
+      case 'TICKETS RAISED':
+        return 'Cancel Ticket';
+      default:
+        return 'Cancel Task';
+    }
   }
 }

@@ -57,6 +57,18 @@ class CashierHomeScreen extends StatefulWidget {
 
 class _CashierHomeScreenState extends State<CashierHomeScreen> {
   bool _isTapping = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<CashierProvider>(context, listen: false)
+            .resetCashierDateFilter();
+      }
+    });
+  }
+
   List<String> gridcount = [
     "Total Sales Amount",
     "Total Received Amount",

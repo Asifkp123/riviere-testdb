@@ -349,7 +349,7 @@ class CouponCustomersReport extends StatelessWidget {
                                     )
                                   : ExcelDownloadButton(onTap: () async {
                                       await reportsPro
-                                          .downloadFilteredCustomerConsumptionAsCsvWeb(
+                                          .downloadFilteredCustomerConsumptionAsCsvWebApi(
                                         regionQuery: adminPro
                                             .selectedRegionForCustomerReport,
                                         fromDate:

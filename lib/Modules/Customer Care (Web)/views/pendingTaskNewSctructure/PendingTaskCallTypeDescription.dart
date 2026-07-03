@@ -93,14 +93,28 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                               onTap: () {
                                 val.selectTask(index);
                               },
-                              child: Container(
-                                height: 140,
-                                decoration: BoxDecoration(
-                                    color: isSelected ? stockblue : clFFFFFF,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                        color: isSelected ? blue008E : clFFFFFF)
-                                ),
+                              child: Builder(
+                                builder: (context) {
+                                  final String cStatus = task.correspondedStatus.trim().toUpperCase();
+                                  final bool isCancelled = cStatus == 'CANCELLED';
+                                  final String cancelledByStr = (task.cancelledByName.isNotEmpty && task.cancelledByName != '-')
+                                      ? task.cancelledByName
+                                      : 'Customer Care';
+                                  final String cancelReason = task.cancellationReason.trim();
+                                  return Container(
+                                  height: isCancelled ? null : 140,
+                                  decoration: BoxDecoration(
+                                      color: isCancelled
+                                          ? (isSelected ? const Color(0xFFFFCDD2) : const Color(0xFFFFF5F5))
+                                          : (isSelected ? stockblue : clFFFFFF),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                          color: isCancelled
+                                              ? const Color(0xFFEF9A9A)
+                                              : (isSelected ? blue008E : clFFFFFF),
+                                          width: isCancelled ? 1.2 : 1.0,
+                                      )
+                                  ),
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 14, horizontal: 10),
                                 margin: const EdgeInsets.only(bottom: 10,),
@@ -241,6 +255,47 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                     ],
                                                   ),
 
+                                                  // Cancelled info
+                                                  if (isCancelled) ...[
+                                                    const SizedBox(height: 6),
+                                                    Row(
+                                                      children: [
+                                                        const Icon(Icons.cancel_outlined, size: 12, color: Color(0xFFC62828)),
+                                                        const SizedBox(width: 4),
+                                                        Flexible(
+                                                          child: Text(
+                                                            'By $cancelledByStr',
+                                                            overflow: TextOverflow.ellipsis,
+                                                            style: GoogleFonts.poppins(
+                                                              color: const Color(0xFFC62828),
+                                                              fontWeight: FontWeight.w500,
+                                                              fontSize: 11,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    if (cancelReason.isNotEmpty) ...[
+                                                      const SizedBox(height: 2),
+                                                      Row(
+                                                        children: [
+                                                          const SizedBox(width: 16),
+                                                          Flexible(
+                                                            child: Text(
+                                                              cancelReason,
+                                                              overflow: TextOverflow.ellipsis,
+                                                              maxLines: 2,
+                                                              style: GoogleFonts.poppins(
+                                                                color: const Color(0xFFC62828),
+                                                                fontWeight: FontWeight.w400,
+                                                                fontSize: 11,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ],
                                                 ],
                                               ),
                                               const SizedBox(width: 50),
@@ -251,6 +306,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                     ),
                                   ],
                                 ),
+                              );
+                                },
                               ),
                             );
                           },
@@ -398,6 +455,64 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               ),
             ],
           ),
+
+          // Cancelled info banner in detail view
+          Builder(builder: (context) {
+            final bool isCancelled = task.correspondedStatus.trim().toUpperCase() == 'CANCELLED';
+            if (!isCancelled) return const SizedBox.shrink();
+            final String cancelledByStr = (task.cancelledByName.isNotEmpty && task.cancelledByName != '-')
+                ? task.cancelledByName
+                : 'Customer Care';
+            final String cancelReason = task.cancellationReason.trim();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFEBEE),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFEF9A9A)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.cancel_outlined, size: 16, color: Color(0xFFC62828)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Cancelled by $cancelledByStr',
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFFC62828),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                            if (cancelReason.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                cancelReason,
+                                style: GoogleFonts.poppins(
+                                  color: const Color(0xFFC62828),
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
 
           const SizedBox(height: 12),
         ],

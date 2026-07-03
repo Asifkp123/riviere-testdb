@@ -274,6 +274,10 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             controller: provider.customerPhoneControllers[0],
                             showDropdownIcon: true,
                             dropdownIconPosition: IconPosition.trailing,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(15),
+                            ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
                               fontWeight: wt400,
@@ -373,6 +377,10 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                 controller: provider.customerPhoneControllers[realIndex],
                                 showDropdownIcon: true,
                                 dropdownIconPosition: IconPosition.trailing,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(15),
+                                ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
                                   fontWeight: wt400,
@@ -466,6 +474,10 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                           enabled: !provider.isSameAsMobile,
                           showDropdownIcon: true,
                           dropdownIconPosition: IconPosition.trailing,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(15),
+                          ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
                             fontWeight: wt400,
