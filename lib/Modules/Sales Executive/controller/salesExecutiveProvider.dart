@@ -2507,6 +2507,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController existingFacilityCt = TextEditingController();
   TextEditingController enquiryTrnNumberController = TextEditingController();
 
+  String? currentEnquiryId;
   DateTime enquiryFollowUpDate = DateTime.now();
   double enquiryBuildingLocationLatitude = 0;
   double enquiryBuildingLocationLongitude = 0;
@@ -4764,6 +4765,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void initializeControllers(CustomerDetailsModel customerDetails) {
+    currentEnquiryId = customerDetails.enquiryId;
     print("FOC DEBUG: ${customerDetails.focBottlesCount}");
     print("MFOC DEBUG: ${customerDetails.marketingFocBottlesCount}");
     enquiryTrnNumberController.text = customerDetails.trnNumber;
@@ -5043,6 +5045,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   Future<void> clearAddEnquiryControllers() async {
+    currentEnquiryId = null;
     primaryCountryCode = '+971';
     primaryCountryCodeISO = 'AE';
     whatsAppCountryCode = '+971';
@@ -19590,10 +19593,19 @@ class SalesExecutiveProvider with ChangeNotifier {
           .where('BUILDING_NAME', isEqualTo: building)
           .where('FLOOR', isEqualTo: floor)
           .where('ROOM_NUMBER', isEqualTo: room)
-          .limit(1)
           .get();
 
-      roomExistsInDb = q.docs.isNotEmpty;
+      if (q.docs.isNotEmpty) {
+        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+          roomExistsInDb = q.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            return docEnquiryId != currentEnquiryId;
+          });
+        } else {
+          roomExistsInDb = true;
+        }
+      }
       print("🚪 Room exists in DB: $roomExistsInDb");
     }
 
@@ -19712,11 +19724,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       final q = await firestore
           .collection('ENQUIRIES')
           .where(field, isEqualTo: normalizedPhone)
-          .limit(1)
           .get();
 
       if (q.docs.isNotEmpty) {
-        return true; // 🔥 FOUND
+        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+          final existsElsewhere = q.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            return docEnquiryId != currentEnquiryId;
+          });
+          if (existsElsewhere) {
+            return true; // 🔥 FOUND on another document
+          }
+        } else {
+          return true; // 🔥 FOUND
+        }
       }
     }
 
@@ -19727,11 +19749,21 @@ class SalesExecutiveProvider with ChangeNotifier {
           'CUSTOMER_PHONE_NUMBERS',
           arrayContains: normalizedPhone,
         )
-        .limit(1)
         .get();
 
     if (arrayQuery.docs.isNotEmpty) {
-      return true; // 🔥 FOUND
+      if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+        final existsElsewhere = arrayQuery.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+          return docEnquiryId != currentEnquiryId;
+        });
+        if (existsElsewhere) {
+          return true; // 🔥 FOUND on another document
+        }
+      } else {
+        return true; // 🔥 FOUND
+      }
     }
 
     return false; // ❌ NOT FOUND
@@ -22770,6 +22802,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchEditEnquiryData(String enquiryId) async {
     try {
       isEnquiryLoading = true;
+      currentEnquiryId = enquiryId;
       notifyListeners();
 
       final doc = await FirebaseFirestore.instance
