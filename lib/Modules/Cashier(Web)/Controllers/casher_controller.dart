@@ -2867,999 +2867,1092 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> fetchCustomersByCashReceivedForCashier(
+  //     String regionId, String routeNumber, BuildContext context) async {
+  //   customersByCashReceivedList.clear();
+  //
+  //   final dateProvider =
+  //       Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? cashierId = prefs.getString("userId");
+  //
+  //   Map<String, String> executiveNames = {};
+  //   Map<String, String> executiveIds = {};
+  //
+  //   try {
+  //     final executivesSnapshot = await db
+  //         .collection("STAFF_DETAILS")
+  //         .where("STAFF_REGION_ID", isEqualTo: regionId)
+  //         .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+  //         .get();
+  //
+  //     for (var doc in executivesSnapshot.docs) {
+  //       final data = doc.data();
+  //       final name = data['STAFF_NAME']?.toString() ?? '';
+  //       final sid = data['STAFF_ID']?.toString() ?? '';
+  //       final routes = data['STAFF_ROUTE'] ?? [];
+  //
+  //       if (routes is List) {
+  //         for (var r in routes) {
+  //           executiveNames[r.toString().trim()] = name;
+  //           executiveIds[r.toString().trim()] = sid;
+  //         }
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching executives for region: $e");
+  //   }
+  //
+  //   final start = dateProvider.startDateForRegionSalesReport;
+  //   final end = dateProvider.endDateForRegionSalesReport;
+  //
+  //   if (start == null || end == null) {
+  //     print("Date range not selected");
+  //     return;
+  //   }
+  //   final startOfDay =
+  //       "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
+  //
+  //   final endOfDay =
+  //       "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
+  //
+  //   try {
+  //     var billQuery = db
+  //         .collection('BILLS')
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         // .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       billQuery = billQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final billsSnapshot = await billQuery.get();
+  //
+  //     var serviceQuery = db
+  //         .collection('SERVICE_AGREEMENTS')
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         // .where("REGION_ID", isEqualTo: regionId)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       serviceQuery =
+  //           serviceQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final serviceSnapshot = await serviceQuery.get();
+  //
+  //     customersByCashReceivedList.clear();
+  //     for (var doc in billsSnapshot.docs) {
+  //       final data = doc.data();
+  //       final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+  //       final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+  //       final String execId = executiveIds[route] ?? '';
+  //       final String sid = execId.isNotEmpty ? execId : originalId;
+  //
+  //       if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+  //         continue;
+  //       }
+  //       if (data["CREDIT_CUSTOMER"] == "YES") {
+  //         continue;
+  //       }
+  //       final grandTotal = (data["GRAND_TOTAL"] ?? 0).toDouble();
+  //       final paymentTypeList = data["PAYMENT_TYPE"] as List<dynamic>? ?? [];
+  //       final isCouponOnlySale = grandTotal == 0;
+  //
+  //       final List<dynamic> agreements = data["AGREEMENTS"] != null
+  //           ? List<dynamic>.from(data["AGREEMENTS"])
+  //           : [];
+  //       bool isCancelled = agreements.contains("CANCELLED");
+  //       bool isLost = agreements.contains("LOST");
+  //
+  //       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+  //       final billType = data["BILL_TYPE"] ?? "";
+  //
+  //       if (agreementType == "CANCEL") continue;
+  //       if (agreementType != "NEW" &&
+  //           agreementType != "EXTRA" &&
+  //           billType != "SALE") {
+  //         if ((isCouponOnlySale && agreementType != "RETURN") ||
+  //             agreementType == "CANCEL" ||
+  //             (isCancelled && isLost)) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       final Map<String, dynamic> productsMap =
+  //           (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+  //               ? Map<String, dynamic>.from(data["PRODUCTS"])
+  //               : {};
+  //
+  //       List<Map<String, dynamic>> productsList = [];
+  //
+  //       // ---------------- FOC ----------------
+  //       if (data.containsKey("FOC_BOTTLES")) {
+  //         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+  //         if (foc > 0) {
+  //           productsList.add({
+  //             'productName': "FOC Bottle",
+  //             'category': "FOC Bottle",
+  //             'price': 0.0,
+  //             'qty': foc,
+  //             'agreementType': agreementType,
+  //             'plan': "",
+  //             'productId': "",
+  //             'returnProductId': "",
+  //             'imageUrl': "",
+  //           });
+  //         }
+  //       }
+  //
+  //       // ---------------- M-FOC ----------------
+  //       if (data.containsKey("M_FOC_BOTTLES")) {
+  //         final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+  //         if (mfoc > 0) {
+  //           productsList.add({
+  //             'productName': "M-FOC Bottle",
+  //             'category': "M-FOC Bottle",
+  //             'price': 0.0,
+  //             'qty': mfoc,
+  //             'agreementType': agreementType,
+  //             'plan': "",
+  //             'productId': "",
+  //             'returnProductId': "",
+  //             'imageUrl': "",
+  //           });
+  //         }
+  //       }
+  //
+  //       // ---------------- FIVE GALLON BOTTLE ----------------
+  //       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+  //         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+  //
+  //         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+  //         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+  //         final facilityCount = (fg["FACILITY"] ?? 0).toInt();
+  //         final mainQty = totalQty - depositCount;
+  //         double price = 0.0;
+  //
+  //         // ---------------- AGREEMENT TYPES ----------------
+  //         if (agreementType == "LOST") {
+  //           if (depositCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Deposit(Lost)",
+  //               'category': "Five Gallon Deposit(Lost)",
+  //               'price': 0.0,
+  //               'qty': depositCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //           if (facilityCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Bottle(Lost)",
+  //               'category': "Five Gallon Bottle(Lost)",
+  //               'price': 20.0,
+  //               'qty': facilityCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         } else if (agreementType == "NEW" || agreementType == "EXTRA") {
+  //           if (depositCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Deposit",
+  //               'category': "Five Gallon Deposit",
+  //               'price': 20.0,
+  //               'qty': depositCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         } else if (agreementType == "RETURN") {
+  //           print("rfgf");
+  //           if (depositCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Deposit",
+  //               'category': "Five Gallon Deposit",
+  //               'price': -20.0,
+  //               'qty': depositCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         } else {
+  //           if (depositCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Deposit",
+  //               'category': "Five Gallon Deposit",
+  //               'price': 20.0,
+  //               'qty': depositCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         }
+  //
+  //         // ---------------- MAIN WATER PRODUCT ----------------
+  //         // if (mainQty > 0 && agreementType == "LOST") {
+  //         //   final name = "Five Gallon Bottle(Lost)";
+  //         //   productsList.add({
+  //         //     'productName': name,
+  //         //     'category': name,
+  //         //     'price': price,
+  //         //     'qty': totalQty.toDouble(),
+  //         //     'agreementType': agreementType,
+  //         //     'plan': "",
+  //         //     'productId': "",
+  //         //     'returnProductId': "",
+  //         //     'imageUrl': "",
+  //         //   });
+  //         // }
+  //
+  //         // ---------------- FILLED WATER ----------------
+  //         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+  //         if (filled > 0) {
+  //           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+  //           productsList.add({
+  //             'productName': "Water",
+  //             'category': "Water",
+  //             'price': price,
+  //             'qty': filled,
+  //             'agreementType': agreementType,
+  //             'plan': "",
+  //             'productId': "",
+  //             'returnProductId': "",
+  //             'imageUrl': "",
+  //           });
+  //         }
+  //       } else {
+  //         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+  //         if (filled > 0) {
+  //           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+  //           productsList.add({
+  //             'productName': "Water",
+  //             'category': "Water",
+  //             'price': price,
+  //             'qty': filled,
+  //             'agreementType': agreementType,
+  //             'plan': "",
+  //             'productId': "",
+  //             'returnProductId': "",
+  //             'imageUrl': "",
+  //           });
+  //         }
+  //       }
+  //
+  //       // ---------------- PRODUCTS MAP ----------------
+  //       productsMap.forEach((key, value) {
+  //         if (value is Map) {
+  //           final product = Map<String, dynamic>.from(value);
+  //           print(
+  //               "PRODUCT: ${product['NAME']} QTY: ${product['QUANTITY']} FOC: ${product['FOC']}");
+  //           final plan = product["PLAN"] ?? "";
+  //           final category = product["CATEGORY"] ?? "";
+  //
+  //           if (category == "Accessories" && plan == "Facility") {
+  //             return;
+  //           }
+  //           final String productStatus =
+  //               (product["PRODUCT_STATUS"] ?? '').toString();
+  //           if (productStatus == 'COUPON_PRODUCT') return;
+  //           productsList.add({
+  //             'productName': product["NAME"] ?? "",
+  //             'category': product["CATEGORY"] ?? "",
+  //             'price': data["AGREEMENT_TYPE"] == "LOST"
+  //                 ? (product["PLAN"] == "Deposit"
+  //                     ? 0.0
+  //                     : (product["PRICE"] ?? 0).toDouble())
+  //                 : (product["PLAN"] == "Facility"
+  //                     ? 0.0
+  //                     : (product["PRICE"] ?? 0).toDouble()),
+  //             'qty': (product["QUANTITY"] ?? 0).toDouble(),
+  //             'agreementType': product["AGREEMENT_TYPE"] ?? "",
+  //             'plan': plan,
+  //             'productId': product["PRODUCT_ID"] ?? "",
+  //             'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //             'imageUrl': product["IMAGE_URL"] ?? "",
+  //           });
+  //           final int focCount = (product["FOC"] ?? 0) as int;
+  //           if (focCount > 0) {
+  //             productsList.add({
+  //               'productName': "${product["NAME"] ?? ""}(FOC)",
+  //               'category': product["CATEGORY"] ?? "",
+  //               'price': 0.0,
+  //               'qty': focCount.toDouble(),
+  //               'agreementType': product["AGREEMENT_TYPE"] ?? "",
+  //               'plan': plan,
+  //               'productId': product["PRODUCT_ID"] ?? "",
+  //               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //               'imageUrl': product["IMAGE_URL"] ?? "",
+  //             });
+  //           }
+  //         }
+  //       });
+  //
+  //       // ---------------- COUPON_DATA (adds product rows) ----------------
+  //       // Each entry in this map becomes a visible product row in the table.
+  //       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
+  //         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+  //         couponMap.forEach((key, value) {
+  //           if (value is Map) {
+  //             final coupon = Map<String, dynamic>.from(value);
+  //             productsList.add({
+  //               'productName': coupon["NAME"] ?? key,
+  //               'category': "CouponBook", // ← FIX: UI will show 0.00 everywhere
+  //               'price': (coupon["PRICE"] ?? 0).toDouble(),
+  //               'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
+  //               'agreementType': "",
+  //               'plan': "",
+  //               'productId': coupon["COUPON_ID"] ?? "",
+  //               'returnProductId': "",
+  //               'imageUrl': coupon["IMAGE_URL"] ?? "",
+  //             });
+  //           }
+  //         });
+  //       }
+  //
+  //       // ---------------- COUPON_DETAILS (NO product rows) ----------------
+  //       // COUPON_DETAILS is an array of redeemed coupon leafs.
+  //       // We do NOT add product rows for these — the amount is captured
+  //       // in 'by coupon' below via data["COUPON"] and shown in the
+  //       // Coupon column on the Water row in the UI.
+  //       // (No code needed here — just don't process COUPON_DETAILS as rows.)
+  //
+  //       if (agreementType == "RETURN" &&
+  //           (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
+  //         continue;
+  //       }
+  //       if (productsList.isEmpty &&
+  //           (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0 &&
+  //           (data["CASH"] ?? 0).toDouble() == 0 &&
+  //           (data["CARD"] ?? 0).toDouble() == 0) {
+  //         continue;
+  //       }
+  //
+  //       customersByCashReceivedList.add({
+  //         'customer name': data["CUSTOMER_NAME"] ?? "",
+  //         'customer phone': data["CUSTOMER_PHONE"] ?? "",
+  //         'customer id': data["CUSTOMER_ID"] ?? "",
+  //         'route': data["ROUTE_NUMBER"] ?? "",
+  //         'by cash': (data["CASH"] ?? 0).toDouble(),
+  //         'by card': (data["CARD"] ?? 0).toDouble(),
+  //         // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
+  //         'by coupon': () {
+  //           double couponTotal = 0.0;
+  //           if (data["COUPON_DETAILS"] != null &&
+  //               data["COUPON_DETAILS"] is List) {
+  //             for (var entry in (data["COUPON_DETAILS"] as List)) {
+  //               if (entry is Map) {
+  //                 couponTotal +=
+  //                     ((entry["total_amount"] ?? 0) as num).toDouble();
+  //               }
+  //             }
+  //           }
+  //           return couponTotal;
+  //         }(),
+  //         'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
+  //             (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //         'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
+  //             (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //         'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+  //         // 'time': data["ADDED_BY_DATE"] != null
+  //         //     ? data["ADDED_BY_DATE"].toDate()
+  //         //     : DateTime.now(),
+  //         'time': data["ADDED_BY_DATE"] != null
+  //             ? (data["ADDED_BY_DATE"] is Timestamp
+  //                 ? data["ADDED_BY_DATE"].toDate()
+  //                 : DateTime.parse(data["ADDED_BY_DATE"]))
+  //             : DateTime.now(),
+  //         'products': productsList,
+  //       });
+  //     }
+  //
+  //     // ================================================================
+  //     // SERVICE AGREEMENTS
+  //     // ================================================================
+  //     for (var doc in serviceSnapshot.docs) {
+  //       final data = doc.data();
+  //       final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
+  //       final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+  //       final String execId = executiveIds[route] ?? '';
+  //       final String sid = execId.isNotEmpty ? execId : originalId;
+  //
+  //       if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
+  //         continue;
+  //       }
+  //
+  //       final List<dynamic> agreements = data["AGREEMENTS"] != null
+  //           ? List<dynamic>.from(data["AGREEMENTS"])
+  //           : [];
+  //
+  //       bool isCancelled = agreements.contains("CANCELLED");
+  //       bool isLost = agreements.contains("LOST");
+  //
+  //       final agreementType = data["AGREEMENT_TYPE"] ?? "";
+  //
+  //       // ---- LOST + already has a bill entry → merge products into existing ----
+  //       if (agreementType == "LOST" && isCancelled && isLost) {
+  //         final customerId = data["CUSTOMER_ID"] ?? "";
+  //         Map<String, dynamic>? existingCustomer;
+  //         try {
+  //           existingCustomer = customersByCashReceivedList.firstWhere(
+  //             (item) => item['customer id'] == customerId,
+  //           );
+  //         } catch (e) {
+  //           existingCustomer = null;
+  //         }
+  //
+  //         if (existingCustomer != null) {
+  //           List<Map<String, dynamic>> existingProducts =
+  //               existingCustomer['products'];
+  //
+  //           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+  //             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+  //             final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+  //             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+  //
+  //             if (depositCount > 0) {
+  //               existingProducts.add({
+  //                 'productName': "Five Gallon Deposit(Lost)",
+  //                 'category': "Five Gallon Deposit(Lost)",
+  //                 'price': 0.0,
+  //                 'qty': depositCount.toDouble(),
+  //                 'agreementType': "LOST",
+  //                 'plan': "",
+  //                 'productId': "",
+  //                 'returnProductId': "",
+  //                 'imageUrl': "",
+  //               });
+  //             }
+  //
+  //             final mainQty = totalQty - depositCount;
+  //             if (mainQty > 0) {
+  //               existingProducts.add({
+  //                 'productName': "Five Gallon Bottle(Lost)",
+  //                 'category': "Five Gallon Bottle(Lost)",
+  //                 'price': 0.0,
+  //                 'qty': mainQty.toDouble(),
+  //                 'agreementType': "LOST",
+  //                 'plan': "",
+  //                 'productId': "",
+  //                 'returnProductId': "",
+  //                 'imageUrl': "",
+  //               });
+  //             }
+  //           }
+  //
+  //           final productsMap =
+  //               (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+  //                   ? Map<String, dynamic>.from(data["PRODUCTS"])
+  //                   : {};
+  //
+  //           productsMap.forEach((key, value) {
+  //             if (value is Map) {
+  //               final product = Map<String, dynamic>.from(value);
+  //               final plan = product["PLAN"] ?? "";
+  //               final productName = product["NAME"] ?? "";
+  //               final category = product["CATEGORY"] ?? "";
+  //
+  //               if (category == "Accessories" &&
+  //                   plan == "Facility" &&
+  //                   agreementType != "LOST") {
+  //                 return;
+  //               }
+  //               existingProducts.add({
+  //                 'productName': "$productName(Lost)",
+  //                 'category': product["CATEGORY"] ?? "",
+  //                 'price': plan == "Deposit"
+  //                     ? 0.0
+  //                     : (product["PRICE"] ?? 0).toDouble(),
+  //                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
+  //                 'agreementType': "LOST",
+  //                 'plan': plan,
+  //                 'productId': product["PRODUCT_ID"] ?? "",
+  //                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //                 'imageUrl': product["IMAGE_URL"] ?? "",
+  //               });
+  //             }
+  //           });
+  //         }
+  //
+  //         continue;
+  //       }
+  //
+  //       // ---- LOST + APPROVED credit customer ----
+  //       if (agreementType == "LOST" &&
+  //           data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+  //         List<Map<String, dynamic>> productsList = [];
+  //
+  //         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+  //           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+  //           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+  //           if (totalQty > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Bottle(Lost)",
+  //               'category': "Five Gallon Bottle(Lost)",
+  //               'price': 0.0,
+  //               'qty': totalQty.toDouble(),
+  //               'agreementType': "LOST",
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         }
+  //
+  //         final productsMap =
+  //             (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+  //                 ? Map<String, dynamic>.from(data["PRODUCTS"])
+  //                 : {};
+  //
+  //         productsMap.forEach((key, value) {
+  //           if (value is Map) {
+  //             final product = Map<String, dynamic>.from(value);
+  //             final productName = product["NAME"] ?? "";
+  //             final plan = product["PLAN"] ?? "";
+  //             final category = product["CATEGORY"] ?? "";
+  //
+  //             if (category == "Accessories" && plan == "Facility") {
+  //               return;
+  //             }
+  //             productsList.add({
+  //               'productName': "$productName(Lost)",
+  //               'category': product["CATEGORY"] ?? "",
+  //               'price': (product["PRICE"] ?? 0).toDouble(),
+  //               'qty': (product["QUANTITY"] ?? 0).toDouble(),
+  //               'agreementType': "LOST",
+  //               'plan': product["PLAN"] ?? "",
+  //               'productId': product["PRODUCT_ID"] ?? "",
+  //               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //               'imageUrl': product["IMAGE_URL"] ?? "",
+  //             });
+  //           }
+  //         });
+  //
+  //         customersByCashReceivedList.add({
+  //           'customer name': data["CUSTOMER_NAME"] ?? "",
+  //           'customer phone': data["CUSTOMER_PHONE"] ?? "",
+  //           'customer id': data["CUSTOMER_ID"] ?? "",
+  //           'route': data["ROUTE_NUMBER"] ?? "",
+  //           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+  //           'by card': 0.0,
+  //           'by coupon': 0.0,
+  //           'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
+  //               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //           'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
+  //               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+  //           'time': data["ADDED_BY_DATE"] != null
+  //               ? data["ADDED_BY_DATE"].toDate()
+  //               : DateTime.now(),
+  //           'products': productsList,
+  //         });
+  //
+  //         continue;
+  //       }
+  //
+  //       // ---- LOST + NOT approved credit customer ----
+  //       if (agreementType == "LOST" &&
+  //           data["APPROVED_CREDIT_CUSTOMER"] != "APPROVED") {
+  //         final customerId = data["CUSTOMER_ID"] ?? "";
+  //         bool alreadyExists = customersByCashReceivedList
+  //             .any((item) => item['customer id'] == customerId);
+  //
+  //         if (alreadyExists) {
+  //           print("Duplicate removed: $customerId");
+  //           continue;
+  //         }
+  //
+  //         List<Map<String, dynamic>> productsList = [];
+  //
+  //         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+  //           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+  //           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+  //           if (totalQty > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Bottle(Lost)",
+  //               'category': "Five Gallon Bottle(Lost)",
+  //               'price': 0.0,
+  //               'qty': totalQty.toDouble(),
+  //               'agreementType': "LOST",
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         }
+  //
+  //         final productsMap =
+  //             (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+  //                 ? Map<String, dynamic>.from(data["PRODUCTS"])
+  //                 : {};
+  //
+  //         productsMap.forEach((key, value) {
+  //           if (value is Map) {
+  //             final product = Map<String, dynamic>.from(value);
+  //             final plan = product["PLAN"] ?? "";
+  //             final category = product["CATEGORY"] ?? "";
+  //
+  //             if (category == "Accessories" && plan == "Facility") {
+  //               return;
+  //             }
+  //             productsList.add({
+  //               'productName': product["NAME"] ?? "",
+  //               'category': product["CATEGORY"] ?? "",
+  //               'price': 0.0,
+  //               'qty': (product["QUANTITY"] ?? 0).toDouble(),
+  //               'agreementType': "LOST",
+  //               'plan': product["PLAN"] ?? "",
+  //               'productId': product["PRODUCT_ID"] ?? "",
+  //               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //               'imageUrl': product["IMAGE_URL"] ?? "",
+  //             });
+  //           }
+  //         });
+  //
+  //         customersByCashReceivedList.add({
+  //           'customer name': data["CUSTOMER_NAME"] ?? "",
+  //           'customer phone': data["CUSTOMER_PHONE"] ?? "",
+  //           'customer id': data["CUSTOMER_ID"] ?? "",
+  //           'route': data["ROUTE_NUMBER"] ?? "",
+  //           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+  //           'by card': 0.0,
+  //           'by coupon': 0.0,
+  //           'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
+  //               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //           'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
+  //               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
+  //           'time': data["ADDED_BY_DATE"] != null
+  //               ? data["ADDED_BY_DATE"].toDate()
+  //               : DateTime.now(),
+  //           'products': productsList,
+  //         });
+  //
+  //         continue;
+  //       }
+  //
+  //       // ---- RETURN ----
+  //       if (agreementType == "RETURN") {
+  //         final customerId = data["CUSTOMER_ID"] ?? "";
+  //         bool alreadyExists = customersByCashReceivedList
+  //             .any((item) => item['customer id'] == customerId);
+  //         if (alreadyExists) {
+  //           print("RETURN skipped for duplicate customer: $customerId");
+  //           continue;
+  //         }
+  //         if ((data["TOTAL_PRICE"] ?? 0).toDouble() == 0) {
+  //           continue;
+  //         }
+  //         List<Map<String, dynamic>> productsList = [];
+  //
+  //         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+  //           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+  //           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+  //           if (depositCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Deposit",
+  //               'category': "Five Gallon Deposit",
+  //               'price': -20.0,
+  //               'qty': depositCount.toDouble(),
+  //               'agreementType': "RETURN",
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         }
+  //
+  //         final productsMap =
+  //             (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+  //                 ? Map<String, dynamic>.from(data["PRODUCTS"])
+  //                 : {};
+  //
+  //         productsMap.forEach((key, value) {
+  //           if (value is Map) {
+  //             final product = Map<String, dynamic>.from(value);
+  //             final plan = product["PLAN"] ?? "";
+  //             final category = product["CATEGORY"] ?? "";
+  //
+  //             if (category == "Accessories" && plan == "Facility") {
+  //               return;
+  //             }
+  //             productsList.add({
+  //               'productName': product["NAME"] ?? "",
+  //               'category': product["CATEGORY"] ?? "",
+  //               'price': plan == "Deposit"
+  //                   ? -20.0
+  //                   : -(product["PRICE"] ?? 0).toDouble(),
+  //               'qty': (product["QUANTITY"] ?? 0).toDouble(),
+  //               'agreementType': "RETURN",
+  //               'plan': plan,
+  //               'productId': product["PRODUCT_ID"] ?? "",
+  //               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //               'imageUrl': product["IMAGE_URL"] ?? "",
+  //             });
+  //           }
+  //         });
+  //
+  //         final totalPrice = -(data["TOTAL_PRICE"] ?? 0).toDouble();
+  //
+  //         customersByCashReceivedList.add({
+  //           'customer name': data["CUSTOMER_NAME"] ?? "",
+  //           'customer phone': data["CUSTOMER_PHONE"] ?? "",
+  //           'customer id': data["CUSTOMER_ID"] ?? "",
+  //           'route': data["ROUTE_NUMBER"] ?? "",
+  //           'by cash': totalPrice,
+  //           'by card': 0.0,
+  //           'by coupon': 0.0,
+  //           'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
+  //               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //           'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
+  //               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
+  //           'totalAmount': totalPrice,
+  //           'time': data["ADDED_BY_DATE"] != null
+  //               ? data["ADDED_BY_DATE"].toDate()
+  //               : DateTime.now(),
+  //           'products': productsList,
+  //         });
+  //
+  //         continue;
+  //       }
+  //
+  //       // ---- VALID SERVICE FILTER (CANCEL only at this point) ----
+  //       bool isValidService = agreementType == "CANCEL" ||
+  //           (agreementType == "LOST" && isCancelled && isLost);
+  //       if (!isValidService) continue;
+  //
+  //       List<Map<String, dynamic>> productsList = [];
+  //
+  //       // ---------------- FOC ----------------
+  //       if (data.containsKey("FOC_BOTTLES")) {
+  //         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+  //         if (foc > 0) {
+  //           productsList.add({
+  //             'productName': "FOC Bottle",
+  //             'category': "FOC Bottle",
+  //             'price': 0.0,
+  //             'qty': foc,
+  //             'agreementType': agreementType,
+  //             'plan': "",
+  //             'productId': "",
+  //             'returnProductId': "",
+  //             'imageUrl': "",
+  //           });
+  //         }
+  //       }
+  //
+  //       // ---------------- FIVE GALLON ----------------
+  //       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+  //         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+  //
+  //         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+  //         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+  //         final facilityCount = (fg["FACILITY"] ?? 0).toInt();
+  //         final mainQty = totalQty - depositCount;
+  //
+  //         if (agreementType == "LOST") {
+  //           if (depositCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Deposit(Lost)",
+  //               'category': "Five Gallon Deposit(Lost)",
+  //               'price': 0.0,
+  //               'qty': depositCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //           if (mainQty > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Bottle(Lost)",
+  //               'category': "Five Gallon Bottle(Lost)",
+  //               'price': 0.0,
+  //               'qty': totalQty.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         }
+  //
+  //         if (agreementType == "CANCEL") {
+  //           if (depositCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon Deposit(cancel)",
+  //               'category': "Five Gallon Deposit(cancel)",
+  //               'price': -20.0,
+  //               'qty': depositCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //           if (facilityCount > 0) {
+  //             productsList.add({
+  //               'productName': "Five Gallon(cancel)",
+  //               'category': "Five Gallon(cancel)",
+  //               'price': 0.0,
+  //               'qty': facilityCount.toDouble(),
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //           final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+  //           final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+  //           if (filled > 0) {
+  //             productsList.add({
+  //               'productName': "Water",
+  //               'category': "Water",
+  //               'price': price,
+  //               'qty': filled,
+  //               'agreementType': agreementType,
+  //               'plan': "",
+  //               'productId': "",
+  //               'returnProductId': "",
+  //               'imageUrl': "",
+  //             });
+  //           }
+  //         }
+  //       }
+  //
+  //       final productsMap =
+  //           (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+  //               ? Map<String, dynamic>.from(data["PRODUCTS"])
+  //               : {};
+  //
+  //       productsMap.forEach((key, value) {
+  //         if (value is Map) {
+  //           final product = Map<String, dynamic>.from(value);
+  //           final plan = product["PLAN"] ?? "";
+  //           final productName = product["NAME"] ?? "";
+  //           final category = product["CATEGORY"] ?? "";
+  //
+  //           if (category == "Accessories" &&
+  //               plan == "Facility" &&
+  //               agreementType != "CANCEL") {
+  //             return;
+  //           }
+  //           final displayName = agreementType == "CANCEL"
+  //               ? "$productName(cancel)"
+  //               : agreementType == "LOST"
+  //                   ? "$productName(Lost)"
+  //                   : productName;
+  //
+  //           final qty = (product["QUANTITY"] ?? 0).toDouble();
+  //           if (agreementType == "CANCEL" && qty <= 0) return;
+  //
+  //           productsList.add({
+  //             'productName': displayName,
+  //             'category': product["CATEGORY"] ?? "",
+  //             'price': agreementType == "LOST"
+  //                 ? (plan == "Deposit"
+  //                     ? 0.0
+  //                     : (product["PRICE"] ?? 0).toDouble())
+  //                 : (plan == "Facility"
+  //                     ? 0.0
+  //                     : (product["PRICE"] ?? 0).toDouble()),
+  //             'qty': qty,
+  //             'agreementType': product["AGREEMENT_TYPE"] ?? "",
+  //             'plan': plan,
+  //             'productId': product["PRODUCT_ID"] ?? "",
+  //             'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //             'imageUrl': product["IMAGE_URL"] ?? "",
+  //           });
+  //         }
+  //       });
+  //
+  //       // ================= COUPON HANDLING =================
+  //       double totalCouponAmount = 0;
+  //       List<Map<String, dynamic>> couponDetails = [];
+  //
+  //       if (data["COUPON_DETAILS"] != null && data["COUPON_DETAILS"] is List) {
+  //         final List<dynamic> couponList =
+  //             List<dynamic>.from(data["COUPON_DETAILS"]);
+  //
+  //         for (var entry in couponList) {
+  //           if (entry is! Map) continue;
+  //
+  //           final coupon = Map<String, dynamic>.from(entry);
+  //
+  //           final String couponName =
+  //               (coupon["coupon_name"] ?? "").toString().trim();
+  //
+  //           final int redeemedCount = (coupon["redeemed_count"] ?? 0) as int;
+  //
+  //           final double leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+  //
+  //           final double totalAmount = (coupon["total_amount"] ?? 0).toDouble();
+  //
+  //           if (redeemedCount <= 0) continue;
+  //
+  //           totalCouponAmount += totalAmount;
+  //
+  //           couponDetails.add({
+  //             "couponName": couponName,
+  //             "quantity": redeemedCount.toDouble(),
+  //             "unitPrice": leafPrice,
+  //             "amount": totalAmount,
+  //           });
+  //         }
+  //       }
+  //
+  //       // ================= ATTACH COUPON TO WATER =================
+  //       for (var product in productsList) {
+  //         if (product['productName'] == "Water") {
+  //           product['couponAmount'] = totalCouponAmount;
+  //           product['couponDetails'] = couponDetails;
+  //           product['cashAmount'] = (data["CASH"] ?? 0).toDouble();
+  //           product['cardAmount'] = (data["CARD"] ?? 0).toDouble();
+  //         }
+  //       }
+  //
+  //       // ================= ADD CUSTOMER =================
+  //       customersByCashReceivedList.add({
+  //         'customer name': data["CUSTOMER_NAME"] ?? "",
+  //         'customer phone': data["CUSTOMER_PHONE"] ?? "",
+  //         'customer id': data["CUSTOMER_ID"] ?? "",
+  //         'route': data["ROUTE_NUMBER"] ?? "",
+  //         'by cash': (data["CASH"] ?? 0).toDouble(),
+  //         'by card': (data["CARD"] ?? 0).toDouble(),
+  //         'by coupon': 0.0,
+  //         // 'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+  //         'totalAmount': agreementType == "CANCEL"
+  //             ? 0.0
+  //             : (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+  //         'time': data["ADDED_BY_DATE"] != null
+  //             ? data["ADDED_BY_DATE"].toDate()
+  //             : DateTime.now(),
+  //         'products': productsList,
+  //       });
+  //     }
+  //     notifyListeners();
+  //   } catch (e, stack) {
+  //     print("Error fetchCustomersByCashReceivedForHC: $e");
+  //     print(stack);
+  //   }
+  // }
+/// backend function
+
+
   Future<void> fetchCustomersByCashReceivedForCashier(
-      String regionId, String routeNumber, BuildContext context) async {
+      String regionId,
+      String routeNumber,
+      BuildContext context,
+      ) async {
     customersByCashReceivedList.clear();
 
     final dateProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? cashierId = prefs.getString("userId");
-
-    Map<String, String> executiveNames = {};
-    Map<String, String> executiveIds = {};
-
-    try {
-      final executivesSnapshot = await db
-          .collection("STAFF_DETAILS")
-          .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-          .get();
-
-      for (var doc in executivesSnapshot.docs) {
-        final data = doc.data();
-        final name = data['STAFF_NAME']?.toString() ?? '';
-        final sid = data['STAFF_ID']?.toString() ?? '';
-        final routes = data['STAFF_ROUTE'] ?? [];
-
-        if (routes is List) {
-          for (var r in routes) {
-            executiveNames[r.toString().trim()] = name;
-            executiveIds[r.toString().trim()] = sid;
-          }
-        }
-      }
-    } catch (e) {
-      print("Error fetching executives for region: $e");
-    }
+    Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? cashierId = prefs.getString("userId");
 
     final start = dateProvider.startDateForRegionSalesReport;
     final end = dateProvider.endDateForRegionSalesReport;
 
     if (start == null || end == null) {
-      print("Date range not selected");
+      debugPrint("Date range not selected");
       return;
     }
-    final startOfDay =
-        "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
+    if (cashierId == null || cashierId.isEmpty) {
+      debugPrint("Missing cashierId (userId) in SharedPreferences");
+      return;
+    }
 
-    final endOfDay =
-        "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
+    String fmtDate(DateTime d) =>
+        "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
+
+    final uri = Uri.parse("$backendUrl/api/customers-by-cash-received-cashier")
+        .replace(queryParameters: {
+      "regionId": regionId,
+      if (routeNumber.isNotEmpty) "routeNumber": routeNumber,
+      "cashierId": cashierId,
+      "startDate": fmtDate(start),
+      "endDate": fmtDate(end),
+      if (selectedSalesExecutiveId.isNotEmpty)
+        "selectedSalesExecutiveId": selectedSalesExecutiveId,
+    });
+
+    debugPrint("GET $uri");
 
     try {
-      var billQuery = db
-          .collection('BILLS')
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final response = await http.get(uri).timeout(const Duration(seconds: 30));
 
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        billQuery = billQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
+      debugPrint(
+          "customers-by-cash-received-cashier response: ${response.statusCode}");
 
-      final billsSnapshot = await billQuery.get();
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
 
-      var serviceQuery = db
-          .collection('SERVICE_AGREEMENTS')
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+        if (decoded["success"] == true) {
+          final List<dynamic> rawList = decoded["data"] as List<dynamic>? ?? [];
 
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        serviceQuery =
-            serviceQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
+          customersByCashReceivedList.clear();
+          for (final item in rawList) {
+            final map = Map<String, dynamic>.from(item as Map);
 
-      final serviceSnapshot = await serviceQuery.get();
-
-      customersByCashReceivedList.clear();
-      for (var doc in billsSnapshot.docs) {
-        final data = doc.data();
-        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
-        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-        final String execId = executiveIds[route] ?? '';
-        final String sid = execId.isNotEmpty ? execId : originalId;
-
-        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
-          continue;
-        }
-        if (data["CREDIT_CUSTOMER"] == "YES") {
-          continue;
-        }
-        final grandTotal = (data["GRAND_TOTAL"] ?? 0).toDouble();
-        final paymentTypeList = data["PAYMENT_TYPE"] as List<dynamic>? ?? [];
-        final isCouponOnlySale = grandTotal == 0;
-
-        final List<dynamic> agreements = data["AGREEMENTS"] != null
-            ? List<dynamic>.from(data["AGREEMENTS"])
-            : [];
-        bool isCancelled = agreements.contains("CANCELLED");
-        bool isLost = agreements.contains("LOST");
-
-        final agreementType = data["AGREEMENT_TYPE"] ?? "";
-        final billType = data["BILL_TYPE"] ?? "";
-
-        if (agreementType == "CANCEL") continue;
-        if (agreementType != "NEW" &&
-            agreementType != "EXTRA" &&
-            billType != "SALE") {
-          if ((isCouponOnlySale && agreementType != "RETURN") ||
-              agreementType == "CANCEL" ||
-              (isCancelled && isLost)) {
-            continue;
-          }
-        }
-
-        final Map<String, dynamic> productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
-
-        List<Map<String, dynamic>> productsList = [];
-
-        // ---------------- FOC ----------------
-        if (data.containsKey("FOC_BOTTLES")) {
-          final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-          if (foc > 0) {
-            productsList.add({
-              'productName': "FOC Bottle",
-              'category': "FOC Bottle",
-              'price': 0.0,
-              'qty': foc,
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-
-        // ---------------- M-FOC ----------------
-        if (data.containsKey("M_FOC_BOTTLES")) {
-          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-          if (mfoc > 0) {
-            productsList.add({
-              'productName': "M-FOC Bottle",
-              'category': "M-FOC Bottle",
-              'price': 0.0,
-              'qty': mfoc,
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-
-        // ---------------- FIVE GALLON BOTTLE ----------------
-        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-
-          final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-          final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-          final facilityCount = (fg["FACILITY"] ?? 0).toInt();
-          final mainQty = totalQty - depositCount;
-          double price = 0.0;
-
-          // ---------------- AGREEMENT TYPES ----------------
-          if (agreementType == "LOST") {
-            if (depositCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Deposit(Lost)",
-                'category': "Five Gallon Deposit(Lost)",
-                'price': 0.0,
-                'qty': depositCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
+            // 'time' comes back as an ISO date string from JSON - convert back
+            // to DateTime so the rest of the UI code doesn't need to change.
+            if (map['time'] != null && map['time'] is String) {
+              map['time'] = DateTime.tryParse(map['time']) ?? DateTime.now();
             }
-            if (facilityCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Bottle(Lost)",
-                'category': "Five Gallon Bottle(Lost)",
-                'price': 20.0,
-                'qty': facilityCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
+
+            // Ensure 'products' entries are typed as expected downstream.
+            if (map['products'] is List) {
+              map['products'] = (map['products'] as List)
+                  .map((p) => Map<String, dynamic>.from(p as Map))
+                  .toList();
             }
-          } else if (agreementType == "NEW" || agreementType == "EXTRA") {
-            if (depositCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Deposit",
-                'category': "Five Gallon Deposit",
-                'price': 20.0,
-                'qty': depositCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-          } else if (agreementType == "RETURN") {
-            print("rfgf");
-            if (depositCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Deposit",
-                'category': "Five Gallon Deposit",
-                'price': -20.0,
-                'qty': depositCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-          } else {
-            if (depositCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Deposit",
-                'category': "Five Gallon Deposit",
-                'price': 20.0,
-                'qty': depositCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
+
+            customersByCashReceivedList.add(map);
           }
 
-          // ---------------- MAIN WATER PRODUCT ----------------
-          // if (mainQty > 0 && agreementType == "LOST") {
-          //   final name = "Five Gallon Bottle(Lost)";
-          //   productsList.add({
-          //     'productName': name,
-          //     'category': name,
-          //     'price': price,
-          //     'qty': totalQty.toDouble(),
-          //     'agreementType': agreementType,
-          //     'plan': "",
-          //     'productId': "",
-          //     'returnProductId': "",
-          //     'imageUrl': "",
-          //   });
-          // }
-
-          // ---------------- FILLED WATER ----------------
-          final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-          if (filled > 0) {
-            final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-            productsList.add({
-              'productName': "Water",
-              'category': "Water",
-              'price': price,
-              'qty': filled,
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
+          notifyListeners();
         } else {
-          final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-          if (filled > 0) {
-            final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-            productsList.add({
-              'productName': "Water",
-              'category': "Water",
-              'price': price,
-              'qty': filled,
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
+          debugPrint(
+              "API returned success=false: ${decoded["message"] ?? "unknown error"}");
         }
-
-        // ---------------- PRODUCTS MAP ----------------
-        productsMap.forEach((key, value) {
-          if (value is Map) {
-            final product = Map<String, dynamic>.from(value);
-            print(
-                "PRODUCT: ${product['NAME']} QTY: ${product['QUANTITY']} FOC: ${product['FOC']}");
-            final plan = product["PLAN"] ?? "";
-            final category = product["CATEGORY"] ?? "";
-
-            if (category == "Accessories" && plan == "Facility") {
-              return;
-            }
-            final String productStatus =
-                (product["PRODUCT_STATUS"] ?? '').toString();
-            if (productStatus == 'COUPON_PRODUCT') return;
-            productsList.add({
-              'productName': product["NAME"] ?? "",
-              'category': product["CATEGORY"] ?? "",
-              'price': data["AGREEMENT_TYPE"] == "LOST"
-                  ? (product["PLAN"] == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
-                  : (product["PLAN"] == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
-              'qty': (product["QUANTITY"] ?? 0).toDouble(),
-              'agreementType': product["AGREEMENT_TYPE"] ?? "",
-              'plan': plan,
-              'productId': product["PRODUCT_ID"] ?? "",
-              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-              'imageUrl': product["IMAGE_URL"] ?? "",
-            });
-            final int focCount = (product["FOC"] ?? 0) as int;
-            if (focCount > 0) {
-              productsList.add({
-                'productName': "${product["NAME"] ?? ""}(FOC)",
-                'category': product["CATEGORY"] ?? "",
-                'price': 0.0,
-                'qty': focCount.toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': plan,
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-            }
-          }
-        });
-
-        // ---------------- COUPON_DATA (adds product rows) ----------------
-        // Each entry in this map becomes a visible product row in the table.
-        if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
-          final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
-          couponMap.forEach((key, value) {
-            if (value is Map) {
-              final coupon = Map<String, dynamic>.from(value);
-              productsList.add({
-                'productName': coupon["NAME"] ?? key,
-                'category': "CouponBook", // ← FIX: UI will show 0.00 everywhere
-                'price': (coupon["PRICE"] ?? 0).toDouble(),
-                'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': "",
-                'plan': "",
-                'productId': coupon["COUPON_ID"] ?? "",
-                'returnProductId': "",
-                'imageUrl': coupon["IMAGE_URL"] ?? "",
-              });
-            }
-          });
-        }
-
-        // ---------------- COUPON_DETAILS (NO product rows) ----------------
-        // COUPON_DETAILS is an array of redeemed coupon leafs.
-        // We do NOT add product rows for these — the amount is captured
-        // in 'by coupon' below via data["COUPON"] and shown in the
-        // Coupon column on the Water row in the UI.
-        // (No code needed here — just don't process COUPON_DETAILS as rows.)
-
-        if (agreementType == "RETURN" &&
-            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
-          continue;
-        }
-        if (productsList.isEmpty &&
-            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0 &&
-            (data["CASH"] ?? 0).toDouble() == 0 &&
-            (data["CARD"] ?? 0).toDouble() == 0) {
-          continue;
-        }
-
-        customersByCashReceivedList.add({
-          'customer name': data["CUSTOMER_NAME"] ?? "",
-          'customer phone': data["CUSTOMER_PHONE"] ?? "",
-          'customer id': data["CUSTOMER_ID"] ?? "",
-          'route': data["ROUTE_NUMBER"] ?? "",
-          'by cash': (data["CASH"] ?? 0).toDouble(),
-          'by card': (data["CARD"] ?? 0).toDouble(),
-          // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
-          'by coupon': () {
-            double couponTotal = 0.0;
-            if (data["COUPON_DETAILS"] != null &&
-                data["COUPON_DETAILS"] is List) {
-              for (var entry in (data["COUPON_DETAILS"] as List)) {
-                if (entry is Map) {
-                  couponTotal +=
-                      ((entry["total_amount"] ?? 0) as num).toDouble();
-                }
-              }
-            }
-            return couponTotal;
-          }(),
-          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
-              (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
-              (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-          'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          // 'time': data["ADDED_BY_DATE"] != null
-          //     ? data["ADDED_BY_DATE"].toDate()
-          //     : DateTime.now(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? (data["ADDED_BY_DATE"] is Timestamp
-                  ? data["ADDED_BY_DATE"].toDate()
-                  : DateTime.parse(data["ADDED_BY_DATE"]))
-              : DateTime.now(),
-          'products': productsList,
-        });
+      } else {
+        debugPrint(
+            "Failed request: ${response.statusCode} - ${response.body}");
       }
-
-      // ================================================================
-      // SERVICE AGREEMENTS
-      // ================================================================
-      for (var doc in serviceSnapshot.docs) {
-        final data = doc.data();
-        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
-        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-        final String execId = executiveIds[route] ?? '';
-        final String sid = execId.isNotEmpty ? execId : originalId;
-
-        if (selectedSalesExecutiveId.isNotEmpty && sid != selectedSalesExecutiveId) {
-          continue;
-        }
-
-        final List<dynamic> agreements = data["AGREEMENTS"] != null
-            ? List<dynamic>.from(data["AGREEMENTS"])
-            : [];
-
-        bool isCancelled = agreements.contains("CANCELLED");
-        bool isLost = agreements.contains("LOST");
-
-        final agreementType = data["AGREEMENT_TYPE"] ?? "";
-
-        // ---- LOST + already has a bill entry → merge products into existing ----
-        if (agreementType == "LOST" && isCancelled && isLost) {
-          final customerId = data["CUSTOMER_ID"] ?? "";
-          Map<String, dynamic>? existingCustomer;
-          try {
-            existingCustomer = customersByCashReceivedList.firstWhere(
-              (item) => item['customer id'] == customerId,
-            );
-          } catch (e) {
-            existingCustomer = null;
-          }
-
-          if (existingCustomer != null) {
-            List<Map<String, dynamic>> existingProducts =
-                existingCustomer['products'];
-
-            if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-              final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-              final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-              final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-
-              if (depositCount > 0) {
-                existingProducts.add({
-                  'productName': "Five Gallon Deposit(Lost)",
-                  'category': "Five Gallon Deposit(Lost)",
-                  'price': 0.0,
-                  'qty': depositCount.toDouble(),
-                  'agreementType': "LOST",
-                  'plan': "",
-                  'productId': "",
-                  'returnProductId': "",
-                  'imageUrl': "",
-                });
-              }
-
-              final mainQty = totalQty - depositCount;
-              if (mainQty > 0) {
-                existingProducts.add({
-                  'productName': "Five Gallon Bottle(Lost)",
-                  'category': "Five Gallon Bottle(Lost)",
-                  'price': 0.0,
-                  'qty': mainQty.toDouble(),
-                  'agreementType': "LOST",
-                  'plan': "",
-                  'productId': "",
-                  'returnProductId': "",
-                  'imageUrl': "",
-                });
-              }
-            }
-
-            final productsMap =
-                (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                    ? Map<String, dynamic>.from(data["PRODUCTS"])
-                    : {};
-
-            productsMap.forEach((key, value) {
-              if (value is Map) {
-                final product = Map<String, dynamic>.from(value);
-                final plan = product["PLAN"] ?? "";
-                final productName = product["NAME"] ?? "";
-                final category = product["CATEGORY"] ?? "";
-
-                if (category == "Accessories" &&
-                    plan == "Facility" &&
-                    agreementType != "LOST") {
-                  return;
-                }
-                existingProducts.add({
-                  'productName': "$productName(Lost)",
-                  'category': product["CATEGORY"] ?? "",
-                  'price': plan == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble(),
-                  'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                  'agreementType': "LOST",
-                  'plan': plan,
-                  'productId': product["PRODUCT_ID"] ?? "",
-                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                  'imageUrl': product["IMAGE_URL"] ?? "",
-                });
-              }
-            });
-          }
-
-          continue;
-        }
-
-        // ---- LOST + APPROVED credit customer ----
-        if (agreementType == "LOST" &&
-            data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
-          List<Map<String, dynamic>> productsList = [];
-
-          if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-            final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-            final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-            if (totalQty > 0) {
-              productsList.add({
-                'productName': "Five Gallon Bottle(Lost)",
-                'category': "Five Gallon Bottle(Lost)",
-                'price': 0.0,
-                'qty': totalQty.toDouble(),
-                'agreementType': "LOST",
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-          }
-
-          final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
-
-          productsMap.forEach((key, value) {
-            if (value is Map) {
-              final product = Map<String, dynamic>.from(value);
-              final productName = product["NAME"] ?? "";
-              final plan = product["PLAN"] ?? "";
-              final category = product["CATEGORY"] ?? "";
-
-              if (category == "Accessories" && plan == "Facility") {
-                return;
-              }
-              productsList.add({
-                'productName': "$productName(Lost)",
-                'category': product["CATEGORY"] ?? "",
-                'price': (product["PRICE"] ?? 0).toDouble(),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': "LOST",
-                'plan': product["PLAN"] ?? "",
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-            }
-          });
-
-          customersByCashReceivedList.add({
-            'customer name': data["CUSTOMER_NAME"] ?? "",
-            'customer phone': data["CUSTOMER_PHONE"] ?? "",
-            'customer id': data["CUSTOMER_ID"] ?? "",
-            'route': data["ROUTE_NUMBER"] ?? "",
-            'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'by card': 0.0,
-            'by coupon': 0.0,
-            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
-                (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
-                (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-            'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
-            'products': productsList,
-          });
-
-          continue;
-        }
-
-        // ---- LOST + NOT approved credit customer ----
-        if (agreementType == "LOST" &&
-            data["APPROVED_CREDIT_CUSTOMER"] != "APPROVED") {
-          final customerId = data["CUSTOMER_ID"] ?? "";
-          bool alreadyExists = customersByCashReceivedList
-              .any((item) => item['customer id'] == customerId);
-
-          if (alreadyExists) {
-            print("Duplicate removed: $customerId");
-            continue;
-          }
-
-          List<Map<String, dynamic>> productsList = [];
-
-          if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-            final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-            final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-            if (totalQty > 0) {
-              productsList.add({
-                'productName': "Five Gallon Bottle(Lost)",
-                'category': "Five Gallon Bottle(Lost)",
-                'price': 0.0,
-                'qty': totalQty.toDouble(),
-                'agreementType': "LOST",
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-          }
-
-          final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
-
-          productsMap.forEach((key, value) {
-            if (value is Map) {
-              final product = Map<String, dynamic>.from(value);
-              final plan = product["PLAN"] ?? "";
-              final category = product["CATEGORY"] ?? "";
-
-              if (category == "Accessories" && plan == "Facility") {
-                return;
-              }
-              productsList.add({
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': 0.0,
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': "LOST",
-                'plan': product["PLAN"] ?? "",
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-            }
-          });
-
-          customersByCashReceivedList.add({
-            'customer name': data["CUSTOMER_NAME"] ?? "",
-            'customer phone': data["CUSTOMER_PHONE"] ?? "",
-            'customer id': data["CUSTOMER_ID"] ?? "",
-            'route': data["ROUTE_NUMBER"] ?? "",
-            'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'by card': 0.0,
-            'by coupon': 0.0,
-            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
-                (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
-                (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-            'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
-            'products': productsList,
-          });
-
-          continue;
-        }
-
-        // ---- RETURN ----
-        if (agreementType == "RETURN") {
-          final customerId = data["CUSTOMER_ID"] ?? "";
-          bool alreadyExists = customersByCashReceivedList
-              .any((item) => item['customer id'] == customerId);
-          if (alreadyExists) {
-            print("RETURN skipped for duplicate customer: $customerId");
-            continue;
-          }
-          if ((data["TOTAL_PRICE"] ?? 0).toDouble() == 0) {
-            continue;
-          }
-          List<Map<String, dynamic>> productsList = [];
-
-          if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-            final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-            final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-            if (depositCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Deposit",
-                'category': "Five Gallon Deposit",
-                'price': -20.0,
-                'qty': depositCount.toDouble(),
-                'agreementType': "RETURN",
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-          }
-
-          final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
-
-          productsMap.forEach((key, value) {
-            if (value is Map) {
-              final product = Map<String, dynamic>.from(value);
-              final plan = product["PLAN"] ?? "";
-              final category = product["CATEGORY"] ?? "";
-
-              if (category == "Accessories" && plan == "Facility") {
-                return;
-              }
-              productsList.add({
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': plan == "Deposit"
-                    ? -20.0
-                    : -(product["PRICE"] ?? 0).toDouble(),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': "RETURN",
-                'plan': plan,
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-            }
-          });
-
-          final totalPrice = -(data["TOTAL_PRICE"] ?? 0).toDouble();
-
-          customersByCashReceivedList.add({
-            'customer name': data["CUSTOMER_NAME"] ?? "",
-            'customer phone': data["CUSTOMER_PHONE"] ?? "",
-            'customer id': data["CUSTOMER_ID"] ?? "",
-            'route': data["ROUTE_NUMBER"] ?? "",
-            'by cash': totalPrice,
-            'by card': 0.0,
-            'by coupon': 0.0,
-            'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
-                (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-            'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
-                (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-            'totalAmount': totalPrice,
-            'time': data["ADDED_BY_DATE"] != null
-                ? data["ADDED_BY_DATE"].toDate()
-                : DateTime.now(),
-            'products': productsList,
-          });
-
-          continue;
-        }
-
-        // ---- VALID SERVICE FILTER (CANCEL only at this point) ----
-        bool isValidService = agreementType == "CANCEL" ||
-            (agreementType == "LOST" && isCancelled && isLost);
-        if (!isValidService) continue;
-
-        List<Map<String, dynamic>> productsList = [];
-
-        // ---------------- FOC ----------------
-        if (data.containsKey("FOC_BOTTLES")) {
-          final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-          if (foc > 0) {
-            productsList.add({
-              'productName': "FOC Bottle",
-              'category': "FOC Bottle",
-              'price': 0.0,
-              'qty': foc,
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-
-        // ---------------- FIVE GALLON ----------------
-        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-
-          final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-          final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-          final facilityCount = (fg["FACILITY"] ?? 0).toInt();
-          final mainQty = totalQty - depositCount;
-
-          if (agreementType == "LOST") {
-            if (depositCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Deposit(Lost)",
-                'category': "Five Gallon Deposit(Lost)",
-                'price': 0.0,
-                'qty': depositCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-            if (mainQty > 0) {
-              productsList.add({
-                'productName': "Five Gallon Bottle(Lost)",
-                'category': "Five Gallon Bottle(Lost)",
-                'price': 0.0,
-                'qty': totalQty.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-          }
-
-          if (agreementType == "CANCEL") {
-            if (depositCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon Deposit(cancel)",
-                'category': "Five Gallon Deposit(cancel)",
-                'price': -20.0,
-                'qty': depositCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-            if (facilityCount > 0) {
-              productsList.add({
-                'productName': "Five Gallon(cancel)",
-                'category': "Five Gallon(cancel)",
-                'price': 0.0,
-                'qty': facilityCount.toDouble(),
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-            final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-            final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-            if (filled > 0) {
-              productsList.add({
-                'productName': "Water",
-                'category': "Water",
-                'price': price,
-                'qty': filled,
-                'agreementType': agreementType,
-                'plan': "",
-                'productId': "",
-                'returnProductId': "",
-                'imageUrl': "",
-              });
-            }
-          }
-        }
-
-        final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
-
-        productsMap.forEach((key, value) {
-          if (value is Map) {
-            final product = Map<String, dynamic>.from(value);
-            final plan = product["PLAN"] ?? "";
-            final productName = product["NAME"] ?? "";
-            final category = product["CATEGORY"] ?? "";
-
-            if (category == "Accessories" &&
-                plan == "Facility" &&
-                agreementType != "CANCEL") {
-              return;
-            }
-            final displayName = agreementType == "CANCEL"
-                ? "$productName(cancel)"
-                : agreementType == "LOST"
-                    ? "$productName(Lost)"
-                    : productName;
-
-            final qty = (product["QUANTITY"] ?? 0).toDouble();
-            if (agreementType == "CANCEL" && qty <= 0) return;
-
-            productsList.add({
-              'productName': displayName,
-              'category': product["CATEGORY"] ?? "",
-              'price': agreementType == "LOST"
-                  ? (plan == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
-                  : (plan == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
-              'qty': qty,
-              'agreementType': product["AGREEMENT_TYPE"] ?? "",
-              'plan': plan,
-              'productId': product["PRODUCT_ID"] ?? "",
-              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-              'imageUrl': product["IMAGE_URL"] ?? "",
-            });
-          }
-        });
-
-        // ================= COUPON HANDLING =================
-        double totalCouponAmount = 0;
-        List<Map<String, dynamic>> couponDetails = [];
-
-        if (data["COUPON_DETAILS"] != null && data["COUPON_DETAILS"] is List) {
-          final List<dynamic> couponList =
-              List<dynamic>.from(data["COUPON_DETAILS"]);
-
-          for (var entry in couponList) {
-            if (entry is! Map) continue;
-
-            final coupon = Map<String, dynamic>.from(entry);
-
-            final String couponName =
-                (coupon["coupon_name"] ?? "").toString().trim();
-
-            final int redeemedCount = (coupon["redeemed_count"] ?? 0) as int;
-
-            final double leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
-
-            final double totalAmount = (coupon["total_amount"] ?? 0).toDouble();
-
-            if (redeemedCount <= 0) continue;
-
-            totalCouponAmount += totalAmount;
-
-            couponDetails.add({
-              "couponName": couponName,
-              "quantity": redeemedCount.toDouble(),
-              "unitPrice": leafPrice,
-              "amount": totalAmount,
-            });
-          }
-        }
-
-        // ================= ATTACH COUPON TO WATER =================
-        for (var product in productsList) {
-          if (product['productName'] == "Water") {
-            product['couponAmount'] = totalCouponAmount;
-            product['couponDetails'] = couponDetails;
-            product['cashAmount'] = (data["CASH"] ?? 0).toDouble();
-            product['cardAmount'] = (data["CARD"] ?? 0).toDouble();
-          }
-        }
-
-        // ================= ADD CUSTOMER =================
-        customersByCashReceivedList.add({
-          'customer name': data["CUSTOMER_NAME"] ?? "",
-          'customer phone': data["CUSTOMER_PHONE"] ?? "",
-          'customer id': data["CUSTOMER_ID"] ?? "",
-          'route': data["ROUTE_NUMBER"] ?? "",
-          'by cash': (data["CASH"] ?? 0).toDouble(),
-          'by card': (data["CARD"] ?? 0).toDouble(),
-          'by coupon': 0.0,
-          // 'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'totalAmount': agreementType == "CANCEL"
-              ? 0.0
-              : (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
-          'products': productsList,
-        });
-      }
-      notifyListeners();
+    } on http.ClientException catch (e) {
+      debugPrint("Network error fetching customersByCashReceived: $e");
+    } on FormatException catch (e) {
+      debugPrint("JSON parsing error fetching customersByCashReceived: $e");
     } catch (e, stack) {
-      print("Error fetchCustomersByCashReceivedForHC: $e");
-      print(stack);
+      debugPrint("Error fetchCustomersByCashReceivedForCashier: $e");
+      debugPrint("$stack");
     }
   }
 
@@ -5243,14 +5336,104 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> fetchDepositReturnsCashier(
+  //     String regionId, String routeNumber, BuildContext context)
+  // async {
+  //   depositReturnList.clear();
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? cashierId = prefs.getString("userId");
+  //   final dateProvider =
+  //       Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+  //   final start = dateProvider.startDateForRegionSalesReport;
+  //   final end = dateProvider.endDateForRegionSalesReport;
+  //
+  //   if (start == null || end == null) {
+  //     print("Date range not selected");
+  //     return;
+  //   }
+  //
+  //   DateTime startDate = DateTime(start.year, start.month, start.day);
+  //
+  //   DateTime endDate = DateTime(
+  //     end.year,
+  //     end.month,
+  //     end.day,
+  //     23,
+  //     59,
+  //     59,
+  //     999,
+  //   );
+  //   final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+  //   final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+  //
+  //   try {
+  //     var snapshotQuery = await db
+  //         .collection("SERVICE_AGREEMENTS")
+  //         // .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+  //         .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]);
+  //     // .where("RETURN_AMOUNT", isLessThan: 0)
+  //     // .get();
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       snapshotQuery =
+  //           snapshotQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final snapshot = await snapshotQuery.get();
+  //
+  //     totalDepositReturnAmount = 0;
+  //     totalDepositReturnCount = snapshot.docs.length;
+  //
+  //     for (var doc in snapshot.docs) {
+  //       final data = doc.data();
+  //       // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+  //       double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
+  //       totalDepositReturnAmount += amount;
+  //       int bottleCount = 0;
+  //
+  //       if (data["FIVE_GALLON_BOTTLE"] != null &&
+  //           data["FIVE_GALLON_BOTTLE"] is Map) {
+  //         bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+  //       } else {
+  //         bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+  //       }
+  //
+  //       depositReturnList.add({
+  //         'customer name': data["CUSTOMER_NAME"] ?? "",
+  //         'route': data["ROUTE_NUMBER"] ?? "",
+  //         'customer phone': data["CUSTOMER_PHONE"] ?? "",
+  //         'customer id': data["CUSTOMER_ID"] ?? "",
+  //         'totalAmount': amount,
+  //         'time': data["ADDED_BY_DATE"] != null
+  //             ? DateTime.parse(data["ADDED_BY_DATE"].toString())
+  //             : DateTime.now(),
+  //         'payment_type': data["PAYMENT_TYPE"] ?? [],
+  //         'product_count': bottleCount,
+  //       });
+  //     }
+  //     notifyListeners();
+  //     debugPrint("Listeners notified, function completed");
+  //   } catch (e) {
+  //     debugPrint("Error fetching deposit returns: $e");
+  //   }
+  // }
+/// backend fucntion
   Future<void> fetchDepositReturnsCashier(
-      String regionId, String routeNumber, BuildContext context)
-  async {
+      String regionId, String routeNumber, BuildContext context) async {
     depositReturnList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
+
+    if (cashierId == null) {
+      print("Error: Cashier ID not found in SharedPreferences");
+      return;
+    }
+
     final dateProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
     final start = dateProvider.startDateForRegionSalesReport;
     final end = dateProvider.endDateForRegionSalesReport;
 
@@ -5259,72 +5442,74 @@ class CashierProvider with ChangeNotifier {
       return;
     }
 
-    DateTime startDate = DateTime(start.year, start.month, start.day);
+    // Format dates to ISO strings for API request
+    String startStr = start.toIso8601String();
+    String endStr = end.toIso8601String();
 
-    DateTime endDate = DateTime(
-      end.year,
-      end.month,
-      end.day,
-      23,
-      59,
-      59,
-      999,
+    final uri = Uri.parse("$backendUrl/api/deposit-returns-cashier").replace(
+      queryParameters: {
+        "regionId": regionId,
+        "routeNumber": routeNumber,
+        "startDate": startStr,
+        "endDate": endStr,
+        "cashierId": cashierId,
+      },
     );
-    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
     try {
-      var snapshotQuery = await db
-          .collection("SERVICE_AGREEMENTS")
-          // .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]);
-      // .where("RETURN_AMOUNT", isLessThan: 0)
-      // .get();
+      print("Requesting deposit returns API: $uri");
+      final response = await http.get(uri);
 
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        snapshotQuery =
-            snapshotQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded != null && decoded['success'] == true) {
+          final Map<String, dynamic> dataMap = decoded['data'] ?? {};
 
-      final snapshot = await snapshotQuery.get();
+          totalDepositReturnAmount = (dataMap['totalDepositReturnAmount'] ?? 0.0).toDouble();
+          totalDepositReturnCount = dataMap['totalDepositReturnCount'] ?? 0;
 
-      totalDepositReturnAmount = 0;
-      totalDepositReturnCount = snapshot.docs.length;
+          final List<dynamic> rawReportList = dataMap['depositReturnList'] ?? [];
+          List<Map<String, dynamic>> parsedList = [];
 
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
-        // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
-        double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-        totalDepositReturnAmount += amount;
-        int bottleCount = 0;
+          for (var item in rawReportList) {
+            if (item is Map) {
+              final Map<String, dynamic> rawDoc = Map<String, dynamic>.from(item);
 
-        if (data["FIVE_GALLON_BOTTLE"] != null &&
-            data["FIVE_GALLON_BOTTLE"] is Map) {
-          bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+              DateTime timeVal = DateTime.now();
+              if (rawDoc['time'] != null) {
+                try {
+                  timeVal = DateTime.parse(rawDoc['time'].toString());
+                } catch (e) {
+                  print("Error parsing depositReturn time: ${rawDoc['time']}, error: $e");
+                }
+              }
+
+              parsedList.add({
+                'customer name': rawDoc['customer name'] ?? '',
+                'route': rawDoc['route'] ?? '',
+                'customer phone': rawDoc['customer phone'] ?? '',
+                'customer id': rawDoc['customer id'] ?? '',
+                'totalAmount': (rawDoc['totalAmount'] ?? 0.0).toDouble(),
+                'time': timeVal,
+                'payment_type': rawDoc['payment_type'] ?? [],
+                'product_count': rawDoc['product_count'] ?? 0,
+              });
+            }
+          }
+
+          depositReturnList = parsedList;
         } else {
-          bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+          print("API returned success: false or empty response");
         }
-
-        depositReturnList.add({
-          'customer name': data["CUSTOMER_NAME"] ?? "",
-          'route': data["ROUTE_NUMBER"] ?? "",
-          'customer phone': data["CUSTOMER_PHONE"] ?? "",
-          'customer id': data["CUSTOMER_ID"] ?? "",
-          'totalAmount': amount,
-          'time': data["ADDED_BY_DATE"] != null
-              ? DateTime.parse(data["ADDED_BY_DATE"].toString())
-              : DateTime.now(),
-          'payment_type': data["PAYMENT_TYPE"] ?? [],
-          'product_count': bottleCount,
-        });
+      } else {
+        print("API Error: Received status code ${response.statusCode}");
       }
+
       notifyListeners();
       debugPrint("Listeners notified, function completed");
-    } catch (e) {
+    } catch (e, st) {
       debugPrint("Error fetching deposit returns: $e");
+      debugPrint("Stacktrace: $st");
     }
   }
 
@@ -14863,193 +15048,291 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     }
   }
 
+  // Future<void> fetchCustomersCreditDashForCashier(String regionId,
+  //     String routeNumber, DateTime startDate, DateTime endDate) async {
+  //   customersCreditList.clear();
+  //   totalSalesByCreditAmount = 0;
+  //   totalCreditCount = 0;
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? cashierId = prefs.getString("userId");
+  //   final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+  //   final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+  //   try {
+  //     // 🔹 Get total count first
+  //     var countQuery = db
+  //         .collection("BILLS")
+  //         // .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+  //         .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final countSnapshot = await countQuery.count().get();
+  //
+  //     totalCreditCount = countSnapshot.count ?? 0;
+  //
+  //     // 🔹 Fetch actual bills
+  //     var billQuery = db
+  //         .collection("BILLS")
+  //         // .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+  //         .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+  //         .orderBy('ADDED_BY_DATE', descending: true);
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       billQuery = billQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final billsSnapshot = await billQuery.get();
+  //
+  //     for (var doc in billsSnapshot.docs) {
+  //       final data = doc.data();
+  //
+  //       // 🔹 Parse GRAND_TOTAL safely
+  //       final grandTotal = data["GRAND_TOTAL"];
+  //       double grandTotalAmount = 0;
+  //       if (grandTotal is int) {
+  //         grandTotalAmount = grandTotal.toDouble();
+  //       } else if (grandTotal is double) {
+  //         grandTotalAmount = grandTotal;
+  //       } else if (grandTotal is String) {
+  //         grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+  //       }
+  //
+  //       totalSalesByCreditAmount += grandTotalAmount;
+  //
+  //       // 🔹 Parse PRODUCTS (same logic as SalesReportModelForSe)
+  //       List<Map<String, dynamic>> productsList = [];
+  //       if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+  //         int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+  //         if (fiveGallon > 0) {
+  //           productsList.add({
+  //             'productName': 'Water',
+  //             'category': 'Water',
+  //             'price': data['CUSTOMER_PRICE'] ?? 6.5,
+  //             'qty': fiveGallon.toDouble(),
+  //             'agreementType': '',
+  //             'plan': '',
+  //             'productId': '',
+  //             'returnProductId': '',
+  //             'imageUrl': '',
+  //           });
+  //         }
+  //       }
+  //       if (data.containsKey("FOC_BOTTLES")) {
+  //         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+  //         if (foc > 0) {
+  //           productsList.add({
+  //             'productName': "FOC Bottle",
+  //             'category': "FOC Bottle",
+  //             'price': 0.0,
+  //             'qty': foc,
+  //             'agreementType': '',
+  //             'plan': "",
+  //             'productId': "",
+  //             'returnProductId': "",
+  //             'imageUrl': "",
+  //           });
+  //         }
+  //       }
+  //
+  //       if (data.containsKey("M_FOC_BOTTLES")) {
+  //         final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+  //         if (mfoc > 0) {
+  //           productsList.add({
+  //             'productName': "M-FOC Bottle",
+  //             'category': "M-FOC Bottle",
+  //             'price': 0.0,
+  //             'qty': mfoc,
+  //             'agreementType': '',
+  //             'plan': "",
+  //             'productId': "",
+  //             'returnProductId': "",
+  //             'imageUrl': "",
+  //           });
+  //         }
+  //       }
+  //       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
+  //         final Map<String, dynamic> productsMap =
+  //             (data["PRODUCTS"] is Map<String, dynamic>)
+  //                 ? Map<String, dynamic>.from(data["PRODUCTS"])
+  //                 : {};
+  //
+  //         productsMap.forEach((key, value) {
+  //           if (value is Map) {
+  //             final product = Map<String, dynamic>.from(value);
+  //             double productPrice = (product["PRICE"] ?? 0).toDouble();
+  //             String plan = product["PLAN"] ?? "";
+  //
+  //             if (plan.toLowerCase() == "facility") {
+  //               productPrice = 0.0;
+  //             }
+  //             productsList.add({
+  //               'productName': product["NAME"] ?? "",
+  //               'category': product["CATEGORY"] ?? "",
+  //               'price': productPrice,
+  //               'qty': (product["QUANTITY"] ?? 0).toDouble(),
+  //               'agreementType': product["AGREEMENT_TYPE"] ?? "",
+  //               'plan': product["PLAN"] ?? "",
+  //               'productId': product["PRODUCT_ID"] ?? "",
+  //               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+  //               'imageUrl': product["IMAGE_URL"] ?? "",
+  //             });
+  //           }
+  //         });
+  //       }
+  //
+  //       if (data.containsKey("COUPON_DATA") && data["COUPON_DATA"] is Map) {
+  //         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+  //
+  //         couponMap.forEach((key, value) {
+  //           if (value is Map) {
+  //             final coupon = Map<String, dynamic>.from(value);
+  //
+  //             productsList.add({
+  //               'productName': coupon["NAME"] ?? key,
+  //               'category': "Coupon",
+  //               'price': (coupon["PRICE"] ?? 0).toDouble(),
+  //               'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
+  //               'agreementType': "",
+  //               'plan': "",
+  //               'productId': coupon["COUPON_ID"] ?? "",
+  //               'returnProductId': "",
+  //               'imageUrl': coupon["IMAGE_URL"] ?? "",
+  //             });
+  //           }
+  //         });
+  //       }
+  //
+  //       // 🔹 Add record to list
+  //       customersCreditList.add({
+  //         'customer name': data["CUSTOMER_NAME"] ?? "",
+  //         'route': data["ROUTE_NUMBER"] ?? "",
+  //         'customer phone': data["CUSTOMER_PHONE"] ?? "",
+  //         'customer id': data["CUSTOMER_ID"] ?? "",
+  //         'by cash': data["CASH"] ?? 0,
+  //         'by card': data["CARD"] ?? 0,
+  //         'totalAmount': grandTotalAmount,
+  //         'time': data["ADDED_BY_DATE"] ??'',
+  //         'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
+  //         'products': productsList, // ✅ Added full products list
+  //       });
+  //     }
+  //
+  //     notifyListeners();
+  //
+  //     print("✅ Total credit sales: $totalSalesByCreditAmount");
+  //     print(
+  //         "✅ ${customersCreditList.length} customers found for region $regionId");
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error fetching credit customers: $e\n$st");
+  //   }
+  // }
+/// backend function
   Future<void> fetchCustomersCreditDashForCashier(String regionId,
       String routeNumber, DateTime startDate, DateTime endDate) async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
+
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
-    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+    if (cashierId == null) {
+      print("Error: Cashier ID not found in SharedPreferences");
+      return;
+    }
+
+    // Format dates to ISO strings for API request
+    String startStr = startDate.toIso8601String();
+    String endStr = endDate.toIso8601String();
+
+    final uri = Uri.parse("$backendUrl/api/customers-credit-dash-cashier").replace(
+      queryParameters: {
+        "regionId": regionId,
+        "routeNumber": routeNumber,
+        "startDate": startStr,
+        "endDate": endStr,
+        "cashierId": cashierId,
+      },
+    );
+
     try {
-      // 🔹 Get total count first
-      var countQuery = db
-          .collection("BILLS")
-          // .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      print("Requesting credit dashboard API: $uri");
+      final response = await http.get(uri);
 
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded != null && decoded['success'] == true) {
+          final Map<String, dynamic> dataMap = decoded['data'] ?? {};
 
-      final countSnapshot = await countQuery.count().get();
+          totalSalesByCreditAmount = (dataMap['totalSalesByCreditAmount'] ?? 0.0).toDouble();
+          totalCreditCount = dataMap['totalCreditCount'] ?? 0;
 
-      totalCreditCount = countSnapshot.count ?? 0;
+          final List<dynamic> rawReportList = dataMap['customersCreditList'] ?? [];
+          List<Map<String, dynamic>> parsedList = [];
 
-      // 🔹 Fetch actual bills
-      var billQuery = db
-          .collection("BILLS")
-          // .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
-          .orderBy('ADDED_BY_DATE', descending: true);
+          for (var item in rawReportList) {
+            if (item is Map) {
+              final Map<String, dynamic> rawDoc = Map<String, dynamic>.from(item);
 
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        billQuery = billQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
-
-      final billsSnapshot = await billQuery.get();
-
-      for (var doc in billsSnapshot.docs) {
-        final data = doc.data();
-
-        // 🔹 Parse GRAND_TOTAL safely
-        final grandTotal = data["GRAND_TOTAL"];
-        double grandTotalAmount = 0;
-        if (grandTotal is int) {
-          grandTotalAmount = grandTotal.toDouble();
-        } else if (grandTotal is double) {
-          grandTotalAmount = grandTotal;
-        } else if (grandTotal is String) {
-          grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
-        }
-
-        totalSalesByCreditAmount += grandTotalAmount;
-
-        // 🔹 Parse PRODUCTS (same logic as SalesReportModelForSe)
-        List<Map<String, dynamic>> productsList = [];
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-          if (fiveGallon > 0) {
-            productsList.add({
-              'productName': 'Water',
-              'category': 'Water',
-              'price': data['CUSTOMER_PRICE'] ?? 6.5,
-              'qty': fiveGallon.toDouble(),
-              'agreementType': '',
-              'plan': '',
-              'productId': '',
-              'returnProductId': '',
-              'imageUrl': '',
-            });
-          }
-        }
-        if (data.containsKey("FOC_BOTTLES")) {
-          final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-          if (foc > 0) {
-            productsList.add({
-              'productName': "FOC Bottle",
-              'category': "FOC Bottle",
-              'price': 0.0,
-              'qty': foc,
-              'agreementType': '',
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-
-        if (data.containsKey("M_FOC_BOTTLES")) {
-          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-          if (mfoc > 0) {
-            productsList.add({
-              'productName': "M-FOC Bottle",
-              'category': "M-FOC Bottle",
-              'price': 0.0,
-              'qty': mfoc,
-              'agreementType': '',
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-        if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
-          final Map<String, dynamic> productsMap =
-              (data["PRODUCTS"] is Map<String, dynamic>)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
-
-          productsMap.forEach((key, value) {
-            if (value is Map) {
-              final product = Map<String, dynamic>.from(value);
-              double productPrice = (product["PRICE"] ?? 0).toDouble();
-              String plan = product["PLAN"] ?? "";
-
-              if (plan.toLowerCase() == "facility") {
-                productPrice = 0.0;
+              // Parse products list
+              final List<dynamic> rawProducts = rawDoc['products'] ?? [];
+              List<Map<String, dynamic>> productsList = [];
+              for (var rawProd in rawProducts) {
+                if (rawProd is Map) {
+                  final Map<String, dynamic> prodMap = Map<String, dynamic>.from(rawProd);
+                  productsList.add({
+                    'productName': prodMap['productName'] ?? '',
+                    'category': prodMap['category'] ?? '',
+                    'price': (prodMap['price'] ?? 0).toDouble(),
+                    'qty': (prodMap['qty'] ?? 0).toDouble(),
+                    'agreementType': prodMap['agreementType'] ?? '',
+                    'plan': prodMap['plan'] ?? '',
+                    'productId': prodMap['productId'] ?? '',
+                    'returnProductId': prodMap['returnProductId'] ?? '',
+                    'imageUrl': prodMap['imageUrl'] ?? '',
+                  });
+                }
               }
-              productsList.add({
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': productPrice,
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': product["PLAN"] ?? "",
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
+
+              parsedList.add({
+                'customer name': rawDoc['customer name'] ?? '',
+                'route': rawDoc['route'] ?? '',
+                'customer phone': rawDoc['customer phone'] ?? '',
+                'customer id': rawDoc['customer id'] ?? '',
+                'by cash': rawDoc['by cash'] ?? 0,
+                'by card': rawDoc['by card'] ?? 0,
+                'totalAmount': (rawDoc['totalAmount'] ?? 0.0).toDouble(),
+                'time': rawDoc['time'] ?? '',
+                'taxCategory': rawDoc['taxCategory'] ?? 'INCLUDING',
+                'products': productsList,
               });
             }
-          });
+          }
+
+          customersCreditList = parsedList;
+        } else {
+          print("API returned success: false or empty response");
         }
-
-        if (data.containsKey("COUPON_DATA") && data["COUPON_DATA"] is Map) {
-          final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
-
-          couponMap.forEach((key, value) {
-            if (value is Map) {
-              final coupon = Map<String, dynamic>.from(value);
-
-              productsList.add({
-                'productName': coupon["NAME"] ?? key,
-                'category': "Coupon",
-                'price': (coupon["PRICE"] ?? 0).toDouble(),
-                'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': "",
-                'plan': "",
-                'productId': coupon["COUPON_ID"] ?? "",
-                'returnProductId': "",
-                'imageUrl': coupon["IMAGE_URL"] ?? "",
-              });
-            }
-          });
-        }
-
-        // 🔹 Add record to list
-        customersCreditList.add({
-          'customer name': data["CUSTOMER_NAME"] ?? "",
-          'route': data["ROUTE_NUMBER"] ?? "",
-          'customer phone': data["CUSTOMER_PHONE"] ?? "",
-          'customer id': data["CUSTOMER_ID"] ?? "",
-          'by cash': data["CASH"] ?? 0,
-          'by card': data["CARD"] ?? 0,
-          'totalAmount': grandTotalAmount,
-          'time': data["ADDED_BY_DATE"] ??'',
-          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
-          'products': productsList, // ✅ Added full products list
-        });
+      } else {
+        print("API Error: Received status code ${response.statusCode}");
       }
-
-      notifyListeners();
-
-      print("✅ Total credit sales: $totalSalesByCreditAmount");
-      print(
-          "✅ ${customersCreditList.length} customers found for region $regionId");
     } catch (e, st) {
       debugPrint("❌ Error fetching credit customers: $e\n$st");
     }
+
+    print("✅ Total credit sales: $totalSalesByCreditAmount");
+    print("✅ ${customersCreditList.length} customers found for region $regionId");
+    notifyListeners();
   }
 
   /// fetch coupons
@@ -15409,126 +15692,196 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     }
   }
 
+  // Future<void> fetchCouponBookSalesForCashier(
+  //   String regionId,
+  //   String routeNumber,
+  //   DateTime startDate,
+  //   DateTime endDate,
+  // ) async {
+  //   isLoadingCouponBookSales = true;
+  //   notifyListeners();
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? cashierId = prefs.getString("userId");
+  //
+  //     final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+  //     final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+  //
+  //     var countQuery = db
+  //         .collection("BILLS")
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+  //         //     .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("COUPON_AMOUNT", isGreaterThan: 0)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final countSnapshot = await countQuery.count().get();
+  //
+  //     var amountQuery = db
+  //         .collection("BILLS")
+  //         // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+  //         //     .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("COUPON_AMOUNT", isGreaterThan: 0)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       amountQuery = amountQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final amountSnapshot =
+  //         await amountQuery.aggregate(sum('COUPON_AMOUNT')).get();
+  //
+  //     var listQuery = db
+  //         .collection("BILLS")
+  //         // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+  //         //     .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .where("COUPON_AMOUNT", isGreaterThan: 0)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       listQuery = listQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final listSnapshot = await listQuery.get();
+  //
+  //     totalCouponBookSaleCount = countSnapshot.count ?? 0;
+  //
+  //     couponBookSaleReportList.clear();
+  //     couponBookSaleReportList = listSnapshot.docs
+  //         .map((doc) => SalesReportModelForSe.fromMap(doc.data()))
+  //         .toList();
+  //
+  //     couponBookSaleReportList.sort((a, b) => b.saleDate.compareTo(a.saleDate));
+  //
+  //     // Calculate VAT-inclusive total amount
+  //     double totalAmountWithVat = 0.0;
+  //     if (couponBookSaleReportList.isNotEmpty) {
+  //       for (final report in couponBookSaleReportList) {
+  //         // Use couponAmountBook directly if available, otherwise calculate from couponData
+  //         double itemAmount = report.couponAmountBook;
+  //
+  //         if (itemAmount == 0 && report.couponData.isNotEmpty) {
+  //           // Fallback: calculate from couponData
+  //           final couponMap = Map<String, dynamic>.from(report.couponData);
+  //           double couponSubtotal = 0;
+  //           for (final entry in couponMap.entries) {
+  //             final couponData = Map<String, dynamic>.from(entry.value);
+  //             final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+  //             final price = (couponData['PRICE'] ?? 0).toDouble();
+  //             couponSubtotal += quantity * price;
+  //           }
+  //           itemAmount = couponSubtotal;
+  //         }
+  //
+  //         final String taxCategory =
+  //             (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+  //                 .toUpperCase();
+  //         final bool isExcluding = taxCategory == 'EXCLUDING';
+  //         final double vatAmount = report.vatAmount;
+  //
+  //         if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+  //           totalAmountWithVat += itemAmount + vatAmount;
+  //         } else {
+  //           totalAmountWithVat += itemAmount;
+  //         }
+  //       }
+  //     }
+  //
+  //     // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
+  //     // Note: Aggregate doesn't include VAT, but it's better than 0 when list is empty
+  //     if (couponBookSaleReportList.isNotEmpty && totalAmountWithVat > 0) {
+  //       totalCouponBookSaleAmount = totalAmountWithVat;
+  //     } else {
+  //       // Fallback to aggregate (without VAT) when list is empty
+  //       totalCouponBookSaleAmount = amountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+  //     }
+  //
+  //     print(
+  //         "couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
+  //     print("totalAmountWithVat: $totalAmountWithVat");
+  //     print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+  //   } finally {
+  //     isLoadingCouponBookSales = false;
+  //     notifyListeners();
+  //   }
+  // }
+/// backend fiction
   Future<void> fetchCouponBookSalesForCashier(
-    String regionId,
-    String routeNumber,
-    DateTime startDate,
-    DateTime endDate,
-  ) async {
+      String regionId,
+      String routeNumber,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
     isLoadingCouponBookSales = true;
     notifyListeners();
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? cashierId = prefs.getString("userId");
 
-      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
-
-      var countQuery = db
-          .collection("BILLS")
-          .where("STATUS", isEqualTo: "COMPLETED")
-          // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          //     .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
-
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      if (cashierId == null) {
+        print("Error: Cashier ID not found in SharedPreferences");
+        return;
       }
 
-      final countSnapshot = await countQuery.count().get();
+      // Format dates to ISO strings for API request
+      String startStr = startDate.toIso8601String();
+      String endStr = endDate.toIso8601String();
 
-      var amountQuery = db
-          .collection("BILLS")
-          // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          //     .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final uri = Uri.parse("$backendUrl/api/coupon-book-sales-cashier").replace(
+        queryParameters: {
+          "regionId": regionId,
+          "routeNumber": routeNumber,
+          "startDate": startStr,
+          "endDate": endStr,
+          "cashierId": cashierId,
+        },
+      );
 
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        amountQuery = amountQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
+      print("Requesting coupon book sales API: $uri");
+      final response = await http.get(uri);
 
-      final amountSnapshot =
-          await amountQuery.aggregate(sum('COUPON_AMOUNT')).get();
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded != null && decoded['success'] == true) {
+          final Map<String, dynamic> dataMap = decoded['data'] ?? {};
 
-      var listQuery = db
-          .collection("BILLS")
-          // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-          //     .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+          totalCouponBookSaleCount = dataMap['totalCouponBookSaleCount'] ?? 0;
+          totalCouponBookSaleAmount = (dataMap['totalCouponBookSaleAmount'] ?? 0.0).toDouble();
 
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        listQuery = listQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
+          final List<dynamic> rawReportList = dataMap['couponBookSaleReportList'] ?? [];
+          List<SalesReportModelForSe> parsedList = [];
 
-      final listSnapshot = await listQuery.get();
-
-      totalCouponBookSaleCount = countSnapshot.count ?? 0;
-
-      couponBookSaleReportList.clear();
-      couponBookSaleReportList = listSnapshot.docs
-          .map((doc) => SalesReportModelForSe.fromMap(doc.data()))
-          .toList();
-
-      couponBookSaleReportList.sort((a, b) => b.saleDate.compareTo(a.saleDate));
-
-      // Calculate VAT-inclusive total amount
-      double totalAmountWithVat = 0.0;
-      if (couponBookSaleReportList.isNotEmpty) {
-        for (final report in couponBookSaleReportList) {
-          // Use couponAmountBook directly if available, otherwise calculate from couponData
-          double itemAmount = report.couponAmountBook;
-
-          if (itemAmount == 0 && report.couponData.isNotEmpty) {
-            // Fallback: calculate from couponData
-            final couponMap = Map<String, dynamic>.from(report.couponData);
-            double couponSubtotal = 0;
-            for (final entry in couponMap.entries) {
-              final couponData = Map<String, dynamic>.from(entry.value);
-              final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
-              final price = (couponData['PRICE'] ?? 0).toDouble();
-              couponSubtotal += quantity * price;
+          for (var item in rawReportList) {
+            if (item is Map) {
+              final Map<String, dynamic> rawDoc = Map<String, dynamic>.from(item);
+              parsedList.add(SalesReportModelForSe.fromMap(rawDoc));
             }
-            itemAmount = couponSubtotal;
           }
 
-          final String taxCategory =
-              (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
-                  .toUpperCase();
-          final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = report.vatAmount;
+          couponBookSaleReportList = parsedList;
 
-          if (isExcluding && itemAmount > 0 && vatAmount > 0) {
-            totalAmountWithVat += itemAmount + vatAmount;
-          } else {
-            totalAmountWithVat += itemAmount;
-          }
+          print("couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
+          print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
+        } else {
+          print("API returned success: false or empty response");
         }
-      }
-
-      // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
-      // Note: Aggregate doesn't include VAT, but it's better than 0 when list is empty
-      if (couponBookSaleReportList.isNotEmpty && totalAmountWithVat > 0) {
-        totalCouponBookSaleAmount = totalAmountWithVat;
       } else {
-        // Fallback to aggregate (without VAT) when list is empty
-        totalCouponBookSaleAmount = amountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+        print("API Error: Received status code ${response.statusCode}");
       }
-
-      print(
-          "couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
-      print("totalAmountWithVat: $totalAmountWithVat");
-      print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
     } catch (e, st) {
       debugPrint("❌ Error fetching coupon book sales: $e\n$st");
     } finally {
@@ -17960,7 +18313,161 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       print("❌ FETCH COUPON REPORT ERROR: $e");
     }
   }
-
+  //
+  // Future<void> fetchCouponReportsByRouteCashier(
+  //     DateTime startOfDay,
+  //     DateTime endOfDay,
+  //     String regionID,
+  //     String routeNumber,
+  //     String from) async {
+  //   try {
+  //     print("fome$from");
+  //     print("regionId............$regionID");
+  //
+  //     couponLeafWiseReportMap.clear();
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? cashierId = prefs.getString("userId");
+  //
+  //     totalCouponQuantity = 0;
+  //     totalCouponPrice = 0.0;
+  //     totalUniqueCustomers = 0;
+  //
+  //     Set<String> uniqueCustomerPhones = {};
+  //
+  //     final startOfDayStr =
+  //         "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+  //
+  //     final endOfDayStr =
+  //         "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
+  //
+  //     var snapQuery;
+  //
+  //     if (from == 'CASHIER') {
+  //       snapQuery = FirebaseFirestore.instance
+  //           .collection("BILLS")
+  //           .where("SETTLED_BY", isEqualTo: cashierId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+  //           .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
+  //     } else if (from == 'sale') {
+  //       snapQuery = FirebaseFirestore.instance
+  //           .collection("BILLS")
+  //           .where("SETTLED_BY", isEqualTo: cashierId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+  //           .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
+  //     } else if (from == 'bmcash') {
+  //       snapQuery = FirebaseFirestore.instance
+  //           .collection("BILLS")
+  //           .where("SETTLED_BY", isEqualTo: cashierId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+  //           .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
+  //     } else {
+  //       snapQuery = FirebaseFirestore.instance
+  //           .collection("BILLS")
+  //           .where("SETTLED_BY", isEqualTo: cashierId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+  //           .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
+  //     }
+  //
+  //     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
+  //       snapQuery = snapQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+  //     }
+  //
+  //     final snap = await snapQuery.get();
+  //
+  //     for (var doc in snap.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       final String customerPhone =
+  //           (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+  //
+  //       final DateTime saleDate = data["ADDED_BY_DATE"] != null
+  //           ? (data["ADDED_BY_DATE"] is Timestamp
+  //               ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
+  //               : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ??
+  //                   DateTime.now())
+  //           : DateTime.now();
+  //
+  //       if (customerPhone.isNotEmpty) {
+  //         uniqueCustomerPhones.add(customerPhone);
+  //       }
+  //
+  //       // ✅ MULTI COUPON SUPPORT
+  //       final List<dynamic> couponDetailsList =
+  //           (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+  //
+  //       for (var couponEntry in couponDetailsList) {
+  //         final Map<String, dynamic> coupon =
+  //             couponEntry as Map<String, dynamic>;
+  //
+  //         final String couponId =
+  //             (coupon["coupon_id"]?.toString() ?? "").trim();
+  //
+  //         final String couponName =
+  //             (coupon["coupon_name"]?.toString() ?? "").trim();
+  //
+  //         final int redeemedCount = (coupon["redeemed_count"] ?? 0);
+  //
+  //         final double unitPrice = (coupon["leaf_price"] ?? 0).toDouble();
+  //
+  //         if (redeemedCount <= 0 || couponName.isEmpty) continue;
+  //
+  //         final double lineTotal = redeemedCount * unitPrice;
+  //
+  //         final billDetail = BillDetail(
+  //           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
+  //           customerPhone: customerPhone,
+  //           quantity: redeemedCount,
+  //           totalPrice: lineTotal,
+  //           time: saleDate,
+  //         );
+  //
+  //         final String key =
+  //             "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(4)}";
+  //
+  //         if (couponLeafWiseReportMap.containsKey(key)) {
+  //           final existing = couponLeafWiseReportMap[key]!;
+  //
+  //           couponLeafWiseReportMap[key] = CouponReportModelNew(
+  //             billId: existing.billId,
+  //             couponId: existing.couponId,
+  //             couponName: existing.couponName,
+  //             unitPrice: existing.unitPrice,
+  //             couponCount: existing.couponCount + redeemedCount,
+  //             totalPrice: existing.totalPrice + lineTotal,
+  //             saleDate: saleDate,
+  //             billDetails: [...existing.billDetails, billDetail],
+  //           );
+  //         } else {
+  //           couponLeafWiseReportMap[key] = CouponReportModelNew(
+  //             billId: data["BILL_ID"] ?? "",
+  //             couponId: couponId,
+  //             couponName: couponName,
+  //             unitPrice: unitPrice,
+  //             couponCount: redeemedCount,
+  //             totalPrice: lineTotal,
+  //             saleDate: saleDate,
+  //             billDetails: [billDetail],
+  //           );
+  //         }
+  //       }
+  //     }
+  //
+  //     // ✅ Totals
+  //     totalCouponQuantity = couponLeafWiseReportMap.values
+  //         .fold(0, (sum, item) => sum + item.couponCount);
+  //
+  //     totalCouponPrice = couponLeafWiseReportMap.values
+  //         .fold(0.0, (sum, item) => sum + item.totalPrice);
+  //
+  //     totalUniqueCustomers = uniqueCustomerPhones.length;
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("❌ FETCH COUPON REPORT ERROR: $e");
+  //   }
+  // }
+/// backend fucntion
   Future<void> fetchCouponReportsByRouteCashier(
       DateTime startOfDay,
       DateTime endOfDay,
@@ -17968,7 +18475,7 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       String routeNumber,
       String from) async {
     try {
-      print("fome$from");
+      print("from: $from");
       print("regionId............$regionID");
 
       couponLeafWiseReportMap.clear();
@@ -17976,142 +18483,109 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? cashierId = prefs.getString("userId");
 
+      if (cashierId == null) {
+        print("Error: Cashier ID not found in SharedPreferences");
+        return;
+      }
+
       totalCouponQuantity = 0;
       totalCouponPrice = 0.0;
       totalUniqueCustomers = 0;
 
-      Set<String> uniqueCustomerPhones = {};
+      // Format dates to ISO strings for API request
+      String startStr = startOfDay.toIso8601String();
+      String endStr = endOfDay.toIso8601String();
 
-      final startOfDayStr =
-          "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+      final uri = Uri.parse("$backendUrl/api/coupon-reports-by-route-cashier").replace(
+        queryParameters: {
+          "regionID": regionID,
+          "routeNumber": routeNumber,
+          "from": from,
+          "startDate": startStr,
+          "endDate": endStr,
+          "cashierId": cashierId,
+        },
+      );
 
-      final endOfDayStr =
-          "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
+      print("Requesting coupon reports API: $uri");
+      final response = await http.get(uri);
 
-      var snapQuery;
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded != null && decoded['success'] == true) {
+          final Map<String, dynamic> dataMap = decoded['data'] ?? {};
 
-      if (from == 'CASHIER') {
-        snapQuery = FirebaseFirestore.instance
-            .collection("BILLS")
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
-            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
-      } else if (from == 'sale') {
-        snapQuery = FirebaseFirestore.instance
-            .collection("BILLS")
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
-            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
-      } else if (from == 'bmcash') {
-        snapQuery = FirebaseFirestore.instance
-            .collection("BILLS")
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
-            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
+          totalCouponQuantity = dataMap['totalCouponQuantity'] ?? 0;
+          totalCouponPrice = (dataMap['totalCouponPrice'] ?? 0.0).toDouble();
+          totalUniqueCustomers = dataMap['totalUniqueCustomers'] ?? 0;
+
+          final Map<String, dynamic> rawReportMap = dataMap['couponLeafWiseReportMap'] ?? {};
+          Map<String, CouponReportModelNew> parsedMap = {};
+
+          rawReportMap.forEach((key, rawValue) {
+            if (rawValue is Map) {
+              final Map<String, dynamic> valMap = Map<String, dynamic>.from(rawValue);
+
+              // Parse billDetails list
+              final List<dynamic> rawDetails = valMap['billDetails'] ?? [];
+              List<BillDetail> detailsList = [];
+              for (var rawDetail in rawDetails) {
+                if (rawDetail is Map) {
+                  final Map<String, dynamic> detailMap = Map<String, dynamic>.from(rawDetail);
+
+                  DateTime timeVal = DateTime.now();
+                  if (detailMap['time'] != null) {
+                    try {
+                      timeVal = DateTime.parse(detailMap['time'].toString());
+                    } catch (e) {
+                      print("Error parsing billDetail time: ${detailMap['time']}, error: $e");
+                    }
+                  }
+
+                  detailsList.add(BillDetail(
+                    customerName: detailMap['customerName'] ?? 'Unknown',
+                    customerPhone: detailMap['customerPhone'] ?? '',
+                    quantity: detailMap['quantity'] ?? 0,
+                    totalPrice: (detailMap['totalPrice'] ?? 0.0).toDouble(),
+                    time: timeVal,
+                  ));
+                }
+              }
+
+              DateTime saleDateVal = DateTime.now();
+              if (valMap['saleDate'] != null) {
+                try {
+                  saleDateVal = DateTime.parse(valMap['saleDate'].toString());
+                } catch (e) {
+                  print("Error parsing saleDate: ${valMap['saleDate']}, error: $e");
+                }
+              }
+
+              parsedMap[key] = CouponReportModelNew(
+                billId: valMap['billId'] ?? '',
+                couponId: valMap['couponId'] ?? '',
+                couponName: valMap['couponName'] ?? '',
+                unitPrice: (valMap['unitPrice'] ?? 0.0).toDouble(),
+                couponCount: valMap['couponCount'] ?? 0,
+                totalPrice: (valMap['totalPrice'] ?? 0.0).toDouble(),
+                saleDate: saleDateVal,
+                billDetails: detailsList,
+              );
+            }
+          });
+
+          couponLeafWiseReportMap = parsedMap;
+        } else {
+          print("API returned success: false or empty response");
+        }
       } else {
-        snapQuery = FirebaseFirestore.instance
-            .collection("BILLS")
-            .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
-            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
+        print("API Error: Received status code ${response.statusCode}");
       }
-
-      if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        snapQuery = snapQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
-      }
-
-      final snap = await snapQuery.get();
-
-      for (var doc in snap.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        final String customerPhone =
-            (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
-
-        final DateTime saleDate = data["ADDED_BY_DATE"] != null
-            ? (data["ADDED_BY_DATE"] is Timestamp
-                ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-                : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ??
-                    DateTime.now())
-            : DateTime.now();
-
-        if (customerPhone.isNotEmpty) {
-          uniqueCustomerPhones.add(customerPhone);
-        }
-
-        // ✅ MULTI COUPON SUPPORT
-        final List<dynamic> couponDetailsList =
-            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
-
-        for (var couponEntry in couponDetailsList) {
-          final Map<String, dynamic> coupon =
-              couponEntry as Map<String, dynamic>;
-
-          final String couponId =
-              (coupon["coupon_id"]?.toString() ?? "").trim();
-
-          final String couponName =
-              (coupon["coupon_name"]?.toString() ?? "").trim();
-
-          final int redeemedCount = (coupon["redeemed_count"] ?? 0);
-
-          final double unitPrice = (coupon["leaf_price"] ?? 0).toDouble();
-
-          if (redeemedCount <= 0 || couponName.isEmpty) continue;
-
-          final double lineTotal = redeemedCount * unitPrice;
-
-          final billDetail = BillDetail(
-            customerName: data["CUSTOMER_NAME"] ?? "Unknown",
-            customerPhone: customerPhone,
-            quantity: redeemedCount,
-            totalPrice: lineTotal,
-            time: saleDate,
-          );
-
-          final String key =
-              "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(4)}";
-
-          if (couponLeafWiseReportMap.containsKey(key)) {
-            final existing = couponLeafWiseReportMap[key]!;
-
-            couponLeafWiseReportMap[key] = CouponReportModelNew(
-              billId: existing.billId,
-              couponId: existing.couponId,
-              couponName: existing.couponName,
-              unitPrice: existing.unitPrice,
-              couponCount: existing.couponCount + redeemedCount,
-              totalPrice: existing.totalPrice + lineTotal,
-              saleDate: saleDate,
-              billDetails: [...existing.billDetails, billDetail],
-            );
-          } else {
-            couponLeafWiseReportMap[key] = CouponReportModelNew(
-              billId: data["BILL_ID"] ?? "",
-              couponId: couponId,
-              couponName: couponName,
-              unitPrice: unitPrice,
-              couponCount: redeemedCount,
-              totalPrice: lineTotal,
-              saleDate: saleDate,
-              billDetails: [billDetail],
-            );
-          }
-        }
-      }
-
-      // ✅ Totals
-      totalCouponQuantity = couponLeafWiseReportMap.values
-          .fold(0, (sum, item) => sum + item.couponCount);
-
-      totalCouponPrice = couponLeafWiseReportMap.values
-          .fold(0.0, (sum, item) => sum + item.totalPrice);
-
-      totalUniqueCustomers = uniqueCustomerPhones.length;
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
+      print("Stacktrace: $st");
     }
   }
 
