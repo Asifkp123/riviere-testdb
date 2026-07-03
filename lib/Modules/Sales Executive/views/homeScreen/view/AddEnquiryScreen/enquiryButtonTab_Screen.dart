@@ -212,7 +212,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value
@@ -246,7 +246,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value
@@ -288,7 +288,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       value.isCreditCustomer = false;
                                       print(
                                           "credit customer is ${value.isCreditCustomer}");
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value
@@ -322,7 +322,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value

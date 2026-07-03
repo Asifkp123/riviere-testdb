@@ -5188,6 +5188,120 @@ class SalesExecutiveProvider with ChangeNotifier {
     numberOfCoupons = 0;
     notifyListeners();
   }
+  Future<void> clearAddEnquiryControllersForCategory() async {
+    primaryCountryCode = '+971';
+    primaryCountryCodeISO = 'AE';
+    whatsAppCountryCode = '+971';
+    whatsAppCountryCodeISO = 'AE';
+    alternateCountryCodes = ['+971', '+971', '+971'];
+    alternateCountryCodesISO = ['AE', 'AE', 'AE'];
+
+    _customerVatType = 'INCLUDING';
+    salesPaymentControllers.clear();
+    isCheckingRoom = false;
+    roomErrorMessage = null;
+    roomExists = false;
+    phoneExistsMap.updateAll((key, value) => false);
+    selectedCoupons.clear();
+    isEnquiryLoading = false;
+    isExistingCustomer = false;
+    isPetBottleCustomer = false;
+    isOneTimeCustomer = false;
+    isCreditCustomer = false;
+    phoneExistsMap.clear();
+    for (var product in petBottleList) {
+      product.isSelected = false;
+      product.salesCount = 0;
+      product.focCount = 0;
+      product.focController.text = "0";
+      product.productSaleQuantity.clear();
+    }
+
+    isBachelor = false;
+    _localSerialNumbers.clear();
+    customerPhoneControllers.clear();
+    for (final controller in customerPhoneControllers) {
+      controller.dispose();
+    }
+
+    customerPhoneControllers.clear(); // Clear the list
+    customerPhoneControllers.add(TextEditingController());
+    enquiryTrnNumberController.clear();
+    enquiryCustomerNameCt.clear();
+    enquiryCustomerPhoneCt.clear();
+    enquiryCustomerEmailCt.clear();
+    enquiryCustomerFOCBottleCt.clear();
+    enquiryCustomerMarketingFOCBottleCt.clear();
+    enquiryCustomerWhatsappCt.clear();
+    enquiryCustomerLocationCt.clear();
+    enquiryCustomerAuthorityNameCt.clear();
+    enquiryCustomerDesignationCt.clear();
+    enquiryCustomerStaffPhoneCt.clear();
+    enquiryCustomerLandmarkCt.clear();
+    enquiryCustomerMainRoadCt.clear();
+    enquiryCustomerStreetCt.clear();
+    enquiryCustomerFloorCt.clear();
+    enquiryCustomerRoomNumberCt.clear();
+    enquiryCustomerRequiredBottleCt.clear();
+    enquiryCustomerWaterPriceCt.clear();
+    locallyAddedLocations.clear();
+    locallyAddedBuildings.clear();
+    // enquiryCustomerWaterPriceCt.text='6.5';
+    enquiryCustomerCreditLimitCt.clear();
+    enquiryCustomerNoOfDispenserCt.clear();
+    enquiryCustomerRemarkCt.clear();
+    // enquiryCustomerFollowUpDateCt.clear();
+    enquiryCustomerFollowUpDateCt.text =
+        outputDateFormat.format(DateTime.now());
+    enquiryCustomerBuildingLocationCt.clear();
+    enquiryCustomerCurrentPrizeCt.clear();
+    enquiryCustomerCurrentWeeklyConsumptionCt.clear();
+    enquiryCustomerBuildingNameCt.clear();
+    enquiryCustomerBuildingSectionCt.clear();
+    enquiryCustomerBuildingNumberCt.clear();
+    enquiryCustomerBuildingIdCt.clear();
+    enquiryCustomerCurrentSupplierCt.clear();
+    enquiryCustomerCurrentSupplierIdCt.clear();
+    enquiryCustomerDeliveryDayCt.clear();
+    selectedDeliveryDays.clear();
+    selectedDeliveryDays.clear();
+    existingFacilityCt.text = "0";
+    existingDepositCt.text = "0";
+    enquiryFollowUpDate = DateTime.now();
+    enquiryBuildingLocationLatitude = 0;
+    enquiryBuildingLocationLongitude = 0;
+    enquiryBottlePrice = 0;
+    enquiryCustomerDeliveryDayCt.text = "";
+    selectedDeliveryDays.clear();
+    selectedDeliveryDays.clear();
+    paymentMode = "";
+    paymentTerm = "";
+    enquiryDndStatus = false;
+    isSameAsMobile = false;
+    salesPaymentType = [];
+    selectedCustomerCategory = '';
+    for (var element in petBottleList) {
+      element.isSelected = false;
+      element.plans = '';
+      element.salesCount = 0;
+    }
+    for (var element in accessoriesList) {
+      element.isSelected = false;
+      element.plans = '';
+      element.salesCount = 0;
+    }
+    for (var element in manualCouponList) {
+      element.isSelected = false;
+    }
+    facilityQuantity = 0;
+    depositQuantity = 0;
+    depositCountCt.text = "0";
+    facilityCountCt.text = "0";
+    fiveGallonTotalPrize = 0;
+    saleGrandTotalAmount = 0;
+    numberOfCoupons = 0;
+    notifyListeners();
+  }
 
   void setCustomerWaterPrice(double price) {
     enquiryCustomerWaterPriceCt.text = price.toString();
