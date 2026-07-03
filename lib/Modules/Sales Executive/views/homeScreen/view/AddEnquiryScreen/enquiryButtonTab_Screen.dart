@@ -71,6 +71,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutiveProvider =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
+    print(userJobRole);
+    print("userJobRole");
     return PopScope(
       canPop: true,
       onPopInvoked: (bool didPop) async {
@@ -210,7 +212,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value
@@ -244,7 +246,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value
@@ -286,7 +288,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       value.isCreditCustomer = false;
                                       print(
                                           "credit customer is ${value.isCreditCustomer}");
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value
@@ -320,7 +322,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.clearAddEnquiryControllers();
+                                      value.clearAddEnquiryControllersForCategory();
                                       value.fetchWaterPriceByRegion(
                                           regionName: region);
                                       value

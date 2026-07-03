@@ -1301,45 +1301,32 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'RETURNED_FROM_STORE'
       ]).where('REGION_ID', isEqualTo: regionId);
 
-      // Subscribe to pending requests - real-time
-      _pendingSubscription = baseQuery
-          .where("REQUEST_STATUS", whereIn: [
-            'PICKED_UP',
-            'IN_PROGRESS',
-            'SERVICE_PENDING',
-            'POSTPONED'
-          ])
-          .snapshots()
-          .listen((snapshot) {
-            totalPendingCount = snapshot.size;
-            notifyListeners();
-            debugPrint('Pending count updated: $totalPendingCount');
-          }, onError: (e) {
-            debugPrint('Error in pending count stream: $e');
-          });
-
-      // Subscribe to serviced requests - real-time
-      _servicedSubscription = baseQuery
-          .where("REQUEST_STATUS", whereIn: ['SERVICED', 'RETURNED_FROM_STORE'])
-          .snapshots()
-          .listen((snapshot) {
-            totalServicedCount = snapshot.size;
-            notifyListeners();
-            debugPrint('Serviced count updated: $totalServicedCount');
-          }, onError: (e) {
-            debugPrint('Error in serviced count stream: $e');
-          });
-
-      // Subscribe to total requests - real-time
+      // Subscribe to all requests in real-time and calculate pending/serviced counts in Dart client-side
       _totalSubscription = baseQuery.snapshots().listen((snapshot) {
+        int pending = 0;
+        int serviced = 0;
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final status = data['REQUEST_STATUS'] ?? '';
+          if (['PICKED_UP', 'IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'].contains(status)) {
+            pending++;
+          } else if (['SERVICED', 'RETURNED_FROM_STORE'].contains(status)) {
+            serviced++;
+          }
+        }
+
+        totalPendingCount = pending;
+        totalServicedCount = serviced;
         totalServiceProductsCount = snapshot.size;
+
         notifyListeners();
-        debugPrint('Total count updated: $totalServiceProductsCount');
+        debugPrint('Counts updated -> Pending: $totalPendingCount, Serviced: $totalServicedCount, Total: $totalServiceProductsCount');
       }, onError: (e) {
-        debugPrint('Error in total count stream: $e');
+        debugPrint('Error in consolidated count stream: $e');
       });
     } catch (e) {
-      debugPrint('Error setting up service request count streams: $e');
+      debugPrint('Error setting up service request count stream: $e');
     } finally {
       _isLoading = false;
       notifyListeners();

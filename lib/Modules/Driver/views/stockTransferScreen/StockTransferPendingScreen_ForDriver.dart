@@ -987,6 +987,9 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 from: "driver",
                                 transferToRouteNumber: item.transferToRouteNumber,
                                 regionId: item.regionId,
+                                transferToExecutiveId: '',
+                                senderRouteId: '',
+                                executiveId: '',
                               );
                             }
                             else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
@@ -998,6 +1001,10 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 from: "region",
                                 routeNumber: item.transferToRouteNumber,
                                 transferToRouteNumber: item.transferToRouteNumber,
+                                executiveId: '',
+                                senderDriverId: '',
+                                transferToExecutiveId: '',
+                                senderRouteId: '',
                               );
                             }
                             else if (item.addedByType == "Sales Executive") {
@@ -1008,6 +1015,11 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 from: "executive",
                                 routeNumber: item.transferToRouteNumber,
                                 transferToRouteNumber: item.transferToRouteNumber,
+                                senderRouteId: '',
+                                transferToExecutiveId: '',
+                                senderDriverId: '',
+                                regionId: '',
+                                transferToRouteId: '',
                               );
                             }
                           }),
@@ -1017,9 +1029,20 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                         await connectSub.cancel();
 
                         print("🟢 [DEBUG] All operations completed successfully");
-                        if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
+
+                        if (!context.mounted) return;
+
+                        if (Navigator.of(context, rootNavigator: true).canPop()) {
+                          Navigator.of(context, rootNavigator: true).pop();
                         }
+
+                        HoverSnackbar.show(
+                          "Transfer Success",
+                          "Stock updated successfully.",
+                          icon: Icons.check_circle_outline_rounded,
+                          backgroundColor: Colors.green.shade700,
+                          duration: const Duration(seconds: 3),
+                        );
 
                       } catch (e, stackTrace) {
                         print("🔴 [DEBUG] ERROR CAUGHT IN onPressed: $e");
@@ -1027,22 +1050,34 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                         driverProv.isApprovingDriverApp = false;
                         driverProv.transferCancelled = true;
                         driverProv.notifyListeners();
+
+                        final isUnknownState = e.toString().contains("TIMEOUT_UNKNOWN_STATE");
+
+                        if (!context.mounted) return;
+
                         if (Navigator.of(context, rootNavigator: true).canPop()) {
                           Navigator.of(context, rootNavigator: true).pop();
                         }
+
                         HoverSnackbar.show(
-                          "Transfer Failed",
-                          "Something went wrong or network lost. Please try again.",
+                          isUnknownState ? "Status Unclear" : "Transfer Failed",
+                          isUnknownState
+                              ? "Request timed out. Please pull to refresh and check stock before retrying."
+                              : "Something went wrong or network lost. Please try again.",
                           icon: Icons.error_outline_rounded,
-                          backgroundColor: Colors.red.shade700,
+                          backgroundColor: isUnknownState ? Colors.orange.shade700 : Colors.red.shade700,
                           duration: const Duration(seconds: 4),
                         );
 
-                        await Future.delayed(const Duration(milliseconds: 500));
-                        await driverProv.ErorrTransfer(item);
+                        if (!isUnknownState) {
+                          await Future.delayed(const Duration(milliseconds: 500));
+                          await driverProv.ErorrTransfer(item);
 
-                        if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
+                          if (!context.mounted) return;
+
+                          if (Navigator.of(context, rootNavigator: true).canPop()) {
+                            Navigator.of(context, rootNavigator: true).pop();
+                          }
                         }
 
                       } finally {
