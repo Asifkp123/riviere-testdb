@@ -3211,19 +3211,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 final prefs = await SharedPreferences.getInstance();
                                 List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
 
+                                print('🟡 OLD — Deposit: ${widget.customerData.fiveGallonBottle.deposit}, Facility: ${widget.customerData.fiveGallonBottle.facility}');
+
                                 final balanceResult = await salesmanPro.todayBalanceDepositAndFacilityBottles(
                                     staffRouteId.first, widget.customerData.customerId);
 
-                                print('🟢 BEFORE — Original Deposit: ${widget.customerData.fiveGallonBottle.deposit}, Original Facility: ${widget.customerData.fiveGallonBottle.facility}');
-                                print('🟢 TODAY SOLD — Deposit sold: ${balanceResult['deposit']}, Facility sold: ${balanceResult['facility']}');
+                                print('🟠 SOLD TODAY — Deposit: ${balanceResult['deposit']}, Facility: ${balanceResult['facility']}');
 
                                 int balanceDeposit = widget.customerData.fiveGallonBottle.deposit - (balanceResult['deposit'] ?? 0);
                                 balanceDeposit = balanceDeposit < 0 ? 0 : balanceDeposit;
 
                                 int balanceFacility = widget.customerData.fiveGallonBottle.facility - (balanceResult['facility'] ?? 0);
                                 balanceFacility = balanceFacility < 0 ? 0 : balanceFacility;
-
-                                print('🔵 AFTER — Final Deposit: $balanceDeposit, Final Facility: $balanceFacility');
 
                                 final updatedFiveGallonBottle = widget.customerData.fiveGallonBottle.copyWith(
                                   deposit: balanceDeposit,

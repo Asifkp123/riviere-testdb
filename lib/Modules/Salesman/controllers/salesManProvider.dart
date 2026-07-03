@@ -7324,6 +7324,7 @@ class SalesManProvider extends ChangeNotifier {
 
     return dsrBottlesTotal + agreementTotal;
   }
+
   Future<Map<String, int>> todayBalanceDepositAndFacilityBottles(
       String routeId, String customerId) async {
     final now = DateTime.now();
