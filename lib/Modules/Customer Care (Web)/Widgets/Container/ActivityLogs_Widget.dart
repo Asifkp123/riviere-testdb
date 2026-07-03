@@ -665,7 +665,7 @@ class ActivityLogs_Widget extends StatelessWidget {
             if (log.phoneOrderDeliveryStatus != "CANCELLED" && log.phoneOrderDeliveryStatus != "COMPLETED") ...[
               sizedBoxHT15,
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
                     onTap: () {
@@ -705,7 +705,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  sizedBoxWT10,
+                  const Spacer(),
                   Consumer<ActivityLogsProvider>(
                     builder: (context1, value10, child) {
                       return InkWell(
@@ -1017,7 +1017,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                 log.returnStatus.toUpperCase() != "RESOLVED") ...[
               sizedBoxHT15,
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
                     onTap: () {
@@ -1060,7 +1060,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  sizedBoxWT10,
+                  const Spacer(),
                   Consumer<ActivityLogsProvider>(
                     builder: (context1, value10, child) {
                       return InkWell(
@@ -1680,7 +1680,7 @@ class ActivityLogs_Widget extends StatelessWidget {
             if (canReschedule) ...[
               sizedBoxHT15,
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
                     onTap: () {
@@ -1724,7 +1724,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                     ),
                   ),
                   if (isCancellableCallType) ...[
-                    sizedBoxWT10,
+                    const Spacer(),
                     Consumer<ActivityLogsProvider>(
                       builder: (context1, value10, child) {
                         return InkWell(
