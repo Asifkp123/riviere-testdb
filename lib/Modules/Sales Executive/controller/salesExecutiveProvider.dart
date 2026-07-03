@@ -48,6 +48,8 @@ import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
+  List<String> locallyAddedLocations = [];
+  List<Map<String, String>> locallyAddedBuildings = [];
   // SalesManProvider salesmanPro;
   // // First unnamed constructor
   // SalesExecutiveProvider(this.salesmanPro);
@@ -2952,16 +2954,24 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       /// add new location
       bool containsLocation = filteredLocationList.any((location) =>
-          location.locationName == enquiryCustomerLocationCt.text);
-      if (!containsLocation) {
-        addNewLocation(route, region, userId, userName, userPhone);
+          location.locationName.trim().toLowerCase() ==
+          enquiryCustomerLocationCt.text.trim().toLowerCase());
+      bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+      if (!containsLocation || isLocallyAdded) {
+        addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
       }
 
       bool containsBuildingName = filteredBuildingsList.any(
-        (location) =>
-            location.buildingName == enquiryCustomerBuildingNameCt.text,
+        (building) =>
+            building.buildingName.trim().toLowerCase() ==
+                enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+            building.buildingNumber.trim().toLowerCase() ==
+                enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
       );
-      if (!containsBuildingName) {
+      bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
+          b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+          b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+      if (!containsBuildingName || isBuildingLocallyAdded) {
         addNewBuildingName(
             route, region, regionId, userId, userName, userPhone);
       }
@@ -4052,15 +4062,24 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     /// add new location
-    bool containsLocation = filteredLocationList.any(
-        (location) => location.locationName == enquiryCustomerLocationCt.text);
-    if (!containsLocation) {
-      addNewLocation(route, region, userId, userName, userPhone);
+    bool containsLocation = filteredLocationList.any((location) =>
+        location.locationName.trim().toLowerCase() ==
+        enquiryCustomerLocationCt.text.trim().toLowerCase());
+    bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+    if (!containsLocation || isLocallyAdded) {
+      addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
     }
     bool containsBuildingName = filteredBuildingsList.any(
-      (location) => location.buildingName == enquiryCustomerBuildingNameCt.text,
+      (building) =>
+          building.buildingName.trim().toLowerCase() ==
+              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+          building.buildingNumber.trim().toLowerCase() ==
+              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
     );
-    if (!containsBuildingName) {
+    bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
+        b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+        b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+    if (!containsBuildingName || isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
     bool containsCurrentSuppliers = filteredCurrentSupplierList.any(
@@ -4357,15 +4376,24 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     /// add new location
-    bool containsLocation = filteredLocationList.any(
-        (location) => location.locationName == enquiryCustomerLocationCt.text);
-    if (!containsLocation) {
-      addNewLocation(route, region, userId, userName, userPhone);
+    bool containsLocation = filteredLocationList.any((location) =>
+        location.locationName.trim().toLowerCase() ==
+        enquiryCustomerLocationCt.text.trim().toLowerCase());
+    bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+    if (!containsLocation || isLocallyAdded) {
+      addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
     }
     bool containsBuildingName = filteredBuildingsList.any(
-      (location) => location.buildingName == enquiryCustomerBuildingNameCt.text,
+      (building) =>
+          building.buildingName.trim().toLowerCase() ==
+              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+          building.buildingNumber.trim().toLowerCase() ==
+              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
     );
-    if (!containsBuildingName) {
+    bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
+        b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+        b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+    if (!containsBuildingName || isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
     if (enquiryCustomerCurrentSupplierCt.text.isNotEmpty) {
@@ -5099,6 +5127,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerRoomNumberCt.clear();
     enquiryCustomerRequiredBottleCt.clear();
     enquiryCustomerWaterPriceCt.clear();
+    locallyAddedLocations.clear();
+    locallyAddedBuildings.clear();
     // enquiryCustomerWaterPriceCt.text='6.5';
     enquiryCustomerCreditLimitCt.clear();
     enquiryCustomerNoOfDispenserCt.clear();
@@ -7877,14 +7907,30 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
-  addNewLocation(String route, String region, String userId, String userName,
-      String userPhone) async {
+  addNewLocation(String route, String region, String regionId, String routeId,
+      String userId, String userName, String userPhone) async {
     HashMap<String, Object> addMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
+    String inputLocationName = enquiryCustomerLocationCt.text.trim();
     locationList
-        .add(LocationModel(key, enquiryCustomerLocationCt.text, region, route));
+        .add(LocationModel(key, inputLocationName, region, route));
     filteredLocationList = List.from(locationList);
     final userData = await getUserData();
+
+    String resolvedRouteId = routeId;
+    if (resolvedRouteId.isEmpty) {
+      final matchedRoute = addEnquiryRouteDataList.firstWhere(
+        (element) => element['ROUTE_NO']?.toString() == route,
+        orElse: () => null,
+      ) ?? salesExecutiveRouteDataList.firstWhere(
+        (element) => element['ROUTE_NO']?.toString() == route,
+        orElse: () => null,
+      );
+      if (matchedRoute != null) {
+        resolvedRouteId = matchedRoute['ROUTE_ID']?.toString() ?? "";
+      }
+    }
+
     addMap["LOCATION_ID"] = "L$key";
     addMap["ADDED_BY"] = userName;
     addMap["ADDED_BY_NAME"] = userName;
@@ -7893,11 +7939,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     addMap["ADDED_BY_TYPE"] = userData["job_role"] ?? "";
     addMap["ADDED_DATE"] = DateTime.now();
     addMap["ADDED_DATE_MILLI"] = DateTime.now().microsecondsSinceEpoch;
-    addMap["LOCATION_NAME"] = enquiryCustomerLocationCt.text;
-    addMap["LOCATION_REGION"] = userData['region'] ?? "";
-    addMap["LOCATION_REGION_ID"] = userData['regionId'] ?? "";
+    addMap["LOCATION_NAME"] = inputLocationName;
+    addMap["LOCATION_REGION"] = region;
+    addMap["LOCATION_REGION_ID"] = regionId;
     addMap["LOCATION_ROUTE"] = route;
-    addMap["LOCATION_ROUTE_ID"] = userData['routeId'] ?? "";
+    addMap["LOCATION_ROUTE_ID"] = resolvedRouteId;
     await db.collection("LOCATIONS").doc(key).set(addMap);
   }
 
@@ -7979,6 +8025,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     final newLoc = LocationModel(key, location, region, route);
     locationList.add(newLoc);
     filteredLocationList.add(newLoc);
+    locallyAddedLocations.add(location.trim().toLowerCase());
     notifyListeners();
   }
 
@@ -8006,6 +8053,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     buildingsList.add(newBuilding);
     filteredBuildingsList = List.from(buildingsList);
+    locallyAddedBuildings.add({
+      'name': buildingName.trim().toLowerCase(),
+      'number': buildingNumber.trim().toLowerCase(),
+    });
 
     String currentLocation = enquiryCustomerLocationCt.text.trim();
     if (currentLocation.isNotEmpty) {
@@ -8015,6 +8066,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         final newLoc = LocationModel("L${DateTime.now().microsecondsSinceEpoch}", currentLocation, region, route);
         locationList.add(newLoc);
         filteredLocationList.add(newLoc);
+        locallyAddedLocations.add(currentLocation.toLowerCase());
       }
     }
     notifyListeners();

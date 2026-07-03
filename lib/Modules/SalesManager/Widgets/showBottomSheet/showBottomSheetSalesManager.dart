@@ -227,6 +227,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
 }
 
 void showRoutesNameBottomSheetSalesManager(BuildContext context) {
+  Provider.of<AdminProvider>(context, listen: false).getRouteDetails();
   TextEditingController searchController = TextEditingController();
   int? _selectedIndex;
   ScrollController scrollController = ScrollController();
