@@ -71,6 +71,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutiveProvider =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
+    print(userJobRole);
+    print("userJobRole");
     return PopScope(
       canPop: true,
       onPopInvoked: (bool didPop) async {

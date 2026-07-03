@@ -1646,7 +1646,11 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print(regionId);
     print(section);
-
+    DateTime todayStart = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
     String today = DateFormat('EEEE').format(startDate);
     print(today);
     print("aaaaaaaaaaaaaaaaaaa111111111");
@@ -1677,7 +1681,9 @@ class SalesManProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+            .where("ADDED_DATE", isLessThan: Timestamp.fromDate(todayStart))
             .get(),
+
         db
             .collection("STOCKS")
             .doc(routeId)
@@ -1685,9 +1691,8 @@ class SalesManProvider extends ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber).
-            where("ROUTE_NUMBER", isEqualTo: routeNumber).
-            where("ADDED_BY_DESIGNATION", isEqualTo: "SALESMAN")
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+            // where("ADDED_BY_DESIGNATION", isEqualTo: "SALESMAN")
         .get(),
         db
             .collection("DRIVER_SALES")
@@ -1721,6 +1726,7 @@ class SalesManProvider extends ChangeNotifier {
           .where((id) => id.isNotEmpty)
           .toSet();
       print(billCustomerIds);
+      print("billCustomerIds");
 
       // Process DRIVER_SALES
       Map<String, String> shareTypeByBuilding = {};
