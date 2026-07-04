@@ -19183,7 +19183,234 @@ List<String> locationNamesTo=[];
       return [];
     }
   }
+  void selectAllCustomersId({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+  }) async {
+    try {
+      selectedBulkCustomerListIndex.clear();
+      isSelectAllBulkCustomer = true;
+      notifyListeners();
+      Query query =
+      FirebaseFirestore.instance.collection('CUSTOMERS');
 
+      /// ROUTE NUMBER
+      if (routeNumber != null &&
+          routeNumber.isNotEmpty &&
+          routeNumber != "Route") {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+      }
+
+      /// REGION
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "Region") {
+        query = query.where('REGION', isEqualTo: regionQuery);
+      }
+
+      /// STAFF
+      String? staffName;
+      if (staffId != null && staffId.isNotEmpty) {
+        staffName = staffNameForCustomerReportFilter(staffId);
+      } else if (salesExecutiveQuery != null &&
+          salesExecutiveQuery.isNotEmpty &&
+          salesExecutiveQuery != "Sales Executive") {
+        staffName = staffNameForCustomerReportFilter(salesExecutiveQuery);
+      } else if (salesManQuery != null &&
+          salesManQuery.isNotEmpty &&
+          salesManQuery != "Sales Man") {
+        staffName = staffNameForCustomerReportFilter(salesManQuery);
+      }
+
+      if (staffName != null) {
+        query = query.where('ADDED_BY_NAME', isEqualTo: staffName);
+      }
+
+      /// CUSTOMER TYPE
+      if (customerTypeQuery != null &&
+          customerTypeQuery.isNotEmpty &&
+          customerTypeQuery != "Customer Type") {
+        query =
+            query.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+      }
+
+      /// SERVICE DAY
+      if (serviceDayQuery != null &&
+          serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day") {
+        query =
+            query.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
+      }
+
+      /// STATUS
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty &&
+          statusQuery != "Status") {
+        query =
+            query.where('CUSTOMER_STATUS', isEqualTo: statusQuery);
+      }
+
+      /// DSR BOTTLES
+      if (dsrBottlesQuery != null && dsrBottlesQuery.isNotEmpty) {
+        query = query.where(
+          'DSR_BOTTLES',
+          isEqualTo: int.tryParse(dsrBottlesQuery),
+        );
+      }
+
+      /// STAFF TYPE
+      if (staffTypeQuery != null &&
+          staffTypeQuery.isNotEmpty &&
+          staffTypeQuery != "Staff Type") {
+        query = query.where(
+          'ADDED_ADMIN_TYPE',
+          isEqualTo: staffTypeQuery,
+        );
+      }
+
+      /// EXISTING CUSTOMER
+      if (fromWhere == "Existing") {
+        query = query.where(
+          'CALL_TYPE',
+          isEqualTo: 'EXISTING CUSTOMER',
+        );
+      }
+
+      /// PET BOTTLE
+      if (fromPetBottle == "Yes") {
+        query = query.where(
+          'PET_BOTTLE_CUSTOMER',
+          isEqualTo: 'YES',
+        );
+      }
+
+      /// LOCATION
+      if (customerLocation != null &&
+          customerLocation.isNotEmpty &&
+          customerLocation != "Location" &&
+          customerLocation != "All") {
+        query = query.where(
+          'LOCATION',
+          isEqualTo: customerLocation,
+        );
+      }
+
+      /// BUILDING
+      if (building != null &&
+          building.isNotEmpty &&
+          building != "Building Name" &&
+          building != "All") {
+        query = query.where(
+          'BUILDING_NAME',
+          isEqualTo: building,
+        );
+      }
+
+      /// BUILDING NUMBER
+      if (buildingNumber != null &&
+          buildingNumber.isNotEmpty &&
+          buildingNumber != "Building Number" &&
+          buildingNumber != "All") {
+        query = query.where(
+          'BUILDING_NUMBER',
+          isEqualTo: buildingNumber,
+        );
+      }
+
+      /// PRICE
+      if (customerPrice != null && customerPrice.isNotEmpty) {
+        query = query.where(
+          'CUSTOMER_PRICE',
+          isEqualTo: double.tryParse(customerPrice),
+        );
+      }
+
+      /// VAT CATEGORY
+      if (customerVatCategory != null &&
+          customerVatCategory.isNotEmpty) {
+        query = query.where(
+          'CUSTOMER_TAX_CATEGORY',
+          isEqualTo: customerVatCategory,
+        );
+      }
+
+      /// SECTION
+      if (section != null && section.isNotEmpty) {
+        query = query.where(
+          'SECTION',
+          isEqualTo: section,
+        );
+      }
+
+      /// DATE FILTER
+      if (fromDate != null && toDate != null) {
+        final fromMillis = DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+        ).millisecondsSinceEpoch;
+
+        final toMillis = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+          999,
+        ).millisecondsSinceEpoch;
+
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: fromMillis)
+            .where('ADDED_DATE', isLessThanOrEqualTo: toMillis);
+      }
+
+      final snapshot = await query.get();
+
+      for (final doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        selectedBulkCustomerListIndex.add(doc.id);
+      }
+      totalPossibleDocCount = selectedBulkCustomerListIndex.length;
+      print('=======${selectedBulkCustomerListIndex.length} customer selected');
+      isSelectAllBulkCustomer = false;
+      notifyListeners();
+    } catch (e, st) {
+      isSelectAllBulkCustomer = false;
+      notifyListeners();
+      print(e);
+      print(st);
+    }
+  }
   ///new enquiry report section
   TextEditingController enquirySearchController = TextEditingController();
   TextEditingController NewEnquiryReportLocationFilterCT =
