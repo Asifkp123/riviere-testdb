@@ -12567,7 +12567,8 @@ print("routeForStockCalculation");
   }
 
   Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber)
+  async {
     try {
       routeBuildingList.clear();
 
@@ -12623,7 +12624,8 @@ print("routeForStockCalculation");
   }
 
   Future<void> fetchLocationRouteWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber)
+  async {
     try {
       routeLocationList.clear();
 
@@ -12670,7 +12672,8 @@ print("routeForStockCalculation");
   Future<void> fetchBuildingsFloorsWise(
     String regionId,
     String routeNumber,
-  ) async {
+  )
+  async {
     try {
       filterRouteFloorNumbersList.clear();
       routeFloorNumbersList.clear();
@@ -12708,7 +12711,8 @@ print("routeForStockCalculation");
   Future<void> fetchBuildingsRoomsWise(
     String regionId,
     String routeNumber,
-  ) async {
+  )
+  async {
     try {
       routeRoomNumbersList.clear();
 

@@ -8551,9 +8551,9 @@ List<String> locationNamesTo=[];
                 "PRODUCT_CATEGORY_NAME": p['PRODUCT_CATEGORY_NAME'] ?? '',
                 "PRODUCT_IMAGE": p['PRODUCT_IMAGE'] ?? '',
                 "PRODUCT_IMAGE_BASE64": p['PRODUCT_IMAGE_BASE64'] ?? '',
-                "STOCK": 0,
-                "MINIMUM_STOCK": 0,
-                "TOTAL_STOCK": 0,
+                // "STOCK": 0,
+                // "MINIMUM_STOCK": 0,
+                // "TOTAL_STOCK": 0,
               },
               SetOptions(merge: true));
           currentOps++;

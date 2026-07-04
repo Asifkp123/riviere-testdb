@@ -1312,51 +1312,6 @@ class StaffEditPage extends StatelessWidget {
                               ),
                             ),
 
-                            //  Expanded(
-                            //                            //    child: PrimaryButton_Widget(
-                            //                            //      text: 'Update',
-                            //                            //      onPressed: () {
-                            //                            //        bool isRouteRequired = [
-                            //                            //          "driver",
-                            //                            //          "salesman",
-                            //                            //          "sales executive"
-                            //                            //        ].contains(staffValue.selectedJobRole.toLowerCase());
-                            //                            //        if (staffValue.staffEmployeeIdController.text.isEmpty ||
-                            //                            //            staffValue.staffEmiratesIdController.text
-                            //                            //                .isEmpty ||
-                            //                            //            staffValue
-                            //                            //                .staffNameController.text.isEmpty ||
-                            //                            //            staffValue.staffPhoneNumberController.text
-                            //                            //                .isEmpty ||
-                            //                            //            staffValue.staffWhatsappController.text
-                            //                            //                .isEmpty ||
-                            //                            //            staffValue.selectedRegion.isEmpty ||
-                            //                            //
-                            //                            //            staffValue.selectedEmployeeType.isEmpty||
-                            //                            // (isRouteRequired && staffValue.selectedRoutes.isEmpty)) {
-                            //                            //          ScaffoldMessenger.of(context).showSnackBar(
-                            //                            //            SnackBar(
-                            //                            //              content:
-                            //                            //                  Text('Please fill all fields!'),
-                            //                            //              backgroundColor: Colors.red,
-                            //                            //            ),
-                            //                            //          );
-                            //                            //        } else {
-                            //                            //          ScaffoldMessenger.of(context).showSnackBar(
-                            //                            //            SnackBar(
-                            //                            //              content: Text('Staff details updated'),
-                            //                            //              backgroundColor: Colors.green,
-                            //                            //            ),
-                            //                            //          );
-                            //                            //          staffValue.updateStaffImage(staffId);
-                            //                            //          staffValue.editStaffDetails(
-                            //                            //              context, staffId);
-                            //                            //          callNextReplacement(
-                            //                            //              HomeScreenForAdmin(addedByName: '',addedByPhone:'' ,addedById: '',), context);
-                            //                            //        }
-                            //                            //      },
-                            //                            //    ),
-                            //                            //  ),
                           ],
                         ),
                       ],
