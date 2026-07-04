@@ -1019,7 +1019,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 senderRouteId: '',
                                 transferToExecutiveId: '',
                                 senderDriverId: '',
-                                regionId: '',
+                                regionId: item.regionId,
                                 transferToRouteId: item.transferToRouteId,
 
                               );
