@@ -659,11 +659,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
-            final String inputLoc = provider.enquiryCustomerLocationCt.text.trim().toLowerCase();
-            final bool existsInDb = provider.locationList.any((loc) =>
-                loc.locationName.trim().toLowerCase() == inputLoc);
-            final isNewLocation = provider.enquiryCustomerLocationCt.text.isNotEmpty &&
-                !existsInDb;
+            final isNewLocation = !provider.hasSelectedRoute ||
+                (!provider.isLocationLoading &&
+                    provider.enquiryCustomerLocationCt.text.isNotEmpty &&
+                    !provider.isLocationExists());
             
 
             return Column(
@@ -747,13 +746,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
-            final String inputBuildingName = provider.enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
-            final String inputBuildingNum = provider.enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
-            final bool existsBuildingInDb = provider.buildingsList.any((building) =>
-                building.buildingName.trim().toLowerCase() == inputBuildingName &&
-                building.buildingNumber.trim().toLowerCase() == inputBuildingNum);
-            final isNewBuilding = provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
-                !existsBuildingInDb;
+            final isNewBuilding = !provider.hasSelectedRoute ||
+                (provider.buildingsList.isNotEmpty &&
+                    provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
+                    !provider.isBuildingExists());
 
 
             return Column(

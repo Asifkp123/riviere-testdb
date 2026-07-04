@@ -596,7 +596,7 @@ userAuthorizedForSE(phoneNumber, context);
       String staffRoute=salesExecutiveRouteList.first;
       notifyListeners();
       Position? position;
-                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId);
+                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId, regionName: staffRegion);
                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
