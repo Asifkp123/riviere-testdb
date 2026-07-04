@@ -4809,7 +4809,7 @@ List<String> locationNamesTo=[];
         firstName = parts.first;
         lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
       }
-      String fullName = "$firstName $lastName".trim().toUpperCase();
+      String fullName = "$firstName $lastName".trim();
 
       Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -5259,7 +5259,7 @@ List<String> locationNamesTo=[];
         firstName = parts.first;
         lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
       }
-      String fullName = "$firstName $lastName".trim().toUpperCase();
+      String fullName = "$firstName $lastName".trim();
 
       // Base staff data
       final Map<String, dynamic> staffDetails = {
@@ -8414,7 +8414,7 @@ List<String> locationNamesTo=[];
         firstName = parts.first;
         lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
       }
-      String fullName = "$firstName $lastName".trim().toUpperCase();
+      String fullName = "$firstName $lastName".trim();
 
       // Base editable data
       final Map<String, dynamic> editStaff = {

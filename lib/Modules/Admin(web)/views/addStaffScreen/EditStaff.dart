@@ -841,11 +841,12 @@ class StaffEditPage extends StatelessWidget {
                             ),
                             SizedBox(width: 16),
                             Expanded(
-                              child: buildTextFieldAddStaffValidator(
+                              child: buildTextFieldAddStaffNoValidation(
                                 'Last Name',
                                 'Enter last name',
                                 staffValue.staffLastNameController,
                                 isInteger: false,
+                                isRequired: false,
                               ),
                             ),
                           ],
@@ -1231,7 +1232,6 @@ class StaffEditPage extends StatelessWidget {
                                           // staffValue.staffEmiratesIdController.text.isEmpty ||
                                           staffValue.selectedJobRole == "Select JobRole" ||
                                           staffValue.staffFirstNameController.text.isEmpty ||
-                                          staffValue.staffLastNameController.text.isEmpty ||
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
