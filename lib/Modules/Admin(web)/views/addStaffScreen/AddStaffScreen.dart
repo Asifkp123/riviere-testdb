@@ -809,11 +809,12 @@ class AddStaffPage extends StatelessWidget {
                               );
 
                               final lastNameField =
-                              buildTextFieldAddStaffValidator(
+                              buildTextFieldAddStaffNoValidation(
                                 'Last Name',
                                 'Enter last name',
                                 staffValue.staffLastNameController,
                                 isInteger: false,
+                                isRequired: false,
                               );
 
                               // 6. Staff Password
@@ -1308,9 +1309,7 @@ class AddStaffPage extends StatelessWidget {
                                                 .isEmpty) ||
                                          staffValue.staffFirstNameController
                                              .text.isEmpty ||
-                                         staffValue.staffLastNameController
-                                             .text.isEmpty ||
-                                        (isCustomerCare &&
+                                         (isCustomerCare &&
                                             staffValue.staffPasswordController.text.isEmpty) ||
                                         (!isCustomerCare &&
                                             staffValue.staffPhoneNumberController.text.isEmpty) ||

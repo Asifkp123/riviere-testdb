@@ -4380,6 +4380,8 @@ class CashierProvider with ChangeNotifier {
 
   List<SearchRouteAndSEModel> fillterSalesExecutiveAndRouteList = [];
   String _cachedRegionIdForExecutives = '';
+  Future<void>? _executivesFetchFuture;
+
   searchSalesExecutiveOrRouteNumber(String query, String regionId) async {
     salesExecutiveAndRouteList.clear();
     notifyListeners();
@@ -4392,44 +4394,60 @@ class CashierProvider with ChangeNotifier {
     final String queryTrimmed = query.toLowerCase().trim();
 
     if (selectedSearchFilter != "ROUTE") {
-      // If the cache is empty or the region changed, fetch all Sales Executives
-      // for this region once and cache them. This allows client-side filtering
-      // by any part of the name (first name, last name, middle name), since
-      // Firestore range queries only support prefix matching on the full name.
-      if (fillterSalesExecutiveAndRouteList.isEmpty ||
-          _cachedRegionIdForExecutives != regionId) {
+      // If the region changed, invalidate the cache and fetch future
+      if (_cachedRegionIdForExecutives != regionId) {
         _cachedRegionIdForExecutives = regionId;
         fillterSalesExecutiveAndRouteList.clear();
+        _executivesFetchFuture = null;
+      }
 
-        final querySnapshot = await db
-            .collection('STAFF_DETAILS')
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-            .get();
+      // If cache is empty, fetch once (reusing the future if another call is currently fetching)
+      if (fillterSalesExecutiveAndRouteList.isEmpty) {
+        _executivesFetchFuture ??= () async {
+          try {
+            final querySnapshot = await db
+                .collection('STAFF_DETAILS')
+                .where("STAFF_REGION_ID", isEqualTo: regionId)
+                .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+                .get();
 
-        for (var element in querySnapshot.docs) {
-          Map<String, dynamic> map = element.data();
-          List<String> allRoutes = [];
-          if (map["STAFF_ROUTE"] is List) {
-            allRoutes = List<String>.from(map["STAFF_ROUTE"]);
-          } else if (map["STAFF_ROUTE"] != null) {
-            allRoutes = [map["STAFF_ROUTE"].toString()];
+            List<SearchRouteAndSEModel> temp = [];
+            for (var element in querySnapshot.docs) {
+              Map<String, dynamic> map = element.data();
+              List<String> allRoutes = [];
+              if (map["STAFF_ROUTE"] is List) {
+                allRoutes = List<String>.from(map["STAFF_ROUTE"]);
+              } else if (map["STAFF_ROUTE"] != null) {
+                allRoutes = [map["STAFF_ROUTE"].toString()];
+              }
+              temp.add(
+                SearchRouteAndSEModel(
+                  element.id,
+                  map["STAFF_NAME"] ?? "",
+                  map["STAFF_ID"] ?? "",
+                  map["STAFF_PHONE_NUMBER"] ?? "",
+                  map["CREDIT_LIMIT"] ?? 0,
+                  allRoutes,
+                  map["STAFF_REGION"] ?? "",
+                  map["STAFF_REGION_ID"] ?? "",
+                  selectedSearchFilter,
+                  map["STAFF_JOB_ROLE"] ?? "",
+                ),
+              );
+            }
+            fillterSalesExecutiveAndRouteList = temp;
+          } catch (e) {
+            _executivesFetchFuture = null;
+            rethrow;
           }
-          fillterSalesExecutiveAndRouteList.add(
-            SearchRouteAndSEModel(
-              element.id,
-              map["STAFF_NAME"] ?? "",
-              map["STAFF_ID"] ?? "",
-              map["STAFF_PHONE_NUMBER"] ?? "",
-              map["CREDIT_LIMIT"] ?? 0,
-              allRoutes,
-              map["STAFF_REGION"] ?? "",
-              map["STAFF_REGION_ID"] ?? "",
-              selectedSearchFilter,
-              map["STAFF_JOB_ROLE"] ?? "",
-            ),
-          );
-        }
+        }();
+
+        await _executivesFetchFuture;
+      }
+
+      // Discard this result if the search query has changed since the async operation started
+      if (searchRouteOrSeCt.text.toLowerCase().trim() != queryTrimmed) {
+        return;
       }
 
       // Client-side filter: match any word in the name so both first and
@@ -4445,6 +4463,11 @@ class CashierProvider with ChangeNotifier {
           .where("STAFF_REGION_ID", isEqualTo: regionId)
           .where('STAFF_ROUTE_LOWERCASE', arrayContains: queryTrimmed)
           .get();
+
+      // Discard this result if the search query has changed since the async operation started
+      if (searchRouteOrSeCt.text.toLowerCase().trim() != queryTrimmed) {
+        return;
+      }
 
       Set<String> addedDocumentIds = {};
       salesExecutiveAndRouteList.clear();
