@@ -32004,8 +32004,6 @@ List<String> locationNamesTo=[];
     isLoadingDepositReport = true;
     notifyListeners();
 
-    print("hhebfvjkqebhv " + buildingName!);
-    print("hhebfvjkqebhv " + buildingNumber!);
     try {
       final hasFilters = hasActiveDepositReportFilters(
         queryText: queryText,
@@ -35005,7 +35003,98 @@ List<String> locationNamesTo=[];
       rethrow;
     }
   }
+  Future<void> downloadFilteredCouponIssueReportAsExcelApi() async {
+    if (_isDownloadingCouponIssueExcel) return;
+    _isDownloadingCouponIssueExcel = true;
+    notifyListeners();
 
+    try {
+      // Update with your deployed server URL.
+      final baseUri = Uri.parse(
+        '$backendUrl/api/coupon-issues/report/coupon-issue/excel-direct',
+      );
+
+      // Build query params — same fields the router's fetchAllCouponIssueForExcel()
+      // expects. Only non-empty values are sent.
+      final Map<String, String> queryParams = {};
+
+      void addIfPresent(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value;
+        }
+      }
+
+      addIfPresent('regionQuery', selectedRegionForCustomerReport);
+      addIfPresent('staffType', selectedStaffTypeReport);
+      addIfPresent('staffQuery', selectedValueforreport);
+      addIfPresent('couponName', selectedCouponNameForReport);
+      addIfPresent('queryText', couponIssueReportSearchQuery.text.trim());
+
+      if (fromCustomerReportDate != null) {
+        // Start of the selected day, converted to UTC so the server can parse
+        // it unambiguously regardless of what timezone it runs in.
+        final startOfDay = DateTime(
+          fromCustomerReportDate!.year,
+          fromCustomerReportDate!.month,
+          fromCustomerReportDate!.day,
+          0, 0, 0,
+        );
+        queryParams['fromDate'] = startOfDay.toUtc().toIso8601String();
+      }
+
+      if (toCustomerReportDate != null) {
+        // End of the selected day (23:59:59.999), converted to UTC.
+        final endOfDay = DateTime(
+          toCustomerReportDate!.year,
+          toCustomerReportDate!.month,
+          toCustomerReportDate!.day,
+          23, 59, 59, 999,
+        );
+        queryParams['toDate'] = endOfDay.toUtc().toIso8601String();
+      }
+
+
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Server error: ${response.statusCode} ${response.body}',
+        );
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          "coupon_issue_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      } else {
+
+      }
+
+      print("✅ Coupon Issue Excel downloaded");
+    } catch (e, st) {
+      print("❌ Excel export error: $e\n$st");
+    } finally {
+      _isDownloadingCouponIssueExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadFilteredCouponIssueReportAsExcel() async {
     if (_isDownloadingCouponIssueExcel) return;
     _isDownloadingCouponIssueExcel = true;

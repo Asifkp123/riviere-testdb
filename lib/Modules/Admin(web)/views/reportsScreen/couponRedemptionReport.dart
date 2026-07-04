@@ -593,7 +593,7 @@ class CouponRedemptionReport extends StatelessWidget {
                                                  )
                                                : ExcelDownloadButton(onTap: () {
                                                    repPro
-                                                       .downloadCouponRedemptionReportAsExcel(adminPro);
+                                                       .downloadCouponRedemptionReportAsExcelApi(adminPro);
                                                  }),
                                          ),
                                       ],

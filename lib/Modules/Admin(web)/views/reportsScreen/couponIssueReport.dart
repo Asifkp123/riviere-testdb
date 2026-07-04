@@ -288,7 +288,7 @@ class CouponIssueReport extends StatelessWidget {
                                           ),
                                         )
                                       : ExcelDownloadButton(
-                                          onTap: adminPro.downloadFilteredCouponIssueReportAsExcel),
+                                          onTap: adminPro.downloadFilteredCouponIssueReportAsExcelApi),
                                 ],
                               ),
                             ],
