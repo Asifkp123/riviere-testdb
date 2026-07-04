@@ -1294,39 +1294,6 @@ Widget _buildDataTable(List<List<String>> rows) {
                   ),
                 ),
               ),
-              const SizedBox(width: 5),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff2C3F9D),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25)),
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                ),
-                onPressed: () {
-                  adminPro.fetchInitialChangedCustomersReport(
-                    queryText: adminPro.bulkSerachController.text,
-                    mfoc: adminPro.bulkFromMfocCtlr.text.trim(),
-                    foc: adminPro.bulkFromFocCtlr.text.trim(),
-                    salesExecutiveQuery:
-                    adminPro.selectedSalesExecutive?['name'],
-                    salesManQuery: adminPro.selectedSalesMans?['name'],
-                    regionQuery: adminPro.selectedRegionForCustomerReport,
-                    serviceDayQuery: adminPro.selectedServiceDayFrom,
-                    routeNumber: adminPro.selectedRouteNoForReport,
-                    building: adminPro.selectedBuildingFrom,
-                    buildingNumber: adminPro.selectedBuildingNumberFrom,
-                    location: adminPro.selectedLocationFrom,
-                    section: adminPro.selectedSectionFrom,
-                    customerPrice: adminPro.bulkFromPriceCtlr.text.trim(),
-                    customerStatus: adminPro.selectedCustomerStatusFrom,
-                    customerCategory: adminPro.selectedCustomerCategoryFrom,
-                    customerType: adminPro.selectedCustomerTypeFrom,
-                    customerVatCategory: adminPro.selectedVatCategoryFrom,
-                  );
-                },
-                child: const Icon(Icons.search, color: Colors.white),
-              ),
             ],
           );
         }),
@@ -1361,10 +1328,28 @@ Widget _buildDataTable(List<List<String>> rows) {
           children: [
             adminPro.isEnableBulkCustomerSelection
                 ? InkWell(
-              onTap: isAllSelected
+              onTap: isAllSelected||adminPro.isSelectAllBulkCustomer
                   ? null
                   : () {
-                adminPro.selectAllBulkCustomerIndex();
+                adminPro.selectAllCustomersId(
+                  mFoc: adminPro.bulkFromMfocCtlr.text.trim(),
+                  foc: adminPro.bulkFromFocCtlr.text.trim(),
+                  salesExecutiveQuery:
+                  adminPro.selectedSalesExecutive?['name'],
+                  salesManQuery: adminPro.selectedSalesMans?['name'],
+                  regionQuery: adminPro.selectedRegionForCustomerReport,
+                  serviceDayQuery: adminPro.selectedServiceDayFrom,
+                  routeNumber: adminPro.selectedRouteNoForReport,
+                  building: adminPro.selectedBuildingFrom,
+                  buildingNumber: adminPro.selectedBuildingNumberFrom,
+                  location: adminPro.selectedLocationFrom,
+                  customerPrice: adminPro.bulkFromPriceCtlr.text.trim(),
+                  customerStatus: adminPro.selectedCustomerStatusFrom,
+                  customerCategory:
+                  adminPro.selectedCustomerCategoryFrom,
+                  customerType: adminPro.selectedCustomerTypeFrom,
+                  customerVatCategory: adminPro.selectedVatCategoryFrom,
+                );
               },
               child: Container(
                 height: 30,
@@ -1374,7 +1359,7 @@ Widget _buildDataTable(List<List<String>> rows) {
                   color: isAllSelected ? blue3F9D : whiteF3F3,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text_Widget(
+                child:adminPro.isSelectAllBulkCustomer?CircularProgressIndicator(color: isAllSelected ? Colors.white : black5454,strokeWidth: 0.5,padding: EdgeInsets.all(3),): Text_Widget(
                   text: "Select all",
                   fontSize: width / 100,
                   fontweight: wt500,
@@ -1405,7 +1390,7 @@ Widget _buildDataTable(List<List<String>> rows) {
             const SizedBox(width: 8),
             adminPro.selectedBulkCustomerListIndex.isNotEmpty
                 ? InkWell(
-              onTap: () {
+              onTap: adminPro.isSelectAllBulkCustomer?null:() {
                 adminPro.removeBulkCustomerAllIndex();
               },
               child: Container(
