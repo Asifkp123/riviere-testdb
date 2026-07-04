@@ -105,6 +105,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     buildingNameController.addListener(() {
       _selectedBuildingName = buildingNameController.text;
     });
+    routeController.addListener(() {
+      if (routeController.text.isEmpty) {
+        _routeNo = '';
+        _routeID = '';
+        _selectedRoutes = '';
+      }
+    });
     if (kIsWeb) {
       getCustomerTypes();
       getRegionsForAdmin();
