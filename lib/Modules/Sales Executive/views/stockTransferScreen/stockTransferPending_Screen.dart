@@ -642,7 +642,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                                 from: "driver",
                                 transferDocId: item.docId,
                                 executiveId: '',
-                                transferToExecutiveId: '',
+                                transferToExecutiveId: item.transferToExecutiveId,
                               );
                             } else if (item.addedByType == "Sales Executive") {
                               await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '', senderExecutiveId: item.addedById);
@@ -651,10 +651,11 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                                 from: "executive",
                                 transferDocId: item.docId,
                                 transferToExecutiveId: '',
-                                regionId: '',
+                                regionId: item.regionId,
                                 routeNumber: '',
                                 routeId: '',
                                 driverId: '',
+
                               );
                             } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                               await exeProv.stockTransferApprove(item.docId, item.transferToExecutiveId, '');
@@ -665,7 +666,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                                 from: "region",
                                 transferDocId: item.docId,
                                 driverId: '',
-                                routeId: '',
+                                routeId: item.regionId,
                                 routeNumber: '',
                                 transferToExecutiveId: '',
                               );

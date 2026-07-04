@@ -1252,14 +1252,19 @@ class SalesOverview extends StatelessWidget {
                                 flex: 1,
                                 child: StatsColumn(
                                   label: 'Pending',
-                                  first: (p) =>
-                                      p.totalCustomersCount -
-                                      (p.completedCustomersCount +
-                                          p.cancelledCustomersCount),
-                                  second: (p) => (p.totalBottlesCount -
-                                          (p.totalCompletedBottlesCount +
-                                              p.totalCancelledBottlesCount))
-                                      .toInt(),
+                                  first: (p) {
+                                    final val = p.totalCustomersCount -
+                                        (p.completedCustomersCount +
+                                            p.cancelledCustomersCount);
+                                    return val < 0 ? 0 : val;
+                                  },
+                                  second: (p) {
+                                    final val = (p.totalBottlesCount -
+                                            (p.totalCompletedBottlesCount +
+                                                p.totalCancelledBottlesCount))
+                                        .toInt();
+                                    return val < 0 ? 0 : val;
+                                  },
                                 ),
                               ),
                               Flexible(

@@ -2108,7 +2108,17 @@ class DriverProvider with ChangeNotifier {
     final url = Uri.parse("$backendUrl/api/increment-receiver-stock-driver");
 
     log("🔵 incrementReceiverStockDriver: calling $url");
-
+    log("🟣 [PARAMS] from                  : '$from'");
+    log("🟣 [PARAMS] senderRouteId         : '$senderRouteId'");
+    log("🟣 [PARAMS] senderDriverId        : '$senderDriverId'");
+    log("🟣 [PARAMS] transferToRouteId     : '$transferToRouteId'");
+    log("🟣 [PARAMS] transferToExecutiveId : '$transferToExecutiveId'");
+    log("🟣 [PARAMS] executiveId           : '$executiveId'");
+    log("🟣 [PARAMS] regionId              : '$regionId'");
+    log("🟣 [PARAMS] routeNumber           : '$routeNumber'");
+    log("🟣 [PARAMS] transferToRouteNumber : '$transferToRouteNumber'");
+    log("🟣 [PARAMS] routeId (fromPrefs)   : '$routeId'");
+    log("🟣 [PARAMS] userId (fromPrefs)    : '$userId'");
     final Map<String, dynamic> requestBody = {
       "routeId": routeId,
       "userId": userId,

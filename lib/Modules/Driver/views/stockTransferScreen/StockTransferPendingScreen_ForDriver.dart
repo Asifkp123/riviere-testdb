@@ -1010,6 +1010,7 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                             else if (item.addedByType == "Sales Executive") {
                               print("🔵 [DEBUG] Executive Type");
                               await driverProv.approveTransfer(item);
+
                               await driverProv.incrementReceiverStockDriver(
                                 executiveId: item.addedBy,
                                 from: "executive",
@@ -1018,8 +1019,9 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                                 senderRouteId: '',
                                 transferToExecutiveId: '',
                                 senderDriverId: '',
-                                regionId: '',
-                                transferToRouteId: '',
+                                regionId: item.regionId,
+                                transferToRouteId: item.transferToRouteId,
+
                               );
                             }
                           }),

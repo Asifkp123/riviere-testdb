@@ -655,6 +655,64 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       return data;
     }).toList();
 
+    // Helper map of rawData by customer ID
+    final Map<String, Map<String, dynamic>> rawDataMap = {
+      for (final item in rawData) (item['CUSTOMER_ID'] ?? '').toString(): item
+    };
+
+    // Add any completed billed customer to rawData if missing
+    for (final doc in billQuerySnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      if (!rawDataMap.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final newItem = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+          'DSR_BOTTLES': dsrBottles,
+        };
+        rawDataMap[customerId] = newItem;
+        rawData.add(newItem);
+      }
+    }
+
+    // Add any cancelled billed customer to rawData if missing
+    for (final doc in cancelBillQuerySnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = (data['CUSTOMER_ID'] ?? '').toString();
+      if (customerId.isEmpty) continue;
+      if (!rawDataMap.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final newItem = {
+          'id': customerId,
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+          'DSR_BOTTLES': dsrBottles,
+        };
+        rawDataMap[customerId] = newItem;
+        rawData.add(newItem);
+      }
+    }
+
+    totalCustomersCount = rawData.length;
+    totalBottlesCount = rawData.fold<num>(0, (p, e) {
+      final value = e['DSR_BOTTLES'];
+      if (value is int) return p + value;
+      if (value is double) return p + value;
+      if (value is num) return p + value;
+      return p;
+    }).toDouble();
+
     List<String> billCustomerIds = billQuerySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       return (data["CUSTOMER_ID"] ?? "").toString();
@@ -663,19 +721,19 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
     List<Map<String, dynamic>> filteredCustomers = rawData
         .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
+
     /// cancelled
-    List<Map<String, dynamic>> cancelRawData = querySnapshot.docs.map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      data['id'] = doc.id;
-      return data;
-    }).toList();
+    List<Map<String, dynamic>> cancelRawData = List.from(rawData);
+
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       return (data["CUSTOMER_ID"] ?? "").toString();
     }).where((id) => id.isNotEmpty).toList();
+
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
         .where((customerData) => cancelBillCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
+
     completedCustomersCount = filteredCustomers.length;
     totalCompletedBottlesCount = billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
     cancelledCustomersCount = cancelFilteredCustomers.length;
@@ -741,13 +799,48 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
     final completedBillsQuery = results[1];
     final cancelledBillsQuery = results[2];
 
-    final Set<String> uniqueBuildings = {};
-
-
+    // Build a unified map of customer data
+    final Map<String, Map<String, dynamic>> allCustData = {};
     for (final doc in customersQuery.docs) {
-      final bid = doc.data()['BUILDING_ID'] as String?;
+      final data = doc.data() as Map<String, dynamic>;
+      allCustData[doc.id] = data;
+    }
+
+    for (final doc in completedBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!allCustData.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        allCustData[customerId] = {
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+        };
+      }
+    }
+    for (final doc in cancelledBillsQuery.docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final customerId = data['CUSTOMER_ID'] as String?;
+      if (customerId == null || customerId.isEmpty) continue;
+      if (!allCustData.containsKey(customerId)) {
+        final buildingId = data['BUILDING_ID'] as String? ?? '';
+        final buildingName = data['BUILDING_NAME'] as String? ?? '';
+        allCustData[customerId] = {
+          'CUSTOMER_ID': customerId,
+          'BUILDING_ID': buildingId,
+          'BUILDING_NAME': buildingName,
+        };
+      }
+    }
+
+    final Set<String> uniqueBuildings = {};
+    for (final data in allCustData.values) {
+      final bid = data['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
-        // Only count each building ID once
         if (!uniqueBuildings.contains(bid)) {
           uniqueBuildings.add(bid);
           totalBuildings++;
@@ -800,11 +893,15 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       totalCompletedBottlesCount.toInt(),
       completedPhoneOrders,0
     ];
-    pendingProgressItems=[
-      totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
-      (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
-      totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
+    final pendingCustomers = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+    final pendingBottles = (totalBottlesCount - (totalCompletedBottlesCount + totalCancelledBottlesCount)).toInt();
+    final pendingPhone = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
 
+    pendingProgressItems = [
+      pendingCustomers < 0 ? 0 : pendingCustomers,
+      pendingBottles < 0 ? 0 : pendingBottles,
+      pendingPhone < 0 ? 0 : pendingPhone,
+      0
     ];
     print(pendingProgressItems.length);
     print(cancelledProgressItems.length);

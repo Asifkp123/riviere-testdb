@@ -304,17 +304,17 @@ class HeadCashierShortageExcess extends StatelessWidget {
                 ),
                 child: Image.asset('assets/images/cashierRoute.png'),
               ),
-              sizedBoxWT5,
-              Consumer<HeadCashierMainProvider>(
-                  builder: (context32, headCashierPro, child) {
-                    return Text_Widget(
-                      text: "Region: $adminRegionId",
-                      fontSize: 14,
-                      fontweight: wt600,
-                      color: black1111,
-                    );
-                  }
-              )
+              // sizedBoxWT5,
+              // Consumer<HeadCashierMainProvider>(
+              //     builder: (context32, headCashierPro, child) {
+              //       return Text_Widget(
+              //         text: "Region: $adminRegionId",
+              //         fontSize: 14,
+              //         fontweight: wt600,
+              //         color: black1111,
+              //       );
+              //     }
+              // )
             ],
           ),
           sizedBoxHT10,

@@ -4864,6 +4864,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryBuildingLocationLatitude = customerDetails.latitude;
     enquiryBuildingLocationLongitude = customerDetails.longitude;
     selectedRoute = customerDetails.route;
+    int routeIndex = newRoutesListForSE.indexWhere((route) =>
+        route.toString().trim().toLowerCase() == customerDetails.route.toString().trim().toLowerCase());
+    if (routeIndex != -1) {
+      enquirySelectedRoute = routeIndex;
+      if (routeIndex < salesExecutiveRouteDataList.length) {
+        selectedRouteId = salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
+      }
+    }
     customerPhoneControllers.clear();
     alternateCountryCodes.clear();
     alternateCountryCodesISO.clear();
@@ -6193,6 +6201,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
       "PET_BOTTLE_CUSTOMER": customerData.isPetBottleCustomer,
       "ROUTE_NUMBER": customerData.route,
+      "SECTION": customerData.section ?? "",
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
       "BUILDING_ID": customerData.buildingId,
@@ -7771,6 +7780,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   }
   // }
   Future<void> fetchLocation(String route, String identifier) async {
+    final String routeStr = route.trim();
+    if (routeStr.isEmpty) {
+      locationList.clear();
+      filteredLocationList.clear();
+      isLocationLoading = false;
+      notifyListeners();
+      return;
+    }
     try {
       if (identifier.isEmpty) {
         debugPrint("Identifier is empty");
@@ -7922,6 +7939,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   List<BuildingModel> buildingsList = [];
   List<BuildingModel> filteredBuildingsList = [];
+  bool isBuildingLoading = false;
 
   Future<void> fetchBuildings(
     String region,
@@ -7929,7 +7947,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     String location, {
     bool fromLoc = false,
   }) async {
+    final String routeStr = route.trim();
+    if (routeStr.isEmpty) {
+      buildingsList.clear();
+      filteredBuildingsList.clear();
+      isBuildingLoading = false;
+      notifyListeners();
+      return;
+    }
     try {
+      isBuildingLoading = true;
+      notifyListeners();
       filteredBuildingsList.clear();
       buildingsList.clear();
 
@@ -7988,8 +8016,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         filteredBuildingsList = List.from(buildingsList);
       }
 
+      isBuildingLoading = false;
       notifyListeners();
     } catch (e) {
+      isBuildingLoading = false;
+      notifyListeners();
       debugPrint("Error fetching buildings: $e");
     }
   }
@@ -8687,10 +8718,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void selectRouteFromAddEnquiry(int index) {
+  void selectRouteFromAddEnquiry(int index, {bool notify = true}) {
     enquirySelectedRoute = index;
     selectedRoute = newRoutesListForSE[index];
-    print("ddddddddddddddddddd  $selectedRoute");
+    if (index < salesExecutiveRouteDataList.length) {
+      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+    }
+    print("ddddddddddddddddddd  $selectedRoute, ID: $selectedRouteId");
+    if (notify) {
+      notifyListeners();
+    }
+  }
+
+  Future<void> changeRoute(int index, String region) async {
+    selectRouteFromAddEnquiry(index, notify: false);
+    await fetchLocation(selectedRoute, region);
+    await fetchBuildings(region, selectedRoute, '', fromLoc: true);
     notifyListeners();
   }
 
@@ -8699,11 +8742,42 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool get hasSelectedRoute => selectedRoute.trim().isNotEmpty;
+
+  bool isLocationExists() {
+    final location = enquiryCustomerLocationCt.text.trim().toLowerCase();
+    return locationList.any((e) =>
+        e.locationName.trim().toLowerCase() == location);
+  }
+
+  bool isBuildingExists() {
+    final buildingName =
+        enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+    final buildingNumber =
+        enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+    return buildingsList.any((e) =>
+        e.buildingName.trim().toLowerCase() == buildingName &&
+        e.buildingNumber.trim().toLowerCase() == buildingNumber);
+  }
+
   void setHomeRouteForEnquiryRoute() {
+
+    print(homeSelectedRoute);
+    print("homeSelectedRoute");
     int index = newRoutesListForSE.indexWhere((e) => e == homeSelectedRoute);
     if (index != -1) {
       enquirySelectedRoute = index;
       selectedRoute = newRoutesListForSE[index];
+      if (index < salesExecutiveRouteDataList.length) {
+        selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+      }
+      notifyListeners();
+    } else if (newRoutesListForSE.isNotEmpty) {
+      enquirySelectedRoute = 0;
+      selectedRoute = newRoutesListForSE.first;
+      if (salesExecutiveRouteDataList.isNotEmpty) {
+        selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+      }
       notifyListeners();
     }
   }
@@ -8720,10 +8794,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   void addEnquirySelectRoute(int index) {
     selectedRouteIndex = index;
     selectedRoute = newRoutesListForSE[index];
+    if (index < salesExecutiveRouteDataList.length) {
+      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+    }
     notifyListeners();
   }
 
-  fetchSalesExecutiveRoutes(String staffId) async {
+  fetchSalesExecutiveRoutes(String staffId, {String regionName = ""}) async {
     addEnquiryRouteList.clear();
     addEnquiryRouteDataList.clear();
     salesExecutiveRouteList.clear();
@@ -8767,11 +8844,33 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         addEnquiryRouteList = [...salesExecutiveRouteList];
         addEnquiryRouteDataList = [...salesExecutiveRouteDataList];
+        newRoutesListForSE = [...salesExecutiveRouteList];
 
         if (salesExecutiveRouteList.isNotEmpty) {
-          selectedRoute = salesExecutiveRouteList.first;
+          if (selectedRoute.isNotEmpty) {
+            int routeIndex = salesExecutiveRouteList.indexWhere((route) =>
+                route.toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+            if (routeIndex != -1) {
+              enquirySelectedRoute = routeIndex;
+              selectedRouteId = salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
+            } else {
+              selectedRoute = salesExecutiveRouteList.first;
+              enquirySelectedRoute = 0;
+              selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+            }
+          } else {
+            enquirySelectedRoute = -1;
+            selectedRouteId = '';
+          }
           selectedHomeRouteIndex = 0;
-          selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+
+          // Fetch locations and buildings for this selected route
+          if (selectedRoute.isNotEmpty) {
+            fetchLocation(selectedRoute, staffId);
+            if (regionName.isNotEmpty) {
+              fetchBuildings(regionName, selectedRoute, '', fromLoc: true);
+            }
+          }
         }
 
         notifyListeners();

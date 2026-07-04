@@ -41,6 +41,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("fromWhereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee: $fromWhere");
+    print("fromWhereeeeee: $newfrom");
     final salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
 
     var height = MediaQuery.of(context).size.height;
@@ -360,6 +362,11 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: ()  {
+            if (fromWhere == "PHONE_ORDER" &&
+                (category == "Return" || category == "Lost" || category == "Cancel")) {
+              showToast("This tab is blocked for Phone Orders");
+              return;
+            }
             if (newfrom == "SALES_EXECUTIVE" && category != "Extra") {
               showToast("Sales Executive can't add this agreement",);
               return;
