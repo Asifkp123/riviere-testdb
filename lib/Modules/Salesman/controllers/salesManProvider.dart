@@ -8934,7 +8934,8 @@ print("routeForStockCalculation");
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
@@ -10135,7 +10136,8 @@ print("routeForStockCalculation");
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData})
+  async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -10278,6 +10280,19 @@ print("routeForStockCalculation");
     };
     String couponText = paymentControllers['Coupon']?.text ?? '';
     double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
+
+    double fiveGallonVatForSalesMap = customerData.customerTaxCategory == "INCLUDING"
+        ? (customerData.customerPrice) * (dsrSaleCount - parsedCoupon)
+        : (customerData.customerPrice) * (dsrSaleCount - parsedCoupon) * 1.05;
+
+    print("🐞 [createAgreement -> salesMap] agreementType: $agreementType");
+    print("🐞 [createAgreement -> salesMap] customerData.customerTaxCategory: ${customerData.customerTaxCategory}");
+    print("🐞 [createAgreement -> salesMap] customerData.customerPrice: ${customerData.customerPrice}");
+    print("🐞 [createAgreement -> salesMap] dsrSaleCount: $dsrSaleCount");
+    print("🐞 [createAgreement -> salesMap] parsedCoupon: $parsedCoupon");
+    print("🐞 [createAgreement -> salesMap] FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL (NEW FIXED VALUE): $fiveGallonVatForSalesMap");
+
+
     salesMap.addAll({
       // "PRODUCTS": productsMap,
       "PRODUCTS": productsMapToBills,
@@ -10288,10 +10303,11 @@ print("routeForStockCalculation");
           agreementType == "RETURN" ||
           agreementType == "LOST")
         "FIVE_GALLON_BOTTLE": fiveGallonData,
-      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
-          customerData.customerTaxCategory == "INCLUDING"
-              ? (customerData.customerPrice) * (dsrSaleCount - parsedCoupon)
-              : (customerData.customerPrice) * 1.05,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': fiveGallonVatForSalesMap,
+      // 'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
+      //     customerData.customerTaxCategory == "INCLUDING"
+      //         ? (customerData.customerPrice) * (dsrSaleCount - parsedCoupon)
+      //         : (customerData.customerPrice) * 1.05,
 
       "BILL_ID": "${customerData.route}_$key",
       "TOTAL_PRICE": totalPrice,
@@ -12551,7 +12567,8 @@ print("routeForStockCalculation");
   }
 
   Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber)
+  async {
     try {
       routeBuildingList.clear();
 
@@ -12607,7 +12624,8 @@ print("routeForStockCalculation");
   }
 
   Future<void> fetchLocationRouteWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber)
+  async {
     try {
       routeLocationList.clear();
 
@@ -12654,7 +12672,8 @@ print("routeForStockCalculation");
   Future<void> fetchBuildingsFloorsWise(
     String regionId,
     String routeNumber,
-  ) async {
+  )
+  async {
     try {
       filterRouteFloorNumbersList.clear();
       routeFloorNumbersList.clear();
@@ -12692,7 +12711,8 @@ print("routeForStockCalculation");
   Future<void> fetchBuildingsRoomsWise(
     String regionId,
     String routeNumber,
-  ) async {
+  )
+  async {
     try {
       routeRoomNumbersList.clear();
 

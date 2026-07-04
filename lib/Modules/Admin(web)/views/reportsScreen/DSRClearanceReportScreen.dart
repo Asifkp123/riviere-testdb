@@ -571,7 +571,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                       }),
                                       sizedBoxWT12,
                                       ExcelDownloadButton(onTap: () async {
-                                        await rp.exportAllDsrClearanceExcel(
+                                        await rp.exportAllDsrClearanceExcelApi(
                                           queryText: rp.dsrClearanceSearchQuery.text,
                                           regionQuery: userRole == 'Branch Manager'
                                               ? branchRegion

@@ -841,11 +841,12 @@ class StaffEditPage extends StatelessWidget {
                             ),
                             SizedBox(width: 16),
                             Expanded(
-                              child: buildTextFieldAddStaffValidator(
+                              child: buildTextFieldAddStaffNoValidation(
                                 'Last Name',
                                 'Enter last name',
                                 staffValue.staffLastNameController,
                                 isInteger: false,
+                                isRequired: false,
                               ),
                             ),
                           ],
@@ -1231,7 +1232,6 @@ class StaffEditPage extends StatelessWidget {
                                           // staffValue.staffEmiratesIdController.text.isEmpty ||
                                           staffValue.selectedJobRole == "Select JobRole" ||
                                           staffValue.staffFirstNameController.text.isEmpty ||
-                                          staffValue.staffLastNameController.text.isEmpty ||
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
@@ -1312,51 +1312,6 @@ class StaffEditPage extends StatelessWidget {
                               ),
                             ),
 
-                            //  Expanded(
-                            //                            //    child: PrimaryButton_Widget(
-                            //                            //      text: 'Update',
-                            //                            //      onPressed: () {
-                            //                            //        bool isRouteRequired = [
-                            //                            //          "driver",
-                            //                            //          "salesman",
-                            //                            //          "sales executive"
-                            //                            //        ].contains(staffValue.selectedJobRole.toLowerCase());
-                            //                            //        if (staffValue.staffEmployeeIdController.text.isEmpty ||
-                            //                            //            staffValue.staffEmiratesIdController.text
-                            //                            //                .isEmpty ||
-                            //                            //            staffValue
-                            //                            //                .staffNameController.text.isEmpty ||
-                            //                            //            staffValue.staffPhoneNumberController.text
-                            //                            //                .isEmpty ||
-                            //                            //            staffValue.staffWhatsappController.text
-                            //                            //                .isEmpty ||
-                            //                            //            staffValue.selectedRegion.isEmpty ||
-                            //                            //
-                            //                            //            staffValue.selectedEmployeeType.isEmpty||
-                            //                            // (isRouteRequired && staffValue.selectedRoutes.isEmpty)) {
-                            //                            //          ScaffoldMessenger.of(context).showSnackBar(
-                            //                            //            SnackBar(
-                            //                            //              content:
-                            //                            //                  Text('Please fill all fields!'),
-                            //                            //              backgroundColor: Colors.red,
-                            //                            //            ),
-                            //                            //          );
-                            //                            //        } else {
-                            //                            //          ScaffoldMessenger.of(context).showSnackBar(
-                            //                            //            SnackBar(
-                            //                            //              content: Text('Staff details updated'),
-                            //                            //              backgroundColor: Colors.green,
-                            //                            //            ),
-                            //                            //          );
-                            //                            //          staffValue.updateStaffImage(staffId);
-                            //                            //          staffValue.editStaffDetails(
-                            //                            //              context, staffId);
-                            //                            //          callNextReplacement(
-                            //                            //              HomeScreenForAdmin(addedByName: '',addedByPhone:'' ,addedById: '',), context);
-                            //                            //        }
-                            //                            //      },
-                            //                            //    ),
-                            //                            //  ),
                           ],
                         ),
                       ],
