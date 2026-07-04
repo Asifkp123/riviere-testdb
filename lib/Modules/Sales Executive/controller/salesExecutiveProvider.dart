@@ -6201,6 +6201,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
       "PET_BOTTLE_CUSTOMER": customerData.isPetBottleCustomer,
       "ROUTE_NUMBER": customerData.route,
+      "SECTION": customerData.section ?? "",
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
       "BUILDING_ID": customerData.buildingId,

@@ -285,11 +285,35 @@ class AuthProviderForRiviere with ChangeNotifier {
 
     final valueToKeep = prefs.get(keyToKeep);
 
+    // Keep all keys starting with SM_
+    final Map<String, dynamic> smBackups = {};
+    for (final key in prefs.getKeys()) {
+      if (key.startsWith("SM_")) {
+        smBackups[key] = prefs.get(key);
+      }
+    }
+
     await prefs.clear();
 
     if (valueToKeep != null) {
       if (valueToKeep is String) {
         await prefs.setString(keyToKeep, valueToKeep);
+      }
+    }
+
+    for (final entry in smBackups.entries) {
+      final key = entry.key;
+      final val = entry.value;
+      if (val is String) {
+        await prefs.setString(key, val);
+      } else if (val is List) {
+        await prefs.setStringList(key, val.map((e) => e.toString()).toList());
+      } else if (val is bool) {
+        await prefs.setBool(key, val);
+      } else if (val is int) {
+        await prefs.setInt(key, val);
+      } else if (val is double) {
+        await prefs.setDouble(key, val);
       }
     }
     notifyListeners();
