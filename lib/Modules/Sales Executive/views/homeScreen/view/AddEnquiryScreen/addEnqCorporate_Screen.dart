@@ -732,7 +732,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
             final isNewBuilding = !provider.hasSelectedRoute ||
-                (provider.buildingsList.isNotEmpty &&
+                (!provider.isBuildingLoading &&
                     provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
                     !provider.isBuildingExists());
             return Column(
@@ -770,7 +770,10 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             builder: (context12, provider, child) {
                           return provider.isOneTimeCustomer
                               ? const SizedBox.shrink()
-                              : DeliveryDaySelectionButton_Widget(provider: provider);
+                              : DeliveryDaySelectionButton_Widget(
+                                  provider: provider,
+                                  isMandatory: loginUserType != 'Sales Manager',
+                                );
                         }),
                       ),
                     ),
@@ -1411,26 +1414,13 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                   keyboardType: TextInputType.number,
                                   controller:
                                       value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer,
+                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager',
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     value4.fetchBottlePriceCalculation(value);
                                   },
-                                  // validator: (value) {
-                                  //   if (!value4.isPetBottleCustomer) {
-                                  //     if (value == null || value.isEmpty) {
-                                  //       return 'Please enter Bottle Count';
-                                  //     }
-                                  //     int? bottleCount = int.tryParse(value);
-                                  //     if (bottleCount == null ||
-                                  //         bottleCount <= 0) {
-                                  //       return 'Please enter a valid number greater than zero';
-                                  //     }
-                                  //   }
-                                  //   return null;
-                                  // },
                                   validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer) {
+                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager') {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Count';
                                       }
@@ -1988,8 +1978,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                       return;
                                     }
                                   }
-                                   // if(value3.selectedDeliveryDays.isEmpty) {
-                                  if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                   if(!value3.isOneTimeCustomer && loginUserType != 'Sales Manager' && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                    return;
                                    }
@@ -2283,7 +2272,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                       }
                                     }
                                      // if(value3.selectedDeliveryDays.isEmpty) {
-                                    if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                    if(!value3.isOneTimeCustomer && loginUserType != 'Sales Manager' && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                    return;
                                    }

@@ -88,6 +88,11 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
         provider.filteredBuildingsList.clear();
         provider.fetchSalesExecutiveRoutes(widget.regionId,
             regionName: widget.region);
+      } else if (widget.userJobRole == 'Sales Executive') {
+        if (provider.selectedRoute.isNotEmpty) {
+          provider.fetchLocation(provider.selectedRoute, widget.region);
+          provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);
+        }
       }
     });
   }
@@ -397,7 +402,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                               regionId: widget.regionId,
                               fromWhere: widget.fromWhere,
                               enquiryId: widget.enquiryId,
-                              loginUserType: 'SALES_EXECUTIVE',
+                              loginUserType: widget.userJobRole,
                               route: value.selectedRoute,
                               from: widget.fromWhere,
                               taskId: widget.taskId,
@@ -418,7 +423,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   regionId: widget.regionId,
                                   fromWhere: widget.fromWhere,
                                   enquiryId: widget.enquiryId,
-                                  loginUserType: 'SALES_EXECUTIVE',
+                                  loginUserType: widget.userJobRole,
                                   route: value.selectedRoute,
                                   from: widget.fromWhere,
                                   taskId: widget.taskId,
@@ -439,7 +444,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       regionId: widget.regionId,
                                       fromWhere: widget.fromWhere,
                                       enquiryId: widget.enquiryId,
-                                      loginUserType: 'SALES_EXECUTIVE',
+                                      loginUserType: widget.userJobRole,
                                       route: value.selectedRoute,
                                       from: widget.fromWhere,
                                       taskId: widget.taskId,
@@ -459,7 +464,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       regionId: widget.regionId,
                                       fromWhere: widget.fromWhere,
                                       enquiryId: widget.enquiryId,
-                                      loginUserType: 'SALES_EXECUTIVE',
+                                      loginUserType: widget.userJobRole,
                                       route: value.selectedRoute,
                                       from: widget.fromWhere,
                                       taskId: widget.taskId,

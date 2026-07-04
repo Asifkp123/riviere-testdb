@@ -613,7 +613,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
             final isNewBuilding = !provider.hasSelectedRoute ||
-                (provider.buildingsList.isNotEmpty &&
+                (!provider.isBuildingLoading &&
                     provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
                     !provider.isBuildingExists());
             return Column(
@@ -651,7 +651,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                             builder: (context12, provider, child) {
                           return provider.isOneTimeCustomer
                               ? const SizedBox.shrink()
-                              : DeliveryDaySelectionButton_Widget(provider: provider);
+                              : DeliveryDaySelectionButton_Widget(
+                                  provider: provider,
+                               isMandatory: loginUserType != 'Sales Manager',
+                                );
                         }),
                       ),
                     ),
@@ -1049,14 +1052,13 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                   keyboardType: TextInputType.number,
                                   controller:
                                       value4.enquiryCustomerRequiredBottleCt,
-                                  // showMandatoryIcon: !value4.isPetBottleCustomer,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer,
+                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager',
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     value4.fetchBottlePriceCalculation(value);
                                   },
                                   validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer) {
+                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager') {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Count';
                                       }
@@ -1804,9 +1806,8 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                       value3.enquiryCustomerMarketingFOCBottleCt.text != '0')
                                               ? 'Save & Request FOC'
                                               : 'Save',
-                                      onPressed: () {
-                                           // if(value3.selectedDeliveryDays.isEmpty) {
-                                        if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                          onPressed: () {
+                                        if(!value3.isOneTimeCustomer && loginUserType != 'Sales Manager' && value3.selectedDeliveryDays.isEmpty) {
                                          showSnackbar(context, "Please select delivery days");
                                           return;
                                         }

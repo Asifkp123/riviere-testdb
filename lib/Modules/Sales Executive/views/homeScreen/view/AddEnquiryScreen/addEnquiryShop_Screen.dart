@@ -723,7 +723,7 @@ print("sdfsdfsdfsdfsdfsdfds");
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
             final isNewBuilding = !provider.hasSelectedRoute ||
-                (provider.buildingsList.isNotEmpty &&
+                (!provider.isBuildingLoading &&
                     provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
                     !provider.isBuildingExists());
             return Column(
@@ -765,7 +765,10 @@ print("sdfsdfsdfsdfsdfsdfds");
                           ),
                           child: provider.isOneTimeCustomer
                               ? const SizedBox.shrink()
-                              : DeliveryDaySelectionButton_Widget(provider: provider)
+                              : DeliveryDaySelectionButton_Widget(
+                                  provider: provider,
+                                  isMandatory: loginUserType != 'Sales Manager',
+                                )
                         ),
                       );
                     }),
@@ -1166,15 +1169,14 @@ print("sdfsdfsdfsdfsdfsdfds");
                                     FilteringTextInputFormatter.digitsOnly
                                   ],
                                   keyboardType: TextInputType.number,
-                                  controller:
-                                      value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer,
+                                  controller: value4.enquiryCustomerRequiredBottleCt,
+                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager',
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     value4.fetchBottlePriceCalculation(value);
                                   },
                                   validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer) {
+                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager') {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Count';
                                       }
@@ -1912,8 +1914,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                                       child: SecondaryButton_Widget(
                                           text: 'Save as Enquiry',
                                           onPressed: () {
-                                           // if(value3.selectedDeliveryDays.isEmpty) {
-                                            if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                            if(!value3.isOneTimeCustomer && loginUserType != 'Sales Manager' && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                               return;
                                             }

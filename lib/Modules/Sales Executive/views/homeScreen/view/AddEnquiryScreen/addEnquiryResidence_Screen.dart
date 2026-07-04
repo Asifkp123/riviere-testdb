@@ -172,6 +172,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           } else if (!provider.isExistingCustomer &&
               !provider.isPetBottleCustomer &&
               !provider.isOneTimeCustomer &&
+              widget.loginUserType != 'Sales Manager' &&
               (provider.enquiryCustomerRequiredBottleCt.text.isEmpty ||
                (int.tryParse(provider.enquiryCustomerRequiredBottleCt.text) ?? 0) <= 0)) {
             FocusScope.of(context).requestFocus(requiredBottlesFocusNode);
@@ -201,6 +202,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
     if (!provider.isExistingCustomer &&
         !provider.isPetBottleCustomer &&
         !provider.isOneTimeCustomer &&
+        widget.loginUserType != 'Sales Manager' &&
         (provider.enquiryCustomerRequiredBottleCt.text.isEmpty ||
          (int.tryParse(provider.enquiryCustomerRequiredBottleCt.text) ?? 0) <= 0)) return true;
     if (!provider.isExistingCustomer &&
@@ -747,7 +749,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
             final isNewBuilding = !provider.hasSelectedRoute ||
-                (provider.buildingsList.isNotEmpty &&
+                (!provider.isBuildingLoading &&
                     provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
                     !provider.isBuildingExists());
 
@@ -789,7 +791,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             builder: (context12, provider, child) {
                           return provider.isOneTimeCustomer
                               ? const SizedBox.shrink()
-                              : DeliveryDaySelectionButton_Widget(provider: provider);
+                              : DeliveryDaySelectionButton_Widget(
+                                  provider: provider,
+                                  isMandatory: loginUserType != 'Sales Manager',
+                                );
                         }),
                       ),
                     ),
@@ -1201,8 +1206,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                   keyboardType: TextInputType.number,
                                   controller:
                                       value4.enquiryCustomerRequiredBottleCt,
-                                  // showMandatoryIcon: !value4.isPetBottleCustomer,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer,
+                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager',
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     value4.fetchBottlePriceCalculation(value);
@@ -1221,7 +1225,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                   //   return null;
                                   // },
                                   validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer) {
+                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && loginUserType != 'Sales Manager') {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Count';
                                       }
@@ -1951,7 +1955,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                               }
                                             }
                                         if (formKey.currentState!.validate()) {
-                                          if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                          if (!value3.isOneTimeCustomer && loginUserType != 'Sales Manager' && value3.selectedDeliveryDays.isEmpty) {
                                             showSnackbar(context, "Please select delivery days");
                                             return;
                                           }
@@ -2115,7 +2119,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                             showSnackbar(context, "Please select Location");
                                           } else if (!value3.isOneTimeCustomer && value3.enquiryCustomerBuildingLocationCt.text.isEmpty) {
                                             showSnackbar(context, "Please select Building Location");
-                                          } else if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                          } else if (!value3.isOneTimeCustomer && loginUserType != 'Sales Manager' && value3.selectedDeliveryDays.isEmpty) {
                                             showSnackbar(context, "Please select delivery days");
                                           } else {
                                             ScaffoldMessenger.of(context)
