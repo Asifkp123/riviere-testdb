@@ -282,7 +282,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                               width: context.width/28,
                               child: ExcelDownloadButton(
                                 onTap: () =>
-                                    adminPro.exportAllLostAdjustmentExcel(
+                                    adminPro.exportAllLostAdjustmentExcelApi(
                                   queryText: adminPro.lostAdjustmentSearchController.text,
                                   regionQuery: userRole == 'Branch Manager'
                                       ? branchRegion

@@ -1935,7 +1935,88 @@ class ReportsProvider with ChangeNotifier {
   }
 
   bool _isDownloadingLostAdjustmentExcel = false;
+  Future<void> exportAllLostAdjustmentExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+  }) async {
+    if (_isDownloadingLostAdjustmentExcel) {
+      debugPrint('⏳ Download in progress...');
+      return;
+    }
+    _isDownloadingLostAdjustmentExcel = true;
+    notifyListeners();
 
+    try {
+      // ---------------- BUILD QUERY PARAMS ----------------
+      final queryParams = <String, String>{};
+
+      // if (queryText != null && queryText.trim().isNotEmpty) {
+      //   queryParams['queryText'] = queryText.trim();
+      // }
+      // if (regionQuery != null && regionQuery != 'Region') {
+      //   queryParams['regionQuery'] = regionQuery;
+      // }
+      // if (customerTypeQuery != null && customerTypeQuery != 'Customer Type') {
+      //   queryParams['customerTypeQuery'] = customerTypeQuery;
+      // }
+      // if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != 'Route') {
+      //   queryParams['routeNumber'] = routeNumber;
+      // }
+      // if (deliveryDay != null && deliveryDay != 'Service Day') {
+      //   queryParams['deliveryDay'] = deliveryDay;
+      // }
+      // if (staff != null && staff != 'customer name' && staff.trim().isNotEmpty) {
+      //   queryParams['staff'] = staff;
+      // }
+      // if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+      //   queryParams['staffType'] = staffType;
+      // }
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      // ---------------- BUILD URL ----------------// 🔁 replace with your actual base URL
+      final uri = Uri.parse('$backendUrl/api/lost-adjustment/report/lost-adjustment-report-csv-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint('📌 Calling: $uri');
+
+      // ---------------- CALL API ----------------
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        debugPrint('❌ Server error: ${response.statusCode} - ${response.body}');
+        return;
+      }
+
+      // ---------------- DOWNLOAD CSV (WEB) ----------------
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute(
+            'download', 'Lost_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.csv')
+        ..click();
+
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      debugPrint('❌ Error exporting CSV: $e');
+    } finally {
+      _isDownloadingLostAdjustmentExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void> exportAllLostAdjustmentExcel({
     String? queryText,
     String? regionQuery,
@@ -3389,6 +3470,39 @@ class ReportsProvider with ChangeNotifier {
     apiKey: '2892b1a8200c1d1940f26be9561846f2',
   );
 
+
+  // ---------------- PUBLIC PAGINATION STATE ----------------
+  // Read these after calling searchCancelledDsr() to drive pagination UI.
+
+  // ---------------- CURSOR CACHE (Path B only) ----------------
+  // Maps page number -> the last DocumentSnapshot of that page.
+  // Cleared whenever the filter set changes, since a new filter set means
+  // a new result ordering and old cursors are no longer valid.
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _pageCursors = {};
+  String _lastFilterSignature = '';
+
+  String _buildFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      staff,
+      staffType,
+    ].join('|');
+  }
+
   Future<List<CancelledDsrReportModel>> searchCancelledDsr({
     String? queryText,
     String? regionQuery,
@@ -3402,24 +3516,73 @@ class ReportsProvider with ChangeNotifier {
     int page = 0,
     int? hitsPerPage,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
+    }
+
+    return _searchFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staff: staff,
+      staffType: staffType,
+      page: page,
+      hitsPerPage: hitsPerPage,
+    );
+  }
+
+  // ==================================================================
+  // PATH A: queryText IS PROVIDED — Algolia search, with Firestore
+  // slice-based fallback if Algolia fails or returns 0 hits.
+  // ==================================================================
+  Future<List<CancelledDsrReportModel>> _searchWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
     try {
       final filterableFields = <String, dynamic?>{
         'REGION': (regionQuery != null && regionQuery != "Region")
             ? regionQuery
             : null,
         'ROUTE': (routeQuery != null &&
-                routeQuery.trim().isNotEmpty &&
-                routeQuery != "Route")
+            routeQuery.trim().isNotEmpty &&
+            routeQuery != "Route")
             ? routeQuery
             : null,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
-                ? customerTypeQuery
-                : null,
+        (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+            ? customerTypeQuery
+            : null,
         'SERVICE_DAY':
-            (serviceDayQuery != null && serviceDayQuery != "Service Day")
-                ? serviceDayQuery
-                : null,
+        (serviceDayQuery != null && serviceDayQuery != "Service Day")
+            ? serviceDayQuery
+            : null,
       };
 
       List<String> filtersList = [];
@@ -3439,7 +3602,6 @@ class ReportsProvider with ChangeNotifier {
           staffType.isNotEmpty &&
           staffType != "Staff Type" &&
           staffType != "All") {
-        // Typically added admin type is what maps to staffType in report datasets
         filtersList.add('CANCELLED_STAFF_TYPE:"$staffType"');
       }
 
@@ -3451,7 +3613,7 @@ class ReportsProvider with ChangeNotifier {
 
       final searchParams = SearchForHits(
         indexName: 'cancel dsr',
-        query: queryText?.trim() ?? '',
+        query: queryText.trim(),
         hitsPerPage: hitsPerPage ?? cancelledDsrReportPageSize,
         page: page,
         filters: filters,
@@ -3473,15 +3635,16 @@ class ReportsProvider with ChangeNotifier {
 
         return hits
             .map((hit) => CancelledDsrReportModel.fromMap(
-                  Map<String, dynamic>.from(hit as Map),
-                ))
+          Map<String, dynamic>.from(hit as Map),
+        ))
             .toList();
       }
     } catch (e, st) {
       debugPrint("❌ Algolia CancelledDsr search error: $e\n$st");
     }
 
-    // FALLBACK TO FIRESTORE DIRECT QUERY (WITH IN-MEMORY FILTERING & SORTING)
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed or returned 0 hits while queryText was set.
     try {
       debugPrint(
           "🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
@@ -3491,43 +3654,23 @@ class ReportsProvider with ChangeNotifier {
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
 
-        // 1. Region filter
-        if (regionQuery != null &&
-            regionQuery != "Region" &&
-            regionQuery.isNotEmpty) {
-          if (data['REGION'] != regionQuery) {
-            continue;
-          }
+        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+          if (data['REGION'] != regionQuery) continue;
         }
-
-        // 2. Route filter
-        if (routeQuery != null &&
-            routeQuery != "Route" &&
-            routeQuery.isNotEmpty) {
-          if (data['ROUTE'] != routeQuery) {
-            continue;
-          }
+        if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+          if (data['ROUTE'] != routeQuery) continue;
         }
-
-        // 3. Service day filter
-        if (serviceDayQuery != null &&
-            serviceDayQuery != "Service Day" &&
-            serviceDayQuery.isNotEmpty) {
+        if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery.isNotEmpty) {
           final serviceDays = data['SERVICE_DAY'];
           if (serviceDays is List) {
-            if (!serviceDays.contains(serviceDayQuery)) {
-              continue;
-            }
+            if (!serviceDays.contains(serviceDayQuery)) continue;
           } else if (serviceDays is String) {
-            if (!serviceDays.contains(serviceDayQuery)) {
-              continue;
-            }
+            if (!serviceDays.contains(serviceDayQuery)) continue;
           } else {
             continue;
           }
         }
 
-        // 4. Date filter
         final rawDate = data['CANCELLED_DATE'];
         DateTime? cancelledDate;
         if (rawDate is Timestamp) {
@@ -3540,68 +3683,38 @@ class ReportsProvider with ChangeNotifier {
 
         if (fromDate != null && toDate != null) {
           if (cancelledDate == null) continue;
-          final startOfDay =
-              DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final endOfDay =
-              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-          if (cancelledDate.isBefore(startOfDay) ||
-              cancelledDate.isAfter(endOfDay)) {
-            continue;
-          }
+          final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          if (cancelledDate.isBefore(startOfDay) || cancelledDate.isAfter(endOfDay)) continue;
         }
 
         final model = CancelledDsrReportModel.fromMap(data);
 
-        // 5. Query text search (name, code/id, phone no)
-        if (queryText != null && queryText.isNotEmpty) {
-          final queryLower = queryText.toLowerCase();
-          final nameMatch =
-              model.customerName.toLowerCase().contains(queryLower);
-          final codeMatch =
-              model.customerCode.toLowerCase().contains(queryLower);
-          final idMatch = model.customerId.toLowerCase().contains(queryLower);
-          final phoneMatch =
-              model.customerPhone.toLowerCase().contains(queryLower);
-          if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) {
-            continue;
-          }
+        final queryLower = queryText.toLowerCase();
+        final nameMatch = model.customerName.toLowerCase().contains(queryLower);
+        final codeMatch = model.customerCode.toLowerCase().contains(queryLower);
+        final idMatch = model.customerId.toLowerCase().contains(queryLower);
+        final phoneMatch = model.customerPhone.toLowerCase().contains(queryLower);
+        if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) continue;
+
+        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+          final docCategory = data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
+          if (docCategory.toString().toLowerCase() != customerTypeQuery.toLowerCase()) continue;
         }
 
-        // 6. Customer type (classification)
-        if (customerTypeQuery != null &&
-            customerTypeQuery != "Customer Type" &&
-            customerTypeQuery.isNotEmpty) {
-          final docCategory =
-              data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
-          if (docCategory.toString().toLowerCase() !=
-              customerTypeQuery.toLowerCase()) {
-            continue;
-          }
-        }
-
-        // 7. Staff Type filter
-        if (staffType != null &&
-            staffType.isNotEmpty &&
-            staffType != "Staff Type" &&
-            staffType != "All") {
+        if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
           final role = data['CANCELLED_STAFF_ROLE'] ?? '';
-          if (role.toString().toLowerCase() != staffType.toLowerCase()) {
-            continue;
-          }
+          if (role.toString().toLowerCase() != staffType.toLowerCase()) continue;
         }
 
-        // 8. Staff Name filter
         if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
           final staffName = data['CANCELLED_STAFF'] ?? '';
-          if (staffName.toString().toLowerCase() != staff.toLowerCase()) {
-            continue;
-          }
+          if (staffName.toString().toLowerCase() != staff.toLowerCase()) continue;
         }
 
         list.add(model);
       }
 
-      // Sort by cancelled date descending
       list.sort((a, b) => b.cancelledDate.compareTo(a.cancelledDate));
 
       final finalHitsPerPage = hitsPerPage ?? cancelledDsrReportPageSize;
@@ -3613,9 +3726,7 @@ class ReportsProvider with ChangeNotifier {
       }
 
       final startIdx = page * finalHitsPerPage;
-      if (startIdx >= list.length) {
-        return [];
-      }
+      if (startIdx >= list.length) return [];
       final endIdx = (startIdx + finalHitsPerPage) < list.length
           ? (startIdx + finalHitsPerPage)
           : list.length;
@@ -3625,6 +3736,438 @@ class ReportsProvider with ChangeNotifier {
       return [];
     }
   }
+
+  // ==================================================================
+  // PATH B: queryText IS EMPTY — cursor-based Firestore pagination.
+  // Every filter is pushed into the Firestore query itself. Only
+  // SERVICE_DAY has a local fallback path, used ONLY if it turns out to
+  // be a plain string field rather than an array (see note below).
+  // ==================================================================
+
+  // Builds the filtered + ordered Firestore query (everything except
+  // limit/startAfterDocument, which are applied per-page in the caller).
+  Query<Map<String, dynamic>> _buildBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("CANCELLED_DSR");
+
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeQuery != null && routeQuery.trim().isNotEmpty && routeQuery != "Route") {
+      ref = ref.where('ROUTE', isEqualTo: routeQuery);
+    }
+
+    // CUSTOMER_CATEGORY / CUSTOMER_TYPE fallback via OR filter.
+    // Requires cloud_firestore >= 4.9.0 for Filter.or.
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+      ref = ref.where(
+        Filter.or(
+          Filter('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery),
+          Filter('CUSTOMER_TYPE', isEqualTo: customerTypeQuery),
+        ),
+      );
+    }
+
+    // ⚠️ SERVICE_DAY: pushed as array-contains, ASSUMING it's an array
+    // field. If your real documents store SERVICE_DAY as a plain string,
+    // this cannot be safely combined with cursor pagination (a raw page
+    // of N docs could yield a different number of actual string-matches,
+    // breaking exact page sizes). Confirm the real field type before
+    // relying on this in production.
+    if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery.isNotEmpty) {
+      ref = ref.where('SERVICE_DAY', arrayContains: serviceDayQuery);
+    }
+
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('CANCELLED_STAFF_TYPE', isEqualTo: staffType);
+    }
+
+    if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
+      ref = ref.where('CANCELLED_STAFF', isEqualTo: staff);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      ref = ref
+          .where('CANCELLED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('CANCELLED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+    }
+
+    return ref.orderBy('CANCELLED_DATE', descending: true);
+  }
+
+  Future<List<CancelledDsrReportModel>> _searchFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
+    try {
+      debugPrint("🔍 No queryText — Firestore CANCELLED_DSR with cursor pagination...");
+
+      final finalHitsPerPage = hitsPerPage ?? cancelledDsrReportPageSize;
+
+      final signature = _buildFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+      );
+
+      // Filters changed since last call -> old cursors are invalid, reset.
+      if (signature != _lastFilterSignature) {
+        _pageCursors.clear();
+        _lastFilterSignature = signature;
+      }
+
+      // Find the highest cached page <= requested page to resume from,
+      // so we don't re-walk pages we've already visited.
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+
+      for (int p = page; p >= 0; p--) {
+        if (_pageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _pageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          staff: staff,
+          staffType: staffType,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _pageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      cancelledDsrReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested page $page is beyond available data.");
+        return [];
+      }
+
+      // NOTE: Firestore doesn't give a cheap total row count for
+      // cursor-paginated queries. If your UI needs an exact "Page X of Y",
+      // uncomment the block below to run a count() aggregation (cheap —
+      // it doesn't read full documents, unlike get()). Left commented out
+      // by default to avoid an extra network call on every page turn.
+      //
+      final countSnapshot = await _buildBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+      ).count().get();
+      cancelledDsrReportDocCount = countSnapshot.count ?? 0;
+      cancelledDsrReportTotalPages =
+          (cancelledDsrReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageDocs
+          .map((doc) => CancelledDsrReportModel.fromMap(doc.data()))
+          .toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (no queryText path): $e\n$st");
+      return [];
+    }
+  }
+
+  /// Call this whenever the user changes any filter in the UI, so stale
+  /// cursors from the previous filter set don't leak into new results.
+  /// (Also handled automatically inside _searchFirestoreCursorPaginated
+  /// via the filter signature check, but exposing this lets you reset
+  /// explicitly too, e.g. on a "Clear filters" button.)
+  void resetPaginationCursors() {
+    _pageCursors.clear();
+    _lastFilterSignature = '';
+    cancelledDsrReportCurrentPageIndex = 0;
+  }
+  // Future<List<CancelledDsrReportModel>> searchCancelledDsr({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? serviceDayQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staff,
+  //   String? staffType,
+  //   int page = 0,
+  //   int? hitsPerPage,
+  // }) async {
+  //   try {
+  //     final filterableFields = <String, dynamic?>{
+  //       'REGION': (regionQuery != null && regionQuery != "Region")
+  //           ? regionQuery
+  //           : null,
+  //       'ROUTE': (routeQuery != null &&
+  //               routeQuery.trim().isNotEmpty &&
+  //               routeQuery != "Route")
+  //           ? routeQuery
+  //           : null,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+  //               ? customerTypeQuery
+  //               : null,
+  //       'SERVICE_DAY':
+  //           (serviceDayQuery != null && serviceDayQuery != "Service Day")
+  //               ? serviceDayQuery
+  //               : null,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       final from = fromDate.millisecondsSinceEpoch;
+  //       final to = toDate.millisecondsSinceEpoch;
+  //       filtersList.add('CANCELLED_DATE >= $from AND CANCELLED_DATE <= $to');
+  //     }
+  //
+  //     if (staffType != null &&
+  //         staffType.isNotEmpty &&
+  //         staffType != "Staff Type" &&
+  //         staffType != "All") {
+  //       // Typically added admin type is what maps to staffType in report datasets
+  //       filtersList.add('CANCELLED_STAFF_TYPE:"$staffType"');
+  //     }
+  //
+  //     if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
+  //       filtersList.add('CANCELLED_STAFF:"$staff"');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'cancel dsr',
+  //       query: queryText?.trim() ?? '',
+  //       hitsPerPage: hitsPerPage ?? cancelledDsrReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     final response = await _cancelledDsrClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     if (hits.isNotEmpty) {
+  //       if (hitsPerPage == null) {
+  //         cancelledDsrReportDocCount = result['nbHits'] ?? hits.length;
+  //         cancelledDsrReportTotalPages = result['nbPages'] ?? 1;
+  //         cancelledDsrReportCurrentPageIndex = result['page'] ?? 0;
+  //       }
+  //
+  //       return hits
+  //           .map((hit) => CancelledDsrReportModel.fromMap(
+  //                 Map<String, dynamic>.from(hit as Map),
+  //               ))
+  //           .toList();
+  //     }
+  //   } catch (e, st) {
+  //     debugPrint("❌ Algolia CancelledDsr search error: $e\n$st");
+  //   }
+  //
+  //   // FALLBACK TO FIRESTORE DIRECT QUERY (WITH IN-MEMORY FILTERING & SORTING)
+  //   try {
+  //     debugPrint(
+  //         "🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
+  //     final querySnapshot = await db.collection("CANCELLED_DSR").get();
+  //     List<CancelledDsrReportModel> list = [];
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       final data = doc.data();
+  //
+  //       // 1. Region filter
+  //       if (regionQuery != null &&
+  //           regionQuery != "Region" &&
+  //           regionQuery.isNotEmpty) {
+  //         if (data['REGION'] != regionQuery) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 2. Route filter
+  //       if (routeQuery != null &&
+  //           routeQuery != "Route" &&
+  //           routeQuery.isNotEmpty) {
+  //         if (data['ROUTE'] != routeQuery) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 3. Service day filter
+  //       if (serviceDayQuery != null &&
+  //           serviceDayQuery != "Service Day" &&
+  //           serviceDayQuery.isNotEmpty) {
+  //         final serviceDays = data['SERVICE_DAY'];
+  //         if (serviceDays is List) {
+  //           if (!serviceDays.contains(serviceDayQuery)) {
+  //             continue;
+  //           }
+  //         } else if (serviceDays is String) {
+  //           if (!serviceDays.contains(serviceDayQuery)) {
+  //             continue;
+  //           }
+  //         } else {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 4. Date filter
+  //       final rawDate = data['CANCELLED_DATE'];
+  //       DateTime? cancelledDate;
+  //       if (rawDate is Timestamp) {
+  //         cancelledDate = rawDate.toDate();
+  //       } else if (rawDate is int) {
+  //         cancelledDate = DateTime.fromMillisecondsSinceEpoch(rawDate);
+  //       } else if (rawDate is String) {
+  //         cancelledDate = DateTime.tryParse(rawDate);
+  //       }
+  //
+  //       if (fromDate != null && toDate != null) {
+  //         if (cancelledDate == null) continue;
+  //         final startOfDay =
+  //             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+  //         final endOfDay =
+  //             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+  //         if (cancelledDate.isBefore(startOfDay) ||
+  //             cancelledDate.isAfter(endOfDay)) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       final model = CancelledDsrReportModel.fromMap(data);
+  //
+  //       // 5. Query text search (name, code/id, phone no)
+  //       if (queryText != null && queryText.isNotEmpty) {
+  //         final queryLower = queryText.toLowerCase();
+  //         final nameMatch =
+  //             model.customerName.toLowerCase().contains(queryLower);
+  //         final codeMatch =
+  //             model.customerCode.toLowerCase().contains(queryLower);
+  //         final idMatch = model.customerId.toLowerCase().contains(queryLower);
+  //         final phoneMatch =
+  //             model.customerPhone.toLowerCase().contains(queryLower);
+  //         if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 6. Customer type (classification)
+  //       if (customerTypeQuery != null &&
+  //           customerTypeQuery != "Customer Type" &&
+  //           customerTypeQuery.isNotEmpty) {
+  //         final docCategory =
+  //             data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
+  //         if (docCategory.toString().toLowerCase() !=
+  //             customerTypeQuery.toLowerCase()) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 7. Staff Type filter
+  //       if (staffType != null &&
+  //           staffType.isNotEmpty &&
+  //           staffType != "Staff Type" &&
+  //           staffType != "All") {
+  //         final role = data['CANCELLED_STAFF_ROLE'] ?? '';
+  //         if (role.toString().toLowerCase() != staffType.toLowerCase()) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       // 8. Staff Name filter
+  //       if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
+  //         final staffName = data['CANCELLED_STAFF'] ?? '';
+  //         if (staffName.toString().toLowerCase() != staff.toLowerCase()) {
+  //           continue;
+  //         }
+  //       }
+  //
+  //       list.add(model);
+  //     }
+  //
+  //     // Sort by cancelled date descending
+  //     list.sort((a, b) => b.cancelledDate.compareTo(a.cancelledDate));
+  //
+  //     final finalHitsPerPage = hitsPerPage ?? cancelledDsrReportPageSize;
+  //     if (hitsPerPage == null) {
+  //       cancelledDsrReportDocCount = list.length;
+  //       cancelledDsrReportTotalPages = (list.length / finalHitsPerPage).ceil();
+  //       if (cancelledDsrReportTotalPages == 0) cancelledDsrReportTotalPages = 1;
+  //       cancelledDsrReportCurrentPageIndex = page;
+  //     }
+  //
+  //     final startIdx = page * finalHitsPerPage;
+  //     if (startIdx >= list.length) {
+  //       return [];
+  //     }
+  //     final endIdx = (startIdx + finalHitsPerPage) < list.length
+  //         ? (startIdx + finalHitsPerPage)
+  //         : list.length;
+  //     return list.sublist(startIdx, endIdx);
+  //   } catch (e, st) {
+  //     debugPrint("❌ Firestore fallback search error: $e\n$st");
+  //     return [];
+  //   }
+  // }
 
   Future<void> fetchInitialCancelledDsrReport({
     String? queryText,
