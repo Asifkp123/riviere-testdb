@@ -113,9 +113,9 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                       
                                         // Navigate back to main screen
                                         Future.delayed(Duration(milliseconds: 500), () {
-                                          Provider.of<StoreOperator_provider>(context, listen: false).resetNavigation();
                                           final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
-                                          storePro.updateTabIndex(0);
+                                          storePro.resetNavigation();
+                                          storePro.updateTabIndex(1);
                                           callNextReplace(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
                                         });
                                       } catch (e) {

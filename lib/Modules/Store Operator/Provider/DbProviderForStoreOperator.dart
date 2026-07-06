@@ -1349,7 +1349,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
           await statusSetting(executiveId: _selectedExecutiveDetails!.staffId);
         }
 
+        String savedStaffType = _staffType;
         await resetSelections();
+        _staffType = savedStaffType;
         clearControllers();
 
         isLoadingStock = false;

@@ -4407,7 +4407,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
-      map["CUSTOMER_MESSAGE"] = messageController.text.trim();
+      map["CUSTOMER_MESSAGE"] = customerMsgController.text.trim().isNotEmpty
+          ? customerMsgController.text.trim()
+          : messageController.text.trim();
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
@@ -5239,7 +5241,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
-      map["CUSTOMER_MESSAGE"] = messageController.text.trim();
+      map["CUSTOMER_MESSAGE"] = customerMsgController.text.trim().isNotEmpty
+          ? customerMsgController.text.trim()
+          : messageController.text.trim();
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();

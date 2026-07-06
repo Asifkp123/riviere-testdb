@@ -52,7 +52,7 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
       final salesManagerProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-      salesManagerProvider.clearTaskFilters();
+      salesManagerProvider.setTodayFilter();
       String selectedCategory = mainProvider.selectedRouteCategoryForAssignedToMe;
       if (selectedCategory == "Pending") {
         salesManagerProvider.fetchCustomerTask(widget.addedById);

@@ -6009,6 +6009,23 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('Location', activity.location)),
           ],
         ),
+        const SizedBox(height: 12),
+
+        // Third Row: Assigned to, Booking Agent, Booking Date, Accepted Status, Accepted Date
+        Row(
+          children: [
+            Expanded(
+                child: _buildAssignedToSection(activity)),
+            Expanded(
+                child: _buildDetailItem('Booking Agent', activity.agentName)),
+            Expanded(
+                child: _buildDetailItem('Booking Date', getBookingDateTime(activity))),
+            Expanded(
+                child: _buildDetailItem('Accepted Status', activity.acknowledgmentStatus)),
+            Expanded(
+                child: _buildDetailItem('Accepted Date', activity.acknowledgedAt)),
+          ],
+        ),
         Builder(
           builder: (context) {
             final List<Map<String, String>> products = [];
