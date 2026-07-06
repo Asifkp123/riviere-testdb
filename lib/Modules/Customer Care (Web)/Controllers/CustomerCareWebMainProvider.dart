@@ -25918,6 +25918,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ROOM_NUMBER"] = roomController.text;
       map["ROUTE_ID"] = routeID;
       map["ROUTE_NUMBER"] = _selectedRoutes;
+      map["ASSIGNED_ROUTE"] = _selectedRoutes;
+      map["ASSIGNED_ROUTE_ID"] = routeID;
       map["STREET_NAME"] = streetNameController.text;
       map["STREET_NAME_LOWERCASE"] =
           streetNameController.text.toLowerCase().trim();
