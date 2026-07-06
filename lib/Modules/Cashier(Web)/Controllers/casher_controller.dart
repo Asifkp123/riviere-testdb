@@ -7080,10 +7080,12 @@ class CashierProvider with ChangeNotifier {
   }
 
   /// region sale report pdf & excel
+  bool isRegionSalesReportPdfLoading = false;
+  bool isRegionSalesReportExcelLoading = false;
 
   Future<void> downloadRegionSalesReportPDF(BuildContext context,
       {required String regionId, String? selectedRoute}) async {
-    isLoading = true;
+    isRegionSalesReportPdfLoading = true;
     notifyListeners();
     try {
       final data =
@@ -7103,14 +7105,14 @@ class CashierProvider with ChangeNotifier {
     } catch (e) {
       print('Error downloading Region Sales PDF: $e');
     } finally {
-      isLoading = false;
+      isRegionSalesReportPdfLoading = false;
       notifyListeners();
     }
   }
 
   Future<void> downloadRegionSalesReportExcel(BuildContext context,
       {required String regionId, String? selectedRoute}) async {
-    isLoading = true;
+    isRegionSalesReportExcelLoading = true;
     notifyListeners();
     try {
       final data =
@@ -7131,7 +7133,7 @@ class CashierProvider with ChangeNotifier {
     } catch (e) {
       print('Error downloading Region Sales PDF: $e');
     } finally {
-      isLoading = false;
+      isRegionSalesReportExcelLoading = false;
       notifyListeners();
     }
   }
@@ -7476,11 +7478,124 @@ class CashierProvider with ChangeNotifier {
   //       'priceHeaders': sortedPrices,
   //       'couponHeaders': sortedCoupons,
   //       'couponBookHeaders': sortedCouponBooks,
-Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
+
+
+  ///
+  // Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
+  //     BuildContext context, String regionId, String? selectedRoute) async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? cashierId = prefs.getString("userId");
+  //
+  //     if (cashierId == null || cashierId.isEmpty) {
+  //       debugPrint("Error: Missing cashierId (userId) in SharedPreferences");
+  //       return null;
+  //     }
+  //
+  //     final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+  //         context,
+  //         listen: false);
+  //
+  //     DateTime start =
+  //         headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+  //     DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+  //
+  //     String fmtDate(DateTime d) =>
+  //         "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
+  //
+  //     final String routesQueryString = headDashPro.routeList.join(",");
+  //
+  //     final uri = Uri.parse("$backendUrl/api/region-sales-report")
+  //         .replace(queryParameters: {
+  //       "regionId": regionId,
+  //       "cashierId": cashierId,
+  //       "startDate": fmtDate(start),
+  //       "endDate": fmtDate(end),
+  //       if (selectedRoute != null && selectedRoute.isNotEmpty && selectedRoute != "All")
+  //         "selectedRoute": selectedRoute,
+  //       if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All")
+  //         "selectedSalesExecutiveId": selectedSalesExecutiveId,
+  //       if (routesQueryString.isNotEmpty)
+  //         "routeList": routesQueryString,
+  //     });
+  //
+  //     debugPrint("Calling API: GET $uri");
+  //
+  //     final response = await http.get(uri).timeout(const Duration(seconds: 60));
+  //
+  //     debugPrint(
+  //         "region-sales-report response status: ${response.statusCode}");
+  //
+  //     if (response.statusCode == 200) {
+  //       final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+  //
+  //       if (decoded["success"] == true) {
+  //         final data = decoded["data"] as Map<String, dynamic>? ?? {};
+  //
+  //         final String dateText = data['dateText']?.toString() ?? '';
+  //         final List<String> priceHeaders = List<String>.from(data['priceHeaders'] ?? []);
+  //         final List<String> couponHeaders = List<String>.from(data['couponHeaders'] ?? []);
+  //         final List<String> couponBookHeaders = List<String>.from(data['couponBookHeaders'] ?? []);
+  //         final List<String> focHeaders = List<String>.from(data['focHeaders'] ?? []);
+  //         final List<String> productHeaders = List<String>.from(data['productHeaders'] ?? []);
+  //
+  //         final List<dynamic> rawRows = data['dataRows'] ?? [];
+  //         final List<Map<String, dynamic>> dataRows = rawRows
+  //             .map((item) => Map<String, dynamic>.from(item as Map))
+  //             .toList();
+  //
+  //         final List<dynamic> rawExecRows = data['executiveRows'] ?? [];
+  //         final List<Map<String, dynamic>> executiveRows = rawExecRows
+  //             .map((item) => Map<String, dynamic>.from(item as Map))
+  //             .toList();
+  //
+  //         final Map<String, dynamic> rawColTotals = data['columnTotals'] ?? {};
+  //         final Map<String, double> columnTotals = rawColTotals.map((key, value) {
+  //           return MapEntry(key, (value as num).toDouble());
+  //         });
+  //
+  //         return {
+  //           'dateText': dateText,
+  //           'priceHeaders': priceHeaders,
+  //           'couponHeaders': couponHeaders,
+  //           'couponBookHeaders': couponBookHeaders,
+  //           'focHeaders': focHeaders,
+  //           'productHeaders': productHeaders,
+  //           'dataRows': dataRows,
+  //           'executiveRows': executiveRows,
+  //           'columnTotals': columnTotals,
+  //         };
+  //       } else {
+  //         debugPrint(
+  //             "API Error: Success was false. Message: ${decoded["message"] ?? "unknown error"}");
+  //       }
+  //     } else {
+  //       debugPrint(
+  //           "API Error: Failed with status ${response.statusCode} - ${response.body}");
+  //     }
+  //   } on http.ClientException catch (e) {
+  //     debugPrint("Network ClientException in _prepareRegionSalesReportData: $e");
+  //   } on FormatException catch (e) {
+  //     debugPrint("JSON FormatException in _prepareRegionSalesReportData: $e");
+  //   } catch (e, stack) {
+  //     debugPrint("Unexpected Exception in _prepareRegionSalesReportData: $e");
+  //     debugPrint("$stack");
+  //   }
+  //   return null;
+  // }
+
+  /// backend
+
+  Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       BuildContext context, String regionId, String? selectedRoute) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? cashierId = prefs.getString("userId");
+
+      if (cashierId == null || cashierId.isEmpty) {
+        debugPrint("Error: Missing cashierId (userId) in SharedPreferences");
+        return null;
+      }
 
       final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
           context,
@@ -7490,739 +7605,88 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
           headDashPro.startDateForRegionSalesReport ?? DateTime.now();
       DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
 
-      final startOfDay = "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
-      final endOfDay = "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
+      String fmtDate(DateTime d) =>
+          "${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
 
-      final dateText =
-          "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
+      final String routesQueryString = headDashPro.routeList.join(",");
 
-      var billsQuery = db
-          .collection('BILLS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final uri = Uri.parse("$backendUrl/api/region-sales-report")
+          .replace(queryParameters: {
+        "regionId": regionId,
+        "cashierId": cashierId,
+        "startDate": fmtDate(start),
+        "endDate": fmtDate(end),
+        if (selectedRoute != null && selectedRoute.isNotEmpty && selectedRoute != "All")
+          "selectedRoute": selectedRoute,
+        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All")
+          "selectedSalesExecutiveId": selectedSalesExecutiveId,
+        if (routesQueryString.isNotEmpty)
+          "routeList": routesQueryString,
+      });
 
-      var lostQuery = db
-          .collection('SERVICE_AGREEMENTS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      debugPrint("Calling API: GET $uri");
 
-      if (selectedRoute != null && selectedRoute.isNotEmpty && selectedRoute != "All") {
-        billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
-        lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
-      }
+      final response = await http.get(uri).timeout(const Duration(seconds: 60));
 
-      if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
-        billsQuery = billsQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
-        lostQuery = lostQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
-      }
+      debugPrint(
+          "region-sales-report response status: ${response.statusCode}");
 
-      final results = await Future.wait([
-        billsQuery.get(),
-        lostQuery.get(),
-      ]);
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
 
-      QuerySnapshot<Map<String, dynamic>> billsSnapshot =
-          results[0] as QuerySnapshot<Map<String, dynamic>>;
-      QuerySnapshot<Map<String, dynamic>> lostSnapshot =
-          results[1] as QuerySnapshot<Map<String, dynamic>>;
+        if (decoded["success"] == true) {
+          final data = decoded["data"] as Map<String, dynamic>? ?? {};
 
-      Map<String, Map<String, dynamic>> routeData = {};
-      Map<String, Map<String, dynamic>> executiveData = {};
-      Set<String> allPrices = {};
-      Set<String> allCoupons = {};
-      Set<String> allCouponBookHeaders = {};
-      Set<String> allProducts = {};
+          final String dateText = data['dateText']?.toString() ?? '';
+          final List<String> priceHeaders = List<String>.from(data['priceHeaders'] ?? []);
+          final List<String> couponHeaders = List<String>.from(data['couponHeaders'] ?? []);
+          final List<String> couponBookHeaders = List<String>.from(data['couponBookHeaders'] ?? []);
+          final List<String> focHeaders = List<String>.from(data['focHeaders'] ?? []);
+          final List<String> productHeaders = List<String>.from(data['productHeaders'] ?? []);
 
-      Map<String, String> executiveNames = {};
-      Map<String, String> executiveIds = {};
+          final List<dynamic> rawRows = data['dataRows'] ?? [];
+          final List<Map<String, dynamic>> dataRows = rawRows
+              .map((item) => Map<String, dynamic>.from(item as Map))
+              .toList();
 
-      try {
-        final executivesSnapshot = await db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-            .get();
+          final List<dynamic> rawExecRows = data['executiveRows'] ?? [];
+          final List<Map<String, dynamic>> executiveRows = rawExecRows
+              .map((item) => Map<String, dynamic>.from(item as Map))
+              .toList();
 
-        for (var doc in executivesSnapshot.docs) {
-          final data = doc.data();
-          final name = data['STAFF_NAME']?.toString() ?? '';
-          final sid = data['STAFF_ID']?.toString() ?? '';
-          final routes = data['STAFF_ROUTE'] ?? [];
+          final Map<String, dynamic> rawColTotals = data['columnTotals'] ?? {};
+          final Map<String, double> columnTotals = rawColTotals.map((key, value) {
+            return MapEntry(key, (value as num).toDouble());
+          });
 
-          if (routes is List) {
-            for (var r in routes) {
-              executiveNames[r.toString().trim()] = name;
-              executiveIds[r.toString().trim()] = sid;
-            }
-          }
-        }
-      } catch (e) {
-        print("Error fetching executives for region: $e");
-      }
-
-      print("DEBUG: selectedSalesExecutiveId = $selectedSalesExecutiveId");
-      print("DEBUG: executiveIds = $executiveIds");
-
-      Map<String, dynamic> getRouteEntry(String route) {
-        if (!routeData.containsKey(route)) {
-          final String execId = executiveIds[route] ?? '';
-          final String execName = executiveNames[route] ?? '';
-          routeData[route] = {
-            'routeNumber': route,
-            'name': execName,
-            'staffId': execId,
-            'prices': <String, double>{},
-            'total': 0.0,
-            'lossChargesQty': 0.0,
-            'lossChargesAmnt': 0.0,
-            'coolerQty': 0.0,
-            'coolerAmnt': 0.0,
-            'pumpQty': 0.0,
-            'pumpAmnt': 0.0,
-            'dispenserQty': 0.0,
-            'dispenserAmnt': 0.0,
-            'petBottleTissueQty': 0.0,
-            'petBottleTissueAmount': 0.0,
-            'totalSalesAmount': 0.0,
-            'depositQty': 0.0,
-            'depositAmount': 0.0,
-            'coupons': <String, Map<String, double>>{},
-            'couponBooks': <String, Map<String, double>>{},
-            'products': <String, Map<String, double>>{},
-            'foc': {
-              'OTHER FOC': 0.0,
-              'M-FOC': 0.0,
-            },
+          return {
+            'dateText': dateText,
+            'priceHeaders': priceHeaders,
+            'couponHeaders': couponHeaders,
+            'couponBookHeaders': couponBookHeaders,
+            'focHeaders': focHeaders,
+            'productHeaders': productHeaders,
+            'dataRows': dataRows,
+            'executiveRows': executiveRows,
+            'columnTotals': columnTotals,
           };
-        }
-        return routeData[route]!;
-      }
-
-      Map<String, dynamic> getExecutiveEntry(String id, String name) {
-        if (!executiveData.containsKey(id)) {
-          executiveData[id] = {
-            'name': name,
-            'staffId': id,
-            'prices': <String, double>{},
-            'total': 0.0,
-            'lossChargesQty': 0.0,
-            'lossChargesAmnt': 0.0,
-            'coolerQty': 0.0,
-            'coolerAmnt': 0.0,
-            'pumpQty': 0.0,
-            'pumpAmnt': 0.0,
-            'dispenserQty': 0.0,
-            'dispenserAmnt': 0.0,
-            'petBottleTissueQty': 0.0,
-            'petBottleTissueAmount': 0.0,
-            'totalSalesAmount': 0.0,
-            'depositQty': 0.0,
-            'depositAmount': 0.0,
-            'coupons': <String, Map<String, double>>{},
-            'couponBooks': <String, Map<String, double>>{},
-            'products': <String, Map<String, double>>{},
-            'foc': {
-              'OTHER FOC': 0.0,
-              'M-FOC': 0.0,
-            },
-          };
-        }
-        return executiveData[id]!;
-      }
-
-      Future<void> _populateMissingRoute(String r) async {
-        if (!routeData.containsKey(r.trim())) {
-          getRouteEntry(r.trim());
-        }
-      }
-
-      if (selectedRoute == null || selectedRoute.isEmpty || selectedRoute == "All") {
-        final List<String> availableRoutes = headDashPro.routeList.isNotEmpty
-            ? headDashPro.routeList
-            : executiveNames.keys.toList();
-        for (var route in availableRoutes) {
-          await _populateMissingRoute(route.trim());
+        } else {
+          debugPrint(
+              "API Error: Success was false. Message: ${decoded["message"] ?? "unknown error"}");
         }
       } else {
-        await _populateMissingRoute(selectedRoute.trim());
+        debugPrint(
+            "API Error: Failed with status ${response.statusCode} - ${response.body}");
       }
-
-      for (var doc in lostSnapshot.docs) {
-        final data = doc.data();
-        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
-
-        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-        final String originalName = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
-
-        final String execId = executiveIds[route] ?? '';
-        final String execName = executiveNames[route] ?? '';
-
-        String sid = originalId.isNotEmpty && originalId != 'Unknown' ? originalId : (execId.isNotEmpty ? execId : 'Unknown');
-        String sname = originalName.isNotEmpty && originalName != 'Unknown' ? originalName : (execName.isNotEmpty ? execName : 'Unknown');
-
-        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
-          continue;
-        }
-
-        double bottleQty = 0;
-        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-          bottleQty = ((fg["TOTAL_COUNT"] ?? 0) as num).toDouble();
-        }
-
-        double amount = ((data["TOTAL_PRICE"] ?? 0) as num).toDouble();
-
-        final String designation = (data['ADDED_BY_DESIGNATION'] ?? '').toString().trim().toUpperCase();
-        bool isExec = (designation == 'SALES EXECUTIVE');
-        if (designation.isEmpty) {
-          isExec = executiveIds.values.contains(sid);
-        }
-
-        if (isExec) {
-          // Exec Entry
-          var execEntry = getExecutiveEntry(sid, sname);
-          execEntry['lossChargesQty'] += bottleQty;
-          execEntry['lossChargesAmnt'] += amount;
-        } else {
-          // Route Entry
-          var routeEntry = getRouteEntry(route);
-          routeEntry['lossChargesQty'] += bottleQty;
-          routeEntry['lossChargesAmnt'] += amount;
-        }
-      }
-
-      /// PROCESS BILLS
-      for (var doc in billsSnapshot.docs) {
-        final data = doc.data();
-        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString().trim();
-
-        final String originalId =
-            (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-        final String originalName =
-            (data['ADDED_BY_NAME'] ?? data['STAFF_NAME'] ?? 'Unknown')
-                .toString();
-
-        final String execId = executiveIds[route] ?? '';
-        final String execName = executiveNames[route] ?? '';
-
-        String sid = originalId.isNotEmpty && originalId != 'Unknown' ? originalId : (execId.isNotEmpty ? execId : 'Unknown');
-        String sname = originalName.isNotEmpty && originalName != 'Unknown' ? originalName : (execName.isNotEmpty ? execName : 'Unknown');
-
-        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
-          continue;
-        }
-
-        final String designation = (data['ADDED_BY_DESIGNATION'] ?? '').toString().trim().toUpperCase();
-        bool isExec = (designation == 'SALES EXECUTIVE');
-        if (designation.isEmpty) {
-          isExec = executiveIds.values.contains(sid);
-        }
-
-        double filled =
-            ((data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0) as num).toDouble();
-        double coupon = ((data["COUPON_COUNT"] ?? 0) as num).toDouble();
-        double netFilled = filled - coupon;
-
-        if (isExec) {
-          var execEntry = getExecutiveEntry(sid, sname);
-
-          if (netFilled > 0) {
-            final double price =
-                ((data["CUSTOMER_PRICE"] ?? 0) as num).toDouble();
-
-            String priceKey =
-                price % 1 == 0 ? price.toInt().toString() : price.toString();
-
-            allPrices.add(priceKey);
-
-            var execPrices = execEntry['prices'] as Map<String, double>;
-            execPrices[priceKey] = (execPrices[priceKey] ?? 0) + netFilled;
-            execEntry['total'] += netFilled;
-            execEntry['totalSalesAmount'] += (netFilled * price);
-          }
-
-          /// COUPON DETAILS
-          if (data.containsKey("COUPON_DETAILS") &&
-              data["COUPON_DETAILS"] is List) {
-            final List details = data["COUPON_DETAILS"];
-
-            for (var cDoc in details) {
-              if (cDoc is! Map) continue;
-
-              final name = (cDoc["coupon_name"] ?? "").toString().trim();
-              final qty = ((cDoc["redeemed_count"] ?? 0) as num).toDouble();
-
-              if (name.isNotEmpty && qty > 0) {
-                allCoupons.add(name);
-
-                double leafPrice = double.tryParse(cDoc["leaf_price"]?.toString() ?? "0") ?? 0.0;
-                double totalAmount = double.tryParse(cDoc["total_amount"]?.toString() ?? "0") ?? (leafPrice * qty);
-
-                var execCoupons = execEntry['coupons'] as Map<String, Map<String, double>>;
-                if (!execCoupons.containsKey(name)) {
-                  execCoupons[name] = {'QTY': 0.0, 'AMT': 0.0};
-                }
-                execCoupons[name]!['QTY'] = execCoupons[name]!['QTY']! + qty;
-                execCoupons[name]!['AMT'] = execCoupons[name]!['AMT']! + totalAmount;
-              }
-            }
-          }
-
-          /// COUPON BOOK
-          if (data['COUPON_DATA'] != null && data['COUPON_DATA'] is Map) {
-            final cbMap = data['COUPON_DATA'] as Map<String, dynamic>;
-
-            for (var cbEntry in cbMap.entries) {
-              final cbItem = cbEntry.value;
-
-              if (cbItem is Map<String, dynamic>) {
-                String name = (cbItem['NAME'] ?? "").toString().trim();
-
-                double price = ((cbItem['PRICE'] ??
-                        cbItem['OFFER_PRICE'] ??
-                        cbItem['OFFER'] ??
-                        0) as num)
-                    .toDouble();
-
-                if (name.isNotEmpty && price > 0) {
-                  String header = "${name[0].toUpperCase()} - ${price.toInt()}";
-
-                  allCouponBookHeaders.add(header);
-
-                  var execCbs = execEntry['couponBooks'] as Map<String, Map<String, double>>;
-                  if (!execCbs.containsKey(header)) {
-                    execCbs[header] = {'QTY': 0.0, 'AMT': 0.0};
-                  }
-                  execCbs[header]!['QTY'] = execCbs[header]!['QTY']! + 1;
-                  execCbs[header]!['AMT'] = execCbs[header]!['AMT']! + price;
-                }
-              }
-            }
-          }
-
-          /// FOC
-          double foc = ((data["FOC_BOTTLES"] ?? 0) as num).toDouble();
-          double mFoc = ((data["M_FOC_BOTTLES"] ?? 0) as num).toDouble();
-
-          if (foc > 0 || mFoc > 0) {
-            var execFocMap = execEntry['foc'] as Map<String, double>;
-            execFocMap['OTHER FOC'] = (execFocMap['OTHER FOC'] ?? 0) + foc;
-            execFocMap['M-FOC'] = (execFocMap['M-FOC'] ?? 0) + mFoc;
-          }
-
-          /// DEPOSIT
-          if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
-            final bData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-            final agType = (data["AGREEMENT_TYPE"] ?? "").toString();
-
-            if (agType == "NEW" || agType == "EXTRA") {
-              double dep = ((bData["DEPOSIT"] ?? 0) as num).toDouble();
-              double dPrice = ((bData["DEPOSIT_PRICE"] ?? 0) as num).toDouble();
-
-              if (dep > 0) {
-                execEntry['depositQty'] += dep;
-                execEntry['depositAmount'] += (dep * dPrice);
-              }
-            }
-          }
-
-          /// PRODUCTS
-          if (data.containsKey("PRODUCTS") && data['PRODUCTS'] is Map) {
-            final pMap = Map<String, dynamic>.from(data['PRODUCTS']);
-
-            pMap.forEach((k, v) {
-              if (v is Map) {
-                final prod = Map<String, dynamic>.from(v);
-
-                final ag = prod["AGREEMENT_TYPE"].toString().toUpperCase();
-
-                if (ag == "NEW" || ag == "EXTRA" || ag == "NIL") {
-                  final name = prod["NAME"].toString().toUpperCase();
-                  final cat = prod["CATEGORY"].toString().toUpperCase();
-
-                  double q = ((prod["QUANTITY"] ?? 0) as num).toDouble();
-                  double vat =
-                      ((prod["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0) as num).toDouble();
-
-                  final prodName = name.trim().toUpperCase();
-                  if (prodName.isNotEmpty && q > 0) {
-                    allProducts.add(prodName);
-
-                    if (!execEntry.containsKey('products')) {
-                      execEntry['products'] = <String, Map<String, double>>{};
-                    }
-                    final execProds = execEntry['products'] as Map<String, Map<String, double>>;
-                    if (!execProds.containsKey(prodName)) {
-                      execProds[prodName] = {'QTY': 0.0, 'AMT': 0.0};
-                    }
-                    execProds[prodName]!['QTY'] = execProds[prodName]!['QTY']! + q;
-                    execProds[prodName]!['AMT'] = execProds[prodName]!['AMT']! + vat;
-                  }
-                }
-              }
-            });
-          }
-        } else {
-          var routeEntry = getRouteEntry(route);
-
-          if (netFilled > 0) {
-            final double price =
-                ((data["CUSTOMER_PRICE"] ?? 0) as num).toDouble();
-
-            String priceKey =
-                price % 1 == 0 ? price.toInt().toString() : price.toString();
-
-            allPrices.add(priceKey);
-
-            var routePrices = routeEntry['prices'] as Map<String, double>;
-            routePrices[priceKey] = (routePrices[priceKey] ?? 0) + netFilled;
-            routeEntry['total'] += netFilled;
-            routeEntry['totalSalesAmount'] += (netFilled * price);
-          }
-
-          /// COUPON DETAILS
-          if (data.containsKey("COUPON_DETAILS") &&
-              data["COUPON_DETAILS"] is List) {
-            final List details = data["COUPON_DETAILS"];
-
-            for (var cDoc in details) {
-              if (cDoc is! Map) continue;
-
-              final name = (cDoc["coupon_name"] ?? "").toString().trim();
-              final qty = ((cDoc["redeemed_count"] ?? 0) as num).toDouble();
-
-              if (name.isNotEmpty && qty > 0) {
-                allCoupons.add(name);
-
-                double leafPrice = double.tryParse(cDoc["leaf_price"]?.toString() ?? "0") ?? 0.0;
-                double totalAmount = double.tryParse(cDoc["total_amount"]?.toString() ?? "0") ?? (leafPrice * qty);
-
-                var routeCoupons = routeEntry['coupons'] as Map<String, Map<String, double>>;
-                if (!routeCoupons.containsKey(name)) {
-                  routeCoupons[name] = {'QTY': 0.0, 'AMT': 0.0};
-                }
-                routeCoupons[name]!['QTY'] = routeCoupons[name]!['QTY']! + qty;
-                routeCoupons[name]!['AMT'] = routeCoupons[name]!['AMT']! + totalAmount;
-              }
-            }
-          }
-
-          /// COUPON BOOK
-          if (data['COUPON_DATA'] != null && data['COUPON_DATA'] is Map) {
-            final cbMap = data['COUPON_DATA'] as Map<String, dynamic>;
-
-            for (var cbEntry in cbMap.entries) {
-              final cbItem = cbEntry.value;
-
-              if (cbItem is Map<String, dynamic>) {
-                String name = (cbItem['NAME'] ?? "").toString().trim();
-
-                double price = ((cbItem['PRICE'] ??
-                        cbItem['OFFER_PRICE'] ??
-                        cbItem['OFFER'] ??
-                        0) as num)
-                    .toDouble();
-
-                if (name.isNotEmpty && price > 0) {
-                  String header = "${name[0].toUpperCase()} - ${price.toInt()}";
-
-                  allCouponBookHeaders.add(header);
-
-                  var routeCbs = routeEntry['couponBooks'] as Map<String, Map<String, double>>;
-                  if (!routeCbs.containsKey(header)) {
-                    routeCbs[header] = {'QTY': 0.0, 'AMT': 0.0};
-                  }
-                  routeCbs[header]!['QTY'] = routeCbs[header]!['QTY']! + 1;
-                  routeCbs[header]!['AMT'] = routeCbs[header]!['AMT']! + price;
-                }
-              }
-            }
-          }
-
-          /// FOC
-          double foc = ((data["FOC_BOTTLES"] ?? 0) as num).toDouble();
-          double mFoc = ((data["M_FOC_BOTTLES"] ?? 0) as num).toDouble();
-
-          if (foc > 0 || mFoc > 0) {
-            var routeFocMap = routeEntry['foc'] as Map<String, double>;
-            routeFocMap['OTHER FOC'] = (routeFocMap['OTHER FOC'] ?? 0) + foc;
-            routeFocMap['M-FOC'] = (routeFocMap['M-FOC'] ?? 0) + mFoc;
-          }
-
-          /// DEPOSIT
-          if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
-            final bData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-            final agType = (data["AGREEMENT_TYPE"] ?? "").toString();
-
-            if (agType == "NEW" || agType == "EXTRA") {
-              double dep = ((bData["DEPOSIT"] ?? 0) as num).toDouble();
-              double dPrice = ((bData["DEPOSIT_PRICE"] ?? 0) as num).toDouble();
-
-              if (dep > 0) {
-                routeEntry['depositQty'] += dep;
-                routeEntry['depositAmount'] += (dep * dPrice);
-              }
-            }
-          }
-
-          /// PRODUCTS
-          if (data.containsKey("PRODUCTS") && data['PRODUCTS'] is Map) {
-            final pMap = Map<String, dynamic>.from(data['PRODUCTS']);
-
-            pMap.forEach((k, v) {
-              if (v is Map) {
-                final prod = Map<String, dynamic>.from(v);
-
-                final ag = prod["AGREEMENT_TYPE"].toString().toUpperCase();
-
-                if (ag == "NEW" || ag == "EXTRA" || ag == "NIL") {
-                  final name = prod["NAME"].toString().toUpperCase();
-                  final cat = prod["CATEGORY"].toString().toUpperCase();
-
-                  double q = ((prod["QUANTITY"] ?? 0) as num).toDouble();
-                  double vat =
-                      ((prod["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0) as num).toDouble();
-
-                  final prodName = name.trim().toUpperCase();
-                  if (prodName.isNotEmpty && q > 0) {
-                    allProducts.add(prodName);
-
-                    if (!routeEntry.containsKey('products')) {
-                      routeEntry['products'] = <String, Map<String, double>>{};
-                    }
-                    final routeProds = routeEntry['products'] as Map<String, Map<String, double>>;
-                    if (!routeProds.containsKey(prodName)) {
-                      routeProds[prodName] = {'QTY': 0.0, 'AMT': 0.0};
-                    }
-                    routeProds[prodName]!['QTY'] = routeProds[prodName]!['QTY']! + q;
-                    routeProds[prodName]!['AMT'] = routeProds[prodName]!['AMT']! + vat;
-                  }
-                }
-              }
-            });
-          }
-        }
-      }
-
-      /// FINAL AGGREGATION
-      List<String> sortedPrices = allPrices.toList()
-        ..sort((a, b) => double.parse(b).compareTo(double.parse(a)));
-
-      List<String> sortedCoupons = allCoupons.toList()..sort();
-      List<String> sortedCouponBooks = allCouponBookHeaders.toList()..sort();
-      List<String> sortedProductHeaders = allProducts.toList()..sort();
-      List<String> focHeaders = ['OTHER FOC', 'M-FOC'];
-
-      List<Map<String, dynamic>> finalRows = [];
-
-      Map<String, double> colTotals = {
-        'DEPOSIT_QTY': 0.0,
-        'DEPOSIT_AMNT': 0.0,
-        'LOSS_QTY': 0.0,
-        'LOSS_AMNT': 0.0,
-        'TOTAL_SALES': 0.0,
-      };
-      for (var p in sortedPrices) {
-        colTotals['${p}_QTY'] = 0.0;
-        colTotals['${p}_AMT'] = 0.0;
-      }
-      for (var c in sortedCoupons) {
-        colTotals['${c}_QTY'] = 0.0;
-        colTotals['${c}_AMT'] = 0.0;
-      }
-      for (var cb in sortedCouponBooks) {
-        colTotals['${cb}_QTY'] = 0.0;
-        colTotals['${cb}_AMT'] = 0.0;
-      }
-      for (var prod in sortedProductHeaders) {
-        colTotals['${prod}_QTY'] = 0.0;
-        colTotals['${prod}_AMT'] = 0.0;
-      }
-      for (var f in focHeaders) colTotals[f] = 0.0;
-
-      for (var entry in routeData.values) {
-        Map<String, dynamic> row = {
-          'routeNumber': entry['routeNumber'],
-          'name': entry['name'],
-          'staffId': entry['staffId'],
-        };
-
-        for (var p in sortedPrices) {
-          double val = entry['prices'][p] ?? 0;
-          double price = double.tryParse(p) ?? 0.0;
-          double amt = val * price;
-          row['${p}_QTY'] = val;
-          row['${p}_AMT'] = amt;
-          colTotals['${p}_QTY'] = (colTotals['${p}_QTY']!) + val;
-          colTotals['${p}_AMT'] = (colTotals['${p}_AMT']!) + amt;
-        }
-
-        Map<String, Map<String, double>> coupons =
-            (entry['coupons'] as Map<String, Map<String, double>>?) ?? {};
-        for (var c in sortedCoupons) {
-          double qty = coupons[c]?['QTY'] ?? 0;
-          double amt = coupons[c]?['AMT'] ?? 0;
-          row['${c}_QTY'] = qty;
-          row['${c}_AMT'] = amt;
-          colTotals['${c}_QTY'] = (colTotals['${c}_QTY']!) + qty;
-          colTotals['${c}_AMT'] = (colTotals['${c}_AMT']!) + amt;
-        }
-
-        Map<String, Map<String, double>> couponBooks =
-            (entry['couponBooks'] as Map<String, Map<String, double>>?) ?? {};
-        double cbAmt = 0;
-        for (var cb in sortedCouponBooks) {
-          double qty = couponBooks[cb]?['QTY'] ?? 0;
-          double amt = couponBooks[cb]?['AMT'] ?? 0;
-          row['${cb}_QTY'] = qty;
-          row['${cb}_AMT'] = amt;
-          colTotals['${cb}_QTY'] = (colTotals['${cb}_QTY']!) + qty;
-          colTotals['${cb}_AMT'] = (colTotals['${cb}_AMT']!) + amt;
-          cbAmt += amt;
-        }
-
-        for (var f in focHeaders) {
-          double val = entry['foc'][f] ?? 0;
-          row[f] = val;
-          colTotals[f] = (colTotals[f]!) + val;
-        }
-
-        Map<String, Map<String, double>> prods =
-            (entry['products'] as Map<String, Map<String, double>>?) ?? {};
-        double totalProductsAmount = 0.0;
-        for (var prod in sortedProductHeaders) {
-          double qty = prods[prod]?['QTY'] ?? 0;
-          double amt = prods[prod]?['AMT'] ?? 0;
-          row['${prod}_QTY'] = qty;
-          row['${prod}_AMT'] = amt;
-          colTotals['${prod}_QTY'] = (colTotals['${prod}_QTY']!) + qty;
-          colTotals['${prod}_AMT'] = (colTotals['${prod}_AMT']!) + amt;
-          totalProductsAmount += amt;
-        }
-
-        row['DEPOSIT_QTY'] = entry['depositQty'];
-        row['DEPOSIT_AMNT'] = entry['depositAmount'];
-        row['LOSS_QTY'] = entry['lossChargesQty'];
-        row['LOSS_AMNT'] = entry['lossChargesAmnt'];
-
-        colTotals['DEPOSIT_QTY'] = (colTotals['DEPOSIT_QTY']!) + entry['depositQty'];
-        colTotals['DEPOSIT_AMNT'] = (colTotals['DEPOSIT_AMNT']!) + entry['depositAmount'];
-        colTotals['LOSS_QTY'] = (colTotals['LOSS_QTY']!) + entry['lossChargesQty'];
-        colTotals['LOSS_AMNT'] = (colTotals['LOSS_AMNT']!) + entry['lossChargesAmnt'];
-
-        double finalTotal = entry['totalSalesAmount'] +
-            cbAmt +
-            entry['depositAmount'] +
-            entry['lossChargesAmnt'] +
-            totalProductsAmount;
-
-        row['TOTAL_SALES'] = finalTotal;
-        colTotals['TOTAL_SALES'] = (colTotals['TOTAL_SALES']!) + finalTotal;
-
-        finalRows.add(row);
-      }
-
-      // Sort rows by route number
-      finalRows.sort((a, b) {
-        String routeA = (a['routeNumber'] ?? '').toString();
-        String routeB = (b['routeNumber'] ?? '').toString();
-        return routeA.compareTo(routeB);
-      });
-
-      List<Map<String, dynamic>> finalExecutiveRows = [];
-      for (var entry in executiveData.values) {
-        Map<String, dynamic> row = {
-          'name': entry['name'],
-          'staffId': entry['staffId'],
-        };
-
-        for (var p in sortedPrices) {
-          double val = entry['prices'][p] ?? 0;
-          double price = double.tryParse(p) ?? 0.0;
-          double amt = val * price;
-          row['${p}_QTY'] = val;
-          row['${p}_AMT'] = amt;
-        }
-
-        Map<String, Map<String, double>> coupons =
-            (entry['coupons'] as Map<String, Map<String, double>>?) ?? {};
-        for (var c in sortedCoupons) {
-          double qty = coupons[c]?['QTY'] ?? 0;
-          double amt = coupons[c]?['AMT'] ?? 0;
-          row['${c}_QTY'] = qty;
-          row['${c}_AMT'] = amt;
-        }
-
-        Map<String, Map<String, double>> couponBooks =
-            (entry['couponBooks'] as Map<String, Map<String, double>>?) ?? {};
-        double cbAmt = 0;
-        for (var cb in sortedCouponBooks) {
-          double qty = couponBooks[cb]?['QTY'] ?? 0;
-          double amt = couponBooks[cb]?['AMT'] ?? 0;
-          row['${cb}_QTY'] = qty;
-          row['${cb}_AMT'] = amt;
-          cbAmt += amt;
-        }
-
-        for (var f in focHeaders) {
-          double val = entry['foc'][f] ?? 0;
-          row[f] = val;
-        }
-
-        Map<String, Map<String, double>> prods =
-            (entry['products'] as Map<String, Map<String, double>>?) ?? {};
-        double totalProductsAmount = 0.0;
-        for (var prod in sortedProductHeaders) {
-          double qty = prods[prod]?['QTY'] ?? 0;
-          double amt = prods[prod]?['AMT'] ?? 0;
-          row['${prod}_QTY'] = qty;
-          row['${prod}_AMT'] = amt;
-          totalProductsAmount += amt;
-        }
-
-        row['DEPOSIT_QTY'] = entry['depositQty'];
-        row['DEPOSIT_AMNT'] = entry['depositAmount'];
-        row['LOSS_QTY'] = entry['lossChargesQty'];
-        row['LOSS_AMNT'] = entry['lossChargesAmnt'];
-
-        double finalTotal = entry['totalSalesAmount'] +
-            cbAmt +
-            entry['depositAmount'] +
-            entry['lossChargesAmnt'] +
-            totalProductsAmount;
-
-        row['TOTAL_SALES'] = finalTotal;
-
-        finalExecutiveRows.add(row);
-      }
-
-      // Sort executive rows by name
-      finalExecutiveRows.sort((a, b) {
-        String nameA = (a['name'] ?? '').toString();
-        String nameB = (b['name'] ?? '').toString();
-        return nameA.compareTo(nameB);
-      });
-
-      return {
-        'dateText': dateText,
-        'priceHeaders': sortedPrices,
-        'couponHeaders': sortedCoupons,
-        'couponBookHeaders': sortedCouponBooks,
-        'focHeaders': focHeaders,
-        'productHeaders': sortedProductHeaders,
-        'dataRows': finalRows,
-        'executiveRows': finalExecutiveRows,
-        'columnTotals': colTotals,
-      };
-    } catch (e) {
-      print('Error preparing region sales data: $e');
-      return null;
+    } on http.ClientException catch (e) {
+      debugPrint("Network ClientException in _prepareRegionSalesReportData: $e");
+    } on FormatException catch (e) {
+      debugPrint("JSON FormatException in _prepareRegionSalesReportData: $e");
+    } catch (e, stack) {
+      debugPrint("Unexpected Exception in _prepareRegionSalesReportData: $e");
+      debugPrint("$stack");
     }
+    return null;
   }
 
   List<Map<String, dynamic>> salesmanList = [];
@@ -22963,6 +22427,387 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
   bool isRegionSalesCashSheetExcelLoading = false;
   // old fucntion
 
+  // Future<void> _prepareRegionSalesCashSheetSummaryData(
+  //     BuildContext context, String regionId, String? selectedRoute) async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? cashierId = prefs.getString("userId");
+  //
+  //     final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+  //         context,
+  //         listen: false);
+  //     DateTime start =
+  //         headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+  //     DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+  //
+  //     // start = DateTime(start.year, start.month, start.day, 0, 0, 0);
+  //     // end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+  //
+  //     final startOfDay = "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+  //     final endOfDay = "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
+  //
+  //     var billsQuery = db
+  //         .collection('BILLS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     var lostQuery = db
+  //         .collection('SERVICE_AGREEMENTS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("SETTLED_BY", isEqualTo: cashierId)
+  //         .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+  //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+  //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+  //
+  //     if (selectedRoute != null && selectedRoute.isNotEmpty && selectedRoute != "All") {
+  //       billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+  //       lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+  //     }
+  //
+  //     if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+  //       billsQuery = billsQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+  //       lostQuery = lostQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+  //     }
+  //
+  //     final results = await Future.wait([billsQuery.get(), lostQuery.get()]);
+  //
+  //     QuerySnapshot<Map<String, dynamic>> billsSnapshot =
+  //         results[0] as QuerySnapshot<Map<String, dynamic>>;
+  //     QuerySnapshot<Map<String, dynamic>> lostSnapshot =
+  //         results[1] as QuerySnapshot<Map<String, dynamic>>;
+  //
+  //     // We can't rely strictly on docs.isEmpty and routeList.isEmpty anymore because we pull routes from staff explicitly.
+  //     // So we just proceed. If it's empty later, it will naturally return an empty list.
+  //
+  //     final Map<String, Map<String, dynamic>> salesmanGroups = {};
+  //
+  //     void updateSalesmanData(
+  //         String id, String name, String route, String field, double value) {
+  //       String uniqueId = "$route-$id";
+  //
+  //       if (!salesmanGroups.containsKey(uniqueId)) {
+  //         salesmanGroups[uniqueId] = {
+  //           'sl': salesmanGroups.length + 1,
+  //           'name': name,
+  //           'route': route,
+  //           'CASH_SALE_QTY': 0.0,
+  //           'CARD_SALE_QTY': 0.0,
+  //           'CR_SALE_QTY': 0.0,
+  //           'FREE': 0.0,
+  //           'M_FOC': 0.0,
+  //           'COUPON_FOC': 0.0,
+  //           'COUPON_LEAF': 0.0,
+  //           'TOTAL_BOTTLE': 0.0,
+  //           'TOTAL_5GLN_CASH': 0.0,
+  //           'BOTTLE_DEPOSIT': 0.0,
+  //           'LOSS_CHARGE': 0.0,
+  //           'COOLER_SALE': 0.0,
+  //           'PUMP_AMNT': 0.0,
+  //           'DISPENSER_AMNT': 0.0,
+  //           'COUPON_BOOK_SALE': 0.0,
+  //           'PET_TISSUE_AMNT': 0.0,
+  //           'TOTAL_CASH_NO_VAT': 0.0,
+  //           'VAT_COLLECTED': 0.0,
+  //           'CARD_SALES': 0.0,
+  //           'TOTAL_CASH': 0.0,
+  //           'ROUND_OFF': 0.0,
+  //           'EXCESS_SHORT': 0.0,
+  //         };
+  //       }
+  //       salesmanGroups[uniqueId]![field] =
+  //           (salesmanGroups[uniqueId]![field] ?? 0.0) + value;
+  //     }
+  //
+  //     Map<String, String> executiveNames = {};
+  //     Map<String, String> executiveIds = {};
+  //
+  //     try {
+  //       final executivesSnapshot = await db
+  //           .collection("STAFF_DETAILS")
+  //           .where("STAFF_REGION_ID", isEqualTo: regionId)
+  //           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+  //           .get();
+  //
+  //       for (var doc in executivesSnapshot.docs) {
+  //         final data = doc.data();
+  //         final name = data['STAFF_NAME']?.toString() ?? '';
+  //         final sid = data['STAFF_ID']?.toString() ?? '';
+  //         final routes = data['STAFF_ROUTE'] ?? [];
+  //
+  //         if (routes is List) {
+  //           for (var r in routes) {
+  //             executiveNames[r.toString().trim()] = name;
+  //             executiveIds[r.toString().trim()] = sid;
+  //           }
+  //         }
+  //       }
+  //     } catch (e) {
+  //       print("Error fetching executives for region: $e");
+  //     }
+  //
+  //     print("DEBUG Cash Sheet: selectedSalesExecutiveId = $selectedSalesExecutiveId");
+  //     print("DEBUG Cash Sheet: executiveIds = $executiveIds");
+  //
+  //     for (var doc in billsSnapshot.docs) {
+  //       final billData = doc.data();
+  //       final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString().trim();
+  //
+  //       final String originalId =
+  //           (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
+  //       final String originalName =
+  //           (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+  //               .toString();
+  //
+  //       final String execId = executiveIds[sroute] ?? '';
+  //       final String execName = executiveNames[sroute] ?? '';
+  //
+  //       String sid = execId.isNotEmpty ? execId : originalId;
+  //       String sname = execName.isNotEmpty ? execName : originalName;
+  //
+  //       if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+  //         if (originalId == selectedSalesExecutiveId) {
+  //           sid = originalId;
+  //           sname = originalName;
+  //         }
+  //       }
+  //
+  //       print("DEBUG Cash Sheet Bill: sroute = $sroute, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
+  //
+  //       if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
+  //         print("DEBUG Cash Sheet Bill skipped: sroute = $sroute");
+  //         continue;
+  //       }
+  //
+  //       final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
+  //       final String billTaxCategory =
+  //           (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+  //       final List<dynamic> couponDetailsList =
+  //           (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
+  //
+  //       bool isCash =
+  //           paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
+  //       bool isCredit =
+  //           paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+  //       bool isCard =
+  //           paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
+  //
+  //       double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+  //       double couponCount = couponDetailsList.fold(
+  //           0.0,
+  //           (sum, entry) =>
+  //               sum +
+  //               ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
+  //                   .toDouble());
+  //       double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
+  //       double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
+  //
+  //       if (isCash)
+  //         updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
+  //             (filled - couponCount).toDouble());
+  //       if (isCard && execId.isNotEmpty)
+  //         updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY',
+  //             (filled - couponCount).toDouble());
+  //       if (isCredit)
+  //         updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY',
+  //             (filled - couponCount).toDouble());
+  //
+  //       updateSalesmanData(sid, sname, sroute, 'FREE', foc);
+  //       updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
+  //       updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
+  //
+  //       double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+  //       updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+  //
+  //       if (isCash) {
+  //         updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
+  //             (billData['CASH'] ?? 0).toDouble());
+  //         double cash5g = 0;
+  //         if (billTaxCategory == 'INCLUDING') {
+  //           cash5g = ((filled - couponCount) *
+  //               (billData['CUSTOMER_PRICE'] ?? 0) /
+  //               1.05);
+  //         } else {
+  //           cash5g =
+  //               ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0));
+  //         }
+  //         updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
+  //       }
+  //
+  //       if (isCard && execId.isNotEmpty)
+  //         updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
+  //             (filled - couponCount).toDouble());
+  //
+  //       if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+  //         (billData['PRODUCTS'] as Map).forEach((key, product) {
+  //           if (product is Map) {
+  //             String name = (product['NAME'] ?? '').toString().toUpperCase();
+  //             double vatAmount =
+  //                 (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+  //             final category =
+  //                 (product['CATEGORY'] ?? "").toString().toUpperCase();
+  //
+  //             if (name.contains('MANUAL PUMP'))
+  //               updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', vatAmount);
+  //             else if (name.contains('HOT & COOL DISPENSER'))
+  //               updateSalesmanData(
+  //                   sid, sname, sroute, 'COOLER_SALE', vatAmount);
+  //             else if (name.contains('MINI WATER DISPENSER'))
+  //               updateSalesmanData(
+  //                   sid, sname, sroute, 'DISPENSER_AMNT', vatAmount);
+  //             else if (name.contains('COUPON BOOK'))
+  //               updateSalesmanData(
+  //                   sid, sname, sroute, 'COUPON_BOOK_SALE', vatAmount);
+  //             else if (category.contains('PET BOTTLE') ||
+  //                 category.contains('TISSUE'))
+  //               updateSalesmanData(
+  //                   sid, sname, sroute, 'PET_TISSUE_AMNT', vatAmount);
+  //           }
+  //         });
+  //       }
+  //
+  //       if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
+  //         final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
+  //         couponDataMap.forEach((key, value) {
+  //           if (value is Map) {
+  //             final price = (value['PRICE'] ?? 0).toDouble();
+  //             final qty = (value['QUANTITY'] ?? 0).toDouble();
+  //             updateSalesmanData(
+  //                 sid, sname, sroute, 'COUPON_BOOK_SALE', price * qty);
+  //           }
+  //         });
+  //       }
+  //
+  //       if (billData['FIVE_GALLON_BOTTLE'] != null &&
+  //           billData['FIVE_GALLON_BOTTLE'] is Map) {
+  //         final agreementType = (billData['AGREEMENT_TYPE'] ?? "").toString();
+  //         if (agreementType == "NEW" || agreementType == "EXTRA") {
+  //           double depQty =
+  //               (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+  //           double depPrice =
+  //               (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
+  //                   .toDouble();
+  //           updateSalesmanData(
+  //               sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
+  //         }
+  //       }
+  //     }
+  //
+  //     for (var doc in lostSnapshot.docs) {
+  //       final data = doc.data();
+  //       final String sroute = (data['ROUTE_NUMBER'] ?? '').toString().trim();
+  //
+  //       final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+  //       final String originalName =
+  //           (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
+  //
+  //       final String execId = executiveIds[sroute] ?? '';
+  //       final String execName = executiveNames[sroute] ?? '';
+  //
+  //       String sid = execId.isNotEmpty ? execId : originalId;
+  //       String sname = execName.isNotEmpty ? execName : originalName;
+  //
+  //       if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
+  //         if (originalId == selectedSalesExecutiveId) {
+  //           sid = originalId;
+  //           sname = originalName;
+  //         }
+  //       }
+  //
+  //       if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
+  //         continue;
+  //       }
+  //
+  //       updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
+  //           (data['TOTAL_PRICE'] ?? 0).toDouble());
+  //     }
+  //
+  //     // Post-populate missing routes so they still show up if no bills existed
+  //     // Post-populate missing routes so they still show up if no bills existed
+  //     Future<void> _populateMissingRoute(String r) async {
+  //       bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("${r.trim()}-"));
+  //       if (!hasRoute) {
+  //         String sname = executiveNames[r.trim()] ?? '';
+  //         String sid = executiveIds[r.trim()] ?? '';
+  //
+  //         if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
+  //           return;
+  //         }
+  //
+  //         updateSalesmanData(sid, sname, r.trim(), 'CASH_SALE_QTY', 0);
+  //       }
+  //     }
+  //
+  //     if (selectedRoute == null || selectedRoute.isEmpty || selectedRoute == "All") {
+  //       final List<String> availableRoutes = headDashPro.routeList.isNotEmpty
+  //           ? headDashPro.routeList
+  //           : executiveNames.keys.toList();
+  //       for (var route in availableRoutes) {
+  //         await _populateMissingRoute(route.trim());
+  //       }
+  //     } else {
+  //       await _populateMissingRoute(selectedRoute.trim());
+  //     }
+  //
+  //     regionSalesCashSheetSummaryRows = [];
+  //     regionSalesCashSheetSummaryTotals = {
+  //       'CASH_SALE_QTY': 0,
+  //       'CARD_SALE_QTY': 0,
+  //       'CR_SALE_QTY': 0,
+  //       'FREE': 0,
+  //       'M_FOC': 0,
+  //       'COUPON_FOC': 0,
+  //       'COUPON_LEAF': 0,
+  //       'TOTAL_BOTTLE': 0,
+  //       'TOTAL_5GLN_CASH': 0,
+  //       'BOTTLE_DEPOSIT': 0,
+  //       'LOSS_CHARGE': 0,
+  //       'COOLER_SALE': 0,
+  //       'PUMP_AMNT': 0,
+  //       'DISPENSER_AMNT': 0,
+  //       'COUPON_BOOK_SALE': 0,
+  //       'PET_TISSUE_AMNT': 0,
+  //       'TOTAL_CASH_NO_VAT': 0,
+  //       'VAT_COLLECTED': 0,
+  //       'CARD_SALES': 0,
+  //       'TOTAL_CASH': 0,
+  //     };
+  //
+  //     salesmanGroups.forEach((uid, data) {
+  //       data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
+  //           data['CARD_SALE_QTY'] +
+  //           data['CR_SALE_QTY'] +
+  //           data['FREE'] +
+  //           data['M_FOC'] +
+  //           data['COUPON_FOC'] +
+  //           data['COUPON_LEAF'];
+  //       data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
+  //       data['LIQUID_CASH'] = data['TOTAL_CASH'];
+  //
+  //       regionSalesCashSheetSummaryRows.add(data);
+  //       regionSalesCashSheetSummaryTotals.forEach((key, value) {
+  //         regionSalesCashSheetSummaryTotals[key] = value + (data[key] ?? 0.0);
+  //       });
+  //     });
+  //
+  //     // Sort rows by route number
+  //     regionSalesCashSheetSummaryRows.sort((a, b) {
+  //       String routeA = (a['route'] ?? '').toString();
+  //       String routeB = (b['route'] ?? '').toString();
+  //       return routeA.compareTo(routeB);
+  //     });
+  //
+  //     // Reassign serial numbers after sorting
+  //     for (int i = 0; i < regionSalesCashSheetSummaryRows.length; i++) {
+  //       regionSalesCashSheetSummaryRows[i]['sl'] = i + 1;
+  //     }
+  //   } catch (e) {
+  //     print("Error preparing Region Sales Cash Sheet summary: $e");
+  //   }
+  // }
+  /// function changed into backend
+
   Future<void> _prepareRegionSalesCashSheetSummaryData(
       BuildContext context, String regionId, String? selectedRoute) async {
     try {
@@ -22976,372 +22821,67 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
           headDashPro.startDateForRegionSalesReport ?? DateTime.now();
       DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
 
-      // start = DateTime(start.year, start.month, start.day, 0, 0, 0);
-      // end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+      String startDateStr = start.toIso8601String();
+      String endDateStr = end.toIso8601String();
 
-      final startOfDay = "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
-      final endOfDay = "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
+      // Convert available routes list to comma-separated string
+      String routeListParam = headDashPro.routeList.join(',');
 
-      var billsQuery = db
-          .collection('BILLS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      // API Call to Node.js backend
+      // Replace YOUR_BACKEND_URL with your actual server base URL (e.g. http://10.0.2.2:8080 or cloud run URL)
+      final uri = Uri.parse(
+        "$backendUrl/api/region-sales-cash-sheet-summary",
+      ).replace(
+        queryParameters: {
+          "regionId": regionId,
+          "cashierId": cashierId ?? "",
+          "startDate": startDateStr,
+          "endDate": endDateStr,
+          if (selectedRoute != null && selectedRoute.isNotEmpty)
+            "selectedRoute": selectedRoute,
+          if (selectedSalesExecutiveId != null &&
+              selectedSalesExecutiveId.isNotEmpty)
+            "selectedSalesExecutiveId": selectedSalesExecutiveId,
+          if (routeListParam.isNotEmpty)
+            "routeList": routeListParam,
+        },
+      );
 
-      var lostQuery = db
-          .collection('SERVICE_AGREEMENTS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
-
-      if (selectedRoute != null && selectedRoute.isNotEmpty && selectedRoute != "All") {
-        billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
-        lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        throw Exception("Failed to fetch Cash Sheet Summary: ${response.body}");
       }
 
-      if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
-        billsQuery = billsQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
-        lostQuery = lostQuery.where("ADDED_BY_ID", isEqualTo: selectedSalesExecutiveId);
+      final Map<String, dynamic> responseData = json.decode(response.body);
+      if (responseData['success'] != true) {
+        throw Exception("API returned success false: ${responseData['message']}");
       }
 
-      final results = await Future.wait([billsQuery.get(), lostQuery.get()]);
+      final data = responseData['data'] as Map<String, dynamic>;
 
-      QuerySnapshot<Map<String, dynamic>> billsSnapshot =
-          results[0] as QuerySnapshot<Map<String, dynamic>>;
-      QuerySnapshot<Map<String, dynamic>> lostSnapshot =
-          results[1] as QuerySnapshot<Map<String, dynamic>>;
+      // Map JSON rows back to Dart list of Maps
+      final List<dynamic> rawRows = data['dataRows'] ?? [];
+      final Map<String, dynamic> rawTotals = data['columnTotals'] ?? {};
 
-      // We can't rely strictly on docs.isEmpty and routeList.isEmpty anymore because we pull routes from staff explicitly.
-      // So we just proceed. If it's empty later, it will naturally return an empty list.
+      regionSalesCashSheetSummaryRows = List<Map<String, dynamic>>.from(rawRows);
 
-      final Map<String, Map<String, dynamic>> salesmanGroups = {};
+      // Convert rawTotals to Map<String, double>
+      regionSalesCashSheetSummaryTotals = rawTotals.map(
+            (key, value) => MapEntry(key, (value as num).toDouble()),
+      );
 
-      void updateSalesmanData(
-          String id, String name, String route, String field, double value) {
-        String uniqueId = "$route-$id";
+      // If you also need to display or store executiveRows:
+      // regionSalesCashSheetExecutiveRows = List<Map<String, dynamic>>.from(data['executiveRows'] ?? []);
 
-        if (!salesmanGroups.containsKey(uniqueId)) {
-          salesmanGroups[uniqueId] = {
-            'sl': salesmanGroups.length + 1,
-            'name': name,
-            'route': route,
-            'CASH_SALE_QTY': 0.0,
-            'CARD_SALE_QTY': 0.0,
-            'CR_SALE_QTY': 0.0,
-            'FREE': 0.0,
-            'M_FOC': 0.0,
-            'COUPON_FOC': 0.0,
-            'COUPON_LEAF': 0.0,
-            'TOTAL_BOTTLE': 0.0,
-            'TOTAL_5GLN_CASH': 0.0,
-            'BOTTLE_DEPOSIT': 0.0,
-            'LOSS_CHARGE': 0.0,
-            'COOLER_SALE': 0.0,
-            'PUMP_AMNT': 0.0,
-            'DISPENSER_AMNT': 0.0,
-            'COUPON_BOOK_SALE': 0.0,
-            'PET_TISSUE_AMNT': 0.0,
-            'TOTAL_CASH_NO_VAT': 0.0,
-            'VAT_COLLECTED': 0.0,
-            'CARD_SALES': 0.0,
-            'TOTAL_CASH': 0.0,
-            'ROUND_OFF': 0.0,
-            'EXCESS_SHORT': 0.0,
-          };
-        }
-        salesmanGroups[uniqueId]![field] =
-            (salesmanGroups[uniqueId]![field] ?? 0.0) + value;
-      }
-
-      Map<String, String> executiveNames = {};
-      Map<String, String> executiveIds = {};
-
-      try {
-        final executivesSnapshot = await db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-            .get();
-
-        for (var doc in executivesSnapshot.docs) {
-          final data = doc.data();
-          final name = data['STAFF_NAME']?.toString() ?? '';
-          final sid = data['STAFF_ID']?.toString() ?? '';
-          final routes = data['STAFF_ROUTE'] ?? [];
-
-          if (routes is List) {
-            for (var r in routes) {
-              executiveNames[r.toString().trim()] = name;
-              executiveIds[r.toString().trim()] = sid;
-            }
-          }
-        }
-      } catch (e) {
-        print("Error fetching executives for region: $e");
-      }
-
-      print("DEBUG Cash Sheet: selectedSalesExecutiveId = $selectedSalesExecutiveId");
-      print("DEBUG Cash Sheet: executiveIds = $executiveIds");
-
-      for (var doc in billsSnapshot.docs) {
-        final billData = doc.data();
-        final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString().trim();
-
-        final String originalId =
-            (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
-        final String originalName =
-            (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
-                .toString();
-
-        final String execId = executiveIds[sroute] ?? '';
-        final String execName = executiveNames[sroute] ?? '';
-
-        String sid = execId.isNotEmpty ? execId : originalId;
-        String sname = execName.isNotEmpty ? execName : originalName;
-
-        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
-          if (originalId == selectedSalesExecutiveId) {
-            sid = originalId;
-            sname = originalName;
-          }
-        }
-
-        print("DEBUG Cash Sheet Bill: sroute = $sroute, execId = $execId, originalId = $originalId, sid = $sid, selectedSalesExecutiveId = $selectedSalesExecutiveId");
-
-        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
-          print("DEBUG Cash Sheet Bill skipped: sroute = $sroute");
-          continue;
-        }
-
-        final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
-        final String billTaxCategory =
-            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
-        final List<dynamic> couponDetailsList =
-            (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
-
-        bool isCash =
-            paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
-        bool isCredit =
-            paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
-        bool isCard =
-            paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
-
-        double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
-        double couponCount = couponDetailsList.fold(
-            0.0,
-            (sum, entry) =>
-                sum +
-                ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
-                    .toDouble());
-        double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
-        double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
-
-        if (isCash)
-          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
-              (filled - couponCount).toDouble());
-        if (isCard && execId.isNotEmpty)
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY',
-              (filled - couponCount).toDouble());
-        if (isCredit)
-          updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY',
-              (filled - couponCount).toDouble());
-
-        updateSalesmanData(sid, sname, sroute, 'FREE', foc);
-        updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
-        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
-
-        double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
-        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
-
-        if (isCash) {
-          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
-              (billData['CASH'] ?? 0).toDouble());
-          double cash5g = 0;
-          if (billTaxCategory == 'INCLUDING') {
-            cash5g = ((filled - couponCount) *
-                (billData['CUSTOMER_PRICE'] ?? 0) /
-                1.05);
-          } else {
-            cash5g =
-                ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0));
-          }
-          updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
-        }
-
-        if (isCard && execId.isNotEmpty)
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
-              (filled - couponCount).toDouble());
-
-        if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
-          (billData['PRODUCTS'] as Map).forEach((key, product) {
-            if (product is Map) {
-              String name = (product['NAME'] ?? '').toString().toUpperCase();
-              double vatAmount =
-                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
-              final category =
-                  (product['CATEGORY'] ?? "").toString().toUpperCase();
-
-              if (name.contains('MANUAL PUMP'))
-                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', vatAmount);
-              else if (name.contains('HOT & COOL DISPENSER'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'COOLER_SALE', vatAmount);
-              else if (name.contains('MINI WATER DISPENSER'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'DISPENSER_AMNT', vatAmount);
-              else if (name.contains('COUPON BOOK'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'COUPON_BOOK_SALE', vatAmount);
-              else if (category.contains('PET BOTTLE') ||
-                  category.contains('TISSUE'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'PET_TISSUE_AMNT', vatAmount);
-            }
-          });
-        }
-
-        if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
-          final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
-          couponDataMap.forEach((key, value) {
-            if (value is Map) {
-              final price = (value['PRICE'] ?? 0).toDouble();
-              final qty = (value['QUANTITY'] ?? 0).toDouble();
-              updateSalesmanData(
-                  sid, sname, sroute, 'COUPON_BOOK_SALE', price * qty);
-            }
-          });
-        }
-
-        if (billData['FIVE_GALLON_BOTTLE'] != null &&
-            billData['FIVE_GALLON_BOTTLE'] is Map) {
-          final agreementType = (billData['AGREEMENT_TYPE'] ?? "").toString();
-          if (agreementType == "NEW" || agreementType == "EXTRA") {
-            double depQty =
-                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
-            double depPrice =
-                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
-                    .toDouble();
-            updateSalesmanData(
-                sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
-          }
-        }
-      }
-
-      for (var doc in lostSnapshot.docs) {
-        final data = doc.data();
-        final String sroute = (data['ROUTE_NUMBER'] ?? '').toString().trim();
-
-        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-        final String originalName =
-            (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
-
-        final String execId = executiveIds[sroute] ?? '';
-        final String execName = executiveNames[sroute] ?? '';
-
-        String sid = execId.isNotEmpty ? execId : originalId;
-        String sname = execName.isNotEmpty ? execName : originalName;
-
-        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All") {
-          if (originalId == selectedSalesExecutiveId) {
-            sid = originalId;
-            sname = originalName;
-          }
-        }
-
-        if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
-          continue;
-        }
-
-        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
-            (data['TOTAL_PRICE'] ?? 0).toDouble());
-      }
-
-      // Post-populate missing routes so they still show up if no bills existed
-      // Post-populate missing routes so they still show up if no bills existed
-      Future<void> _populateMissingRoute(String r) async {
-        bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("${r.trim()}-"));
-        if (!hasRoute) {
-          String sname = executiveNames[r.trim()] ?? '';
-          String sid = executiveIds[r.trim()] ?? '';
-
-          if (selectedSalesExecutiveId.isNotEmpty && selectedSalesExecutiveId != "All" && sid != selectedSalesExecutiveId) {
-            return;
-          }
-
-          updateSalesmanData(sid, sname, r.trim(), 'CASH_SALE_QTY', 0);
-        }
-      }
-
-      if (selectedRoute == null || selectedRoute.isEmpty || selectedRoute == "All") {
-        final List<String> availableRoutes = headDashPro.routeList.isNotEmpty
-            ? headDashPro.routeList
-            : executiveNames.keys.toList();
-        for (var route in availableRoutes) {
-          await _populateMissingRoute(route.trim());
-        }
-      } else {
-        await _populateMissingRoute(selectedRoute.trim());
-      }
-
-      regionSalesCashSheetSummaryRows = [];
-      regionSalesCashSheetSummaryTotals = {
-        'CASH_SALE_QTY': 0,
-        'CARD_SALE_QTY': 0,
-        'CR_SALE_QTY': 0,
-        'FREE': 0,
-        'M_FOC': 0,
-        'COUPON_FOC': 0,
-        'COUPON_LEAF': 0,
-        'TOTAL_BOTTLE': 0,
-        'TOTAL_5GLN_CASH': 0,
-        'BOTTLE_DEPOSIT': 0,
-        'LOSS_CHARGE': 0,
-        'COOLER_SALE': 0,
-        'PUMP_AMNT': 0,
-        'DISPENSER_AMNT': 0,
-        'COUPON_BOOK_SALE': 0,
-        'PET_TISSUE_AMNT': 0,
-        'TOTAL_CASH_NO_VAT': 0,
-        'VAT_COLLECTED': 0,
-        'CARD_SALES': 0,
-        'TOTAL_CASH': 0,
-      };
-
-      salesmanGroups.forEach((uid, data) {
-        data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
-            data['CARD_SALE_QTY'] +
-            data['CR_SALE_QTY'] +
-            data['FREE'] +
-            data['M_FOC'] +
-            data['COUPON_FOC'] +
-            data['COUPON_LEAF'];
-        data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
-        data['LIQUID_CASH'] = data['TOTAL_CASH'];
-
-        regionSalesCashSheetSummaryRows.add(data);
-        regionSalesCashSheetSummaryTotals.forEach((key, value) {
-          regionSalesCashSheetSummaryTotals[key] = value + (data[key] ?? 0.0);
-        });
-      });
-
-      // Sort rows by route number
-      regionSalesCashSheetSummaryRows.sort((a, b) {
-        String routeA = (a['route'] ?? '').toString();
-        String routeB = (b['route'] ?? '').toString();
-        return routeA.compareTo(routeB);
-      });
-
-      // Reassign serial numbers after sorting
-      for (int i = 0; i < regionSalesCashSheetSummaryRows.length; i++) {
-        regionSalesCashSheetSummaryRows[i]['sl'] = i + 1;
-      }
-    } catch (e) {
+    } catch (e, stackTrace) {
       print("Error preparing Region Sales Cash Sheet summary: $e");
+      print(stackTrace);
+      rethrow;
     }
   }
+
+
+
 
   Future<void> downloadRegionSalesReportCashSheetPDF(BuildContext context,
       {required String regionId, String? selectedRoute}) async {
@@ -23375,6 +22915,7 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
     }
   }
 
+
   Future<void> downloadRegionSalesReportCashSheetExcel(BuildContext context,
       {required String regionId, String? selectedRoute}) async {
     isRegionSalesCashSheetExcelLoading = true;
@@ -23383,7 +22924,6 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       await _prepareRegionSalesCashSheetSummaryData(
           context, regionId, selectedRoute);
       if (regionSalesCashSheetSummaryRows.isEmpty) return;
-
       final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
           context,
           listen: false);
@@ -23392,7 +22932,6 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
       String dateText =
           "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
-
       final service = RegionSalesReportCashSheetExcelService();
       await service.generateRegionSalesReportCashSheetExcel(
         dateText: dateText,
@@ -23406,6 +22945,7 @@ Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
       notifyListeners();
     }
   }
+
 
   /// fetch sales executive
   List<StaffModel> RegionsalesExecutiveList = [];

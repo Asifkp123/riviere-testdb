@@ -7808,7 +7808,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
 
       final String routeStr = route.trim();
-
+print(routeStr);
+print("routeStr");
       if (routeStr.isNotEmpty) {
         debugPrint(
             "Fetching for Route: $routeStr | ID: $targetId | Name: $targetName");
@@ -8687,9 +8688,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     homeSelectedRoute = newRoutesListForSE[index];
     selectedRoute = newRoutesListForSE[index];
     print("selected route: $selectedRoute");
-    if (index < salesExecutiveRouteDataList.length) {
-      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+    
+    final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+        element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+    if (routeDataIndex != -1) {
+      selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+    } else {
+      selectedRouteId = '';
     }
+    
     notifyListeners();
   }
 
@@ -8721,9 +8728,15 @@ class SalesExecutiveProvider with ChangeNotifier {
   void selectRouteFromAddEnquiry(int index, {bool notify = true}) {
     enquirySelectedRoute = index;
     selectedRoute = newRoutesListForSE[index];
-    if (index < salesExecutiveRouteDataList.length) {
-      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+    
+    final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+        element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+    if (routeDataIndex != -1) {
+      selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+    } else {
+      selectedRouteId = '';
     }
+    
     print("ddddddddddddddddddd  $selectedRoute, ID: $selectedRouteId");
     if (notify) {
       notifyListeners();
@@ -8745,9 +8758,16 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool get hasSelectedRoute => selectedRoute.trim().isNotEmpty;
 
   bool isLocationExists() {
+    for (final location in locationList) {
+      print(location.locationName);
+    }
+    print("locationList");
+    print(enquiryCustomerLocationCt.text.trim().toLowerCase() +"frim the controller");
+    print("enquiryCustomerLocationCt.text.trim().toLowerCase()");
     final location = enquiryCustomerLocationCt.text.trim().toLowerCase();
     return locationList.any((e) =>
-        e.locationName.trim().toLowerCase() == location);
+        e.locationName.trim().toLowerCase() == location &&
+        (selectedRoute.isEmpty || e.locationRoute.trim().toLowerCase() == selectedRoute.trim().toLowerCase()));
   }
 
   bool isBuildingExists() {
@@ -8757,7 +8777,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
     return buildingsList.any((e) =>
         e.buildingName.trim().toLowerCase() == buildingName &&
-        e.buildingNumber.trim().toLowerCase() == buildingNumber);
+        e.buildingNumber.trim().toLowerCase() == buildingNumber &&
+        (selectedRoute.isEmpty || e.buildingRoute.trim().toLowerCase() == selectedRoute.trim().toLowerCase()));
   }
 
   void setHomeRouteForEnquiryRoute() {
@@ -8768,16 +8789,28 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (index != -1) {
       enquirySelectedRoute = index;
       selectedRoute = newRoutesListForSE[index];
-      if (index < salesExecutiveRouteDataList.length) {
-        selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+      
+      final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+          element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+      if (routeDataIndex != -1) {
+        selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+      } else {
+        selectedRouteId = '';
       }
+      
       notifyListeners();
     } else if (newRoutesListForSE.isNotEmpty) {
       enquirySelectedRoute = 0;
       selectedRoute = newRoutesListForSE.first;
-      if (salesExecutiveRouteDataList.isNotEmpty) {
-        selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+      
+      final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+          element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+      if (routeDataIndex != -1) {
+        selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+      } else {
+        selectedRouteId = '';
       }
+      
       notifyListeners();
     }
   }
@@ -8794,13 +8827,19 @@ class SalesExecutiveProvider with ChangeNotifier {
   void addEnquirySelectRoute(int index) {
     selectedRouteIndex = index;
     selectedRoute = newRoutesListForSE[index];
-    if (index < salesExecutiveRouteDataList.length) {
-      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+    
+    final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+        element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+    if (routeDataIndex != -1) {
+      selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+    } else {
+      selectedRouteId = '';
     }
+    
     notifyListeners();
   }
 
-  fetchSalesExecutiveRoutes(String staffId, {String regionName = ""}) async {
+  fetchSalesExecutiveRoutes(String staffId, {String regionName = "", String userJobRole = ""}) async {
     addEnquiryRouteList.clear();
     addEnquiryRouteDataList.clear();
     salesExecutiveRouteList.clear();
@@ -8844,7 +8883,20 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         addEnquiryRouteList = [...salesExecutiveRouteList];
         addEnquiryRouteDataList = [...salesExecutiveRouteDataList];
-        newRoutesListForSE = [...salesExecutiveRouteList];
+        
+        String? jobRole = userJobRole.isNotEmpty
+            ? userJobRole
+            : (await SharedPreferences.getInstance()).getString('job_role');
+        
+        debugPrint("DEBUG_ROUTES: userJobRole parameter = '$userJobRole'");
+        debugPrint("DEBUG_ROUTES: evaluated jobRole = '$jobRole'");
+        debugPrint("DEBUG_ROUTES: newRoutesListForSE before check = $newRoutesListForSE");
+
+        if (jobRole?.trim().toLowerCase() != 'sales executive') {
+          newRoutesListForSE = [...salesExecutiveRouteList];
+        }
+        
+        debugPrint("DEBUG_ROUTES: newRoutesListForSE after check = $newRoutesListForSE");
 
         if (salesExecutiveRouteList.isNotEmpty) {
           if (selectedRoute.isNotEmpty) {

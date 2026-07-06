@@ -83,6 +83,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cleanRole = loginUserType.trim().toLowerCase();
+    final bool isSalesManager = cleanRole == 'sales manager' || cleanRole == 'salesmanager';
     print("ffffffffffffffffffffffff");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -732,7 +734,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context15, provider, child) {
             final isNewBuilding = !provider.hasSelectedRoute ||
-                (provider.buildingsList.isNotEmpty &&
+                (!provider.isBuildingLoading &&
                     provider.enquiryCustomerBuildingNameCt.text.isNotEmpty &&
                     !provider.isBuildingExists());
             return Column(
@@ -770,7 +772,10 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             builder: (context12, provider, child) {
                           return provider.isOneTimeCustomer
                               ? const SizedBox.shrink()
-                              : DeliveryDaySelectionButton_Widget(provider: provider);
+                              : DeliveryDaySelectionButton_Widget(
+                                  provider: provider,
+                                  isMandatory: !isSalesManager,
+                                );
                         }),
                       ),
                     ),
@@ -898,7 +903,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                               fontWeight: wt400)),
                     ),
                     sizedBoxWT3,
-                    value3.isOneTimeCustomer
+                    (value3.isOneTimeCustomer || isSalesManager)
                         ? const SizedBox.shrink()
                         :  Text(
                       ' *',
@@ -932,7 +937,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 ), context);
               },
               validator: (value) {
-                if (!provider.isOneTimeCustomer) {
+                if (!provider.isOneTimeCustomer && !isSalesManager) {
                   if (value == null || value.isEmpty) {
                     return 'Please select Building Location';
                   }
@@ -1411,26 +1416,13 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                   keyboardType: TextInputType.number,
                                   controller:
                                       value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer,
+                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !isSalesManager,
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     value4.fetchBottlePriceCalculation(value);
                                   },
-                                  // validator: (value) {
-                                  //   if (!value4.isPetBottleCustomer) {
-                                  //     if (value == null || value.isEmpty) {
-                                  //       return 'Please enter Bottle Count';
-                                  //     }
-                                  //     int? bottleCount = int.tryParse(value);
-                                  //     if (bottleCount == null ||
-                                  //         bottleCount <= 0) {
-                                  //       return 'Please enter a valid number greater than zero';
-                                  //     }
-                                  //   }
-                                  //   return null;
-                                  // },
                                   validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer) {
+                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !isSalesManager) {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Count';
                                       }
@@ -1988,8 +1980,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                       return;
                                     }
                                   }
-                                   // if(value3.selectedDeliveryDays.isEmpty) {
-                                  if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
+                                   if(!value3.isOneTimeCustomer && !isSalesManager && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                    return;
                                    }
@@ -2090,7 +2081,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                             enquiryId.replaceFirst("EN", "");
                                         customerId = "CT$newCode";
                                       }
-                                      if (loginUserType == "SALESMAN") {
+                                      if (loginUserType.trim().toUpperCase() == "SALESMAN") {
                                         if (value3.selectedCustomerCategory
                                             .isNotEmpty) {
                                           value3.isEnquiryLoaderOn();
@@ -2283,23 +2274,23 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                       }
                                     }
                                      // if(value3.selectedDeliveryDays.isEmpty) {
-                                    if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
-                                   showSnackbar(context, "Please select delivery days");
-                                   return;
-                                   }
-                                    if (formKey.currentState!.validate()) {
-                                      // if (value3.enquiryCustomerBuildingNameCt
-                                      //         .text.isEmpty &&
-                                      //     value3.enquiryCustomerBuildingNumberCt
-                                      //         .text.isEmpty) {
-                                      if (!value3.isOneTimeCustomer &&
-                                          value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
-                                          value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
-                                        showSnackbar(context,
-                                            "Please enter Building Name or Number");
-                                        return;
-                                      }
-                                      if (loginUserType == "SALESMAN") {
+                                     if(!value3.isOneTimeCustomer && !isSalesManager && value3.selectedDeliveryDays.isEmpty) {
+                                    showSnackbar(context, "Please select delivery days");
+                                    return;
+                                    }
+                                     if (formKey.currentState!.validate()) {
+                                       // if (value3.enquiryCustomerBuildingNameCt
+                                       //         .text.isEmpty &&
+                                       //     value3.enquiryCustomerBuildingNumberCt
+                                       //         .text.isEmpty) {
+                                       if (!value3.isOneTimeCustomer &&
+                                           value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                           value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
+                                         showSnackbar(context,
+                                             "Please enter Building Name or Number");
+                                         return;
+                                       }
+                                      if (loginUserType.trim().toUpperCase() == "SALESMAN") {
                                         if (value3.selectedCustomerCategory
                                             .isNotEmpty) {
                                           String key;
@@ -2673,7 +2664,7 @@ Future<void> processSave(
     showSuccessSnackbar(context, "Same customer request sent successfully.");
   }
 
-  if (loginUserType == "SALESMAN") {
+  if (loginUserType.trim().toUpperCase() == "SALESMAN") {
     if (value3.selectedCustomerCategory.isNotEmpty) {
       value3.isEnquiryLoaderOn();
       if (value3.isEnquiryLoading) {
