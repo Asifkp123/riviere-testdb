@@ -20712,6 +20712,22 @@ print("routeForStockCalculation");
         couponsByRegionList.where((coupon) => coupon.quantity > 0).toList();
   }
 
+  void setProductQuantity(int index, int quantity) {
+    if (index >= 0 && index < allProductListForRegionVicePhoneOrder.length) {
+      allProductListForRegionVicePhoneOrder[index].quantity = quantity;
+      _updateSelectedProducts();
+      notifyListeners();
+    }
+  }
+
+  void setCouponQuantity(int index, int quantity) {
+    if (index >= 0 && index < couponsByRegionList.length) {
+      couponsByRegionList[index].quantity = quantity;
+      _updateSelectedCoupons();
+      notifyListeners();
+    }
+  }
+
   void clearPhoneOrderProductSelection() {
     selectedCoupons.clear();
     selectedProducts.clear();
