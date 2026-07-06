@@ -588,7 +588,10 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
-      salesExecutiveProvider.newRoutesListForSE= salesExecutiveRouteList;
+      debugPrint("DEBUG_AUTH: staffJobRole = '$staffJobRole'");
+      debugPrint("DEBUG_AUTH: STAFF_ROUTE from map = ${map['STAFF_ROUTE']}");
+      salesExecutiveProvider.newRoutesListForSE= [...salesExecutiveRouteList];
+      debugPrint("DEBUG_AUTH: salesExecutiveProvider.newRoutesListForSE initially set to: ${salesExecutiveProvider.newRoutesListForSE}");
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
@@ -596,8 +599,8 @@ userAuthorizedForSE(phoneNumber, context);
       String staffRoute=salesExecutiveRouteList.first;
       notifyListeners();
       Position? position;
-                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId, regionName: staffRegion);
-                     DateTime day = DateTime.now();
+                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId, regionName: staffRegion, userJobRole: staffJobRole);
+                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);

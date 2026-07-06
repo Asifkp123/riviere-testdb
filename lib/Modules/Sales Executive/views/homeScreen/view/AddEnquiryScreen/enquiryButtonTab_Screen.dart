@@ -78,8 +78,9 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
       // Sales Executive pre-fetches routes before navigating here - skip.
       // Salesman hides the route section entirely - skip.
       // All other roles (Sales Manager etc.) need routes fetched on entry.
-      final bool needsFetch = widget.userJobRole != 'Sales Executive' &&
-          widget.userJobRole != 'Salesman';
+      final String cleanRole = widget.userJobRole.trim().toLowerCase();
+      final bool needsFetch = cleanRole != 'sales executive' &&
+          cleanRole != 'salesman';
       if (needsFetch) {
         // Clear stale lists so no false warnings appear before a route is picked.
         provider.locationList.clear();
@@ -87,8 +88,9 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
         provider.buildingsList.clear();
         provider.filteredBuildingsList.clear();
         provider.fetchSalesExecutiveRoutes(widget.regionId,
-            regionName: widget.region);
-      } else if (widget.userJobRole == 'Sales Executive') {
+            regionName: widget.region,
+            userJobRole: widget.userJobRole);
+      } else if (cleanRole == 'sales executive') {
         if (provider.selectedRoute.isNotEmpty) {
           provider.fetchLocation(provider.selectedRoute, widget.region);
           provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);

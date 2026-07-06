@@ -8839,7 +8839,7 @@ print("routeStr");
     notifyListeners();
   }
 
-  fetchSalesExecutiveRoutes(String staffId, {String regionName = ""}) async {
+  fetchSalesExecutiveRoutes(String staffId, {String regionName = "", String userJobRole = ""}) async {
     addEnquiryRouteList.clear();
     addEnquiryRouteDataList.clear();
     salesExecutiveRouteList.clear();
@@ -8884,11 +8884,19 @@ print("routeStr");
         addEnquiryRouteList = [...salesExecutiveRouteList];
         addEnquiryRouteDataList = [...salesExecutiveRouteDataList];
         
-        final prefs = await SharedPreferences.getInstance();
-        String? jobRole = prefs.getString('job_role');
-        if (jobRole != 'Sales Executive') {
+        String? jobRole = userJobRole.isNotEmpty
+            ? userJobRole
+            : (await SharedPreferences.getInstance()).getString('job_role');
+        
+        debugPrint("DEBUG_ROUTES: userJobRole parameter = '$userJobRole'");
+        debugPrint("DEBUG_ROUTES: evaluated jobRole = '$jobRole'");
+        debugPrint("DEBUG_ROUTES: newRoutesListForSE before check = $newRoutesListForSE");
+
+        if (jobRole?.trim().toLowerCase() != 'sales executive') {
           newRoutesListForSE = [...salesExecutiveRouteList];
         }
+        
+        debugPrint("DEBUG_ROUTES: newRoutesListForSE after check = $newRoutesListForSE");
 
         if (salesExecutiveRouteList.isNotEmpty) {
           if (selectedRoute.isNotEmpty) {
