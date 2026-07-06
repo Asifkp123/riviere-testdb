@@ -214,7 +214,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             onTap: () async {
 
                               value.setRouteForAssignedToMeCategory("Pending");
-                                sPro.clearTaskFilters();
+                                sPro.setTodayFilter();
                                 sPro.fetchCustomerTask(addedById);
 
                               callNext(

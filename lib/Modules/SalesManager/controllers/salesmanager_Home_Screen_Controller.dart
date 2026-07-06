@@ -478,6 +478,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setTodayFilter() {
+    selectedFilterDate = DateTime.now();
+    dateController.text = DateFormat('E, dd MMM').format(selectedFilterDate!);
+    notifyListeners();
+  }
+
   Future fetchCustomerTask(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
