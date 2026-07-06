@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -51,6 +52,7 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
       final salesManagerProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      salesManagerProvider.clearTaskFilters();
       String selectedCategory = mainProvider.selectedRouteCategoryForAssignedToMe;
       if (selectedCategory == "Pending") {
         salesManagerProvider.fetchCustomerTask(widget.addedById);
@@ -113,6 +115,51 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
                   const SizedBox(
                     height: 16,
                   ),
+                  GestureDetector(
+                    onTap: () {
+                      salesManagerProvider.selectTaskFilterDate(
+                        context: context,
+                        staffId: widget.addedById,
+                        status: selectedCategoryForAssignedToMe,
+                      );
+                    },
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                        margin: const EdgeInsets.symmetric(horizontal: 15),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text_Widget(
+                              text: salesManagerProvider.dateController.text.isEmpty
+                                  ? "Select Date"
+                                  : salesManagerProvider.dateController.text,
+                              fontSize: 14,
+                            ),
+                            const SizedBox(width: 8),
+                            if (salesManagerProvider.dateController.text.isNotEmpty)
+                              GestureDetector(
+                                onTap: () {
+                                  salesManagerProvider.clearTaskDateFilter(
+                                    widget.addedById,
+                                    selectedCategoryForAssignedToMe,
+                                  );
+                                },
+                                child: const Icon(Icons.close, color: Colors.red, size: 18),
+                              )
+                            else
+                              const Icon(Icons.calendar_month, color: Colors.grey, size: 18),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   _getContentForSelectedCategoryForSalesManagerRouter(
                       selectedCategoryForAssignedToMe,
                       context,

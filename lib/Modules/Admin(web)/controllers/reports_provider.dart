@@ -2561,7 +2561,83 @@ class ReportsProvider with ChangeNotifier {
     print("Total records fetched for Excel Dsr Clearance: ${allData.length}");
     return allData;
   }
+  Future<void> exportAllDsrClearanceExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required AdminProvider adminPro,
+  }) async {
+    try {
+      print("Fetching all data for Dsr Clearance Excel...");
 
+      // Update with your deployed server URL.
+      final baseUri = Uri.parse(
+        '$backendUrl/api/dsr-clearance/report/dsr-clearance/excel-direct',
+      );
+
+      // Build query params — same fields the router's buildFilters() expects.
+      // Only non-empty values are sent.
+      final Map<String, String> queryParams = {};
+
+      void addIfPresent(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value;
+        }
+      }
+
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery);
+      addIfPresent('statusQuery', statusQuery);
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Server error: ${response.statusCode} ${response.body}',
+        );
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          "DSR_Clearance_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      } else {
+
+        // Optional: use `open_file` or `share_plus` to open/share the file.
+      }
+
+      print("✅ DSR Clearance Excel downloaded");
+    } catch (e, st) {
+      print("❌ Excel export error: $e\n$st");
+    } finally {
+
+    }
+  }
   Future<void> exportAllDsrClearanceExcel({
     String? queryText,
     String? regionQuery,
@@ -2870,7 +2946,83 @@ class ReportsProvider with ChangeNotifier {
       rethrow;
     }
   }
+  Future<void> downloadCouponRedemptionReportAsExcelApi(AdminProvider adminPro) async {
+    if (_isDownloadingCouponRedemptionExcel) return;
+    _isDownloadingCouponRedemptionExcel = true;
+    notifyListeners();
 
+    try {
+      // Update with your deployed server URL.
+      final baseUri = Uri.parse(
+        '$backendUrl/api/coupon-redemptions/report/coupon-redemption/excel-direct',
+      );
+
+      // Build query params — same fields the router's buildFilters()/Firestore
+      // fallback expects. Only non-empty values are sent.
+      final Map<String, String> queryParams = {};
+
+      void addIfPresent(String key, String? value) {
+        if (value != null && value.trim().isNotEmpty) {
+          queryParams[key] = value;
+        }
+      }
+
+      addIfPresent('regionQuery', adminPro.selectedRegionForCustomerReport);
+      addIfPresent('routeQuery', adminPro.selectedRouteNoForReport);
+      addIfPresent('customerCategory', adminPro.selectedCustomerTypeForReport);
+      addIfPresent('staffType', adminPro.selectedStaffTypeReport);
+      addIfPresent('customerName', adminPro.selectedValueforreport);
+      addIfPresent('queryText', couponRedemptionReportSearchQuery.text.trim());
+
+      if (adminPro.fromEnquiryReportDate != null) {
+        queryParams['fromDate'] = adminPro.fromEnquiryReportDate!.toIso8601String();
+      }
+      if (adminPro.toEnquiryReportDate != null) {
+        queryParams['toDate'] = adminPro.toEnquiryReportDate!.toIso8601String();
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Server error: ${response.statusCode} ${response.body}',
+        );
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final fileName =
+          "coupon_redemption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      } else {
+
+        print("✅ Saved to ");
+        // Optional: use `open_file` or `share_plus` to open/share the file.
+      }
+
+      print("✅ Coupon Redemption Excel downloaded");
+    } catch (e, st) {
+      print("❌ Excel export error: $e\n$st");
+    } finally {
+      _isDownloadingCouponRedemptionExcel = false;
+      notifyListeners();
+    }
+  }
   Future<void> downloadCouponRedemptionReportAsExcel(
       AdminProvider adminPro) async {
     if (_isDownloadingCouponRedemptionExcel) return;

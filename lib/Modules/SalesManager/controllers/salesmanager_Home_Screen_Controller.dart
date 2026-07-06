@@ -430,6 +430,54 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
+  DateTime? selectedFilterDate;
+  TextEditingController dateController = TextEditingController();
+
+  Future<void> selectTaskFilterDate({
+    required BuildContext context,
+    required String staffId,
+    required String status, // "Pending" | "Assigned" | "Completed"
+  }) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFilterDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked == null) return;
+
+    selectedFilterDate = picked;
+    dateController.text = DateFormat('E, dd MMM').format(picked);
+    notifyListeners();
+
+    if (status == "Pending") {
+      await fetchCustomerTask(staffId);
+    } else if (status == "Assigned") {
+      await fetchCustomerTaskAssigned(staffId);
+    } else if (status == "Completed") {
+      await fetchCustomerTaskCompleted(staffId);
+    }
+  }
+
+  void clearTaskDateFilter(String staffId, String status) {
+    selectedFilterDate = null;
+    dateController.clear();
+    notifyListeners();
+    if (status == "Pending") {
+      fetchCustomerTask(staffId);
+    } else if (status == "Assigned") {
+      fetchCustomerTaskAssigned(staffId);
+    } else if (status == "Completed") {
+      fetchCustomerTaskCompleted(staffId);
+    }
+  }
+  void clearTaskFilters() {
+    selectedFilterDate = null;
+    dateController.clear();
+    notifyListeners();
+  }
+
   Future fetchCustomerTask(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
@@ -619,10 +667,59 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             } else {
               effDate = DateTime.now();
             }
-            DateTime now = DateTime.now();
-            DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-            if (effDate.isAfter(endOfToday)) {
-              shouldAdd = false;
+            if (selectedFilterDate != null) {
+              if (effDate.year != selectedFilterDate!.year ||
+                  effDate.month != selectedFilterDate!.month ||
+                  effDate.day != selectedFilterDate!.day) {
+                shouldAdd = false;
+              }
+            } else {
+              DateTime now = DateTime.now();
+              DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+              if (effDate.isAfter(endOfToday)) {
+                shouldAdd = false;
+              }
+            }
+          } else {
+            if (selectedFilterDate != null) {
+              DateTime? docDate;
+              if (data['CREATED_AT'] != null) {
+                var createdAt = data['CREATED_AT'];
+                if (createdAt is Timestamp) {
+                  docDate = createdAt.toDate();
+                } else if (createdAt is String) {
+                  docDate = DateTime.tryParse(createdAt);
+                }
+              }
+              if (docDate == null && data['DATE'] != null) {
+                String dateStr = data['DATE'].toString();
+                List<String> dateFormats = [
+                  'yyyy-MM-dd',
+                  'dd-MM-yyyy',
+                  'MM/dd/yyyy',
+                  'dd/MM/yyyy',
+                  'yyyy/MM/dd',
+                  'dd-MM-yy',
+                  'MM-dd-yyyy',
+                ];
+                for (String format in dateFormats) {
+                  try {
+                    docDate = DateFormat(format).parse(dateStr);
+                    break;
+                  } catch (_) {}
+                }
+                docDate ??= DateTime.tryParse(dateStr);
+              }
+
+              if (docDate != null) {
+                if (docDate.year != selectedFilterDate!.year ||
+                    docDate.month != selectedFilterDate!.month ||
+                    docDate.day != selectedFilterDate!.day) {
+                  shouldAdd = false;
+                }
+              } else {
+                shouldAdd = false;
+              }
             }
           }
 
@@ -714,7 +811,52 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           CustomerCareTaskClass customerCareTask =
               CustomerCareTaskClass.fromJson(data);
-          assignedCustomerCareList.add(customerCareTask);
+          
+          bool shouldAdd = true;
+          if (selectedFilterDate != null) {
+            DateTime? docDate;
+            if (data['CREATED_AT'] != null) {
+              var createdAt = data['CREATED_AT'];
+              if (createdAt is Timestamp) {
+                docDate = createdAt.toDate();
+              } else if (createdAt is String) {
+                docDate = DateTime.tryParse(createdAt);
+              }
+            }
+            if (docDate == null && data['DATE'] != null) {
+              String dateStr = data['DATE'].toString();
+              List<String> dateFormats = [
+                'yyyy-MM-dd',
+                'dd-MM-yyyy',
+                'MM/dd/yyyy',
+                'dd/MM/yyyy',
+                'yyyy/MM/dd',
+                'dd-MM-yy',
+                'MM-dd-yyyy',
+              ];
+              for (String format in dateFormats) {
+                try {
+                  docDate = DateFormat(format).parse(dateStr);
+                  break;
+                } catch (_) {}
+              }
+              docDate ??= DateTime.tryParse(dateStr);
+            }
+
+            if (docDate != null) {
+              if (docDate.year != selectedFilterDate!.year ||
+                  docDate.month != selectedFilterDate!.month ||
+                  docDate.day != selectedFilterDate!.day) {
+                shouldAdd = false;
+              }
+            } else {
+              shouldAdd = false;
+            }
+          }
+
+          if (shouldAdd) {
+            assignedCustomerCareList.add(customerCareTask);
+          }
         } catch (docError) {
           print("Error processing document ${doc.id}: $docError");
           continue;
@@ -746,7 +888,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for regionId: $regionId");
 
     try {
-      DateTime day = DateTime.now();
+      DateTime day = selectedFilterDate ?? DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
