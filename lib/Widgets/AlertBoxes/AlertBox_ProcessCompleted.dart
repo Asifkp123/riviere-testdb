@@ -125,6 +125,8 @@ print("region name............."+staffRegion!);
                             } else if (stockTransferScreenForDriver == true) {
                               callNext(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: driverRouteId,), context);
                             } else if (stockTransfer3ForStoreOperator == true) {
+                              final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+                              storePro.setSelectedIndex(1);
                               callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId:operatorRegionId??'',regionName: staffRegion,), context);
                             }else if (stockTransferScreenForSalesExecutive == true) {
                               callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
@@ -137,7 +139,7 @@ print("region name............."+staffRegion!);
                               back(context);
                             }
                           });
-
+ 
                           return AlertDialog(
                             backgroundColor: Colors.green,
                             shape: RoundedRectangleBorder(
@@ -172,7 +174,7 @@ print("region name............."+staffRegion!);
                         SharedPreferences prefs = await SharedPreferences.getInstance();
                         String? staffRegion = prefs.getString('operatorRegion');
                         String? operatorRegionId = prefs.getString('operatorRegionId');
-
+ 
                         showDialog(
                           context: context,
                           barrierDismissible: false,
@@ -185,12 +187,13 @@ print("region name............."+staffRegion!);
                             );
                           },
                         );
-
+ 
                         // Wait for stock transfer to complete
                         await value.addStockTranferStoreOperator();
-
+ 
                         Navigator.of(context).pop();
                         final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+                        storePro.setSelectedIndex(1);
                         storePro.updateTabIndex(0);
                         callNextReplacement(
                             NavBar_storeOparator(

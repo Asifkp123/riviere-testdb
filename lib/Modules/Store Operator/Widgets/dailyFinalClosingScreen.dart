@@ -87,13 +87,8 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                       context: context,
                       builder: (context) =>
                           AlertBox_ProcessCompletedForStoreOperator(
-                            onCancel: ()async {
-                              SharedPreferences prefs = await SharedPreferences.getInstance();
-                              String? staffRegion = prefs.getString('operatorRegion');
-                              String? operatorRegionId = prefs.getString('operatorRegionId');
-                              final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
-                              storePro.updateTabIndex(0);
-                              callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??'',regionName: staffRegion,), context);
+                            onCancel: () {
+                              Navigator.pop(context);
                             },
                             onConfirm: () async {
                               SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -121,7 +116,9 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                                 Navigator.of(context).pop();
                 
                                 Future.delayed(Duration(milliseconds: 500), () {
-                                  Provider.of<StoreOperator_provider>(context, listen: false).resetNavigation();
+                                  final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+                                  storePro.resetNavigation();
+                                  storePro.updateTabIndex(0);
                                   callNextReplace(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
                                 });
                               } catch (e) {
