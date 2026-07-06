@@ -301,7 +301,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                                     ],
                                   ),
                                   child: Center(
-                                      child: cashierPro.isExcelLoading
+                                      child: cashierPro.isRegionSalesReportExcelLoading
                                           ? const Padding(
                                               padding: EdgeInsets.all(8.0),
                                               child: CircularProgressIndicator(
