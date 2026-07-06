@@ -439,13 +439,15 @@ print(" task.selectedChannel");
                                           selectedTask, context),
                                       const SizedBox(height: 10),
                                       // Phone Order Details Section
-                                      selectedTask.callType != 'NEW CUSTOMER'
+                                      selectedTask.callType != 'NEW CUSTOMER' &&
+                                              selectedTask.callType != 'EXISTING CUSTOMER'
                                           ? _buildPhoneOrderDetailsCard(
                                               selectedTask, context)
-                                          : SizedBox(),
-                                      selectedTask.callType != 'NEW CUSTOMER'
+                                          : const SizedBox(),
+                                      selectedTask.callType != 'NEW CUSTOMER' &&
+                                              selectedTask.callType != 'EXISTING CUSTOMER'
                                           ? const SizedBox(height: 16)
-                                          : SizedBox(),
+                                          : const SizedBox(),
                                       // Customer Details Section
                                       _buildCustomerDetailsCard(
                                           selectedTask, context),
@@ -2961,6 +2963,9 @@ print(" task.selectedChannel");
       case 'New Customer':
         return _buildNewCustomerCustomerDetails(task);
 
+      case 'Existing Customer':
+        return _buildExistingCustomerCustomerDetails(task);
+
       case 'New Connection':
         return _buildNewConnectionCustomerDetails(task);
 
@@ -3485,6 +3490,151 @@ print(" task.selectedChannel");
     );
   }
 
+  // Existing Customer Details
+  Widget _buildExistingCustomerCustomerDetails(ActivityModel task) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Mobile Number
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', task.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
+            Expanded(
+                child:
+                    _buildDetailItem('Customer Type', task.customerCategory)),
+            Expanded(
+                child: _buildDetailItem('Customer Name', task.customerName)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Customer ID, Mobile Number, Building Name, Floor, Room
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
+            Expanded(
+                child: _buildDetailItem(
+                    'Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(
+                child: _buildDetailItem('Service Day', task.deliveryDay)),
+            Expanded(
+                child: _buildDetailItem(
+                    'DSR Bottles', task.dsrBottles.toString())),
+            Expanded(
+                child: _buildDetailItem(
+                    'Building Name', task.customerBuildingName)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Third Row: Building Number, Floor, Room
+        Row(
+          children: [
+            Expanded(
+                child:
+                    _buildDetailItem('Building Number', task.buildingNumber)),
+            Expanded(
+                child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(
+                child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Fourth Row: Assigned to, Booking Agent, Booking Date, Accepted Status, Accepted Date
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem(
+                    'Assigned to', _getSafeString(task.assignedTo))),
+            Expanded(
+                child: _buildDetailItem('Booking Agent', _getAgentName(task))),
+            Expanded(
+                child: _buildDetailItem('Booking Date', _getBookingDate(task))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Accepted Status', _getSafeString(task.acknowledgmentStatus))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Accepted Date', _getSafeString(task.acknowledgedAt))),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        if (task.productModel.isNotEmpty) ...[
+          const Divider(height: 24),
+          Text(
+            'PRODUCTS',
+            style: GoogleFonts.poppins(
+              color: black1111,
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Loop through products and build rows
+          ...List.generate((task.productModel.length / 2).ceil(), (index) {
+            final firstProductIndex = index * 2;
+            final secondProductIndex = firstProductIndex + 1;
+            final hasSecond = secondProductIndex < task.productModel.length;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Name',
+                      task.productModel[firstProductIndex].productName,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildDetailItem(
+                      'Qty.',
+                      task.productModel[firstProductIndex].quantity.toString(),
+                    ),
+                  ),
+                  if (hasSecond) ...[
+                    Expanded(
+                      child: _buildDetailItem(
+                        'Name',
+                        task.productModel[secondProductIndex].productName,
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildDetailItem(
+                        'Qty.',
+                        task.productModel[secondProductIndex].quantity.toString(),
+                      ),
+                    ),
+                  ] else ...[
+                    const Expanded(child: SizedBox()),
+                    const Expanded(child: SizedBox()),
+                  ],
+                  const Expanded(child: SizedBox()), // 5th column space
+                ],
+              ),
+            );
+          }),
+        ],
+      ],
+    );
+  }
+
   // New Connection Customer Details
   Widget _buildNewConnectionCustomerDetails(ActivityModel task) {
     return Column(
@@ -3761,6 +3911,8 @@ print(" task.selectedChannel");
         return 'Service Request';
       case 'NEW CUSTOMER':
         return 'New Customer';
+      case 'EXISTING CUSTOMER':
+        return 'Existing Customer';
       case 'NEW_CONNECTION':
         return 'New Connection';
       case 'OTHERCALL':
