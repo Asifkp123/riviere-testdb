@@ -3721,8 +3721,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         final data = doc.data();
 
         bool shouldAdd = true;
+        DateTime effDate;
         if (data['EFFECTIVE_DATE'] != null) {
-          DateTime effDate;
           if (data['EFFECTIVE_DATE'] is Timestamp) {
             effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
           } else if (data['EFFECTIVE_DATE'] is String) {
@@ -3731,13 +3731,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           } else {
             effDate = DateTime.now();
           }
-          DateTime now = DateTime.now();
-          DateTime endOfToday =
-              DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-          if (effDate.isAfter(endOfToday)) {
-            shouldAdd = false;
-          }
+        } else {
+          effDate = DateTime.now();
         }
+
+        if (effDate.isBefore(firstDate) || effDate.isAfter(endDate)) {
+          shouldAdd = false;
+        }
+
 
         if (shouldAdd) {
           final callType = data["CALL_TYPE"] as String?;
