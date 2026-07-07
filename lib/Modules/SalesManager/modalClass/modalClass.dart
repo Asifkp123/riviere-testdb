@@ -881,3 +881,17 @@ class ExecutiveModelTask {
     );
   }
 }
+
+class CheckBoxModel {
+  final String title;
+  final bool value;
+
+  CheckBoxModel({required this.title, required this.value});
+
+  CheckBoxModel copyWith({String? title, bool? value}) {
+    return CheckBoxModel(
+      title: title ?? this.title,
+      value: value ?? this.value,
+    );
+  }
+}
