@@ -4407,7 +4407,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
-      map["CUSTOMER_MESSAGE"] = messageController.text.trim();
+      map["CUSTOMER_MESSAGE"] = customerMsgController.text.trim().isNotEmpty
+          ? customerMsgController.text.trim()
+          : messageController.text.trim();
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
@@ -5239,7 +5241,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
-      map["CUSTOMER_MESSAGE"] = messageController.text.trim();
+      map["CUSTOMER_MESSAGE"] = customerMsgController.text.trim().isNotEmpty
+          ? customerMsgController.text.trim()
+          : messageController.text.trim();
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
@@ -25914,6 +25918,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ROOM_NUMBER"] = roomController.text;
       map["ROUTE_ID"] = routeID;
       map["ROUTE_NUMBER"] = _selectedRoutes;
+      map["ASSIGNED_ROUTE"] = _selectedRoutes;
+      map["ASSIGNED_ROUTE_ID"] = routeID;
       map["STREET_NAME"] = streetNameController.text;
       map["STREET_NAME_LOWERCASE"] =
           streetNameController.text.toLowerCase().trim();

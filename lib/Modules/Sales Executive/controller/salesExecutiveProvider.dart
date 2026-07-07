@@ -2352,7 +2352,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     String clean = phone.trim();
     if (!clean.startsWith('+')) {
       if (clean.startsWith('971')) {
-        return {'dialCode': '+971', 'codeISO': 'AE', 'number': clean.substring(3)};
+        return {
+          'dialCode': '+971',
+          'codeISO': 'AE',
+          'number': clean.substring(3)
+        };
       }
       return {'dialCode': '+971', 'codeISO': 'AE', 'number': clean};
     }
@@ -2410,7 +2414,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (i == 0) {
         phoneNumbers.add(primaryCountryCode + num);
       } else {
-        String code = (i - 1 < alternateCountryCodes.length) ? alternateCountryCodes[i - 1] : '+971';
+        String code = (i - 1 < alternateCountryCodes.length)
+            ? alternateCountryCodes[i - 1]
+            : '+971';
         phoneNumbers.add(code + num);
       }
     }
@@ -2957,9 +2963,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       bool containsLocation = filteredLocationList.any((location) =>
           location.locationName.trim().toLowerCase() ==
           enquiryCustomerLocationCt.text.trim().toLowerCase());
-      bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+      bool isLocallyAdded = locallyAddedLocations
+          .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
       if (!containsLocation || isLocallyAdded) {
-        addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
+        addNewLocation(route, region, regionId, selectedRouteId, userId,
+            userName, userPhone);
       }
 
       bool containsBuildingName = filteredBuildingsList.any(
@@ -2970,8 +2978,10 @@ class SalesExecutiveProvider with ChangeNotifier {
                 enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
       );
       bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
-          b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-          b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+          b['name'] ==
+              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+          b['number'] ==
+              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
       if (!containsBuildingName || isBuildingLocallyAdded) {
         addNewBuildingName(
             route, region, regionId, userId, userName, userPhone);
@@ -3726,6 +3736,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (isFromTask == true && addedType != "Save") {
         addOtherCallCompletedStatus(docId);
       }
+      if (fromWhere == "EDIT" &&
+          (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
+           callType.trim().toUpperCase() == "NEW CUSTOMER") &&
+          logId.isNotEmpty &&
+          logId != "ENQUIRY") {
+        await addOtherCallCompletedStatus(logId);
+      }
       if (addedType == "Save") {
         String content = (fromWhere == "NEW") ? "added" : "edited";
         ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
@@ -4066,9 +4083,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     bool containsLocation = filteredLocationList.any((location) =>
         location.locationName.trim().toLowerCase() ==
         enquiryCustomerLocationCt.text.trim().toLowerCase());
-    bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+    bool isLocallyAdded = locallyAddedLocations
+        .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
     if (!containsLocation || isLocallyAdded) {
-      addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
+      addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
+          userPhone);
     }
     bool containsBuildingName = filteredBuildingsList.any(
       (building) =>
@@ -4079,7 +4098,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-        b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+        b['number'] ==
+            enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
     if (!containsBuildingName || isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
@@ -4380,9 +4400,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     bool containsLocation = filteredLocationList.any((location) =>
         location.locationName.trim().toLowerCase() ==
         enquiryCustomerLocationCt.text.trim().toLowerCase());
-    bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+    bool isLocallyAdded = locallyAddedLocations
+        .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
     if (!containsLocation || isLocallyAdded) {
-      addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
+      addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
+          userPhone);
     }
     bool containsBuildingName = filteredBuildingsList.any(
       (building) =>
@@ -4393,7 +4415,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-        b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+        b['number'] ==
+            enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
     if (!containsBuildingName || isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
@@ -4822,7 +4845,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerCurrentPrizeCt.text =
         customerDetails.currentPrice.toString();
     if (customerDetails.customerPrice > 0.0) {
-      enquiryCustomerWaterPriceCt.text = customerDetails.customerPrice.toString();
+      enquiryCustomerWaterPriceCt.text =
+          customerDetails.customerPrice.toString();
     } else if (regionWaterPrice > 0.0) {
       enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
     } else {
@@ -4865,11 +4889,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryBuildingLocationLongitude = customerDetails.longitude;
     selectedRoute = customerDetails.route;
     int routeIndex = newRoutesListForSE.indexWhere((route) =>
-        route.toString().trim().toLowerCase() == customerDetails.route.toString().trim().toLowerCase());
+        route.toString().trim().toLowerCase() ==
+        customerDetails.route.toString().trim().toLowerCase());
     if (routeIndex != -1) {
       enquirySelectedRoute = routeIndex;
       if (routeIndex < salesExecutiveRouteDataList.length) {
-        selectedRouteId = salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
+        selectedRouteId =
+            salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
       }
     }
     customerPhoneControllers.clear();
@@ -4881,11 +4907,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (i == 0) {
         primaryCountryCode = parsed['dialCode']!;
         primaryCountryCodeISO = parsed['codeISO']!;
-        customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+        customerPhoneControllers
+            .add(TextEditingController(text: parsed['number']!));
       } else {
         alternateCountryCodes.add(parsed['dialCode']!);
         alternateCountryCodesISO.add(parsed['codeISO']!);
-        customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+        customerPhoneControllers
+            .add(TextEditingController(text: parsed['number']!));
       }
     }
     if (customerPhoneControllers.isEmpty) {
@@ -5196,6 +5224,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     numberOfCoupons = 0;
     notifyListeners();
   }
+
   Future<void> clearAddEnquiryControllersForCategory() async {
     primaryCountryCode = '+971';
     primaryCountryCodeISO = 'AE';
@@ -6400,6 +6429,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       "TASK_COMPLETED_BY_ID": userId ?? "",
       "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
       "TASK_COMPLETED_BY_DATE": DateTime.now(),
+      "COMPLETED_DATE": DateTime.now(),
+      "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      "COMPLETED_BY_ID": userId ?? "",
+      "COMPLETED_BY_NAME": userName ?? "",
+      "COMPLETED_BY_PHONE": phoneNumber ?? "",
     };
 
     // Update CUSTOMER_LOGS
@@ -7808,7 +7842,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
 
       final String routeStr = route.trim();
-
+      print(routeStr);
+      print("routeStr");
       if (routeStr.isNotEmpty) {
         debugPrint(
             "Fetching for Route: $routeStr | ID: $targetId | Name: $targetName");
@@ -8060,20 +8095,20 @@ class SalesExecutiveProvider with ChangeNotifier {
     HashMap<String, Object> addMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     String inputLocationName = enquiryCustomerLocationCt.text.trim();
-    locationList
-        .add(LocationModel(key, inputLocationName, region, route));
+    locationList.add(LocationModel(key, inputLocationName, region, route));
     filteredLocationList = List.from(locationList);
     final userData = await getUserData();
 
     String resolvedRouteId = routeId;
     if (resolvedRouteId.isEmpty) {
       final matchedRoute = addEnquiryRouteDataList.firstWhere(
-        (element) => element['ROUTE_NO']?.toString() == route,
-        orElse: () => null,
-      ) ?? salesExecutiveRouteDataList.firstWhere(
-        (element) => element['ROUTE_NO']?.toString() == route,
-        orElse: () => null,
-      );
+            (element) => element['ROUTE_NO']?.toString() == route,
+            orElse: () => null,
+          ) ??
+          salesExecutiveRouteDataList.firstWhere(
+            (element) => element['ROUTE_NO']?.toString() == route,
+            orElse: () => null,
+          );
       if (matchedRoute != null) {
         resolvedRouteId = matchedRoute['ROUTE_ID']?.toString() ?? "";
       }
@@ -8209,9 +8244,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     String currentLocation = enquiryCustomerLocationCt.text.trim();
     if (currentLocation.isNotEmpty) {
       bool containsLocation = locationList.any((loc) =>
-          loc.locationName.trim().toLowerCase() == currentLocation.toLowerCase());
+          loc.locationName.trim().toLowerCase() ==
+          currentLocation.toLowerCase());
       if (!containsLocation) {
-        final newLoc = LocationModel("L${DateTime.now().microsecondsSinceEpoch}", currentLocation, region, route);
+        final newLoc = LocationModel(
+            "L${DateTime.now().microsecondsSinceEpoch}",
+            currentLocation,
+            region,
+            route);
         locationList.add(newLoc);
         filteredLocationList.add(newLoc);
         locallyAddedLocations.add(currentLocation.toLowerCase());
@@ -8651,13 +8691,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         //     );
         //   });
         // } else {
-          item.price = p;
-          if (item.priceController.text != value) {
-            item.priceController.text = value;
-          }
-          _syncDiscountList(item);
-          calculateOrderTotalDebounced(context);
-          notifyListeners();
+        item.price = p;
+        if (item.priceController.text != value) {
+          item.priceController.text = value;
+        }
+        _syncDiscountList(item);
+        calculateOrderTotalDebounced(context);
+        notifyListeners();
         // }
       }
     });
@@ -8687,9 +8727,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     homeSelectedRoute = newRoutesListForSE[index];
     selectedRoute = newRoutesListForSE[index];
     print("selected route: $selectedRoute");
-    if (index < salesExecutiveRouteDataList.length) {
-      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+
+    final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+        element['ROUTE_NO'].toString().trim().toLowerCase() ==
+        selectedRoute.toString().trim().toLowerCase());
+    if (routeDataIndex != -1) {
+      selectedRouteId =
+          salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+    } else {
+      selectedRouteId = '';
     }
+
     notifyListeners();
   }
 
@@ -8697,7 +8745,6 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Future<void> fetchSalesmanStaff() async {
     salesmanStaffList.clear();
-
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? driverId = prefs.getString('staffRouteNew');
@@ -8721,9 +8768,17 @@ class SalesExecutiveProvider with ChangeNotifier {
   void selectRouteFromAddEnquiry(int index, {bool notify = true}) {
     enquirySelectedRoute = index;
     selectedRoute = newRoutesListForSE[index];
-    if (index < salesExecutiveRouteDataList.length) {
-      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+
+    final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+        element['ROUTE_NO'].toString().trim().toLowerCase() ==
+        selectedRoute.toString().trim().toLowerCase());
+    if (routeDataIndex != -1) {
+      selectedRouteId =
+          salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+    } else {
+      selectedRouteId = '';
     }
+
     print("ddddddddddddddddddd  $selectedRoute, ID: $selectedRouteId");
     if (notify) {
       notifyListeners();
@@ -8745,9 +8800,19 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool get hasSelectedRoute => selectedRoute.trim().isNotEmpty;
 
   bool isLocationExists() {
+    for (final location in locationList) {
+      print(location.locationName);
+    }
+    print("locationList");
+    print(enquiryCustomerLocationCt.text.trim().toLowerCase() +
+        "frim the controller");
+    print("enquiryCustomerLocationCt.text.trim().toLowerCase()");
     final location = enquiryCustomerLocationCt.text.trim().toLowerCase();
     return locationList.any((e) =>
-        e.locationName.trim().toLowerCase() == location);
+        e.locationName.trim().toLowerCase() == location &&
+        (selectedRoute.isEmpty ||
+            e.locationRoute.trim().toLowerCase() ==
+                selectedRoute.trim().toLowerCase()));
   }
 
   bool isBuildingExists() {
@@ -8757,27 +8822,45 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
     return buildingsList.any((e) =>
         e.buildingName.trim().toLowerCase() == buildingName &&
-        e.buildingNumber.trim().toLowerCase() == buildingNumber);
+        e.buildingNumber.trim().toLowerCase() == buildingNumber &&
+        (selectedRoute.isEmpty ||
+            e.buildingRoute.trim().toLowerCase() ==
+                selectedRoute.trim().toLowerCase()));
   }
 
   void setHomeRouteForEnquiryRoute() {
-
     print(homeSelectedRoute);
     print("homeSelectedRoute");
     int index = newRoutesListForSE.indexWhere((e) => e == homeSelectedRoute);
     if (index != -1) {
       enquirySelectedRoute = index;
       selectedRoute = newRoutesListForSE[index];
-      if (index < salesExecutiveRouteDataList.length) {
-        selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+
+      final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+          element['ROUTE_NO'].toString().trim().toLowerCase() ==
+          selectedRoute.toString().trim().toLowerCase());
+      if (routeDataIndex != -1) {
+        selectedRouteId =
+            salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+      } else {
+        selectedRouteId = '';
       }
+
       notifyListeners();
     } else if (newRoutesListForSE.isNotEmpty) {
       enquirySelectedRoute = 0;
       selectedRoute = newRoutesListForSE.first;
-      if (salesExecutiveRouteDataList.isNotEmpty) {
-        selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+
+      final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+          element['ROUTE_NO'].toString().trim().toLowerCase() ==
+          selectedRoute.toString().trim().toLowerCase());
+      if (routeDataIndex != -1) {
+        selectedRouteId =
+            salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+      } else {
+        selectedRouteId = '';
       }
+
       notifyListeners();
     }
   }
@@ -8794,13 +8877,22 @@ class SalesExecutiveProvider with ChangeNotifier {
   void addEnquirySelectRoute(int index) {
     selectedRouteIndex = index;
     selectedRoute = newRoutesListForSE[index];
-    if (index < salesExecutiveRouteDataList.length) {
-      selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
+
+    final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
+        element['ROUTE_NO'].toString().trim().toLowerCase() ==
+        selectedRoute.toString().trim().toLowerCase());
+    if (routeDataIndex != -1) {
+      selectedRouteId =
+          salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+    } else {
+      selectedRouteId = '';
     }
+
     notifyListeners();
   }
 
-  fetchSalesExecutiveRoutes(String staffId, {String regionName = ""}) async {
+  fetchSalesExecutiveRoutes(String staffId,
+      {String regionName = "", String userJobRole = ""}) async {
     addEnquiryRouteList.clear();
     addEnquiryRouteDataList.clear();
     salesExecutiveRouteList.clear();
@@ -8844,19 +8936,37 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         addEnquiryRouteList = [...salesExecutiveRouteList];
         addEnquiryRouteDataList = [...salesExecutiveRouteDataList];
-        newRoutesListForSE = [...salesExecutiveRouteList];
+
+        String? jobRole = userJobRole.isNotEmpty
+            ? userJobRole
+            : (await SharedPreferences.getInstance()).getString('job_role');
+
+        debugPrint("DEBUG_ROUTES: userJobRole parameter = '$userJobRole'");
+        debugPrint("DEBUG_ROUTES: evaluated jobRole = '$jobRole'");
+        debugPrint(
+            "DEBUG_ROUTES: newRoutesListForSE before check = $newRoutesListForSE");
+
+        if (jobRole?.trim().toLowerCase() != 'sales executive') {
+          newRoutesListForSE = [...salesExecutiveRouteList];
+        }
+
+        debugPrint(
+            "DEBUG_ROUTES: newRoutesListForSE after check = $newRoutesListForSE");
 
         if (salesExecutiveRouteList.isNotEmpty) {
           if (selectedRoute.isNotEmpty) {
             int routeIndex = salesExecutiveRouteList.indexWhere((route) =>
-                route.toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+                route.toString().trim().toLowerCase() ==
+                selectedRoute.toString().trim().toLowerCase());
             if (routeIndex != -1) {
               enquirySelectedRoute = routeIndex;
-              selectedRouteId = salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
+              selectedRouteId =
+                  salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
             } else {
               selectedRoute = salesExecutiveRouteList.first;
               enquirySelectedRoute = 0;
-              selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+              selectedRouteId =
+                  salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
             }
           } else {
             enquirySelectedRoute = -1;
@@ -8970,7 +9080,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           querySnapshot = uniqueDocs;
           break;
         case "SAVED":
-          print("FETCH_ENQUIRIES_DEBUG: userId='$userId', regionId='$regionId', route='$route', startDate='$startDate', endDate='$endDate'");
+          print(
+              "FETCH_ENQUIRIES_DEBUG: userId='$userId', regionId='$regionId', route='$route', startDate='$startDate', endDate='$endDate'");
           try {
             final snap = await db
                 .collection("ENQUIRIES")
@@ -8984,7 +9095,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .orderBy("ENQUIRY_DATE", descending: true)
                 .get();
 
-            print("FETCH_ENQUIRIES_DEBUG: Query succeeded. Found ${snap.docs.length} documents.");
+            print(
+                "FETCH_ENQUIRIES_DEBUG: Query succeeded. Found ${snap.docs.length} documents.");
             querySnapshot = snap.docs;
           } catch (e) {
             print("FETCH_ENQUIRIES_DEBUG: Query failed with error: $e");
@@ -12538,8 +12650,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
   Future<void> stockTransferApprove(
       String actualDocId, String executiveId, String receiverRouteId,
-      {String? senderExecutiveId})
-  async {
+      {String? senderExecutiveId}) async {
     print(
         "Starting stockTransferApprove for docId: $actualDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
     // isApprovingDriverToExecutive = true;
@@ -16729,10 +16840,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? routeNumber,
     String? from,
     String? transferDocId,
-  })
-  async {
-
-
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
@@ -16746,20 +16854,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       final response = await http
           .post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "transferToExecutiveId": transferToExecutiveId,
-          "executiveId": executiveId,
-          "regionId": regionId,
-          "routeId": routeId,
-          "driverId": driverId,
-          "routeNumber": routeNumber,
-          "from": from,
-          "transferDocId": transferDocId,
-          "userId": userId,
-        }),
-      ).timeout(const Duration(seconds: 30));
+            url,
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({
+              "transferToExecutiveId": transferToExecutiveId,
+              "executiveId": executiveId,
+              "regionId": regionId,
+              "routeId": routeId,
+              "driverId": driverId,
+              "routeNumber": routeNumber,
+              "from": from,
+              "transferDocId": transferDocId,
+              "userId": userId,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       log("🔵 incrementInStockExecutive: response ${response.statusCode} -> ${response.body}");
 
@@ -16781,7 +16890,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       rethrow;
     }
   }
-
 
   // Future<void> incrementInStockExecutive(
   //     {String? transferToExecutiveId,
@@ -17766,8 +17874,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> decrementSenderStockDriver(String routeId, String driverId,
-      String routeNumber, String regionId)
-  async {
+      String routeNumber, String regionId) async {
     try {
       print(
           "decrementSenderStock called with routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
@@ -21764,7 +21871,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       ticketPendingTasksForSe.clear();
       for (var doc in querySnapshot.docs) {
         try {
-          ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data(), doc.id));
+          ticketPendingTasksForSe
+              .add(TicketModelSm.fromMap(doc.data(), doc.id));
         } catch (e, stack) {
           print("Error parsing pending ticket/task for SE ${doc.id}: $e");
           print(stack);
@@ -21784,11 +21892,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       cancelledDeliveriesCount = 0;
       notifyListeners();
 
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
       Query<Map<String, dynamic>> query = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("RESPONSE_STATUS", isEqualTo: status)
-          .where("STATUS", isEqualTo: 'CANCELLED');
+          .where("STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("CANCELLED_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", whereIn: routeNumber);
@@ -22782,7 +22896,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         waterPrice = 0.0;
         notifyListeners();
       }
-      print("Fetched water price for region $regionName: $regionWaterPrice, bottle price: $fiveGallonBottlePrice");
+      print(
+          "Fetched water price for region $regionName: $regionWaterPrice, bottle price: $fiveGallonBottlePrice");
       print(
           "Fetched water price for region controller .... $regionName: $enquiryCustomerWaterPriceCt");
     } catch (e) {
@@ -23189,11 +23304,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (i == 0) {
           primaryCountryCode = parsed['dialCode']!;
           primaryCountryCodeISO = parsed['codeISO']!;
-          customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+          customerPhoneControllers
+              .add(TextEditingController(text: parsed['number']!));
         } else {
           alternateCountryCodes.add(parsed['dialCode']!);
           alternateCountryCodesISO.add(parsed['codeISO']!);
-          customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+          customerPhoneControllers
+              .add(TextEditingController(text: parsed['number']!));
         }
       }
     } else {
@@ -23201,7 +23318,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     // === WhatsApp Number ===
-    final String whatsapp = data['CUSTOMER_WHATSAP'] ?? data['WHATSAPP_NUMBER'] ?? '';
+    final String whatsapp =
+        data['CUSTOMER_WHATSAP'] ?? data['WHATSAPP_NUMBER'] ?? '';
     if (whatsapp.isNotEmpty) {
       var parsed = parsePhoneNumber(whatsapp);
       whatsAppCountryCode = parsed['dialCode']!;

@@ -585,12 +585,32 @@ class routeHomeScreen_storeOperator extends StatefulWidget {
   State<routeHomeScreen_storeOperator> createState() => _routeHomeScreen_storeOperatorState();
 }
 
-class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOperator> {
+class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOperator>
+    with SingleTickerProviderStateMixin {
   bool _isAppInitiatedChange = false;
+  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+
+    // Add listener to keep provider in sync when user manually taps a tab
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging && mounted) {
+        Provider.of<StoreOperator_provider>(context, listen: false)
+            .updateTabIndex(_tabController.index);
+      }
+    });
+
+    // After the first frame, jump to the tab index stored in the provider
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+        _tabController.animateTo(storePro.selectedTabIndex, duration: Duration.zero);
+      }
+    });
+
     _startDateMonitoring();
   }
   void _startDateMonitoring() {
@@ -1003,88 +1023,78 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
 
   @override
   void dispose() {
+    _tabController.dispose();
     NativeDateMonitor.stopMonitoring();
     super.dispose();
   }
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<DbProviderForStoreOperator>(context);
-    final storePro = Provider.of<StoreOperator_provider>(context);
     var width = MediaQuery.of(context).size.width;
-    return DefaultTabController(
-        length: 2,
-        initialIndex: storePro.selectedTabIndex,
-        child: Scaffold(
-          backgroundColor: whiteF7F7,
-          appBar: PreferredSize(
-            preferredSize: const Size.fromHeight(200),
-            child: Container(
-              color: Colors.white,
-              width: double.infinity,
-              child: Consumer2<StoreOperator_provider,DbProviderForStoreOperator>(
-                builder: (context, tabProvider,provider, child) {
-                  return TabBar(
-                    onTap: (index) {
-                      tabProvider.updateTabIndex(index);
-
-                      },
-                    indicatorColor: blue8ED0,
-                    indicatorWeight: 4.0,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    labelColor: black1111,
-                    unselectedLabelColor: Colors.grey,
-                    labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
-                    unselectedLabelStyle:
-                        TextStyle(fontSize: font18, fontWeight: wt500),
-                    dividerColor: Colors.transparent,
-                    isScrollable: false,
-                    tabs: const [
-                      Tab(text: 'Route '),
-                      Tab(text: 'Sales Executive'),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-          body: Column(
-            children: [
-              sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Consumer<AuthProviderForStoreOperator>(
-                    builder: (context, driver, child) {
-                      return buildWorkingDatePicker(driver);
-                    }
-                ),
-              ),
-
-              // Expanded TabBarView
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    RouteListWidget(
-                      addedById: widget.addedById,
-                      addedByName: widget.addedByName,
-                      addedByPhone: widget.addedByPhone,
-                      currentStaffDetails: value.currentStaffDetails,
-                      regionId: widget.regionId,
-                      region: widget.region??'',
-                    ),
-                    SalesExecutiveList(
-                      addedByName: widget.addedByName,
-                      addedById: widget.addedById,
-                      addedByPhone: widget.addedByPhone,
-                      regionId: widget.regionId,
-                      region: widget.region??'',
-                    ),
-                  ],
-                ),
-              ),
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(200),
+        child: Container(
+          color: Colors.white,
+          width: double.infinity,
+          child: TabBar(
+            controller: _tabController,
+            indicatorColor: blue8ED0,
+            indicatorWeight: 4.0,
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelColor: black1111,
+            unselectedLabelColor: Colors.grey,
+            labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
+            unselectedLabelStyle:
+                TextStyle(fontSize: font18, fontWeight: wt500),
+            dividerColor: Colors.transparent,
+            isScrollable: false,
+            tabs: const [
+              Tab(text: 'Route '),
+              Tab(text: 'Sales Executive'),
             ],
           ),
         ),
-        );
+      ),
+      body: Column(
+        children: [
+          sizedBoxHT10,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Consumer<AuthProviderForStoreOperator>(
+                builder: (context, driver, child) {
+                  return buildWorkingDatePicker(driver);
+                }
+            ),
+          ),
+
+          // Expanded TabBarView
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                RouteListWidget(
+                  addedById: widget.addedById,
+                  addedByName: widget.addedByName,
+                  addedByPhone: widget.addedByPhone,
+                  currentStaffDetails: value.currentStaffDetails,
+                  regionId: widget.regionId,
+                  region: widget.region??'',
+                ),
+                SalesExecutiveList(
+                  addedByName: widget.addedByName,
+                  addedById: widget.addedById,
+                  addedByPhone: widget.addedByPhone,
+                  regionId: widget.regionId,
+                  region: widget.region??'',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
 
   }
 }
@@ -1489,8 +1499,6 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                           } else if (status == provider.pendingStatus) {
                             statusColor = Colors.red;
                           }
-
-
                           return Padding(
                             padding: EdgeInsets.only(bottom: 10),
                             child: InkWell(

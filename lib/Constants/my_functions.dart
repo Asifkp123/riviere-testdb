@@ -73,26 +73,24 @@ void launchMaps(double latitude, double longitude) async {
 }
 
 void showSnackbar(BuildContext context, String message) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.clearSnackBars();
-  messenger.showSnackBar(
-    SnackBar(
-      content: Center(child: Text(message)),
-      backgroundColor: Colors.red,
-      duration: const Duration(seconds: 2),
-    ),
+  Fluttertoast.showToast(
+    msg: message,
+    backgroundColor: Colors.red,
+    textColor: Colors.white,
+    gravity: ToastGravity.TOP,
+    timeInSecForIosWeb: 2,
+    toastLength: Toast.LENGTH_SHORT,
   );
 }
 
 void showSuccessSnackbar(BuildContext context, String message) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.clearSnackBars();
-  messenger.showSnackBar(
-    SnackBar(
-      content: Center(child: Text(message)),
-      backgroundColor: Colors.green,
-      duration: const Duration(seconds: 2),
-    ),
+  Fluttertoast.showToast(
+    msg: message,
+    backgroundColor: Colors.green,
+    textColor: Colors.white,
+    gravity: ToastGravity.TOP,
+    timeInSecForIosWeb: 2,
+    toastLength: Toast.LENGTH_SHORT,
   );
 }
 
@@ -116,14 +114,13 @@ Future<void> runOnce(Function() action) async {
 }
 
 void showGreenSnackbar(BuildContext context, String message) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.clearSnackBars();
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: Colors.green,
-      duration: const Duration(seconds: 2),
-    ),
+  Fluttertoast.showToast(
+    msg: message,
+    backgroundColor: Colors.green,
+    textColor: Colors.white,
+    gravity: ToastGravity.TOP,
+    timeInSecForIosWeb: 2,
+    toastLength: Toast.LENGTH_SHORT,
   );
 }
 
@@ -988,25 +985,13 @@ extension MediaQueryValues on BuildContext {
 }
 
 void showWarningSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Center(
-        child: Text(
-          message,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      backgroundColor: Colors.red,
-      behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.all(12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      duration: const Duration(seconds: 3),
-    ),
+  Fluttertoast.showToast(
+    msg: message,
+    backgroundColor: Colors.amber.shade800,
+    textColor: Colors.white,
+    gravity: ToastGravity.TOP,
+    timeInSecForIosWeb: 3,
+    toastLength: Toast.LENGTH_SHORT,
   );
 }
 

@@ -78,8 +78,9 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
       // Sales Executive pre-fetches routes before navigating here - skip.
       // Salesman hides the route section entirely - skip.
       // All other roles (Sales Manager etc.) need routes fetched on entry.
-      final bool needsFetch = widget.userJobRole != 'Sales Executive' &&
-          widget.userJobRole != 'Salesman';
+      final String cleanRole = widget.userJobRole.trim().toLowerCase();
+      final bool needsFetch = cleanRole != 'sales executive' &&
+          cleanRole != 'salesman';
       if (needsFetch) {
         // Clear stale lists so no false warnings appear before a route is picked.
         provider.locationList.clear();
@@ -87,7 +88,13 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
         provider.buildingsList.clear();
         provider.filteredBuildingsList.clear();
         provider.fetchSalesExecutiveRoutes(widget.regionId,
-            regionName: widget.region);
+            regionName: widget.region,
+            userJobRole: widget.userJobRole);
+      } else if (cleanRole == 'sales executive') {
+        if (provider.selectedRoute.isNotEmpty) {
+          provider.fetchLocation(provider.selectedRoute, widget.region);
+          provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);
+        }
       }
     });
   }
@@ -387,7 +394,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                     builder: (context89, value, child) {
                       return value.currentIndexName == "Residence Customer"
                           ? AddEnquiryResidence_Screen(
-                              logId: widget.logId,
+                              logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                               formKey: formKey,
                               userId: widget.userId,
                               userName: widget.userName,
@@ -397,7 +404,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                               regionId: widget.regionId,
                               fromWhere: widget.fromWhere,
                               enquiryId: widget.enquiryId,
-                              loginUserType: 'SALES_EXECUTIVE',
+                              loginUserType: widget.userJobRole,
                               route: value.selectedRoute,
                               from: widget.fromWhere,
                               taskId: widget.taskId,
@@ -408,7 +415,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                             )
                           : value.currentIndexName == "Watchman"
                               ? AddEnquiryWatchman_Screen(
-                                  logId: widget.logId,
+                                  logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                   formKey: formKey,
                                   userId: widget.userId,
                                   userName: widget.userName,
@@ -418,7 +425,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   regionId: widget.regionId,
                                   fromWhere: widget.fromWhere,
                                   enquiryId: widget.enquiryId,
-                                  loginUserType: 'SALES_EXECUTIVE',
+                                  loginUserType: widget.userJobRole,
                                   route: value.selectedRoute,
                                   from: widget.fromWhere,
                                   taskId: widget.taskId,
@@ -429,7 +436,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                 )
                               : value.currentIndexName == "Corporate Customer"
                                   ? AddEnquiryCorporate_Screen(
-                                      logId: widget.logId,
+                                      logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                       formKey: formKey,
                                       userId: widget.userId,
                                       userName: widget.userName,
@@ -439,7 +446,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       regionId: widget.regionId,
                                       fromWhere: widget.fromWhere,
                                       enquiryId: widget.enquiryId,
-                                      loginUserType: 'SALES_EXECUTIVE',
+                                      loginUserType: widget.userJobRole,
                                       route: value.selectedRoute,
                                       from: widget.fromWhere,
                                       taskId: widget.taskId,
@@ -449,7 +456,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       isFromCustReq: widget.isFromCustReq,
                                     )
                                   : AddEnquiryShop_Screen(
-                                      logId: widget.logId,
+                                      logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                       formKey: formKey,
                                       userId: widget.userId,
                                       userName: widget.userName,
@@ -459,7 +466,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       regionId: widget.regionId,
                                       fromWhere: widget.fromWhere,
                                       enquiryId: widget.enquiryId,
-                                      loginUserType: 'SALES_EXECUTIVE',
+                                      loginUserType: widget.userJobRole,
                                       route: value.selectedRoute,
                                       from: widget.fromWhere,
                                       taskId: widget.taskId,

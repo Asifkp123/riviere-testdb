@@ -505,7 +505,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
           Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
       SalesExecutiveProvider exePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
-      exePro.fetchSalesExecutiveRoutes(staffRegionId);
+      exePro.fetchSalesExecutiveRoutes(staffRegionId, userJobRole: staffJobRole);
       print("$staffRegion heeeeee $staffRegionId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
