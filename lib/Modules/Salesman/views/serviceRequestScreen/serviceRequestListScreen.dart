@@ -270,14 +270,14 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
               if (fromWhere == "SE")
                 InkWell(
                   onTap: () async {
-                    // final prefs = await SharedPreferences.getInstance();
-                    // List<String> routeList =
-                    //     prefs.getStringList('routeString') ?? [];
-                    salesExe.clearCancelledRouteFilter();
-                    await salesExe.setCancelledDeliveryFromDate(DateTime.now());
-                    await salesExe.setCancelledDeliveryToDate(DateTime.now());
-                    // salesExe.fetchCancelledDeliveries(
-                    //     regionId, routeList, "PENDING");
+                    final prefs = await SharedPreferences.getInstance();
+                    List<String> routeList =
+                        prefs.getStringList('routeString') ?? [];
+                    await salesExe.initializeCancelledDeliveriesScreen(
+                      regionId: regionId,
+                      routeList: routeList,
+                      status: category == "Pending" ? "PENDING" : "RESCHEDULED",
+                    );
                     callNext(const CancelledDeliveriesScreen(), context);
                   },
                   child: Container(
@@ -1666,9 +1666,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                   final prefs = await SharedPreferences.getInstance();
                   List<String> routeList =
                       prefs.getStringList('routeString') ?? [];
-                  salesExe.clearCancelledRouteFilter();
-                  salesExe.fetchCancelledDeliveries(
-                      regionId, routeList, "COMPLETED");
+                  await salesExe.initializeCancelledDeliveriesScreen(
+                    regionId: regionId,
+                    routeList: routeList,
+                    status: "COMPLETED",
+                  );
                   callNext(const CancelledDeliveriesScreen(), context);
                 },
                 child: Container(
