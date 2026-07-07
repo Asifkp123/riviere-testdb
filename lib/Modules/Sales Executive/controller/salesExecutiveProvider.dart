@@ -3736,6 +3736,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (isFromTask == true && addedType != "Save") {
         addOtherCallCompletedStatus(docId);
       }
+      if (fromWhere == "EDIT" &&
+          (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
+           callType.trim().toUpperCase() == "NEW CUSTOMER") &&
+          logId.isNotEmpty &&
+          logId != "ENQUIRY") {
+        await addOtherCallCompletedStatus(logId);
+      }
       if (addedType == "Save") {
         String content = (fromWhere == "NEW") ? "added" : "edited";
         ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
@@ -6422,6 +6429,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       "TASK_COMPLETED_BY_ID": userId ?? "",
       "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
       "TASK_COMPLETED_BY_DATE": DateTime.now(),
+      "COMPLETED_DATE": DateTime.now(),
+      "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      "COMPLETED_BY_ID": userId ?? "",
+      "COMPLETED_BY_NAME": userName ?? "",
+      "COMPLETED_BY_PHONE": phoneNumber ?? "",
     };
 
     // Update CUSTOMER_LOGS

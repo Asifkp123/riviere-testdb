@@ -394,7 +394,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                     builder: (context89, value, child) {
                       return value.currentIndexName == "Residence Customer"
                           ? AddEnquiryResidence_Screen(
-                              logId: widget.logId,
+                              logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                               formKey: formKey,
                               userId: widget.userId,
                               userName: widget.userName,
@@ -415,7 +415,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                             )
                           : value.currentIndexName == "Watchman"
                               ? AddEnquiryWatchman_Screen(
-                                  logId: widget.logId,
+                                  logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                   formKey: formKey,
                                   userId: widget.userId,
                                   userName: widget.userName,
@@ -436,7 +436,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                 )
                               : value.currentIndexName == "Corporate Customer"
                                   ? AddEnquiryCorporate_Screen(
-                                      logId: widget.logId,
+                                      logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                       formKey: formKey,
                                       userId: widget.userId,
                                       userName: widget.userName,
@@ -456,7 +456,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       isFromCustReq: widget.isFromCustReq,
                                     )
                                   : AddEnquiryShop_Screen(
-                                      logId: widget.logId,
+                                      logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
                                       formKey: formKey,
                                       userId: widget.userId,
                                       userName: widget.userName,

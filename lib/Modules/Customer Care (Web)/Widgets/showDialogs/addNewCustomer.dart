@@ -3663,24 +3663,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             'errors'];
                                                     errors.forEach((String field,
                                                         dynamic error) {
-                                                      ScaffoldMessenger.of(
-                                                              context)
-                                                          .showSnackBar(
-                                                        SnackBar(
-                                                          content: Text(
-                                                              error.toString()),
-                                                          backgroundColor:
-                                                              Colors.red.shade600,
-                                                          duration:
-                                                              const Duration(
-                                                                  seconds: 3),
-                                                          behavior:
-                                                              SnackBarBehavior
-                                                                  .floating,
-                                                          margin: const EdgeInsets
-                                                              .all(16),
-                                                        ),
-                                                      );
+                                                      showToast(error.toString());
                                                     });
                                                   }
                                                 } catch (e) {

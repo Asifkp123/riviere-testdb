@@ -767,7 +767,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for regionId: $regionId");
 
     try {
-      QuerySnapshot snapshot1 = await db
+      QuerySnapshot snapshot1a = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+            "OTHERCALL",
+            "TICKET",
+            "SERVICE_REQUEST",
+            "NEW_CONNECTION",
+            "SHIFT_LOCATION",
+            "ENQUIRY",
+            "PHONEORDER",
+            "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
+          ])
+          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
+          .get();
+
+      QuerySnapshot snapshot1b = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
             "OTHERCALL",
@@ -784,6 +802,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
           .get();
+
+      final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
+      for (var doc in snapshot1a.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
+      for (var doc in snapshot1b.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -807,7 +833,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       filteredAssignedCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
-        ...snapshot1.docs,
+        ...uniqueDocsMap.values,
         ...snapshot2.docs,
         ...snapshot3.docs,
       ];
@@ -899,7 +925,31 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      QuerySnapshot snapshot1 = await db
+      DateTime queryStartDate = selectedFilterDate != null 
+          ? firstDate 
+          : DateTime.now().subtract(const Duration(days: 30));
+
+      QuerySnapshot snapshot1a = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+            "OTHERCALL",
+            "TICKET",
+            "SERVICE_REQUEST",
+            "NEW_CONNECTION",
+            "SHIFT_LOCATION",
+            "ENQUIRY",
+            "PHONEORDER",
+            "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
+          ])
+          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .get();
+
+      QuerySnapshot snapshot1b = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
             "OTHERCALL",
@@ -915,10 +965,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ])
           .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
+
+      final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
+      for (var doc in snapshot1a.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
+      for (var doc in snapshot1b.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -933,7 +990,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "Salesman")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
@@ -951,7 +1008,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "Sales Executive")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
@@ -969,7 +1026,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
@@ -978,7 +1035,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       filteredCompletedCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
-        ...snapshot1.docs,
+        ...uniqueDocsMap.values,
         ...snapshot2.docs,
         ...snapshot3.docs,
         ...snapshot4.docs,
