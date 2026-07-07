@@ -23,7 +23,7 @@ class HeadCashierCreditSettlement extends StatelessWidget {
     'Dubai',
     'Sharjah',
     'Umm Al Qaiwain',
-    'Fujairah',
+    'Fujairah'
     'Ajman',
     'Ras Al Khaimah'
   ];
@@ -38,129 +38,108 @@ class HeadCashierCreditSettlement extends StatelessWidget {
         String selectedCategory = value.selectedTab;
         return Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Container(
-                    height: height / 15,
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  Container(
+                    height: height / 13,
+                    width: width / 5,
+                    margin: const EdgeInsets.only(right: 8),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
                         color: blueDBF3),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          "Credit Amount (AED)",
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: width / 100,
-                          ),
-                        ),
-                        Text(
-                          NumberFormat("#,##0.00").format(value.totalCreditAmount),
-                          style: GoogleFonts.poppins(
-                            color: blue2C3F,
-                            fontWeight: FontWeight.w700,
-                            fontSize: width / 100,
-                          ),
-                        ),
+                        Text("Total Credit Amount (AED)",
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                                color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 10)),
+                        Text(NumberFormat("#,##0.00").format(value.todayCreditAmountOneDayBack),
+                            style: GoogleFonts.poppins(
+                                color: blue2C3F,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14)),
                       ],
                     ),
                   ),
-                ),
-                sizedBoxWT8,
-                Expanded(
-                  child: Container(
-                    height: height / 15,
+                  Container(
+                    height: height / 13,
+                    width: width / 5,
+                    margin: const EdgeInsets.only(right: 8),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
                         color: blueDBF3),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          "Amount Paid (AED)",
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: width / 100,
-                          ),
-                        ),
-                        Text(
-                          NumberFormat("#,##0.00").format(value.totalReceivedAmount),
-                          style: GoogleFonts.poppins(
-                            color: blue2C3F,
-                            fontWeight: FontWeight.w700,
-                            fontSize: width / 100,
-                          ),
-                        ),
+                        Text("Today Credit (AED)",
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                                color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 10)),
+                        Text(NumberFormat("#,##0.00").format(value.totalCreditAmount),
+                            style: GoogleFonts.poppins(
+                                color: blue2C3F,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14)),
                       ],
                     ),
                   ),
-                ),
-                sizedBoxWT8,
-                // Expanded(
-                //   child: Container(
-                //     height: height / 15,
-                //     decoration: BoxDecoration(
-                //         borderRadius: BorderRadius.circular(4),
-                //         color: blueDBF3),
-                //     child: Column(
-                //       mainAxisAlignment: MainAxisAlignment.center,
-                //       children: [
-                //         Text(
-                //           "Debit Amount",
-                //           style: GoogleFonts.poppins(
-                //             color: grey5454,
-                //             fontWeight: FontWeight.w400,
-                //             fontSize: width / 100,
-                //           ),
-                //         ),
-                //         Text(
-                //           "15,000",
-                //           style: GoogleFonts.poppins(
-                //             color: blue2C3F,
-                //             fontWeight: FontWeight.w700,
-                //             fontSize: width / 100,
-                //           ),
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
-                sizedBoxWT8,
-                Expanded(
-                  child: Container(
-                    height: height / 15,
+                  Container(
+                    height: height / 13,
+                    width: width / 5,
+                    margin: const EdgeInsets.only(right: 8),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
                         color: blueDBF3),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          "Credit Balance",
-                          style: GoogleFonts.poppins(
-                            color: grey5454,
-                            fontWeight: FontWeight.w400,
-                            fontSize: width / 100,
-                          ),
-                        ),
-                        Text(
-                          NumberFormat("#,##0.00").format(value.totalPendingAmount),
-                          style: GoogleFonts.poppins(
-                            color: blue2C3F,
-                            fontWeight: FontWeight.w700,
-                            fontSize: width / 100,
-                          ),
-                        ),
+                        Text("Amount Paid (AED)",
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                                color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 10)),
+                        Text(NumberFormat("#,##0.00").format(value.totalReceivedAmount),
+                            style: GoogleFonts.poppins(
+                                color: blue2C3F,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14)),
                       ],
                     ),
                   ),
-                ),
-              ],
+                  Container(
+                    height: height / 13,
+                    width: width / 5,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        color: blueDBF3),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text("Total Credit Balance",
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                                color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 10)),
+                        Text(NumberFormat("#,##0.00").format(value.totalPendingAmount),
+                            style: GoogleFonts.poppins(
+                                color: blue2C3F,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: height / 40),
             CreditSettlementReport(context,regionID),
