@@ -1690,8 +1690,135 @@ class ReportsProvider with ChangeNotifier {
     }
   }
 
-  Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
-    String? queryText,
+  // Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? customerTypeQuery,
+  //   String? routeNumber,
+  //   String? deliveryDay,
+  //   String? staff,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staffType,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     debugPrint('🔍 ===== searchLostAdjustment START =====');
+  //     final filterableFields = <String, dynamic?>{
+  //       'FROM': "LOST_ADJUSTMENT",
+  //       'CALLED_STATUS': "Completed",
+  //       'CALL_TYPE': "LostAdjustment",
+  //       'REGION': (regionQuery != null && regionQuery != "Region")
+  //           ? regionQuery
+  //           : null,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+  //               ? customerTypeQuery
+  //               : null,
+  //       'ROUTE': (routeNumber != null &&
+  //               routeNumber.trim().isNotEmpty &&
+  //               routeNumber != "Route")
+  //           ? routeNumber
+  //           : null,
+  //       'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
+  //           ? null
+  //           : deliveryDay,
+  //       // Sales Executive or Sales Man merged logic
+  //       'CUSTOMER_NAME': (() {
+  //         if (staff != null && staff != "customer name" && staff.trim().isNotEmpty) {
+  //           return staff;
+  //         }
+  //         return null;
+  //       })(),
+  //       'ADDED_ADMIN_TYPE': (staffType == null ||
+  //               staffType == 'Staff Type' ||
+  //               staffType.trim().isEmpty)
+  //           ? null
+  //           : staffType,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //     if (fromDate != null && toDate != null) {
+  //       final from = fromDate.millisecondsSinceEpoch;
+  //       final to = toDate.millisecondsSinceEpoch;
+  //       filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
+  //     }
+  //     final filters = filtersList.join(' AND ');
+  //
+  //     if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+  //       print(
+  //           "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
+  //       return [];
+  //     }
+  //
+  //     print("📌 Final Filters sent to shifted customers Algolia: $filters");
+  //     debugPrint(filters);
+  //
+  //     final params = SearchForHits(
+  //       indexName: 'shifted customer report search',
+  //       query: queryText?.trim() ?? '',
+  //       hitsPerPage: lostAdjustmentPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     final response = await _lostAdjustmentClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [params]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     lostAdjustmentDocCount = result['nbHits'];
+  //     lostAdjustmentTotalPages = result['nbPages'];
+  //     lostAdjustmentCurrentPageIndex = result['page'];
+  //     // 🔥 FILTER ONLY DOCUMENTS THAT HAVE LOST_PRODUCTS_NOT_GIVEN MAP
+  //     final filteredHits = hits.where((hit) {
+  //       final map = Map<String, dynamic>.from(hit as Map);
+  //
+  //       if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) {
+  //         return false;
+  //       }
+  //
+  //       final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
+  //
+  //       if (lostMap == null) return false;
+  //
+  //       if (lostMap is Map && lostMap.isEmpty) return false;
+  //
+  //       return true;
+  //     }).toList();
+  //
+  //     /// 🔥 Convert to Model
+  //     return filteredHits
+  //         .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
+  //               Map<String, dynamic>.from(hit as Map),
+  //             ))
+  //         .toList();
+  //   } catch (e, st) {
+  //     print("❌ Algolia ShiftedCustomer search error: $e\n$st");
+  //     return [];
+  //   }
+  // }
+
+// ---------------- PUBLIC PAGINATION STATE (Lost Adjustment) ----------------
+// Read after calling searchLostAdjustment() to drive pagination UI.
+
+// ---------------- CURSOR CACHE (Path B only) ----------------
+// Maps page number -> the last RAW DocumentSnapshot consumed to produce
+// that page (i.e. after client-side LOST_PRODUCTS_NOT_GIVEN filtering has
+// already trimmed the returned list down to hitsPerPage items). Cleared
+// whenever the filter set changes, since a new filter set means a new
+// result ordering and old cursors are no longer valid.
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _lostAdjustmentPageCursors = {};
+  String _lastLostAdjustmentFilterSignature = '';
+
+  String _buildLostAdjustmentFilterSignature({
     String? regionQuery,
     String? customerTypeQuery,
     String? routeNumber,
@@ -1700,118 +1827,17 @@ class ReportsProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
-    int page = 0,
-  }) async {
-    try {
-      debugPrint('🔍 ===== searchLostAdjustment START =====');
-      final filterableFields = <String, dynamic?>{
-        'FROM': "LOST_ADJUSTMENT",
-        'CALLED_STATUS': "Completed",
-        'CALL_TYPE': "LostAdjustment",
-        'REGION': (regionQuery != null && regionQuery != "Region")
-            ? regionQuery
-            : null,
-        'CUSTOMER_CATEGORY':
-            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
-                ? customerTypeQuery
-                : null,
-        'ROUTE': (routeNumber != null &&
-                routeNumber.trim().isNotEmpty &&
-                routeNumber != "Route")
-            ? routeNumber
-            : null,
-        'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
-            ? null
-            : deliveryDay,
-        // Sales Executive or Sales Man merged logic
-        'CUSTOMER_NAME': (() {
-          if (staff != null && staff != "customer name" && staff.trim().isNotEmpty) {
-            return staff;
-          }
-          return null;
-        })(),
-        'ADDED_ADMIN_TYPE': (staffType == null ||
-                staffType == 'Staff Type' ||
-                staffType.trim().isEmpty)
-            ? null
-            : staffType,
-      };
-
-      List<String> filtersList = [];
-      filterableFields.forEach((key, value) {
-        if (value != null && value.trim().isNotEmpty) {
-          filtersList.add('$key:"$value"');
-        }
-      });
-      if (fromDate != null && toDate != null) {
-        final from = fromDate.millisecondsSinceEpoch;
-        final to = toDate.millisecondsSinceEpoch;
-        filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
-      }
-      final filters = filtersList.join(' AND ');
-
-      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-        print(
-            "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
-        return [];
-      }
-
-      print("📌 Final Filters sent to shifted customers Algolia: $filters");
-      debugPrint(filters);
-
-      final params = SearchForHits(
-        indexName: 'shifted customer report search',
-        query: queryText?.trim() ?? '',
-        hitsPerPage: lostAdjustmentPageSize,
-        page: page,
-        filters: filters,
-      );
-
-      final response = await _lostAdjustmentClient.search(
-        searchMethodParams: SearchMethodParams(requests: [params]),
-      );
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-
-      lostAdjustmentDocCount = result['nbHits'];
-      lostAdjustmentTotalPages = result['nbPages'];
-      lostAdjustmentCurrentPageIndex = result['page'];
-      // 🔥 FILTER ONLY DOCUMENTS THAT HAVE LOST_PRODUCTS_NOT_GIVEN MAP
-      final filteredHits = hits.where((hit) {
-        final map = Map<String, dynamic>.from(hit as Map);
-
-        if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) {
-          return false;
-        }
-
-        final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
-
-        if (lostMap == null) return false;
-
-        if (lostMap is Map && lostMap.isEmpty) return false;
-
-        return true;
-      }).toList();
-
-      /// 🔥 Convert to Model
-      return filteredHits
-          .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
-                Map<String, dynamic>.from(hit as Map),
-              ))
-          .toList();
-    } catch (e, st) {
-      print("❌ Algolia ShiftedCustomer search error: $e\n$st");
-      return [];
-    }
-  }
-
-  void _processFetchedDataForLostAdjustment(
-      List<LostAdjustmentCustomerReportModel> results) {
-    lostAdjustmentReportList = results;
-    filteredLostAdjustmentReportList =
-        List<LostAdjustmentCustomerReportModel>.from(results);
-    notifyListeners();
+  }) {
+    return [
+      regionQuery,
+      customerTypeQuery,
+      routeNumber,
+      deliveryDay,
+      staff,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      staffType,
+    ].join('|');
   }
 
   Future<void> fetchInitialLostAdjustmentReport({
@@ -1839,6 +1865,7 @@ class ReportsProvider with ChangeNotifier {
         toDate: toDate,
         staffType: staffType,
       );
+
       if (!hasFilters) {
         isUsingLostAdjustmentAlgolia = false;
         lostAdjustmentReportList.clear();
@@ -1846,9 +1873,14 @@ class ReportsProvider with ChangeNotifier {
         lostAdjustmentCurrentPageIndex = 0;
         lostAdjustmentTotalPages = 0;
         lostAdjustmentDocCount = 0;
+        resetLostAdjustmentPaginationCursors();
       } else {
-        isUsingLostAdjustmentAlgolia = true;
+        // Whether we end up on Algolia or the Firestore cursor path is
+        // decided inside searchLostAdjustment() based on queryText.
+        isUsingLostAdjustmentAlgolia =
+            queryText != null && queryText.trim().isNotEmpty;
         lostAdjustmentCurrentPageIndex = 0;
+
         final results = await searchLostAdjustment(
           staff: staff,
           deliveryDay: deliveryDay,
@@ -1870,6 +1902,537 @@ class ReportsProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+// ==================================================================
+// DISPATCHER — mirrors searchCancelledDsr(): queryText present -> Algolia
+// (with Firestore in-memory fallback); queryText empty -> Firestore
+// cursor-based pagination against CUSTOMER_CARE_LOGS.
+// ==================================================================
+  Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    int page = 0,
+    int? hitsPerPage,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchLostAdjustmentWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
+    }
+
+    return _searchLostAdjustmentFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      deliveryDay: deliveryDay,
+      staff: staff,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      page: page,
+      hitsPerPage: hitsPerPage,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia search, with Firestore
+// in-memory fallback if Algolia fails or returns 0 hits.
+// ==================================================================
+  Future<List<LostAdjustmentCustomerReportModel>> _searchLostAdjustmentWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
+    try {
+      debugPrint('🔍 ===== _searchLostAdjustmentWithAlgolia START =====');
+      final filterableFields = <String, dynamic?>{
+        'FROM': "LOST_ADJUSTMENT",
+        'CALLED_STATUS': "Completed",
+        'CALL_TYPE': "LostAdjustment",
+        'REGION': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
+        'CUSTOMER_CATEGORY':
+        (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+            ? customerTypeQuery
+            : null,
+        'ROUTE': (routeNumber != null &&
+            routeNumber.trim().isNotEmpty &&
+            routeNumber != "Route")
+            ? routeNumber
+            : null,
+        'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
+            ? null
+            : deliveryDay,
+        'CUSTOMER_NAME': (staff != null &&
+            staff != "customer name" &&
+            staff.trim().isNotEmpty)
+            ? staff
+            : null,
+        'ADDED_ADMIN_TYPE': (staffType == null ||
+            staffType == 'Staff Type' ||
+            staffType.trim().isEmpty)
+            ? null
+            : staffType,
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
+      }
+
+
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
+
+      final params = SearchForHits(
+        indexName: 'shifted customer report search',
+        query: queryText.trim(),
+        hitsPerPage: finalHitsPerPage,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _lostAdjustmentClient.search(
+        searchMethodParams: SearchMethodParams(requests: [params]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      if (hits.isNotEmpty) {
+        // 🔥 FILTER ONLY DOCUMENTS THAT HAVE A NON-EMPTY LOST_PRODUCTS_NOT_GIVEN MAP
+        final filteredHits = hits.where((hit) {
+          final map = Map<String, dynamic>.from(hit as Map);
+          if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) return false;
+          final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
+          if (lostMap == null) return false;
+          if (lostMap is Map && lostMap.isEmpty) return false;
+          return true;
+        }).toList();
+
+        if (filteredHits.isNotEmpty) {
+          if (hitsPerPage == null) {
+            lostAdjustmentDocCount = result['nbHits'] ?? filteredHits.length;
+            lostAdjustmentTotalPages = result['nbPages'] ?? 1;
+            lostAdjustmentCurrentPageIndex = result['page'] ?? 0;
+          }
+          return filteredHits
+              .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
+            Map<String, dynamic>.from(hit as Map),
+          ))
+              .toList();
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia LostAdjustment search error: $e\n$st");
+    }
+
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed, or returned 0 hits / no non-empty LOST_PRODUCTS_NOT_GIVEN hits,
+    // while queryText was set.
+    try {
+      debugPrint(
+          "🔍 Algolia returned 0 usable hits or failed. Querying Firestore CUSTOMER_CARE_LOGS directly...");
+      final querySnapshot = await db.collection("CUSTOMER_CARE_LOGS").get();
+      List<LostAdjustmentCustomerReportModel> list = [];
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        // Constant filters that Algolia always applied.
+        if (data['FROM'] != "LOST_ADJUSTMENT") continue;
+        if (data['CALLED_STATUS'] != "Completed") continue;
+        if (data['CALL_TYPE'] != "LostAdjustment") continue;
+
+        final lostMap = data['LOST_PRODUCTS_NOT_GIVEN'];
+        if (lostMap == null) continue;
+        if (lostMap is Map && lostMap.isEmpty) continue;
+
+        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+          if (data['REGION'] != regionQuery) continue;
+        }
+        if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route") {
+          if (data['ROUTE'] != routeNumber) continue;
+        }
+        if (deliveryDay != null && deliveryDay != "Service Day" && deliveryDay.isNotEmpty) {
+          if (data['DELIVERY_DAY'] != deliveryDay) continue;
+        }
+        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+          final docCategory = data['CUSTOMER_CATEGORY'] ?? '';
+          if (docCategory.toString().toLowerCase() != customerTypeQuery.toLowerCase()) continue;
+        }
+        if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type") {
+          final adminType = data['ADDED_ADMIN_TYPE'] ?? '';
+          if (adminType.toString().toLowerCase() != staffType.toLowerCase()) continue;
+        }
+        if (staff != null && staff.isNotEmpty && staff != "customer name") {
+          final customerName = data['CUSTOMER_NAME'] ?? '';
+          if (customerName.toString().toLowerCase() != staff.toLowerCase()) continue;
+        }
+
+        final rawDate = data['CREATED_AT'];
+        DateTime? createdAt;
+        if (rawDate is Timestamp) {
+          createdAt = rawDate.toDate();
+        } else if (rawDate is int) {
+          createdAt = DateTime.fromMillisecondsSinceEpoch(rawDate);
+        } else if (rawDate is String) {
+          createdAt = DateTime.tryParse(rawDate);
+        }
+
+        if (fromDate != null && toDate != null) {
+          if (createdAt == null) continue;
+          final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          if (createdAt.isBefore(startOfDay) || createdAt.isAfter(endOfDay)) continue;
+        }
+
+        final model = LostAdjustmentCustomerReportModel.fromMap(data);
+
+        // NOTE: adjust these field names below to match whatever your
+        // LostAdjustmentCustomerReportModel actually exposes for free-text
+        // search (assumed similar to CancelledDsrReportModel's shape).
+        final queryLower = queryText.toLowerCase();
+        final nameMatch = (model.customerName).toLowerCase().contains(queryLower);
+        final codeMatch = (model.customerId).toLowerCase().contains(queryLower);
+        final idMatch = (model.customerId).toLowerCase().contains(queryLower);
+        final phoneMatch = (model.phoneNumber).toLowerCase().contains(queryLower);
+        if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) continue;
+
+        list.add(model);
+      }
+
+      list.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+
+      final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
+      if (hitsPerPage == null) {
+        lostAdjustmentDocCount = list.length;
+        lostAdjustmentTotalPages = (list.length / finalHitsPerPage).ceil();
+        if (lostAdjustmentTotalPages == 0) lostAdjustmentTotalPages = 1;
+        lostAdjustmentCurrentPageIndex = page;
+      }
+
+      final startIdx = page * finalHitsPerPage;
+      if (startIdx >= list.length) return [];
+      final endIdx = (startIdx + finalHitsPerPage) < list.length
+          ? (startIdx + finalHitsPerPage)
+          : list.length;
+      return list.sublist(startIdx, endIdx);
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error (LostAdjustment): $e\n$st");
+      return [];
+    }
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY — cursor-based Firestore pagination
+// against CUSTOMER_CARE_LOGS.
+//
+// ⚠️ LOST_PRODUCTS_NOT_GIVEN "non-empty map" cannot be expressed as a
+// Firestore where() clause, so it's applied client-side per raw batch.
+// To keep exact page sizes, each page fetch loops: pull a raw batch of
+// hitsPerPage docs, filter, and if the filtered count is short, pull the
+// next raw batch continuing from the last raw doc — until the page is
+// full or Firestore has no more docs. The cursor cached per page is the
+// last RAW doc consumed (not the last filtered doc), so resuming from a
+// cached page always lines up with the true underlying stream.
+// ==================================================================
+
+  Query<Map<String, dynamic>> _buildLostAdjustmentBaseQuery({
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("CUSTOMER_CARE_LOGS");
+
+    // Constant filters that Algolia always applied — kept identical here.
+    ref = ref
+        .where('FROM', isEqualTo: "LOST_ADJUSTMENT")
+        .where('CALLED_STATUS', isEqualTo: "Completed")
+        .where('CALL_TYPE', isEqualTo: "LostAdjustment");
+
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route") {
+      ref = ref.where('ROUTE', isEqualTo: routeNumber);
+    }
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+    }
+    if (deliveryDay != null && deliveryDay != "Service Day" && deliveryDay.isNotEmpty) {
+      ref = ref.where('DELIVERY_DAY', isEqualTo: deliveryDay);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (staff != null && staff.isNotEmpty && staff != "customer name") {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: staff);
+    }
+    if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      ref = ref
+          .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+    }
+
+    return ref.orderBy('CREATED_AT', descending: true);
+  }
+
+  bool _hasNonEmptyLostProducts(Map<String, dynamic> data) {
+    final lostMap = data['LOST_PRODUCTS_NOT_GIVEN'];
+    if (lostMap == null) return false;
+    if (lostMap is Map && lostMap.isEmpty) return false;
+    return true;
+  }
+
+  Future<List<LostAdjustmentCustomerReportModel>> _searchLostAdjustmentFirestoreCursorPaginated({
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    required int page,
+    int? hitsPerPage,
+  }) async {
+    try {
+      debugPrint("🔍 No queryText — Firestore CUSTOMER_CARE_LOGS with cursor pagination...");
+
+      final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
+
+      final signature = _buildLostAdjustmentFilterSignature(
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+      );
+
+      if (signature != _lastLostAdjustmentFilterSignature) {
+        _lostAdjustmentPageCursors.clear();
+        _lastLostAdjustmentFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+
+      for (int p = page; p >= 0; p--) {
+        if (_lostAdjustmentPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _lostAdjustmentPageCursors[p];
+          break;
+        }
+      }
+
+      List<Map<String, dynamic>> targetPageData = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        List<Map<String, dynamic>> pageAccumulator = [];
+        DocumentSnapshot<Map<String, dynamic>>? lastRawDoc = startAfterDoc;
+        bool exhausted = false;
+
+        // Keep pulling raw batches until this page has enough filtered
+        // rows, or there's genuinely no more data left.
+        while (pageAccumulator.length < finalHitsPerPage) {
+          Query<Map<String, dynamic>> batchQuery = _buildLostAdjustmentBaseQuery(
+            regionQuery: regionQuery,
+            customerTypeQuery: customerTypeQuery,
+            routeNumber: routeNumber,
+            deliveryDay: deliveryDay,
+            staff: staff,
+            fromDate: fromDate,
+            toDate: toDate,
+            staffType: staffType,
+          ).limit(finalHitsPerPage);
+
+          if (lastRawDoc != null) {
+            batchQuery = batchQuery.startAfterDocument(lastRawDoc);
+          }
+
+          final snapshot = await batchQuery.get();
+          if (snapshot.docs.isEmpty) {
+            exhausted = true;
+            break;
+          }
+
+          lastRawDoc = snapshot.docs.last;
+
+          for (final doc in snapshot.docs) {
+            if (_hasNonEmptyLostProducts(doc.data())) {
+              pageAccumulator.add(doc.data());
+            }
+          }
+        }
+
+        _lostAdjustmentPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        startAfterDoc = lastRawDoc;
+
+        if (p == page) {
+          targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
+          if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
+        } else if (pageAccumulator.isEmpty && exhausted) {
+          ranOutOfData = true;
+          break;
+        }
+      }
+
+      lostAdjustmentCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageData.isEmpty) {
+        debugPrint("🔍 Requested Lost Adjustment page $page is beyond available data.");
+        return [];
+      }
+
+      // NOTE: this count() only reflects the server-side filterable fields
+      // (FROM/CALLED_STATUS/CALL_TYPE/REGION/etc). It does NOT subtract
+      // docs with an empty/missing LOST_PRODUCTS_NOT_GIVEN, since that
+      // can't be expressed as a Firestore where() clause. Treat
+      // lostAdjustmentDocCount / lostAdjustmentTotalPages as an upper-bound
+      // approximation on this path, not an exact figure.
+      final countSnapshot = await _buildLostAdjustmentBaseQuery(
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+      ).count().get();
+      lostAdjustmentDocCount = countSnapshot.count ?? 0;
+      lostAdjustmentTotalPages =
+          (lostAdjustmentDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageData
+          .map((data) => LostAdjustmentCustomerReportModel.fromMap(data))
+          .toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (LostAdjustment, no queryText path): $e\n$st");
+      return [];
+    }
+  }
+  void _processFetchedDataForLostAdjustment(
+      List<LostAdjustmentCustomerReportModel> results) {
+    lostAdjustmentReportList = results;
+    filteredLostAdjustmentReportList =
+    List<LostAdjustmentCustomerReportModel>.from(results);
+    notifyListeners();
+  }
+
+  /// Call this whenever the user changes any Lost Adjustment filter in the
+  /// UI, so stale cursors from the previous filter set don't leak in.
+  void resetLostAdjustmentPaginationCursors() {
+    _lostAdjustmentPageCursors.clear();
+    _lastLostAdjustmentFilterSignature = '';
+    lostAdjustmentCurrentPageIndex = 0;
+  }
+  // Future<void> fetchInitialLostAdjustmentReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? customerTypeQuery,
+  //   String? routeNumber,
+  //   String? deliveryDay,
+  //   String? staff,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staffType,
+  // }) async {
+  //   isLoadingLostAdjustment = true;
+  //   notifyListeners();
+  //   try {
+  //     final hasFilters = hasLostAdjustmentActiveFilters(
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       deliveryDay: deliveryDay,
+  //       staff: staff,
+  //       customerTypeQuery: customerTypeQuery,
+  //       routeNumber: routeNumber,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //       staffType: staffType,
+  //     );
+  //     if (!hasFilters) {
+  //       isUsingLostAdjustmentAlgolia = false;
+  //       lostAdjustmentReportList.clear();
+  //       filteredLostAdjustmentReportList.clear();
+  //       lostAdjustmentCurrentPageIndex = 0;
+  //       lostAdjustmentTotalPages = 0;
+  //       lostAdjustmentDocCount = 0;
+  //     } else {
+  //       isUsingLostAdjustmentAlgolia = true;
+  //       lostAdjustmentCurrentPageIndex = 0;
+  //       final results = await searchLostAdjustment(
+  //         staff: staff,
+  //         deliveryDay: deliveryDay,
+  //         queryText: queryText,
+  //         regionQuery: regionQuery,
+  //         customerTypeQuery: customerTypeQuery,
+  //         routeNumber: routeNumber,
+  //         fromDate: fromDate,
+  //         toDate: toDate,
+  //         staffType: staffType,
+  //         page: 0,
+  //       );
+  //       assignLostSerialNumbers(results,
+  //           start: lostAdjustmentCurrentPageIndex * lostAdjustmentPageSize + 1);
+  //       _processFetchedDataForLostAdjustment(results);
+  //     }
+  //   } finally {
+  //     isLoadingLostAdjustment = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   Future<void> fetchLostAdjustmentReportAtPage(
     int pageIndex, {
@@ -3602,7 +4165,7 @@ class ReportsProvider with ChangeNotifier {
           staffType.isNotEmpty &&
           staffType != "Staff Type" &&
           staffType != "All") {
-        filtersList.add('CANCELLED_STAFF_TYPE:"$staffType"');
+        filtersList.add('CANCELLED_STAFF_ROLE:"$staffType"');
       }
 
       if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
@@ -3632,13 +4195,14 @@ class ReportsProvider with ChangeNotifier {
           cancelledDsrReportTotalPages = result['nbPages'] ?? 1;
           cancelledDsrReportCurrentPageIndex = result['page'] ?? 0;
         }
-
+        debugPrint("Hits: ${hits.length}");
         return hits
             .map((hit) => CancelledDsrReportModel.fromMap(
           Map<String, dynamic>.from(hit as Map),
         ))
             .toList();
       }
+      debugPrint(" Algolia CancelledDsr search success$cancelledDsrReportDocCount");
     } catch (e, st) {
       debugPrint("❌ Algolia CancelledDsr search error: $e\n$st");
     }
@@ -3787,7 +4351,7 @@ class ReportsProvider with ChangeNotifier {
     }
 
     if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
-      ref = ref.where('CANCELLED_STAFF_TYPE', isEqualTo: staffType);
+      ref = ref.where('CANCELLED_STAFF_ROLE', isEqualTo: staffType);
     }
 
     if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
