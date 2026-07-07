@@ -393,6 +393,54 @@ class HeadCashierSettlementReport extends StatelessWidget {
                   ],
                 ),
               ),
+              Consumer<CashierSettlementProvider>(
+                builder: (context, value, child) {
+                  return SizedBox(
+                    height: 60,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Sales by Card (AED)",
+                            value: NumberFormat("#,##0.00").format(
+                                value.settlements.fold(0.0, (sum, item) => sum + item.salesByCard)),
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Sales by Cash (AED)",
+                            value: NumberFormat("#,##0.00").format(
+                                value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)),
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Received Amount (AED)",
+                            value: NumberFormat("#,##0.00").format(
+                                value.settlements.fold(0.0, (sum, item) => sum + item.cashReceived)),
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Credit Amount (AED)",
+                            value: NumberFormat("#,##0.00").format(
+                                value.settlements.fold(0.0, (sum, item) => sum + item.credit)),
+                          ),
+                          SizedBox(width: width / 160),
+                          _buildSummaryCard(
+                            width: width,
+                            label: "Excess Amount (AED)",
+                            value: NumberFormat("#,##0.00").format(
+                                value.settlements.fold(0.0, (sum, item) => sum + item.excessAmount)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
               SizedBox(height: height / 30),
               Flexible(
                 fit: FlexFit.tight,
@@ -1986,3 +2034,36 @@ class MonthPicker extends StatelessWidget {
   }
 }
 
+Widget _buildSummaryCard({
+  required double width,
+  required String label,
+  required String value,
+}) {
+  return Container(
+    height: 60,
+    width: width / 7.8,
+    decoration: BoxDecoration(
+      color: blueF3FF,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text_Widget(
+          text: label,
+          fontSize: 10,
+          fontweight: wt400,
+          color: grey5454,
+        ),
+        sizedBoxHT8,
+        Text_Widget(
+          text: value,
+          fontSize: 14,
+          fontweight: wt700,
+          color: blue3F9D,
+        ),
+      ],
+    ),
+  );
+}

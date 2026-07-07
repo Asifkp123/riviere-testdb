@@ -1359,7 +1359,7 @@ Widget _buildDataTable(List<List<String>> rows) {
                   color: isAllSelected ? blue3F9D : whiteF3F3,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child:adminPro.isSelectAllBulkCustomer?CircularProgressIndicator(color: isAllSelected ? Colors.white : black5454,strokeWidth: 0.5,padding: EdgeInsets.all(3),): Text_Widget(
+                child:adminPro.isSelectAllBulkCustomer?CircularProgressIndicator(color: isAllSelected ? Colors.white : black5454,strokeWidth: 0.5,): Text_Widget(
                   text: "Select all",
                   fontSize: width / 100,
                   fontweight: wt500,

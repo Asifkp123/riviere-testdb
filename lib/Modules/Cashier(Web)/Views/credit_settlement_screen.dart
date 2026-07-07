@@ -673,6 +673,35 @@ class CreditSettlementScreen extends StatelessWidget {
                           child: Row(
                             children: [
 
+                              Container(
+                                height: 60,
+                                width: width / 7.8,
+                                decoration: BoxDecoration(
+                                    color: blueF3FF,
+                                    borderRadius: BorderRadius.circular(4)),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Total Credit Amount (AED)",
+                                      fontSize: 10,
+                                      fontweight: wt400,
+                                      color: grey5454,
+                                    ),
+                                    sizedBoxHT8,
+                                    Text_Widget(
+                                      text: NumberFormat("#,##0.00")
+                                          .format(provider.todayCreditAmountOneDayBack),
+                                      fontSize: 14,
+                                      fontweight: wt700,
+                                      color: blue3F9D,
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              const SizedBox(width: 8), // spacing between cards
                               // === New Card: Today Credit ===
                               Container(
                                 height: 60,
@@ -703,37 +732,6 @@ class CreditSettlementScreen extends StatelessWidget {
                               ),
 
                               const SizedBox(width: 8),
-
-                              Container(
-                                height: 60,
-                                width: width / 7.8,
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(4)),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Total Credit Amount (AED)",
-                                      fontSize: 10,
-                                      fontweight: wt400,
-                                      color: grey5454,
-                                    ),
-                                    sizedBoxHT8,
-                                    Text_Widget(
-                                      text: NumberFormat("#,##0.00")
-                                          .format(provider.todayCreditAmountOneDayBack),
-                                      fontSize: 14,
-                                      fontweight: wt700,
-                                      color: blue3F9D,
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(width: 8), // spacing between cards
-
                               Container(
                                 height: 60,
                                 width: width / 7.8,
