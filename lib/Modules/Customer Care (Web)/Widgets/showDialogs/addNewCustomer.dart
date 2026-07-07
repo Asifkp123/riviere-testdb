@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/add_customer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPickerWeb.dart';
@@ -3543,6 +3544,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   ? "Request and Submit"
                                                   : 'Submit',
                                               onPressed: () async {
+
                                                 final log = Provider.of<
                                                     CustomerCareWebMainProvider>(
                                                   context,
@@ -3663,24 +3665,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             'errors'];
                                                     errors.forEach((String field,
                                                         dynamic error) {
-                                                      ScaffoldMessenger.of(
-                                                              context)
-                                                          .showSnackBar(
-                                                        SnackBar(
-                                                          content: Text(
-                                                              error.toString()),
-                                                          backgroundColor:
-                                                              Colors.red.shade600,
-                                                          duration:
-                                                              const Duration(
-                                                                  seconds: 3),
-                                                          behavior:
-                                                              SnackBarBehavior
-                                                                  .floating,
-                                                          margin: const EdgeInsets
-                                                              .all(16),
-                                                        ),
-                                                      );
+                                                      showToast(error.toString());
                                                     });
                                                   }
                                                 } catch (e) {

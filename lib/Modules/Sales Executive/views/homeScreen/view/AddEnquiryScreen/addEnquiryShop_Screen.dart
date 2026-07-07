@@ -2030,7 +2030,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                                                       'Save',
                                                       fromWhere,
                                                       customerId,
-                                                      logId,
+                                                      logId.isEmpty ? taskId : logId,
                                                       isFromTask,
                                                       isFromCustReq,);
                                                 }

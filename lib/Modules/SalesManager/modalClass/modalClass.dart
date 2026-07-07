@@ -403,6 +403,9 @@ class CustomerCareTaskClass {
 
   });
   String get formattedDate {
+    if ((date == '-' || date.isEmpty) && createdAt != null) {
+      return DateFormat('dd/MM/yy').format(createdAt!);
+    }
     try {
       DateTime? parsedDate;
 
@@ -435,6 +438,9 @@ class CustomerCareTaskClass {
     return date;
   }
   String get formattedTime {
+    if ((time == '-' || time.isEmpty) && createdAt != null) {
+      return DateFormat('h:mm a').format(createdAt!);
+    }
     try {
       DateTime? parsedTime;
       if (time.contains('-') || time.contains('/')) {
@@ -509,6 +515,23 @@ class CustomerCareTaskClass {
       );
     }
 
+    String dateVal = '-';
+    if (json['DATE'] != null) {
+      if (json['DATE'] is Timestamp) {
+        dateVal = DateFormat('yyyy-MM-dd').format((json['DATE'] as Timestamp).toDate());
+      } else {
+        dateVal = json['DATE'].toString();
+      }
+    }
+
+    String timeVal = '-';
+    if (json['TIME'] != null) {
+      if (json['TIME'] is Timestamp) {
+        timeVal = DateFormat('HH:mm:ss').format((json['TIME'] as Timestamp).toDate());
+      } else {
+        timeVal = json['TIME'].toString();
+      }
+    }
 
     return CustomerCareTaskClass(
       cancelRemark: json['REQUEST_REMARK'] ?? '-',
@@ -537,7 +560,7 @@ class CustomerCareTaskClass {
           : json['CUSTOMER_PRICE'] ?? 0.0)
           .toDouble(),
       customerStatus: json['CUSTOMER_STATUS'] ?? '-',
-      date: json['DATE']?.toString() ?? '-',
+      date: dateVal,
       deliveryDate: json['DELIVERY_DATE']?.toString() ?? '-',
       deliveryDateMillies: json['DELIVERY_DATE_MILLIES']?.toString() ?? '-',
       deliveryDay: json['DELIVERY_DAY'] is List ? json['DELIVERY_DAY'] : (json['DELIVERY_DAY'] is String ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
@@ -573,7 +596,7 @@ class CustomerCareTaskClass {
       routeNumber: json['ROUTE_NUMBER']?.toString() ?? '-',
       searchableField: List<String>.from(json['SEARCHABLE_FIELD'] ?? []),
       streetName: json['STREET_NAME'] ?? '-',
-      time: json['TIME']?.toString() ?? '-',
+      time: timeVal,
       urgentOrder: json['URGENT_ORDER']?.toString() ?? '-',
       viewedBy: json['VIEWED_BY']?.toString() ?? '-',
       addedByCustomerCategory: json['ADDED_BY_CUSTOMER_CATEGORY'] ?? '-',
@@ -855,6 +878,20 @@ class ExecutiveModelTask {
       userId: json['STAFF_ID'] ?? '',
       regionId: json['STAFF_REGION_ID'] ?? '',
       regionName: json['REGION_NAME'] ?? '',
+    );
+  }
+}
+
+class CheckBoxModel {
+  final String title;
+  final bool value;
+
+  CheckBoxModel({required this.title, required this.value});
+
+  CheckBoxModel copyWith({String? title, bool? value}) {
+    return CheckBoxModel(
+      title: title ?? this.title,
+      value: value ?? this.value,
     );
   }
 }

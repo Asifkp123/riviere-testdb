@@ -1102,6 +1102,7 @@ class SalesManProvider extends ChangeNotifier {
     try {
       await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         if (remarks != null) "REJECTION_REMARK": remarks,
       });
 
@@ -1112,6 +1113,7 @@ class SalesManProvider extends ChangeNotifier {
       for (var doc in query.docs) {
         await doc.reference.update({
           "ACKNOWLEDGMENT_STATUS": status,
+          "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
           if (remarks != null) "REJECTION_REMARK": remarks,
         });
       }
@@ -16633,10 +16635,10 @@ print("routeForStockCalculation");
       print("Error synchronizing approved service requests: $e");
     }
 
-    QuerySnapshot<Map<String, dynamic>> querySnapshot;
+    final List<QueryDocumentSnapshot<Map<String, dynamic>>> fetchedDocs = [];
 
     if (fromWhere == "SM") {
-      querySnapshot = await db
+      final q1 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", whereIn: [
             "TICKET",
@@ -16656,8 +16658,36 @@ print("routeForStockCalculation");
           .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
+
+      final q2 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+            "TICKET",
+            "SHIFT_LOCATION",
+            "OTHERCALL",
+            "PRODUCT RETURN",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
+            "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
+          ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      fetchedDocs.addAll(q1.docs);
+      for (var doc in q2.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
     } else {
-      querySnapshot = await db
+      final q1 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where("CALL_TYPE", whereIn: [
             "TICKET",
@@ -16682,11 +16712,44 @@ print("routeForStockCalculation");
           .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
+
+      final q2 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+            "TICKET",
+            "SHIFT_LOCATION",
+            "OTHERCALL",
+            "PRODUCT RETURN",
+            "Replacement",
+            "LostAdjustment",
+            "CancelAgreement",
+            "LostAgreement",
+            "TICKET",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
+            "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
+          ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      fetchedDocs.addAll(q1.docs);
+      for (var doc in q2.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
     }
 
-    if (querySnapshot.docs.isNotEmpty) {
+    if (fetchedDocs.isNotEmpty) {
       completedAssignedTasksList.clear();
-      for (var doc in querySnapshot.docs) {
+      for (var doc in fetchedDocs) {
         try {
           completedAssignedTasksList.add(
             TicketModelSm.fromMap(doc.data(), doc.id),
@@ -20710,6 +20773,22 @@ print("routeForStockCalculation");
   void _updateSelectedCoupons() {
     selectedCouponsNew =
         couponsByRegionList.where((coupon) => coupon.quantity > 0).toList();
+  }
+
+  void setProductQuantity(int index, int quantity) {
+    if (index >= 0 && index < allProductListForRegionVicePhoneOrder.length) {
+      allProductListForRegionVicePhoneOrder[index].quantity = quantity;
+      _updateSelectedProducts();
+      notifyListeners();
+    }
+  }
+
+  void setCouponQuantity(int index, int quantity) {
+    if (index >= 0 && index < couponsByRegionList.length) {
+      couponsByRegionList[index].quantity = quantity;
+      _updateSelectedCoupons();
+      notifyListeners();
+    }
   }
 
   void clearPhoneOrderProductSelection() {

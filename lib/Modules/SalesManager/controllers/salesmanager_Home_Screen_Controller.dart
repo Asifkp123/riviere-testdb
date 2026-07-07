@@ -1,20 +1,15 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:riviere/Models/dsrRemarksModel.dart';
-import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../Constants/stackedCharts_screen.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
-import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../modalClass/deliveryOrdelModel.dart';
 import '../modalClass/discountPriceModel.dart';
@@ -139,7 +134,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .get();
 
         for (var doc in snapshot.docs) {
-          print("Processing water price doc: ${doc.id} with data: ${doc.data()}");
+          print(
+              "Processing water price doc: ${doc.id} with data: ${doc.data()}");
           final data = doc.data();
           final String status =
               (data['APPROVAL_STATUS'] as String? ?? 'PENDING').toUpperCase();
@@ -472,9 +468,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       fetchCustomerTaskCompleted(staffId);
     }
   }
+
   void clearTaskFilters() {
     selectedFilterDate = null;
     dateController.clear();
+    notifyListeners();
+  }
+
+  void setTodayFilter() {
+    selectedFilterDate = DateTime.now();
+    dateController.text = DateFormat('E, dd MMM').format(selectedFilterDate!);
     notifyListeners();
   }
 
@@ -503,9 +506,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", whereIn: [
-        "PENDING",
-        "Pending",
-      ])          .get();
+            "PENDING",
+            "Pending",
+          ])
+          .get();
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -574,14 +578,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       QuerySnapshot snapshot7 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-        "SHIFT_LOCATION",
-      ])
+            "SHIFT_LOCATION",
+          ])
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("SHIFTED_REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", whereIn: [
-        "PENDING",
-        "Pending",
-      ])                    .get();
+            "PENDING",
+            "Pending",
+          ])
+          .get();
 
       // QuerySnapshot snapshot8 = await db
       //     .collection("CUSTOMER_CARE_LOGS")
@@ -663,7 +668,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             if (data['EFFECTIVE_DATE'] is Timestamp) {
               effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
             } else if (data['EFFECTIVE_DATE'] is String) {
-              effDate = DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
+              effDate =
+                  DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
             } else {
               effDate = DateTime.now();
             }
@@ -675,7 +681,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               }
             } else {
               DateTime now = DateTime.now();
-              DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+              DateTime endOfToday =
+                  DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
               if (effDate.isAfter(endOfToday)) {
                 shouldAdd = false;
               }
@@ -761,7 +768,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for regionId: $regionId");
 
     try {
-      QuerySnapshot snapshot1 = await db
+      QuerySnapshot snapshot1a = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+            "OTHERCALL",
+            "TICKET",
+            "SERVICE_REQUEST",
+            "NEW_CONNECTION",
+            "SHIFT_LOCATION",
+            "ENQUIRY",
+            "PHONEORDER",
+            "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
+          ])
+          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
+          .get();
+
+      QuerySnapshot snapshot1b = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
             "OTHERCALL",
@@ -778,6 +803,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
           .get();
+
+      final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
+      for (var doc in snapshot1a.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
+      for (var doc in snapshot1b.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -801,7 +834,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       filteredAssignedCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
-        ...snapshot1.docs,
+        ...uniqueDocsMap.values,
         ...snapshot2.docs,
         ...snapshot3.docs,
       ];
@@ -811,7 +844,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           CustomerCareTaskClass customerCareTask =
               CustomerCareTaskClass.fromJson(data);
-          
+
           bool shouldAdd = true;
           if (selectedFilterDate != null) {
             DateTime? docDate;
@@ -893,7 +926,31 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      QuerySnapshot snapshot1 = await db
+      DateTime queryStartDate = selectedFilterDate != null
+          ? firstDate
+          : DateTime.now().subtract(const Duration(days: 30));
+
+      QuerySnapshot snapshot1a = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+            "OTHERCALL",
+            "TICKET",
+            "SERVICE_REQUEST",
+            "NEW_CONNECTION",
+            "SHIFT_LOCATION",
+            "ENQUIRY",
+            "PHONEORDER",
+            "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
+          ])
+          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .get();
+
+      QuerySnapshot snapshot1b = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
             "OTHERCALL",
@@ -909,10 +966,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ])
           .where("REQUESTED_TYPE_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
           .get();
+
+      final Map<String, QueryDocumentSnapshot> uniqueDocsMap = {};
+      for (var doc in snapshot1a.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
+      for (var doc in snapshot1b.docs) {
+        uniqueDocsMap[doc.id] = doc;
+      }
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
@@ -927,7 +991,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "Salesman")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
@@ -945,7 +1009,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "Sales Executive")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
@@ -963,7 +1027,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isGreaterThanOrEqualTo: queryStartDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
@@ -972,7 +1036,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       filteredCompletedCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
-        ...snapshot1.docs,
+        ...uniqueDocsMap.values,
         ...snapshot2.docs,
         ...snapshot3.docs,
         ...snapshot4.docs,
@@ -1014,8 +1078,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required String addedByName,
     required String regionId,
     required String customerRoute,
-  })
-  async {
+  }) async {
     try {
       print("adhbjhbfhjf");
       clearTaskControllers();
@@ -1281,8 +1344,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           backgroundColor: Colors.green,
         ),
       );
-
-      Navigator.pop(context);
     } catch (e) {
       print('Error assigning route: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1552,8 +1613,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     _filteredRouteProgressBars = []; // Clear existing route progress data
 
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     FirebaseFirestore db = FirebaseFirestore.instance;
 
     try {
@@ -1809,8 +1872,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       pendingProgressItems = [];
 
       final today = DateFormat('EEEE').format(startDate);
-      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       // 1. Fetch CUSTOMERS
       final custSnap = await db
@@ -1910,7 +1975,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         if (!custById.containsKey(customerId)) {
           final buildingId = data['BUILDING_ID'] as String? ?? '';
           final buildingName = data['BUILDING_NAME'] as String? ?? '';
-          final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          final dsrBottles =
+              data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           custById[customerId] = {
             'id': customerId,
             'CUSTOMER_ID': customerId,
@@ -1952,20 +2018,30 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }).toDouble();
 
       final completedCustIds = completedBills
-          .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+          .map((b) =>
+              ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
+                  as String?) ??
+              '')
           .where((id) => id.isNotEmpty)
           .toSet();
 
       final cancelledCustIds = cancelledBills
-          .map((b) => ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+          .map((b) =>
+              ((b.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
+                  as String?) ??
+              '')
           .where((id) => id.isNotEmpty)
           .toSet();
 
-      completedCustomersCount = custById.keys.where(completedCustIds.contains).length;
-      totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
+      completedCustomersCount =
+          custById.keys.where(completedCustIds.contains).length;
+      totalCompletedBottlesCount =
+          sum(completedBills, 'DSR_BOTTLES').toDouble();
 
-      cancelledCustomersCount = custById.keys.where(cancelledCustIds.contains).length;
-      totalCancelledBottlesCount = sum(cancelledBills, 'DSR_BOTTLES').toDouble();
+      cancelledCustomersCount =
+          custById.keys.where(cancelledCustIds.contains).length;
+      totalCancelledBottlesCount =
+          sum(cancelledBills, 'DSR_BOTTLES').toDouble();
 
       // PHONE ORDERS metric
       totalPhoneOrders = allPhoneDocs.length;
@@ -1983,7 +2059,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final data in custById.values) {
         final bid = data['BUILDING_ID'] as String?;
         final customerId = data['CUSTOMER_ID'] as String?;
-        if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+        if (bid != null &&
+            bid.isNotEmpty &&
+            customerId != null &&
+            customerId.isNotEmpty) {
           if (!buildingCustomers.containsKey(bid)) {
             buildingCustomers[bid] = [];
           }
@@ -1998,10 +2077,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (String buildingId in buildingCustomers.keys) {
         final customerIds = buildingCustomers[buildingId]!;
         bool allProcessed = customerIds.every((cid) =>
-            completedCustIds.contains(cid) ||
-            cancelledCustIds.contains(cid));
-        bool atLeastOneCompleted = customerIds.any((cid) =>
-            completedCustIds.contains(cid));
+            completedCustIds.contains(cid) || cancelledCustIds.contains(cid));
+        bool atLeastOneCompleted =
+            customerIds.any((cid) => completedCustIds.contains(cid));
 
         if (allProcessed && atLeastOneCompleted) {
           totalDeliveredBuilding++;
@@ -2011,8 +2089,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCancelledBuildings = 0;
       for (String buildingId in buildingCustomers.keys) {
         final customerIds = buildingCustomers[buildingId]!;
-        bool allCancelled = customerIds.every((cid) =>
-            cancelledCustIds.contains(cid));
+        bool allCancelled =
+            customerIds.every((cid) => cancelledCustIds.contains(cid));
 
         if (allCancelled) {
           totalCancelledBuildings++;
@@ -2033,21 +2111,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       // progress percent
       if (totalCustomersCount > 0) {
-        smCurrentPercent = ((completedCustomersCount + cancelledCustomersCount) / totalCustomersCount) * 100;
+        smCurrentPercent =
+            ((completedCustomersCount + cancelledCustomersCount) /
+                    totalCustomersCount) *
+                100;
       } else {
         smCurrentPercent = 0;
       }
 
-      totalPetBottles = 0; 
+      totalPetBottles = 0;
 
       // Build progress items arrays
-      int pendingCustomers = totalCustomersCount - (completedCustomersCount + cancelledCustomersCount);
+      int pendingCustomers = totalCustomersCount -
+          (completedCustomersCount + cancelledCustomersCount);
       if (pendingCustomers < 0) pendingCustomers = 0;
 
-      int pendingBottles = (totalBottlesCount - (totalCompletedBottlesCount + totalCancelledBottlesCount)).toInt();
+      int pendingBottles = (totalBottlesCount -
+              (totalCompletedBottlesCount + totalCancelledBottlesCount))
+          .toInt();
       if (pendingBottles < 0) pendingBottles = 0;
 
-      int pendingPhoneOrders = totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
+      int pendingPhoneOrders =
+          totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders);
       if (pendingPhoneOrders < 0) pendingPhoneOrders = 0;
 
       totalProgressItems = [
@@ -2203,8 +2288,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final today = DateFormat('EEEE').format(startDate);
 
-    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     // ---------- 1st network round ----------
     final custSnap = await db
@@ -2290,7 +2377,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       if (!custById.containsKey(customerId)) {
         final buildingId = data['BUILDING_ID'] as String? ?? '';
         final buildingName = data['BUILDING_NAME'] as String? ?? '';
-        final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final dsrBottles =
+            data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         custById[customerId] = {
           'id': customerId,
           'CUSTOMER_ID': customerId,
@@ -2319,19 +2407,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     // ---------- CUSTOMERS ----------
     totalCustomersCount = custById.length;
-    totalBottlesCount = custById.values
-        .fold<int>(0, (p, e) {
-          try {
-            final value = e['DSR_BOTTLES'];
-            if (value is int) return p + value;
-            if (value is double) return p + value.toInt();
-            if (value is String) return p + (int.tryParse(value) ?? 0);
-          } catch (err) {
-            print("Error parsing DSR_BOTTLES: $err");
-          }
-          return p;
-        })
-        .toDouble();
+    totalBottlesCount = custById.values.fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing DSR_BOTTLES: $err");
+      }
+      return p;
+    }).toDouble();
 
     // ---------- BILLS ----------
     final completedBills =
@@ -2492,9 +2578,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         billDocsMap[doc.id] = doc;
       }
       final allBillDocs = billDocsMap.values.toList();
-      final List<Map<String, dynamic>> billSnapData = allBillDocs
-          .map((b) => b.data() as Map<String, dynamic>)
-          .toList();
+      final List<Map<String, dynamic>> billSnapData =
+          allBillDocs.map((b) => b.data() as Map<String, dynamic>).toList();
 
       // Merge and cache PHONE_ORDERS
       final Map<String, QueryDocumentSnapshot> phoneDocsMap = {};
@@ -2505,9 +2590,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         phoneDocsMap[doc.id] = doc;
       }
       final allPhoneDocs = phoneDocsMap.values.toList();
-      final List<Map<String, dynamic>> phoneSnapData = allPhoneDocs
-          .map((p) => p.data() as Map<String, dynamic>)
-          .toList();
+      final List<Map<String, dynamic>> phoneSnapData =
+          allPhoneDocs.map((p) => p.data() as Map<String, dynamic>).toList();
 
       final custById = <String, Map<String, dynamic>>{};
       for (final doc in custSnap.docs) {
@@ -2527,7 +2611,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         if (!custById.containsKey(customerId)) {
           final buildingId = data['BUILDING_ID'] as String? ?? '';
           final buildingName = data['BUILDING_NAME'] as String? ?? '';
-          final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          final dsrBottles =
+              data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           custById[customerId] = {
             'id': customerId,
             'CUSTOMER_ID': customerId,
@@ -2637,7 +2722,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .length;
 
       await updatePercentage();
-       await fetchTodayOverViewGM(
+      await fetchTodayOverViewGM(
           custById.values.toList(), completedBillsData, cancelledBillsData);
       await fetchPetBottlesOverviewGM(custSnap.docs);
     } catch (e) {
@@ -2689,8 +2774,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
     String today = DateFormat('EEEE').format(startDate);
-    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     // Completed BILLS: Timestamp and String queries
     final qCompletedTS = db
@@ -2810,7 +2897,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     for (final data in custById.values) {
       final bid = data['BUILDING_ID'] as String?;
       final customerId = data['CUSTOMER_ID'] as String?;
-      if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+      if (bid != null &&
+          bid.isNotEmpty &&
+          customerId != null &&
+          customerId.isNotEmpty) {
         if (!buildingCustomers.containsKey(bid)) {
           buildingCustomers[bid] = [];
         }
@@ -2822,12 +2912,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalBuildings = buildingCustomers.length;
 
     final Set<String> completedCustomerIds = completedDocs
-        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .map((doc) =>
+            ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
+                as String?) ??
+            '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
     final Set<String> cancelledCustomerIds = cancelledDocs
-        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .map((doc) =>
+            ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
+                as String?) ??
+            '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
@@ -2837,8 +2933,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       bool allProcessed = customerIds.every((cid) =>
           completedCustomerIds.contains(cid) ||
           cancelledCustomerIds.contains(cid));
-      bool atLeastOneCompleted = customerIds.any((cid) =>
-          completedCustomerIds.contains(cid));
+      bool atLeastOneCompleted =
+          customerIds.any((cid) => completedCustomerIds.contains(cid));
 
       if (allProcessed && atLeastOneCompleted) {
         totalDeliveredBuilding++;
@@ -2848,8 +2944,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCancelledBuildings = 0;
     for (String buildingId in buildingCustomers.keys) {
       final customerIds = buildingCustomers[buildingId]!;
-      bool allCancelled = customerIds.every((cid) =>
-          cancelledCustomerIds.contains(cid));
+      bool allCancelled =
+          customerIds.every((cid) => cancelledCustomerIds.contains(cid));
 
       if (allCancelled) {
         totalCancelledBuildings++;
@@ -2917,10 +3013,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final Map<String, List<String>> buildingCustomers = {};
     for (final doc in customersDocs) {
-      final data = doc is QueryDocumentSnapshot ? doc.data() as Map<String, dynamic>? : doc as Map<String, dynamic>?;
+      final data = doc is QueryDocumentSnapshot
+          ? doc.data() as Map<String, dynamic>?
+          : doc as Map<String, dynamic>?;
       final bid = data?['BUILDING_ID'] as String?;
       final customerId = data?['CUSTOMER_ID'] as String?;
-      if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+      if (bid != null &&
+          bid.isNotEmpty &&
+          customerId != null &&
+          customerId.isNotEmpty) {
         if (!buildingCustomers.containsKey(bid)) {
           buildingCustomers[bid] = [];
         }
@@ -2945,8 +3046,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       bool allProcessed = customerIds.every((cid) =>
           completedCustomerIds.contains(cid) ||
           cancelledCustomerIds.contains(cid));
-      bool atLeastOneCompleted = customerIds.any((cid) =>
-          completedCustomerIds.contains(cid));
+      bool atLeastOneCompleted =
+          customerIds.any((cid) => completedCustomerIds.contains(cid));
 
       if (allProcessed && atLeastOneCompleted) {
         totalDeliveredBuilding++;
@@ -2956,8 +3057,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCancelledBuildings = 0;
     for (String buildingId in buildingCustomers.keys) {
       final customerIds = buildingCustomers[buildingId]!;
-      bool allCancelled = customerIds.every((cid) =>
-          cancelledCustomerIds.contains(cid));
+      bool allCancelled =
+          customerIds.every((cid) => cancelledCustomerIds.contains(cid));
 
       if (allCancelled) {
         totalCancelledBuildings++;
@@ -3467,13 +3568,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   //   }
   // }
 
-
   Future<void> fetchAllTabsCount(
-      String loginid,
-      String regionId,
-      DateTime firstDate,
-      DateTime endDate,
-      ) async {
+    String loginid,
+    String regionId,
+    DateTime firstDate,
+    DateTime endDate,
+  ) async {
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
@@ -3484,7 +3584,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     dSRClearenceRequestCount = 0;
     serviceAgreementCount = 0;
 
-    Future<int> getDualDateCount(Query<Map<String, dynamic>> query, String dateField) async {
+    Future<int> getDualDateCount(
+        Query<Map<String, dynamic>> query, String dateField) async {
       final qTimestamp = query
           .where(dateField, isGreaterThanOrEqualTo: firstDate)
           .where(dateField, isLessThanOrEqualTo: endDate)
@@ -3493,8 +3594,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       // final firstDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(firstDate);
       // final endDateStr = DateFormat('yyyy-MM-dd HH:mm:ss').format(endDate);
-      final firstDateStr = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
-      final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+      final firstDateStr =
+          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       final qString = query
           .where(dateField, isGreaterThanOrEqualTo: firstDateStr)
@@ -3522,7 +3625,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final results = await Future.wait([qTimestamp, qString]);
 
-      final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueDocs = {};
+      final Map<String, QueryDocumentSnapshot<Map<String, dynamic>>>
+          uniqueDocs = {};
       for (final doc in results[0].docs) {
         uniqueDocs[doc.id] = doc;
       }
@@ -3537,40 +3641,40 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final baseQ1 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-        "OTHERCALL",
-        "TICKET",
-        "SERVICE_REQUEST",
-        "NEW_CONNECTION",
-        "SHIFT_LOCATION",
-        "PHONEORDER",
-        "ENQUIRY",
-        "NEW CUSTOMER",
-        "EXISTING CUSTOMER",
-        "EXISTING_CUSTOMER",
-      ])
+            "OTHERCALL",
+            "TICKET",
+            "SERVICE_REQUEST",
+            "NEW_CONNECTION",
+            "SHIFT_LOCATION",
+            "PHONEORDER",
+            "ENQUIRY",
+            "NEW CUSTOMER",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER",
+          ])
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
       final baseQ2 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-        "Replacement",
-        "Service Issue",
-        "Quality",
-        "Equipment Issue",
-        "Support Agent",
-        "Other",
-      ])
-          .where("ADDED_BY", whereIn: ["Salesman",'Customer Care'])
+            "Replacement",
+            "Service Issue",
+            "Quality",
+            "Equipment Issue",
+            "Support Agent",
+            "Other",
+          ])
+          .where("ADDED_BY", whereIn: ["Salesman", 'Customer Care'])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
       final baseQ3 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE',
-          whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
+              whereIn: ["LostAdjustment", "CancelAgreement", "LostAgreement"])
           .where("ADDED_BY",
-          arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+              arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
 
@@ -3582,14 +3686,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final baseQ5 = db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-        "Replacement",
-        "Service Issue",
-        "Quality",
-        "Equipment Issue",
-        "Support Agent",
-        "Other",
-        "LostAdjustment",
-      ])
+            "Replacement",
+            "Service Issue",
+            "Quality",
+            "Equipment Issue",
+            "Support Agent",
+            "Other",
+            "LostAdjustment",
+          ])
           .where("ADDED_BY", isEqualTo: "CUSTOMER")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING");
@@ -3620,12 +3724,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           if (data['EFFECTIVE_DATE'] is Timestamp) {
             effDate = (data['EFFECTIVE_DATE'] as Timestamp).toDate();
           } else if (data['EFFECTIVE_DATE'] is String) {
-            effDate = DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
+            effDate =
+                DateTime.tryParse(data['EFFECTIVE_DATE']) ?? DateTime.now();
           } else {
             effDate = DateTime.now();
           }
           DateTime now = DateTime.now();
-          DateTime endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+          DateTime endOfToday =
+              DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
           if (effDate.isAfter(endOfToday)) {
             shouldAdd = false;
           }
@@ -3669,13 +3775,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .collection('MARKETING_FOC_REQUESTS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('STATUS', isEqualTo: 'PENDING');
-      final marketingFocFuture = getDualDateCount(baseMarketingFoc, 'ADDED_DATE');
+      final marketingFocFuture =
+          getDualDateCount(baseMarketingFoc, 'ADDED_DATE');
 
       final basePetBottleFoc = db
           .collection('PETBOTTLE_FOC_REQUESTS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('STATUS', isEqualTo: 'PENDING');
-      final petBottleFocFuture = getDualDateCount(basePetBottleFoc, 'ADDED_DATE');
+      final petBottleFocFuture =
+          getDualDateCount(basePetBottleFoc, 'ADDED_DATE');
 
       // ── 5) ENQUIRIES ──────────────────────────────────────────────────────
       final baseEnquiry = db
@@ -3701,23 +3809,26 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .collection('WATER_PRICE_DISCOUNT_APPROVALS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('APPROVAL_STATUS', isEqualTo: 'PENDING');
-      final discountPrice = getDualDateCount(baseDiscountPrice, 'ADDED_BY_DATE');
+      final discountPrice =
+          getDualDateCount(baseDiscountPrice, 'ADDED_BY_DATE');
 
       // ── 9) PETBOTTLE DISCOUNT PRICE ───────────────────────────────────────
       final basePetBottleDiscountPrice = db
           .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
           .where('REGION_ID', isEqualTo: regionId);
 
-      final petBottleDiscountPrice = getDualDateDocs(basePetBottleDiscountPrice, 'ADDED_BY_DATE').then((docs) {
+      final petBottleDiscountPrice =
+          getDualDateDocs(basePetBottleDiscountPrice, 'ADDED_BY_DATE')
+              .then((docs) {
         int count = 0;
         for (final doc in docs) {
           final productsMap =
-          Map<String, dynamic>.from(doc.data()['PRODUCTS'] ?? {});
+              Map<String, dynamic>.from(doc.data()['PRODUCTS'] ?? {});
           final hasPending = productsMap.values.any((p) {
             final status =
-            ((p as Map<String, dynamic>)['APPROVAL_STATUS'] as String? ??
-                'PENDING')
-                .toUpperCase();
+                ((p as Map<String, dynamic>)['APPROVAL_STATUS'] as String? ??
+                        'PENDING')
+                    .toUpperCase();
             return status == 'PENDING';
           });
           if (hasPending) count++;
@@ -3739,20 +3850,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         petBottleDiscountPrice,
       ]);
 
-      taskCount                = mergedTaskCount;
-      cancelledDRSCount        = tabResults[0];
-      missingExcessCount       = tabResults[1];
-      focRequestCount          = tabResults[2] + tabResults[3] + tabResults[4];
-      newEnquiryCount          = tabResults[5];
+      taskCount = mergedTaskCount;
+      cancelledDRSCount = tabResults[0];
+      missingExcessCount = tabResults[1];
+      focRequestCount = tabResults[2] + tabResults[3] + tabResults[4];
+      newEnquiryCount = tabResults[5];
       dSRClearenceRequestCount = tabResults[6];
-      serviceAgreementCount    = tabResults[7];
-      discountPriceCount       = tabResults[8] + tabResults[9];
+      serviceAgreementCount = tabResults[7];
+      discountPriceCount = tabResults[8] + tabResults[9];
 
       notifyListeners();
     } catch (e, st) {
       print('Error fetching tab counts: $e\n$st');
     }
   }
+
   /// for bm................
 
   String _selectedCategory = "New";
@@ -4529,7 +4641,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       if (!custById.containsKey(customerId)) {
         final buildingId = data['BUILDING_ID'] as String? ?? '';
         final buildingName = data['BUILDING_NAME'] as String? ?? '';
-        final dsrBottles = data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final dsrBottles =
+            data['DSR_BOTTLES'] ?? data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         custById[customerId] = {
           'id': customerId,
           'CUSTOMER_ID': customerId,
@@ -4558,19 +4671,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     // ---------- CUSTOMERS ----------
     totalCustomersCount = custById.length;
-    totalBottlesCount = custById.values
-        .fold<int>(0, (p, e) {
-          try {
-            final value = e['DSR_BOTTLES'];
-            if (value is int) return p + value;
-            if (value is double) return p + value.toInt();
-            if (value is String) return p + (int.tryParse(value) ?? 0);
-          } catch (err) {
-            print("Error parsing DSR_BOTTLES: $err");
-          }
-          return p;
-        })
-        .toDouble();
+    totalBottlesCount = custById.values.fold<int>(0, (p, e) {
+      try {
+        final value = e['DSR_BOTTLES'];
+        if (value is int) return p + value;
+        if (value is double) return p + value.toInt();
+        if (value is String) return p + (int.tryParse(value) ?? 0);
+      } catch (err) {
+        print("Error parsing DSR_BOTTLES: $err");
+      }
+      return p;
+    }).toDouble();
 
     // ---------- BILLS ----------
     final completedBills =
@@ -4625,8 +4736,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
     String today = DateFormat('EEEE').format(startDate);
-    final startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    final startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     // Completed BILLS: Timestamp and String queries
     final qCompletedTS = db
@@ -4710,7 +4823,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
       final customerId = doc.data()['CUSTOMER_ID'] as String?;
-      if (bid != null && bid.isNotEmpty && customerId != null && customerId.isNotEmpty) {
+      if (bid != null &&
+          bid.isNotEmpty &&
+          customerId != null &&
+          customerId.isNotEmpty) {
         if (!buildingCustomers.containsKey(bid)) {
           buildingCustomers[bid] = [];
         }
@@ -4720,12 +4836,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalBuildings = buildingCustomers.length;
 
     final Set<String> completedCustomerIds = completedDocs
-        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .map((doc) =>
+            ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
+                as String?) ??
+            '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
     final Set<String> cancelledCustomerIds = cancelledDocs
-        .map((doc) => ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID'] as String?) ?? '')
+        .map((doc) =>
+            ((doc.data() as Map<String, dynamic>?)?['CUSTOMER_ID']
+                as String?) ??
+            '')
         .where((id) => id.isNotEmpty)
         .toSet();
 
@@ -4735,8 +4857,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       bool allProcessed = customerIds.every((cid) =>
           completedCustomerIds.contains(cid) ||
           cancelledCustomerIds.contains(cid));
-      bool atLeastOneCompleted = customerIds.any((cid) =>
-          completedCustomerIds.contains(cid));
+      bool atLeastOneCompleted =
+          customerIds.any((cid) => completedCustomerIds.contains(cid));
 
       if (allProcessed && atLeastOneCompleted) {
         totalDeliveredBuilding++;
@@ -4746,8 +4868,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalCancelledBuildings = 0;
     for (String buildingId in buildingCustomers.keys) {
       final customerIds = buildingCustomers[buildingId]!;
-      bool allCancelled = customerIds.every((cid) =>
-          cancelledCustomerIds.contains(cid));
+      bool allCancelled =
+          customerIds.every((cid) => cancelledCustomerIds.contains(cid));
 
       if (allCancelled) {
         totalCancelledBuildings++;
@@ -5007,10 +5129,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   StreamSubscription? _discountPriceSubscription;
 
   Future<void> fetchDiscountPrice(
-      String status, DateTime startDate, DateTime endDate)
-  async {
+      String status, DateTime startDate, DateTime endDate) async {
     try {
-      print("fetchDiscountPrice called with status: $status, startDate: $startDate, endDate: $endDate");
+      print(
+          "fetchDiscountPrice called with status: $status, startDate: $startDate, endDate: $endDate");
       discountPriceDataList.clear();
       final prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
@@ -5030,7 +5152,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       } catch (e) {
         print("Error fetching region price: $e");
-
       }
 
       final collectionRef = db.collection("WATER_PRICE_DISCOUNT_APPROVALS");
@@ -5094,10 +5215,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String discountPrice,
     String itemId,
     String customerId,
-      String requestType,
+    String requestType,
   ) async {
     // discountPriceDataList.removeWhere((e) => e.enquiryId == itemId);
-    discountPriceDataList.removeWhere((e) => e.enquiryId == itemId || e.docId == itemId);
+    discountPriceDataList
+        .removeWhere((e) => e.enquiryId == itemId || e.docId == itemId);
     print(itemId);
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
@@ -5135,9 +5257,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String discountPrice,
     String itemId,
     String customerId,
-      String requestType,
-      ) async {
-    discountPriceDataList.removeWhere((e) => e.enquiryId == itemId || e.docId == itemId);
+    String requestType,
+  ) async {
+    discountPriceDataList
+        .removeWhere((e) => e.enquiryId == itemId || e.docId == itemId);
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
@@ -5173,13 +5296,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "CUSTOMER_PRICE": regionWaterPrice,
     }, SetOptions(merge: true));
     if (requestType != "NORMAL") {
-    db.collection("ENQUIRIES").doc(itemId).set(
-      {
-        "PRICE_CHANGE_STATUS": "REJECTED",
-        "CUSTOMER_PRICE": regionWaterPrice,
-      },
-      SetOptions(merge: true),
-    );}
+      db.collection("ENQUIRIES").doc(itemId).set(
+        {
+          "PRICE_CHANGE_STATUS": "REJECTED",
+          "CUSTOMER_PRICE": regionWaterPrice,
+        },
+        SetOptions(merge: true),
+      );
+    }
     if (customerId.isNotEmpty) {
       db.collection("CUSTOMERS").doc(customerId).set(
         {
@@ -5544,17 +5668,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       log("To Date UTC: ${toDate.toUtc()}");
       log("Region ID: $regionId");
       final DateTime queryFromDate = DateTime(
-          fromDate.year,
-          fromDate.month,
-          fromDate.day,
-          0, 0, 0  // 00:00:00
-      );
-      final DateTime queryToDate = DateTime(
-          toDate.year,
-          toDate.month,
-          toDate.day,
-          23, 59, 59  // 23:59:59
-      );
+          fromDate.year, fromDate.month, fromDate.day, 0, 0, 0 // 00:00:00
+          );
+      final DateTime queryToDate =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59 // 23:59:59
+              );
       final QuerySnapshot snapshot = await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
           .where("REGION_ID", isEqualTo: regionId)
@@ -5568,12 +5686,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         print("Doc ID: ${doc.id}");
-        print("Products count before filter: ${(data['PRODUCTS'] as Map).length}");
+        print(
+            "Products count before filter: ${(data['PRODUCTS'] as Map).length}");
         final model = PetBottleDiscountModel.fromMap(
           data,
           status,
         );
         print("Products count after filter: ${model.products.length}");
+
         /// Only add if products exist after filtering
         if (model.products.isNotEmpty) {
           tempList.add(model);

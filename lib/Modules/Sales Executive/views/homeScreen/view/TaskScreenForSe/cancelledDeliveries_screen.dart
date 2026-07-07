@@ -815,7 +815,7 @@ class CancelledDeliveriesScreen extends StatelessWidget {
                     }
                 ),
               ),
-            ],
+          ],
           ),
         ));
   }

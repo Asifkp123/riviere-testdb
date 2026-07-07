@@ -2352,7 +2352,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     String clean = phone.trim();
     if (!clean.startsWith('+')) {
       if (clean.startsWith('971')) {
-        return {'dialCode': '+971', 'codeISO': 'AE', 'number': clean.substring(3)};
+        return {
+          'dialCode': '+971',
+          'codeISO': 'AE',
+          'number': clean.substring(3)
+        };
       }
       return {'dialCode': '+971', 'codeISO': 'AE', 'number': clean};
     }
@@ -2410,7 +2414,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (i == 0) {
         phoneNumbers.add(primaryCountryCode + num);
       } else {
-        String code = (i - 1 < alternateCountryCodes.length) ? alternateCountryCodes[i - 1] : '+971';
+        String code = (i - 1 < alternateCountryCodes.length)
+            ? alternateCountryCodes[i - 1]
+            : '+971';
         phoneNumbers.add(code + num);
       }
     }
@@ -2872,6 +2878,14 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       // Set enquiryId
       enquiryId = docId;
+      DocumentSnapshot<Map<String, dynamic>>? existingEnquiryDoc;
+      try {
+        existingEnquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+      } catch (e) {
+        print("Error fetching existing enquiry: $e");
+      }
+      final existingEnquiryData = existingEnquiryDoc?.exists == true ? existingEnquiryDoc?.data() : null;
+
       print(
           "Adding enquiry - custId: $custId, docId: $docId, logId: $logId, fromWhere: $fromWhere, isFromTask: $isFromTask");
 
@@ -2957,9 +2971,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       bool containsLocation = filteredLocationList.any((location) =>
           location.locationName.trim().toLowerCase() ==
           enquiryCustomerLocationCt.text.trim().toLowerCase());
-      bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+      bool isLocallyAdded = locallyAddedLocations
+          .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
       if (!containsLocation || isLocallyAdded) {
-        addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
+        addNewLocation(route, region, regionId, selectedRouteId, userId,
+            userName, userPhone);
       }
 
       bool containsBuildingName = filteredBuildingsList.any(
@@ -2970,8 +2986,10 @@ class SalesExecutiveProvider with ChangeNotifier {
                 enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
       );
       bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
-          b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-          b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+          b['name'] ==
+              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
+          b['number'] ==
+              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
       if (!containsBuildingName || isBuildingLocallyAdded) {
         addNewBuildingName(
             route, region, regionId, userId, userName, userPhone);
@@ -3185,17 +3203,57 @@ class SalesExecutiveProvider with ChangeNotifier {
         double currentPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
         if (addedType != "Continue") {
-          enquiryMap["ADDED_BY_ID"] = loginUserId;
-          enquiryMap["ADDED_BY_NAME"] = loginUserName;
-          enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
-          enquiryMap["ADDED_DATE"] = now;
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_ID"] = loginUserId;
+          } else {
+            enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_NAME"] = loginUserName;
+          } else {
+            enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+          } else {
+            enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+            enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
+          } else {
+            enquiryMap["ADDED_ADMIN_TYPE"] = existingEnquiryData["ADDED_ADMIN_TYPE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_DATE"] == null) {
+            enquiryMap["ADDED_DATE"] = now;
+          } else {
+            enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
+          }
         } else if (isFromTask && fromWhere != "NEW_CONNECTION") {
-          enquiryMap["ADDED_DATE"] = now;
-          enquiryMap["ADDED_BY_ID"] = loginUserId;
-          enquiryMap["ADDED_BY_NAME"] = loginUserName;
-          enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_DATE"] == null) {
+            enquiryMap["ADDED_DATE"] = now;
+          } else {
+            enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_ID"] = loginUserId;
+          } else {
+            enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_NAME"] = loginUserName;
+          } else {
+            enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+          } else {
+            enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+            enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
+          } else {
+            enquiryMap["ADDED_ADMIN_TYPE"] = existingEnquiryData["ADDED_ADMIN_TYPE"];
+          }
         }
 
         if (currentPrice == regionWaterPrice) {
@@ -3426,18 +3484,51 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_ID"] = customerId;
         log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
-        customerMap["ADDED_DATE"] = DateTime.now();
-        print("🟢 [7] ADDED_DATE set");
+        final queryCcDb = await db.collection("CUSTOMERS").doc(docId).get();
+        final queryCcCust = await db.collection("CUSTOMERS").doc(customerId).get();
+        final oldDataDb = queryCcDb.exists ? queryCcDb.data() : (queryCcCust.exists ? queryCcCust.data() : null);
 
-        customerMap["ADDED_BY_ID"] = loginUserId;
-        print("🟢 [8] ADDED_BY_ID => $loginUserId");
+        if (oldDataDb == null || oldDataDb["ADDED_DATE"] == null) {
+          customerMap["ADDED_DATE"] = DateTime.now();
+        } else {
+          customerMap["ADDED_DATE"] = oldDataDb["ADDED_DATE"];
+        }
 
-        customerMap["ADDED_BY_NAME"] = loginUserName;
-        customerMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-        customerMap["ADDED_ADMIN_TYPE"] = loginJobRole;
-        customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
-        customerMap["ADDED_BY_DATE_MILLIS"] =
-            DateTime.now().millisecondsSinceEpoch;
+        if (oldDataDb == null || oldDataDb["ADDED_BY_ID"] == null || oldDataDb["ADDED_BY_ID"].toString().isEmpty) {
+          customerMap["ADDED_BY_ID"] = loginUserId;
+        } else {
+          customerMap["ADDED_BY_ID"] = oldDataDb["ADDED_BY_ID"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_NAME"] == null || oldDataDb["ADDED_BY_NAME"].toString().isEmpty) {
+          customerMap["ADDED_BY_NAME"] = loginUserName;
+        } else {
+          customerMap["ADDED_BY_NAME"] = oldDataDb["ADDED_BY_NAME"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_PHONE"] == null || oldDataDb["ADDED_BY_PHONE"].toString().isEmpty) {
+          customerMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+        } else {
+          customerMap["ADDED_BY_PHONE"] = oldDataDb["ADDED_BY_PHONE"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_ADMIN_TYPE"] == null || oldDataDb["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+          customerMap["ADDED_ADMIN_TYPE"] = loginJobRole;
+        } else {
+          customerMap["ADDED_ADMIN_TYPE"] = oldDataDb["ADDED_ADMIN_TYPE"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_DATE"] == null) {
+          customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+        } else {
+          customerMap["ADDED_BY_DATE"] = oldDataDb["ADDED_BY_DATE"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_DATE_MILLIS"] == null) {
+          customerMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+        } else {
+          customerMap["ADDED_BY_DATE_MILLIS"] = oldDataDb["ADDED_BY_DATE_MILLIS"];
+        }
         customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
         customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
         List<String> phoneNumbers = customerPhoneControllers
@@ -3725,6 +3816,13 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       if (isFromTask == true && addedType != "Save") {
         addOtherCallCompletedStatus(docId);
+      }
+      if (fromWhere == "EDIT" &&
+          (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
+           callType.trim().toUpperCase() == "NEW CUSTOMER") &&
+          logId.isNotEmpty &&
+          logId != "ENQUIRY") {
+        await addOtherCallCompletedStatus(logId);
       }
       if (addedType == "Save") {
         String content = (fromWhere == "NEW") ? "added" : "edited";
@@ -4066,9 +4164,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     bool containsLocation = filteredLocationList.any((location) =>
         location.locationName.trim().toLowerCase() ==
         enquiryCustomerLocationCt.text.trim().toLowerCase());
-    bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+    bool isLocallyAdded = locallyAddedLocations
+        .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
     if (!containsLocation || isLocallyAdded) {
-      addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
+      addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
+          userPhone);
     }
     bool containsBuildingName = filteredBuildingsList.any(
       (building) =>
@@ -4079,7 +4179,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-        b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+        b['number'] ==
+            enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
     if (!containsBuildingName || isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
@@ -4380,9 +4481,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     bool containsLocation = filteredLocationList.any((location) =>
         location.locationName.trim().toLowerCase() ==
         enquiryCustomerLocationCt.text.trim().toLowerCase());
-    bool isLocallyAdded = locallyAddedLocations.contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
+    bool isLocallyAdded = locallyAddedLocations
+        .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
     if (!containsLocation || isLocallyAdded) {
-      addNewLocation(route, region, regionId, selectedRouteId, userId, userName, userPhone);
+      addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
+          userPhone);
     }
     bool containsBuildingName = filteredBuildingsList.any(
       (building) =>
@@ -4393,7 +4496,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-        b['number'] == enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
+        b['number'] ==
+            enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
     if (!containsBuildingName || isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
@@ -4822,7 +4926,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerCurrentPrizeCt.text =
         customerDetails.currentPrice.toString();
     if (customerDetails.customerPrice > 0.0) {
-      enquiryCustomerWaterPriceCt.text = customerDetails.customerPrice.toString();
+      enquiryCustomerWaterPriceCt.text =
+          customerDetails.customerPrice.toString();
     } else if (regionWaterPrice > 0.0) {
       enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
     } else {
@@ -4865,11 +4970,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryBuildingLocationLongitude = customerDetails.longitude;
     selectedRoute = customerDetails.route;
     int routeIndex = newRoutesListForSE.indexWhere((route) =>
-        route.toString().trim().toLowerCase() == customerDetails.route.toString().trim().toLowerCase());
+        route.toString().trim().toLowerCase() ==
+        customerDetails.route.toString().trim().toLowerCase());
     if (routeIndex != -1) {
       enquirySelectedRoute = routeIndex;
       if (routeIndex < salesExecutiveRouteDataList.length) {
-        selectedRouteId = salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
+        selectedRouteId =
+            salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
       }
     }
     customerPhoneControllers.clear();
@@ -4881,11 +4988,13 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (i == 0) {
         primaryCountryCode = parsed['dialCode']!;
         primaryCountryCodeISO = parsed['codeISO']!;
-        customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+        customerPhoneControllers
+            .add(TextEditingController(text: parsed['number']!));
       } else {
         alternateCountryCodes.add(parsed['dialCode']!);
         alternateCountryCodesISO.add(parsed['codeISO']!);
-        customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+        customerPhoneControllers
+            .add(TextEditingController(text: parsed['number']!));
       }
     }
     if (customerPhoneControllers.isEmpty) {
@@ -5196,6 +5305,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     numberOfCoupons = 0;
     notifyListeners();
   }
+
   Future<void> clearAddEnquiryControllersForCategory() async {
     primaryCountryCode = '+971';
     primaryCountryCodeISO = 'AE';
@@ -6392,15 +6502,68 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String? userName = prefs.getString('userName');
     final String? phoneNumber = prefs.getString('phoneNumber');
 
+    final docSnapshot = await db.collection("CUSTOMER_LOGS").doc(taskId).get();
+    final existingData = docSnapshot.exists ? docSnapshot.data() : null;
+
     final Map<String, dynamic> taskMap = {
       "CALLED_STATUS": "Completed",
       "CALL_TYPE_STATUS": "COMPLETED",
       "CUSTOMER_STATUS": "ACTIVE",
-      "TASK_COMPLETED_BY": userName ?? "",
-      "TASK_COMPLETED_BY_ID": userId ?? "",
-      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
-      "TASK_COMPLETED_BY_DATE": DateTime.now(),
     };
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
+      taskMap["TASK_COMPLETED_BY"] = userName ?? "";
+    } else {
+      taskMap["TASK_COMPLETED_BY"] = existingData["TASK_COMPLETED_BY"];
+    }
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY_ID"] == null || existingData["TASK_COMPLETED_BY_ID"].toString().isEmpty) {
+      taskMap["TASK_COMPLETED_BY_ID"] = userId ?? "";
+    } else {
+      taskMap["TASK_COMPLETED_BY_ID"] = existingData["TASK_COMPLETED_BY_ID"];
+    }
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY_PHONE"] == null || existingData["TASK_COMPLETED_BY_PHONE"].toString().isEmpty) {
+      taskMap["TASK_COMPLETED_BY_PHONE"] = phoneNumber ?? "";
+    } else {
+      taskMap["TASK_COMPLETED_BY_PHONE"] = existingData["TASK_COMPLETED_BY_PHONE"];
+    }
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY_DATE"] == null) {
+      taskMap["TASK_COMPLETED_BY_DATE"] = DateTime.now();
+    } else {
+      taskMap["TASK_COMPLETED_BY_DATE"] = existingData["TASK_COMPLETED_BY_DATE"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_DATE"] == null) {
+      taskMap["COMPLETED_DATE"] = DateTime.now();
+    } else {
+      taskMap["COMPLETED_DATE"] = existingData["COMPLETED_DATE"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_DATE_MILLI"] == null) {
+      taskMap["COMPLETED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+    } else {
+      taskMap["COMPLETED_DATE_MILLI"] = existingData["COMPLETED_DATE_MILLI"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_BY_ID"] == null || existingData["COMPLETED_BY_ID"].toString().isEmpty) {
+      taskMap["COMPLETED_BY_ID"] = userId ?? "";
+    } else {
+      taskMap["COMPLETED_BY_ID"] = existingData["COMPLETED_BY_ID"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_BY_NAME"] == null || existingData["COMPLETED_BY_NAME"].toString().isEmpty) {
+      taskMap["COMPLETED_BY_NAME"] = userName ?? "";
+    } else {
+      taskMap["COMPLETED_BY_NAME"] = existingData["COMPLETED_BY_NAME"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_BY_PHONE"] == null || existingData["COMPLETED_BY_PHONE"].toString().isEmpty) {
+      taskMap["COMPLETED_BY_PHONE"] = phoneNumber ?? "";
+    } else {
+      taskMap["COMPLETED_BY_PHONE"] = existingData["COMPLETED_BY_PHONE"];
+    }
 
     // Update CUSTOMER_LOGS
     await db
@@ -7808,8 +7971,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
 
       final String routeStr = route.trim();
-print(routeStr);
-print("routeStr");
+      print(routeStr);
+      print("routeStr");
       if (routeStr.isNotEmpty) {
         debugPrint(
             "Fetching for Route: $routeStr | ID: $targetId | Name: $targetName");
@@ -8061,20 +8224,20 @@ print("routeStr");
     HashMap<String, Object> addMap = HashMap();
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     String inputLocationName = enquiryCustomerLocationCt.text.trim();
-    locationList
-        .add(LocationModel(key, inputLocationName, region, route));
+    locationList.add(LocationModel(key, inputLocationName, region, route));
     filteredLocationList = List.from(locationList);
     final userData = await getUserData();
 
     String resolvedRouteId = routeId;
     if (resolvedRouteId.isEmpty) {
       final matchedRoute = addEnquiryRouteDataList.firstWhere(
-        (element) => element['ROUTE_NO']?.toString() == route,
-        orElse: () => null,
-      ) ?? salesExecutiveRouteDataList.firstWhere(
-        (element) => element['ROUTE_NO']?.toString() == route,
-        orElse: () => null,
-      );
+            (element) => element['ROUTE_NO']?.toString() == route,
+            orElse: () => null,
+          ) ??
+          salesExecutiveRouteDataList.firstWhere(
+            (element) => element['ROUTE_NO']?.toString() == route,
+            orElse: () => null,
+          );
       if (matchedRoute != null) {
         resolvedRouteId = matchedRoute['ROUTE_ID']?.toString() ?? "";
       }
@@ -8210,9 +8373,14 @@ print("routeStr");
     String currentLocation = enquiryCustomerLocationCt.text.trim();
     if (currentLocation.isNotEmpty) {
       bool containsLocation = locationList.any((loc) =>
-          loc.locationName.trim().toLowerCase() == currentLocation.toLowerCase());
+          loc.locationName.trim().toLowerCase() ==
+          currentLocation.toLowerCase());
       if (!containsLocation) {
-        final newLoc = LocationModel("L${DateTime.now().microsecondsSinceEpoch}", currentLocation, region, route);
+        final newLoc = LocationModel(
+            "L${DateTime.now().microsecondsSinceEpoch}",
+            currentLocation,
+            region,
+            route);
         locationList.add(newLoc);
         filteredLocationList.add(newLoc);
         locallyAddedLocations.add(currentLocation.toLowerCase());
@@ -8652,13 +8820,13 @@ print("routeStr");
         //     );
         //   });
         // } else {
-          item.price = p;
-          if (item.priceController.text != value) {
-            item.priceController.text = value;
-          }
-          _syncDiscountList(item);
-          calculateOrderTotalDebounced(context);
-          notifyListeners();
+        item.price = p;
+        if (item.priceController.text != value) {
+          item.priceController.text = value;
+        }
+        _syncDiscountList(item);
+        calculateOrderTotalDebounced(context);
+        notifyListeners();
         // }
       }
     });
@@ -8688,15 +8856,17 @@ print("routeStr");
     homeSelectedRoute = newRoutesListForSE[index];
     selectedRoute = newRoutesListForSE[index];
     print("selected route: $selectedRoute");
-    
+
     final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
-        element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+        element['ROUTE_NO'].toString().trim().toLowerCase() ==
+        selectedRoute.toString().trim().toLowerCase());
     if (routeDataIndex != -1) {
-      selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+      selectedRouteId =
+          salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
     } else {
       selectedRouteId = '';
     }
-    
+
     notifyListeners();
   }
 
@@ -8704,7 +8874,6 @@ print("routeStr");
 
   Future<void> fetchSalesmanStaff() async {
     salesmanStaffList.clear();
-
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? driverId = prefs.getString('staffRouteNew');
@@ -8728,15 +8897,17 @@ print("routeStr");
   void selectRouteFromAddEnquiry(int index, {bool notify = true}) {
     enquirySelectedRoute = index;
     selectedRoute = newRoutesListForSE[index];
-    
+
     final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
-        element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+        element['ROUTE_NO'].toString().trim().toLowerCase() ==
+        selectedRoute.toString().trim().toLowerCase());
     if (routeDataIndex != -1) {
-      selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+      selectedRouteId =
+          salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
     } else {
       selectedRouteId = '';
     }
-    
+
     print("ddddddddddddddddddd  $selectedRoute, ID: $selectedRouteId");
     if (notify) {
       notifyListeners();
@@ -8762,12 +8933,15 @@ print("routeStr");
       print(location.locationName);
     }
     print("locationList");
-    print(enquiryCustomerLocationCt.text.trim().toLowerCase() +"frim the controller");
+    print(enquiryCustomerLocationCt.text.trim().toLowerCase() +
+        "frim the controller");
     print("enquiryCustomerLocationCt.text.trim().toLowerCase()");
     final location = enquiryCustomerLocationCt.text.trim().toLowerCase();
     return locationList.any((e) =>
         e.locationName.trim().toLowerCase() == location &&
-        (selectedRoute.isEmpty || e.locationRoute.trim().toLowerCase() == selectedRoute.trim().toLowerCase()));
+        (selectedRoute.isEmpty ||
+            e.locationRoute.trim().toLowerCase() ==
+                selectedRoute.trim().toLowerCase()));
   }
 
   bool isBuildingExists() {
@@ -8778,39 +8952,44 @@ print("routeStr");
     return buildingsList.any((e) =>
         e.buildingName.trim().toLowerCase() == buildingName &&
         e.buildingNumber.trim().toLowerCase() == buildingNumber &&
-        (selectedRoute.isEmpty || e.buildingRoute.trim().toLowerCase() == selectedRoute.trim().toLowerCase()));
+        (selectedRoute.isEmpty ||
+            e.buildingRoute.trim().toLowerCase() ==
+                selectedRoute.trim().toLowerCase()));
   }
 
   void setHomeRouteForEnquiryRoute() {
-
     print(homeSelectedRoute);
     print("homeSelectedRoute");
     int index = newRoutesListForSE.indexWhere((e) => e == homeSelectedRoute);
     if (index != -1) {
       enquirySelectedRoute = index;
       selectedRoute = newRoutesListForSE[index];
-      
+
       final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
-          element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+          element['ROUTE_NO'].toString().trim().toLowerCase() ==
+          selectedRoute.toString().trim().toLowerCase());
       if (routeDataIndex != -1) {
-        selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+        selectedRouteId =
+            salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
       } else {
         selectedRouteId = '';
       }
-      
+
       notifyListeners();
     } else if (newRoutesListForSE.isNotEmpty) {
       enquirySelectedRoute = 0;
       selectedRoute = newRoutesListForSE.first;
-      
+
       final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
-          element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+          element['ROUTE_NO'].toString().trim().toLowerCase() ==
+          selectedRoute.toString().trim().toLowerCase());
       if (routeDataIndex != -1) {
-        selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+        selectedRouteId =
+            salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
       } else {
         selectedRouteId = '';
       }
-      
+
       notifyListeners();
     }
   }
@@ -8827,19 +9006,22 @@ print("routeStr");
   void addEnquirySelectRoute(int index) {
     selectedRouteIndex = index;
     selectedRoute = newRoutesListForSE[index];
-    
+
     final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>
-        element['ROUTE_NO'].toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+        element['ROUTE_NO'].toString().trim().toLowerCase() ==
+        selectedRoute.toString().trim().toLowerCase());
     if (routeDataIndex != -1) {
-      selectedRouteId = salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
+      selectedRouteId =
+          salesExecutiveRouteDataList[routeDataIndex]['ROUTE_ID'] ?? '';
     } else {
       selectedRouteId = '';
     }
-    
+
     notifyListeners();
   }
 
-  fetchSalesExecutiveRoutes(String staffId, {String regionName = "", String userJobRole = ""}) async {
+  fetchSalesExecutiveRoutes(String staffId,
+      {String regionName = "", String userJobRole = ""}) async {
     addEnquiryRouteList.clear();
     addEnquiryRouteDataList.clear();
     salesExecutiveRouteList.clear();
@@ -8883,32 +9065,37 @@ print("routeStr");
 
         addEnquiryRouteList = [...salesExecutiveRouteList];
         addEnquiryRouteDataList = [...salesExecutiveRouteDataList];
-        
+
         String? jobRole = userJobRole.isNotEmpty
             ? userJobRole
             : (await SharedPreferences.getInstance()).getString('job_role');
-        
+
         debugPrint("DEBUG_ROUTES: userJobRole parameter = '$userJobRole'");
         debugPrint("DEBUG_ROUTES: evaluated jobRole = '$jobRole'");
-        debugPrint("DEBUG_ROUTES: newRoutesListForSE before check = $newRoutesListForSE");
+        debugPrint(
+            "DEBUG_ROUTES: newRoutesListForSE before check = $newRoutesListForSE");
 
         if (jobRole?.trim().toLowerCase() != 'sales executive') {
           newRoutesListForSE = [...salesExecutiveRouteList];
         }
-        
-        debugPrint("DEBUG_ROUTES: newRoutesListForSE after check = $newRoutesListForSE");
+
+        debugPrint(
+            "DEBUG_ROUTES: newRoutesListForSE after check = $newRoutesListForSE");
 
         if (salesExecutiveRouteList.isNotEmpty) {
           if (selectedRoute.isNotEmpty) {
             int routeIndex = salesExecutiveRouteList.indexWhere((route) =>
-                route.toString().trim().toLowerCase() == selectedRoute.toString().trim().toLowerCase());
+                route.toString().trim().toLowerCase() ==
+                selectedRoute.toString().trim().toLowerCase());
             if (routeIndex != -1) {
               enquirySelectedRoute = routeIndex;
-              selectedRouteId = salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
+              selectedRouteId =
+                  salesExecutiveRouteDataList[routeIndex]['ROUTE_ID'] ?? '';
             } else {
               selectedRoute = salesExecutiveRouteList.first;
               enquirySelectedRoute = 0;
-              selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+              selectedRouteId =
+                  salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
             }
           } else {
             enquirySelectedRoute = -1;
@@ -9022,7 +9209,8 @@ print("routeStr");
           querySnapshot = uniqueDocs;
           break;
         case "SAVED":
-          print("FETCH_ENQUIRIES_DEBUG: userId='$userId', regionId='$regionId', route='$route', startDate='$startDate', endDate='$endDate'");
+          print(
+              "FETCH_ENQUIRIES_DEBUG: userId='$userId', regionId='$regionId', route='$route', startDate='$startDate', endDate='$endDate'");
           try {
             final snap = await db
                 .collection("ENQUIRIES")
@@ -9036,7 +9224,8 @@ print("routeStr");
                 .orderBy("ENQUIRY_DATE", descending: true)
                 .get();
 
-            print("FETCH_ENQUIRIES_DEBUG: Query succeeded. Found ${snap.docs.length} documents.");
+            print(
+                "FETCH_ENQUIRIES_DEBUG: Query succeeded. Found ${snap.docs.length} documents.");
             querySnapshot = snap.docs;
           } catch (e) {
             print("FETCH_ENQUIRIES_DEBUG: Query failed with error: $e");
@@ -12590,8 +12779,7 @@ print("routeStr");
   // }
   Future<void> stockTransferApprove(
       String actualDocId, String executiveId, String receiverRouteId,
-      {String? senderExecutiveId})
-  async {
+      {String? senderExecutiveId}) async {
     print(
         "Starting stockTransferApprove for docId: $actualDocId, executiveId: $executiveId, receiverRouteId: $receiverRouteId");
     // isApprovingDriverToExecutive = true;
@@ -16781,10 +16969,7 @@ print("routeStr");
     String? routeNumber,
     String? from,
     String? transferDocId,
-  })
-  async {
-
-
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
@@ -16798,20 +16983,21 @@ print("routeStr");
     try {
       final response = await http
           .post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "transferToExecutiveId": transferToExecutiveId,
-          "executiveId": executiveId,
-          "regionId": regionId,
-          "routeId": routeId,
-          "driverId": driverId,
-          "routeNumber": routeNumber,
-          "from": from,
-          "transferDocId": transferDocId,
-          "userId": userId,
-        }),
-      ).timeout(const Duration(seconds: 30));
+            url,
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({
+              "transferToExecutiveId": transferToExecutiveId,
+              "executiveId": executiveId,
+              "regionId": regionId,
+              "routeId": routeId,
+              "driverId": driverId,
+              "routeNumber": routeNumber,
+              "from": from,
+              "transferDocId": transferDocId,
+              "userId": userId,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
 
       log("🔵 incrementInStockExecutive: response ${response.statusCode} -> ${response.body}");
 
@@ -16833,7 +17019,6 @@ print("routeStr");
       rethrow;
     }
   }
-
 
   // Future<void> incrementInStockExecutive(
   //     {String? transferToExecutiveId,
@@ -17818,8 +18003,7 @@ print("routeStr");
   }
 
   Future<void> decrementSenderStockDriver(String routeId, String driverId,
-      String routeNumber, String regionId)
-  async {
+      String routeNumber, String regionId) async {
     try {
       print(
           "decrementSenderStock called with routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
@@ -21816,7 +22000,8 @@ print("routeStr");
       ticketPendingTasksForSe.clear();
       for (var doc in querySnapshot.docs) {
         try {
-          ticketPendingTasksForSe.add(TicketModelSm.fromMap(doc.data(), doc.id));
+          ticketPendingTasksForSe
+              .add(TicketModelSm.fromMap(doc.data(), doc.id));
         } catch (e, stack) {
           print("Error parsing pending ticket/task for SE ${doc.id}: $e");
           print(stack);
@@ -21836,11 +22021,17 @@ print("routeStr");
       cancelledDeliveriesCount = 0;
       notifyListeners();
 
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
       Query<Map<String, dynamic>> query = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("RESPONSE_STATUS", isEqualTo: status)
-          .where("STATUS", isEqualTo: 'CANCELLED');
+          .where("STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("CANCELLED_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", whereIn: routeNumber);
@@ -22002,6 +22193,35 @@ print("routeStr");
       debugPrint("Error fetching cancelled deliveries: $e");
       notifyListeners();
     }
+  }
+
+  Future<void> initializeCancelledDeliveriesScreen({
+    required String regionId,
+    required List<String> routeList,
+    required String status,
+  }) async {
+    clearCancelledRouteFilter();
+
+    currentCancelledDeliveryStatus = status;
+
+    final now = DateTime.now();
+    cancelledFromDate = DateTime(now.year, now.month, now.day, 0, 0, 0, 1);
+    cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(now);
+
+    cancelledToDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(now);
+
+    final prefs = await SharedPreferences.getInstance();
+    String region = prefs.getString('region') ?? '';
+    if (routeListForRegion.isEmpty && region.isNotEmpty) {
+      fetchRoutesByRegion(region);
+    }
+    if (salesmanByRegionList.isEmpty && regionId.isNotEmpty) {
+      fetchSalesmanByRegion(regionId);
+    }
+
+    notifyListeners();
+    await fetchCancelledDeliveries(regionId, routeList, status);
   }
 
   TextEditingController cancelledResponseCt = TextEditingController();
@@ -22834,7 +23054,8 @@ print("routeStr");
         waterPrice = 0.0;
         notifyListeners();
       }
-      print("Fetched water price for region $regionName: $regionWaterPrice, bottle price: $fiveGallonBottlePrice");
+      print(
+          "Fetched water price for region $regionName: $regionWaterPrice, bottle price: $fiveGallonBottlePrice");
       print(
           "Fetched water price for region controller .... $regionName: $enquiryCustomerWaterPriceCt");
     } catch (e) {
@@ -23241,11 +23462,13 @@ print("routeStr");
         if (i == 0) {
           primaryCountryCode = parsed['dialCode']!;
           primaryCountryCodeISO = parsed['codeISO']!;
-          customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+          customerPhoneControllers
+              .add(TextEditingController(text: parsed['number']!));
         } else {
           alternateCountryCodes.add(parsed['dialCode']!);
           alternateCountryCodesISO.add(parsed['codeISO']!);
-          customerPhoneControllers.add(TextEditingController(text: parsed['number']!));
+          customerPhoneControllers
+              .add(TextEditingController(text: parsed['number']!));
         }
       }
     } else {
@@ -23253,7 +23476,8 @@ print("routeStr");
     }
 
     // === WhatsApp Number ===
-    final String whatsapp = data['CUSTOMER_WHATSAP'] ?? data['WHATSAPP_NUMBER'] ?? '';
+    final String whatsapp =
+        data['CUSTOMER_WHATSAP'] ?? data['WHATSAPP_NUMBER'] ?? '';
     if (whatsapp.isNotEmpty) {
       var parsed = parsePhoneNumber(whatsapp);
       whatsAppCountryCode = parsed['dialCode']!;
