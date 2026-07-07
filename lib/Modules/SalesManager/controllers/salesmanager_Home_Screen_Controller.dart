@@ -1344,8 +1344,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           backgroundColor: Colors.green,
         ),
       );
-
-      Navigator.pop(context);
     } catch (e) {
       print('Error assigning route: $e');
       ScaffoldMessenger.of(context).showSnackBar(

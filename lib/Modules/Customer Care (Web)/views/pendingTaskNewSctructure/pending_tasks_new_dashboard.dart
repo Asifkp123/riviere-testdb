@@ -140,8 +140,7 @@ class PendingTasksScreen extends StatelessWidget {
                               ),
                             )
                           : const Expanded(
-                              child: PendingTaskCallTypeDescription()),
-                    ],
+                              child: PendingTaskCallTypeDescription())],
                   ),
                 );
               },

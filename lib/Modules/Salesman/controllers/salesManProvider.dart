@@ -1102,6 +1102,7 @@ class SalesManProvider extends ChangeNotifier {
     try {
       await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         if (remarks != null) "REJECTION_REMARK": remarks,
       });
 
@@ -1112,6 +1113,7 @@ class SalesManProvider extends ChangeNotifier {
       for (var doc in query.docs) {
         await doc.reference.update({
           "ACKNOWLEDGMENT_STATUS": status,
+          "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
           if (remarks != null) "REJECTION_REMARK": remarks,
         });
       }

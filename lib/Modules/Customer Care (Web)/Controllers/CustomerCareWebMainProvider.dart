@@ -1068,8 +1068,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (isEdit) {
+        final pendingTaskNew = Provider.of<PendingTaskProviderNew>(context, listen: false);
         await pendingTasksProvider.fetchInitalPendingTasks(
-            selectedCategory, context);
+            pendingTaskNew.selectedCategory, context);
       }
 
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
@@ -4587,8 +4588,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ENQUIRY_ID"] = id;
       map["CUSTOMER_ID"] = id;
       map["ADDED_DATE"] = DateTime.now();
-      map["ADDED_BY_ID"] = prefs.getString('userId') ?? "";
-      map["ADDED_BY_PHONE"] = prefs.getString('phoneNumber') ?? "";
+      final userId = prefs.getString('userId');
+      final docid = prefs.getString('id');
+
+      final phoneNumber = prefs.getString('phoneNumber');
+      final phone = prefs.getString('phone');
+
+      map["ADDED_BY_ID"] =
+      (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
+
+      map["ADDED_BY_PHONE"] =
+      (phoneNumber != null && phoneNumber.isNotEmpty)
+          ? phoneNumber
+          : (phone ?? "");
+
       map["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
 
@@ -14886,7 +14899,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
+        PendingTaskProviderNew pendingTaskNew =
+        Provider.of<PendingTaskProviderNew>(context, listen: false);
+        pendingTaskPro.fetchInitalPendingTasks(pendingTaskNew.selectedCategory, context);
       }
       print("here333333333333");
 
@@ -26072,7 +26087,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       await Future.wait(dbOperations);
 
-      pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
+      PendingTaskProviderNew pendingTaskNew =
+          Provider.of<PendingTaskProviderNew>(context, listen: false);
+      pendingTaskPro.fetchInitalPendingTasks(pendingTaskNew.selectedCategory, context);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

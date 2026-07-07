@@ -10289,12 +10289,15 @@ class SalesManagerMainProvider with ChangeNotifier {
   // }
   Future<void> updateStaffRoute({required String staffId}) async {
     Map<String, dynamic> updateData = {};
-
+    Map<String, dynamic> stockUpdateData = {};
     if (_changeroutes.isNotEmpty) {
       String routeId = routeIdMap[_changeroutes] ?? _changeroutes;
       updateData['STAFF_ROUTE'] = [_changeroutes];
       updateData['STAFF_ROUTE_ID'] = [routeId];
       updateData['STAFF_ROUTE_LOWERCASE'] = [_changeroutes.toLowerCase()];
+
+      stockUpdateData['ROUTE'] = [_changeroutes];
+      stockUpdateData['ROUTE_ID'] = [routeId];
     }
 
     if (_changeSection.isNotEmpty) {
@@ -10308,6 +10311,14 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection('STAFF_DETAILS')
           .doc(staffId)
           .update(updateData);
+    }
+
+    if (stockUpdateData.isNotEmpty) {
+      stockUpdateData['LAST_UPDATED'] = FieldValue.serverTimestamp();
+      await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(staffId)
+          .update(stockUpdateData);
     }
   }
 
