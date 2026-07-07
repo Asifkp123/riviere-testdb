@@ -384,11 +384,13 @@ class ActivityLogsAllScreen extends StatelessWidget {
         final status = activity.phoneOrderDeliveryStatus.toUpperCase().trim();
         return status == "PENDING"
             ? "Pending"
-            : status == "CANCELLED"
-                ? "Cancelled"
-                : status == "RESCHEDULED"
-                    ? "Rescheduled"
-                    : "Delivered";
+            : status == "ATTENDING"
+                ? "Attending"
+                : status == "CANCELLED"
+                    ? "Cancelled"
+                    : status == "RESCHEDULED"
+                        ? "Rescheduled"
+                        : "Delivered";
       case 'SHIFT_LOCATION':
         return activity.otherCallStatus;
       case 'PRODUCT RETURN':

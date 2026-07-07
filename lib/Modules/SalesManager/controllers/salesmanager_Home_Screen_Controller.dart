@@ -1155,7 +1155,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           isNeedCheckBox(true);
           isAssignedTaskTo(false);
           await fetchRoutes(regionId!);
-          // await fetchExecutive(regionId!);
+          await fetchExecutive(regionId!);
           Navigator.push(
             context,
             MaterialPageRoute(

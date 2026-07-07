@@ -1933,6 +1933,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // ✅ Do not clear route data unless user actually changes region
     routesList.clear();
+    availableRoutes.clear();
     routeController.clear();
     buildingNameController.clear();
     buildingNumberController.clear();

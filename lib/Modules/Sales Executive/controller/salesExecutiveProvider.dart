@@ -2968,29 +2968,19 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       /// add new location
-      bool containsLocation = filteredLocationList.any((location) =>
-          location.locationName.trim().toLowerCase() ==
-          enquiryCustomerLocationCt.text.trim().toLowerCase());
       bool isLocallyAdded = locallyAddedLocations
           .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
-      if (!containsLocation || isLocallyAdded) {
+      if (isLocallyAdded) {
         addNewLocation(route, region, regionId, selectedRouteId, userId,
             userName, userPhone);
       }
 
-      bool containsBuildingName = filteredBuildingsList.any(
-        (building) =>
-            building.buildingName.trim().toLowerCase() ==
-                enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-            building.buildingNumber.trim().toLowerCase() ==
-                enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
-      );
       bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
           b['name'] ==
               enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
           b['number'] ==
               enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
-      if (!containsBuildingName || isBuildingLocallyAdded) {
+      if (isBuildingLocallyAdded) {
         addNewBuildingName(
             route, region, regionId, userId, userName, userPhone);
       }
@@ -3821,7 +3811,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
            callType.trim().toUpperCase() == "NEW CUSTOMER") &&
           logId.isNotEmpty &&
-          logId != "ENQUIRY") {
+          logId != "ENQUIRY" &&
+          loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+          loginJobRole?.trim().toLowerCase() != "sales manager") {
         await addOtherCallCompletedStatus(logId);
       }
       if (addedType == "Save") {
@@ -4161,27 +4153,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     /// add new location
-    bool containsLocation = filteredLocationList.any((location) =>
-        location.locationName.trim().toLowerCase() ==
-        enquiryCustomerLocationCt.text.trim().toLowerCase());
     bool isLocallyAdded = locallyAddedLocations
         .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
-    if (!containsLocation || isLocallyAdded) {
+    if (isLocallyAdded) {
       addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
           userPhone);
     }
-    bool containsBuildingName = filteredBuildingsList.any(
-      (building) =>
-          building.buildingName.trim().toLowerCase() ==
-              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-          building.buildingNumber.trim().toLowerCase() ==
-              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
-    );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
         b['number'] ==
             enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
-    if (!containsBuildingName || isBuildingLocallyAdded) {
+    if (isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
     bool containsCurrentSuppliers = filteredCurrentSupplierList.any(
@@ -4478,27 +4460,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     /// add new location
-    bool containsLocation = filteredLocationList.any((location) =>
-        location.locationName.trim().toLowerCase() ==
-        enquiryCustomerLocationCt.text.trim().toLowerCase());
     bool isLocallyAdded = locallyAddedLocations
         .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
-    if (!containsLocation || isLocallyAdded) {
+    if (isLocallyAdded) {
       addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
           userPhone);
     }
-    bool containsBuildingName = filteredBuildingsList.any(
-      (building) =>
-          building.buildingName.trim().toLowerCase() ==
-              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-          building.buildingNumber.trim().toLowerCase() ==
-              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
-    );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
         b['number'] ==
             enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
-    if (!containsBuildingName || isBuildingLocallyAdded) {
+    if (isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
     if (enquiryCustomerCurrentSupplierCt.text.isNotEmpty) {
@@ -6506,9 +6478,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     final existingData = docSnapshot.exists ? docSnapshot.data() : null;
 
     final Map<String, dynamic> taskMap = {
-      "CALLED_STATUS": "Completed",
-      "CALL_TYPE_STATUS": "COMPLETED",
-      "CUSTOMER_STATUS": "ACTIVE",
+      "TASK_COMPLETED_BY": userName ?? "",
+      "TASK_COMPLETED_BY_ID": userId ?? "",
+      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
+      "TASK_COMPLETED_BY_DATE": DateTime.now(),
+      "COMPLETED_DATE": DateTime.now(),
+      "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      "COMPLETED_BY_ID": userId ?? "",
+      "COMPLETED_BY_NAME": userName ?? "",
+      "COMPLETED_BY_PHONE": phoneNumber ?? "",
     };
 
     if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
@@ -8929,6 +8907,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool get hasSelectedRoute => selectedRoute.trim().isNotEmpty;
 
   bool isLocationExists() {
+    print(selectedRoute);
+    print("selectedRoutrrrrrrre");
     for (final location in locationList) {
       print(location.locationName);
     }

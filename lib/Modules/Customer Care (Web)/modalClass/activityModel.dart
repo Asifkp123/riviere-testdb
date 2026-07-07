@@ -1056,13 +1056,16 @@ class ActivityModel {
       case 'TICKET':
         return otherCallStatus;
       case 'PHONEORDER':
-        return phoneOrderDeliveryStatus == "-"
+        final status = phoneOrderDeliveryStatus.toUpperCase().trim();
+        return status == "-" || status == "PENDING"
             ? "Pending"
-            : (phoneOrderDeliveryStatus.toUpperCase() == "CANCELLED"
-                ? "Cancelled"
-                : (phoneOrderDeliveryStatus.toUpperCase() == "RESCHEDULED"
-                    ? "Rescheduled"
-                    : "Delivered"));
+            : status == "ATTENDING"
+                ? "Attending"
+                : status == "CANCELLED"
+                    ? "Cancelled"
+                    : status == "RESCHEDULED"
+                        ? "Rescheduled"
+                        : "Delivered";
       case 'SHIFT_LOCATION':
         return (shiftedStatus == "-" || shiftedStatus.trim().isEmpty) ? otherCallStatus : shiftedStatus;
       case 'MARK VACATION':
