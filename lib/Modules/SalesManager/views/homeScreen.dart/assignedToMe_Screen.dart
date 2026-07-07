@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -1418,7 +1418,7 @@ IconData _getIconForCallType(String callType) {
   }
 }
 
-class RouteSelectionScreen extends StatelessWidget {
+class RouteSelectionScreen extends StatefulWidget {
   final String taskId;
   final String callType;
   final String shiftedRegionId;
@@ -1435,6 +1435,20 @@ class RouteSelectionScreen extends StatelessWidget {
   });
 
   @override
+  State<RouteSelectionScreen> createState() => _RouteSelectionScreenState();
+}
+
+class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  bool _lastIsAssignedToSalesEx = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -1449,14 +1463,84 @@ class RouteSelectionScreen extends StatelessWidget {
       body: SafeArea(
         child: Consumer<SalesManagerHomeScreenProvider>(
           builder: (context5, provider, child) {
+            // Check if isAssignedToSalesEx has changed, clear the search text if so.
+            if (_lastIsAssignedToSalesEx != provider.isAssignedToSalesEx) {
+              _lastIsAssignedToSalesEx = provider.isAssignedToSalesEx;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  _searchController.clear();
+                  setState(() {});
+                }
+              });
+            }
+
+            final query = _searchController.text.toLowerCase().trim();
+            final filteredRoutes = provider.routesList.where((route) {
+              return route.routeNo.toLowerCase().contains(query) ||
+                  route.routeName.toLowerCase().contains(query);
+            }).toList();
+
+            final filteredExecutives = provider.salesExecutivesList.where((executive) {
+              return executive.userName.toLowerCase().contains(query);
+            }).toList();
+
             return Column(
               children: [
                 sizedBoxHT12,
-                if (provider.needTaskCheckBox && callType != "PHONEORDER")
+                if (provider.needTaskCheckBox && widget.callType != "PHONEORDER")
                   CheckBoxList(
                     items: provider.taskAssignList,
                     onChanged: provider.updateItem,
                   ),
+                // Search Field
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      setState(() {});
+                    },
+                    decoration: InputDecoration(
+                      hintText: provider.isAssignedToSalesEx
+                          ? "Search Sales Executive..."
+                          : "Search Route...",
+                      prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, color: Colors.grey),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {});
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withOpacity(0.3),
+                          width: 1.0,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: Colors.blue,
+                          width: 1.5,
+                        ),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withOpacity(0.3),
+                          width: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 // Routes List
                 Align(
                     alignment: const Alignment(-.9, 0),
@@ -1472,19 +1556,21 @@ class RouteSelectionScreen extends StatelessWidget {
                     child: provider.routesLoading
                         ? Center(
                             child: Image.asset('assets/loading.gif', scale: 5))
-                        : provider.routesList.isEmpty
+                        : filteredRoutes.isEmpty
                             ? Center(
                                 child: Text(
-                                  'No routes found for this region',
+                                  query.isEmpty
+                                      ? 'No routes found for this region'
+                                      : 'No routes match "$query"',
                                   style: GoogleFonts.inter(
                                       fontSize: 16, color: Colors.grey[600]),
                                 ),
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.all(16),
-                                itemCount: provider.routesList.length,
+                                itemCount: filteredRoutes.length,
                                 itemBuilder: (context, index) {
-                                  final route = provider.routesList[index];
+                                  final route = filteredRoutes[index];
                                   bool isSelected =
                                       provider.selectedRouteId == route.routeId;
  
@@ -1528,20 +1614,22 @@ class RouteSelectionScreen extends StatelessWidget {
                     child: provider.loadingExecutives
                         ? Center(
                             child: Image.asset('assets/loading.gif', scale: 5))
-                        : provider.salesExecutivesList.isEmpty
+                        : filteredExecutives.isEmpty
                             ? Center(
                                 child: Text(
-                                  'No sales executives found for this region',
+                                  query.isEmpty
+                                      ? 'No sales executives found for this region'
+                                      : 'No sales executives match "$query"',
                                   style: GoogleFonts.inter(
                                       fontSize: 16, color: Colors.grey[600]),
                                 ),
                               )
                             : ListView.builder(
                                 padding: const EdgeInsets.all(16),
-                                itemCount: provider.salesExecutivesList.length,
+                                itemCount: filteredExecutives.length,
                                 itemBuilder: (context, index) {
                                   final executive =
-                                      provider.salesExecutivesList[index];
+                                      filteredExecutives[index];
                                   bool isSelected =
                                       provider.selectedExecutiveId ==
                                           executive.userId;
@@ -1612,8 +1700,8 @@ class RouteSelectionScreen extends StatelessWidget {
                                       'selectedRouteId: "${provider.selectedRouteId}"');
                                   print(
                                       'selectedExecutiveId: "${provider.selectedExecutiveId}"');
-                                  print('taskId: "$taskId"');
-                                  print('callType: "$callType"');
+                                  print('taskId: "${widget.taskId}"');
+                                  print('callType: "${widget.callType}"');
                                   print(
                                       'bottleCount: "${provider.bottleCount}"');
 
@@ -1631,22 +1719,22 @@ class RouteSelectionScreen extends StatelessWidget {
                                     print('✅ Calling assignRouteToTask...');
                                     await provider.assignRouteToTask(
                                         context: context,
-                                        taskId: taskId,
-                                        callType: callType);
+                                        taskId: widget.taskId,
+                                        callType: widget.callType);
 
-                                    if (callType == 'Replacement' ||
-                                        callType == 'Quality') {
+                                    if (widget.callType == 'Replacement' ||
+                                        widget.callType == 'Quality') {
                                       print(
                                           '✅ callType is Replacement/Quality');
                                       print(
                                           '✅ Calling updateBottleCount with count: $savedBottleCount');
                                       await provider.updateBottleCount(
-                                        taskId,
+                                        widget.taskId,
                                         savedBottleCount, // ✅ saved value
                                       );
                                     } else {
                                       print(
-                                          'ℹ️ callType is "$callType" - NOT Replacement/Quality');
+                                          'ℹ️ callType is "${widget.callType}" - NOT Replacement/Quality');
                                       print(
                                           'ℹ️ updateBottleCount will NOT be called');
                                     }
@@ -1753,20 +1841,6 @@ Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
       ],
     ),
   );
-}
-
-class CheckBoxModel {
-  final String title;
-  final bool value;
-
-  CheckBoxModel({required this.title, required this.value});
-
-  CheckBoxModel copyWith({String? title, bool? value}) {
-    return CheckBoxModel(
-      title: title ?? this.title,
-      value: value ?? this.value,
-    );
-  }
 }
 
 class CheckBoxList extends StatelessWidget {

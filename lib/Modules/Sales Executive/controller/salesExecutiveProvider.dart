@@ -2878,6 +2878,14 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       // Set enquiryId
       enquiryId = docId;
+      DocumentSnapshot<Map<String, dynamic>>? existingEnquiryDoc;
+      try {
+        existingEnquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+      } catch (e) {
+        print("Error fetching existing enquiry: $e");
+      }
+      final existingEnquiryData = existingEnquiryDoc?.exists == true ? existingEnquiryDoc?.data() : null;
+
       print(
           "Adding enquiry - custId: $custId, docId: $docId, logId: $logId, fromWhere: $fromWhere, isFromTask: $isFromTask");
 
@@ -3195,17 +3203,57 @@ class SalesExecutiveProvider with ChangeNotifier {
         double currentPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
         if (addedType != "Continue") {
-          enquiryMap["ADDED_BY_ID"] = loginUserId;
-          enquiryMap["ADDED_BY_NAME"] = loginUserName;
-          enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
-          enquiryMap["ADDED_DATE"] = now;
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_ID"] = loginUserId;
+          } else {
+            enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_NAME"] = loginUserName;
+          } else {
+            enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+          } else {
+            enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+            enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
+          } else {
+            enquiryMap["ADDED_ADMIN_TYPE"] = existingEnquiryData["ADDED_ADMIN_TYPE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_DATE"] == null) {
+            enquiryMap["ADDED_DATE"] = now;
+          } else {
+            enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
+          }
         } else if (isFromTask && fromWhere != "NEW_CONNECTION") {
-          enquiryMap["ADDED_DATE"] = now;
-          enquiryMap["ADDED_BY_ID"] = loginUserId;
-          enquiryMap["ADDED_BY_NAME"] = loginUserName;
-          enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_DATE"] == null) {
+            enquiryMap["ADDED_DATE"] = now;
+          } else {
+            enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_ID"] = loginUserId;
+          } else {
+            enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_NAME"] = loginUserName;
+          } else {
+            enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+            enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+          } else {
+            enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+          }
+          if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+            enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
+          } else {
+            enquiryMap["ADDED_ADMIN_TYPE"] = existingEnquiryData["ADDED_ADMIN_TYPE"];
+          }
         }
 
         if (currentPrice == regionWaterPrice) {
@@ -3436,18 +3484,51 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_ID"] = customerId;
         log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
-        customerMap["ADDED_DATE"] = DateTime.now();
-        print("🟢 [7] ADDED_DATE set");
+        final queryCcDb = await db.collection("CUSTOMERS").doc(docId).get();
+        final queryCcCust = await db.collection("CUSTOMERS").doc(customerId).get();
+        final oldDataDb = queryCcDb.exists ? queryCcDb.data() : (queryCcCust.exists ? queryCcCust.data() : null);
 
-        customerMap["ADDED_BY_ID"] = loginUserId;
-        print("🟢 [8] ADDED_BY_ID => $loginUserId");
+        if (oldDataDb == null || oldDataDb["ADDED_DATE"] == null) {
+          customerMap["ADDED_DATE"] = DateTime.now();
+        } else {
+          customerMap["ADDED_DATE"] = oldDataDb["ADDED_DATE"];
+        }
 
-        customerMap["ADDED_BY_NAME"] = loginUserName;
-        customerMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-        customerMap["ADDED_ADMIN_TYPE"] = loginJobRole;
-        customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
-        customerMap["ADDED_BY_DATE_MILLIS"] =
-            DateTime.now().millisecondsSinceEpoch;
+        if (oldDataDb == null || oldDataDb["ADDED_BY_ID"] == null || oldDataDb["ADDED_BY_ID"].toString().isEmpty) {
+          customerMap["ADDED_BY_ID"] = loginUserId;
+        } else {
+          customerMap["ADDED_BY_ID"] = oldDataDb["ADDED_BY_ID"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_NAME"] == null || oldDataDb["ADDED_BY_NAME"].toString().isEmpty) {
+          customerMap["ADDED_BY_NAME"] = loginUserName;
+        } else {
+          customerMap["ADDED_BY_NAME"] = oldDataDb["ADDED_BY_NAME"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_PHONE"] == null || oldDataDb["ADDED_BY_PHONE"].toString().isEmpty) {
+          customerMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+        } else {
+          customerMap["ADDED_BY_PHONE"] = oldDataDb["ADDED_BY_PHONE"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_ADMIN_TYPE"] == null || oldDataDb["ADDED_ADMIN_TYPE"].toString().isEmpty) {
+          customerMap["ADDED_ADMIN_TYPE"] = loginJobRole;
+        } else {
+          customerMap["ADDED_ADMIN_TYPE"] = oldDataDb["ADDED_ADMIN_TYPE"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_DATE"] == null) {
+          customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+        } else {
+          customerMap["ADDED_BY_DATE"] = oldDataDb["ADDED_BY_DATE"];
+        }
+
+        if (oldDataDb == null || oldDataDb["ADDED_BY_DATE_MILLIS"] == null) {
+          customerMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+        } else {
+          customerMap["ADDED_BY_DATE_MILLIS"] = oldDataDb["ADDED_BY_DATE_MILLIS"];
+        }
         customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
         customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
         List<String> phoneNumbers = customerPhoneControllers
@@ -6421,20 +6502,68 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String? userName = prefs.getString('userName');
     final String? phoneNumber = prefs.getString('phoneNumber');
 
+    final docSnapshot = await db.collection("CUSTOMER_LOGS").doc(taskId).get();
+    final existingData = docSnapshot.exists ? docSnapshot.data() : null;
+
     final Map<String, dynamic> taskMap = {
       "CALLED_STATUS": "Completed",
       "CALL_TYPE_STATUS": "COMPLETED",
       "CUSTOMER_STATUS": "ACTIVE",
-      "TASK_COMPLETED_BY": userName ?? "",
-      "TASK_COMPLETED_BY_ID": userId ?? "",
-      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
-      "TASK_COMPLETED_BY_DATE": DateTime.now(),
-      "COMPLETED_DATE": DateTime.now(),
-      "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
-      "COMPLETED_BY_ID": userId ?? "",
-      "COMPLETED_BY_NAME": userName ?? "",
-      "COMPLETED_BY_PHONE": phoneNumber ?? "",
     };
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
+      taskMap["TASK_COMPLETED_BY"] = userName ?? "";
+    } else {
+      taskMap["TASK_COMPLETED_BY"] = existingData["TASK_COMPLETED_BY"];
+    }
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY_ID"] == null || existingData["TASK_COMPLETED_BY_ID"].toString().isEmpty) {
+      taskMap["TASK_COMPLETED_BY_ID"] = userId ?? "";
+    } else {
+      taskMap["TASK_COMPLETED_BY_ID"] = existingData["TASK_COMPLETED_BY_ID"];
+    }
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY_PHONE"] == null || existingData["TASK_COMPLETED_BY_PHONE"].toString().isEmpty) {
+      taskMap["TASK_COMPLETED_BY_PHONE"] = phoneNumber ?? "";
+    } else {
+      taskMap["TASK_COMPLETED_BY_PHONE"] = existingData["TASK_COMPLETED_BY_PHONE"];
+    }
+
+    if (existingData == null || existingData["TASK_COMPLETED_BY_DATE"] == null) {
+      taskMap["TASK_COMPLETED_BY_DATE"] = DateTime.now();
+    } else {
+      taskMap["TASK_COMPLETED_BY_DATE"] = existingData["TASK_COMPLETED_BY_DATE"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_DATE"] == null) {
+      taskMap["COMPLETED_DATE"] = DateTime.now();
+    } else {
+      taskMap["COMPLETED_DATE"] = existingData["COMPLETED_DATE"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_DATE_MILLI"] == null) {
+      taskMap["COMPLETED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+    } else {
+      taskMap["COMPLETED_DATE_MILLI"] = existingData["COMPLETED_DATE_MILLI"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_BY_ID"] == null || existingData["COMPLETED_BY_ID"].toString().isEmpty) {
+      taskMap["COMPLETED_BY_ID"] = userId ?? "";
+    } else {
+      taskMap["COMPLETED_BY_ID"] = existingData["COMPLETED_BY_ID"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_BY_NAME"] == null || existingData["COMPLETED_BY_NAME"].toString().isEmpty) {
+      taskMap["COMPLETED_BY_NAME"] = userName ?? "";
+    } else {
+      taskMap["COMPLETED_BY_NAME"] = existingData["COMPLETED_BY_NAME"];
+    }
+
+    if (existingData == null || existingData["COMPLETED_BY_PHONE"] == null || existingData["COMPLETED_BY_PHONE"].toString().isEmpty) {
+      taskMap["COMPLETED_BY_PHONE"] = phoneNumber ?? "";
+    } else {
+      taskMap["COMPLETED_BY_PHONE"] = existingData["COMPLETED_BY_PHONE"];
+    }
 
     // Update CUSTOMER_LOGS
     await db

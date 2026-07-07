@@ -825,8 +825,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 .pop(); // Close loading dialog
                                             callNext(
                                                 const PendingTasksDashboard(),
-                                                context);
-                                          }
+                                                context);}
                                         },
                                         child: Stack(
                                           clipBehavior: Clip.none,

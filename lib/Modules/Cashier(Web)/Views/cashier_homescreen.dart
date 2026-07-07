@@ -19,6 +19,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/casher_controller.dart';
 import '../models/searchRoute_Model.dart';
+import '../models/search_tabs_Model.dart';
 import 'corporate_ customers_for_cashier.dart';
 import 'coupon_book_sale_for_cashier.dart';
 import 'coupon_book_sale_details_for_cashier.dart';
@@ -65,6 +66,51 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
       if (mounted) {
         Provider.of<CashierProvider>(context, listen: false)
             .resetCashierDateFilter();
+      }
+    });
+  }
+
+  void _updateActiveTab(SearchTabsModel item, CashierProvider cashierPro, {String? overrideDocId}) {
+    setState(() {
+      widget.fromWhere = item.queryCategory == "ROUTE" ? "ROUTE" : "SALES_EXECUTIVE";
+      widget.docId = overrideDocId ?? item.staffId;
+      widget.regionId = item.regionId;
+      widget.queryId = item.queryId;
+      widget.routeNumber = item.routeNumber.isNotEmpty ? item.routeNumber.first.toString() : '';
+      widget.routeList = item.routeNumber.join(',');
+      
+      if (item.queryCategory == "ROUTE") {
+        final hasSalesman = cashierPro.searchedSalesMansList.isNotEmpty;
+        final firstSalesman = hasSalesman ? cashierPro.searchedSalesMansList.first : null;
+        widget.staffName = firstSalesman?.staffName ?? '';
+        widget.staffJobRole = firstSalesman?.staffJobRole ?? '';
+        widget.searchedModel = SearchRouteAndSEModel(
+          overrideDocId ?? '',
+          firstSalesman?.staffName ?? '',
+          firstSalesman?.staffId ?? '',
+          firstSalesman?.staffPhone ?? '',
+          firstSalesman?.creditLimit ?? 0.0,
+          item.routeNumber,
+          item.region,
+          item.regionId,
+          "ROUTE",
+          firstSalesman?.staffJobRole ?? '',
+        );
+      } else {
+        widget.staffName = item.staffName;
+        widget.staffJobRole = item.staffJobRole;
+        widget.searchedModel = SearchRouteAndSEModel(
+          item.staffId,
+          item.staffName,
+          item.staffId,
+          item.staffPhone,
+          item.creditLimit,
+          item.routeNumber,
+          item.region,
+          item.regionId,
+          item.queryCategory,
+          item.staffJobRole,
+        );
       }
     });
   }
@@ -370,6 +416,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       endDate,
                                                     );
                                                     Navigator.of(context).pop();
+                                                    _updateActiveTab(item, cashierPro);
                                                     cashierPro
                                                         .setSearchStaffDetails(
                                                             item.staffJobRole,
@@ -419,6 +466,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       );
                                                       Navigator.of(context)
                                                           .pop();
+                                                      _updateActiveTab(item, cashierPro, overrideDocId: firstDoc);
                                                       cashierPro
                                                           .setSalesmanSelection();
                                                       cashierPro.setSearchStaffDetails(
@@ -650,6 +698,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               Navigator.of(
                                                                       context)
                                                                   .pop();
+                                                              _updateActiveTab(newItem, cashierPro);
 
                                                               cashierPro
                                                                   .setSearchStaffDetails(
@@ -705,6 +754,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                 Navigator.of(
                                                                         context)
                                                                     .pop();
+                                                                _updateActiveTab(newItem, cashierPro, overrideDocId: firstDoc);
 
                                                                 cashierPro
                                                                     .setSalesmanSelection();
