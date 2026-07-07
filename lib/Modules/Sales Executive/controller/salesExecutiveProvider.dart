@@ -22066,6 +22066,35 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  Future<void> initializeCancelledDeliveriesScreen({
+    required String regionId,
+    required List<String> routeList,
+    required String status,
+  }) async {
+    clearCancelledRouteFilter();
+
+    currentCancelledDeliveryStatus = status;
+
+    final now = DateTime.now();
+    cancelledFromDate = DateTime(now.year, now.month, now.day, 0, 0, 0, 1);
+    cancelledDeliveryFromDate = DateFormat('dd-MM-yyyy').format(now);
+
+    cancelledToDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    cancelledDeliveryToDate = DateFormat('dd-MM-yyyy').format(now);
+
+    final prefs = await SharedPreferences.getInstance();
+    String region = prefs.getString('region') ?? '';
+    if (routeListForRegion.isEmpty && region.isNotEmpty) {
+      fetchRoutesByRegion(region);
+    }
+    if (salesmanByRegionList.isEmpty && regionId.isNotEmpty) {
+      fetchSalesmanByRegion(regionId);
+    }
+
+    notifyListeners();
+    await fetchCancelledDeliveries(regionId, routeList, status);
+  }
+
   TextEditingController cancelledResponseCt = TextEditingController();
   clearResponseController() {
     cancelledResponseCt.clear();
