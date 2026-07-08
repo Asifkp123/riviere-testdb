@@ -317,6 +317,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["REGION"] = region;
       focMap["REGION_ID"] = regionId;
       focMap["ROUTE_NUMBER"] = route;
+      focMap["ROUTE"] = route;
+      focMap["ROUTE_ID"] = selectedRouteId;
       focMap["CUSTOMER_ID"] = customerId;
       focMap["ENQUIRY_ID"] = enquiryId;
       focMap["ADDED_BY"] = addedId;
@@ -463,6 +465,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["REGION"] = region;
       focMap["REGION_ID"] = regionId;
       focMap["ROUTE_NUMBER"] = route;
+      focMap["ROUTE"] = route;
+      focMap["ROUTE_ID"] = selectedRouteId;
       focMap["CUSTOMER_ID"] = customerId;
       focMap["ENQUIRY_ID"] = enquiryId;
       focMap["ADDED_BY"] = addedId;
@@ -582,6 +586,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["REGION"] = region;
       focMap["REGION_ID"] = regionId;
       focMap["ROUTE_NUMBER"] = route;
+      focMap["ROUTE"] = route;
+      focMap["ROUTE_ID"] = selectedRouteId;
       focMap["CUSTOMER_ID"] = customerId;
       focMap["ENQUIRY_ID"] = enquiryId;
       focMap["ADDED_BY"] = addedId;
@@ -3062,6 +3068,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["REGION"] = region;
       enquiryMap["REGION_ID"] = regionId;
       enquiryMap["ROUTE_NUMBER"] = route;
+      enquiryMap["ROUTE"] = route;
+      enquiryMap["ROUTE_ID"] = selectedRouteId;
       enquiryMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       enquiryMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       enquiryMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -3546,6 +3554,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["REGION"] = region;
         customerMap["REGION_ID"] = regionId;
         customerMap["ROUTE_NUMBER"] = route;
+        customerMap["ROUTE"] = route;
+        customerMap["ROUTE_ID"] = selectedRouteId;
         customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
         customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
         customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -3960,6 +3970,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["REGION"] = region;
       discountRequestMap["REGION_ID"] = regionId;
       discountRequestMap["ROUTE_NUMBER"] = route;
+      discountRequestMap["ROUTE"] = route;
+      discountRequestMap["ROUTE_ID"] = selectedRouteId;
       discountRequestMap["ADDED_BY_JOBROLE"] = loginJobRole!;
       discountRequestMap["ADDED_BY_ID"] = loginUserId!;
       discountRequestMap["ADDED_BY_NAME"] = loginUserName!;
@@ -4010,6 +4022,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["REGION"] = region;
       discountRequestMap["REGION_ID"] = regionId;
       discountRequestMap["ROUTE_NUMBER"] = route;
+      discountRequestMap["ROUTE"] = route;
+      discountRequestMap["ROUTE_ID"] = selectedRouteId;
       discountRequestMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       discountRequestMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       discountRequestMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -4223,6 +4237,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["REGION"] = region;
       customerMap["REGION_ID"] = regionId;
       customerMap["ROUTE_NUMBER"] = route;
+      customerMap["ROUTE"] = route;
+      customerMap["ROUTE_ID"] = selectedRouteId;
       customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -4511,6 +4527,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["REGION"] = region;
     enquiryMap["REGION_ID"] = regionId;
     enquiryMap["ROUTE_NUMBER"] = route;
+    enquiryMap["ROUTE"] = route;
+    enquiryMap["ROUTE_ID"] = selectedRouteId;
     enquiryMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
     enquiryMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
     enquiryMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -4648,6 +4666,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["REGION"] = region;
       customerMap["REGION_ID"] = regionId;
       customerMap["ROUTE_NUMBER"] = route;
+      customerMap["ROUTE"] = route;
+      customerMap["ROUTE_ID"] = selectedRouteId;
       customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
