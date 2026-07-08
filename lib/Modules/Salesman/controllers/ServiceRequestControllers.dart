@@ -890,6 +890,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         "REQUEST_STATUS": status,
       });
 
@@ -4332,6 +4333,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     await _firestore.collection('SERVICE_REQUEST').doc(serviceRequestId).set({
       'OUT_SIDE_COOLER_STATUS': 'Approved',
       'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
+      'ACKNOWLEDGED_AT': FieldValue.serverTimestamp(),
       'REQUEST_STATUS': 'PENDING',
     }, SetOptions(merge: true));
 

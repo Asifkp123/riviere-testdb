@@ -207,7 +207,6 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                             ),
                           ],
                         ),
-
                   const SizedBox(
                     height: 15,
                   ),
@@ -229,7 +228,6 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                       )
                     ],
                   ),
-
                   Container(
                     padding: const EdgeInsets.only(),
                     child: Consumer<SalesExecutiveProvider>(
