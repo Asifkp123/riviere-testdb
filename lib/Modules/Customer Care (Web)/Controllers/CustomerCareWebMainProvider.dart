@@ -1933,6 +1933,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // ✅ Do not clear route data unless user actually changes region
     routesList.clear();
+    availableRoutes.clear();
     routeController.clear();
     buildingNameController.clear();
     buildingNumberController.clear();
@@ -3416,13 +3417,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           fiveGallonListNew.add(fiveGallonProduct);
         }
 
-        // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
-        if (!accessoriesListNew
-            .any((p) => p.productId == fiveGallonProduct.productId)) {
-          accessoriesListNew.add(fiveGallonProduct);
-          print(
-              "🔵 Added Filled Five Gallon Bottle to accessoriesListNew from addDefaultFiveGallonBottle");
-        }
 
         // Add it directly to selectedProductsForCC (automatically selected)
         if (!selectedProductsForCC
@@ -21712,7 +21706,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             );
 
             tempFiveGallon.add(fiveGallonProduct);
-            tempAccessories.add(fiveGallonProduct); // Logic preserved
             tempAllProductNames.insert(0, ProductSelection(
               productId: fiveGallonProduct.productId,
               productName: fiveGallonProduct.productName,

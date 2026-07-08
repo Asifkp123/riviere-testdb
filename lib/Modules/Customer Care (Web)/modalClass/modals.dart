@@ -983,7 +983,7 @@ class CustomerConsumptionReportModel {
   String floor;
   String roomNumber;
   String agreementType;
-  DateTime? activeDate;
+  String? activeDate;
 
   int focBottles;
   int mFocBottles;
@@ -1027,12 +1027,24 @@ class CustomerConsumptionReportModel {
   });
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
-    DateTime? getDate(dynamic ts) {
+    String? getDate(dynamic ts) {
       if (ts == null) return null;
-      if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
-      if (ts is DateTime) return ts;
-      return null;
+
+      DateTime? date;
+
+      if (ts is Timestamp) {
+        date = ts.toDate();
+      } else if (ts is int) {
+        date = DateTime.fromMillisecondsSinceEpoch(ts);
+      } else if (ts is DateTime) {
+        date = ts;
+      }else if (ts is String) {
+        date = DateTime.tryParse(ts);
+      }
+
+      if (date == null) return null;
+
+      return DateFormat('dd MMM yyyy, hh:mm a').format(date); // e.g. 02:35 PM
     }
 
     /// ===== Extract PRODUCTS =====
@@ -1091,7 +1103,7 @@ class CustomerConsumptionReportModel {
       roomNumber: map["ROOM_NUMBER"] is List
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
-      activeDate: getDate(map["ADDED_BY_DATE"]),
+      activeDate: getDate(map["ADDED_BY_DATE"])??'',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),

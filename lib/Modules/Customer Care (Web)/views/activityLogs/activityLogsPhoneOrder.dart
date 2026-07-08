@@ -1101,15 +1101,15 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                                 ),                                                                child: Center(
                                                                   child:
                                                                       Text_Widget(
-                                                                    text: activity.phoneOrderDeliveryStatus ==
-                                                                            "PENDING"
+                                                                    text: activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "PENDING"
                                                                         ? "Pending"
-                                                                        : activity.phoneOrderDeliveryStatus ==
-                                                                                "CANCELLED"
-                                                                            ? "Cancelled"
-                                                                            : activity.phoneOrderDeliveryStatus == "Rescheduled"
-                                                                                ? "Rescheduled"
-                                                                                : "Delivered",
+                                                                        : activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "ATTENDING"
+                                                                            ? "Attending"
+                                                                            : activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "CANCELLED"
+                                                                                ? "Cancelled"
+                                                                                : activity.phoneOrderDeliveryStatus.toUpperCase().trim() == "RESCHEDULED"
+                                                                                    ? "Rescheduled"
+                                                                                    : "Delivered",
                                                                     fontSize:
                                                                         width /
                                                                             135,

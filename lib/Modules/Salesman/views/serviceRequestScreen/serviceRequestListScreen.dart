@@ -25,6 +25,7 @@ import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/locationS
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/subserviceagreement_return.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
+import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../SalesManager/modalClass/modalClass.dart';
 import '../../../SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart';
@@ -481,12 +482,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .getCustomerDetails(
                                               myTicketModelSm.customerId)
                                           .then((customerDetailsModel) {
+                                        print("this two calledddddd");
+
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
+                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                               customerDetailsModel,
+                                               myTicketModelSm);
+
                                           provider
                                               .setFollowupNotRequired(false);
                                           provider.fetchFocRequestStatus(
-                                              customerDetailsModel.customerId);
+                                              updatedCustomerData.customerId);
                                           provider
                                               .fetchCouponRegionWise(region);
                                           provider
@@ -497,7 +504,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 callType:
                                                     myTicketModelSm.callType,
                                                 customerData:
-                                                    customerDetailsModel,
+                                                    updatedCustomerData,
                                                 userId: addedById,
                                                 userName: addedbyName,
                                                 userPhone: addedbyPhone,
@@ -532,11 +539,15 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .then((customerDetailsModel) {
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
+                                          print("this one calledddddd");
+                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                              customerDetailsModel,
+                                              myTicketModelSm);
                                           provider
                                               .setFollowupNotRequired(false);
                                           // if(myTicketModelSm.customerCategory=="Watchman"){
                                           provider.fetchFocRequestStatus(
-                                              customerDetailsModel.customerId);
+                                              updatedCustomerData.customerId);
                                           // }
                                           provider
                                               .fetchCouponRegionWise(region);
@@ -549,7 +560,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 callType:
                                                     myTicketModelSm.callType,
                                                 customerData:
-                                                    customerDetailsModel,
+                                                    updatedCustomerData,
                                                 userId: addedById,
                                                 userName: addedbyName,
                                                 userPhone: addedbyPhone,
@@ -604,11 +615,14 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .then((customerDetailsModel) {
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
+                                          final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                              customerDetailsModel,
+                                              myTicketModelSm);
                                           provider.setCustomerWaterPrice(
-                                              customerDetailsModel
+                                              updatedCustomerData
                                                   .customerPrice);
                                           provider.initializeControllers(
-                                              customerDetailsModel);
+                                              updatedCustomerData);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
@@ -618,17 +632,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userName: addedbyName,
                                               userPhone: addedbyPhone,
                                               customerPhone:
-                                                  customerDetailsModel
+                                                  updatedCustomerData
                                                       .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerDetailsModel
+                                              enquiryId: updatedCustomerData
                                                   .enquiryId,
                                               userJobRole: jobRole,
                                               taskId: myTicketModelSm.docId,
                                               isFromTask: true,
-                                              customerId: customerDetailsModel
+                                              customerId: updatedCustomerData
                                                   .customerId,
                                               logId: 'ENQUIRY',
                                               isFromCustReq: true,
@@ -684,8 +698,11 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           .then((customerDetailsModel) {
                                         Navigator.pop(context);
                                         if (customerDetailsModel != null) {
+                                           final updatedCustomerData = _updateCustomerDetailsWithTicket(
+                                               customerDetailsModel,
+                                               myTicketModelSm);
                                           provider.initializeControllers(
-                                              customerDetailsModel);
+                                              updatedCustomerData);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
@@ -695,18 +712,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userName: userName,
                                               userPhone: userPhone,
                                               customerPhone:
-                                                  customerDetailsModel
+                                                  updatedCustomerData
                                                       .customerPhone,
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'NEW_CONNECTION',
-                                              enquiryId: customerDetailsModel
+                                              enquiryId: updatedCustomerData
                                                   .customerId,
                                               userJobRole: 'Sales Executive',
                                               taskId: myTicketModelSm.docId,
                                               isFromTask: true,
                                               isFromCustReq: false,
-                                              customerId: customerDetailsModel
+                                              customerId: updatedCustomerData
                                                   .customerId,
                                               logId: myTicketModelSm.docId,
                                             ),
@@ -3816,5 +3833,59 @@ void showLoaderDialog(BuildContext context) {
         ),
       );
     },
+  );
+}
+
+CustomerDetailsModel _updateCustomerDetailsWithTicket(
+    CustomerDetailsModel customerDetailsModel, TicketModelSm myTicketModelSm) {
+  return customerDetailsModel.copyWith(
+    name: myTicketModelSm.customerName.isNotEmpty
+        ? myTicketModelSm.customerName
+        : null,
+    phone: myTicketModelSm.customerPhone.isNotEmpty
+        ? myTicketModelSm.customerPhone
+        : null,
+    route: myTicketModelSm.routeNumber.isNotEmpty
+        ? myTicketModelSm.routeNumber
+        : null,
+    buildingName: myTicketModelSm.buildingName.isNotEmpty
+        ? myTicketModelSm.buildingName
+        : null,
+    buildingNumber: myTicketModelSm.buildingNumber.isNotEmpty
+        ? myTicketModelSm.buildingNumber
+        : null,
+    floor: myTicketModelSm.floor.isNotEmpty ? myTicketModelSm.floor : null,
+    roomNumber: myTicketModelSm.roomNumber.isNotEmpty
+        ? myTicketModelSm.roomNumber
+        : null,
+    customerPrice: myTicketModelSm.customerPrice > 0
+        ? myTicketModelSm.customerPrice
+        : null,
+    buildingLocation: myTicketModelSm.buildingLocation?.isNotEmpty == true
+        ? myTicketModelSm.buildingLocation
+        : null,
+    location:
+        myTicketModelSm.location.isNotEmpty ? myTicketModelSm.location : null,
+    mainRoad:
+        myTicketModelSm.mainRoad.isNotEmpty ? myTicketModelSm.mainRoad : null,
+    streetName: myTicketModelSm.streetName.isNotEmpty
+        ? myTicketModelSm.streetName
+        : null,
+    whatsappNumber: myTicketModelSm.customerWhatsapp?.isNotEmpty == true
+        ? myTicketModelSm.customerWhatsapp
+        : null,
+    email: myTicketModelSm.emailId?.isNotEmpty == true
+        ? myTicketModelSm.emailId
+        : null,
+    remarks: myTicketModelSm.remarks?.isNotEmpty == true
+        ? myTicketModelSm.remarks
+        : null,
+    latitude: myTicketModelSm.latitude != null && myTicketModelSm.latitude! > 0
+        ? myTicketModelSm.latitude
+        : null,
+    longitude:
+        myTicketModelSm.longitude != null && myTicketModelSm.longitude! > 0
+            ? myTicketModelSm.longitude
+            : null,
   );
 }

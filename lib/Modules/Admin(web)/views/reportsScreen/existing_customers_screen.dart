@@ -531,8 +531,8 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                                 adminPro
                                                     .setSelectedProductForExistingCustomerReport(
                                                         selection);
-                                                _fetchExistingCustomersReport(
-                                                    adminPro);
+                                                // _fetchExistingCustomersReport(
+                                                //     adminPro);
                                               },
                                             ),
                                       Consumer<AdminProvider>(
@@ -567,7 +567,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                                   if (selection != null) {
                                                     adminPro.setSelectedStaffTypeReport(selection);
                                                     adminPro.updateSelectedValue('');
-                                                    _fetchExistingCustomersReport(adminPro);
+                                                    // _fetchExistingCustomersReport(adminPro);
                                                   }
                                                 },
                                               ),

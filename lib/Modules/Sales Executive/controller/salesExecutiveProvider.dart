@@ -317,6 +317,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["REGION"] = region;
       focMap["REGION_ID"] = regionId;
       focMap["ROUTE_NUMBER"] = route;
+      focMap["ROUTE"] = route;
+      focMap["ROUTE_ID"] = selectedRouteId;
       focMap["CUSTOMER_ID"] = customerId;
       focMap["ENQUIRY_ID"] = enquiryId;
       focMap["ADDED_BY"] = addedId;
@@ -463,6 +465,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["REGION"] = region;
       focMap["REGION_ID"] = regionId;
       focMap["ROUTE_NUMBER"] = route;
+      focMap["ROUTE"] = route;
+      focMap["ROUTE_ID"] = selectedRouteId;
       focMap["CUSTOMER_ID"] = customerId;
       focMap["ENQUIRY_ID"] = enquiryId;
       focMap["ADDED_BY"] = addedId;
@@ -582,6 +586,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["REGION"] = region;
       focMap["REGION_ID"] = regionId;
       focMap["ROUTE_NUMBER"] = route;
+      focMap["ROUTE"] = route;
+      focMap["ROUTE_ID"] = selectedRouteId;
       focMap["CUSTOMER_ID"] = customerId;
       focMap["ENQUIRY_ID"] = enquiryId;
       focMap["ADDED_BY"] = addedId;
@@ -2968,29 +2974,19 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       /// add new location
-      bool containsLocation = filteredLocationList.any((location) =>
-          location.locationName.trim().toLowerCase() ==
-          enquiryCustomerLocationCt.text.trim().toLowerCase());
       bool isLocallyAdded = locallyAddedLocations
           .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
-      if (!containsLocation || isLocallyAdded) {
+      if (isLocallyAdded) {
         addNewLocation(route, region, regionId, selectedRouteId, userId,
             userName, userPhone);
       }
 
-      bool containsBuildingName = filteredBuildingsList.any(
-        (building) =>
-            building.buildingName.trim().toLowerCase() ==
-                enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-            building.buildingNumber.trim().toLowerCase() ==
-                enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
-      );
       bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
           b['name'] ==
               enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
           b['number'] ==
               enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
-      if (!containsBuildingName || isBuildingLocallyAdded) {
+      if (isBuildingLocallyAdded) {
         addNewBuildingName(
             route, region, regionId, userId, userName, userPhone);
       }
@@ -3072,6 +3068,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["REGION"] = region;
       enquiryMap["REGION_ID"] = regionId;
       enquiryMap["ROUTE_NUMBER"] = route;
+      enquiryMap["ROUTE"] = route;
+      enquiryMap["ROUTE_ID"] = selectedRouteId;
       enquiryMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       enquiryMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       enquiryMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -3556,6 +3554,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["REGION"] = region;
         customerMap["REGION_ID"] = regionId;
         customerMap["ROUTE_NUMBER"] = route;
+        customerMap["ROUTE"] = route;
+        customerMap["ROUTE_ID"] = selectedRouteId;
         customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
         customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
         customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -3821,7 +3821,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
            callType.trim().toUpperCase() == "NEW CUSTOMER") &&
           logId.isNotEmpty &&
-          logId != "ENQUIRY") {
+          logId != "ENQUIRY" &&
+          loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+          loginJobRole?.trim().toLowerCase() != "sales manager") {
         await addOtherCallCompletedStatus(logId);
       }
       if (addedType == "Save") {
@@ -3833,16 +3835,15 @@ class SalesExecutiveProvider with ChangeNotifier {
           ),
         );
 
-        if (fromWhere == "EDIT") {
+        if (isFromTask == true) {
           navigatorKey.currentState?.pop();
-        }
-        if (isFromTask == true &&
-            (logId.isNotEmpty ||
-                logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
-          navigatorKey.currentState?.pop();
-        }
-        if (!isFromCustReq) {
-          navigatorKey.currentState?.pop();
+        } else {
+          if (fromWhere == "EDIT") {
+            navigatorKey.currentState?.pop();
+          }
+          if (!isFromCustReq) {
+            navigatorKey.currentState?.pop();
+          }
         }
       }
     } catch (e) {
@@ -3968,6 +3969,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["REGION"] = region;
       discountRequestMap["REGION_ID"] = regionId;
       discountRequestMap["ROUTE_NUMBER"] = route;
+      discountRequestMap["ROUTE"] = route;
+      discountRequestMap["ROUTE_ID"] = selectedRouteId;
       discountRequestMap["ADDED_BY_JOBROLE"] = loginJobRole!;
       discountRequestMap["ADDED_BY_ID"] = loginUserId!;
       discountRequestMap["ADDED_BY_NAME"] = loginUserName!;
@@ -4018,6 +4021,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["REGION"] = region;
       discountRequestMap["REGION_ID"] = regionId;
       discountRequestMap["ROUTE_NUMBER"] = route;
+      discountRequestMap["ROUTE"] = route;
+      discountRequestMap["ROUTE_ID"] = selectedRouteId;
       discountRequestMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       discountRequestMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       discountRequestMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -4161,27 +4166,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     /// add new location
-    bool containsLocation = filteredLocationList.any((location) =>
-        location.locationName.trim().toLowerCase() ==
-        enquiryCustomerLocationCt.text.trim().toLowerCase());
     bool isLocallyAdded = locallyAddedLocations
         .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
-    if (!containsLocation || isLocallyAdded) {
+    if (isLocallyAdded) {
       addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
           userPhone);
     }
-    bool containsBuildingName = filteredBuildingsList.any(
-      (building) =>
-          building.buildingName.trim().toLowerCase() ==
-              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-          building.buildingNumber.trim().toLowerCase() ==
-              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
-    );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
         b['number'] ==
             enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
-    if (!containsBuildingName || isBuildingLocallyAdded) {
+    if (isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
     bool containsCurrentSuppliers = filteredCurrentSupplierList.any(
@@ -4241,6 +4236,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["REGION"] = region;
       customerMap["REGION_ID"] = regionId;
       customerMap["ROUTE_NUMBER"] = route;
+      customerMap["ROUTE"] = route;
+      customerMap["ROUTE_ID"] = selectedRouteId;
       customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -4430,10 +4427,14 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
-      if (fromWhere == "EDIT") {
+      if (isFromTask == true) {
+        finish(context);
+      } else {
+        if (fromWhere == "EDIT") {
+          finish(context);
+        }
         finish(context);
       }
-      finish(context);
     }
 
     isEnquiryLoaderOff();
@@ -4478,27 +4479,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     /// add new location
-    bool containsLocation = filteredLocationList.any((location) =>
-        location.locationName.trim().toLowerCase() ==
-        enquiryCustomerLocationCt.text.trim().toLowerCase());
     bool isLocallyAdded = locallyAddedLocations
         .contains(enquiryCustomerLocationCt.text.trim().toLowerCase());
-    if (!containsLocation || isLocallyAdded) {
+    if (isLocallyAdded) {
       addNewLocation(route, region, regionId, selectedRouteId, userId, userName,
           userPhone);
     }
-    bool containsBuildingName = filteredBuildingsList.any(
-      (building) =>
-          building.buildingName.trim().toLowerCase() ==
-              enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
-          building.buildingNumber.trim().toLowerCase() ==
-              enquiryCustomerBuildingNumberCt.text.trim().toLowerCase(),
-    );
     bool isBuildingLocallyAdded = locallyAddedBuildings.any((b) =>
         b['name'] == enquiryCustomerBuildingNameCt.text.trim().toLowerCase() &&
         b['number'] ==
             enquiryCustomerBuildingNumberCt.text.trim().toLowerCase());
-    if (!containsBuildingName || isBuildingLocallyAdded) {
+    if (isBuildingLocallyAdded) {
       addNewBuildingName(route, region, regionId, userId, userName, userPhone);
     }
     if (enquiryCustomerCurrentSupplierCt.text.isNotEmpty) {
@@ -4539,6 +4530,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["REGION"] = region;
     enquiryMap["REGION_ID"] = regionId;
     enquiryMap["ROUTE_NUMBER"] = route;
+    enquiryMap["ROUTE"] = route;
+    enquiryMap["ROUTE_ID"] = selectedRouteId;
     enquiryMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
     enquiryMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
     enquiryMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -4676,6 +4669,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["REGION"] = region;
       customerMap["REGION_ID"] = regionId;
       customerMap["ROUTE_NUMBER"] = route;
+      customerMap["ROUTE"] = route;
+      customerMap["ROUTE_ID"] = selectedRouteId;
       customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -6506,9 +6501,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     final existingData = docSnapshot.exists ? docSnapshot.data() : null;
 
     final Map<String, dynamic> taskMap = {
-      "CALLED_STATUS": "Completed",
-      "CALL_TYPE_STATUS": "COMPLETED",
-      "CUSTOMER_STATUS": "ACTIVE",
+      "TASK_COMPLETED_BY": userName ?? "",
+      "TASK_COMPLETED_BY_ID": userId ?? "",
+      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
+      "TASK_COMPLETED_BY_DATE": DateTime.now(),
+      "COMPLETED_DATE": DateTime.now(),
+      "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      "COMPLETED_BY_ID": userId ?? "",
+      "COMPLETED_BY_NAME": userName ?? "",
+      "COMPLETED_BY_PHONE": phoneNumber ?? "",
     };
 
     if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
@@ -8929,6 +8930,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool get hasSelectedRoute => selectedRoute.trim().isNotEmpty;
 
   bool isLocationExists() {
+    print(selectedRoute);
+    print("selectedRoutrrrrrrre");
     for (final location in locationList) {
       print(location.locationName);
     }
