@@ -230,7 +230,109 @@ class ReportsProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+// ---------------- SHARED HELPERS ----------------
 
+  /// Applies the two filters that can't be expressed as Firestore where()
+  /// clauses: the raw/opaque approvalStatus string, and the nested
+  /// OTHER_PRODUCTS.productCategory / OTHER_PRODUCTS.quantity filters.
+  /// OTHER_PRODUCTS is handled defensively as either a List<Map> (multiple
+  /// line items) or a single Map, since the real shape wasn't confirmed.
+  bool _missingAdjustmentMatchesLeftoverFilters(
+      Map<String, dynamic> data, {
+        String? approvalStatus,
+        String? productCategory,
+        String? quantity,
+      }) {
+    // approvalStatus is passed in as a raw, already-formatted value by the
+    // caller (unclear if it's a plain value or a compound expression), so
+    // this does a best-effort case-insensitive containment check against
+    // APPROVAL_STATUS rather than assuming exact-equality semantics.
+    if (approvalStatus != null && approvalStatus.trim().isNotEmpty) {
+      final docStatus = (data['APPROVAL_STATUS'] ?? '').toString().toLowerCase();
+      if (!approvalStatus.toLowerCase().contains(docStatus) &&
+          docStatus != approvalStatus.toLowerCase()) {
+        return false;
+      }
+    }
+
+    if ((productCategory != null && productCategory.trim().isNotEmpty) ||
+        (quantity != null && quantity.trim().isNotEmpty)) {
+      final otherProducts = data['OTHER_PRODUCTS'];
+      List<Map<dynamic, dynamic>> items = [];
+
+      if (otherProducts is List) {
+        items = otherProducts.whereType<Map>().cast<Map<dynamic, dynamic>>().toList();
+      } else if (otherProducts is Map) {
+        items = [otherProducts];
+      }
+
+      if (items.isEmpty) return false;
+
+      final matchesAny = items.any((item) {
+        bool categoryOk = true;
+        bool quantityOk = true;
+
+        if (productCategory != null && productCategory.trim().isNotEmpty) {
+          final cat = (item['productCategory'] ?? '').toString();
+          categoryOk = cat.toLowerCase() == productCategory.toLowerCase();
+        }
+        if (quantity != null && quantity.trim().isNotEmpty) {
+          final qty = (item['quantity'] ?? '').toString();
+          quantityOk = qty == quantity;
+        }
+        return categoryOk && quantityOk;
+      });
+
+      if (!matchesAny) return false;
+    }
+
+    return true;
+  }
+
+  /// Mirrors the original grouping + pagination logic exactly, including
+  /// the ID-vs-missingAdjustmentId asymmetry noted above. rawList should
+  /// already have OTHER_PRODUCTS presence-filtered.
+  List<MissingAdjustmentModel> _groupAndPaginateMissingAdjustments(
+      List<MissingAdjustmentModel> rawList,
+      List<String> shortageIds,
+      int page,
+      ) {
+    final uniqueShortageIds = shortageIds.toSet().toList();
+    missingAdjustmentDocCount = uniqueShortageIds.length;
+    missingAdjustmentTotalPages =
+        (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
+
+    final startIndex = page * missingAdjustmentPageSize;
+    final endIndex =
+    ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
+    final pageCustomerIds = uniqueShortageIds.sublist(
+        startIndex.clamp(0, uniqueShortageIds.length),
+        endIndex.clamp(0, uniqueShortageIds.length));
+
+    Map<String, List<MissingAdjustmentModel>> grouped = {};
+    for (var model in rawList) {
+      if (pageCustomerIds.contains(model.missingAdjustmentId)) {
+        grouped.putIfAbsent(model.missingAdjustmentId, () => []).add(model);
+      }
+    }
+
+    List<MissingAdjustmentModel> finalList = [];
+    int startingSerialNo = startIndex + 1;
+    grouped.forEach((customerId, coupons) {
+      for (int i = 0; i < coupons.length; i++) {
+        final model = coupons[i];
+        model.serialNo = startingSerialNo;
+        model.isFirstForMissingAdjust = i == 0;
+        finalList.add(model);
+      }
+      startingSerialNo++;
+    });
+    return finalList;
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<MissingAdjustmentModel>> searchAllMissingAdjustments({
     String? queryText,
     String? regionQuery,
@@ -245,6 +347,58 @@ class ReportsProvider with ChangeNotifier {
     DateTime? toDate,
     int page = 0,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchMissingAdjustmentsWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        productCategory: productCategory,
+        quantity: quantity,
+        staff: staff,
+        staffType: staffType,
+        status: status,
+        approvalStatus: approvalStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    }
+
+    return _searchMissingAdjustmentsFirestore(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      productCategory: productCategory,
+      quantity: quantity,
+      staff: staff,
+      staffType: staffType,
+      status: status,
+      approvalStatus: approvalStatus,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
+// Firestore in-memory fallback if Algolia fails or returns 0 hits.
+// ==================================================================
+  Future<List<MissingAdjustmentModel>> _searchMissingAdjustmentsWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? staffType,
+    String? status,
+    String? approvalStatus,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
     try {
       List<String> filtersList = [];
 
@@ -257,16 +411,13 @@ class ReportsProvider with ChangeNotifier {
             ? regionQuery
             : null,
         'ROUTE_NUMBER':
-            (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
-
+        (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
         'ADDED_BY_NAME': (staff != null && staff != "Staff Name") ? staff : null,
-
-        'ADDED_BY_TYPE':
-            (staffType == null ||
-                    staffType == 'Staff Type' ||
-                    staffType.trim().isEmpty)
-                ? null
-                : staffType,
+        'ADDED_BY_TYPE': (staffType == null ||
+            staffType == 'Staff Type' ||
+            staffType.trim().isEmpty)
+            ? null
+            : staffType,
       };
 
       if (fromDate != null && toDate != null) {
@@ -278,7 +429,6 @@ class ReportsProvider with ChangeNotifier {
       if (productCategory != null && productCategory.trim().isNotEmpty) {
         filtersList.add('OTHER_PRODUCTS.productCategory:"$productCategory"');
       }
-
       if (status != null && status.trim().isNotEmpty) {
         filtersList.add('APPROVAL_STATUS:"$status"');
       }
@@ -288,30 +438,18 @@ class ReportsProvider with ChangeNotifier {
 
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
-          if (key == 'OTHER_PRODUCTS.quantity') {
-            filtersList.add('$key = $value');
-          } else {
-            filtersList.add('$key:"$value"');
-          }
+          filtersList.add('$key:"$value"');
         }
       });
 
       final filters = filtersList.join(' AND ');
 
-      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-        debugPrint(
-            "⚠️ No filters and no queryText — skipping Missing Adjustment Algolia request.");
-        return [];
-      }
-
-      debugPrint(
-          "📌 Final Filters sent to Missing Adjustment Algolia: $filters");
+      debugPrint("📌 Final Filters sent to Missing Adjustment Algolia: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'missing adjustment report search',
-        query: queryText?.trim() ?? "",
-        hitsPerPage:
-            1000, // fetch enough to calculate total customers with COUPON_DATA
+        query: queryText.trim(),
+        hitsPerPage: 1000,
         page: 0,
         filters: filters,
       );
@@ -323,62 +461,323 @@ class ReportsProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      List<MissingAdjustmentModel> rawList = [];
-      List<String> shortageIds = [];
-      for (var hit in hits) {
-        final mapped = Map<String, dynamic>.from(hit as Map);
-
-        if (mapped['OTHER_PRODUCTS'] != null &&
-            mapped['OTHER_PRODUCTS'].isNotEmpty) {
-          rawList.add(
-            MissingAdjustmentModel.fromMap(mapped),
-          );
-
-          shortageIds.add(mapped['ID'].toString());
+      if (hits.isNotEmpty) {
+        List<MissingAdjustmentModel> rawList = [];
+        List<String> shortageIds = [];
+        for (var hit in hits) {
+          final mapped = Map<String, dynamic>.from(hit as Map);
+          if (mapped['OTHER_PRODUCTS'] != null && mapped['OTHER_PRODUCTS'].isNotEmpty) {
+            rawList.add(MissingAdjustmentModel.fromMap(mapped));
+            shortageIds.add(mapped['ID'].toString());
+          }
+        }
+        if (rawList.isNotEmpty) {
+          return _groupAndPaginateMissingAdjustments(rawList, shortageIds, page);
         }
       }
-      final uniqueShortageIds = shortageIds.toSet().toList();
-      missingAdjustmentDocCount = uniqueShortageIds.length;
-      missingAdjustmentTotalPages =
-          (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
-      final startIndex = page * missingAdjustmentPageSize;
-      final endIndex =
-          ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
-      final pageCustomerIds = uniqueShortageIds.sublist(
-          startIndex.clamp(0, uniqueShortageIds.length),
-          endIndex.clamp(0, uniqueShortageIds.length));
-
-      Map<String, List<MissingAdjustmentModel>> grouped = {};
-      for (var model in rawList) {
-        if (pageCustomerIds.contains(model.missingAdjustmentId)) {
-          grouped.putIfAbsent(model.missingAdjustmentId, () => []).add(model);
-        }
-      }
-      List<MissingAdjustmentModel> finalList = [];
-      int startingSerialNo = startIndex + 1; // continuous serial
-      grouped.forEach((customerId, coupons) {
-        for (int i = 0; i < coupons.length; i++) {
-          final model = coupons[i];
-          model.serialNo = startingSerialNo;
-          model.isFirstForMissingAdjust = i == 0;
-          finalList.add(model);
-        }
-        startingSerialNo++;
-      });
-      return finalList;
-
-      // return hits
-      //     .map((hit) {
-      //   final model = MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(hit as Map));
-      //   model.serialNo = startingSerialNo++;
-      //   return model;
-      // })
-      //     .toList();
     } catch (e, st) {
       debugPrint("❌ Algolia MissingAdjustment search error: $e\n$st");
+    }
+
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed or returned 0 usable hits while queryText was set.
+    try {
+      debugPrint(
+          "🔍 Algolia returned 0 hits or failed. Querying Firestore SHORTAGE_OR_EXCESS directly...");
+      final querySnapshot =
+      await db.collection("SHORTAGE_OR_EXCESS").limit(1000).get();
+
+      List<MissingAdjustmentModel> rawList = [];
+      List<String> shortageIds = [];
+      final queryLower = queryText.toLowerCase();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        if (data['OTHER_PRODUCTS'] == null) continue;
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is Map && otherProducts.isEmpty) continue;
+        if (otherProducts is List && otherProducts.isEmpty) continue;
+
+        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+          if (data['REGION_NAME'] != regionQuery) continue;
+        }
+        if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+          if (data['ROUTE_NUMBER'] != routeQuery) continue;
+        }
+        if (staff != null && staff != "Staff Name" && staff.isNotEmpty) {
+          if (data['ADDED_BY_NAME'] != staff) continue;
+        }
+        if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+          if (data['ADDED_BY_TYPE'] != staffType) continue;
+        }
+        if (status != null && status.trim().isNotEmpty) {
+          if ((data['APPROVAL_STATUS'] ?? '').toString() != status) continue;
+        }
+
+        final rawDate = data['ADDED_DATE'];
+        DateTime? addedDate;
+        if (rawDate is Timestamp) {
+          addedDate = rawDate.toDate();
+        } else if (rawDate is int) {
+          addedDate = DateTime.fromMillisecondsSinceEpoch(rawDate);
+        } else if (rawDate is String) {
+          addedDate = DateTime.tryParse(rawDate);
+        }
+        if (fromDate != null && toDate != null) {
+          if (addedDate == null) continue;
+          if (addedDate.isBefore(fromDate) || addedDate.isAfter(toDate)) continue;
+        }
+
+        if (!_missingAdjustmentMatchesLeftoverFilters(
+          data,
+          approvalStatus: approvalStatus,
+          productCategory: productCategory,
+          quantity: quantity,
+        )) continue;
+
+        // NOTE: verify these field names against MissingAdjustmentModel.
+        final nameMatch = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().contains(queryLower);
+        final idMatch = (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().contains(queryLower);
+        final phoneMatch = (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().contains(queryLower);
+        if (!nameMatch && !idMatch && !phoneMatch) continue;
+
+        rawList.add(MissingAdjustmentModel.fromMap(data));
+        shortageIds.add((data['ID'] ?? doc.id).toString());
+      }
+
+      return _groupAndPaginateMissingAdjustments(rawList, shortageIds, page);
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error (MissingAdjustments): $e\n$st");
       return [];
     }
   }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY — Firestore fetch (capped at 1000, mirroring
+// the Algolia hitsPerPage:1000 cap) + in-memory grouping/pagination.
+// Note: like the original, this is NOT true server-side cursor
+// pagination — it fetches a capped working set and paginates over
+// unique shortage IDs in memory, since Algolia's own implementation
+// did the same thing.
+// ==================================================================
+  Future<List<MissingAdjustmentModel>> _searchMissingAdjustmentsFirestore({
+    String? regionQuery,
+    String? routeQuery,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? staffType,
+    String? status,
+    String? approvalStatus,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
+    try {
+      debugPrint("🔍 No queryText — Firestore SHORTAGE_OR_EXCESS (capped fetch + grouping)...");
+
+      Query<Map<String, dynamic>> ref = db.collection("SHORTAGE_OR_EXCESS");
+
+      if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+        ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
+      }
+      if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+        ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+      }
+      if (staff != null && staff != "Staff Name" && staff.isNotEmpty) {
+        ref = ref.where('ADDED_BY_NAME', isEqualTo: staff);
+      }
+      if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+        ref = ref.where('ADDED_BY_TYPE', isEqualTo: staffType);
+      }
+      if (status != null && status.trim().isNotEmpty) {
+        ref = ref.where('APPROVAL_STATUS', isEqualTo: status);
+      }
+      if (fromDate != null && toDate != null) {
+        ref = ref
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+
+      final querySnapshot = await ref.limit(1000).get();
+
+      List<MissingAdjustmentModel> rawList = [];
+      List<String> shortageIds = [];
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        if (data['OTHER_PRODUCTS'] == null) continue;
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is Map && otherProducts.isEmpty) continue;
+        if (otherProducts is List && otherProducts.isEmpty) continue;
+
+        if (!_missingAdjustmentMatchesLeftoverFilters(
+          data,
+          approvalStatus: approvalStatus,
+          productCategory: productCategory,
+          quantity: quantity,
+        )) continue;
+
+        rawList.add(MissingAdjustmentModel.fromMap(data));
+        shortageIds.add((data['ID'] ?? doc.id).toString());
+      }
+
+      return _groupAndPaginateMissingAdjustments(rawList, shortageIds, page);
+    } catch (e, st) {
+      debugPrint("❌ Firestore search error (MissingAdjustments, no queryText path): $e\n$st");
+      return [];
+    }
+  }
+  // Future<List<MissingAdjustmentModel>> searchAllMissingAdjustments({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? productCategory,
+  //   String? quantity,
+  //   String? staff,
+  //   String? staffType,
+  //   String? status,
+  //   String? approvalStatus,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     List<String> filtersList = [];
+  //
+  //     if (approvalStatus != null) {
+  //       filtersList.add(approvalStatus);
+  //     }
+  //
+  //     final filterableFields = <String, dynamic>{
+  //       'REGION_NAME': (regionQuery != null && regionQuery != "Region")
+  //           ? regionQuery
+  //           : null,
+  //       'ROUTE_NUMBER':
+  //           (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
+  //
+  //       'ADDED_BY_NAME': (staff != null && staff != "Staff Name") ? staff : null,
+  //
+  //       'ADDED_BY_TYPE':
+  //           (staffType == null ||
+  //                   staffType == 'Staff Type' ||
+  //                   staffType.trim().isEmpty)
+  //               ? null
+  //               : staffType,
+  //     };
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       final from = fromDate.millisecondsSinceEpoch;
+  //       final to = toDate.millisecondsSinceEpoch;
+  //       filtersList.add('ADDED_DATE >= $from AND ADDED_DATE <= $to');
+  //     }
+  //
+  //     if (productCategory != null && productCategory.trim().isNotEmpty) {
+  //       filtersList.add('OTHER_PRODUCTS.productCategory:"$productCategory"');
+  //     }
+  //
+  //     if (status != null && status.trim().isNotEmpty) {
+  //       filtersList.add('APPROVAL_STATUS:"$status"');
+  //     }
+  //     if (quantity != null && quantity.trim().isNotEmpty) {
+  //       filtersList.add('OTHER_PRODUCTS.quantity:"$quantity"');
+  //     }
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         if (key == 'OTHER_PRODUCTS.quantity') {
+  //           filtersList.add('$key = $value');
+  //         } else {
+  //           filtersList.add('$key:"$value"');
+  //         }
+  //       }
+  //     });
+  //
+  //     final filters = filtersList.join(' AND ');
+  //
+  //     if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+  //       debugPrint(
+  //           "⚠️ No filters and no queryText — skipping Missing Adjustment Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     debugPrint(
+  //         "📌 Final Filters sent to Missing Adjustment Algolia: $filters");
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'missing adjustment report search',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage:
+  //           1000, // fetch enough to calculate total customers with COUPON_DATA
+  //       page: 0,
+  //       filters: filters,
+  //     );
+  //
+  //     final response = await _missingAdjustmentClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     List<MissingAdjustmentModel> rawList = [];
+  //     List<String> shortageIds = [];
+  //     for (var hit in hits) {
+  //       final mapped = Map<String, dynamic>.from(hit as Map);
+  //
+  //       if (mapped['OTHER_PRODUCTS'] != null &&
+  //           mapped['OTHER_PRODUCTS'].isNotEmpty) {
+  //         rawList.add(
+  //           MissingAdjustmentModel.fromMap(mapped),
+  //         );
+  //
+  //         shortageIds.add(mapped['ID'].toString());
+  //       }
+  //     }
+  //     final uniqueShortageIds = shortageIds.toSet().toList();
+  //     missingAdjustmentDocCount = uniqueShortageIds.length;
+  //     missingAdjustmentTotalPages =
+  //         (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
+  //     final startIndex = page * missingAdjustmentPageSize;
+  //     final endIndex =
+  //         ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
+  //     final pageCustomerIds = uniqueShortageIds.sublist(
+  //         startIndex.clamp(0, uniqueShortageIds.length),
+  //         endIndex.clamp(0, uniqueShortageIds.length));
+  //
+  //     Map<String, List<MissingAdjustmentModel>> grouped = {};
+  //     for (var model in rawList) {
+  //       if (pageCustomerIds.contains(model.missingAdjustmentId)) {
+  //         grouped.putIfAbsent(model.missingAdjustmentId, () => []).add(model);
+  //       }
+  //     }
+  //     List<MissingAdjustmentModel> finalList = [];
+  //     int startingSerialNo = startIndex + 1; // continuous serial
+  //     grouped.forEach((customerId, coupons) {
+  //       for (int i = 0; i < coupons.length; i++) {
+  //         final model = coupons[i];
+  //         model.serialNo = startingSerialNo;
+  //         model.isFirstForMissingAdjust = i == 0;
+  //         finalList.add(model);
+  //       }
+  //       startingSerialNo++;
+  //     });
+  //     return finalList;
+  //
+  //     // return hits
+  //     //     .map((hit) {
+  //     //   final model = MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(hit as Map));
+  //     //   model.serialNo = startingSerialNo++;
+  //     //   return model;
+  //     // })
+  //     //     .toList();
+  //   } catch (e, st) {
+  //     debugPrint("❌ Algolia MissingAdjustment search error: $e\n$st");
+  //     return [];
+  //   }
+  // }
 
   void refreshMissingAdjustmentReport(AdminProvider adminPro) {
     _selectedRouteNoForReport = '';

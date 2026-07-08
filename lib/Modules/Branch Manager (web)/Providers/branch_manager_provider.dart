@@ -11738,9 +11738,7 @@ class BranchManagerProvider extends ChangeNotifier {
       customSheet
               .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
               .value =
-          settlement.activeDate != null
-              ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
-              : '';
+          settlement.activeDate??'';
       row++;
     }
 
