@@ -86,6 +86,13 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 }
 
 class CustomerCareWebMainProvider with ChangeNotifier {
+  bool isReadOnly = false;
+
+  void setReadOnly(bool value) {
+    isReadOnly = value;
+    notifyListeners();
+  }
+
   void notify() {
     notifyListeners();
   }
