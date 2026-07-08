@@ -53,6 +53,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                          managerProvider.fetchSalesGraphDataForSalesMen(start,end,item.staffRouteId.first,item.staffRoute.first,item.staffRegionId,item.staffId,item.section),
 
                         managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman',item.staffRoute.first,staffId: item.staffId,agreementType: "NEW"),
+                        managerProvider.getRouteNumbersForChange(item.staffRegionId),
                       ]);
 
                       Navigator.of(context).pop();

@@ -14,6 +14,9 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Store Operator/modals/class.dart';
@@ -281,7 +284,7 @@ class Driverview extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               if (staffRoute.isNotEmpty)
-                                Flexible( // <-- This prevents overflow
+                                Flexible(
                                   child: Container(
                                     padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
                                     decoration: const BoxDecoration(
@@ -300,7 +303,7 @@ class Driverview extends StatelessWidget {
                                           color: blue2C3F,
                                         ),
                                         sizedBoxWT5,
-                                        Expanded( // <-- Ensures scroll area fits within parent
+                                        Expanded(
                                           child: SingleChildScrollView(
                                             scrollDirection: Axis.horizontal,
                                             child: Row(
@@ -328,6 +331,32 @@ class Driverview extends StatelessWidget {
                                             ),
                                           ),
                                         ),
+                                        InkWell(
+                                          onTap: ()  {
+
+                                            showDialog(
+                                              context: context,
+                                              builder: (_) => _buildDriverRouteChangeDialog(
+                                                context,
+                                                staffId,
+                                                staffregionId,
+                                              ),
+                                            );
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                            decoration: BoxDecoration(
+                                              color: blue2C3F,
+                                              borderRadius: BorderRadius.circular(18),
+                                            ),
+                                            child: const Text_Widget(
+                                              text: "Change",
+                                              fontSize: 11,
+                                              fontweight: FontWeight.w500,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -352,58 +381,7 @@ class Driverview extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            // Common column builder to avoid repetition
-                            // _buildIconColumn(
-                            // iconWidget: Image.asset(
-                            // 'assets/icons/stockTransfer_Icon.png',
-                            // scale: 2.5,
-                            // ),
-                            // label: "Stock\nTransfer",
-                            // ),
-          
-                            // Consumer<SalesManagerMainProvider>(
-                            //     builder: (context,value,child) {
-                            //     return InkWell(
-                            //       onTap:(){
-                            //         print(staffJobRole+"fffffff");
-                            //         Navigator.push(
-                            //             context,
-                            //             MaterialPageRoute(
-                            //               builder: (context) =>
-                            //                   PhoneOrdersScreen(userPhone:staffPhoneNumber,userDesignation:staffJobRole ,
-                            //                     userName:staffName ,userId:staffEid ,route: staffRoute,from:staffJobRole,whereFrom: 'route',
-                            //                   ),
-                            //             ));
-                            //       },
-                            //       child: _buildIconColumn(
-                            //
-                            //         iconWidget: Stack(
-                            //           alignment: Alignment.topRight,
-                            //           children: [
-                            //             Center(child: Icon(Icons.phone, color: Colors.white)),
-                            //             Positioned(
-                            //               right: 2,
-                            //               top: -2,
-                            //               child: Container(
-                            //                 padding: EdgeInsets.all(3),
-                            //                 decoration: BoxDecoration(
-                            //                   color: Colors.red,
-                            //                   shape: BoxShape.circle,
-                            //                 ),
-                            //                 child: Text(
-                            //                   value.phoneOrderCount.toString(),
-                            //                   style: TextStyle(color: Colors.white, fontSize: 8),
-                            //                 ),
-                            //               ),
-                            //             ),
-                            //           ],
-                            //         ),
-                            //         label: "Phone\nOrders",
-                            //       ),
-                            //     );
-                            //   }
-                            // ),
-          
+
                             Consumer2<SalesManagerMainProvider,SalesManProvider>(
                                 builder: (context, provider,salesmanPro ,child) {
                                   return InkWell(
@@ -1010,6 +988,75 @@ Widget _buildColumn(
           ],
         ),
       ),
+    ),
+  );
+}
+Widget _buildDriverRouteChangeDialog(
+    BuildContext context, String id, String region) {
+  return AlertDialog(
+    backgroundColor: whiteF4F4,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+    ),
+    content: Container(
+      width: 400,
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Consumer<SalesManagerMainProvider>(
+          builder: (context58, value, child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CustomDropDownButton(
+                  items: value.routeNumberChange,
+                  initialValue:
+                  value.changeroutes.isNotEmpty ? value.changeroutes : null,
+                  onChanged: (selected) {
+                    if (selected != null) {
+                      print("Route Selected: $selected");
+                      value.setChangeRoutes(selected);
+                    }
+                  },
+                  label: 'Select Route',
+                  title: 'Change to',
+                  textColor: black1111,
+                ),
+                sizedBoxHT10,
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        onPressed: () {
+                          back(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Confirm',
+                        onPressed: () async {
+                          showDialog(
+                              context: context,
+                              builder: (_) =>
+                              const Center(child: CircularProgressIndicator()));
+                          await value.updateStaffRoute(staffId: id);
+                          back(context);
+                          back(context);
+
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                              backgroundColor: Colors.green,
+                              content: Text('Route updated')));
+                        },
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            );
+          }),
     ),
   );
 }

@@ -250,48 +250,78 @@ class _EnquiryCustomerDetailsScreenState
                                                           prefs.getString(
                                                                   'job_role') ??
                                                               '';
-                                                      final customerDetailsModel =
-                                                          await provider
-                                                              .getCustomerDetailsFromEnquiriesDepositPrice(
-                                                                  widget
-                                                                      .customerData
-                                                                      .enquiryId);
-                                                      if (customerDetailsModel !=
-                                                          null) {
-                                                        provider.initializeControllers(
-                                                            customerDetailsModel);
-                                                        callNext(
-                                                          EnquiryButtonTabScreen(
-                                                            callType:
-                                                                widget.callType,
-                                                            userId:
-                                                                widget.userId,
-                                                            userName:
-                                                                widget.userName,
-                                                            userPhone: widget
-                                                                .userPhone,
-                                                            customerPhone:
-                                                                "widget.customerPhone",
-                                                            region:
-                                                                widget.region,
-                                                            regionId:
-                                                                widget.regionId,
-                                                            fromWhere: 'EDIT',
-                                                            enquiryId: widget
-                                                                .customerData
-                                                                .enquiryId,
-                                                            userJobRole:
-                                                                jobRole,
-                                                            taskId:
-                                                                widget.taskId,
-                                                            isFromTask: false,
-                                                            customerId: '',
-                                                            logId: '',
-                                                            isFromCustReq:
-                                                                false,
-                                                          ),
-                                                          context,
-                                                        );
+                                                       final CustomerDetailsModel? customerDetailsModel;
+                                                       if (widget.callType == "EXISTING CUSTOMER" ||
+                                                           widget.callType == "EXISTING_CUSTOMER" ||
+                                                           widget.callType == "NEW_CONNECTION") {
+                                                         customerDetailsModel = await provider
+                                                             .getCustomerDetailsFromCustomers(
+                                                                 widget.customerData.customerId);
+                                                       } else {
+                                                         customerDetailsModel = await provider
+                                                             .getCustomerDetailsFromEnquiriesDepositPrice(
+                                                                 widget.customerData.enquiryId);
+                                                       }
+                                                       if (customerDetailsModel !=
+                                                           null) {
+                                                         final updatedCustomerData = customerDetailsModel.copyWith(
+                                                           agreementID: widget.customerData.agreementID,
+                                                           name: widget.customerData.customerName,
+                                                           phone: widget.customerData.customerPhone,
+                                                           route: widget.customerData.route,
+                                                           buildingName: widget.customerData.buildingName,
+                                                           buildingNumber: widget.customerData.buildingNumber,
+                                                           floor: widget.customerData.floor,
+                                                           roomNumber: widget.customerData.roomNumber,
+                                                           customerPrice: widget.customerData.customerPrice,
+                                                           buildingLocation: widget.customerData.buildingLocation,
+                                                           location: widget.customerData.location,
+                                                           mainRoad: widget.customerData.mainRoad,
+                                                           streetName: widget.customerData.streetName,
+                                                           whatsappNumber: widget.customerData.whatsappNumber,
+                                                           email: widget.customerData.email,
+                                                           remarks: widget.customerData.remarks,
+                                                           latitude: widget.customerData.latitude,
+                                                           longitude: widget.customerData.longitude,
+                                                           landMark: widget.customerData.landMark,
+                                                           classification: widget.customerData.classification,
+                                                           customerStatus: widget.customerData.customerStatus,
+                                                           serviceDay: widget.customerData.serviceDay,
+                                                         );
+
+                                                         provider.initializeControllers(
+                                                             updatedCustomerData);
+                                                         callNext(
+                                                           EnquiryButtonTabScreen(
+                                                             callType:
+                                                                 widget.callType,
+                                                             userId:
+                                                                 widget.userId,
+                                                             userName:
+                                                                 widget.userName,
+                                                             userPhone: widget
+                                                                 .userPhone,
+                                                             customerPhone:
+                                                                 updatedCustomerData.customerPhone,
+                                                             region:
+                                                                 widget.region,
+                                                             regionId:
+                                                                 widget.regionId,
+                                                             fromWhere: 'EDIT',
+                                                             enquiryId: updatedCustomerData
+                                                                 .enquiryId,
+                                                             userJobRole:
+                                                                 jobRole,
+                                                             taskId:
+                                                                 widget.taskId,
+                                                             isFromTask: false,
+                                                             customerId: updatedCustomerData.customerId,
+                                                             logId: '',
+                                                             isFromCustReq:
+                                                                 false,
+                                                           ),
+                                                           context,
+                                                         );
                                                       } else {
                                                         print(
                                                             'Customer details not found');

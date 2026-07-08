@@ -187,6 +187,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                     return InkWell(
                       onTap: () async {
                         rValue.toggleRegion(region.regionName, region.regionId);
+                        
+                        // Start fetching routes immediately
+                        final routesFuture = rValue.getRoutesByRegionCCForRoute(
+                            context, region.regionName);
+
                         await rValue.getAllProducts(region.regionName, "");
                         setState(() {
                           _selectedRegion = region.regionName; // ✅ ADD THIS
@@ -208,8 +213,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         rValue.fetchSuppliers(region.regionName);
                         salesProvider
                             .fetchPetBottlesAndAccessories(region.regionName);
-                        rValue.getRoutesByRegionCCForRoute(
-                            context, region.regionName);
+                        
+                        // Await the routes fetch to complete
+                        await routesFuture;
                       },
                       borderRadius: BorderRadius.circular(18),
                       child: Container(

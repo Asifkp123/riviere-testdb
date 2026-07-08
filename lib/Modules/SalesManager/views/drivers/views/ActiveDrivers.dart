@@ -39,7 +39,7 @@ Widget activeDrivers(BuildContext context,String addedById) {
                           final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
                           provider.fetchDailyClosingStatus(item.staffRouteId.first,item.staffRegionId);
                           provider.fetchAccountClosingStatusSalesMen(item.staffId);
-            
+                          provider.getRouteNumbersForChange(item.staffRegionId);
                           debugPrint("ssssssssss : ${item.staffRoute.first}, ${item.staffRegionId} ,${item.staffId} ");
                           sales.listenToUnseenNotificationCount(item.staffRoute.first,item.staffRegionId,item.staffId);
                           driver.fetchDriverStatus(item.staffRouteId.first);
