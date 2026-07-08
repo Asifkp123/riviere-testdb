@@ -902,7 +902,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           financePro.refreshSettlement();
                           // financePro.clearSelectedCashier();
                           financePro.fetchCreditSettlementReportAlgolia(
-                            regionId: '',
+                            regionId: "All",
                             singleDate: DateTime.now(),
                             routeNo: '',
                             staffId: '',

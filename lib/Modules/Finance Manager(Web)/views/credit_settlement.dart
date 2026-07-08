@@ -126,7 +126,7 @@ class CreditSettlement extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: "Credit Amount (AED)",
+                            text: "Total Credit Amount (AED)",
                             fontSize: 10,
                             fontweight: wt400,
                             color: grey5454,
@@ -134,7 +134,7 @@ class CreditSettlement extends StatelessWidget {
                           sizedBoxHT8,
                           Text_Widget(
                             text: NumberFormat("#,##0.00")
-                                .format(value2.totalCreditAmount),
+                                .format(value2.todayCreditAmountOneDayBack),
                             fontSize: 14,
                             fontweight: wt700,
                             color: blue3F9D,
@@ -142,7 +142,38 @@ class CreditSettlement extends StatelessWidget {
                         ],
                       ),
                     ),
-                    sizedBoxWT10,
+
+                    const SizedBox(width: 8), // spacing between cards
+                    // === New Card: Today Credit ===
+                    Container(
+                      height: 60,
+                      width: width / 7.8,
+                      decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(4)),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Today Credit (AED)",
+                            fontSize: 10,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          sizedBoxHT8,
+                          Text_Widget(
+                            text: NumberFormat("#,##0.00")
+                                .format(value2.totalCreditAmount ?? 0), // ← Change to your actual variable
+                            fontSize: 14,
+                            fontweight: wt700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
                     Container(
                       height: 60,
                       width: width / 7.8,
@@ -170,7 +201,9 @@ class CreditSettlement extends StatelessWidget {
                         ],
                       ),
                     ),
-                    sizedBoxWT10,
+
+                    const SizedBox(width: 8),
+
                     Container(
                       height: 60,
                       width: width / 7.8,
@@ -182,7 +215,7 @@ class CreditSettlement extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: "Credit Balance",
+                            text: "Total Credit Balance",
                             fontSize: 10,
                             fontweight: wt400,
                             color: grey5454,
@@ -198,6 +231,8 @@ class CreditSettlement extends StatelessWidget {
                         ],
                       ),
                     ),
+
+                    const SizedBox(width: 8),
                   ],
                 ),
 
@@ -536,16 +571,19 @@ class CreditSettlementGM extends StatelessWidget {
                           builder: (context1, financePro,financeManagePro, _) {
                             return InkWell(
                               onTap: () {
+                                print("Reset button clicked");
                                 // financePro.refresh();
                                 financePro.getRoutesByRegion(context,"All");
                                 financePro.setSelectedRoute("");
                                 financePro.setSelectedRegion("","");
                                 financeManagePro.selectTab("All");
                                 financePro.refreshSettlement();
+                                financePro.setDefaultTodayDateCredit();
                                 // financePro.clearSelectedCashier();
+                                financePro.setDefaultTodayDateCredit();
                                 financePro.fetchCreditSettlementReportAlgolia(
-                                  regionId: '',
-                                  singleDate: DateTime.now(),
+                                  regionId: "All",
+                                  singleDate:null,
                                   routeNo: '',
                                   staffId: '',
                                   staffJobRole: '',
@@ -664,7 +702,7 @@ class CreditSettlementGM extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: "Credit Amount (AED)",
+                            text: "Total Credit Amount (AED)",
                             fontSize: 10,
                             fontweight: wt400,
                             color: grey5454,
@@ -672,7 +710,7 @@ class CreditSettlementGM extends StatelessWidget {
                           sizedBoxHT8,
                           Text_Widget(
                             text: NumberFormat("#,##0.00")
-                                .format(value2.totalCreditAmount),
+                                .format(value2.todayCreditAmountOneDayBack),
                             fontSize: 14,
                             fontweight: wt700,
                             color: blue3F9D,
@@ -680,7 +718,38 @@ class CreditSettlementGM extends StatelessWidget {
                         ],
                       ),
                     ),
-                    sizedBoxWT10,
+
+                    const SizedBox(width: 8), // spacing between cards
+                    // === New Card: Today Credit ===
+                    Container(
+                      height: 60,
+                      width: width / 7.8,
+                      decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(4)),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Today Credit (AED)",
+                            fontSize: 10,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          sizedBoxHT8,
+                          Text_Widget(
+                            text: NumberFormat("#,##0.00")
+                                .format(value2.totalCreditAmount ?? 0), // ← Change to your actual variable
+                            fontSize: 14,
+                            fontweight: wt700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 8),
                     Container(
                       height: 60,
                       width: width / 7.8,
@@ -708,7 +777,9 @@ class CreditSettlementGM extends StatelessWidget {
                         ],
                       ),
                     ),
-                    sizedBoxWT10,
+
+                    const SizedBox(width: 8),
+
                     Container(
                       height: 60,
                       width: width / 7.8,
@@ -720,7 +791,7 @@ class CreditSettlementGM extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: "Credit Balance",
+                            text: "Total Credit Balance",
                             fontSize: 10,
                             fontweight: wt400,
                             color: grey5454,
@@ -736,6 +807,8 @@ class CreditSettlementGM extends StatelessWidget {
                         ],
                       ),
                     ),
+
+                    const SizedBox(width: 8),
                   ],
                 ),
 
@@ -838,6 +911,8 @@ class CustomTabBarForFM extends StatelessWidget {
                           await value.setSelectedRegion( "All",  "All");
                           value.getRoutesByRegion(context,"All");
                           value.fetchCashiersByJobRole();
+                          value.setDefaultTodayDateCredit();
+                          value.setDefaultTodayDateCredit();
                           value.fetchCreditSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
                         } else {
                           String? regionId;
@@ -852,6 +927,7 @@ class CustomTabBarForFM extends StatelessWidget {
 
                           if (regionId != null) {
                             await value.setSelectedRegion(regionId, regionName!);
+                            value.setDefaultTodayDateCredit();
                             value.fetchCreditSettlementReportAlgolia(regionId: regionId,singleDate: value.selectedToDate,);
                             value.getRoutesByRegion(context, regionId);
                             value.fetchCashiersByJobRole();

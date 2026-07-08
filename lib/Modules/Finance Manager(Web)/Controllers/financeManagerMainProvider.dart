@@ -2086,7 +2086,11 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     notifyListeners();
   }
 
-
+  void setDefaultTodayDateCredit() {
+    final today = DateTime.now();
+    startSettlementDate = DateTime(today.year, today.month, today.day);
+    endSettlementDate = DateTime(today.year, today.month, today.day);
+  }
   Future<void> fetchCreditSettlementReportAlgolia({
     String? regionId,
     String? routeNo,
@@ -2127,26 +2131,36 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         filtersList.add(
             'SETTLEMENT_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
         );
-      }else {
-        // 🔹 Default: last 6 months
+      // }else {
+      //   // 🔹 Default: last 6 months
+      //   final now = DateTime.now();
+      //
+      //   final sixMonthsAgo = DateTime(
+      //     now.year,
+      //     now.month - 6,
+      //     now.day,
+      //     0, 0, 0,
+      //   );
+      //
+      //   final end = DateTime(
+      //     now.year,
+      //     now.month,
+      //     now.day,
+      //     23, 59, 59,
+      //   );
+      //
+      //   filtersList.add(
+      //     'SETTLEMENT_DATE:${sixMonthsAgo.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
+      //   );
+      // }
+      } else {
+        // ✅ Default: today only
         final now = DateTime.now();
-
-        final sixMonthsAgo = DateTime(
-          now.year,
-          now.month - 6,
-          now.day,
-          0, 0, 0,
-        );
-
-        final end = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          23, 59, 59,
-        );
+        final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
         filtersList.add(
-          'SETTLEMENT_DATE:${sixMonthsAgo.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
+          'ADDED_DATE:${todayStart.millisecondsSinceEpoch} TO ${todayEnd.millisecondsSinceEpoch}',
         );
       }
 
@@ -2190,7 +2204,11 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       baseFilteredList = creditSettlementReportList;
 
       clearCreditSettlementSearch();
-      calculateTotals();
+      getCreditSettlementCardTotals(
+        fromDate: startSettlementDate,
+        toDate: endSettlementDate,
+        regionId: regionId,
+      );
 
       hasInitialDataFetchCredit = false;
       notifyListeners();
@@ -3268,7 +3286,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       filteredCreditReport = fetchedSettlements;
       baseFilteredList = fetchedSettlements;
       clearCreditSettlementSearch();
-      calculateTotals();
+      // calculateTotals();
       notifyListeners();
 
       print('credit Settlemtn fetched successfully: ${creditSettlementReportList.length} items');
@@ -3283,18 +3301,197 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   double totalCreditAmount = 0.0;
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;
+  double todayCreditAmountOneDayBack = 0.0;
+  Future<void> getCreditSettlementCardTotals({
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? regionId,
+  }) async {
+    try {
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      final bool isAllRegion = regionId == null || regionId == "All";
+      print('getCreditSettlementCardTotals caasdsadasdalled');
+      print('regionId: $regionId');
+      print('isAllRegion: $isAllRegion');
+      print('fromDate: $fromDate');
+      print('toDate: $toDate');
+      Query creditQuery = isAllRegion
+          ? db.collection("CREDIT_SETTLEMENT")
+          : db.collection("CREDIT_SETTLEMENT").where('REGION_ID', isEqualTo: regionId);
 
-  void calculateTotals() {
-    totalCreditAmount = 0.0;
-    totalReceivedAmount = 0.0;
-    totalPendingAmount = 0.0;
+      Query settledQuery = isAllRegion
+          ? db.collection("CREDIT_SETTLEMENT").where('IS_CREDIT_SETTLED', isEqualTo: "YES")
+          : db.collection("CREDIT_SETTLEMENT")
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
-    for (var creditSettlementReportList in filteredCreditReport) {
-      totalCreditAmount += (creditSettlementReportList.totalCredit ?? 0.0).toDouble();
-      totalReceivedAmount += (creditSettlementReportList.receivedAmount ?? 0.0).toDouble();
-      totalPendingAmount += (creditSettlementReportList.pendingAmount ?? 0.0).toDouble();
+      Query todayCreditQuery = isAllRegion
+          ? db.collection("CREDIT_SETTLEMENT")
+          : db.collection("CREDIT_SETTLEMENT").where('REGION_ID', isEqualTo: regionId);
+
+      Query cashierSettlementQuery = isAllRegion
+          ? db.collection("CASHIER_SETTLEMENT")
+          : db.collection("CASHIER_SETTLEMENT").where('REGION_ID', isEqualTo: regionId);
+
+      Query balanceCreditQuery = isAllRegion
+          ? db.collection("CREDIT_SETTLEMENT")
+          : db.collection("CREDIT_SETTLEMENT").where('REGION_ID', isEqualTo: regionId);
+
+      Query balanceSettledQuery = isAllRegion
+          ? db.collection("CREDIT_SETTLEMENT").where('IS_CREDIT_SETTLED', isEqualTo: "YES")
+          : db.collection("CREDIT_SETTLEMENT")
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      Query balanceCashierQuery = isAllRegion
+          ? db.collection("CASHIER_SETTLEMENT")
+          : db.collection("CASHIER_SETTLEMENT").where('REGION_ID', isEqualTo: regionId);
+
+      if (fromDate != null && toDate != null) {
+        DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        DateTime end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+        DateTime prevDayEnd = DateTime(start.year, start.month, start.day - 1, 23, 59, 59);
+        String prevDayEndStr = formatter.format(prevDayEnd);
+        String startStr = formatter.format(start);
+        String endStr = formatter.format(end);
+
+        print("Querying from: $startStr to $endStr");
+
+        creditQuery = creditQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        settledQuery = settledQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        todayCreditQuery = todayCreditQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: prevDayEndStr);
+
+        cashierSettlementQuery = cashierSettlementQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+        Timestamp getUAETimestamp() {
+          final now = DateTime.now().toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+        String uaeTodayDateStr = "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2, '0')}-"
+            "${uaeDate.day.toString().padLeft(2, '0')}";
+        String startDateStr = "${start.year}-"
+            "${start.month.toString().padLeft(2, '0')}-"
+            "${start.day.toString().padLeft(2, '0')}";
+
+        final isToday = startDateStr == uaeTodayDateStr;
+
+        if (isToday) {
+          print("Balance: today date, fetch all");
+          balanceCreditQuery = isAllRegion
+              ? db.collection("CREDIT_SETTLEMENT")
+              : db.collection("CREDIT_SETTLEMENT").where('REGION_ID', isEqualTo: regionId);
+          balanceSettledQuery = isAllRegion
+              ? db.collection("CREDIT_SETTLEMENT").where('IS_CREDIT_SETTLED', isEqualTo: "YES")
+              : db.collection("CREDIT_SETTLEMENT")
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+          balanceCashierQuery = isAllRegion
+              ? db.collection("CASHIER_SETTLEMENT")
+              : db.collection("CASHIER_SETTLEMENT").where('REGION_ID', isEqualTo: regionId);
+        } else {
+          balanceCreditQuery = balanceCreditQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          balanceSettledQuery = balanceSettledQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          balanceCashierQuery = balanceCashierQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+          print("Balance: other date, filter applied");
+        }
+      } else {
+        final now = DateTime.now();
+        final todayStart = DateTime(now.year, now.month, now.day);
+        final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        String todayStartStr = formatter.format(todayStart);
+        String todayEndStr = formatter.format(todayEnd);
+
+        creditQuery = creditQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
+
+        settledQuery = settledQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
+
+        cashierSettlementQuery = cashierSettlementQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
+
+        print("No date filter - fetching all");
+      }
+
+      final results = await Future.wait([
+        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
+        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
+        todayCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
+        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+        balanceCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
+        balanceSettledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
+        balanceCashierQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+      ]);
+
+      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+      final totalCashQuery = results[1] as AggregateQuerySnapshot;
+      final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
+      final totalCashierSettlementQuery = results[3] as AggregateQuerySnapshot;
+      final balanceCreditResult = results[4] as AggregateQuerySnapshot;
+      final balanceSettledResult = results[5] as AggregateQuerySnapshot;
+      final balanceCashierResult = results[6] as AggregateQuerySnapshot;
+
+      double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double fetchedTodayCredit = totalTodayCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double cashierSettlementAmt = totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
+      double balanceCreditAmt = balanceCreditResult.getSum('CREDIT_AMOUNT') ?? 0;
+      double balanceSettledAmt = balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
+      double balanceCashierAmt = balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
+
+      // Card 1
+      totalCreditAmount = fetchedCreditAmt;
+      // Card 2
+      totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
+      // Card 3
+      totalPendingAmount = (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt)
+          .clamp(0, double.infinity);
+      // Today Credit one day back
+      todayCreditAmountOneDayBack = fetchedTodayCredit;
+
+      notifyListeners();
+    } catch (e, stack) {
+      print('Error in getCreditSettlementCardTotals: $e');
+      print('STACK: $stack');
+      totalCreditAmount = 0.0;
+      totalReceivedAmount = 0.0;
+      totalPendingAmount = 0.0;
+      todayCreditAmountOneDayBack = 0.0;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
 
@@ -3324,7 +3521,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       }).toList();
     }
 
-    calculateTotals();
+    // calculateTotals();
     notifyListeners();
   }
 
@@ -3408,7 +3605,11 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     } else {
       filteredCreditReport = List.from(baseFilteredList);
     }
-    calculateTotals();
+    getCreditSettlementCardTotals(
+      fromDate: startSettlementDate,
+      toDate: endSettlementDate,
+    );
+
     notifyListeners();
   }
 
@@ -3428,7 +3629,11 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       } else {
         filteredCreditReport = getSearchFilteredList();
       }
-      calculateTotals();
+      getCreditSettlementCardTotals(
+        fromDate: startSettlementDate,
+        toDate: endSettlementDate,
+      );
+
       notifyListeners();
     }
   }
@@ -3441,7 +3646,11 @@ print("clikedroute,,,,,,,,,,,,,,,,");
       filterCreditSettlementByDate();
     } else {
       filteredCreditReport = List.from(baseFilteredList);
-      calculateTotals();
+      getCreditSettlementCardTotals(
+        fromDate: startSettlementDate,
+        toDate: endSettlementDate,
+      );
+
       notifyListeners();
     }
   }

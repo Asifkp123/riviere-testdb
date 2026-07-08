@@ -8191,6 +8191,14 @@ class CashierProvider with ChangeNotifier {
     getCreditSettlementReport(region);
     filterSettlements();
   }
+  void setDateFilterBM(DateTime? start, DateTime? end)async  {
+    final prefs = await SharedPreferences.getInstance();
+    final region = prefs.getString('regionId') ?? '';
+    filterStartDate = start;
+    filterEndDate = end;
+    getCreditSettlementReport(region, role: 'BM');
+    filterSettlements();
+  }
 
   void clearCouponReportFilter() {
     startCashierTransferDate = DateTime.now();
@@ -8213,6 +8221,21 @@ class CashierProvider with ChangeNotifier {
     getCreditSettlementCardTotals(
       fromDate: filterStartDate,
       toDate: filterEndDate,
+    );// Add this line after clearing
+  }
+
+  void clearFiltersBM(String regionId) {
+    creditSearchController.clear();
+    // filterStartDate = null;
+    // filterEndDate = null;
+
+    final today = DateTime.now();
+    filterStartDate = DateTime(today.year, today.month, today.day);
+    filterEndDate = DateTime(today.year, today.month, today.day);
+    filterSettlements();
+    getCreditSettlementCardTotalsBM(
+      fromDate: filterStartDate,
+      toDate: filterEndDate,regionId:regionId,
     );// Add this line after clearing
   }
   void setDefaultTodayDateCredit() {
@@ -8272,18 +8295,20 @@ class CashierProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future<void> getCreditSettlementReport(String regionId) async {
+  Future<void> getCreditSettlementReport(String regionId, {String? role}) async {
     try {
       isLoadingSettlements = true;
       notifyListeners();
-
+      print("====== START: getCreditSettlementReport ======");
+      print("Role: $role | Region ID: $regionId");
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       Query query = db
           .collection('CREDIT_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TYPE', isEqualTo: "SETTLED");
-
+      print(regionId);
+print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
       if (filterStartDate != null && filterEndDate != null) {
         DateTime start = DateTime(
             filterStartDate!.year, filterStartDate!.month, filterStartDate!.day);
@@ -8335,10 +8360,19 @@ class CashierProvider with ChangeNotifier {
       }).toList();
 
       filteredSettlements = List.from(creditSettlements);
-      getCreditSettlementCardTotals(
-        fromDate: filterStartDate,
-        toDate: filterEndDate,
-      );
+      if (role == "BM") {
+        // For Branch Manager - use different logic if needed
+        getCreditSettlementCardTotalsBM(
+          fromDate: filterStartDate,
+          toDate: filterEndDate,regionId: regionId,
+        );
+      } else {
+
+        getCreditSettlementCardTotals(
+          fromDate: filterStartDate,
+          toDate: filterEndDate,
+        );
+      }
 
       notifyListeners();
     } catch (e, stack) {
@@ -8607,6 +8641,238 @@ class CashierProvider with ChangeNotifier {
           balanceCashierQuery = db
               .collection("CASHIER_SETTLEMENT")
               .where('CASHIER_ID', isEqualTo: cashierId);
+        } else {
+          print("Balance: else fetch alll.");
+          // other date — balance filter apply
+          balanceCreditQuery = balanceCreditQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+          balanceSettledQuery = balanceSettledQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+          balanceCashierQuery = balanceCashierQuery
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+          print("Balance: other date, filter applied");
+        }
+
+
+      } else {
+        print('elseeeeeeeeeeeeeeeeeeeeeeeeeeee');
+        print("No date filter applied - fetching all");
+      }
+
+      final results = await Future.wait([
+        creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),   // Card 1
+        settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(), // Card 2
+        todayCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(), // for one day back
+        cashierSettlementQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+
+        balanceCreditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
+        balanceSettledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
+        balanceCashierQuery.aggregate(sum('CREDIT_SETTLEMENT_AMOUNT')).get(),
+      ]);
+
+      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+      final totalCashQuery = results[1] as AggregateQuerySnapshot;
+      final totalTodayCreditQuery = results[2] as AggregateQuerySnapshot;
+      final totalCashierSettlementQuery = results[3] as AggregateQuerySnapshot;
+
+      final balanceCreditResult = results[4] as AggregateQuerySnapshot;
+      final balanceSettledResult = results[5] as AggregateQuerySnapshot;
+      final balanceCashierResult = results[6] as AggregateQuerySnapshot;
+
+      double fetchedCreditAmt = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalCashQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double fetchedTodayCredit = totalTodayCreditQuery.getSum('CREDIT_AMOUNT') ?? 0; // NEW
+      double cashierSettlementAmt = totalCashierSettlementQuery.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0; // NEW
+
+      double balanceCreditAmt = balanceCreditResult.getSum('CREDIT_AMOUNT') ?? 0;
+      double balanceSettledAmt = balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
+      double balanceCashierAmt = balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
+
+
+
+      print(totalSettleAmount.toString() + ' sdfasfasfsfsddfsdfds ');
+      print(fetchedCreditAmt.toString() + ' edfssdfsd ');
+
+      // Card -  Total Credit Amount
+      totalCreditAmount = fetchedCreditAmt;
+
+      // Card -  Amount Paid
+      totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
+
+      // Card 3 - Total Credit Balance
+      totalPendingAmount = (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt).clamp(0, double.infinity);
+
+
+
+      print('fetchedCreditAmt: $fetchedCreditAmt');
+      print('totalSettleAmount: $totalSettleAmount');
+      print('cashierSettlementAmt: $cashierSettlementAmt');
+      print('calculation: $fetchedCreditAmt - $totalSettleAmount - $cashierSettlementAmt = ${fetchedCreditAmt - totalSettleAmount - cashierSettlementAmt}');
+
+      print('fetchedCreditAmtNewwww: $balanceCreditAmt');
+      print('totalSettleAmountnewwwwwwwwwwwwww: $balanceSettledAmt');
+      print('cashierSettlementAmtnewwwwwwww: $balanceCashierAmt');
+
+
+      /// for one day back - Today credit
+      todayCreditAmountOneDayBack = fetchedTodayCredit;
+
+      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
+      notifyListeners();
+    } catch (e, stack) {
+      print('Error in getCardTotals: $e');
+      print('STACK: $stack');
+      totalCreditAmount = 0.0;
+      totalReceivedAmount = 0.0;
+      totalPendingAmount = 0.0;
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+      todayCreditAmountOneDayBack = 0;
+      dbExcessAmount = 0;
+      notifyListeners();
+    }
+  }
+
+
+
+  Future<void> getCreditSettlementCardTotalsBM({
+    DateTime? fromDate,
+    DateTime? toDate,
+  String? regionId,
+  })
+  async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      // print("cregionfsdfsdfsdf...................." + regionId);
+
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      // Card 1 & Today Credit — CREDIT_SETTLEMENT, CASHIER_ID filter
+      Query creditQuery = db
+          .collection("CREDIT_SETTLEMENT")
+          .where('REGION_ID', isEqualTo: regionId);
+
+      // Card 2 (Amount Paid) — IS_CREDIT_SETTLED = YES, RECEIVED_AMOUNT
+      Query settledQuery = db
+          .collection("CREDIT_SETTLEMENT")
+           .where('REGION_ID', isEqualTo: regionId)
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      // === NEW: Today Credit — one day before selected start date ===
+      Query todayCreditQuery = db
+          .collection("CREDIT_SETTLEMENT")
+           .where('REGION_ID', isEqualTo: regionId);
+
+      // NEW query — CASHIER_SETTLEMENT, same cashierId
+      Query cashierSettlementQuery = db
+          .collection("CASHIER_SETTLEMENT")
+           .where('REGION_ID', isEqualTo: regionId);
+
+
+
+      // Card 3 Balance — previous day fetch (same logic as todayCreditQuery)
+      Query balanceCreditQuery = db
+          .collection("CREDIT_SETTLEMENT")
+           .where('REGION_ID', isEqualTo: regionId);
+
+      Query balanceSettledQuery = db
+          .collection("CREDIT_SETTLEMENT")
+           .where('REGION_ID', isEqualTo: regionId)
+          .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+      Query balanceCashierQuery = db
+          .collection("CASHIER_SETTLEMENT")
+           .where('REGION_ID', isEqualTo: regionId);
+
+
+      if (fromDate != null && toDate != null) {
+        DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        DateTime end =
+        DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+        // === NEW: previous day = start - 1, end at 23:59:59 ===
+        DateTime prevDayEnd = DateTime(
+            start.year, start.month, start.day - 1, 23, 59, 59);
+        String prevDayEndStr = formatter.format(prevDayEnd);
+        print("Today Credit fetching up to: $prevDayEndStr");
+
+        String startStr = formatter.format(start);
+        String endStr = formatter.format(end);
+
+        print("Querying from: $startStr to $endStr");
+
+        // Card 1 — string date filter (same as before)
+        creditQuery = creditQuery
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
+
+        // Card 2 — Timestamp date filter (new db ADDED_BY_DATE is Timestamp)
+        settledQuery = settledQuery
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: Timestamp.fromDate(end));
+
+        todayCreditQuery = todayCreditQuery
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: prevDayEndStr);
+
+
+
+        Timestamp getUAETimestamp() {
+          final now = DateTime.now().toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+
+        String uaeTodayDateStr =
+            "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2,'0')}-"
+            "${uaeDate.day.toString().padLeft(2,'0')}";
+
+        String startDateStr = "${start.year}-"
+            "${start.month.toString().padLeft(2, '0')}-"
+            "${start.day.toString().padLeft(2, '0')}";
+
+        final isToday = startDateStr == uaeTodayDateStr;
+
+        if (isToday) {
+          // today date — balance fetch all, no date filter
+          print("Balance: today date, fetch all");
+          balanceCreditQuery = db
+              .collection("CREDIT_SETTLEMENT")
+               .where('REGION_ID', isEqualTo: regionId);
+
+          balanceSettledQuery = db
+              .collection("CREDIT_SETTLEMENT")
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
+
+          balanceCashierQuery = db
+              .collection("CASHIER_SETTLEMENT")
+               .where('REGION_ID', isEqualTo: regionId);
         } else {
           print("Balance: else fetch alll.");
           // other date — balance filter apply
@@ -16164,6 +16430,20 @@ class CashierProvider with ChangeNotifier {
     getCreditSettlementCardTotals(
       fromDate: filterStartDate,
       toDate: filterEndDate,
+    );
+    notifyListeners();
+  }
+  void clearFiltersForCreditBM(String regionId) {
+    creditSearchController.clear();
+    // filterStartDate = null;
+    // filterEndDate = null;
+    selectedRouteNo = "Select Route";
+    filteredSettlements = List.from(creditSettlements);
+    _currentPage = 1;
+    getCreditSettlementCardTotalsBM(
+      fromDate: filterStartDate,
+      toDate: filterEndDate,
+      regionId: regionId,
     );
     notifyListeners();
   }
