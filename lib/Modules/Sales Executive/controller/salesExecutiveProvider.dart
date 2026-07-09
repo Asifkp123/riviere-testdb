@@ -3840,9 +3840,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
            callType.trim().toUpperCase() == "NEW CUSTOMER") &&
           logId.isNotEmpty &&
-          logId != "ENQUIRY" &&
-          loginJobRole?.trim().toLowerCase() != "salesmanager" &&
-          loginJobRole?.trim().toLowerCase() != "sales manager") {
+          logId != "ENQUIRY") {
         print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId");
         await addOtherCallCompletedStatus(logId);
       } else {
@@ -4158,7 +4156,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     return keywords;
   }
 
-  addEnquiryForExistingCustomer(
+   addEnquiryForExistingCustomer(
       BuildContext context,
       String route,
       String region,
@@ -4169,7 +4167,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String docId,
       String addedType,
       String fromWhere,
-      bool isFromTask) async {
+      bool isFromTask,
+      {String logId = ""}) async {
     HashMap<String, Object> customerMap = HashMap();
 
     DateTime now = DateTime.now();
@@ -4437,8 +4436,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("Approval request added successfully");
     }
 
-    if (isFromTask == true && addedType != "Save") {
-      addOtherCallCompletedStatus(docId);
+    print("🔍 [DEBUG] addEnquiryForExistingCustomer:");
+    print("  - isFromTask: $isFromTask");
+    print("  - addedType: $addedType");
+    print("  - logId: $logId");
+    print("  - docId: $docId");
+
+    if (isFromTask == true) {
+      print("🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: ${logId.isNotEmpty ? logId : docId}");
+      addOtherCallCompletedStatus(logId.isNotEmpty ? logId : docId);
+    } else {
+      print("🔍 [DEBUG] Conditions NOT met for addOtherCallCompletedStatus!");
     }
 
     if (addedType == "Save") {
@@ -6513,137 +6521,152 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> addOtherCallCompletedStatus(String taskId) async {
-    final prefs = await SharedPreferences.getInstance();
-    print('task id  $taskId');
-    final String? userId = prefs.getString('userId');
-    final String? userName = prefs.getString('userName');
-    final String? phoneNumber = prefs.getString('phoneNumber');
+    print("🔍 [DEBUG] Entering addOtherCallCompletedStatus for taskId: $taskId");
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? userId = prefs.getString('userId');
+      final String? userName = prefs.getString('userName');
+      final String? phoneNumber = prefs.getString('phoneNumber');
 
-    final docSnapshot = await db.collection("CUSTOMER_LOGS").doc(taskId).get();
-    final existingData = docSnapshot.exists ? docSnapshot.data() : null;
+      print("🔍 [DEBUG] Fetching doc from CUSTOMER_LOGS for taskId: $taskId");
+      final docSnapshot = await db.collection("CUSTOMER_LOGS").doc(taskId).get();
+      final existingData = docSnapshot.exists ? docSnapshot.data() : null;
+      print("🔍 [DEBUG] CUSTOMER_LOGS doc exists: ${docSnapshot.exists}");
 
-    final Map<String, dynamic> taskMap = {
-      "TASK_COMPLETED_BY": userName ?? "",
-      "TASK_COMPLETED_BY_ID": userId ?? "",
-      "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
-      "TASK_COMPLETED_BY_DATE": DateTime.now(),
-      "COMPLETED_DATE": DateTime.now(),
-      "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
-      "COMPLETED_BY_ID": userId ?? "",
-      "COMPLETED_BY_NAME": userName ?? "",
-      "COMPLETED_BY_PHONE": phoneNumber ?? "",
-      "IS__TASK_COMPLETED": true,
-    };
+      final Map<String, dynamic> taskMap = {
+        "TASK_COMPLETED_BY": userName ?? "",
+        "TASK_COMPLETED_BY_ID": userId ?? "",
+        "TASK_COMPLETED_BY_PHONE": phoneNumber ?? "",
+        "TASK_COMPLETED_BY_DATE": DateTime.now(),
+        "COMPLETED_DATE": DateTime.now(),
+        "COMPLETED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+        "COMPLETED_BY_ID": userId ?? "",
+        "COMPLETED_BY_NAME": userName ?? "",
+        "COMPLETED_BY_PHONE": phoneNumber ?? "",
+        "IS__TASK_COMPLETED": true,
+      };
 
-    if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
-      taskMap["TASK_COMPLETED_BY"] = userName ?? "";
-    } else {
-      taskMap["TASK_COMPLETED_BY"] = existingData["TASK_COMPLETED_BY"];
-    }
+      if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {
+        taskMap["TASK_COMPLETED_BY"] = userName ?? "";
+      } else {
+        taskMap["TASK_COMPLETED_BY"] = existingData["TASK_COMPLETED_BY"];
+      }
 
-    if (existingData == null || existingData["TASK_COMPLETED_BY_ID"] == null || existingData["TASK_COMPLETED_BY_ID"].toString().isEmpty) {
-      taskMap["TASK_COMPLETED_BY_ID"] = userId ?? "";
-    } else {
-      taskMap["TASK_COMPLETED_BY_ID"] = existingData["TASK_COMPLETED_BY_ID"];
-    }
+      if (existingData == null || existingData["TASK_COMPLETED_BY_ID"] == null || existingData["TASK_COMPLETED_BY_ID"].toString().isEmpty) {
+        taskMap["TASK_COMPLETED_BY_ID"] = userId ?? "";
+      } else {
+        taskMap["TASK_COMPLETED_BY_ID"] = existingData["TASK_COMPLETED_BY_ID"];
+      }
 
-    if (existingData == null || existingData["TASK_COMPLETED_BY_PHONE"] == null || existingData["TASK_COMPLETED_BY_PHONE"].toString().isEmpty) {
-      taskMap["TASK_COMPLETED_BY_PHONE"] = phoneNumber ?? "";
-    } else {
-      taskMap["TASK_COMPLETED_BY_PHONE"] = existingData["TASK_COMPLETED_BY_PHONE"];
-    }
+      if (existingData == null || existingData["TASK_COMPLETED_BY_PHONE"] == null || existingData["TASK_COMPLETED_BY_PHONE"].toString().isEmpty) {
+        taskMap["TASK_COMPLETED_BY_PHONE"] = phoneNumber ?? "";
+      } else {
+        taskMap["TASK_COMPLETED_BY_PHONE"] = existingData["TASK_COMPLETED_BY_PHONE"];
+      }
 
-    if (existingData == null || existingData["TASK_COMPLETED_BY_DATE"] == null) {
-      taskMap["TASK_COMPLETED_BY_DATE"] = DateTime.now();
-    } else {
-      taskMap["TASK_COMPLETED_BY_DATE"] = existingData["TASK_COMPLETED_BY_DATE"];
-    }
+      if (existingData == null || existingData["TASK_COMPLETED_BY_DATE"] == null) {
+        taskMap["TASK_COMPLETED_BY_DATE"] = DateTime.now();
+      } else {
+        taskMap["TASK_COMPLETED_BY_DATE"] = existingData["TASK_COMPLETED_BY_DATE"];
+      }
 
-    if (existingData == null || existingData["COMPLETED_DATE"] == null) {
-      taskMap["COMPLETED_DATE"] = DateTime.now();
-    } else {
-      taskMap["COMPLETED_DATE"] = existingData["COMPLETED_DATE"];
-    }
+      if (existingData == null || existingData["COMPLETED_DATE"] == null) {
+        taskMap["COMPLETED_DATE"] = DateTime.now();
+      } else {
+        taskMap["COMPLETED_DATE"] = existingData["COMPLETED_DATE"];
+      }
 
-    if (existingData == null || existingData["COMPLETED_DATE_MILLI"] == null) {
-      taskMap["COMPLETED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
-    } else {
-      taskMap["COMPLETED_DATE_MILLI"] = existingData["COMPLETED_DATE_MILLI"];
-    }
+      if (existingData == null || existingData["COMPLETED_DATE_MILLI"] == null) {
+        taskMap["COMPLETED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+      } else {
+        taskMap["COMPLETED_DATE_MILLI"] = existingData["COMPLETED_DATE_MILLI"];
+      }
 
-    if (existingData == null || existingData["COMPLETED_BY_ID"] == null || existingData["COMPLETED_BY_ID"].toString().isEmpty) {
-      taskMap["COMPLETED_BY_ID"] = userId ?? "";
-    } else {
-      taskMap["COMPLETED_BY_ID"] = existingData["COMPLETED_BY_ID"];
-    }
+      if (existingData == null || existingData["COMPLETED_BY_ID"] == null || existingData["COMPLETED_BY_ID"].toString().isEmpty) {
+        taskMap["COMPLETED_BY_ID"] = userId ?? "";
+      } else {
+        taskMap["COMPLETED_BY_ID"] = existingData["COMPLETED_BY_ID"];
+      }
 
-    if (existingData == null || existingData["COMPLETED_BY_NAME"] == null || existingData["COMPLETED_BY_NAME"].toString().isEmpty) {
-      taskMap["COMPLETED_BY_NAME"] = userName ?? "";
-    } else {
-      taskMap["COMPLETED_BY_NAME"] = existingData["COMPLETED_BY_NAME"];
-    }
+      if (existingData == null || existingData["COMPLETED_BY_NAME"] == null || existingData["COMPLETED_BY_NAME"].toString().isEmpty) {
+        taskMap["COMPLETED_BY_NAME"] = userName ?? "";
+      } else {
+        taskMap["COMPLETED_BY_NAME"] = existingData["COMPLETED_BY_NAME"];
+      }
 
-    if (existingData == null || existingData["COMPLETED_BY_PHONE"] == null || existingData["COMPLETED_BY_PHONE"].toString().isEmpty) {
-      taskMap["COMPLETED_BY_PHONE"] = phoneNumber ?? "";
-    } else {
-      taskMap["COMPLETED_BY_PHONE"] = existingData["COMPLETED_BY_PHONE"];
-    }
+      if (existingData == null || existingData["COMPLETED_BY_PHONE"] == null || existingData["COMPLETED_BY_PHONE"].toString().isEmpty) {
+        taskMap["COMPLETED_BY_PHONE"] = phoneNumber ?? "";
+      } else {
+        taskMap["COMPLETED_BY_PHONE"] = existingData["COMPLETED_BY_PHONE"];
+      }
 
-    // Update CUSTOMER_LOGS
-    await db
-        .collection("CUSTOMER_LOGS")
-        .doc(taskId)
-        .set(taskMap, SetOptions(merge: true));
-
-    // Check and update CUSTOMER_CARE_LOGS
-    final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
-    if (queryCc.exists) {
+      print("🔍 [DEBUG] Writing to CUSTOMER_LOGS for taskId: $taskId");
       await db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_LOGS")
           .doc(taskId)
           .set(taskMap, SetOptions(merge: true));
+      print("🔍 [DEBUG] Wrote to CUSTOMER_LOGS successfully.");
+
+      final queryCc = await db.collection("CUSTOMER_CARE_LOGS").doc(taskId).get();
+      print("🔍 [DEBUG] CUSTOMER_CARE_LOGS doc exists: ${queryCc.exists}");
+      if (queryCc.exists) {
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(taskId)
+            .set(taskMap, SetOptions(merge: true));
+        print("🔍 [DEBUG] Wrote to CUSTOMER_CARE_LOGS successfully.");
+      }
+
+      final queryCcpt =
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).get();
+      print("🔍 [DEBUG] CUSTOMER_CARE_PENDING_TASKS doc exists: ${queryCcpt.exists}");
+      if (queryCcpt.exists) {
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(taskId)
+            .set(taskMap, SetOptions(merge: true));
+        print("🔍 [DEBUG] Wrote to CUSTOMER_CARE_PENDING_TASKS successfully.");
+      }
+
+      final queryEnq = await db.collection("ENQUIRIES").doc(taskId).get();
+      print("🔍 [DEBUG] ENQUIRIES doc exists: ${queryEnq.exists}");
+      if (queryEnq.exists) {
+        await db
+            .collection("ENQUIRIES")
+            .doc(taskId)
+            .set(taskMap, SetOptions(merge: true));
+        print("🔍 [DEBUG] Wrote to ENQUIRIES successfully.");
+      }
+
+      String newCode = taskId.replaceFirst("CCE", "").replaceFirst("EN", "");
+      String customerId = "CT$newCode";
+
+      final queryCust = await db.collection("CUSTOMERS").doc(customerId).get();
+      print("🔍 [DEBUG] CUSTOMERS (CT) doc exists: ${queryCust.exists}");
+      if (queryCust.exists) {
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerId)
+            .set(taskMap, SetOptions(merge: true));
+        print("🔍 [DEBUG] Wrote to CUSTOMERS (CT) successfully.");
+      }
+
+      final queryCcCust = await db.collection("CUSTOMERS").doc(newCode).get();
+      print("🔍 [DEBUG] CUSTOMERS (newCode) doc exists: ${queryCcCust.exists}");
+      if (queryCcCust.exists) {
+        await db
+            .collection("CUSTOMERS")
+            .doc(newCode)
+            .set(taskMap, SetOptions(merge: true));
+        print("🔍 [DEBUG] Wrote to CUSTOMERS (newCode) successfully.");
+      }
+
+      notifyListeners();
+      print("🔍 [DEBUG] addOtherCallCompletedStatus finished successfully!");
+    } catch (e, stack) {
+      print("❌ [DEBUG ERROR] Exception in addOtherCallCompletedStatus: $e");
+      print(stack);
     }
-
-    // Check and update CUSTOMER_CARE_PENDING_TASKS
-    final queryCcpt =
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskId).get();
-    if (queryCcpt.exists) {
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(taskId)
-          .set(taskMap, SetOptions(merge: true));
-    }
-
-    // Check and update ENQUIRIES
-    final queryEnq = await db.collection("ENQUIRIES").doc(taskId).get();
-    if (queryEnq.exists) {
-      await db
-          .collection("ENQUIRIES")
-          .doc(taskId)
-          .set(taskMap, SetOptions(merge: true));
-    }
-
-    // Check and update CUSTOMERS
-    String newCode = taskId.replaceFirst("CCE", "").replaceFirst("EN", "");
-    String customerId = "CT$newCode";
-
-    final queryCust = await db.collection("CUSTOMERS").doc(customerId).get();
-    if (queryCust.exists) {
-      await db
-          .collection("CUSTOMERS")
-          .doc(customerId)
-          .set(taskMap, SetOptions(merge: true));
-    }
-
-    final queryCcCust = await db.collection("CUSTOMERS").doc(newCode).get();
-    if (queryCcCust.exists) {
-      await db
-          .collection("CUSTOMERS")
-          .doc(newCode)
-          .set(taskMap, SetOptions(merge: true));
-    }
-
-    notifyListeners();
   }
 
   Future<void> updateFiveGallonStvockOld({

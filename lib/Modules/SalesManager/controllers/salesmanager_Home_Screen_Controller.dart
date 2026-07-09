@@ -1284,6 +1284,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       HashMap<String, Object> phoneMap = HashMap();
       if (callType == "SHIFT_LOCATION") {
         taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
+        taskMap["ROUTE"] = selectedRouteName ?? "";
+        taskMap["ROUTE_ID"] = selectedRouteId ?? "";
+        taskMap["ROUTE_NUMBER"] = selectedRouteName ?? "";
         taskMap["SHIFTED_ROUTE"] = selectedRouteName ?? "";
         taskMap["SHIFTED_ROUTE_ID"] = selectedRouteId ?? "";
         taskMap["SHIFTED_STATUS"] = 'ASSIGNED';
@@ -1305,6 +1308,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         if (taskAssignedBySm == "Route") {
           taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
           taskMap["ASSIGNED_ROUTE_ID"] = selectedRouteId ?? "";
+          taskMap["ROUTE"] = selectedRouteName ?? "";
+          taskMap["ROUTE_ID"] = selectedRouteId ?? "";
+          taskMap["ROUTE_NUMBER"] = selectedRouteName ?? "";
           taskMap["ASSIGNED_STAFF_ID"] = [];
           taskMap["ASSIGNED_STAFF_NAME"] = [];
           taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
