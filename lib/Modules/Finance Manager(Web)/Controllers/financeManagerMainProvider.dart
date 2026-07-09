@@ -7937,7 +7937,7 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   /// backend function
 
 
-  Future<void> fetchTotalProductsFromTotalSalesForBM(DateTime firstDate, DateTime endDate, String regionId) async {
+  Future<void>fetchTotalProductsFromTotalSalesForBM(DateTime firstDate, DateTime endDate, String regionId) async {
     try {
       totalSalesProductsHistory.clear();
       totalVatAmount = 0.0;
@@ -13093,29 +13093,65 @@ print("clikedroute,,,,,,,,,,,,,,,,");
 
   /// fetch coupons
   List<SalesReportModelForSe>couponReportList=[];
+  // fetchCouponSales(DateTime startDate, DateTime endDate,) async {
+  //   final snapshot = await db.collection("BILLS")
+  //       .where("STATUS", isEqualTo: "COMPLETED")
+  //       .where("COUPON", isGreaterThan: 0)
+  //       .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //       .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //       .get();
+  //
+  //   couponReportList.clear(); // clear old data
+  //
+  //
+  //   if (snapshot.docs.isNotEmpty) {
+  //     for (var element in snapshot.docs) {
+  //       Map<String, dynamic> map = element.data();
+  //       couponReportList.add(SalesReportModelForSe.fromMap(map));
+  //     }
+  //     notifyListeners();
+  //     print("ekjfewdlks");
+  //   } else {
+  //     print("No coupons found in this range.");
+  //   }
+  //
+  // }
+
+/// backend fucntion
   fetchCouponSales(DateTime startDate, DateTime endDate,) async {
-    final snapshot = await db.collection("BILLS")
-        .where("STATUS", isEqualTo: "COMPLETED")
-        .where("COUPON", isGreaterThan: 0)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .get();
-
-    couponReportList.clear(); // clear old data
-
-
-    if (snapshot.docs.isNotEmpty) {
-      for (var element in snapshot.docs) {
-        Map<String, dynamic> map = element.data();
-        couponReportList.add(SalesReportModelForSe.fromMap(map));
-      }
+    try {
+      couponReportList.clear();
       notifyListeners();
-      print("ekjfewdlks");
-    } else {
-      print("No coupons found in this range.");
-    }
 
+      final startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+
+      final url = Uri.parse("$backendUrl/api/general-manager/coupon-sales?startDate=$startStr&endDate=$endStr");
+      
+      print("Fetching global coupon sales from Node API: $url");
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final data = jsonResponse['data'] ?? {};
+          final list = data['couponReportList'] as List? ?? [];
+          couponReportList = List<SalesReportModelForSe>.from(
+            list.map((e) => SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e)))
+          );
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to fetch coupon sales');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error fetching global coupon sales: $e");
+    }
   }
+
   fetchCouponSalesBook(DateTime startDate, DateTime endDate,) async {
     final snapshot = await db.collection("BILLS")
         .where("STATUS", isEqualTo: "COMPLETED")

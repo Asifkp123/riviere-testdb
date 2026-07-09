@@ -883,38 +883,28 @@ class AmountCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-
-          Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Text(
-                  title,
-                  style: TextStyle(fontSize: 16, color: grey5454, fontWeight: wt400),
-                  maxLines: 1,
-                ),
-              ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Text(
+              title,
+              style: TextStyle(fontSize: 16, color: grey5454, fontWeight: wt400),
+              maxLines: 1,
             ),
           ),
 
           const SizedBox(height: 4),
 
-
-          Expanded(
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  amount,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: black0000,
-                  ),
-                  maxLines: 1,
-                ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amount,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: black0000,
               ),
+              maxLines: 1,
             ),
           ),
         ],
