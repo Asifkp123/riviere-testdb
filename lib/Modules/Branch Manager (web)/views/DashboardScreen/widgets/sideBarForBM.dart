@@ -10,7 +10,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-const String branchManagerVersion = "3";
+const String branchManagerVersion = "4";
 
 class SidebarForBM extends StatefulWidget {
   @override

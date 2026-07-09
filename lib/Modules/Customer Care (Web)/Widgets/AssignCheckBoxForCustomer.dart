@@ -66,6 +66,17 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                 value: provider.jobRollsList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
+                  if (newValue == true &&
+                      provider.jobRollsList[index].jobRollName == 'Route' &&
+                      from == 'newcustomer' &&
+                      provider.routeController.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Please select a route first."),
+                      ),
+                    );
+                    return;
+                  }
                   bool loaderShown = false;
                   try {
                     provider.selectedAgents.clear();

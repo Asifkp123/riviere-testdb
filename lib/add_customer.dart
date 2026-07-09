@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:fl_country_code_picker/fl_country_code_picker.dart';
 
 class MobileNumberProvider extends ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
@@ -14,8 +15,123 @@ class MobileNumberProvider extends ChangeNotifier {
   bool mobilenumer2 = false;
   bool mobilenumer3 = false;
   bool mobilenumer4 = false;
+
+  CountryCode _inputCountryCode = const CountryCode(
+    name: 'United Arab Emirates',
+    code: 'AE',
+    dialCode: '+971',
+  );
+
+  CountryCode _whatsappCountryCode = const CountryCode(
+    name: 'United Arab Emirates',
+    code: 'AE',
+    dialCode: '+971',
+  );
+
+  CountryCode get inputCountryCode => _inputCountryCode;
+  CountryCode get whatsappCountryCode => _whatsappCountryCode;
+
+  CountryCode get primaryCountryCode {
+    if (_mobileNumbers.isNotEmpty) {
+      return getCountryCodeFromNumber(_mobileNumbers[0]);
+    }
+    return _inputCountryCode;
+  }
+
+  void setInputCountryCode(CountryCode code) {
+    _inputCountryCode = code;
+    notifyListeners();
+  }
+
+  void setPrimaryCountryCode(CountryCode code) {
+    if (_mobileNumbers.isEmpty) {
+      _inputCountryCode = code;
+    } else {
+      changeCountryCode(0, code);
+    }
+    notifyListeners();
+  }
+
+  void changeCountryCode(int index, CountryCode code) {
+    if (index >= 0 && index < _mobileNumbers.length) {
+      String oldDialCode = getCountryCodeFromNumber(_mobileNumbers[index]).dialCode;
+      String localPart = formatToShow(_mobileNumbers[index], oldDialCode);
+      _mobileNumbers[index] = formatToSave(localPart, code.dialCode);
+      
+      if (index == 0 && _isPrimaryWhatsapp) {
+        _whatsappCountryCode = code;
+        _manualWhatsappNumber = _mobileNumbers[0];
+      }
+      
+      switch (index) {
+        case 0:
+          mobile1Controller.text = localPart;
+          break;
+        case 1:
+          mobile2Controller.text = localPart;
+          break;
+        case 2:
+          mobile3Controller.text = localPart;
+          break;
+      }
+      notifyListeners();
+    }
+  }
+
+  void setWhatsappCountryCode(CountryCode code) {
+    _whatsappCountryCode = code;
+    if (_manualWhatsappNumber != null && _manualWhatsappNumber!.isNotEmpty) {
+      String localPart = formatToShow(_manualWhatsappNumber!, code.dialCode);
+      _manualWhatsappNumber = formatToSave(localPart, code.dialCode);
+    }
+    notifyListeners();
+  }
+
+  String formatToSave(String number, String dialCode) {
+    if (number.isEmpty) return '';
+    String cleaned = number.replaceAll(RegExp(r'\D'), '');
+    String rawDial = dialCode.replaceAll('+', '');
+    if (cleaned.startsWith(rawDial)) {
+      return '+' + cleaned;
+    } else {
+      return dialCode + cleaned;
+    }
+  }
+
+  String formatToShow(String number, String dialCode) {
+    if (number.isEmpty) return '';
+    String rawDial = dialCode.replaceAll('+', '');
+    if (number.startsWith(dialCode)) {
+      return number.substring(dialCode.length);
+    } else if (number.startsWith('+$rawDial')) {
+      return number.substring(('+$rawDial').length);
+    } else if (number.startsWith(rawDial)) {
+      return number.substring(rawDial.length);
+    }
+    return number;
+  }
+
+  CountryCode getCountryCodeFromNumber(String number) {
+    if (number.startsWith('+')) {
+      for (var element in codes) {
+        String dialCode = element['dial_code'] ?? '';
+        if (dialCode.isNotEmpty && number.startsWith(dialCode)) {
+          return CountryCode(
+            name: element['name'] ?? '',
+            code: element['code'] ?? '',
+            dialCode: dialCode,
+          );
+        }
+      }
+    }
+    return const CountryCode(
+      name: 'United Arab Emirates',
+      code: 'AE',
+      dialCode: '+971',
+    );
+  }
+
   List<String> get mobileNumbers => List.unmodifiable(_mobileNumbers);
-  // List<String> _mobileNumbers =[];
   void addMobileNumberOnlyOne(String number) {
     if (_mobileNumbers.isEmpty) {
       _mobileNumbers.add(number); // first time -> add
@@ -81,26 +197,33 @@ class MobileNumberProvider extends ChangeNotifier {
         number.isNotEmpty &&
         !_mobileNumbers.contains(number) &&
         _mobileNumbers.length < 4) {
-      _mobileNumbers.add(number);
+      String finalNumber = formatToSave(number, _inputCountryCode.dialCode);
+      _mobileNumbers.add(finalNumber);
       _showSecondaryInput = false;
 
+      String localToShow = formatToShow(finalNumber, _inputCountryCode.dialCode);
       switch (_mobileNumbers.length) {
         case 1:
           mobilenumer1 = true;
-          mobile1Controller.text = number;
+          mobile1Controller.text = localToShow;
           break;
         case 2:
           mobilenumer2 = true;
-          mobile2Controller.text = number;
+          mobile2Controller.text = localToShow;
           break;
         case 3:
           mobilenumer3 = true;
-          mobile3Controller.text = number;
+          mobile3Controller.text = localToShow;
           break;
         case 4:
           mobilenumer4 = true;
           break;
       }
+      _inputCountryCode = const CountryCode(
+        name: 'United Arab Emirates',
+        code: 'AE',
+        dialCode: '+971',
+      );
       notifyListeners();
     }
   }
@@ -148,6 +271,7 @@ class MobileNumberProvider extends ChangeNotifier {
     _isPrimaryWhatsapp = true;
     _selectedIndex = null; // clear secondary selection
     _lastSelectedWhatsappNumber = primaryNumber;
+    _whatsappCountryCode = primaryCountryCode; // copy country code
     notifyListeners();
   }
 
@@ -204,14 +328,14 @@ class MobileNumberProvider extends ChangeNotifier {
         number.isNotEmpty) {
       // ✅ <= 13
       _selectedWhatsAppIndexes.clear();
-      _manualWhatsappNumber = number;
+      _manualWhatsappNumber = formatToSave(number, _whatsappCountryCode.dialCode);
       _lastSelectedWhatsappNumber = null;
       notifyListeners();
     }
   }
 
   setSingleWhatsappNo(String number) {
-    _manualWhatsappNumber = number;
+    _manualWhatsappNumber = formatToSave(number, _whatsappCountryCode.dialCode);
     notifyListeners();
   }
 
@@ -243,33 +367,25 @@ class MobileNumberProvider extends ChangeNotifier {
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;
     _selectedIndex = null;
+    _inputCountryCode = const CountryCode(
+      name: 'United Arab Emirates',
+      code: 'AE',
+      dialCode: '+971',
+    );
+    _whatsappCountryCode = const CountryCode(
+      name: 'United Arab Emirates',
+      code: 'AE',
+      dialCode: '+971',
+    );
     notifyListeners();
   }
 
-  // void changeMobileNumber(String index, String number){
-  //   switch(index){
-  //     case '0' : _mobileNumbers[0] == number;
-  //     break;
-  //     case '1' : _mobileNumbers[1] == number;
-  //     break;
-  //     case '2' : _mobileNumbers[2] == number;
-  //     break;
-  //   }
-  //   notifyListeners();
-  // }
-
   void changeMobileNumber(String index, String number) {
-    switch (index) {
-      case '0':
-        _mobileNumbers[0] = number;
-        break; // ✅ = not ==
-      case '1':
-        _mobileNumbers[1] = number;
-        break;
-      case '2':
-        _mobileNumbers[2] = number;
-        break;
+    int idx = int.tryParse(index) ?? -1;
+    if (idx >= 0 && idx < _mobileNumbers.length) {
+      String dialCode = getCountryCodeFromNumber(_mobileNumbers[idx]).dialCode;
+      _mobileNumbers[idx] = formatToSave(number, dialCode);
+      notifyListeners();
     }
-    notifyListeners();
   }
 }

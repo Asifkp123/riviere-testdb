@@ -16469,7 +16469,9 @@ print("routeForStockCalculation");
       }
     }
 
-    ticketPendingTasks = tempMap.values.toList();
+    ticketPendingTasks = tempMap.values
+        .where((task) => task.isCompleted != true)
+        .toList();
     ticketPendingTasks.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     notifyListeners();
   }
@@ -16680,8 +16682,60 @@ print("routeForStockCalculation");
           .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
+      final q1Completed = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+            "TICKET",
+            "SHIFT_LOCATION",
+            "OTHERCALL",
+            "PRODUCT RETURN",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
+            "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
+          ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final q2Completed = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+            "TICKET",
+            "SHIFT_LOCATION",
+            "OTHERCALL",
+            "PRODUCT RETURN",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
+            "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
+          ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
       fetchedDocs.addAll(q1.docs);
       for (var doc in q2.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in q1Completed.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in q2Completed.docs) {
         if (!fetchedDocs.any((d) => d.id == doc.id)) {
           fetchedDocs.add(doc);
         }
@@ -16739,8 +16793,70 @@ print("routeForStockCalculation");
           .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 
+      final q1Completed = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+            "TICKET",
+            "SHIFT_LOCATION",
+            "OTHERCALL",
+            "PRODUCT RETURN",
+            "Replacement",
+            "LostAdjustment",
+            "CancelAgreement",
+            "LostAgreement",
+            "TICKET",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
+            "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
+          ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("COMPLETED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("COMPLETED_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      final q2Completed = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+            "TICKET",
+            "SHIFT_LOCATION",
+            "OTHERCALL",
+            "PRODUCT RETURN",
+            "Replacement",
+            "LostAdjustment",
+            "CancelAgreement",
+            "LostAgreement",
+            "TICKET",
+            "NEW CUSTOMER",
+            "NEW_CONNECTION",
+            "ENQUIRY",
+            "Other",
+            "EXISTING CUSTOMER",
+            "EXISTING_CUSTOMER"
+          ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+          .where("IS__TASK_COMPLETED", isEqualTo: true)
+          .where("TASK_COMPLETED_BY_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("TASK_COMPLETED_BY_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
       fetchedDocs.addAll(q1.docs);
       for (var doc in q2.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in q1Completed.docs) {
+        if (!fetchedDocs.any((d) => d.id == doc.id)) {
+          fetchedDocs.add(doc);
+        }
+      }
+      for (var doc in q2Completed.docs) {
         if (!fetchedDocs.any((d) => d.id == doc.id)) {
           fetchedDocs.add(doc);
         }

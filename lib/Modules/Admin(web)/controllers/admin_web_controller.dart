@@ -3521,6 +3521,11 @@ class AdminProviderTwo with ChangeNotifier {
     notifyListeners(); // Notify listeners about the change
   }
 
+  void markAsLoggedOut() {
+    allProducts.clear();
+    notifyListeners();
+  }
+
   DateTime? _followUpDate;
   DateTime? _selectedMonth;
   DateTime? _selectedWeek;
@@ -4446,6 +4451,7 @@ class AdminProviderTwo with ChangeNotifier {
   //   }
   // }
   Future<void> getAllProductsForCurrentReport() async {
+    if (allProducts.isNotEmpty) return;
     try {
       allProducts.clear();
 

@@ -21,7 +21,7 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
 
-    AdminProvider mainPro = AdminProvider();
+    final mainPro = Provider.of<AdminProvider>(context, listen: false);
     return Scaffold(
         backgroundColor: whiteFFFF,
         body: Padding(

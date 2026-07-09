@@ -484,69 +484,19 @@ class ReportsProvider with ChangeNotifier {
     try {
       debugPrint(
           "🔍 Algolia returned 0 hits or failed. Querying Firestore SHORTAGE_OR_EXCESS directly...");
-      final querySnapshot =
-      await db.collection("SHORTAGE_OR_EXCESS").limit(1000).get();
-
-      List<MissingAdjustmentModel> rawList = [];
-      List<String> shortageIds = [];
-      final queryLower = queryText.toLowerCase();
-
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data();
-
-        if (data['OTHER_PRODUCTS'] == null) continue;
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is Map && otherProducts.isEmpty) continue;
-        if (otherProducts is List && otherProducts.isEmpty) continue;
-
-        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
-          if (data['REGION_NAME'] != regionQuery) continue;
-        }
-        if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
-          if (data['ROUTE_NUMBER'] != routeQuery) continue;
-        }
-        if (staff != null && staff != "Staff Name" && staff.isNotEmpty) {
-          if (data['ADDED_BY_NAME'] != staff) continue;
-        }
-        if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
-          if (data['ADDED_BY_TYPE'] != staffType) continue;
-        }
-        if (status != null && status.trim().isNotEmpty) {
-          if ((data['APPROVAL_STATUS'] ?? '').toString() != status) continue;
-        }
-
-        final rawDate = data['ADDED_DATE'];
-        DateTime? addedDate;
-        if (rawDate is Timestamp) {
-          addedDate = rawDate.toDate();
-        } else if (rawDate is int) {
-          addedDate = DateTime.fromMillisecondsSinceEpoch(rawDate);
-        } else if (rawDate is String) {
-          addedDate = DateTime.tryParse(rawDate);
-        }
-        if (fromDate != null && toDate != null) {
-          if (addedDate == null) continue;
-          if (addedDate.isBefore(fromDate) || addedDate.isAfter(toDate)) continue;
-        }
-
-        if (!_missingAdjustmentMatchesLeftoverFilters(
-          data,
-          approvalStatus: approvalStatus,
-          productCategory: productCategory,
-          quantity: quantity,
-        )) continue;
-
-        // NOTE: verify these field names against MissingAdjustmentModel.
-        final nameMatch = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().contains(queryLower);
-        final idMatch = (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().contains(queryLower);
-        final phoneMatch = (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().contains(queryLower);
-        if (!nameMatch && !idMatch && !phoneMatch) continue;
-
-        rawList.add(MissingAdjustmentModel.fromMap(data));
-        shortageIds.add((data['ID'] ?? doc.id).toString());
-      }
-
-      return _groupAndPaginateMissingAdjustments(rawList, shortageIds, page);
+      return _searchMissingAdjustmentsFirestore(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        productCategory: productCategory,
+        quantity: quantity,
+        staff: staff,
+        staffType: staffType,
+        status: status,
+        approvalStatus: approvalStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
     } catch (e, st) {
       debugPrint("❌ Firestore fallback search error (MissingAdjustments): $e\n$st");
       return [];
@@ -845,7 +795,132 @@ class ReportsProvider with ChangeNotifier {
     couponCustomerCurrentPageIndex = 0;
     notifyListeners();
   }
+// ---------------- SHARED HELPERS ----------------
 
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _couponCustomerPageCursors = {};
+  String _lastCouponCustomerFilterSignature = '';
+
+  String _buildCouponCustomerFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? couponNameQuery,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      customerCategoryQuery,
+      serviceDayQuery,
+      staffType,
+      customerName,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      couponNameQuery,
+    ].join('|');
+  }
+
+  bool _hasAnyCouponCustomerFilter({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? couponNameQuery,
+  }) {
+    return [
+      (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All")
+          ? regionQuery
+          : null,
+      (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All")
+          ? routeQuery
+          : null,
+      (customerCategoryQuery != null &&
+          customerCategoryQuery.isNotEmpty &&
+          customerCategoryQuery != "Customer Type" &&
+          customerCategoryQuery != "All")
+          ? customerCategoryQuery
+          : null,
+      (serviceDayQuery != null &&
+          serviceDayQuery.isNotEmpty &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All")
+          ? serviceDayQuery
+          : null,
+      (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All")
+          ? staffType
+          : null,
+      (customerName != null && customerName.isNotEmpty) ? customerName : null,
+      fromDate,
+      toDate,
+      (couponNameQuery != null && couponNameQuery != "Coupon Name" && couponNameQuery.isNotEmpty)
+          ? couponNameQuery
+          : null,
+    ].any((e) => e != null);
+  }
+
+  /// Expands a single BILLS document's COUPON_DATA array into individual
+  /// CouponCustomersModel entries, applying the in-memory coupon-name filter.
+  List<CouponCustomersModel> _expandBillDocToCouponModels(
+      Map<String, dynamic> mapped,
+      String? couponNameQuery,
+      ) {
+    final List<CouponCustomersModel> result = [];
+    if (mapped['COUPON_DATA'] != null && mapped['COUPON_DATA'].isNotEmpty) {
+      final models = CouponCustomersModel.fromMap(mapped);
+      for (var model in models) {
+        if (couponNameQuery != null && couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+          if (model.couponName.trim().toLowerCase() != couponNameQuery.trim().toLowerCase()) {
+            continue;
+          }
+        }
+        result.add(model);
+      }
+    }
+    return result;
+  }
+
+  /// Sorts by addedDate desc, groups by customer to set isFirstForCustomer /
+  /// totalCouponBooks / serialNo, matching original in-memory logic.
+  List<CouponCustomersModel> _finalizeCouponCustomerList(
+      List<CouponCustomersModel> rawList,
+      int page,
+      ) {
+    rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+
+    Map<String, List<CouponCustomersModel>> grouped = {};
+    for (var model in rawList) {
+      grouped.putIfAbsent(model.customerId, () => []).add(model);
+    }
+
+    List<CouponCustomersModel> finalList = [];
+    int startingSerialNo = page * couponCustomerPageSize + 1;
+
+    grouped.forEach((customerId, coupons) {
+      final int totalCoupons = coupons.length;
+      for (int i = 0; i < coupons.length; i++) {
+        final model = coupons[i];
+        model.serialNo = startingSerialNo;
+        model.isFirstForCustomer = i == 0;
+        model.totalCouponBooks = i == 0 ? totalCoupons : 0;
+        finalList.add(model);
+      }
+      startingSerialNo++;
+    });
+
+    return finalList;
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<CouponCustomersModel>> searchCouponCustomers({
     required int page,
     String? queryText,
@@ -858,68 +933,89 @@ class ReportsProvider with ChangeNotifier {
     String? staffType,
     String? customerName,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchCouponCustomersWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
+        page: page,
+      );
+    }
+
+    return _searchCouponCustomersFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<CouponCustomersModel>> _searchCouponCustomersWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
+  }) async {
     try {
       final couponNameQuery = selectedCouponNameCustomerReport;
       List<String> filtersList = [];
 
-      // Region filter
-      if (regionQuery != null &&
-          regionQuery.isNotEmpty &&
-          regionQuery != "Region" &&
-          regionQuery != "All") {
+      if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
         filtersList.add('REGION:"$regionQuery"');
       }
-
-      // Route filter
-      if (routeQuery != null &&
-          routeQuery.isNotEmpty &&
-          routeQuery != "Route" &&
-          routeQuery != "All") {
+      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
         filtersList.add('ROUTE_NUMBER:"$routeQuery"');
       }
-
-      // Customer category filter
       if (customerCategoryQuery != null &&
           customerCategoryQuery.isNotEmpty &&
           customerCategoryQuery != "Customer Type" &&
           customerCategoryQuery != "All") {
         filtersList.add('CUSTOMER_CATEGORY:"$customerCategoryQuery"');
       }
-
-      // Delivery day filter
       if (serviceDayQuery != null &&
           serviceDayQuery.isNotEmpty &&
           serviceDayQuery != "Service Day" &&
           serviceDayQuery != "All") {
         filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
       }
-
-      // Staff Type filter
-      if (staffType != null &&
-          staffType.isNotEmpty &&
-          staffType != "Staff Type" &&
-          staffType != "All") {
+      if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
         filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
       }
-
-      // Customer Name filter
-      if (customerName != null &&
-          customerName.isNotEmpty) {
+      if (customerName != null && customerName.isNotEmpty) {
         filtersList.add('CUSTOMER_NAME:"$customerName"');
       }
-
-      // Date range filter
       if (fromDate != null && toDate != null) {
         final fromMs = fromDate.millisecondsSinceEpoch;
         final toMs = toDate.millisecondsSinceEpoch;
-        filtersList.add(
-            'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+        filtersList.add('ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
       }
-// Apply in-memory coupon name filter if set
       if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
         filtersList.add('COUPON_NAMES:"$couponNameQuery"');
       }
-      // Ensure we only retrieve completed bills that have coupon data
       filtersList.add('STATUS:"COMPLETED"');
       filtersList.add('COUPON_COUNT > 0');
 
@@ -928,78 +1024,401 @@ class ReportsProvider with ChangeNotifier {
 
       final searchParams = SearchForHits(
         indexName: 'bills filter',
-        query: queryText ?? "",
+        query: queryText.trim(),
         hitsPerPage: couponCustomerPageSize,
         page: page,
         filters: filters,
       );
 
       final response = await _couponCustomerClient.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams],
-        ),
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      // Extract totals from Algolia response
-      couponCustomerDocCount = result['nbHits'] ?? hits.length;
-      couponCustomerTotalPages = result['nbPages'] ?? 1;
+      if (hits.isNotEmpty) {
+        couponCustomerDocCount = result['nbHits'] ?? hits.length;
+        couponCustomerTotalPages = result['nbPages'] ?? 1;
+        couponCustomerCurrentPageIndex = result['page'] ?? 0;
 
-      List<CouponCustomersModel> rawList = [];
-      for (var hit in hits) {
-        final mapped = Map<String, dynamic>.from(hit as Map);
-        if (mapped['COUPON_DATA'] != null && mapped['COUPON_DATA'].isNotEmpty) {
-          final models = CouponCustomersModel.fromMap(mapped);
-          for (var model in models) {
-            // Apply in-memory coupon name filter if set
-            if (couponNameQuery != 'Coupon Name' &&
-                couponNameQuery.isNotEmpty) {
-              if (model.couponName.trim().toLowerCase() !=
-                  couponNameQuery.trim().toLowerCase()) {
-                continue;
-              }
-            }
-            rawList.add(model);
-          }
+        List<CouponCustomersModel> rawList = [];
+        for (var hit in hits) {
+          final mapped = Map<String, dynamic>.from(hit as Map);
+          rawList.addAll(_expandBillDocToCouponModels(mapped, couponNameQuery));
         }
+
+        return _finalizeCouponCustomerList(rawList, page);
       }
-
-      // Sort by addedDate descending
-      rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
-
-      // Group by customer to set display helpers (isFirstForCustomer, totalCouponBooks, serialNo)
-      Map<String, List<CouponCustomersModel>> grouped = {};
-      for (var model in rawList) {
-        grouped.putIfAbsent(model.customerId, () => []).add(model);
-      }
-
-      List<CouponCustomersModel> finalList = [];
-      int startingSerialNo = page * couponCustomerPageSize + 1;
-
-      grouped.forEach((customerId, coupons) {
-        final int totalCoupons = coupons.length;
-        for (int i = 0; i < coupons.length; i++) {
-          final model = coupons[i];
-          model.serialNo = startingSerialNo;
-          model.isFirstForCustomer = i == 0;
-          if (i == 0) {
-            model.totalCouponBooks = totalCoupons;
-          } else {
-            model.totalCouponBooks = 0;
-          }
-          finalList.add(model);
-        }
-        startingSerialNo++;
-      });
-
-      return finalList;
     } catch (e, st) {
-      debugPrint("❌ Error in searchCouponCustomers: $e\n$st");
+      debugPrint("❌ Algolia coupon customers search error: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
+    // (structured filters + cursor pagination). queryText is intentionally
+    // dropped: Algolia already tried the text search and came up empty.
+    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchCouponCustomersFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against BILLS. STATUS + COUPON_COUNT are always
+// applied as mandatory filters (mirrors CALL_TYPE whereIn in complaints).
+// ==================================================================
+  Query<Map<String, dynamic>> _buildCouponCustomerBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
+
+    ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
+    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+
+    if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "Region" && regionQuery != "All") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "All") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (customerCategoryQuery != null &&
+        customerCategoryQuery.isNotEmpty &&
+        customerCategoryQuery != "Customer Type" &&
+        customerCategoryQuery != "All") {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerCategoryQuery);
+    }
+    if (serviceDayQuery != null &&
+        serviceDayQuery.isNotEmpty &&
+        serviceDayQuery != "Service Day" &&
+        serviceDayQuery != "All") {
+      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerName != null && customerName.isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+    }
+
+    final couponNameQuery = selectedCouponNameCustomerReport;
+    if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+      ref = ref.where('COUPON_NAMES', arrayContains: couponNameQuery);
+    }
+
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  Future<List<CouponCustomersModel>> _searchCouponCustomersFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategoryQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
+  }) async {
+    final couponNameQuery = selectedCouponNameCustomerReport;
+
+    // Preserve original behavior: no active filter -> skip entirely.
+    final hasFilters = _hasAnyCouponCustomerFilter(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      staffType: staffType,
+      customerName: customerName,
+      fromDate: fromDate,
+      toDate: toDate,
+      couponNameQuery: couponNameQuery,
+    );
+    if (!hasFilters) {
+      debugPrint("⚠️ No filters and no queryText — skipping CouponCustomer Firestore request.");
+      return [];
+    }
+
+    try {
+      debugPrint("🔍 Firestore BILLS (coupon customers) with cursor pagination...");
+
+      final finalHitsPerPage = couponCustomerPageSize;
+
+      final signature = _buildCouponCustomerFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+        couponNameQuery: couponNameQuery,
+      );
+
+      if (signature != _lastCouponCustomerFilterSignature) {
+        _couponCustomerPageCursors.clear();
+        _lastCouponCustomerFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page-1; p >= 0; p--) {
+        if (_couponCustomerPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _couponCustomerPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildCouponCustomerBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerCategoryQuery: customerCategoryQuery,
+          serviceDayQuery: serviceDayQuery,
+          staffType: staffType,
+          customerName: customerName,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _couponCustomerPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      couponCustomerCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Coupon Customer page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildCouponCustomerBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategoryQuery: customerCategoryQuery,
+        serviceDayQuery: serviceDayQuery,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      couponCustomerDocCount = countSnapshot.count ?? 0;
+      couponCustomerTotalPages = (couponCustomerDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      // Expand each bill doc's COUPON_DATA array, apply in-memory coupon-name
+      // filter, then sort + group for serialNo / isFirstForCustomer / totalCouponBooks.
+      List<CouponCustomersModel> rawList = [];
+      for (var doc in targetPageDocs) {
+        rawList.addAll(_expandBillDocToCouponModels(doc.data(), couponNameQuery));
+      }
+
+      return _finalizeCouponCustomerList(rawList, page);
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (CouponCustomers): $e\n$st");
       return [];
     }
   }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetCouponCustomerPaginationCursors() {
+    _couponCustomerPageCursors.clear();
+    _lastCouponCustomerFilterSignature = '';
+    couponCustomerCurrentPageIndex = 0;
+  }
+//   Future<List<CouponCustomersModel>> searchCouponCustomers({
+//     required int page,
+//     String? queryText,
+//     String? regionQuery,
+//     String? routeQuery,
+//     String? customerCategoryQuery,
+//     String? serviceDayQuery,
+//     DateTime? fromDate,
+//     DateTime? toDate,
+//     String? staffType,
+//     String? customerName,
+//   }) async {
+//     try {
+//       final couponNameQuery = selectedCouponNameCustomerReport;
+//       List<String> filtersList = [];
+//
+//       // Region filter
+//       if (regionQuery != null &&
+//           regionQuery.isNotEmpty &&
+//           regionQuery != "Region" &&
+//           regionQuery != "All") {
+//         filtersList.add('REGION:"$regionQuery"');
+//       }
+//
+//       // Route filter
+//       if (routeQuery != null &&
+//           routeQuery.isNotEmpty &&
+//           routeQuery != "Route" &&
+//           routeQuery != "All") {
+//         filtersList.add('ROUTE_NUMBER:"$routeQuery"');
+//       }
+//
+//       // Customer category filter
+//       if (customerCategoryQuery != null &&
+//           customerCategoryQuery.isNotEmpty &&
+//           customerCategoryQuery != "Customer Type" &&
+//           customerCategoryQuery != "All") {
+//         filtersList.add('CUSTOMER_CATEGORY:"$customerCategoryQuery"');
+//       }
+//
+//       // Delivery day filter
+//       if (serviceDayQuery != null &&
+//           serviceDayQuery.isNotEmpty &&
+//           serviceDayQuery != "Service Day" &&
+//           serviceDayQuery != "All") {
+//         filtersList.add('DELIVERY_DAY:"$serviceDayQuery"');
+//       }
+//
+//       // Staff Type filter
+//       if (staffType != null &&
+//           staffType.isNotEmpty &&
+//           staffType != "Staff Type" &&
+//           staffType != "All") {
+//         filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+//       }
+//
+//       // Customer Name filter
+//       if (customerName != null &&
+//           customerName.isNotEmpty) {
+//         filtersList.add('CUSTOMER_NAME:"$customerName"');
+//       }
+//
+//       // Date range filter
+//       if (fromDate != null && toDate != null) {
+//         final fromMs = fromDate.millisecondsSinceEpoch;
+//         final toMs = toDate.millisecondsSinceEpoch;
+//         filtersList.add(
+//             'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+//       }
+// // Apply in-memory coupon name filter if set
+//       if (couponNameQuery != 'Coupon Name' && couponNameQuery.isNotEmpty) {
+//         filtersList.add('COUPON_NAMES:"$couponNameQuery"');
+//       }
+//       // Ensure we only retrieve completed bills that have coupon data
+//       filtersList.add('STATUS:"COMPLETED"');
+//       filtersList.add('COUPON_COUNT > 0');
+//
+//       final filters = filtersList.join(' AND ');
+//       debugPrint("📌 UI Algolia Filters: $filters, Page: $page");
+//
+//       final searchParams = SearchForHits(
+//         indexName: 'bills filter',
+//         query: queryText ?? "",
+//         hitsPerPage: couponCustomerPageSize,
+//         page: page,
+//         filters: filters,
+//       );
+//
+//       final response = await _couponCustomerClient.search(
+//         searchMethodParams: SearchMethodParams(
+//           requests: [searchParams],
+//         ),
+//       );
+//
+//       final result = response.results.first;
+//       final hits = result['hits'] as List;
+//
+//       // Extract totals from Algolia response
+//       couponCustomerDocCount = result['nbHits'] ?? hits.length;
+//       couponCustomerTotalPages = result['nbPages'] ?? 1;
+//
+//       List<CouponCustomersModel> rawList = [];
+//       for (var hit in hits) {
+//         final mapped = Map<String, dynamic>.from(hit as Map);
+//         if (mapped['COUPON_DATA'] != null && mapped['COUPON_DATA'].isNotEmpty) {
+//           final models = CouponCustomersModel.fromMap(mapped);
+//           for (var model in models) {
+//             // Apply in-memory coupon name filter if set
+//             if (couponNameQuery != 'Coupon Name' &&
+//                 couponNameQuery.isNotEmpty) {
+//               if (model.couponName.trim().toLowerCase() !=
+//                   couponNameQuery.trim().toLowerCase()) {
+//                 continue;
+//               }
+//             }
+//             rawList.add(model);
+//           }
+//         }
+//       }
+//
+//       // Sort by addedDate descending
+//       rawList.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+//
+//       // Group by customer to set display helpers (isFirstForCustomer, totalCouponBooks, serialNo)
+//       Map<String, List<CouponCustomersModel>> grouped = {};
+//       for (var model in rawList) {
+//         grouped.putIfAbsent(model.customerId, () => []).add(model);
+//       }
+//
+//       List<CouponCustomersModel> finalList = [];
+//       int startingSerialNo = page * couponCustomerPageSize + 1;
+//
+//       grouped.forEach((customerId, coupons) {
+//         final int totalCoupons = coupons.length;
+//         for (int i = 0; i < coupons.length; i++) {
+//           final model = coupons[i];
+//           model.serialNo = startingSerialNo;
+//           model.isFirstForCustomer = i == 0;
+//           if (i == 0) {
+//             model.totalCouponBooks = totalCoupons;
+//           } else {
+//             model.totalCouponBooks = 0;
+//           }
+//           finalList.add(model);
+//         }
+//         startingSerialNo++;
+//       });
+//
+//       return finalList;
+//     } catch (e, st) {
+//       debugPrint("❌ Error in searchCouponCustomers: $e\n$st");
+//       return [];
+//     }
+//   }
 
   bool hasCouponCustomerActiveFilters({
     String? queryText,
@@ -2470,91 +2889,18 @@ class ReportsProvider with ChangeNotifier {
     try {
       debugPrint(
           "🔍 Algolia returned 0 usable hits or failed. Querying Firestore CUSTOMER_CARE_LOGS directly...");
-      final querySnapshot = await db.collection("CUSTOMER_CARE_LOGS").get();
-      List<LostAdjustmentCustomerReportModel> list = [];
-
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data();
-
-        // Constant filters that Algolia always applied.
-        if (data['FROM'] != "LOST_ADJUSTMENT") continue;
-        if (data['CALLED_STATUS'] != "Completed") continue;
-        if (data['CALL_TYPE'] != "LostAdjustment") continue;
-
-        final lostMap = data['LOST_PRODUCTS_NOT_GIVEN'];
-        if (lostMap == null) continue;
-        if (lostMap is Map && lostMap.isEmpty) continue;
-
-        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
-          if (data['REGION'] != regionQuery) continue;
-        }
-        if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route") {
-          if (data['ROUTE'] != routeNumber) continue;
-        }
-        if (deliveryDay != null && deliveryDay != "Service Day" && deliveryDay.isNotEmpty) {
-          if (data['DELIVERY_DAY'] != deliveryDay) continue;
-        }
-        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
-          final docCategory = data['CUSTOMER_CATEGORY'] ?? '';
-          if (docCategory.toString().toLowerCase() != customerTypeQuery.toLowerCase()) continue;
-        }
-        if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type") {
-          final adminType = data['ADDED_ADMIN_TYPE'] ?? '';
-          if (adminType.toString().toLowerCase() != staffType.toLowerCase()) continue;
-        }
-        if (staff != null && staff.isNotEmpty && staff != "customer name") {
-          final customerName = data['CUSTOMER_NAME'] ?? '';
-          if (customerName.toString().toLowerCase() != staff.toLowerCase()) continue;
-        }
-
-        final rawDate = data['CREATED_AT'];
-        DateTime? createdAt;
-        if (rawDate is Timestamp) {
-          createdAt = rawDate.toDate();
-        } else if (rawDate is int) {
-          createdAt = DateTime.fromMillisecondsSinceEpoch(rawDate);
-        } else if (rawDate is String) {
-          createdAt = DateTime.tryParse(rawDate);
-        }
-
-        if (fromDate != null && toDate != null) {
-          if (createdAt == null) continue;
-          final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-          if (createdAt.isBefore(startOfDay) || createdAt.isAfter(endOfDay)) continue;
-        }
-
-        final model = LostAdjustmentCustomerReportModel.fromMap(data);
-
-        // NOTE: adjust these field names below to match whatever your
-        // LostAdjustmentCustomerReportModel actually exposes for free-text
-        // search (assumed similar to CancelledDsrReportModel's shape).
-        final queryLower = queryText.toLowerCase();
-        final nameMatch = (model.customerName).toLowerCase().contains(queryLower);
-        final codeMatch = (model.customerId).toLowerCase().contains(queryLower);
-        final idMatch = (model.customerId).toLowerCase().contains(queryLower);
-        final phoneMatch = (model.phoneNumber).toLowerCase().contains(queryLower);
-        if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) continue;
-
-        list.add(model);
-      }
-
-      list.sort((a, b) => b.dateTime.compareTo(a.dateTime));
-
-      final finalHitsPerPage = hitsPerPage ?? lostAdjustmentPageSize;
-      if (hitsPerPage == null) {
-        lostAdjustmentDocCount = list.length;
-        lostAdjustmentTotalPages = (list.length / finalHitsPerPage).ceil();
-        if (lostAdjustmentTotalPages == 0) lostAdjustmentTotalPages = 1;
-        lostAdjustmentCurrentPageIndex = page;
-      }
-
-      final startIdx = page * finalHitsPerPage;
-      if (startIdx >= list.length) return [];
-      final endIdx = (startIdx + finalHitsPerPage) < list.length
-          ? (startIdx + finalHitsPerPage)
-          : list.length;
-      return list.sublist(startIdx, endIdx);
+      return _searchLostAdjustmentFirestoreCursorPaginated(
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        deliveryDay: deliveryDay,
+        staff: staff,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
     } catch (e, st) {
       debugPrint("❌ Firestore fallback search error (LostAdjustment): $e\n$st");
       return [];
@@ -2665,7 +3011,7 @@ class ReportsProvider with ChangeNotifier {
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
 
-      for (int p = page; p >= 0; p--) {
+      for (int p = page-1; p >= 0; p--) {
         if (_lostAdjustmentPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _lostAdjustmentPageCursors[p];
@@ -3499,6 +3845,28 @@ class ReportsProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: '3bcd351950942b0e9a651040b7cb2a11',
   );
+  // ---------------- SHARED HELPERS ----------------
+
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _dsrClearanceReportPageCursors = {};
+  String _lastDsrClearanceReportFilterSignature = '';
+
+  String _buildDsrClearanceReportFilterSignature({
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      regionQuery,
+      statusQuery,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+    ].join('|');
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
     String? queryText,
     String? regionQuery,
@@ -3507,11 +3875,48 @@ class ReportsProvider with ChangeNotifier {
     DateTime? toDate,
     int page = 0,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchDsrClearanceWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    }
+
+    return _searchDsrClearanceFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<DsrClearanceRequestsModelForAdmin>> _searchDsrClearanceWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
     try {
       final filterableFields = {
         'STATUS': "DSR_CLEARED",
-        'ROUTE_NUMBER':
-            statusQuery != null || statusQuery != "Route" ? statusQuery : null,
+        // ⚠️ BUG (preserved from original): this condition is always true,
+        // so `statusQuery` passes through unconditionally, including the
+        // "Route" sentinel value. See conversion note above.
+        'ROUTE_NUMBER': statusQuery != null || statusQuery != "Route" ? statusQuery : null,
       };
 
       List<String> filtersList = [];
@@ -3521,6 +3926,7 @@ class ReportsProvider with ChangeNotifier {
           filtersList.add('$key:"$value"');
         }
       });
+
       if (regionQuery != null && regionQuery != "region") {
         if (regionQuery == "All") {
           filtersList.add('REGION:*');
@@ -3529,22 +3935,20 @@ class ReportsProvider with ChangeNotifier {
         }
       }
 
-      /// Date Filter
+      // Date Filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
-            'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
+      debugPrint("📌 DSR Clearance Algolia Filters: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'dsrclearance',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: dsrClearanceReportPageSize,
         page: page,
         filters: filters,
@@ -3557,19 +3961,236 @@ class ReportsProvider with ChangeNotifier {
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      dsrClearanceReportDocCount = result['nbHits'] ?? hits.length;
-      dsrClearanceReportTotalPages = result['nbPages'] ?? 1;
-      dsrClearanceReportCurrentPageIndex = result['page'] ?? 0;
+      if (hits.isNotEmpty) {
+        dsrClearanceReportDocCount = result['nbHits'] ?? hits.length;
+        dsrClearanceReportTotalPages = result['nbPages'] ?? 1;
+        dsrClearanceReportCurrentPageIndex = result['page'] ?? 0;
 
-      return hits
-          .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
+        return hits
+            .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .toList();
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia search error dsr clearance: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
+    // (structured filters + cursor pagination). queryText is intentionally
+    // dropped: Algolia already tried the text search and came up empty.
+    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchDsrClearanceFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against DSR_CLEARANCE_REQUESTS. STATUS is always
+// a mandatory filter ("DSR_CLEARED").
+// ==================================================================
+  Query<Map<String, dynamic>> _buildDsrClearanceBaseQuery({
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("DSR_CLEARANCE_REQUESTS");
+
+    ref = ref.where('STATUS', isEqualTo: 'DSR_CLEARED');
+
+    // ⚠️ BUG (preserved from original): statusQuery is applied to
+    // ROUTE_NUMBER unconditionally whenever non-null/non-empty, even if
+    // it's the "Route" sentinel value.
+    if (statusQuery != null && statusQuery.trim().isNotEmpty) {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: statusQuery);
+    }
+
+    // Note: regionQuery == "All" means "no region restriction" (matches
+    // the Algolia 'REGION:*' wildcard intent), so no where() clause is
+    // added in that case.
+    if (regionQuery != null && regionQuery != "region" && regionQuery != "All") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_DATE', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+    }
+
+    return ref.orderBy('ADDED_DATE', descending: true);
+  }
+
+  Future<List<DsrClearanceRequestsModelForAdmin>> _searchDsrClearanceFirestoreCursorPaginated({
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
+    try {
+      debugPrint("🔍 Firestore DSR_CLEARANCE_REQUESTS with cursor pagination...");
+
+      final finalHitsPerPage = dsrClearanceReportPageSize;
+
+      final signature = _buildDsrClearanceReportFilterSignature(
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (signature != _lastDsrClearanceReportFilterSignature) {
+        _dsrClearanceReportPageCursors.clear();
+        _lastDsrClearanceReportFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page-1; p >= 0; p--) {
+        if (_dsrClearanceReportPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _dsrClearanceReportPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildDsrClearanceBaseQuery(
+          regionQuery: regionQuery,
+          statusQuery: statusQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _dsrClearanceReportPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      dsrClearanceReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested DSR Clearance page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildDsrClearanceBaseQuery(
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      dsrClearanceReportDocCount = countSnapshot.count ?? 0;
+      dsrClearanceReportTotalPages = (dsrClearanceReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageDocs
+          .map((doc) => DsrClearanceRequestsModelForAdmin.fromMap(doc.data()))
           .toList();
-    } catch (e) {
-      print("Algolia search error dsr clearance: $e");
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (DsrClearance): $e\n$st");
       return [];
     }
   }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetDsrClearanceReportPaginationCursors() {
+    _dsrClearanceReportPageCursors.clear();
+    _lastDsrClearanceReportFilterSignature = '';
+    dsrClearanceReportCurrentPageIndex = 0;
+  }
+  // Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? statusQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'STATUS': "DSR_CLEARED",
+  //       'ROUTE_NUMBER':
+  //           statusQuery != null || statusQuery != "Route" ? statusQuery : null,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //     if (regionQuery != null && regionQuery != "region") {
+  //       if (regionQuery == "All") {
+  //         filtersList.add('REGION:*');
+  //       } else {
+  //         filtersList.add('REGION:"$regionQuery"');
+  //       }
+  //     }
+  //
+  //     /// Date Filter
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("⚠️ No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'dsrclearance',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: dsrClearanceReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _dsrClearanceClient.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     dsrClearanceReportDocCount = result['nbHits'] ?? hits.length;
+  //     dsrClearanceReportTotalPages = result['nbPages'] ?? 1;
+  //     dsrClearanceReportCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     return hits
+  //         .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
+  //             Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //   } catch (e) {
+  //     print("Algolia search error dsr clearance: $e");
+  //     return [];
+  //   }
+  // }
 
   Future<List<DsrClearanceRequestsModelForAdmin>> fetchAllDsrClearanceForExcel({
     String? queryText,
@@ -4246,6 +4867,34 @@ class ReportsProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
   );
+  // ---------------- SHARED HELPERS ----------------
+
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _couponRedemptionReportPageCursors = {};
+  String _lastCouponRedemptionReportFilterSignature = '';
+
+  String _buildCouponRedemptionReportFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      customerCategory,
+      staffType,
+      customerName,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+    ].join('|');
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<CouponRedemptionReportModel>> searchCouponRedemptionReport({
     String? queryText,
     String? regionQuery,
@@ -4257,107 +4906,416 @@ class ReportsProvider with ChangeNotifier {
     String? customerName,
     int page = 0,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchCouponRedemptionReportWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategory: customerCategory,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        customerName: customerName,
+        page: page,
+      );
+    }
+
+    return _searchCouponRedemptionReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategory: customerCategory,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<CouponRedemptionReportModel>> _searchCouponRedemptionReportWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
+  }) async {
     try {
       final filterableFields = {
-        'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
         'CUSTOMER_CATEGORY':
-            (customerCategory == null || customerCategory == "Customer Type")
-                ? null
-                : customerCategory,
+        (customerCategory == null || customerCategory == "Customer Type") ? null : customerCategory,
       };
 
       List<String> filtersList = [];
 
-      /// Basic Filters
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
 
-      // Staff Type filter
-      if (staffType != null &&
-          staffType.isNotEmpty &&
-          staffType != "Staff Type" &&
-          staffType != "All") {
+      if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
         filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
       }
 
-      // Customer Name filter
-      if (customerName != null &&
-          customerName.isNotEmpty) {
+      if (customerName != null && customerName.isNotEmpty) {
         filtersList.add('CUSTOMER_NAME:"$customerName"');
       }
 
-      /// Only bills with coupons
       filtersList.add('COUPON_COUNT > 0');
 
-      /// Date filter
       if (fromDate != null && toDate != null) {
         final fromMs = fromDate.millisecondsSinceEpoch;
         final toMs = toDate.millisecondsSinceEpoch;
-        filtersList.add(
-            'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+        filtersList.add('ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
       }
 
-      /// Only completed bills
-      if (filtersList.isNotEmpty ||
-          (queryText != null && queryText.trim().isNotEmpty)) {
+      if (filtersList.isNotEmpty || queryText.trim().isNotEmpty) {
         filtersList.insert(0, 'STATUS:"COMPLETED"');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
-
-      print("Algolia Filters Sent: $filters");
+      debugPrint("📌 Algolia Filters Sent: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'bills filter',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: couponRedemptionReportPageSize,
         page: page,
         filters: filters,
       );
 
       SearchResponses response = await _customerConsumptionReport.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams],
-        ),
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      couponRedemptionReportDocCount = result['nbHits'] ?? hits.length;
-      couponRedemptionReportTotalPages = result['nbPages'] ?? 1;
-      couponRedemptionReportCurrentPageIndex = result['page'] ?? 0;
+      if (hits.isNotEmpty) {
+        couponRedemptionReportDocCount = result['nbHits'] ?? hits.length;
+        couponRedemptionReportTotalPages = result['nbPages'] ?? 1;
+        couponRedemptionReportCurrentPageIndex = result['page'] ?? 0;
+
+        List<CouponRedemptionReportModel> results = [];
+        for (var hit in hits) {
+          final data = Map<String, dynamic>.from(hit as Map);
+          final model = CouponRedemptionReportModel.fromMap(data);
+
+          // Skip if no redeemed coupons
+          if (model.totalCouponCount == 0) continue;
+
+          results.add(model);
+        }
+
+        if (results.isNotEmpty) {
+          return results;
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia search error for CouponRedemptionReport: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed, returned 0 hits, or all hits were filtered
+    // out by totalCouponCount==0. Delegate to Path B (structured filters +
+    // cursor pagination). queryText is intentionally dropped.
+    debugPrint("🔍 Algolia returned 0 usable hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchCouponRedemptionReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategory: customerCategory,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against BILLS. STATUS + COUPON_COUNT are always
+// mandatory filters (mirrors the unconditional Algolia filters above).
+// ==================================================================
+  Query<Map<String, dynamic>> _buildCouponRedemptionReportBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
+
+    ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
+    ref = ref.where('COUPON_COUNT', isGreaterThan: 0);
+
+    if (routeQuery != null && routeQuery != "Route") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (regionQuery != null && regionQuery != "Region") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (customerCategory != null && customerCategory != "Customer Type") {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerCategory);
+    }
+    if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerName != null && customerName.isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+    }
+
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  Future<List<CouponRedemptionReportModel>> _searchCouponRedemptionReportFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+    required int page,
+  }) async {
+    try {
+      debugPrint("🔍 Firestore BILLS (coupon redemption report) with cursor pagination...");
+
+      final finalHitsPerPage = couponRedemptionReportPageSize;
+
+      final signature = _buildCouponRedemptionReportFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategory: customerCategory,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (signature != _lastCouponRedemptionReportFilterSignature) {
+        _couponRedemptionReportPageCursors.clear();
+        _lastCouponRedemptionReportFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page-1; p >= 0; p--) {
+        if (_couponRedemptionReportPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _couponRedemptionReportPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildCouponRedemptionReportBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerCategory: customerCategory,
+          staffType: staffType,
+          customerName: customerName,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _couponRedemptionReportPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      couponRedemptionReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Coupon Redemption Report page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildCouponRedemptionReportBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerCategory: customerCategory,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      couponRedemptionReportDocCount = countSnapshot.count ?? 0;
+      couponRedemptionReportTotalPages =
+          (couponRedemptionReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
       List<CouponRedemptionReportModel> results = [];
-      for (var hit in hits) {
-        final data = Map<String, dynamic>.from(hit as Map);
+      for (var doc in targetPageDocs) {
+        final model = CouponRedemptionReportModel.fromMap(doc.data());
 
-        final model = CouponRedemptionReportModel.fromMap(data);
-
-        /// Skip if no redeemed coupons
+        // Skip if no redeemed coupons
         if (model.totalCouponCount == 0) continue;
 
         results.add(model);
       }
+
       return results;
     } catch (e, st) {
-      debugPrint("Algolia search error for CouponRedemptionReport: $e\n$st");
-
+      debugPrint("❌ Firestore cursor pagination error (CouponRedemptionReport): $e\n$st");
       return [];
     }
   }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetCouponRedemptionReportPaginationCursors() {
+    _couponRedemptionReportPageCursors.clear();
+    _lastCouponRedemptionReportFilterSignature = '';
+    couponRedemptionReportCurrentPageIndex = 0;
+  }
+  // Future<List<CouponRedemptionReportModel>> searchCouponRedemptionReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerCategory,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staffType,
+  //   String? customerName,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'ROUTE_NUMBER':
+  //           (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+  //       'REGION': (regionQuery == null || regionQuery == "Region")
+  //           ? null
+  //           : regionQuery,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerCategory == null || customerCategory == "Customer Type")
+  //               ? null
+  //               : customerCategory,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //
+  //     /// Basic Filters
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     // Staff Type filter
+  //     if (staffType != null &&
+  //         staffType.isNotEmpty &&
+  //         staffType != "Staff Type" &&
+  //         staffType != "All") {
+  //       filtersList.add('ADDED_ADMIN_TYPE:"$staffType"');
+  //     }
+  //
+  //     // Customer Name filter
+  //     if (customerName != null &&
+  //         customerName.isNotEmpty) {
+  //       filtersList.add('CUSTOMER_NAME:"$customerName"');
+  //     }
+  //
+  //     /// Only bills with coupons
+  //     filtersList.add('COUPON_COUNT > 0');
+  //
+  //     /// Date filter
+  //     if (fromDate != null && toDate != null) {
+  //       final fromMs = fromDate.millisecondsSinceEpoch;
+  //       final toMs = toDate.millisecondsSinceEpoch;
+  //       filtersList.add(
+  //           'ADDED_BY_DATE_MILLIS >= $fromMs AND ADDED_BY_DATE_MILLIS <= $toMs');
+  //     }
+  //
+  //     /// Only completed bills
+  //     if (filtersList.isNotEmpty ||
+  //         (queryText != null && queryText.trim().isNotEmpty)) {
+  //       filtersList.insert(0, 'STATUS:"COMPLETED"');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     print("Algolia Filters Sent: $filters");
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'bills filter',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: couponRedemptionReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _customerConsumptionReport.search(
+  //       searchMethodParams: SearchMethodParams(
+  //         requests: [searchParams],
+  //       ),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     couponRedemptionReportDocCount = result['nbHits'] ?? hits.length;
+  //     couponRedemptionReportTotalPages = result['nbPages'] ?? 1;
+  //     couponRedemptionReportCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     List<CouponRedemptionReportModel> results = [];
+  //     for (var hit in hits) {
+  //       final data = Map<String, dynamic>.from(hit as Map);
+  //
+  //       final model = CouponRedemptionReportModel.fromMap(data);
+  //
+  //       /// Skip if no redeemed coupons
+  //       if (model.totalCouponCount == 0) continue;
+  //
+  //       results.add(model);
+  //     }
+  //     return results;
+  //   } catch (e, st) {
+  //     debugPrint("Algolia search error for CouponRedemptionReport: $e\n$st");
+  //
+  //     return [];
+  //   }
+  // }
 
   // ==========================================
   // CANCELLED DSR REPORT SECTION
@@ -4611,89 +5569,18 @@ class ReportsProvider with ChangeNotifier {
     try {
       debugPrint(
           "🔍 Algolia returned 0 hits or failed. Querying Firestore CANCELLED_DSR directly...");
-      final querySnapshot = await db.collection("CANCELLED_DSR").get();
-      List<CancelledDsrReportModel> list = [];
-
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data();
-
-        if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
-          if (data['REGION'] != regionQuery) continue;
-        }
-        if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
-          if (data['ROUTE'] != routeQuery) continue;
-        }
-        if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery.isNotEmpty) {
-          final serviceDays = data['SERVICE_DAY'];
-          if (serviceDays is List) {
-            if (!serviceDays.contains(serviceDayQuery)) continue;
-          } else if (serviceDays is String) {
-            if (!serviceDays.contains(serviceDayQuery)) continue;
-          } else {
-            continue;
-          }
-        }
-
-        final rawDate = data['CANCELLED_DATE'];
-        DateTime? cancelledDate;
-        if (rawDate is Timestamp) {
-          cancelledDate = rawDate.toDate();
-        } else if (rawDate is int) {
-          cancelledDate = DateTime.fromMillisecondsSinceEpoch(rawDate);
-        } else if (rawDate is String) {
-          cancelledDate = DateTime.tryParse(rawDate);
-        }
-
-        if (fromDate != null && toDate != null) {
-          if (cancelledDate == null) continue;
-          final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-          final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-          if (cancelledDate.isBefore(startOfDay) || cancelledDate.isAfter(endOfDay)) continue;
-        }
-
-        final model = CancelledDsrReportModel.fromMap(data);
-
-        final queryLower = queryText.toLowerCase();
-        final nameMatch = model.customerName.toLowerCase().contains(queryLower);
-        final codeMatch = model.customerCode.toLowerCase().contains(queryLower);
-        final idMatch = model.customerId.toLowerCase().contains(queryLower);
-        final phoneMatch = model.customerPhone.toLowerCase().contains(queryLower);
-        if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) continue;
-
-        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
-          final docCategory = data['CUSTOMER_CATEGORY'] ?? data['CUSTOMER_TYPE'] ?? '';
-          if (docCategory.toString().toLowerCase() != customerTypeQuery.toLowerCase()) continue;
-        }
-
-        if (staffType != null && staffType.isNotEmpty && staffType != "Staff Type" && staffType != "All") {
-          final role = data['CANCELLED_STAFF_ROLE'] ?? '';
-          if (role.toString().toLowerCase() != staffType.toLowerCase()) continue;
-        }
-
-        if (staff != null && staff.isNotEmpty && staff != "Select Staff") {
-          final staffName = data['CANCELLED_STAFF'] ?? '';
-          if (staffName.toString().toLowerCase() != staff.toLowerCase()) continue;
-        }
-
-        list.add(model);
-      }
-
-      list.sort((a, b) => b.cancelledDate.compareTo(a.cancelledDate));
-
-      final finalHitsPerPage = hitsPerPage ?? cancelledDsrReportPageSize;
-      if (hitsPerPage == null) {
-        cancelledDsrReportDocCount = list.length;
-        cancelledDsrReportTotalPages = (list.length / finalHitsPerPage).ceil();
-        if (cancelledDsrReportTotalPages == 0) cancelledDsrReportTotalPages = 1;
-        cancelledDsrReportCurrentPageIndex = page;
-      }
-
-      final startIdx = page * finalHitsPerPage;
-      if (startIdx >= list.length) return [];
-      final endIdx = (startIdx + finalHitsPerPage) < list.length
-          ? (startIdx + finalHitsPerPage)
-          : list.length;
-      return list.sublist(startIdx, endIdx);
+      return _searchFirestoreCursorPaginated(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staff: staff,
+        staffType: staffType,
+        page: page,
+        hitsPerPage: hitsPerPage,
+      );
     } catch (e, st) {
       debugPrint("❌ Firestore fallback search error: $e\n$st");
       return [];
@@ -4807,7 +5694,7 @@ class ReportsProvider with ChangeNotifier {
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
 
-      for (int p = page; p >= 0; p--) {
+      for (int p = page-1; p >= 0; p--) {
         if (_pageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _pageCursors[p];
