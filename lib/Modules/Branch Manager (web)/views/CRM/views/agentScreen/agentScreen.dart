@@ -1,5 +1,8 @@
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:ant_design_flutter/ant_design_flutter.dart' hide Colors;
 import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
-import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
+import 'package:ant_design_flutter/ant_design_flutter.dart' hide Colors, Icon, Icons, Scaffold;
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';

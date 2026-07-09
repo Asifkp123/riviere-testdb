@@ -1,5 +1,6 @@
+import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
-import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
+
 import 'package:riviere/Constants/myColors.dart';
 class CustomToggleSwitchForRoute extends StatelessWidget {
   final List<String> categories;
