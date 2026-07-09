@@ -1183,7 +1183,7 @@ class ReportsProvider with ChangeNotifier {
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page; p >= 0; p--) {
+      for (int p = page-1; p >= 0; p--) {
         if (_couponCustomerPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _couponCustomerPageCursors[p];
@@ -3011,7 +3011,7 @@ class ReportsProvider with ChangeNotifier {
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
 
-      for (int p = page; p >= 0; p--) {
+      for (int p = page-1; p >= 0; p--) {
         if (_lostAdjustmentPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _lostAdjustmentPageCursors[p];
@@ -4051,7 +4051,7 @@ class ReportsProvider with ChangeNotifier {
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page; p >= 0; p--) {
+      for (int p = page-1; p >= 0; p--) {
         if (_dsrClearanceReportPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _dsrClearanceReportPageCursors[p];
@@ -5120,7 +5120,7 @@ class ReportsProvider with ChangeNotifier {
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page; p >= 0; p--) {
+      for (int p = page-1; p >= 0; p--) {
         if (_couponRedemptionReportPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _couponRedemptionReportPageCursors[p];
@@ -5694,7 +5694,7 @@ class ReportsProvider with ChangeNotifier {
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
 
-      for (int p = page; p >= 0; p--) {
+      for (int p = page-1; p >= 0; p--) {
         if (_pageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _pageCursors[p];
