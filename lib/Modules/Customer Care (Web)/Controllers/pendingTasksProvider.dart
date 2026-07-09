@@ -24,6 +24,37 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'package:universal_html/html.dart' as web_file;
 class PendingTasksProvider with ChangeNotifier {
 
+  Timestamp getUAETimestamp() {
+    final now = DateTime.now().toUtc();
+    final uaeTime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour + 4,
+      now.minute,
+      now.second,
+      0,
+      0,
+    );
+    return Timestamp.fromMillisecondsSinceEpoch(
+      uaeTime.millisecondsSinceEpoch,
+    );
+  }
+
+  DateTime getUAEDateTime() {
+    final now = DateTime.now().toUtc();
+    return DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour + 4,
+      now.minute,
+      now.second,
+      0,
+      0,
+    );
+  }
+
   TextEditingController pendingSearchController=TextEditingController();
 
   PendingTasksProvider(){
@@ -4104,8 +4135,8 @@ print("asdasdasdasasdasd");
         'SEARCHABLE_FIELD': [  customerData['CUSTOMER_NAME']?.toLowerCase(),customerData['CUSTOMER_PHONE'],customerId.toLowerCase()],
 
 
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'CUSTOMER_MESSAGE': message,
@@ -4113,7 +4144,7 @@ print("asdasdasdasasdasd");
         // 'ROLE': selectedRole,
         // 'ASSIGNED_TO': selectedRole,
 
-        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CREATED_AT': getUAETimestamp(),
           'CALL_TYPE': "CALL_BACK",
           'CALLED_STATUS': "Pending",
 
