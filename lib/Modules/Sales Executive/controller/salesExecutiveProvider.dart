@@ -3124,9 +3124,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryMap["ENQUIRY_ID"] = enquiryId;
         enquiryMap["CUSTOMER_ID"] = customerId;
         enquiryMap["ADDED_DATE"] = now;
-        enquiryMap["ADDED_BY_ID"] = loginUserId!;
-        enquiryMap["ADDED_BY_NAME"] = loginUserName!;
-        enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
+        if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+            loginJobRole?.trim().toLowerCase() != "sales manager") {
+          enquiryMap["ADDED_BY_ID"] = loginUserId!;
+          enquiryMap["ADDED_BY_NAME"] = loginUserName!;
+          enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
+        }
         enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole!.toLowerCase();
         enquiryMap["ADDED_BY_DATE"] = addedDate;
         enquiryMap["ADDED_BY_DATE_MILLIS"] =
@@ -3167,9 +3170,12 @@ class SalesExecutiveProvider with ChangeNotifier {
                   data["ADDED_BY_DATE_MILLIS"] ??
                       DateTime.now().millisecondsSinceEpoch;
               enquiryMap["ADDED_BY_DSR"] = data["ADDED_BY_DSR"] ?? 0;
-              enquiryMap["ADDED_BY_ID"] = data["ADDED_BY_ID"] ?? "";
-              enquiryMap["ADDED_BY_NAME"] = data["ADDED_BY_NAME"] ?? "";
-              enquiryMap["ADDED_BY_PHONE"] = data["ADDED_BY_PHONE"] ?? "";
+              if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+                  loginJobRole?.trim().toLowerCase() != "sales manager") {
+                enquiryMap["ADDED_BY_ID"] = data["ADDED_BY_ID"] ?? "";
+                enquiryMap["ADDED_BY_NAME"] = data["ADDED_BY_NAME"] ?? "";
+                enquiryMap["ADDED_BY_PHONE"] = data["ADDED_BY_PHONE"] ?? "";
+              }
               enquiryMap["ADDED_BY_REGION"] = data["ADDED_BY_REGION"] ?? "";
               enquiryMap["ADDED_BY_ROOM_NUMBER"] =
                   data["ADDED_BY_ROOM_NUMBER"] ?? "";
@@ -3201,20 +3207,35 @@ class SalesExecutiveProvider with ChangeNotifier {
         double currentPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
         if (addedType != "Continue") {
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
-            enquiryMap["ADDED_BY_ID"] = loginUserId;
+          if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+              loginJobRole?.trim().toLowerCase() != "sales manager") {
+            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+              enquiryMap["ADDED_BY_ID"] = loginUserId;
+            } else {
+              enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+            }
+            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+              enquiryMap["ADDED_BY_NAME"] = loginUserName;
+            } else {
+              enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+            }
+            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+              enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+            } else {
+              enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+            }
           } else {
-            enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
-          }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
-            enquiryMap["ADDED_BY_NAME"] = loginUserName;
-          } else {
-            enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
-          }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
-            enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          } else {
-            enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+            if (existingEnquiryData != null) {
+              if (existingEnquiryData["ADDED_BY_ID"] != null) {
+                enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+              }
+              if (existingEnquiryData["ADDED_BY_NAME"] != null) {
+                enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+              }
+              if (existingEnquiryData["ADDED_BY_PHONE"] != null) {
+                enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+              }
+            }
           }
           if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
             enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
@@ -3232,20 +3253,35 @@ class SalesExecutiveProvider with ChangeNotifier {
           } else {
             enquiryMap["ADDED_DATE"] = existingEnquiryData["ADDED_DATE"];
           }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
-            enquiryMap["ADDED_BY_ID"] = loginUserId;
+          if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+              loginJobRole?.trim().toLowerCase() != "sales manager") {
+            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_ID"] == null || existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+              enquiryMap["ADDED_BY_ID"] = loginUserId;
+            } else {
+              enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+            }
+            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+              enquiryMap["ADDED_BY_NAME"] = loginUserName;
+            } else {
+              enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+            }
+            if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+              enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+            } else {
+              enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+            }
           } else {
-            enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
-          }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_NAME"] == null || existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
-            enquiryMap["ADDED_BY_NAME"] = loginUserName;
-          } else {
-            enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
-          }
-          if (existingEnquiryData == null || existingEnquiryData["ADDED_BY_PHONE"] == null || existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
-            enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          } else {
-            enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+            if (existingEnquiryData != null) {
+              if (existingEnquiryData["ADDED_BY_ID"] != null) {
+                enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+              }
+              if (existingEnquiryData["ADDED_BY_NAME"] != null) {
+                enquiryMap["ADDED_BY_NAME"] = existingEnquiryData["ADDED_BY_NAME"];
+              }
+              if (existingEnquiryData["ADDED_BY_PHONE"] != null) {
+                enquiryMap["ADDED_BY_PHONE"] = existingEnquiryData["ADDED_BY_PHONE"];
+              }
+            }
           }
           if (existingEnquiryData == null || existingEnquiryData["ADDED_ADMIN_TYPE"] == null || existingEnquiryData["ADDED_ADMIN_TYPE"].toString().isEmpty) {
             enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
@@ -3410,9 +3446,12 @@ class SalesExecutiveProvider with ChangeNotifier {
               .set({
             ...enquiryMap,
             "ADDED_DATE": now,
-            "ADDED_BY_ID": loginUserId,
-            "ADDED_BY_NAME": loginUserName,
-            "ADDED_BY_PHONE": loginPhoneNumber,
+            if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+                loginJobRole?.trim().toLowerCase() != "sales manager") ...{
+              "ADDED_BY_ID": loginUserId,
+              "ADDED_BY_NAME": loginUserName,
+              "ADDED_BY_PHONE": loginPhoneNumber,
+            },
             "ADDED_ADMIN_TYPE": loginJobRole.toLowerCase(),
             "ADDED_BY_DATE": FieldValue.serverTimestamp(),
             "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
@@ -3482,51 +3521,23 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_ID"] = customerId;
         log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
-        final queryCcDb = await db.collection("CUSTOMERS").doc(docId).get();
-        final queryCcCust = await db.collection("CUSTOMERS").doc(customerId).get();
-        final oldDataDb = queryCcDb.exists ? queryCcDb.data() : (queryCcCust.exists ? queryCcCust.data() : null);
-
-        if (oldDataDb == null || oldDataDb["ADDED_DATE"] == null) {
+        if (loginJobRole?.trim().toLowerCase() != "salesmanager" &&
+            loginJobRole?.trim().toLowerCase() != "sales manager") {
           customerMap["ADDED_DATE"] = DateTime.now();
-        } else {
-          customerMap["ADDED_DATE"] = oldDataDb["ADDED_DATE"];
+          print("🟢 [7] ADDED_DATE set");
+
+          customerMap["ADDED_BY_ID"] = loginUserId ?? "";
+          print("🟢 [8] ADDED_BY_ID => $loginUserId");
+
+          customerMap["ADDED_BY_NAME"] = loginUserName ?? "";
+          customerMap["ADDED_BY_PHONE"] = loginPhoneNumber ?? "";
         }
 
-        if (oldDataDb == null || oldDataDb["ADDED_BY_ID"] == null || oldDataDb["ADDED_BY_ID"].toString().isEmpty) {
-          customerMap["ADDED_BY_ID"] = loginUserId;
-        } else {
-          customerMap["ADDED_BY_ID"] = oldDataDb["ADDED_BY_ID"];
-        }
+        customerMap["ADDED_ADMIN_TYPE"] = loginJobRole;
+        customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+        customerMap["ADDED_BY_DATE_MILLIS"] =
+            DateTime.now().millisecondsSinceEpoch;
 
-        if (oldDataDb == null || oldDataDb["ADDED_BY_NAME"] == null || oldDataDb["ADDED_BY_NAME"].toString().isEmpty) {
-          customerMap["ADDED_BY_NAME"] = loginUserName;
-        } else {
-          customerMap["ADDED_BY_NAME"] = oldDataDb["ADDED_BY_NAME"];
-        }
-
-        if (oldDataDb == null || oldDataDb["ADDED_BY_PHONE"] == null || oldDataDb["ADDED_BY_PHONE"].toString().isEmpty) {
-          customerMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-        } else {
-          customerMap["ADDED_BY_PHONE"] = oldDataDb["ADDED_BY_PHONE"];
-        }
-
-        if (oldDataDb == null || oldDataDb["ADDED_ADMIN_TYPE"] == null || oldDataDb["ADDED_ADMIN_TYPE"].toString().isEmpty) {
-          customerMap["ADDED_ADMIN_TYPE"] = loginJobRole;
-        } else {
-          customerMap["ADDED_ADMIN_TYPE"] = oldDataDb["ADDED_ADMIN_TYPE"];
-        }
-
-        if (oldDataDb == null || oldDataDb["ADDED_BY_DATE"] == null) {
-          customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
-        } else {
-          customerMap["ADDED_BY_DATE"] = oldDataDb["ADDED_BY_DATE"];
-        }
-
-        if (oldDataDb == null || oldDataDb["ADDED_BY_DATE_MILLIS"] == null) {
-          customerMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
-        } else {
-          customerMap["ADDED_BY_DATE_MILLIS"] = oldDataDb["ADDED_BY_DATE_MILLIS"];
-        }
         customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
         customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
         List<String> phoneNumbers = customerPhoneControllers
@@ -3649,11 +3660,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (!floorExists) {
           HashMap<String, Object> addMap = HashMap();
           String floorId = DateTime.now().microsecondsSinceEpoch.toString();
-          addMap["ADDED_BY"] = loginUserName;
-          addMap["ADDED_BY_NAME"] = loginUserName;
-          addMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          addMap["ADDED_BY_ID"] = loginUserId;
-          addMap["ADDED_BY_TYPE"] = loginJobRole;
+          addMap["ADDED_BY"] = loginUserName ?? "";
+          addMap["ADDED_BY_NAME"] = loginUserName ?? "";
+          addMap["ADDED_BY_PHONE"] = loginPhoneNumber ?? "";
+          addMap["ADDED_BY_ID"] = loginUserId ?? "";
+          addMap["ADDED_BY_TYPE"] = loginJobRole ?? "";
           addMap["ADDED_DATE"] = DateTime.now();
           addMap["ADDED_DATE_MILLI"] = DateTime.now().microsecondsSinceEpoch;
           addMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text;
@@ -3682,11 +3693,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (!roomExists) {
           HashMap<String, Object> addMap = HashMap();
           String roomId = DateTime.now().microsecondsSinceEpoch.toString();
-          addMap["ADDED_BY"] = loginUserName;
-          addMap["ADDED_BY_NAME"] = loginUserName;
-          addMap["ADDED_BY_PHONE"] = loginPhoneNumber;
-          addMap["ADDED_BY_ID"] = loginUserId;
-          addMap["ADDED_BY_TYPE"] = loginJobRole;
+          addMap["ADDED_BY"] = loginUserName ?? "";
+          addMap["ADDED_BY_NAME"] = loginUserName ?? "";
+          addMap["ADDED_BY_PHONE"] = loginPhoneNumber ?? "";
+          addMap["ADDED_BY_ID"] = loginUserId ?? "";
+          addMap["ADDED_BY_TYPE"] = loginJobRole ?? "";
           addMap["ADDED_DATE"] = DateTime.now();
           addMap["ADDED_DATE_MILLI"] = DateTime.now().microsecondsSinceEpoch;
           addMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text;
@@ -3814,7 +3825,15 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
+      print("🔍 [DEBUG] isFromTask: $isFromTask");
+      print("🔍 [DEBUG] addedType: $addedType");
+      print("🔍 [DEBUG] fromWhere: $fromWhere");
+      print("🔍 [DEBUG] callType: $callType");
+      print("🔍 [DEBUG] logId: $logId");
+      print("🔍 [DEBUG] loginJobRole: $loginJobRole");
+
       if (isFromTask == true && addedType != "Save") {
+        print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for docId: $docId");
         addOtherCallCompletedStatus(docId);
       }
       if (fromWhere == "EDIT" &&
@@ -3824,7 +3843,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           logId != "ENQUIRY" &&
           loginJobRole?.trim().toLowerCase() != "salesmanager" &&
           loginJobRole?.trim().toLowerCase() != "sales manager") {
+        print("🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId");
         await addOtherCallCompletedStatus(logId);
+      } else {
+        print("🔍 [DEBUG] Condition for completing task logId NOT met");
       }
       if (addedType == "Save") {
         String content = (fromWhere == "NEW") ? "added" : "edited";
@@ -3835,16 +3857,15 @@ class SalesExecutiveProvider with ChangeNotifier {
           ),
         );
 
-        if (fromWhere == "EDIT") {
+        if (isFromTask == true) {
           navigatorKey.currentState?.pop();
-        }
-        if (isFromTask == true &&
-            (logId.isNotEmpty ||
-                logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
-          navigatorKey.currentState?.pop();
-        }
-        if (!isFromCustReq) {
-          navigatorKey.currentState?.pop();
+        } else {
+          if (fromWhere == "EDIT") {
+            navigatorKey.currentState?.pop();
+          }
+          if (!isFromCustReq) {
+            navigatorKey.currentState?.pop();
+          }
         }
       }
     } catch (e) {
@@ -4428,10 +4449,14 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
-      if (fromWhere == "EDIT") {
+      if (isFromTask == true) {
+        finish(context);
+      } else {
+        if (fromWhere == "EDIT") {
+          finish(context);
+        }
         finish(context);
       }
-      finish(context);
     }
 
     isEnquiryLoaderOff();
@@ -6507,6 +6532,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "COMPLETED_BY_ID": userId ?? "",
       "COMPLETED_BY_NAME": userName ?? "",
       "COMPLETED_BY_PHONE": phoneNumber ?? "",
+      "IS__TASK_COMPLETED": true,
     };
 
     if (existingData == null || existingData["TASK_COMPLETED_BY"] == null || existingData["TASK_COMPLETED_BY"].toString().isEmpty) {

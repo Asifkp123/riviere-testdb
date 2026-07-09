@@ -492,7 +492,7 @@ class SidebarForGM extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: 'Branch Manager',
+                          text: 'General Manager',
                           fontSize: font14,
                           color: grey5454,
                           fontweight: wt600,

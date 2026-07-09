@@ -4,10 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../Branch Controller/branchProvider.dart';
 
@@ -232,7 +235,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                                         null)
                                                     ? () {
                                                   if (pickedRange != null) {
-                                                    provider.setDateFilter(
+                                                    provider.setDateFilterBM(
                                                         pickedRange!.startDate!, pickedRange!.endDate);
                                                   }
 
@@ -278,7 +281,15 @@ class CreditsettlementBranch extends StatelessWidget {
                               if (provider.filterStartDate != null ||
                                   provider.creditSearchController.text.isNotEmpty)
                                 IconButton(
-                                  onPressed: () => provider.clearFilters(),
+
+                                  onPressed: ()async{
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                                    String? savedRegionId = prefs.getString('regionId');
+                                    print('regionId: $savedRegionId');
+                  provider.clearFiltersBM(savedRegionId??'');
+
+
+                  },
                                   icon: Icon(Icons.clear, color: grey5454),
                                   tooltip: "Clear Filters",
                                 ),
@@ -290,8 +301,11 @@ class CreditsettlementBranch extends StatelessWidget {
                           Consumer<CashierProvider>(
                             builder: (context,cashierPro,_) {
                               return InkWell(
-                                onTap: (){
-                                  cashierPro.clearFiltersForCredit();
+                                onTap: ()async{
+                                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                                  String? savedRegionId = prefs.getString('regionId');
+                                  print('regionId: $savedRegionId');
+                                  cashierPro.clearFiltersForCreditBM(savedRegionId??'');
                                 },
                                 child: Container(
                                   // margin: EdgeInsets.only(top: 10),
@@ -375,97 +389,125 @@ class CreditsettlementBranch extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Expanded(
-                            child: Container(
-                              height: 60,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(4),
-                                  color: blueDBF3),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Credit Amount (AED)",
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  Text(
-                                    NumberFormat("#,##0.00").format(provider.totalCreditAmount),
-                                    style: GoogleFonts.poppins(
-                                      color: blue2C3F,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          Container(
+                            height: 60,
+                            width: width / 7.8,
+                            decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(4)),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                  text: "Total Credit Amount (AED)",
+                                  fontSize: 10,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxHT8,
+                                Text_Widget(
+                                  text: NumberFormat("#,##0.00")
+                                      .format(provider.todayCreditAmountOneDayBack),
+                                  fontSize: 14,
+                                  fontweight: wt700,
+                                  color: blue3F9D,
+                                ),
+                              ],
                             ),
                           ),
-                          sizedBoxWT8,
-                          Expanded(
-                            child: Container(
-                              height: 60,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(4),
-                                  color: blueDBF3),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Amount Paid (AED)",
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  Text(
-                                    NumberFormat("#,##0.00")
-                                        .format(provider.totalReceivedAmount),
-                                    style: GoogleFonts.poppins(
-                                      color: blue2C3F,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
+
+                          const SizedBox(width: 8), // spacing between cards
+                          // === New Card: Today Credit ===
+                          Container(
+                            height: 60,
+                            width: width / 7.8,
+                            decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(4)),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                  text: "Today Credit (AED)",
+                                  fontSize: 10,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxHT8,
+                                Text_Widget(
+                                  text: NumberFormat("#,##0.00")
+                                      .format(provider.totalCreditAmount ?? 0), // ← Change to your actual variable
+                                  fontSize: 14,
+                                  fontweight: wt700,
+                                  color: blue3F9D,
+                                ),
+                              ],
                             ),
                           ),
-                          sizedBoxWT8,
-                          Expanded(
-                            child: Container(
-                              height: 60,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(4),
-                                  color: blueDBF3),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Credit Balance",
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  Text(
-                                    NumberFormat("#,##0.00")
-                                        .format(provider.totalPendingAmount),
-                                    style: GoogleFonts.poppins(
-                                      color: blue2C3F,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
+
+                          const SizedBox(width: 8),
+                          Container(
+                            height: 60,
+                            width: width / 7.8,
+                            decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(4)),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                  text: "Amount Paid (AED)",
+                                  fontSize: 10,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxHT8,
+                                Text_Widget(
+                                  text: NumberFormat("#,##0.00")
+                                      .format(provider.totalReceivedAmount),
+                                  fontSize: 14,
+                                  fontweight: wt700,
+                                  color: blue3F9D,
+                                ),
+                              ],
                             ),
                           ),
+
+                          const SizedBox(width: 8),
+
+                          Container(
+                            height: 60,
+                            width: width / 7.8,
+                            decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(4)),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                  text: "Total Credit Balance",
+                                  fontSize: 10,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxHT8,
+                                Text_Widget(
+                                  text: NumberFormat("#,##0.00")
+                                      .format(provider.totalPendingAmount),
+                                  fontSize: 14,
+                                  fontweight: wt700,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(width: 8),
+
                         ],
                       ),
                       sizedBoxHT15,

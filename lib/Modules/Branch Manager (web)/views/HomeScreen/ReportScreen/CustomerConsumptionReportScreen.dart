@@ -144,7 +144,7 @@ class CustomerConsumptionReportScreenBM extends StatelessWidget {
                       DataCell(Text(model.buildingNumber)),
                       DataCell(Text(model.floor)),
                       DataCell(Text(model.roomNumber)),
-                      DataCell(Text(formatDate(model.activeDate,fmt))),
+                      DataCell(Text(model.activeDate??'')),
                     ].map((cell) => DataCell(
                       Text(
                         (cell.child as Text).data ?? '',

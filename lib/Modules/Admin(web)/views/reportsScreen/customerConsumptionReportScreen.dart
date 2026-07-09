@@ -171,7 +171,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                             _buildCell(colWidths[11], 11, Text(model.buildingNumber, style: tableTextStyle)),
                             _buildCell(colWidths[12], 12, Text(model.floor, style: tableTextStyle)),
                             _buildCell(colWidths[13], 13, Text(model.roomNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[14], 14, Text(formatDate(model.activeDate, fmt), style: tableTextStyle)),
+                            _buildCell(colWidths[14], 14, Text(model.activeDate??"", style: tableTextStyle)),
                             _buildCell(colWidths[15], 15, _buildProductsColumn(model, tableTextStyle)),
                             _buildCell(colWidths[16], 16, _buildQuantityColumn(model, tableTextStyle)),
                           ],

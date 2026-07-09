@@ -378,18 +378,18 @@ print("assssssssssssssssssssss");
                                           prefs.getString('job_role') ?? '';
 
                                       final Future<dynamic> fetchFuture;
-                                       if (task.callType == "NEW_CONNECTION" ||
-                                           task.callType == "EXISTING CUSTOMER" ||
-                                           task.callType == "EXISTING_CUSTOMER") {
-                                         String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
-                                             ? task.customerId
-                                             : task.id;
-                                         fetchFuture = provider
-                                             .getCustomerDetailsFromCustomers(targetId);
-                                       } else {
+                                      //  if (task.callType == "NEW_CONNECTION" ||
+                                      //      task.callType == "EXISTING CUSTOMER" ||
+                                      //      task.callType == "EXISTING_CUSTOMER") {
+                                      //    String targetId = (task.customerId.isNotEmpty && task.customerId != "-")
+                                      //        ? task.customerId
+                                      //        : task.id;
+                                      //    fetchFuture = provider
+                                      //        .getCustomerDetailsFromCustomers(targetId);
+                                      //  } else {
                                          fetchFuture = provider
                                              .getCustomerDetailsFromEnquiries(task.id);
-                                       }
+                                       // }
 
                                       fetchFuture.then((customerDetailsModel) {
                                         Navigator.pop(context); // Dismiss loader
@@ -423,6 +423,9 @@ print("assssssssssssssssssssss");
                                                   : true,
                                               customerId: customerDetailsModel.customerId,
                                               logId: task.id,
+                                              route: (task.assignedRoute != '-' && task.assignedRoute.isNotEmpty)
+                                                  ? task.assignedRoute
+                                                  : customerDetailsModel.route,
                                             ),
                                             context,
                                           );

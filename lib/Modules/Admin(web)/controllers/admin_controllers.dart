@@ -19685,8 +19685,112 @@ List<String> locationNamesTo=[];
       notifyListeners();
     }
   }
+// ---------------- SHARED HELPERS ----------------
 
-//enquiry search and filter function
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _newEnquiryPageCursors = {};
+  String _lastNewEnquiryFilterSignature = '';
+
+  String _buildNewEnquiryFilterSignature({
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? locationQuery,
+    String? customerNameQuery,
+  }) {
+    return [
+      fromPetBottle,
+      fromPetBottleFoc,
+      regionQuery,
+      salesExecutiveQuery,
+      customerTypeQuery,
+      routeNumber,
+      staffType,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      foc,
+      mFoc,
+      locationQuery,
+      customerNameQuery,
+    ].join('|');
+  }
+
+  /// Applies filters that can't be expressed as Firestore where() clauses:
+  /// FOC/MFOC/pet-bottle-FOC "> 0" checks.
+  bool _newEnquiryMatchesLeftoverFilters(
+      Map<String, dynamic> data, {
+        String? fromPetBottleFoc,
+        String? foc,
+        String? mFoc,
+      }) {
+    if (fromPetBottleFoc != null && fromPetBottleFoc == "All") {
+      final val = (data['PET_BOTTLE_FOC_COUNT'] as num?) ?? 0;
+      if (val <= 0) return false;
+    }
+
+    if (foc != null && foc != "FOC") {
+      if (foc == "All") {
+        final val = (data['EXTRA_APPROVED_FOC_COUNT'] as num?) ?? 0;
+        if (val <= 0) return false;
+      } else {
+        if (data['EXTRA_APPROVED_FOC_COUNT']?.toString() != foc) return false;
+      }
+    }
+
+    if (mFoc != null && mFoc != "MFOC") {
+      if (mFoc == "All") {
+        final val = (data['NUMBER_OF_MARKETING_FOC_BOTTLES'] as num?) ?? 0;
+        if (val <= 0) return false;
+      } else {
+        if (data['NUMBER_OF_MARKETING_FOC_BOTTLES']?.toString() != mFoc) return false;
+      }
+    }
+
+    return true;
+  }
+
+  bool _hasAnyNewEnquiryFilter({
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? locationQuery,
+    String? customerNameQuery,
+  }) {
+    return [
+      (routeNumber != null && routeNumber != "Route") ? routeNumber : null,
+      (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
+      (salesExecutiveQuery != null && salesExecutiveQuery != 'Staff Name') ? salesExecutiveQuery : null,
+      (staffType != null && staffType != 'Staff Type') ? staffType : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+      (locationQuery != null && locationQuery.isNotEmpty) ? locationQuery : null,
+      (customerNameQuery != null && customerNameQuery.trim().isNotEmpty) ? customerNameQuery : null,
+      (fromPetBottle == "Yes") ? fromPetBottle : null,
+      (fromPetBottleFoc == "All") ? fromPetBottleFoc : null,
+      (foc != null && foc != "FOC") ? foc : null,
+      (mFoc != null && mFoc != "MFOC") ? mFoc : null,
+      fromDate,
+      toDate,
+    ].any((e) => e != null);
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<NewEnquiryReportModel>> searchNewEnquiry({
     String? fromPetBottle,
     String? fromPetBottleFoc,
@@ -19704,28 +19808,79 @@ List<String> locationNamesTo=[];
     String? locationQuery,
     String? customerNameQuery,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchNewEnquiryWithAlgolia(
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: foc,
+        mFoc: mFoc,
+        page: page,
+        locationQuery: locationQuery,
+        customerNameQuery: customerNameQuery,
+      );
+    }
+
+    return _searchNewEnquiryFirestoreCursorPaginated(
+      fromPetBottle: fromPetBottle,
+      fromPetBottleFoc: fromPetBottleFoc,
+      regionQuery: regionQuery,
+      salesExecutiveQuery: salesExecutiveQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      staffType: staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+      foc: foc,
+      mFoc: mFoc,
+      page: page,
+      locationQuery: locationQuery,
+      customerNameQuery: customerNameQuery,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<NewEnquiryReportModel>> _searchNewEnquiryWithAlgolia({
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    required String queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    required int page,
+    String? locationQuery,
+    String? customerNameQuery,
+  }) async {
     try {
-      //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
             ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'ADDED_BY_NAME':
-            (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
-                ? null
-                : salesExecutiveQuery,
-        'ADDED_ADMIN_TYPE':
-            (staffType == null || staffType == 'Staff Type') ? null : staffType,
+            : salesExecutiveQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type') ? null : staffType,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
-        'LOCATION': (locationQuery == null || locationQuery.isEmpty)
-            ? null
-            : locationQuery,
+        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'LOCATION': (locationQuery == null || locationQuery.isEmpty) ? null : locationQuery,
         'CUSTOMER_NAME': (customerNameQuery == null || customerNameQuery.trim().isEmpty)
             ? null
             : customerNameQuery,
@@ -19737,6 +19892,7 @@ List<String> locationNamesTo=[];
           filtersList.add('$key:"$value"');
         }
       });
+
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
@@ -19745,8 +19901,6 @@ List<String> locationNamesTo=[];
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
-
-      /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
         if (foc == "All") {
           filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
@@ -19754,8 +19908,6 @@ List<String> locationNamesTo=[];
           filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
         }
       }
-
-      /// ✅ MFOC FILTER
       if (mFoc != null && mFoc != "MFOC") {
         if (mFoc == "All") {
           filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
@@ -19768,19 +19920,12 @@ List<String> locationNamesTo=[];
         final to = toDate.millisecondsSinceEpoch;
         filtersList.add('ENQUIRY_DATE >= $from AND ENQUIRY_DATE <= $to');
       }
+
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print(
-            "⚠️ No filters and no queryText — skipping Enquiry Algolia request.");
-        return [];
-      }
 
-      print("📌 Final Filters sent to Enquiry Algolia: $filters");
-
-      //  Step 3: Build request
       final searchParams = SearchForHits(
         indexName: 'new enquiry reports filter base',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: newEnquiryPageSize,
         page: page,
         filters: filters,
@@ -19792,23 +19937,384 @@ List<String> locationNamesTo=[];
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print(hits);
-      print("sssssssssssssssssssssss");
-      //  Step 4: Pagination meta
-      newEnquiryDocCount = result['nbHits'] ?? hits.length;
-      newEnquiryTotalPages = result['nbPages'] ?? 1;
-      newEnquiryCurrentPageIndex = result['page'] ?? 0;
 
-      //  Step 5: Map results safely
-      return hits
-          .map((hit) => NewEnquiryReportModel.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
-          .toList();
+      if (hits.isNotEmpty) {
+        newEnquiryDocCount = result['nbHits'] ?? hits.length;
+        newEnquiryTotalPages = result['nbPages'] ?? 1;
+        newEnquiryCurrentPageIndex = result['page'] ?? 0;
+
+        return hits
+            .map((hit) => NewEnquiryReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .toList();
+      }
     } catch (e, st) {
-      print("Algolia Enquiry search error: $e\n$st");
+      debugPrint("❌ Algolia Enquiry search error: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
+    // (structured filters + cursor pagination). queryText is intentionally
+    // dropped: Algolia already tried the text search and came up empty.
+    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchNewEnquiryFirestoreCursorPaginated(
+      fromPetBottle: fromPetBottle,
+      fromPetBottleFoc: fromPetBottleFoc,
+      regionQuery: regionQuery,
+      salesExecutiveQuery: salesExecutiveQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      staffType: staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+      foc: foc,
+      mFoc: mFoc,
+      page: page,
+      locationQuery: locationQuery,
+      customerNameQuery: customerNameQuery,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against ENQUIRIES. Non-indexable FOC/MFOC/
+// pet-bottle-FOC filters applied in-memory per raw batch using the
+// overfetch-until-page-full pattern.
+// ==================================================================
+  Query<Map<String, dynamic>> _buildNewEnquiryBaseQuery({
+    String? fromPetBottle,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? locationQuery,
+    String? customerNameQuery,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("ENQUIRIES");
+
+    if (routeNumber != null && routeNumber != "Route") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+    }
+    if (regionQuery != null && regionQuery != "Region") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (salesExecutiveQuery != null && salesExecutiveQuery != 'Staff Name') {
+      ref = ref.where('ADDED_BY_NAME', isEqualTo: salesExecutiveQuery);
+    }
+    if (staffType != null && staffType != 'Staff Type') {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type") {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+    }
+    if (locationQuery != null && locationQuery.isNotEmpty) {
+      ref = ref.where('LOCATION', isEqualTo: locationQuery);
+    }
+    if (customerNameQuery != null && customerNameQuery.trim().isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerNameQuery);
+    }
+    if (fromPetBottle == "Yes") {
+      ref = ref.where('PET_BOTTLE_CUSTOMER', isEqualTo: 'YES');
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+    }
+
+    return ref.orderBy('ENQUIRY_DATE', descending: true);
+  }
+
+  Future<List<NewEnquiryReportModel>> _searchNewEnquiryFirestoreCursorPaginated({
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    required int page,
+    String? locationQuery,
+    String? customerNameQuery,
+  }) async {
+    // Preserve original behavior: no active filter -> skip entirely
+    // (mirrors "filtersList.isEmpty && queryText.isEmpty -> return []").
+    final hasFilters = _hasAnyNewEnquiryFilter(
+      fromPetBottle: fromPetBottle,
+      fromPetBottleFoc: fromPetBottleFoc,
+      regionQuery: regionQuery,
+      salesExecutiveQuery: salesExecutiveQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      staffType: staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+      foc: foc,
+      mFoc: mFoc,
+      locationQuery: locationQuery,
+      customerNameQuery: customerNameQuery,
+    );
+    if (!hasFilters) {
+      debugPrint("⚠️ No filters and no queryText — skipping Enquiry Firestore request.");
+      return [];
+    }
+
+    try {
+      debugPrint("🔍 Firestore ENQUIRIES with cursor pagination...");
+
+      final finalHitsPerPage = newEnquiryPageSize;
+
+      final signature = _buildNewEnquiryFilterSignature(
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: foc,
+        mFoc: mFoc,
+        locationQuery: locationQuery,
+        customerNameQuery: customerNameQuery,
+      );
+
+      if (signature != _lastNewEnquiryFilterSignature) {
+        _newEnquiryPageCursors.clear();
+        _lastNewEnquiryFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page; p >= 0; p--) {
+        if (_newEnquiryPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _newEnquiryPageCursors[p];
+          break;
+        }
+      }
+
+      List<Map<String, dynamic>> targetPageData = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        List<Map<String, dynamic>> pageAccumulator = [];
+        DocumentSnapshot<Map<String, dynamic>>? lastRawDoc = startAfterDoc;
+        bool exhausted = false;
+
+        while (pageAccumulator.length < finalHitsPerPage) {
+          Query<Map<String, dynamic>> batchQuery = _buildNewEnquiryBaseQuery(
+            fromPetBottle: fromPetBottle,
+            regionQuery: regionQuery,
+            salesExecutiveQuery: salesExecutiveQuery,
+            customerTypeQuery: customerTypeQuery,
+            routeNumber: routeNumber,
+            staffType: staffType,
+            fromDate: fromDate,
+            toDate: toDate,
+            locationQuery: locationQuery,
+            customerNameQuery: customerNameQuery,
+          ).limit(finalHitsPerPage);
+
+          if (lastRawDoc != null) {
+            batchQuery = batchQuery.startAfterDocument(lastRawDoc);
+          }
+
+          final snapshot = await batchQuery.get();
+          if (snapshot.docs.isEmpty) {
+            exhausted = true;
+            break;
+          }
+          lastRawDoc = snapshot.docs.last;
+
+          for (final doc in snapshot.docs) {
+            if (_newEnquiryMatchesLeftoverFilters(
+              doc.data(),
+              fromPetBottleFoc: fromPetBottleFoc,
+              foc: foc,
+              mFoc: mFoc,
+            )) {
+              pageAccumulator.add(doc.data());
+            }
+          }
+        }
+
+        _newEnquiryPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        startAfterDoc = lastRawDoc;
+
+        if (p == page) {
+          targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
+          if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
+        } else if (pageAccumulator.isEmpty && exhausted) {
+          ranOutOfData = true;
+          break;
+        }
+      }
+
+      newEnquiryCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageData.isEmpty) {
+        debugPrint("🔍 Requested New Enquiry page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildNewEnquiryBaseQuery(
+        fromPetBottle: fromPetBottle,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+        locationQuery: locationQuery,
+        customerNameQuery: customerNameQuery,
+      ).count().get();
+      newEnquiryDocCount = countSnapshot.count ?? 0;
+      newEnquiryTotalPages = (newEnquiryDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageData.map((data) => NewEnquiryReportModel.fromMap(data)).toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (NewEnquiry): $e\n$st");
       return [];
     }
   }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetNewEnquiryPaginationCursors() {
+    _newEnquiryPageCursors.clear();
+    _lastNewEnquiryFilterSignature = '';
+    newEnquiryCurrentPageIndex = 0;
+  }
+//enquiry search and filter function
+//   Future<List<NewEnquiryReportModel>> searchNewEnquiry({
+//     String? fromPetBottle,
+//     String? fromPetBottleFoc,
+//     String? queryText,
+//     String? regionQuery,
+//     String? salesExecutiveQuery,
+//     String? customerTypeQuery,
+//     String? routeNumber,
+//     String? staffType,
+//     DateTime? fromDate,
+//     DateTime? toDate,
+//     String? foc,
+//     String? mFoc,
+//     int page = 0,
+//     String? locationQuery,
+//     String? customerNameQuery,
+//   }) async {
+//     try {
+//       //  Step 1: Build filters
+//       final filterableFields = {
+//         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+//             ? null
+//             : routeNumber,
+//         'REGION': (regionQuery == null || regionQuery == "Region")
+//             ? null
+//             : regionQuery,
+//         'ADDED_BY_NAME':
+//             (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
+//                 ? null
+//                 : salesExecutiveQuery,
+//         'ADDED_ADMIN_TYPE':
+//             (staffType == null || staffType == 'Staff Type') ? null : staffType,
+//         'CUSTOMER_CATEGORY':
+//             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+//                 ? null
+//                 : customerTypeQuery,
+//         'LOCATION': (locationQuery == null || locationQuery.isEmpty)
+//             ? null
+//             : locationQuery,
+//         'CUSTOMER_NAME': (customerNameQuery == null || customerNameQuery.trim().isEmpty)
+//             ? null
+//             : customerNameQuery,
+//       };
+//
+//       List<String> filtersList = [];
+//       filterableFields.forEach((key, value) {
+//         if (value != null && value.toString().trim().isNotEmpty) {
+//           filtersList.add('$key:"$value"');
+//         }
+//       });
+//       if (fromPetBottle == "Yes") {
+//         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+//       }
+//       if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+//         if (fromPetBottleFoc == "All") {
+//           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
+//         }
+//       }
+//
+//       /// ✅ FOC FILTER
+//       if (foc != null && foc != "FOC") {
+//         if (foc == "All") {
+//           filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
+//         } else {
+//           filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+//         }
+//       }
+//
+//       /// ✅ MFOC FILTER
+//       if (mFoc != null && mFoc != "MFOC") {
+//         if (mFoc == "All") {
+//           filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+//         } else {
+//           filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+//         }
+//       }
+//       if (fromDate != null && toDate != null) {
+//         final from = fromDate.millisecondsSinceEpoch;
+//         final to = toDate.millisecondsSinceEpoch;
+//         filtersList.add('ENQUIRY_DATE >= $from AND ENQUIRY_DATE <= $to');
+//       }
+//       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+//       if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+//         print(
+//             "⚠️ No filters and no queryText — skipping Enquiry Algolia request.");
+//         return [];
+//       }
+//
+//       print("📌 Final Filters sent to Enquiry Algolia: $filters");
+//
+//       //  Step 3: Build request
+//       final searchParams = SearchForHits(
+//         indexName: 'new enquiry reports filter base',
+//         query: queryText?.trim() ?? "",
+//         hitsPerPage: newEnquiryPageSize,
+//         page: page,
+//         filters: filters,
+//       );
+//
+//       final response = await _enquiry.search(
+//         searchMethodParams: SearchMethodParams(requests: [searchParams]),
+//       );
+//
+//       final result = response.results.first;
+//       final hits = result['hits'] as List;
+//       print(hits);
+//       print("sssssssssssssssssssssss");
+//       //  Step 4: Pagination meta
+//       newEnquiryDocCount = result['nbHits'] ?? hits.length;
+//       newEnquiryTotalPages = result['nbPages'] ?? 1;
+//       newEnquiryCurrentPageIndex = result['page'] ?? 0;
+//
+//       //  Step 5: Map results safely
+//       return hits
+//           .map((hit) => NewEnquiryReportModel.fromMap(
+//               Map<String, dynamic>.from(hit as Map)))
+//           .toList();
+//     } catch (e, st) {
+//       print("Algolia Enquiry search error: $e\n$st");
+//       return [];
+//     }
+//   }
 
   void refreshNewEnquiryReport() {
     isPetBottleFilterClicked = false;
@@ -20204,7 +20710,42 @@ List<String> locationNamesTo=[];
       notifyListeners();
     }
   }
+// ---------------- SHARED HELPERS ----------------
 
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _shiftedCustomerPageCursors = {};
+  String _lastShiftedCustomerFilterSignature = '';
+
+  String _buildShiftedCustomerFilterSignature({
+    String? callType,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
+  }) {
+    return [
+      callType,
+      regionQuery,
+      shiftedRegionQuery,
+      customerTypeQuery,
+      routeNumber,
+      shiftedRouteNumber,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      staffType,
+      salesExecutiveQuery,
+      customerNameQuery,
+    ].join('|');
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<ShiftedCustomerReportModel>> searchShiftedCustomer({
     String? callType,
     String? queryText,
@@ -20221,47 +20762,92 @@ List<String> locationNamesTo=[];
     int page = 0,
     bool isFromExcel = false,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchShiftedCustomerWithAlgolia(
+        callType: callType,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        shiftedRegionQuery: shiftedRegionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        shiftedRouteNumber: shiftedRouteNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
+        page: page,
+        isFromExcel: isFromExcel,
+      );
+    }
+
+    return _searchShiftedCustomerFirestoreCursorPaginated(
+      callType: callType,
+      regionQuery: regionQuery,
+      shiftedRegionQuery: shiftedRegionQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      shiftedRouteNumber: shiftedRouteNumber,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      salesExecutiveQuery: salesExecutiveQuery,
+      customerNameQuery: customerNameQuery,
+      page: page,
+      isFromExcel: isFromExcel,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<ShiftedCustomerReportModel>> _searchShiftedCustomerWithAlgolia({
+    String? callType,
+    required String queryText,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
+    required int page,
+    bool isFromExcel = false,
+  }) async {
     try {
-      // Build a map of filters with non-null values
       final filterableFields = <String, dynamic?>{
         'CALL_TYPE': callType!,
         'CALLED_STATUS': "Completed",
-        'REGION': (regionQuery != null && regionQuery != "Region")
-            ? regionQuery
-            : null,
+        'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
         'SHIFTED_REGION':
-            (shiftedRegionQuery != null && shiftedRegionQuery != "Region")
-                ? shiftedRegionQuery
-                : null,
+        (shiftedRegionQuery != null && shiftedRegionQuery != "Region") ? shiftedRegionQuery : null,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
-                ? customerTypeQuery
-                : null,
-        'ROUTE': (routeNumber != null &&
-                routeNumber.trim().isNotEmpty &&
-                routeNumber != "Route")
+        (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+        'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route")
             ? routeNumber
             : null,
         'SHIFTED_ROUTE': (shiftedRouteNumber != null &&
-                shiftedRouteNumber.trim().isNotEmpty &&
-                shiftedRouteNumber != "Route")
+            shiftedRouteNumber.trim().isNotEmpty &&
+            shiftedRouteNumber != "Route")
             ? shiftedRouteNumber
             : null,
-        'ADDED_ADMIN_TYPE':
-            (staffType == null ||
-                    staffType == 'Staff Type' ||
-                    staffType.trim().isEmpty)
-                ? null
-                : staffType,
-
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type' || staffType.trim().isEmpty)
+            ? null
+            : staffType,
         'CUSTOMER_NAME': (customerNameQuery != null &&
-                customerNameQuery.trim().isNotEmpty &&
-                customerNameQuery != "Customer Name")
+            customerNameQuery.trim().isNotEmpty &&
+            customerNameQuery != "Customer Name")
             ? customerNameQuery
             : null,
       };
 
-      // Convert filters map to a list of strings
       List<String> filtersList = [];
       filterableFields.forEach((key, value) {
         if (value != null && value.trim().isNotEmpty) {
@@ -20276,21 +20862,12 @@ List<String> locationNamesTo=[];
       }
       final filters = filtersList.join(' AND ');
 
-      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-        print(
-            "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
-        return [];
-      }
-
-      print("📌 Final Filters sent to shifted customers Algolia: $filters");
-
-      // Send filters in searchParams
       final searchParams = SearchForHits(
         indexName: 'shifted customer report search',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: shiftedCustomerPageSize,
         page: page,
-        filters: filters, // ✅ filters enabled
+        filters: filters,
       );
 
       final response = await _shifted.search(
@@ -20299,22 +20876,223 @@ List<String> locationNamesTo=[];
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      if (!isFromExcel) {
-        // Update pagination variables
-        shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
-        shiftedCustomerTotalPages = result['nbPages'] ?? 1;
-        shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
+
+      if (hits.isNotEmpty) {
+        if (!isFromExcel) {
+          shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
+          shiftedCustomerTotalPages = result['nbPages'] ?? 1;
+          shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
+        }
+        return hits
+            .map((hit) => ShiftedCustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .toList();
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia ShiftedCustomer search error: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
+    // (structured filters + cursor pagination). queryText is intentionally
+    // dropped: Algolia already tried the text search and came up empty.
+    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchShiftedCustomerFirestoreCursorPaginated(
+      callType: callType,
+      regionQuery: regionQuery,
+      shiftedRegionQuery: shiftedRegionQuery,
+      customerTypeQuery: customerTypeQuery,
+      routeNumber: routeNumber,
+      shiftedRouteNumber: shiftedRouteNumber,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      salesExecutiveQuery: salesExecutiveQuery,
+      customerNameQuery: customerNameQuery,
+      page: page,
+      isFromExcel: isFromExcel,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against CUSTOMER_CARE_LOGS.
+// ==================================================================
+  Query<Map<String, dynamic>> _buildShiftedCustomerBaseQuery({
+    String? callType,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("CUSTOMER_CARE_LOGS");
+
+    ref = ref.where('CALLED_STATUS', isEqualTo: "Completed");
+
+    if (callType != null && callType.trim().isNotEmpty) {
+      ref = ref.where('CALL_TYPE', isEqualTo: callType);
+    }
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (shiftedRegionQuery != null && shiftedRegionQuery != "Region" && shiftedRegionQuery.isNotEmpty) {
+      ref = ref.where('SHIFTED_REGION', isEqualTo: shiftedRegionQuery);
+    }
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+    }
+    if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route") {
+      ref = ref.where('ROUTE', isEqualTo: routeNumber);
+    }
+    if (shiftedRouteNumber != null && shiftedRouteNumber.trim().isNotEmpty && shiftedRouteNumber != "Route") {
+      ref = ref.where('SHIFTED_ROUTE', isEqualTo: shiftedRouteNumber);
+    }
+    if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerNameQuery != null &&
+        customerNameQuery.trim().isNotEmpty &&
+        customerNameQuery != "Customer Name") {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerNameQuery);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+    }
+
+    return ref.orderBy('CREATED_AT', descending: true);
+  }
+
+  Future<List<ShiftedCustomerReportModel>> _searchShiftedCustomerFirestoreCursorPaginated({
+    String? callType,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? salesExecutiveQuery,
+    String? customerNameQuery,
+    required int page,
+    bool isFromExcel = false,
+  }) async {
+    try {
+      debugPrint("🔍 Firestore CUSTOMER_CARE_LOGS (shifted customer) with cursor pagination...");
+
+      final finalHitsPerPage = shiftedCustomerPageSize;
+
+      final signature = _buildShiftedCustomerFilterSignature(
+        callType: callType,
+        regionQuery: regionQuery,
+        shiftedRegionQuery: shiftedRegionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        shiftedRouteNumber: shiftedRouteNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerNameQuery: customerNameQuery,
+      );
+
+      if (signature != _lastShiftedCustomerFilterSignature) {
+        _shiftedCustomerPageCursors.clear();
+        _lastShiftedCustomerFilterSignature = signature;
       }
 
-      // Map hits to models
-      return hits
-          .map((hit) => ShiftedCustomerReportModel.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page; p >= 0; p--) {
+        if (_shiftedCustomerPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _shiftedCustomerPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildShiftedCustomerBaseQuery(
+          callType: callType,
+          regionQuery: regionQuery,
+          shiftedRegionQuery: shiftedRegionQuery,
+          customerTypeQuery: customerTypeQuery,
+          routeNumber: routeNumber,
+          shiftedRouteNumber: shiftedRouteNumber,
+          fromDate: fromDate,
+          toDate: toDate,
+          staffType: staffType,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerNameQuery: customerNameQuery,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _shiftedCustomerPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      shiftedCustomerCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Shifted Customer page $page is beyond available data.");
+        return [];
+      }
+
+      if (!isFromExcel) {
+        final countSnapshot = await _buildShiftedCustomerBaseQuery(
+          callType: callType,
+          regionQuery: regionQuery,
+          shiftedRegionQuery: shiftedRegionQuery,
+          customerTypeQuery: customerTypeQuery,
+          routeNumber: routeNumber,
+          shiftedRouteNumber: shiftedRouteNumber,
+          fromDate: fromDate,
+          toDate: toDate,
+          staffType: staffType,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerNameQuery: customerNameQuery,
+        ).count().get();
+        shiftedCustomerDocCount = countSnapshot.count ?? 0;
+        shiftedCustomerTotalPages = (shiftedCustomerDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+      }
+
+      return targetPageDocs
+          .map((doc) => ShiftedCustomerReportModel.fromMap(doc.data()))
           .toList();
     } catch (e, st) {
-      print("❌ Algolia ShiftedCustomer search error: $e\n$st");
+      debugPrint("❌ Firestore cursor pagination error (ShiftedCustomer): $e\n$st");
       return [];
     }
+  }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetShiftedCustomerPaginationCursors() {
+    _shiftedCustomerPageCursors.clear();
+    _lastShiftedCustomerFilterSignature = '';
+    shiftedCustomerCurrentPageIndex = 0;
   }
 
   Future<List<ShiftedCustomerReportModel>> getAllFilteredShiftedCustomers({
@@ -22253,83 +23031,41 @@ List<String> locationNamesTo=[];
     try {
       debugPrint(
           "🔍 Algolia returned 0 hits or failed. Querying Firestore CUSTOMERS directly...");
-      final querySnapshot = await db.collection("CUSTOMERS").get();
-      List<CustomerReportModel> list = [];
-
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data();
-
-        if (!_customerMatchesCoreFilters(
-          data,
-          fromWhere: fromWhere,
-          fromPetBottle: fromPetBottle,
-          regionQuery: regionQuery,
-          salesExecutiveQuery: salesExecutiveQuery,
-          salesManQuery: salesManQuery,
-          staffId: staffId,
-          mappedCustomerTypeQuery: mappedCustomerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          mappedStatusQuery: mappedStatusQuery,
-          dsrBottlesQuery: dsrBottlesQuery,
-          staffTypeQuery: staffTypeQuery,
-          customerLocation: customerLocation,
-          customerPrice: customerPrice,
-          customerStatus: customerStatus,
-          section: section,
-          building: building,
-          buildingNumber: buildingNumber,
-          customerType: customerType,
-          customerVatCategory: customerVatCategory,
-          productQuery: productQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-        )) continue;
-
-        if (!_customerMatchesNonIndexableFilters(
-          data,
-          fromPetBottleFoc: fromPetBottleFoc,
-          foc: foc,
-          mFoc: mFoc,
-        )) continue;
-
-        if (customerCategory?.isNotEmpty ?? false) {
-          List<String> searchKeywords =
-              customerStatusSearchMap[customerCategory] ?? [];
-          final docCategoryLower =
-          (data['CUSTOMER_CATEGORY_LOWERCASE'] ?? '').toString();
-          if (searchKeywords.isNotEmpty &&
-              !searchKeywords.contains(docCategoryLower)) {
-            continue;
-          }
-        }
-
-        final model = CustomerReportModel.fromMap(data);
-
-        // NOTE: verify these field names against CustomerReportModel.
-        final queryLower = queryText.toLowerCase();
-        final nameMatch = (model.customerName).toLowerCase().contains(queryLower);
-        final codeMatch = (model.customerCode).toLowerCase().contains(queryLower);
-        final idMatch = (model.customerId).toLowerCase().contains(queryLower);
-        final phoneMatch = (model.customerPhone).toLowerCase().contains(queryLower);
-        if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) continue;
-
-        list.add(model);
-      }
-
-      final finalHitsPerPage = hitsPerPageLimit ?? customersPageSize;
-      if (!isForExcel) {
-        customersDocCount = list.length;
-        customersTotalPages = (list.length / finalHitsPerPage).ceil();
-        if (customersTotalPages == 0) customersTotalPages = 1;
-        customersCurrentPageIndex = page;
-      }
-
-      final startIdx = page * finalHitsPerPage;
-      if (startIdx >= list.length) return [];
-      final endIdx = (startIdx + finalHitsPerPage) < list.length
-          ? (startIdx + finalHitsPerPage)
-          : list.length;
-      return list.sublist(startIdx, endIdx);
+      return _searchAllCustomersFirestoreCursorPaginated(
+        fromWhere: fromWhere,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        building: building,
+        buildingNumber: buildingNumber,
+        location: location,
+        salesManQuery: salesManQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: foc,
+        mFoc: mFoc,
+        staffId: staffId,
+        productQuery: productQuery,
+        customerPrice: customerPrice,
+        customerStatus: customerStatus,
+        customerVatCategory: customerVatCategory,
+        customerCategory: customerCategory,
+        customerType: customerType,
+        customerLocation: customerLocation,
+        customerBuildingName: customerBuildingName,
+        customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
+        section: section,
+        page: page,
+        hitsPerPage: hitsPerPageLimit,
+        isForExcel: isForExcel,
+      );
     } catch (e, st) {
       debugPrint("❌ Firestore fallback search error (Customers): $e\n$st");
       return [];
@@ -29631,67 +30367,20 @@ List<String> locationNamesTo=[];
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
     // failed or returned 0 hits while queryText was set.
     try {
-      debugPrint(
-          "🔍 Algolia returned 0 hits or failed. Querying Firestore SERVICE_AGREEMENTS directly...");
-      final querySnapshot = await db.collection("SERVICE_AGREEMENTS").get();
-      List<Map<String, dynamic>> matchedRaw = [];
-
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data();
-        if (!_serviceAgreementMatchesFilters(
-          data,
-          regionQuery: regionQuery,
-          salesManQuery: salesManQuery,
-          customerTypeQuery: customerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          productName: productName,
-          routeNumber: routeNumber,
-          staffType: staffType,
-          fromDate: fromDate,
-          toDate: toDate,
-          serviceAgreementType: serviceAgreementType,
-        )) continue;
-
-        // NOTE: verify these field names against ServiceAgreementModel.
-        final queryLower = queryText.toLowerCase();
-        final nameMatch =
-        (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().contains(queryLower);
-        final codeMatch =
-        (data['CUSTOMER_CODE'] ?? '').toString().toLowerCase().contains(queryLower);
-        final idMatch =
-        (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().contains(queryLower);
-        final phoneMatch =
-        (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().contains(queryLower);
-        if (!nameMatch && !codeMatch && !idMatch && !phoneMatch) continue;
-
-        matchedRaw.add(data);
-      }
-
-      matchedRaw.sort((a, b) {
-        final aDate = _extractAddedByDate(a);
-        final bDate = _extractAddedByDate(b);
-        if (aDate == null || bDate == null) return 0;
-        return bDate.compareTo(aDate);
-      });
-
-      final finalHitsPerPage = serviceAgreementPageSize;
-      if (!isFromExcel) {
-        serviceAgreementDocCount = matchedRaw.length;
-        serviceAgreementTotalPages = (matchedRaw.length / finalHitsPerPage).ceil();
-        if (serviceAgreementTotalPages == 0) serviceAgreementTotalPages = 1;
-        serviceAgreementCurrentPageIndex = page;
-      }
-
-      final startIdx = page * finalHitsPerPage;
-      if (startIdx >= matchedRaw.length) return [];
-      final endIdx = (startIdx + finalHitsPerPage) < matchedRaw.length
-          ? (startIdx + finalHitsPerPage)
-          : matchedRaw.length;
-
-      final pageSlice = matchedRaw.sublist(startIdx, endIdx);
-      return pageSlice.asMap().entries.map((entry) {
-        return ServiceAgreementModel.fromMap(entry.value, entry.key);
-      }).toList();
+      return _searchServiceAgreementsFirestoreCursorPaginated(
+        regionQuery: regionQuery,
+        salesManQuery: salesManQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        productName: productName,
+        routeNumber: routeNumber,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+        serviceAgreementType: serviceAgreementType,
+        page: page,
+        isFromExcel: isFromExcel,
+      );
     } catch (e, st) {
       debugPrint("❌ Firestore fallback search error (ServiceAgreements): $e\n$st");
       return [];
@@ -32295,6 +32984,68 @@ List<String> locationNamesTo=[];
     appId: 'Z1LKBOALVV',
     apiKey: 'a636b6e723c7180ead590d0fc1ef3bc9',
   );
+  // ---------------- SHARED HELPERS ----------------
+
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _complaintReportPageCursors = {};
+  String _lastComplaintReportFilterSignature = '';
+
+   List<String> _complaintCallTypes = [
+    "TICKET",
+    "Quality",
+    "Service Issue",
+    "Equipment Issue",
+    "Support Agent",
+    "Replacement",
+    "Other",
+  ];
+
+  String _buildComplaintReportFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      complaintType,
+      staffType,
+      customerName,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+    ].join('|');
+  }
+
+  bool _hasAnyComplaintFilter({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      (complaintType != null && complaintType != "") ? complaintType : null,
+      (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
+      (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+      (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) ? staffType : null,
+      (customerName != null && customerName != "Customer Name" && customerName.trim().isNotEmpty) ? customerName : null,
+      fromDate,
+      toDate,
+    ].any((e) => e != null);
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<ComplaintsReportModel>> searchAllComplaintReport({
     String? queryText,
     String? regionQuery,
@@ -32307,20 +33058,60 @@ List<String> locationNamesTo=[];
     DateTime? toDate,
     int page = 0,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchComplaintReportWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        complaintType: complaintType,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    }
+
+    return _searchComplaintReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      complaintType: complaintType,
+      staffType: staffType,
+      customerName: customerName,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure
+// or 0 hits, falls back to Path B (structured filters + cursor
+// pagination), queryText dropped.
+// ==================================================================
+  Future<List<ComplaintsReportModel>> _searchComplaintReportWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
     try {
       final filterableFields = {
-        'MAIN_ISSUE': (complaintType == null || complaintType == "")
-            ? null
-            : complaintType,
-        'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
+        'MAIN_ISSUE': (complaintType == null || complaintType == "") ? null : complaintType,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
+        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
         'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty)
             ? null
             : staffType,
@@ -32342,8 +33133,7 @@ List<String> locationNamesTo=[];
         );
       }
 
-      if (filtersList.isNotEmpty ||
-          (queryText != null && queryText.trim().isNotEmpty)) {
+      if (filtersList.isNotEmpty || queryText.trim().isNotEmpty) {
         filtersList.insert(
           0,
           '(CALL_TYPE:"TICKET" OR CALL_TYPE:"Quality" OR CALL_TYPE:"Service Issue" OR CALL_TYPE:"Equipment Issue" OR CALL_TYPE:"Support Agent" OR CALL_TYPE:"Replacement" OR CALL_TYPE:"Other")',
@@ -32351,14 +33141,10 @@ List<String> locationNamesTo=[];
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
 
       final searchParams = SearchForHits(
         indexName: 'shifted customer report search',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: complaintReportPageSize,
         page: page,
         filters: filters,
@@ -32367,23 +33153,302 @@ List<String> locationNamesTo=[];
       SearchResponses response = await _complaintReport.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
-      print(response);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      complaintReportDocCount = result['nbHits'] ?? hits.length;
-      complaintReportTotalPages = result['nbPages'] ?? 1;
-      complaintReportCurrentPageIndex = result['page'] ?? 0;
-      return hits
-          .map((hit) => ComplaintsReportModel.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
+      if (hits.isNotEmpty) {
+        complaintReportDocCount = result['nbHits'] ?? hits.length;
+        complaintReportTotalPages = result['nbPages'] ?? 1;
+        complaintReportCurrentPageIndex = result['page'] ?? 0;
+
+        return hits
+            .map((hit) => ComplaintsReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .toList();
+      }
+    } catch (e, st) {
+      debugPrint("❌ Algolia complaintReport search error: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed or returned 0 hits. Delegate to Path B
+    // (structured filters + cursor pagination). queryText is intentionally
+    // dropped: Algolia already tried the text search and came up empty.
+    debugPrint("🔍 Algolia returned 0 hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchComplaintReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      complaintType: complaintType,
+      staffType: staffType,
+      customerName: customerName,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against CUSTOMER_CARE_LOGS. CALL_TYPE's 7-value
+// OR maps natively to whereIn (well under Firestore's 30-value limit).
+// ==================================================================
+  Query<Map<String, dynamic>> _buildComplaintReportBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("CUSTOMER_CARE_LOGS");
+
+    ref = ref.where('CALL_TYPE', whereIn: _complaintCallTypes);
+
+    if (complaintType != null && complaintType != "") {
+      ref = ref.where('MAIN_ISSUE', isEqualTo: complaintType);
+    }
+    if (routeQuery != null && routeQuery != "Route") {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (regionQuery != null && regionQuery != "Region") {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type") {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+    }
+    if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (customerName != null && customerName != "Customer Name" && customerName.trim().isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+    }
+
+    return ref.orderBy('CREATED_AT', descending: true);
+  }
+
+  Future<List<ComplaintsReportModel>> _searchComplaintReportFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    String? staffType,
+    String? customerName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
+    // Preserve original behavior: no active filter -> skip entirely.
+    final hasFilters = _hasAnyComplaintFilter(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      complaintType: complaintType,
+      staffType: staffType,
+      customerName: customerName,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+    if (!hasFilters) {
+      debugPrint("⚠️ No filters and no queryText — skipping Complaint Firestore request.");
+      return [];
+    }
+
+    try {
+      debugPrint("🔍 Firestore CUSTOMER_CARE_LOGS (complaints) with cursor pagination...");
+
+      final finalHitsPerPage = complaintReportPageSize;
+
+      final signature = _buildComplaintReportFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        complaintType: complaintType,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (signature != _lastComplaintReportFilterSignature) {
+        _complaintReportPageCursors.clear();
+        _lastComplaintReportFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page; p >= 0; p--) {
+        if (_complaintReportPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _complaintReportPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildComplaintReportBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          complaintType: complaintType,
+          staffType: staffType,
+          customerName: customerName,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _complaintReportPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      complaintReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Complaint Report page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildComplaintReportBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        complaintType: complaintType,
+        staffType: staffType,
+        customerName: customerName,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      complaintReportDocCount = countSnapshot.count ?? 0;
+      complaintReportTotalPages = (complaintReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageDocs
+          .map((doc) => ComplaintsReportModel.fromMap(doc.data()))
           .toList();
     } catch (e, st) {
-      debugPrint("Algolia search error for complaintReport: $e\n$st");
+      debugPrint("❌ Firestore cursor pagination error (ComplaintReport): $e\n$st");
       return [];
     }
   }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetComplaintReportPaginationCursors() {
+    _complaintReportPageCursors.clear();
+    _lastComplaintReportFilterSignature = '';
+    complaintReportCurrentPageIndex = 0;
+  }
+  // Future<List<ComplaintsReportModel>> searchAllComplaintReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? complaintType,
+  //   String? staffType,
+  //   String? customerName,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'MAIN_ISSUE': (complaintType == null || complaintType == "")
+  //           ? null
+  //           : complaintType,
+  //       'ROUTE_NUMBER':
+  //           (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+  //       'REGION': (regionQuery == null || regionQuery == "Region")
+  //           ? null
+  //           : regionQuery,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+  //               ? null
+  //               : customerTypeQuery,
+  //       'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty)
+  //           ? null
+  //           : staffType,
+  //       'CUSTOMER_NAME': (customerName == null || customerName == "Customer Name" || customerName.trim().isEmpty)
+  //           ? null
+  //           : customerName,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //         'CREATED_AT >= ${fromDate.millisecondsSinceEpoch} AND CREATED_AT <= ${toDate.millisecondsSinceEpoch}',
+  //       );
+  //     }
+  //
+  //     if (filtersList.isNotEmpty ||
+  //         (queryText != null && queryText.trim().isNotEmpty)) {
+  //       filtersList.insert(
+  //         0,
+  //         '(CALL_TYPE:"TICKET" OR CALL_TYPE:"Quality" OR CALL_TYPE:"Service Issue" OR CALL_TYPE:"Equipment Issue" OR CALL_TYPE:"Support Agent" OR CALL_TYPE:"Replacement" OR CALL_TYPE:"Other")',
+  //       );
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("⚠️ No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'shifted customer report search',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: complaintReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _complaintReport.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //     print(response);
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     complaintReportDocCount = result['nbHits'] ?? hits.length;
+  //     complaintReportTotalPages = result['nbPages'] ?? 1;
+  //     complaintReportCurrentPageIndex = result['page'] ?? 0;
+  //     return hits
+  //         .map((hit) => ComplaintsReportModel.fromMap(
+  //             Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //   } catch (e, st) {
+  //     debugPrint("Algolia search error for complaintReport: $e\n$st");
+  //     return [];
+  //   }
+  // }
 
   void clearComplaintsReports() {
     selectedCustomerTypeForReport = "Customer Type";
@@ -32954,9 +34019,95 @@ List<String> locationNamesTo=[];
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
   );
+// ---------------- SHARED HELPERS ----------------
 
-  Future<List<CustomerConsumptionReportModel>>
-      searchAllCustomerConsumptionReport({
+  /// Applies filters that can't be expressed as Firestore where() clauses:
+  /// FOC/MFOC/pet-bottle-FOC "> 0" checks, and the "All" cases for
+  /// product/coupon counts. Category-specific PRODUCT_CATEGORIES values are
+  /// NOT handled here — those are pushed as arrayContains in the base query.
+  bool _consumptionMatchesLeftoverFilters(
+      Map<String, dynamic> data, {
+        String? foc,
+        String? mFoc,
+        String? fromPetBottleFoc,
+        String? productCategory,
+      }) {
+    if (foc != null && foc != "FOC") {
+      if (foc == "All") {
+        final val = (data['FOC_BOTTLES'] as num?) ?? 0;
+        if (val <= 0) return false;
+      } else {
+        if (data['FOC_BOTTLES']?.toString() != foc) return false;
+      }
+    }
+
+    if (mFoc != null && mFoc != "MFOC") {
+      if (mFoc == "All") {
+        final val = (data['M_FOC_BOTTLES'] as num?) ?? 0;
+        if (val <= 0) return false;
+      } else {
+        if (data['M_FOC_BOTTLES']?.toString() != mFoc) return false;
+      }
+    }
+
+    if (fromPetBottleFoc != null && fromPetBottleFoc == "All") {
+      final val = (data['PET_BOTTLE_FOC_COUNT'] as num?) ?? 0;
+      if (val <= 0) return false;
+    }
+
+    if (productCategory != null && productCategory != "Product") {
+      if (productCategory == "All") {
+        final val = (data['PRODUCT_COUNT'] as num?) ?? 0;
+        if (val <= 0) return false;
+      } else if (productCategory == "Coupon") {
+        final val = (data['COUPON_COUNT'] as num?) ?? 0;
+        if (val <= 0) return false;
+      }
+      // else: specific category — handled via arrayContains in the base
+      // query, not here.
+    }
+
+    return true;
+  }
+
+  bool _hasAnyConsumptionFilter({
+    String? regionQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
+  }) {
+    return [
+      (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
+      (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+      (serviceDay != null && serviceDay != "Service Day") ? serviceDay : null,
+      (consumptionStatus == true) ? 'LOW' : null,
+      (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) ? staffType : null,
+      (staffName != null && staffName.trim().isNotEmpty) ? staffName : null,
+      (fromPetBottle == "Yes") ? fromPetBottle : null,
+      (foc != null && foc != "FOC") ? foc : null,
+      (fromPetBottleFoc == "All") ? fromPetBottleFoc : null,
+      (mFoc != null && mFoc != "MFOC") ? mFoc : null,
+      (productCategory != null && productCategory != "Product") ? productCategory : null,
+      fromDate,
+      toDate,
+    ].any((e) => e != null);
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
+  Future<List<CustomerConsumptionReportModel>> searchAllCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
     String? fromPetBottle,
@@ -32975,37 +34126,95 @@ List<String> locationNamesTo=[];
     int page = 0,
     bool isForExcel = false,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchConsumptionWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        foc: foc,
+        mFoc: mFoc,
+        productCategory: productCategory,
+        fromDate: fromDate,
+        toDate: toDate,
+        consumptionStatus: consumptionStatus,
+        staffType: staffType,
+        staffName: staffName,
+        page: page,
+        isForExcel: isForExcel,
+      );
+    }
+
+    return _searchConsumptionFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      fromPetBottle: fromPetBottle,
+      fromPetBottleFoc: fromPetBottleFoc,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDay: serviceDay,
+      foc: foc,
+      mFoc: mFoc,
+      productCategory: productCategory,
+      fromDate: fromDate,
+      toDate: toDate,
+      consumptionStatus: consumptionStatus,
+      staffType: staffType,
+      staffName: staffName,
+      page: page,
+      isForExcel: isForExcel,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
+// Firestore in-memory fallback if Algolia fails or returns 0 hits.
+// ==================================================================
+  Future<List<CustomerConsumptionReportModel>> _searchConsumptionWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
+    required int page,
+    bool isForExcel = false,
+  }) async {
     try {
       final filterableFields = {
-        'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
-            ? null
-            : serviceDay,
+        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day") ? null : serviceDay,
         'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
         'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty) ? null : staffType,
         'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
       };
 
       List<String> filtersList = [];
-
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
+
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
-
-      /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
         if (foc == "All") {
           filtersList.add('FOC_BOTTLES > 0');
@@ -33018,8 +34227,6 @@ List<String> locationNamesTo=[];
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
-
-      /// ✅ MFOC FILTER
       if (mFoc != null && mFoc != "MFOC") {
         if (mFoc == "All") {
           filtersList.add('M_FOC_BOTTLES > 0');
@@ -33027,8 +34234,6 @@ List<String> locationNamesTo=[];
           filtersList.add('M_FOC_BOTTLES:"$mFoc"');
         }
       }
-
-      /// ✅ PRODUCT CATEGORY FILTER
       if (productCategory != null && productCategory != "Product") {
         if (productCategory == "All") {
           filtersList.add('PRODUCT_COUNT > 0');
@@ -33038,33 +34243,22 @@ List<String> locationNamesTo=[];
           filtersList.add('PRODUCT_CATEGORIES:"$productCategory"');
         }
       }
-
-      /// ✅ DATE FILTER
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_BY_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+              'ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
-      /// Always filter completed if any filter applied
-      if (filtersList.isNotEmpty ||
-          (queryText != null && queryText.trim().isNotEmpty)) {
+      if (filtersList.isNotEmpty || queryText.trim().isNotEmpty) {
         filtersList.insert(0, 'STATUS:"COMPLETED"');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
-
-      print("Algolia Filters Sent: $filters");
-
       final searchParams = SearchForHits(
         indexName: 'bills filter',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: customerConsumptionReportPageSize,
         page: page,
         filters: filters,
@@ -33076,31 +34270,482 @@ List<String> locationNamesTo=[];
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      if (!isForExcel) {
-        customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
-        customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
-        customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
-        print("Requested Page Size: $customerConsumptionReportPageSize");
-        print("Actual hits returned: ${hits.length}");
-        print("nbHits: ${result['nbHits']}");
-        print("nbPages: ${result['nbPages']}");
-        print("page: ${result['page']}");
+
+      if (hits.isNotEmpty) {
+        if (!isForExcel) {
+          customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
+          customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
+          customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
+        }
+        return hits.map((hit) {
+          final data = Map<String, dynamic>.from(hit as Map);
+          return CustomerConsumptionReportModel.fromMap(data);
+        }).toList();
       }
-      return hits.map((hit) {
-        final data = Map<String, dynamic>.from(hit as Map);
-        data.forEach((key, value) {
-          if (value is List) {
-            print("LIST FIELD FOUND -> $key : $value");
-          }
-        });
-        return CustomerConsumptionReportModel.fromMap(data);
-      }).toList();
     } catch (e, st) {
-      debugPrint(
-          "Algolia search error for CustomerConsumptionReportModel: $e\n$st");
+      debugPrint("❌ Algolia CustomerConsumptionReport search error: $e\n$st");
+    }
+
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed or returned 0 hits while queryText was set.
+    try {
+      debugPrint("🔍 Algolia returned 0 hits or failed. Querying Firestore BILLS directly...");
+      return _searchConsumptionFirestoreCursorPaginated(
+        regionQuery: regionQuery,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        foc: foc,
+        mFoc: mFoc,
+        productCategory: productCategory,
+        fromDate: fromDate,
+        toDate: toDate,
+        consumptionStatus: consumptionStatus,
+        staffType: staffType,
+        staffName: staffName,
+        page: page,
+        isForExcel: isForExcel,
+      );
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error (CustomerConsumption): $e\n$st");
       return [];
     }
   }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY — cursor-based Firestore pagination.
+// Non-indexable "> 0" count filters applied in-memory per raw batch,
+// same overfetch-until-page-full pattern as earlier conversions.
+// ==================================================================
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _consumptionPageCursors = {};
+  String _lastConsumptionFilterSignature = '';
+
+  String _buildConsumptionFilterSignature({
+    String? regionQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
+  }) {
+    return [
+      regionQuery, fromPetBottle, fromPetBottleFoc, routeQuery, customerTypeQuery,
+      serviceDay, foc, mFoc, productCategory, fromDate?.toIso8601String(),
+      toDate?.toIso8601String(), consumptionStatus, staffType, staffName,
+    ].join('|');
+  }
+
+  Query<Map<String, dynamic>> _buildConsumptionBaseQuery({
+    String? regionQuery,
+    String? fromPetBottle,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? productCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
+
+    ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
+
+    if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+    }
+    if (serviceDay != null && serviceDay != "Service Day" && serviceDay.isNotEmpty) {
+      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDay);
+    }
+    if (consumptionStatus == true) {
+      ref = ref.where('CONSUMPTION_STATUS', isEqualTo: 'LOW');
+    }
+    if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (staffName != null && staffName.trim().isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: staffName);
+    }
+    if (fromPetBottle == "Yes") {
+      ref = ref.where('PET_BOTTLE_CUSTOMER', isEqualTo: 'YES');
+    }
+    // Specific category (not "All"/"Coupon") is pushable as arrayContains.
+    if (productCategory != null &&
+        productCategory != "Product" &&
+        productCategory != "All" &&
+        productCategory != "Coupon") {
+      ref = ref.where('PRODUCT_CATEGORIES', arrayContains: productCategory);
+    }
+    if (fromDate != null && toDate != null) {
+      final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final end = DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+        999,
+        999,
+      );
+
+      print(start.millisecondsSinceEpoch);
+      print(end.millisecondsSinceEpoch);
+
+      ref = ref
+          .where(
+        'ADDED_BY_DATE_MILLIS',
+        isGreaterThanOrEqualTo: start.millisecondsSinceEpoch,
+      )
+          .where(
+        'ADDED_BY_DATE_MILLIS',
+        isLessThanOrEqualTo: end.millisecondsSinceEpoch,
+      );
+    }
+
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  Future<List<CustomerConsumptionReportModel>> _searchConsumptionFirestoreCursorPaginated({
+    String? regionQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
+    required int page,
+    bool isForExcel = false,
+  }) async {
+    // Preserve original behavior: no filters at all -> skip entirely.
+    final hasFilters = _hasAnyConsumptionFilter(
+      regionQuery: regionQuery,
+      fromPetBottle: fromPetBottle,
+      fromPetBottleFoc: fromPetBottleFoc,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDay: serviceDay,
+      foc: foc,
+      mFoc: mFoc,
+      productCategory: productCategory,
+      fromDate: fromDate,
+      toDate: toDate,
+      consumptionStatus: consumptionStatus,
+      staffType: staffType,
+      staffName: staffName,
+    );
+    if (!hasFilters) {
+      debugPrint("⚠️ No filters and no queryText — skipping Consumption Firestore request.");
+      return [];
+    }
+
+    try {
+      debugPrint("🔍 No queryText — Firestore BILLS with cursor pagination...");
+
+      final finalHitsPerPage = customerConsumptionReportPageSize;
+
+      final signature = _buildConsumptionFilterSignature(
+        regionQuery: regionQuery,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        foc: foc,
+        mFoc: mFoc,
+        productCategory: productCategory,
+        fromDate: fromDate,
+        toDate: toDate,
+        consumptionStatus: consumptionStatus,
+        staffType: staffType,
+        staffName: staffName,
+      );
+
+      if (signature != _lastConsumptionFilterSignature) {
+        _consumptionPageCursors.clear();
+        _lastConsumptionFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page; p >= 0; p--) {
+        if (_consumptionPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _consumptionPageCursors[p];
+          break;
+        }
+      }
+
+      List<Map<String, dynamic>> targetPageData = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        List<Map<String, dynamic>> pageAccumulator = [];
+        DocumentSnapshot<Map<String, dynamic>>? lastRawDoc = startAfterDoc;
+        bool exhausted = false;
+
+        while (pageAccumulator.length < finalHitsPerPage) {
+          Query<Map<String, dynamic>> batchQuery = _buildConsumptionBaseQuery(
+            regionQuery: regionQuery,
+            fromPetBottle: fromPetBottle,
+            routeQuery: routeQuery,
+            customerTypeQuery: customerTypeQuery,
+            serviceDay: serviceDay,
+            productCategory: productCategory,
+            fromDate: fromDate,
+            toDate: toDate,
+            consumptionStatus: consumptionStatus,
+            staffType: staffType,
+            staffName: staffName,
+          ).limit(finalHitsPerPage);
+
+          if (lastRawDoc != null) {
+            batchQuery = batchQuery.startAfterDocument(lastRawDoc);
+          }
+
+          final snapshot = await batchQuery.get();
+          if (snapshot.docs.isEmpty) {
+            exhausted = true;
+            break;
+          }
+          lastRawDoc = snapshot.docs.last;
+
+          for (final doc in snapshot.docs) {
+            if (_consumptionMatchesLeftoverFilters(
+              doc.data(),
+              foc: foc,
+              mFoc: mFoc,
+              fromPetBottleFoc: fromPetBottleFoc,
+              productCategory: productCategory,
+            )) {
+              pageAccumulator.add(doc.data());
+            }
+          }
+        }
+
+        _consumptionPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        startAfterDoc = lastRawDoc;
+
+        if (p == page) {
+          targetPageData = pageAccumulator.take(finalHitsPerPage).toList();
+          if (targetPageData.isEmpty && exhausted) ranOutOfData = true;
+        } else if (pageAccumulator.isEmpty && exhausted) {
+          ranOutOfData = true;
+          break;
+        }
+      }
+
+      customerConsumptionReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageData.isEmpty) {
+        debugPrint("🔍 Requested Consumption page $page is beyond available data.");
+        return [];
+      }
+
+      if (!isForExcel) {
+        final countSnapshot = await _buildConsumptionBaseQuery(
+          regionQuery: regionQuery,
+          fromPetBottle: fromPetBottle,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDay: serviceDay,
+          productCategory: productCategory,
+          fromDate: fromDate,
+          toDate: toDate,
+          consumptionStatus: consumptionStatus,
+          staffType: staffType,
+          staffName: staffName,
+        ).count().get();
+        customerConsumptionReportDocCount = countSnapshot.count ?? 0;
+        customerConsumptionReportTotalPages =
+            (customerConsumptionReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+      }
+
+      return targetPageData
+          .map((data) => CustomerConsumptionReportModel.fromMap(data))
+          .toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (Consumption, no queryText path): $e\n$st");
+      return [];
+    }
+  }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetConsumptionPaginationCursors() {
+    _consumptionPageCursors.clear();
+    _lastConsumptionFilterSignature = '';
+    customerConsumptionReportCurrentPageIndex = 0;
+  }
+  // Future<List<CustomerConsumptionReportModel>>
+  //     searchAllCustomerConsumptionReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? fromPetBottle,
+  //   String? fromPetBottleFoc,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? serviceDay,
+  //   String? foc,
+  //   String? mFoc,
+  //   String? productCategory,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   bool? consumptionStatus,
+  //   String? staffType,
+  //   String? staffName,
+  //   int page = 0,
+  //   bool isForExcel = false,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'ROUTE_NUMBER':
+  //           (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+  //       'REGION': (regionQuery == null || regionQuery == "Region")
+  //           ? null
+  //           : regionQuery,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+  //               ? null
+  //               : customerTypeQuery,
+  //       'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
+  //           ? null
+  //           : serviceDay,
+  //       'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
+  //       'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty) ? null : staffType,
+  //       'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //     if (fromPetBottle == "Yes") {
+  //       filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+  //     }
+  //
+  //     /// ✅ FOC FILTER
+  //     if (foc != null && foc != "FOC") {
+  //       if (foc == "All") {
+  //         filtersList.add('FOC_BOTTLES > 0');
+  //       } else {
+  //         filtersList.add('FOC_BOTTLES:"$foc"');
+  //       }
+  //     }
+  //     if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+  //       if (fromPetBottleFoc == "All") {
+  //         filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
+  //       }
+  //     }
+  //
+  //     /// ✅ MFOC FILTER
+  //     if (mFoc != null && mFoc != "MFOC") {
+  //       if (mFoc == "All") {
+  //         filtersList.add('M_FOC_BOTTLES > 0');
+  //       } else {
+  //         filtersList.add('M_FOC_BOTTLES:"$mFoc"');
+  //       }
+  //     }
+  //
+  //     /// ✅ PRODUCT CATEGORY FILTER
+  //     if (productCategory != null && productCategory != "Product") {
+  //       if (productCategory == "All") {
+  //         filtersList.add('PRODUCT_COUNT > 0');
+  //       } else if (productCategory == "Coupon") {
+  //         filtersList.add('COUPON_COUNT > 0');
+  //       } else {
+  //         filtersList.add('PRODUCT_CATEGORIES:"$productCategory"');
+  //       }
+  //     }
+  //
+  //     /// ✅ DATE FILTER
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //         'ADDED_BY_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
+  //         'ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+  //       );
+  //     }
+  //
+  //     /// Always filter completed if any filter applied
+  //     if (filtersList.isNotEmpty ||
+  //         (queryText != null && queryText.trim().isNotEmpty)) {
+  //       filtersList.insert(0, 'STATUS:"COMPLETED"');
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     print("Algolia Filters Sent: $filters");
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'bills filter',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: customerConsumptionReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _customerConsumptionReport.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //     if (!isForExcel) {
+  //       customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
+  //       customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
+  //       customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
+  //       print("Requested Page Size: $customerConsumptionReportPageSize");
+  //       print("Actual hits returned: ${hits.length}");
+  //       print("nbHits: ${result['nbHits']}");
+  //       print("nbPages: ${result['nbPages']}");
+  //       print("page: ${result['page']}");
+  //     }
+  //     return hits.map((hit) {
+  //       final data = Map<String, dynamic>.from(hit as Map);
+  //       data.forEach((key, value) {
+  //         if (value is List) {
+  //           print("LIST FIELD FOUND -> $key : $value");
+  //         }
+  //       });
+  //       return CustomerConsumptionReportModel.fromMap(data);
+  //     }).toList();
+  //   } catch (e, st) {
+  //     debugPrint(
+  //         "Algolia search error for CustomerConsumptionReportModel: $e\n$st");
+  //     return [];
+  //   }
+  // }
 
   Future<void> updateProductCategoriesForAllBills() async {
     try {
@@ -33438,13 +35083,7 @@ List<String> locationNamesTo=[];
           settlement.buildingNumber ?? '',
           settlement.floor ?? '',
           settlement.roomNumber ?? '',
-          settlement.activeDate != null
-              ? DateFormat(
-                  'dd/MM/yyyy',
-                ).format(
-                  settlement.activeDate!,
-                )
-              : '',
+          settlement.activeDate,
         ];
 
         /// Fixed columns
@@ -33779,7 +35418,37 @@ List<String> locationNamesTo=[];
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
   );
+// ---------------- SHARED HELPERS ----------------
 
+  bool _hasAnyDepositFilter({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+  }) {
+    return [
+      (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
+      (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+      (serviceDay != null && serviceDay != "Service Day") ? serviceDay : null,
+      (buildingNameQuery != null && buildingNameQuery.trim().isNotEmpty) ? buildingNameQuery : null,
+      (buildingNumberQuery != null && buildingNumberQuery.trim().isNotEmpty) ? buildingNumberQuery : null,
+      (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) ? staffType : null,
+      (staffName != null && staffName.trim().isNotEmpty) ? staffName : null,
+      fromDate,
+      toDate,
+    ].any((e) => e != null);
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<DepositReportModel>> searchAllDepositReport({
     String? queryText,
     String? regionQuery,
@@ -33792,39 +35461,72 @@ List<String> locationNamesTo=[];
     DateTime? toDate,
     String? staffType,
     String? staffName,
-
     int page = 0,
+  }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchDepositWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        staffName: staffName,
+        page: page,
+      );
+    }
+
+    return _searchDepositFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDay: serviceDay,
+      buildingNameQuery: buildingNameQuery,
+      buildingNumberQuery: buildingNumberQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      staffName: staffName,
+      page: page,
+    );
+  }
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _depositFallbackPageCursors = {};
+  String _lastDepositFallbackFilterSignature = '';
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
+// Firestore in-memory fallback if Algolia fails or returns 0 hits.
+// ==================================================================
+  Future<List<DepositReportModel>> _searchDepositWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+    required int page,
   }) async {
     try {
       final filterableFields = {
-        'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
-            ? null
-            : serviceDay,
-        'BUILDING_NAME':
-        (buildingNameQuery == null || buildingNameQuery.trim().isEmpty)
-                ? null
-                : buildingNameQuery,
+        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day") ? null : serviceDay,
+        'BUILDING_NAME': (buildingNameQuery == null || buildingNameQuery.trim().isEmpty) ? null : buildingNameQuery,
         'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
-
-        'BUILDING_NUMBER':
-            (buildingNumberQuery == null || buildingNumberQuery.trim().isEmpty)
-                ? null
-                : buildingNumberQuery,
-        'ADDED_ADMIN_TYPE':
-            (staffType == null ||
-                    staffType == 'Staff Type' ||
-                    staffType.trim().isEmpty)
-                ? null
-                : staffType,
+        'BUILDING_NUMBER': (buildingNumberQuery == null || buildingNumberQuery.trim().isEmpty) ? null : buildingNumberQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type' || staffType.trim().isEmpty) ? null : staffType,
       };
 
       List<String> filtersList = [];
@@ -33840,23 +35542,17 @@ List<String> locationNamesTo=[];
         );
       }
 
-      if (filtersList.isNotEmpty ||
-          (queryText != null && queryText.trim().isNotEmpty)) {
-        // filtersList.insert(0, 'STATUS:"COMPLETED" AND (AGREEMENT_TYPE:"NEW" OR AGREEMENT_TYPE:"EXTRA")');
+      if (filtersList.isNotEmpty || queryText.trim().isNotEmpty) {
         final baseFilter =
             'STATUS:"COMPLETED" AND (AGREEMENT_TYPE:"NEW" OR AGREEMENT_TYPE:"EXTRA") AND FIVE_GALLON_BOTTLE.DEPOSIT > 0';
         filtersList.insert(0, baseFilter);
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
 
       final searchParams = SearchForHits(
         indexName: 'bills filter',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: depositReportPageSize,
         page: page,
         filters: filters,
@@ -33865,25 +35561,378 @@ List<String> locationNamesTo=[];
       SearchResponses response = await _depositReport.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
-      print(response);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      depositReportDocCount = result['nbHits'] ?? hits.length;
-      depositReportTotalPages = result['nbPages'] ?? 1;
-      depositReportCurrentPageIndex = result['page'] ?? 0;
+      if (hits.isNotEmpty) {
+        depositReportDocCount = result['nbHits'] ?? hits.length;
+        depositReportTotalPages = result['nbPages'] ?? 1;
+        depositReportCurrentPageIndex = result['page'] ?? 0;
 
-      return hits
-          .map((hit) =>
-              DepositReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
-          .toList();
+        return hits
+            .map((hit) => DepositReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .toList();
+      }
     } catch (e, st) {
-      debugPrint(
-          "Algolia search error for CustomerConsumptionReportModel: $e\n$st");
+      debugPrint("❌ Algolia DepositReport search error: $e\n$st");
+    }
+
+
+
+// FALLBACK TO FIRESTORE — only reached if Algolia failed or returned 0
+// hits while queryText was set. Uses the SAME cursor-based pagination as
+// Path B (structured filters pushed to Firestore via _buildDepositBaseQuery),
+// with queryText applied as an in-memory leftover filter using the
+// overfetch-until-page-full pattern — since text matching can shrink a
+// raw batch below the target page size.
+    try {
+      debugPrint("🔍 Algolia returned 0 hits or failed. Querying Firestore BILLS with cursor pagination (text match applied in-memory)...");
+      return _searchDepositFirestoreCursorPaginated(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        staffName: staffName,
+        page: page,
+      );
+    } catch (e, st) {
+      debugPrint("❌ Firestore fallback search error (DepositReport): $e\n$st");
       return [];
     }
   }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY — cursor-based Firestore pagination.
+// STATUS, AGREEMENT_TYPE (whereIn), and FIVE_GALLON_BOTTLE.DEPOSIT are
+// unconditional base filters here — mirroring the original, which only
+// applied them once ANY filter or queryText was present, but since Path
+// B is only reached when at least one filter is active (see
+// _hasAnyDepositFilter short-circuit below), applying them always is
+// equivalent in this path.
+// ==================================================================
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _depositPageCursors = {};
+  String _lastDepositFilterSignature = '';
+
+  String _buildDepositFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+  }) {
+    return [
+      regionQuery, routeQuery, customerTypeQuery, serviceDay, buildingNameQuery,
+      buildingNumberQuery, fromDate?.toIso8601String(), toDate?.toIso8601String(),
+      staffType, staffName,
+    ].join('|');
+  }
+
+  Query<Map<String, dynamic>> _buildDepositBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("BILLS");
+
+    ref = ref
+        .where('STATUS', isEqualTo: 'COMPLETED')
+        .where('AGREEMENT_TYPE', whereIn: ['NEW', 'EXTRA'])
+        .where('FIVE_GALLON_BOTTLE.DEPOSIT', isGreaterThan: 0);
+
+    if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+      ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+    }
+    if (serviceDay != null && serviceDay != "Service Day" && serviceDay.isNotEmpty) {
+      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDay);
+    }
+    if (buildingNameQuery != null && buildingNameQuery.trim().isNotEmpty) {
+      ref = ref.where('BUILDING_NAME', isEqualTo: buildingNameQuery);
+    }
+    if (buildingNumberQuery != null && buildingNumberQuery.trim().isNotEmpty) {
+      ref = ref.where('BUILDING_NUMBER', isEqualTo: buildingNumberQuery);
+    }
+    if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+    if (staffName != null && staffName.trim().isNotEmpty) {
+      ref = ref.where('CUSTOMER_NAME', isEqualTo: staffName);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+    }
+
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  Future<List<DepositReportModel>> _searchDepositFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+    required int page,
+  }) async {
+    // Preserve original behavior: no active filter -> skip entirely
+    // (mirrors "filtersList.isEmpty && queryText.isEmpty -> return []").
+    final hasFilters = _hasAnyDepositFilter(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDay: serviceDay,
+      buildingNameQuery: buildingNameQuery,
+      buildingNumberQuery: buildingNumberQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      staffName: staffName,
+    );
+    if (!hasFilters) {
+      debugPrint("⚠️ No filters and no queryText — skipping Deposit Firestore request.");
+      return [];
+    }
+
+    try {
+      debugPrint("🔍 No queryText — Firestore BILLS (deposit) with cursor pagination...");
+
+      final finalHitsPerPage = depositReportPageSize;
+
+      final signature = _buildDepositFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        staffName: staffName,
+      );
+
+      if (signature != _lastDepositFilterSignature) {
+        _depositPageCursors.clear();
+        _lastDepositFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page; p >= 0; p--) {
+        if (_depositPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _depositPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildDepositBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDay: serviceDay,
+          buildingNameQuery: buildingNameQuery,
+          buildingNumberQuery: buildingNumberQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          staffType: staffType,
+          staffName: staffName,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _depositPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      depositReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Deposit page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildDepositBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        staffName: staffName,
+      ).count().get();
+      depositReportDocCount = countSnapshot.count ?? 0;
+      depositReportTotalPages =
+          (depositReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+
+      return targetPageDocs
+          .map((doc) => DepositReportModel.fromMap(doc.data()))
+          .toList();
+    } catch (e, st) {
+      debugPrint("❌ Firestore cursor pagination error (Deposit, no queryText path): $e\n$st");
+      return [];
+    }
+  }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetDepositPaginationCursors() {
+    _depositPageCursors.clear();
+    _lastDepositFilterSignature = '';
+    depositReportCurrentPageIndex = 0;
+  }
+  // Future<List<DepositReportModel>> searchAllDepositReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? serviceDay,
+  //   String? buildingNameQuery,
+  //   String? buildingNumberQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   String? staffType,
+  //   String? staffName,
+  //
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'ROUTE_NUMBER':
+  //           (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+  //       'REGION': (regionQuery == null || regionQuery == "Region")
+  //           ? null
+  //           : regionQuery,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+  //               ? null
+  //               : customerTypeQuery,
+  //       'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
+  //           ? null
+  //           : serviceDay,
+  //       'BUILDING_NAME':
+  //       (buildingNameQuery == null || buildingNameQuery.trim().isEmpty)
+  //               ? null
+  //               : buildingNameQuery,
+  //       'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
+  //
+  //       'BUILDING_NUMBER':
+  //           (buildingNumberQuery == null || buildingNumberQuery.trim().isEmpty)
+  //               ? null
+  //               : buildingNumberQuery,
+  //       'ADDED_ADMIN_TYPE':
+  //           (staffType == null ||
+  //                   staffType == 'Staff Type' ||
+  //                   staffType.trim().isEmpty)
+  //               ? null
+  //               : staffType,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //         'ADDED_BY_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+  //       );
+  //     }
+  //
+  //     if (filtersList.isNotEmpty ||
+  //         (queryText != null && queryText.trim().isNotEmpty)) {
+  //       // filtersList.insert(0, 'STATUS:"COMPLETED" AND (AGREEMENT_TYPE:"NEW" OR AGREEMENT_TYPE:"EXTRA")');
+  //       final baseFilter =
+  //           'STATUS:"COMPLETED" AND (AGREEMENT_TYPE:"NEW" OR AGREEMENT_TYPE:"EXTRA") AND FIVE_GALLON_BOTTLE.DEPOSIT > 0';
+  //       filtersList.insert(0, baseFilter);
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'bills filter',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: depositReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _depositReport.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //     print(response);
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     depositReportDocCount = result['nbHits'] ?? hits.length;
+  //     depositReportTotalPages = result['nbPages'] ?? 1;
+  //     depositReportCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     return hits
+  //         .map((hit) =>
+  //             DepositReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //   } catch (e, st) {
+  //     debugPrint(
+  //         "Algolia search error for CustomerConsumptionReportModel: $e\n$st");
+  //     return [];
+  //   }
+  // }
 
   void clearDepositReportModelReports() {
     selectedCustomerTypeForReport = "Customer Type";
@@ -35458,7 +37507,32 @@ List<String> locationNamesTo=[];
     appId: 'Z1LKBOALVV',
     apiKey: '3852d20cc44049dec712715245540108',
   );
+// ---------------- SHARED HELPERS ----------------
 
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _couponIssueReportPageCursors = {};
+  String _lastCouponIssueReportFilterSignature = '';
+
+  String _buildCouponIssueReportFilterSignature({
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      regionQuery,
+      routeQuery,
+      staffQuery,
+      staffType,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+    ].join('|');
+  }
+
+// ==================================================================
+// DISPATCHER
+// ==================================================================
   Future<List<CouponIssueReportModel>> searchCouponIssueReport({
     String? queryText,
     String? regionQuery,
@@ -35469,24 +37543,60 @@ List<String> locationNamesTo=[];
     DateTime? toDate,
     int page = 0,
   }) async {
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      return _searchCouponIssueReportWithAlgolia(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        staffQuery: staffQuery,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+    }
+
+    return _searchCouponIssueReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      staffQuery: staffQuery,
+      staffType: staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic). On failure,
+// 0 hits, or 0 usable (post-filter) hits, falls back to Path B
+// (structured filters + cursor pagination), queryText dropped.
+// ==================================================================
+  Future<List<CouponIssueReportModel>> _searchCouponIssueReportWithAlgolia({
+    required String queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
     try {
       List<String> filtersList = [];
 
-      /// ✅ 🔥 Mandatory Filters (Always Apply)
+      // Mandatory Filters (Always Apply)
       filtersList.add('TRANSFER_STATUS:"Approved"');
       filtersList.add('TRANSFER_TYPE:"COUPON_TRANSFER"');
 
-      /// 🔹 Optional Filters
+      // Optional Filters
       final filterableFields = {
-        'REGION_NAME': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'TRANSFER_TO_STAFF_ROUTE':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'TRANSFER_TO_STAFF_NAME':
-            (staffQuery == null || staffQuery == "Staff") ? null : staffQuery,
-        'TRANSFER_TO_STAFF_TYPE':
-            (staffType == null || staffType == "Staff Type") ? null : staffType,
+        'REGION_NAME': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'TRANSFER_TO_STAFF_ROUTE': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'TRANSFER_TO_STAFF_NAME': (staffQuery == null || staffQuery == "Staff") ? null : staffQuery,
+        'TRANSFER_TO_STAFF_TYPE': (staffType == null || staffType == "Staff Type") ? null : staffType,
       };
 
       filterableFields.forEach((key, value) {
@@ -35495,51 +37605,204 @@ List<String> locationNamesTo=[];
         }
       });
 
-      /// 🔹 Date Filter
+      // Date Filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+              'ADDED_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
-      /// 🔹 Final Filters String
       final filters = filtersList.join(' AND ');
 
-      print("Filters Sent: $filters");
+      debugPrint("📌 Filters Sent: $filters");
 
-      /// 🔍 Algolia Search
       final searchParams = SearchForHits(
         indexName: 'stock transfer',
-        query: queryText?.trim() ?? "",
+        query: queryText.trim(),
         hitsPerPage: couponIssueReportPageSize,
         page: page,
         filters: filters,
       );
 
       SearchResponses response = await _couponIssueClient.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams],
-        ),
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      /// 📊 Pagination Data
-      couponIssueReportDocCount = result['nbHits'] ?? hits.length;
-      couponIssueReportTotalPages = result['nbPages'] ?? 1;
-      couponIssueReportCurrentPageIndex = result['page'] ?? 0;
+      if (hits.isNotEmpty) {
+        couponIssueReportDocCount = result['nbHits'] ?? hits.length;
+        couponIssueReportTotalPages = result['nbPages'] ?? 1;
+        couponIssueReportCurrentPageIndex = result['page'] ?? 0;
+
+        List<CouponIssueReportModel> results = [];
+        for (var hit in hits) {
+          final data = Map<String, dynamic>.from(hit as Map);
+          final model = CouponIssueReportModel.fromMap(data);
+
+          // Skip empty coupon transfers
+          if (model.totalQuantity == 0) continue;
+
+          results.add(model);
+        }
+
+        if (results.isNotEmpty) {
+          return results;
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in Coupon Issue Algolia Search: $e\n$st");
+    }
+
+    // FALLBACK — Algolia failed, returned 0 hits, or all hits were filtered
+    // out by totalQuantity==0. Delegate to Path B (structured filters +
+    // cursor pagination). queryText is intentionally dropped.
+    debugPrint("🔍 Algolia returned 0 usable hits or failed. Falling back to structured-filter Firestore search (queryText ignored)...");
+    return _searchCouponIssueReportFirestoreCursorPaginated(
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      staffQuery: staffQuery,
+      staffType: staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+      page: page,
+    );
+  }
+
+// ==================================================================
+// PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
+// Firestore pagination against STOCK_TRANSFER. TRANSFER_STATUS +
+// TRANSFER_TYPE are always mandatory filters.
+// ==================================================================
+  Query<Map<String, dynamic>> _buildCouponIssueReportBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db.collection("STOCK_TRANSFER");
+
+    ref = ref.where('TRANSFER_STATUS', isEqualTo: 'Approved');
+    ref = ref.where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER');
+
+    if (regionQuery != null && regionQuery != "Region") {
+      ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
+    }
+    if (routeQuery != null && routeQuery != "Route") {
+      ref = ref.where('TRANSFER_TO_STAFF_ROUTE', isEqualTo: routeQuery);
+    }
+    if (staffQuery != null && staffQuery != "Staff") {
+      ref = ref.where('TRANSFER_TO_STAFF_NAME', isEqualTo: staffQuery);
+    }
+    if (staffType != null && staffType != "Staff Type") {
+      ref = ref.where('TRANSFER_TO_STAFF_TYPE', isEqualTo: staffType);
+    }
+    if (fromDate != null && toDate != null) {
+      ref = ref
+          .where('ADDED_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+    }
+
+    return ref.orderBy('ADDED_DATE_MILLIS', descending: true);
+  }
+
+  Future<List<CouponIssueReportModel>> _searchCouponIssueReportFirestoreCursorPaginated({
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    required int page,
+  }) async {
+    try {
+      debugPrint("🔍 Firestore STOCK_TRANSFER (coupon issue report) with cursor pagination...");
+
+      final finalHitsPerPage = couponIssueReportPageSize;
+
+      final signature = _buildCouponIssueReportFilterSignature(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        staffQuery: staffQuery,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (signature != _lastCouponIssueReportFilterSignature) {
+        _couponIssueReportPageCursors.clear();
+        _lastCouponIssueReportFilterSignature = signature;
+      }
+
+      int startPage = 0;
+      DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
+      for (int p = page; p >= 0; p--) {
+        if (_couponIssueReportPageCursors.containsKey(p)) {
+          startPage = p + 1;
+          startAfterDoc = _couponIssueReportPageCursors[p];
+          break;
+        }
+      }
+
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> targetPageDocs = [];
+      bool ranOutOfData = false;
+
+      for (int p = startPage; p <= page; p++) {
+        Query<Map<String, dynamic>> pageQuery = _buildCouponIssueReportBaseQuery(
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          staffQuery: staffQuery,
+          staffType: staffType,
+          fromDate: fromDate,
+          toDate: toDate,
+        ).limit(finalHitsPerPage);
+
+        if (startAfterDoc != null) {
+          pageQuery = pageQuery.startAfterDocument(startAfterDoc);
+        }
+
+        final snapshot = await pageQuery.get();
+
+        if (snapshot.docs.isEmpty) {
+          ranOutOfData = true;
+          break;
+        }
+
+        _couponIssueReportPageCursors[p] = snapshot.docs.last;
+        startAfterDoc = snapshot.docs.last;
+
+        if (p == page) {
+          targetPageDocs = snapshot.docs;
+        }
+      }
+
+      couponIssueReportCurrentPageIndex = page;
+
+      if (ranOutOfData && targetPageDocs.isEmpty) {
+        debugPrint("🔍 Requested Coupon Issue Report page $page is beyond available data.");
+        return [];
+      }
+
+      final countSnapshot = await _buildCouponIssueReportBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        staffQuery: staffQuery,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).count().get();
+      couponIssueReportDocCount = countSnapshot.count ?? 0;
+      couponIssueReportTotalPages = (couponIssueReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
       List<CouponIssueReportModel> results = [];
+      for (var doc in targetPageDocs) {
+        final model = CouponIssueReportModel.fromMap(doc.data());
 
-      /// 🔄 Mapping Data
-      for (var hit in hits) {
-        final data = Map<String, dynamic>.from(hit as Map);
-
-        final model = CouponIssueReportModel.fromMap(data);
-
-        /// ❌ Skip empty coupon transfers
+        // Skip empty coupon transfers
         if (model.totalQuantity == 0) continue;
 
         results.add(model);
@@ -35547,10 +37810,109 @@ List<String> locationNamesTo=[];
 
       return results;
     } catch (e, st) {
-      print("Error in Coupon Issue Search: $e\n$st");
+      debugPrint("❌ Firestore cursor pagination error (CouponIssueReport): $e\n$st");
       return [];
     }
   }
+
+  /// Call on "Clear filters" so stale cursors don't leak across filter sets.
+  void resetCouponIssueReportPaginationCursors() {
+    _couponIssueReportPageCursors.clear();
+    _lastCouponIssueReportFilterSignature = '';
+    couponIssueReportCurrentPageIndex = 0;
+  }
+  // Future<List<CouponIssueReportModel>> searchCouponIssueReport({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? staffQuery,
+  //   String? staffType,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     List<String> filtersList = [];
+  //
+  //     /// ✅ 🔥 Mandatory Filters (Always Apply)
+  //     filtersList.add('TRANSFER_STATUS:"Approved"');
+  //     filtersList.add('TRANSFER_TYPE:"COUPON_TRANSFER"');
+  //
+  //     /// 🔹 Optional Filters
+  //     final filterableFields = {
+  //       'REGION_NAME': (regionQuery == null || regionQuery == "Region")
+  //           ? null
+  //           : regionQuery,
+  //       'TRANSFER_TO_STAFF_ROUTE':
+  //           (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+  //       'TRANSFER_TO_STAFF_NAME':
+  //           (staffQuery == null || staffQuery == "Staff") ? null : staffQuery,
+  //       'TRANSFER_TO_STAFF_TYPE':
+  //           (staffType == null || staffType == "Staff Type") ? null : staffType,
+  //     };
+  //
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     /// 🔹 Date Filter
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //         'ADDED_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
+  //         'ADDED_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+  //       );
+  //     }
+  //
+  //     /// 🔹 Final Filters String
+  //     final filters = filtersList.join(' AND ');
+  //
+  //     print("Filters Sent: $filters");
+  //
+  //     /// 🔍 Algolia Search
+  //     final searchParams = SearchForHits(
+  //       indexName: 'stock transfer',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: couponIssueReportPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _couponIssueClient.search(
+  //       searchMethodParams: SearchMethodParams(
+  //         requests: [searchParams],
+  //       ),
+  //     );
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     /// 📊 Pagination Data
+  //     couponIssueReportDocCount = result['nbHits'] ?? hits.length;
+  //     couponIssueReportTotalPages = result['nbPages'] ?? 1;
+  //     couponIssueReportCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     List<CouponIssueReportModel> results = [];
+  //
+  //     /// 🔄 Mapping Data
+  //     for (var hit in hits) {
+  //       final data = Map<String, dynamic>.from(hit as Map);
+  //
+  //       final model = CouponIssueReportModel.fromMap(data);
+  //
+  //       /// ❌ Skip empty coupon transfers
+  //       if (model.totalQuantity == 0) continue;
+  //
+  //       results.add(model);
+  //     }
+  //
+  //     return results;
+  //   } catch (e, st) {
+  //     print("Error in Coupon Issue Search: $e\n$st");
+  //     return [];
+  //   }
+  // }
 
   Future<void> fetchInitialCouponIssueReport({
     String? queryText,

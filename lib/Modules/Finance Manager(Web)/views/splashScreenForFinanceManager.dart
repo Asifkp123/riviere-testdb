@@ -13,8 +13,7 @@ class SplashScreenForFinanceManager extends StatefulWidget {
   const SplashScreenForFinanceManager({super.key});
 
   @override
-  State<SplashScreenForFinanceManager> createState() =>
-      _SplashScreenForFinanceManager();
+  State<SplashScreenForFinanceManager> createState() => _SplashScreenForFinanceManager();
 }
 
 class _SplashScreenForFinanceManager

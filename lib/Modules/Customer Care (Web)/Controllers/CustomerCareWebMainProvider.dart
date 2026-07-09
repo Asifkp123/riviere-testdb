@@ -86,6 +86,33 @@ class MockDocumentSnapshot implements DocumentSnapshot {
 }
 
 class CustomerCareWebMainProvider with ChangeNotifier {
+  DateTime getUAEDateTime() {
+    final now = DateTime.now().toUtc();
+    return DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour + 4,
+      now.minute,
+      now.second,
+      0,
+      0,
+    );
+  }
+
+  Timestamp getUAETimestamp() {
+    return Timestamp.fromMillisecondsSinceEpoch(
+      getUAEDateTime().millisecondsSinceEpoch,
+    );
+  }
+
+  bool isReadOnly = false;
+
+  void setReadOnly(bool value) {
+    isReadOnly = value;
+    notifyListeners();
+  }
+
   void notify() {
     notifyListeners();
   }
@@ -763,7 +790,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String now_milli = DateTime.now().millisecondsSinceEpoch.toString();
 
       final phoneOrderId = isEdit ? docID : "CCE_PHORD$now_milli";
-      final now = DateTime.now();
+      final now = getUAEDateTime();
 
       final formattedDate = selectedDate != null
           ? DateFormat('dd/MM/yy').format(selectedDate!)
@@ -935,9 +962,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (isEdit == false) {
-        phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
-        phoneOrderData['DATE'] = now.toLocal().toString().split(' ')[0];
-        phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
+        phoneOrderData['CREATED_AT'] = getUAETimestamp();
+        phoneOrderData['DATE'] = now.toString().split(' ')[0];
+        phoneOrderData['TIME'] = now.toString().split(' ')[1];
         phoneOrderData['ADDED_DATE'] = selectedDate ?? now;
         phoneOrderData['CALLED_STATUS'] = "Pending";
       } else {
@@ -948,7 +975,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             phoneOrderData['CREATED_AT'] = oldDocData!['CREATED_AT'];
           } else {
             // If CREATED_AT doesn't exist, set it to current time to ensure it appears in queries
-            phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
+            phoneOrderData['CREATED_AT'] = getUAETimestamp();
           }
 
           if (oldDocData!['DATE'] != null) {
@@ -969,7 +996,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         } else {
           // Fallback: if we couldn't fetch old document, set CREATED_AT to ensure query works
-          phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
+          phoneOrderData['CREATED_AT'] = getUAETimestamp();
         }
       }
 
@@ -3418,13 +3445,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           fiveGallonListNew.add(fiveGallonProduct);
         }
 
-        // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
-        if (!accessoriesListNew
-            .any((p) => p.productId == fiveGallonProduct.productId)) {
-          accessoriesListNew.add(fiveGallonProduct);
-          print(
-              "🔵 Added Filled Five Gallon Bottle to accessoriesListNew from addDefaultFiveGallonBottle");
-        }
 
         // Add it directly to selectedProductsForCC (automatically selected)
         if (!selectedProductsForCC
@@ -4366,7 +4386,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String? userName = prefs.getString('user_name');
       String? type = prefs.getString('Designation');
       String? designationID = prefs.getString('Designation_id');
-      String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+      String formattedDate = DateFormat('dd-MM-yyyy').format(getUAEDateTime());
       String buildingNumber = buildingNumberController.text.trim();
 
       Map<String, dynamic> map = {};
@@ -4389,7 +4409,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print('New connection image added to database');
       }
       print("askmndkjansdkndjkwjndsnass");
-      DateTime now = DateTime.now();
+      DateTime now = getUAEDateTime();
       String formattedTime = DateFormat('h:mm a').format(now);
       print(selectedExecutive.map((e) => e.agentID));
       print("selectedExecutive.map((e) => e.agentID)");
@@ -4400,12 +4420,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SELECTED_CHANNEL"] = selectedActionLabel;
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
-      map["CREATED_AT"] = FieldValue.serverTimestamp();
-      map["EFFECTIVE_DATE"] = FieldValue.serverTimestamp();
-      map["DATE"] = FieldValue.serverTimestamp();
+      map["CREATED_AT"] = getUAETimestamp();
+      map["EFFECTIVE_DATE"] = getUAETimestamp();
+      map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
       map["ADDED_DATE"] = now;
-      map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+      map["ADDED_BY_DATE_MILLIS"] = getUAEDateTime().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
       map["CUSTOMER_MESSAGE"] = customerMsgController.text.trim().isNotEmpty
@@ -4592,18 +4612,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ENQUIRY_ID"] = id;
       map["CUSTOMER_ID"] = id;
       map["ADDED_DATE"] = DateTime.now();
-      final userId = prefs.getString('userId');
-      final docid = prefs.getString('id');
-
-      final phoneNumber = prefs.getString('phoneNumber');
-      final phone = prefs.getString('phone');
-
-      map["ADDED_BY_ID"] =
-          (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
-
-      map["ADDED_BY_PHONE"] = (phoneNumber != null && phoneNumber.isNotEmpty)
-          ? phoneNumber
-          : (phone ?? "");
+      // final userId = prefs.getString('userId');
+      // final docid = prefs.getString('id');
+      //
+      // final phoneNumber = prefs.getString('phoneNumber');
+      // final phone = prefs.getString('phone');
+      //
+      //map["ADDED_BY_ID"] =
+          // (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
+      //
+      //map["ADDED_BY_PHONE"] =// (phoneNumber != null && phoneNumber.isNotEmpty)
+      //     ? phoneNumber
+      //     : (phone ?? "");
 
       map["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
@@ -15138,14 +15158,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
         'SEARCHABLE_FIELD': prefixes.toList(),
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'ROLE': selectedRole ?? '',
         'COMPLAINT_BRIEF': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
-        'CREATED_AT': FieldValue.serverTimestamp(),
+        'ADDED_BY_DATE_MILLIS': getUAETimestamp(),
+        'CREATED_AT': getUAETimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'ON_VACATION',
         'EFFECTIVE_DATE': vacationFromDate,
@@ -15155,7 +15175,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         //     Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': messageController.text,
-        'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+        'VACATION_UPDATED_AT': getUAETimestamp(),
         'ADDED_ADMIN_TYPE': type,
         'SELECTED_CHANNEL': selectedActionLabel,
       };
@@ -15765,8 +15785,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           complaintIdSale.toLowerCase(),
           userId.toLowerCase()
         ],
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': staffId,
         'FORWARDED_BY_NAME': staffName,
         'MAIN_ISSUE': bottleType,
@@ -15774,8 +15794,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (additionalData != null && additionalData.values.isNotEmpty)
                 ? additionalData.values.first.toString()
                 : '',
-        'CREATED_AT': FieldValue.serverTimestamp(),
-        'EFFECTIVE_DATE': FieldValue.serverTimestamp(),
+        'CREATED_AT': getUAETimestamp(),
+        'EFFECTIVE_DATE': getUAETimestamp(),
         'CALL_TYPE': isBottleRelated
             ? (selectedComplaints == "Other" ? "OTHERCALL" : selectedComplaints)
             : "TICKET",
@@ -15886,8 +15906,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'LAND_MARK': customerData['LAND_MARK'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': prefixes.toList(),
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'MAIN_ISSUE': _mainComplaint,
@@ -15915,8 +15935,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 .toString(),
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        'CREATED_AT': FieldValue.serverTimestamp(),
-        'EFFECTIVE_DATE': selectedDate ?? FieldValue.serverTimestamp(),
+        'CREATED_AT': getUAETimestamp(),
+        'EFFECTIVE_DATE': selectedDate ?? getUAETimestamp(),
         'DELIVERY_DATE_MILLIES': selectedDate,
         'CALL_TYPE': "TICKET",
         'COMPLAINT_STATUS': "PENDING",
@@ -16118,14 +16138,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
-        'ADDED_BY_DATE': DateTime.now(),
-        'ADDED_DATE': DateTime.now(),
+        'ADDED_BY_DATE': getUAEDateTime(),
+        'ADDED_DATE': getUAEDateTime(),
 
         // MODIFIED: Only set DATE, TIME, CREATED_AT if creating new
         if (!isEditing)
-          'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+          'DATE': getUAEDateTime().toString().split(' ')[0],
         if (!isEditing)
-          'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+          'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         // 'ISSUE': selectedComplaint,
@@ -16145,12 +16165,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        if (!isEditing) 'CREATED_AT': FieldValue.serverTimestamp(),
+        if (!isEditing) 'CREATED_AT': getUAETimestamp(),
         'EFFECTIVE_DATE': selectedDate ??
             (isEditing
                 ? (oldDocData?['EFFECTIVE_DATE'] ??
-                    FieldValue.serverTimestamp())
-                : FieldValue.serverTimestamp()),
+                    getUAETimestamp()) : getUAETimestamp()),
         'DELIVERY_DATE_MILLIES':
             selectedDate ?? oldDocData?['DELIVERY_DATE_MILLIES'],
         'CALL_TYPE': "OTHERCALL",
@@ -16464,8 +16483,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         // 'ISSUE': selectedComplaintForComplaintForm,
@@ -16479,7 +16498,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
-        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CREATED_AT': getUAETimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
         "CUSTOMER_STATUS": "PENDING",
         "REQUEST_STATUS": "PENDING",
@@ -16649,8 +16668,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SR')),
         'CUSTOMER_ID': customerId,
         'EDITED_BY_NAME': prefs.getString('user_name') ?? 'Unknown',
-        'EDITED_BY_DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'EDITED_BY_TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'EDITED_BY_DATE': getUAEDateTime().toString().split(' ')[0],
+        'EDITED_BY_TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': prefs.getString('id') ?? 'Unknown',
         'FORWARDED_BY_NAME': prefs.getString('user_name') ?? 'Unknown',
         'MAIN_ISSUE': selectedComplaintForComplaintForm,
@@ -16660,7 +16679,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
-        'UPDATED_AT': FieldValue.serverTimestamp(),
+        'UPDATED_AT': getUAETimestamp(),
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
         'EFFECTIVE_DATE': selectedServiceRequestDate,
       };
@@ -20086,8 +20105,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
       'LAND_MARK': customerData['LAND_MARK'] ?? 0,
       'ADDED_BY_NAME': forwardedByName,
-      'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-      'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+      'DATE': getUAEDateTime().toString().split(' ')[0],
+      'TIME': getUAEDateTime().toString().split(' ')[1],
       'FORWARDED_BY_ID': forwardedById,
       'FORWARDED_BY_NAME': forwardedByName,
       'ROLE': selectedRole,
@@ -20102,7 +20121,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
       // 'ASSIGNED_ROUTE': routeId,
-      'CREATED_AT': FieldValue.serverTimestamp(),
+      'CREATED_AT': getUAETimestamp(),
       'EFFECTIVE_DATE': shiftingDate,
       'CALL_TYPE': "SHIFT_LOCATION",
       'PAYMENT_TYPE': _radioVal,
@@ -20627,10 +20646,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'ROLE': selectedRole,
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'CALL_TYPE': "SHIFT_LOCATION",
-        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CREATED_AT': getUAETimestamp(),
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
@@ -22019,7 +22038,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             );
 
             tempFiveGallon.add(fiveGallonProduct);
-            tempAccessories.add(fiveGallonProduct); // Logic preserved
             tempAllProductNames.insert(
                 0,
                 ProductSelection(
@@ -22969,12 +22987,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_NAME': forwardedByName,
         'seen': false,
         'SEARCHABLE_FIELD': prefixes.toList(),
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'CUSTOMER_MESSAGE': message1,
-        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CREATED_AT': getUAETimestamp(),
         'CALL_TYPE': "CALL_BACK",
         'CALLED_STATUS': "Pending",
       };
@@ -27504,8 +27522,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_DESIGNATION': designationID,
         'SEARCHABLE_FIELD': prefixes.toList(),
 
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'ROLE': selectedJobRoll.jobRollID,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
@@ -27522,8 +27540,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // : selectedExecutive.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
         'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',
-        'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
-        'CREATED_AT': FieldValue.serverTimestamp(),
+        'ADDED_BY_DATE_MILLIS': getUAETimestamp(),
+        'CREATED_AT': getUAETimestamp(),
         'CALL_TYPE': "PRODUCT RETURN",
         // 'PRODUCT_RETURN_DATE': returnData!.toIso8601String(),
         'PRODUCT_RETURN_DATA': returnData,
