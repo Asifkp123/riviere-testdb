@@ -498,10 +498,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         if (event is KeyDownEvent) {
           print(event.logicalKey);
           print("event.logicalKey");
-          if (event.logicalKey == LogicalKeyboardKey.enter) {
-            print("enter entered");
-            _performSearch();
-          }
 
           if (event.logicalKey == LogicalKeyboardKey.altLeft ||
               event.logicalKey == LogicalKeyboardKey.altRight) {
@@ -513,9 +509,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
           if (isAltPressed) {
             switch (event.logicalKey) {
-              case LogicalKeyboardKey.keyS:
-                _performSearch();
-                break;
               case LogicalKeyboardKey.keyC:
                 _clearFormFields();
                 break;
@@ -524,12 +517,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 break;
               case LogicalKeyboardKey.keyR:
                 _customerFormData.customerNameFocus.requestFocus();
-                break;
-            }
-          } else if (isCtrlPressed) {
-            switch (event.logicalKey) {
-              case LogicalKeyboardKey.keyS:
-                _performSearch();
                 break;
             }
           } else {
@@ -581,44 +568,44 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (carePro.selectedSearchType.isEmpty) ...[
-                                _buildTypeButton(
-                                  label: "Customer",
-                                  color: const Color(0xFF2C3F9D),
-                                  onTap: () {
-                                    carePro.setSearchType("CUSTOMER");
-                                    carePro.clearSearchResults();
-                                  },
-                                  height: height / 18,
-                                ),
-                                const SizedBox(width: 8),
-                                _buildTypeButton(
-                                  label: "Enquiry",
-                                  color: const Color(0xFF2C3F9D),
-                                  onTap: () {
-                                    carePro.setSearchType("ENQUIRY");
-                                    carePro.clearSearchResults();
-                                  },
-                                  height: height / 18,
-                                ),
-                              ] else ...[
-                                _buildSelectedType(
-                                  label: carePro.selectedSearchType == "CUSTOMER"
-                                      ? "Customer"
-                                      : "Enquiry",
-                                  color: const Color(0xFF2C3F9D),
-                                  onClose: () {
-                                    carePro.setSearchType("");
-                                    carePro.clearSearchResults();
-                                  },
-                                  height: height / 18,
-                                ),
-                              ],
-                            ],
-                          ),
+                          // Row(
+                          //   mainAxisSize: MainAxisSize.min,
+                          //   children: [
+                          //     if (carePro.selectedSearchType.isEmpty) ...[
+                          //       _buildTypeButton(
+                          //         label: "Customer",
+                          //         color: const Color(0xFF2C3F9D),
+                          //         onTap: () {
+                          //           carePro.setSearchType("CUSTOMER");
+                          //           carePro.clearSearchResults();
+                          //         },
+                          //         height: height / 18,
+                          //       ),
+                          //       const SizedBox(width: 8),
+                          //       _buildTypeButton(
+                          //         label: "Enquiry",
+                          //         color: const Color(0xFF2C3F9D),
+                          //         onTap: () {
+                          //           carePro.setSearchType("ENQUIRY");
+                          //           carePro.clearSearchResults();
+                          //         },
+                          //         height: height / 18,
+                          //       ),
+                          //     ] else ...[
+                          //       _buildSelectedType(
+                          //         label: carePro.selectedSearchType == "CUSTOMER"
+                          //             ? "Customer"
+                          //             : "Enquiry",
+                          //         color: const Color(0xFF2C3F9D),
+                          //         onClose: () {
+                          //           carePro.setSearchType("");
+                          //           carePro.clearSearchResults();
+                          //         },
+                          //         height: height / 18,
+                          //       ),
+                          //     ],
+                          //   ],
+                          // ),
                           InkWell(
                             onTap: () {
                               setState(() {
@@ -771,23 +758,10 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           Expanded(
                             child: Column(
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData
-                                            .locationNameController,
-                                        label: "Location Name",
-                                        hint: "Enter location",
-                                        focusNode:
-                                            _customerFormData.locationNameFocus,
-                                        nextFocus: _customerFormData
-                                            .customerPrizeFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
+                                buildLocationDropdown(
+                                  context,
+                                  _customerFormData,
+                                  width: formWidth,
                                 ),
                                 Row(
                                   children: [
@@ -1966,144 +1940,164 @@ Widget buildBuildingDropdown(
     {VoidCallback? onSearch, required double width}) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 4),
-          child: Text(
-            'Building Name',
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF545454),
-            ),
-          ),
-        ),
-        Container(
-          width: width,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFF4F4F4),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Consumer<CustomerCareWebMainProvider>(
-            builder: (context, rValue, child) {
-              return LayoutBuilder(builder: (context, constraints) {
-                return Autocomplete<BuildingNewModel>(
-                  initialValue: TextEditingValue(
-                    text: _customerFormData.buildingNameController.text,
+    child: ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _customerFormData.routeController,
+      builder: (context, routeVal, child) {
+        return Consumer<CustomerCareWebMainProvider>(
+          builder: (context, rValue, child) {
+            final isEnabled = rValue.regionId.isNotEmpty && routeVal.text.trim().isNotEmpty;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 4),
+                  child: Text(
+                    'Building Name',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF545454),
+                    ),
                   ),
-                  displayStringForOption: (option) => option.buildingName,
-                  optionsBuilder: (TextEditingValue textEditingValue) {
-                    if (textEditingValue.text.trim().isEmpty) {
-                      return const Iterable<BuildingNewModel>.empty();
-                    }
-
-                    // Trigger async search
-                    rValue.searchBuildings(textEditingValue.text);
-
-                    return rValue.buildingSuggestions;
-                  },
-                  onSelected: (BuildingNewModel selection) {
-                    _customerFormData.buildingNameController.text =
-                        selection.buildingName;
-                  },
-                  fieldViewBuilder:
-                      (context, controller, focusNode, onFieldSubmitted) {
-                    if (_customerFormData.buildingNameController.text.isEmpty &&
-                        controller.text.isNotEmpty) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        controller.clear();
-                      });
-                    }
-                    return TextFormField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      decoration: InputDecoration(
-                        hintText: 'Enter building name',
-                        hintStyle: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: Colors.grey[400],
-                        ),
-                        border: InputBorder.none,
-                        suffixIcon: const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFFC0C0C0),
-                        ),
+                ),
+                Container(
+                  width: width,
+                  decoration: BoxDecoration(
+                    color: isEnabled ? const Color(0xFFFF4F4F4) : const Color(0xFFE0E0E0),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
                       ),
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: const Color(0xFF545454),
+                    ],
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: LayoutBuilder(builder: (context, constraints) {
+                    return Autocomplete<BuildingNewModel>(
+                      initialValue: TextEditingValue(
+                        text: _customerFormData.buildingNameController.text,
                       ),
-                      onChanged: (value) {
-                        _customerFormData.buildingNameController.text = value;
+                      displayStringForOption: (option) => option.buildingName,
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        if (!isEnabled || textEditingValue.text.trim().isEmpty) {
+                          return const Iterable<BuildingNewModel>.empty();
+                        }
+
+                        // Trigger async search
+                        rValue.searchBuildings(textEditingValue.text, routeNumber: routeVal.text.trim());
+
+                        return rValue.buildingSuggestions;
+                      },
+                      onSelected: (BuildingNewModel selection) {
+                        _customerFormData.buildingNameController.text =
+                            selection.buildingName;
+                        _customerFormData.buildingNoController.text =
+                            selection.buildingNumber;
+                      },
+                      fieldViewBuilder:
+                          (context, controller, focusNode, onFieldSubmitted) {
+                        if (controller.text != _customerFormData.buildingNameController.text) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            controller.text = _customerFormData.buildingNameController.text;
+                          });
+                        }
+                        return TextFormField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          readOnly: !isEnabled,
+                          decoration: InputDecoration(
+                            hintText: isEnabled ? 'Enter building name' : 'Building selection disabled',
+                            hintStyle: GoogleFonts.poppins(
+                              fontSize: 13,
+                              color: Colors.grey[400],
+                            ),
+                            border: InputBorder.none,
+                            suffixIcon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: Color(0xFFC0C0C0),
+                            ),
+                          ),
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: const Color(0xFF545454),
+                          ),
+                          onChanged: (value) {
+                            _customerFormData.buildingNameController.text = value;
+                          },
+                        );
+                      },
+                      optionsViewBuilder: (context, onSelected, options) {
+                        return Align(
+                          alignment: Alignment.topLeft,
+                          child: Material(
+                            elevation: 4.0,
+                            borderRadius: BorderRadius.circular(12),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                  maxHeight: 200, maxWidth: constraints.maxWidth),
+                              child: ListView.builder(
+                                padding: EdgeInsets.zero,
+                                shrinkWrap: true,
+                                itemCount: options.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final BuildingNewModel option =
+                                      options.elementAt(index);
+                                  return InkWell(
+                                    onTap: () {
+                                      onSelected(option);
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.business_outlined,
+                                            color: Color(0xFF545454),
+                                            size: 15,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: Text(
+                                              option.buildingName,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        );
                       },
                     );
-                  },
-                  optionsViewBuilder: (context, onSelected, options) {
-                    return Align(
-                      alignment: Alignment.topLeft,
-                      child: Material(
-                        elevation: 4.0,
-                        borderRadius: BorderRadius.circular(12),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                              maxHeight: 200, maxWidth: constraints.maxWidth),
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            shrinkWrap: true,
-                            itemCount: options.length,
-                            itemBuilder: (BuildContext context, int index) {
-                              final BuildingNewModel option =
-                                  options.elementAt(index);
-                              return InkWell(
-                                onTap: () {
-                                  onSelected(option);
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.business_outlined,
-                                        color: Color(0xFF545454),
-                                        size: 15,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Expanded(
-                                        child: Text(
-                                          option.buildingName,
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              });
-            },
-          ),
-        ),
-      ],
+                  }),
+                ),
+                // if (!isEnabled)
+                //   Padding(
+                //     padding: const EdgeInsets.only(left: 4, top: 4),
+                //     child: Text(
+                //       'Please select region and route first',
+                //       style: GoogleFonts.poppins(
+                //         fontSize: 11,
+                //         color: Colors.redAccent,
+                //         fontWeight: FontWeight.w500,
+                //       ),
+                //     ),
+                //   ),
+              ],
+            );
+          },
+        );
+      },
     ),
   );
 }
@@ -2113,59 +2107,225 @@ Widget buildBuildingNumberDropdown(
     {VoidCallback? onSearch, required double width}) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 4),
-          child: Text(
-            'Building Number',
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF545454),
-            ),
-          ),
-        ),
-        Container(
-          width: width,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFF4F4F4),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Consumer<CustomerCareWebMainProvider>(
-            builder: (context, rValue, child) {
-              return LayoutBuilder(builder: (context, constraints) {
-                return Autocomplete<BuildingNewModel>(
-                  initialValue: TextEditingValue(
-                    text: _customerFormData.buildingNoController.text,
+    child: ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _customerFormData.routeController,
+      builder: (context, routeVal, child) {
+        return Consumer<CustomerCareWebMainProvider>(
+          builder: (context, rValue, child) {
+            final isEnabled = rValue.regionId.isNotEmpty && routeVal.text.trim().isNotEmpty;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 4),
+                  child: Text(
+                    'Building Number',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF545454),
+                    ),
                   ),
-                  displayStringForOption: (option) => option.buildingNumber,
+                ),
+                Container(
+                  width: width,
+                  decoration: BoxDecoration(
+                    color: isEnabled ? const Color(0xFFFF4F4F4) : const Color(0xFFE0E0E0),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: LayoutBuilder(builder: (context, constraints) {
+                    return Autocomplete<BuildingNewModel>(
+                      initialValue: TextEditingValue(
+                        text: _customerFormData.buildingNoController.text,
+                      ),
+                      displayStringForOption: (option) => option.buildingNumber,
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        if (!isEnabled || textEditingValue.text.trim().isEmpty) {
+                          return const Iterable<BuildingNewModel>.empty();
+                        }
+
+                        // Trigger async search
+                        rValue.searchBuildingNumbers(textEditingValue.text, routeNumber: routeVal.text.trim());
+
+                        return rValue.buildingNumberSuggestions;
+                      },
+                      onSelected: (BuildingNewModel selection) {
+                        _customerFormData.buildingNoController.text =
+                            selection.buildingNumber;
+                        _customerFormData.buildingNameController.text =
+                            selection.buildingName;
+                      },
+                      fieldViewBuilder:
+                          (context, controller, focusNode, onFieldSubmitted) {
+                        if (controller.text != _customerFormData.buildingNoController.text) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            controller.text = _customerFormData.buildingNoController.text;
+                          });
+                        }
+                        return TextFormField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          readOnly: !isEnabled,
+                          decoration: InputDecoration(
+                            hintText: isEnabled ? 'Enter building number' : 'Building selection disabled',
+                            hintStyle: GoogleFonts.poppins(
+                              fontSize: 13,
+                              color: Colors.grey[400],
+                            ),
+                            border: InputBorder.none,
+                            suffixIcon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: Color(0xFFC0C0C0),
+                            ),
+                          ),
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: const Color(0xFF545454),
+                          ),
+                          onChanged: (value) {
+                            _customerFormData.buildingNoController.text = value;
+                          },
+                        );
+                      },
+                      optionsViewBuilder: (context, onSelected, options) {
+                        return Align(
+                          alignment: Alignment.topLeft,
+                          child: Material(
+                            elevation: 4.0,
+                            borderRadius: BorderRadius.circular(12),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                  maxHeight: 200, maxWidth: constraints.maxWidth),
+                              child: ListView.builder(
+                                padding: EdgeInsets.zero,
+                                shrinkWrap: true,
+                                itemCount: options.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final BuildingNewModel option =
+                                      options.elementAt(index);
+                                  return InkWell(
+                                    onTap: () {
+                                      onSelected(option);
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.tag,
+                                            color: Color(0xFF545454),
+                                            size: 15,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: Text(
+                                              option.buildingNumber,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }),
+                ),
+                // if (!isEnabled)
+                //   Padding(
+                //     padding: const EdgeInsets.only(left: 4, top: 4),
+                //     child: Text(
+                //       'Please select region and route first',
+                //       style: GoogleFonts.poppins(
+                //         fontSize: 11,
+                //         color: Colors.redAccent,
+                //         fontWeight: FontWeight.w500,
+                //       ),
+                //     ),
+                //   ),
+              ],
+            );
+          },
+        );
+      },
+    ),
+  );
+}
+
+Widget buildLocationDropdown(
+    BuildContext context, CustomerFormData _customerFormData,
+    {required double width}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Consumer<CustomerCareWebMainProvider>(
+      builder: (context, rValue, child) {
+        final isEnabled = rValue.regionId.isNotEmpty;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 4),
+              child: Text(
+                'Location Name',
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF545454),
+                ),
+              ),
+            ),
+            Container(
+              width: width,
+              decoration: BoxDecoration(
+                color: isEnabled ? const Color(0xFFFF4F4F4) : const Color(0xFFE0E0E0),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: LayoutBuilder(builder: (context, constraints) {
+                return Autocomplete<String>(
+                  initialValue: TextEditingValue(
+                    text: _customerFormData.locationNameController.text,
+                  ),
                   optionsBuilder: (TextEditingValue textEditingValue) {
-                    if (textEditingValue.text.trim().isEmpty) {
-                      return const Iterable<BuildingNewModel>.empty();
+                    if (!isEnabled || textEditingValue.text.trim().isEmpty) {
+                      return const Iterable<String>.empty();
                     }
 
                     // Trigger async search
-                    rValue.searchBuildingNumbers(textEditingValue.text);
+                    rValue.searchLocations(textEditingValue.text);
 
-                    return rValue.buildingNumberSuggestions;
+                    return rValue.locationSuggestions;
                   },
-                  onSelected: (BuildingNewModel selection) {
-                    _customerFormData.buildingNoController.text =
-                        selection.buildingNumber;
+                  onSelected: (String selection) {
+                    _customerFormData.locationNameController.text = selection;
                   },
                   fieldViewBuilder:
                       (context, controller, focusNode, onFieldSubmitted) {
-                    if (_customerFormData.buildingNoController.text.isEmpty &&
+                    if (_customerFormData.locationNameController.text.isEmpty &&
                         controller.text.isNotEmpty) {
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         controller.clear();
@@ -2174,8 +2334,9 @@ Widget buildBuildingNumberDropdown(
                     return TextFormField(
                       controller: controller,
                       focusNode: focusNode,
+                      readOnly: !isEnabled,
                       decoration: InputDecoration(
-                        hintText: 'Enter building number',
+                        hintText: isEnabled ? 'Enter location' : 'Location selection disabled',
                         hintStyle: GoogleFonts.poppins(
                           fontSize: 13,
                           color: Colors.grey[400],
@@ -2191,7 +2352,7 @@ Widget buildBuildingNumberDropdown(
                         color: const Color(0xFF545454),
                       ),
                       onChanged: (value) {
-                        _customerFormData.buildingNoController.text = value;
+                        _customerFormData.locationNameController.text = value;
                       },
                     );
                   },
@@ -2209,8 +2370,7 @@ Widget buildBuildingNumberDropdown(
                             shrinkWrap: true,
                             itemCount: options.length,
                             itemBuilder: (BuildContext context, int index) {
-                              final BuildingNewModel option =
-                                  options.elementAt(index);
+                              final String option = options.elementAt(index);
                               return InkWell(
                                 onTap: () {
                                   onSelected(option);
@@ -2220,14 +2380,14 @@ Widget buildBuildingNumberDropdown(
                                   child: Row(
                                     children: [
                                       const Icon(
-                                        Icons.tag,
+                                        Icons.location_on_outlined,
                                         color: Color(0xFF545454),
                                         size: 15,
                                       ),
                                       const SizedBox(width: 4),
                                       Expanded(
                                         child: Text(
-                                          option.buildingNumber,
+                                          option,
                                           style: GoogleFonts.poppins(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w400,
@@ -2246,11 +2406,23 @@ Widget buildBuildingNumberDropdown(
                     );
                   },
                 );
-              });
-            },
-          ),
-        ),
-      ],
+              }),
+            ),
+            // if (!isEnabled)
+            //   Padding(
+            //     padding: const EdgeInsets.only(left: 4, top: 4),
+            //     child: Text(
+            //       'Please select region first',
+            //       style: GoogleFonts.poppins(
+            //         fontSize: 11,
+            //         color: Colors.redAccent,
+            //         fontWeight: FontWeight.w500,
+            //       ),
+            //     ),
+            //   ),
+          ],
+        );
+      },
     ),
   );
 }
