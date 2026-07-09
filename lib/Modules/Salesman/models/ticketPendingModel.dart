@@ -29,6 +29,7 @@ class TicketModelSm {
   List<Map<String, dynamic>>? orderedProducts;
   final DateTime? rescheduledDate;
   final String? rescheduledRemark;
+  final bool? isCompleted;
 
 
   String? addedBy;
@@ -150,6 +151,7 @@ class TicketModelSm {
     this.rescheduledRemark,
     this.shiftedDeliveryDay,
     this.damageItems,
+    this.isCompleted,
   });
 
   @override
@@ -274,6 +276,7 @@ class TicketModelSm {
       rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
       shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
       damageItems: map['DAMAGE_ITEMS'] is List ? List<dynamic>.from(map['DAMAGE_ITEMS']) : [],
+      isCompleted: map['IS__TASK_COMPLETED'] == true,
     );
 
   }
@@ -281,7 +284,7 @@ class TicketModelSm {
     print("🚀 Saving DAMAGE_ITEMS: ${damageItems?.length ?? 0}");
     print("Content: $damageItems");
     return {
-      'SHIFTED_LOCATION': shiftedLocation,
+      'IS__TASK_COMPLETED': isCompleted,
 
       'DOC_ID': docId,
       'ASSIGNED_ROUTE': assignedRoute,

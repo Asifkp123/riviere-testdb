@@ -4609,19 +4609,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ENQUIRY_ID"] = id;
       map["CUSTOMER_ID"] = id;
       map["ADDED_DATE"] = DateTime.now();
-      final userId = prefs.getString('userId');
-      final docid = prefs.getString('id');
-
-      final phoneNumber = prefs.getString('phoneNumber');
-      final phone = prefs.getString('phone');
-
-      map["ADDED_BY_ID"] =
-      (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
-
-      map["ADDED_BY_PHONE"] =
-      (phoneNumber != null && phoneNumber.isNotEmpty)
-          ? phoneNumber
-          : (phone ?? "");
+      // final userId = prefs.getString('userId');
+      // final docid = prefs.getString('id');
+      //
+      // final phoneNumber = prefs.getString('phoneNumber');
+      // final phone = prefs.getString('phone');
+      //
+      // map["ADDED_BY_ID"] =
+      // (userId != null && userId.isNotEmpty) ? userId : (docid ?? "");
+      //
+      // map["ADDED_BY_PHONE"] =
+      // (phoneNumber != null && phoneNumber.isNotEmpty)
+      //     ? phoneNumber
+      //     : (phone ?? "");
 
       map["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
