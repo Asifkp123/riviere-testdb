@@ -637,7 +637,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               CouponSaleForCashier(fromWhere: 'BM'), context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (widget.selectedRegionId == "All") {
                               await provider.fetchCouponSales(
