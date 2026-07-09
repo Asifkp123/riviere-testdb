@@ -398,8 +398,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     }
 
     List<String> searchCriteria = [];
-    if (nameQuery.isNotEmpty) searchCriteria.add('Name: $nameQuery');
-    if (emailQuery.isNotEmpty) searchCriteria.add('Email: $emailQuery');
+    if (nameQuery.isNotEmpty) searchCriteria.add('Name: $nameQuery');if (emailQuery.isNotEmpty) searchCriteria.add('Email: $emailQuery');
     if (placeQuery.isNotEmpty) searchCriteria.add('Location: $placeQuery');
     if (phoneQuery.isNotEmpty) searchCriteria.add('Phone: $phoneQuery');
     if (streetQuery.isNotEmpty) searchCriteria.add('Street: $streetQuery');
