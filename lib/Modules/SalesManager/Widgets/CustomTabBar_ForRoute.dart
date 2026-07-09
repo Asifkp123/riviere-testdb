@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
-import 'package:flutter_inset_box_shadow/flutter_inset_box_shadow.dart';
+import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
 import 'package:riviere/Constants/myColors.dart';
-
 
 class CustomToggleSwitchForRoute extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
   final Function(String) onCategorySelected;
   final Function(int) onToggleIndexChanged;
-  final Color ?selectedContainerColor;
+  final Color? selectedContainerColor;
 
   const CustomToggleSwitchForRoute({
     super.key,
@@ -16,29 +15,21 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
     required this.selectedCategory,
     required this.onCategorySelected,
     required this.onToggleIndexChanged,
-    this.selectedContainerColor=blue3F9D,
+    this.selectedContainerColor = blue3F9D,
   });
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    var isWeb=width>600;
+    var isWeb = width > 600;
     return Container(
-
-      padding: const EdgeInsets.symmetric(vertical: 4,horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
       decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(12)
-      ),
-     
+          color: whiteFFFF, borderRadius: BorderRadius.circular(12)),
       child: Container(
-
         width: double.infinity,
         decoration: BoxDecoration(
-        border: Border.all(
-              color: whiteE6E6,
-              width: 0.5
-            ),
+          border: Border.all(color: whiteE6E6, width: 0.5),
           borderRadius: BorderRadius.circular(12),
           boxShadow: const [
             BoxShadow(
@@ -66,19 +57,21 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
                   onToggleIndexChanged(index);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 10),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     color: isSelected
-                        ?  blue3F9D// #DBF3FF for selected category
-                        : const Color(0xFFE6E6E6), // Grey for non-selected category
+                        ? blue3F9D // #DBF3FF for selected category
+                        : const Color(
+                            0xFFE6E6E6), // Grey for non-selected category
                   ),
                   child: Center(
                     child: Text(
                       category,
                       style: TextStyle(
                         color: isSelected ? whiteFFFF : grey5454,
-                        fontSize: isWeb?18:14,
+                        fontSize: isWeb ? 18 : 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -133,13 +126,12 @@ class CustomToggleSwitchWithCountForNew extends StatelessWidget {
         decoration: BoxDecoration(
           // border: Border.all(color: const Color(0xFFE6E6E6), width: 0.5),
           borderRadius: BorderRadius.circular(12),
-
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(categories.length, (index) {
             var width = MediaQuery.of(context).size.width;
-            var isWeb=width>600;
+            var isWeb = width > 600;
             final String category = categories[index];
             final int count = counts.length > index ? counts[index] : 0;
             final bool isSelected = category == selectedCategory;
@@ -153,7 +145,10 @@ class CustomToggleSwitchWithCountForNew extends StatelessWidget {
                   padding: const EdgeInsets.all(4.0),
                   child: Container(
                     // Fixed padding to prevent height increase
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8), // Reduced vertical padding for consistency
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal:
+                            8), // Reduced vertical padding for consistency
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       color: isSelected ? blueColor : greyBg,
@@ -167,7 +162,7 @@ class CustomToggleSwitchWithCountForNew extends StatelessWidget {
                             category,
                             style: TextStyle(
                               color: isSelected ? whiteColor : greyText,
-                              fontSize: isWeb?16:14,
+                              fontSize: isWeb ? 16 : 14,
                               fontWeight: FontWeight.w400,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -178,7 +173,9 @@ class CustomToggleSwitchWithCountForNew extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(2),
                             decoration: BoxDecoration(
-                              color: isSelected ? countBgSelected : countBgUnselected,
+                              color: isSelected
+                                  ? countBgSelected
+                                  : countBgUnselected,
                               shape: BoxShape.circle, // Round container
                               // border: Border.all(
                               //   color: isSelected ? whiteColor : greyText,
@@ -192,7 +189,9 @@ class CustomToggleSwitchWithCountForNew extends StatelessWidget {
                             child: Text(
                               count.toString(),
                               style: TextStyle(
-                                color: isSelected ? countTextSelected : countTextUnselected,
+                                color: isSelected
+                                    ? countTextSelected
+                                    : countTextUnselected,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
