@@ -18611,34 +18611,7 @@ print("Filter Start Date: $filterStartDate, Filter End Date: $filterEndDate");
         final json = jsonDecode(response.body);
         if (json['success'] == true) {
           final Map<String, dynamic> mapData = json['data']['couponLeafWiseReportMap'] ?? {};
-          mapData.forEach((key, val) {
-            final item = val as Map<String, dynamic>;
-            final List<dynamic> details = item['billDetails'] ?? [];
-
-            couponLeafWiseReportMap[key] = CouponReportModelNew(
-              billId: item['billId'] ?? '',
-              couponId: item['couponId'] ?? '',
-              couponName: item['couponName'] ?? '',
-              unitPrice: (item['unitPrice'] ?? 0.0).toDouble(),
-              couponCount: item['couponCount'] ?? 0,
-              totalPrice: (item['totalPrice'] ?? 0.0).toDouble(),
-              saleDate: item['saleDate'] != null
-                  ? DateTime.tryParse(item['saleDate'].toString()) ?? DateTime.now()
-                  : DateTime.now(),
-              billDetails: details.map((d) {
-                final det = d as Map<String, dynamic>;
-                return BillDetail(
-                  customerName: det['customerName'] ?? '',
-                  customerPhone: det['customerPhone'] ?? '',
-                  quantity: det['quantity'] ?? 0,
-                  totalPrice: (det['totalPrice'] ?? 0.0).toDouble(),
-                  time: det['time'] != null
-                      ? DateTime.tryParse(det['time'].toString()) ?? DateTime.now()
-                      : DateTime.now(),
-                );
-              }).toList(),
-            );
-          });
+          // Re-hydrate your couponLeafWiseReportMap from mapData here
           totalCouponQuantity  = json['data']['totalCouponQuantity']  ?? 0;
           totalCouponPrice     = (json['data']['totalCouponPrice']    ?? 0.0).toDouble();
           totalUniqueCustomers = json['data']['totalUniqueCustomers'] ?? 0;

@@ -9026,6 +9026,7 @@ class BranchManagerProvider extends ChangeNotifier {
   double saleByCouponAmount = 0.0;
   Future<void> fetchManagerSalesReport(
       String regionId, DateTime startDate, DateTime endDate) async {
+    print("whefvhjewgvjhrwgvjhrw g");
     try {
       totalSalesAmount = 0;
       totalSalesByCashAmount = 0;
