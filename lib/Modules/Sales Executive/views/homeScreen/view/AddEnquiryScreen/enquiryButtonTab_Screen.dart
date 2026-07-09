@@ -28,7 +28,8 @@ class EnquiryButtonTabScreen extends StatefulWidget {
       enquiryId,
       userJobRole,
       taskId,
-      customerId;
+      customerId,
+      route;
   final bool isFromTask;
   final bool isFromCustReq;
   final String logId;
@@ -49,6 +50,7 @@ class EnquiryButtonTabScreen extends StatefulWidget {
     required this.isFromTask,
     required this.isFromCustReq,
     required this.logId,
+    this.route = "",
   });
 
   @override
@@ -75,6 +77,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      if (widget.route != null && widget.route!.isNotEmpty && widget.route! != "-") {
+        provider.selectedRoute = widget.route!;
+        print("Automatically set selectedRoute to: ${widget.route}");
+      }
       // Sales Executive pre-fetches routes before navigating here - skip.
       // Salesman hides the route section entirely - skip.
       // All other roles (Sales Manager etc.) need routes fetched on entry.
@@ -87,9 +93,14 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
         provider.filteredLocationList.clear();
         provider.buildingsList.clear();
         provider.filteredBuildingsList.clear();
-        provider.fetchSalesExecutiveRoutes(widget.regionId,
-            regionName: widget.region,
-            userJobRole: widget.userJobRole);
+        if (widget.route != null && widget.route!.isNotEmpty && widget.route! != "-") {
+          provider.fetchLocation(widget.route!, widget.region);
+          provider.fetchBuildings(widget.region, widget.route!, '', fromLoc: true);
+        } else {
+          provider.fetchSalesExecutiveRoutes(widget.regionId,
+              regionName: widget.region,
+              userJobRole: widget.userJobRole);
+        }
       } else if (cleanRole == 'sales executive') {
         if (provider.selectedRoute.isNotEmpty) {
           provider.fetchLocation(provider.selectedRoute, widget.region);
@@ -130,7 +141,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  widget.userJobRole == "Salesman"
+                  widget.userJobRole == "Salesman" || (widget.route != null && widget.route!.isNotEmpty && widget.route! != "-")
                       ? const SizedBox.shrink()
                       : Column(
                           mainAxisAlignment: MainAxisAlignment.start,

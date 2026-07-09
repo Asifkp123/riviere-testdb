@@ -856,7 +856,6 @@ class CustomTabBarForFM extends StatelessWidget {
     );
   }
 }
-
 class AmountCard extends StatelessWidget {
   final String title;
   final String amount;
@@ -866,7 +865,8 @@ class AmountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
@@ -883,12 +883,40 @@ class AmountCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(title,
-              style:
-              TextStyle(fontSize: 18, color: grey5454, fontWeight: wt400)),
-          Text(amount,
-              style: TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w600, color: black0000)),
+
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Text(
+                  title,
+                  style: TextStyle(fontSize: 16, color: grey5454, fontWeight: wt400),
+                  maxLines: 1,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+
+          Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  amount,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: black0000,
+                  ),
+                  maxLines: 1,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

@@ -62,6 +62,9 @@ class NavigationRowWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, carePro, child) {
+        if (carePro.isReadOnly) {
+          return const SizedBox.shrink();
+        }
         // Determine background color based on 'from' parameter
         Color bgColor = backgroundColor;
         DecorationImage? bgImage;

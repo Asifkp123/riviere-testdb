@@ -646,6 +646,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   .customerId,
                                               logId: 'ENQUIRY',
                                               isFromCustReq: true,
+                                              route: (myTicketModelSm.assignedRoute != '-' && myTicketModelSm.assignedRoute.isNotEmpty)
+                                                  ? myTicketModelSm.assignedRoute
+                                                  : updatedCustomerData.route,
                                             ),
                                             context,
                                           );
