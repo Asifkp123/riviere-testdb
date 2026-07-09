@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:fl_country_code_picker/fl_country_code_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
@@ -1259,6 +1260,42 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         isRequired: true,
                                         onChanged: (number) =>
                                             value.setManualWhatsApp(number),
+                                        prefixIcon: InkWell(
+                                          onTap: () async {
+                                            final code = await const FlCountryCodePicker().showPicker(context: context);
+                                            if (code != null) {
+                                              value.setWhatsappCountryCode(code);
+                                              if (log.whatsAppNumberController.text.isNotEmpty) {
+                                                value.setManualWhatsApp(log.whatsAppNumberController.text.trim());
+                                              }
+                                            }
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                                            margin: const EdgeInsets.only(right: 8),
+                                            decoration: BoxDecoration(
+                                              border: Border(
+                                                right: BorderSide(color: Colors.grey.shade300),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                value.whatsappCountryCode.flagImage,
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  value.whatsappCountryCode.dialCode,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 14,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                                const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
                                       );
                                     },
                                   ),
@@ -3953,7 +3990,7 @@ class mobileNumber extends StatelessWidget {
                             : provider.mobile3Controller,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
-                      LengthLimitingTextInputFormatter(10),
+                      LengthLimitingTextInputFormatter(13),
                       FilteringTextInputFormatter.digitsOnly,
                     ],
                     onChanged: (num) {
@@ -3970,11 +4007,44 @@ class mobileNumber extends StatelessWidget {
                         fontFamily: 'Google Poppins'),
                     decoration: InputDecoration(
                       hoverColor: Colors.white,
-                      hintText: number,
+                      hintText: provider.formatToShow(number, provider.getCountryCodeFromNumber(number).dialCode),
                       hintStyle: TextStyle(
                         fontSize: 13,
                         color: Colors.grey[400],
                         fontFamily: 'Google Poppins',
+                      ),
+                      prefixIcon: InkWell(
+                        onTap: () async {
+                          final code = await const FlCountryCodePicker().showPicker(context: context);
+                          if (code != null) {
+                            provider.changeCountryCode(currentIndex, code);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              right: BorderSide(color: Colors.grey.shade300),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              provider.getCountryCodeFromNumber(number).flagImage,
+                              const SizedBox(width: 6),
+                              Text(
+                                provider.getCountryCodeFromNumber(number).dialCode,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                            ],
+                          ),
+                        ),
                       ),
                       // suffixIcon: controller.text.isNotEmpty
                       //     ? IconButton(
@@ -4190,6 +4260,39 @@ class MobileNumberForm extends StatelessWidget {
                 })(),
                 focusNode: _mobileFocus,
                 isRequired: provider.mobileNumbers.isEmpty,
+                prefixIcon: InkWell(
+                  onTap: () async {
+                    final code = await const FlCountryCodePicker().showPicker(context: context);
+                    if (code != null) {
+                      provider.setInputCountryCode(code);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        right: BorderSide(color: Colors.grey.shade300),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        provider.inputCountryCode.flagImage,
+                        const SizedBox(width: 6),
+                        Text(
+                          provider.inputCountryCode.dialCode,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                        const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 20),
+                      ],
+                    ),
+                  ),
+                ),
                 onAddPressed: () {
                   String number = provider.mobileController.text.trim();
                   provider.addMobileNumber(number);
@@ -4224,6 +4327,7 @@ class MobileNumberForm extends StatelessWidget {
     required String hint,
     required FocusNode focusNode,
     bool isRequired = false,
+    Widget? prefixIcon,
     VoidCallback? onAddPressed,
     Function(String)? onChanged,
   }) {
@@ -4284,6 +4388,7 @@ class MobileNumberForm extends StatelessWidget {
                       color: Colors.grey[400],
                       fontFamily: 'Google Poppins',
                     ),
+                    prefixIcon: prefixIcon,
                     suffixIcon: controller.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.close),
@@ -4546,7 +4651,7 @@ Map<String, dynamic> validateForm(
     validationResult['errors']['customerName'] =
         'Customer name must be at least 2 characters long';
   }
-  final RegExp digitOnly = RegExp(r'^\d+$');
+  final RegExp digitOnly = RegExp(r'^\+?\d+$');
 
 // Validate Mobile Numbers
   if (mobileNumbers.isEmpty) {
