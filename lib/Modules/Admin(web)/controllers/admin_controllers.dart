@@ -23279,6 +23279,23 @@ List<String> locationNamesTo=[];
 // batch, using the same overfetch-until-page-full pattern as the Lost
 // Adjustment cursor path.
 // ==================================================================
+    List<String>? _mapStaffTypeQueryToStoredValues(String staffTypeQuery) {
+    final trimmed = staffTypeQuery.trim();
+    final lower = trimmed.toLowerCase();
+
+    if (lower == 'sales man' || lower == 'salesman') {
+      return ['Salesman', 'Sales Man','salesman'];
+    }
+    if (lower == 'sales executive' || lower == 'salesexecutive') {
+      return ['salesexecutive', 'sales executive'];
+    }if ( lower == 'driver') {
+      return ['Driver', 'driver'];
+    }if (lower == 'customercare' || lower == 'customer care') {
+      return ['Customer Care', 'customer care'];
+    }
+    // Fallback: no mapping needed, use as-is.
+    return [trimmed];
+  }
   Query<Map<String, dynamic>> _buildCustomersBaseQuery({
     String? fromWhere,
     String? fromPetBottle,
@@ -23367,7 +23384,7 @@ List<String> locationNamesTo=[];
     if (serviceDayQuery != null &&
         serviceDayQuery != "Service Day" &&
         serviceDayQuery.trim().isNotEmpty) {
-      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
+      ref = ref.where('DELIVERY_DAY', arrayContains: serviceDayQuery);
     }
     if (mappedStatusQuery != null &&
         mappedStatusQuery != "Status" &&
@@ -23381,7 +23398,15 @@ List<String> locationNamesTo=[];
     if (staffTypeQuery != null &&
         staffTypeQuery != "Staff Type" &&
         staffTypeQuery.trim().isNotEmpty) {
-      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffTypeQuery);
+      final mappedValues = _mapStaffTypeQueryToStoredValues(staffTypeQuery);
+
+      if (mappedValues != null && mappedValues.isNotEmpty) {
+        if (mappedValues.length == 1) {
+          ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: mappedValues.first);
+        } else {
+          ref = ref.where('ADDED_ADMIN_TYPE', whereIn: mappedValues);
+        }
+      }
     }
     if (customerLocation != null &&
         customerLocation != "All" &&
