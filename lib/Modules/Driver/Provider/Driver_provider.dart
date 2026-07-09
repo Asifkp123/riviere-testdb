@@ -11576,18 +11576,137 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> approveDriverCouponTransfer(
+  //   BuildContext context,
+  //   TransferModel transfer,
+  //   String currentDriverId,
+  // )
+  // async {
+  //   bool? confirm = await showDialog<bool>(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: Text('Confirm Approval'),
+  //         content:
+  //             Text('Are you sure you want to approve this coupon transfer?'),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(false),
+  //             child: Text('Cancel'),
+  //           ),
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(true),
+  //             child: Text('OK'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  //
+  //   if (confirm != true) return;
+  //
+  //   try {
+  //     showDialog(
+  //       context: context,
+  //       barrierDismissible: false,
+  //       builder: (context) {
+  //         return Center(
+  //           child: Image.asset('assets/loading.gif', scale: 4.5),
+  //         );
+  //       },
+  //     );
+  //
+  //     await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .doc(transfer.id)
+  //         .set({
+  //       'TRANSFER_STATUS': 'Approved',
+  //       'APPROVED_BY': currentDriverId,
+  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
+  //     }, SetOptions(merge: true));
+  //
+  //     String cashierId = transfer.addedBy!;
+  //
+  //     await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(cashierId)
+  //         .collection('STOCK_TRANSFER')
+  //         .doc(transfer.id)
+  //         .set({
+  //       'TRANSFER_STATUS': 'Approved',
+  //       'APPROVED_BY': currentDriverId,
+  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
+  //     }, SetOptions(merge: true));
+  //
+  //     await FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(currentDriverId)
+  //         .collection('STOCK_TRANSFER')
+  //         .doc(transfer.id)
+  //         .set({
+  //       'TRANSFER_STATUS': 'Approved',
+  //       'APPROVED_BY': currentDriverId,
+  //       'APPROVED_DATE': FieldValue.serverTimestamp(),
+  //     }, SetOptions(merge: true));
+  //
+  //     final stockBatch = FirebaseFirestore.instance.batch();
+  //
+  //     await updateCashierStockForDriver(
+  //       stockBatch,
+  //       cashierId,
+  //       transfer.regionId!,
+  //       currentDriverId,
+  //       transfer.coupons as List,
+  //     );
+  //
+  //     await updateDriverStock(
+  //       stockBatch,
+  //       currentDriverId,
+  //       transfer.regionId!,
+  //       transfer.coupons as List,
+  //     );
+  //
+  //     await stockBatch.commit();
+  //
+  //     Navigator.of(context).pop();
+  //
+  //     // Update local lists
+  //     driverCouponPendingList.removeWhere((t) => t.id == transfer.id);
+  //     transfer.transferStatus = 'Approved';
+  //     transfer.approvedBy = currentDriverId;
+  //     driverCouponApprovedList.insert(0, transfer);
+  //
+  //     notifyListeners();
+  //
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text('Coupon transfer approved successfully'),
+  //         backgroundColor: Colors.green,
+  //       ),
+  //     );
+  //   } catch (e) {
+  //     Navigator.of(context).pop();
+  //     print("Error approving transfer: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Error: ${e.toString()}')),
+  //     );
+  //   }
+  // }
   Future<void> approveDriverCouponTransfer(
-    BuildContext context,
-    TransferModel transfer,
-    String currentDriverId,
-  ) async {
+      BuildContext context,
+      TransferModel transfer,
+      String currentDriverId,
+      )
+  async {
+    print("[approveDriverCouponTransfer] STEP 1 - dialog shown transferId=${transfer.id} currentDriverId=$currentDriverId");
+
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text('Confirm Approval'),
           content:
-              Text('Are you sure you want to approve this coupon transfer?'),
+          Text('Are you sure you want to approve this coupon transfer?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
@@ -11602,7 +11721,12 @@ class DriverProvider with ChangeNotifier {
       },
     );
 
-    if (confirm != true) return;
+    print("[approveDriverCouponTransfer] STEP 2 - user confirm=$confirm transferId=${transfer.id}");
+
+    if (confirm != true) {
+      print("[approveDriverCouponTransfer] STEP 2 - user cancelled transferId=${transfer.id}");
+      return;
+    }
 
     try {
       showDialog(
@@ -11615,75 +11739,51 @@ class DriverProvider with ChangeNotifier {
         },
       );
 
-      await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .doc(transfer.id)
-          .set({
-        'TRANSFER_STATUS': 'Approved',
-        'APPROVED_BY': currentDriverId,
-        'APPROVED_DATE': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      print("[approveDriverCouponTransfer] STEP 3 - calling backend API transferId=${transfer.id} currentDriverId=$currentDriverId url=$backendUrl/api/approve-driver-coupon-transfer");
 
-      String cashierId = transfer.addedBy!;
-
-      await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(cashierId)
-          .collection('STOCK_TRANSFER')
-          .doc(transfer.id)
-          .set({
-        'TRANSFER_STATUS': 'Approved',
-        'APPROVED_BY': currentDriverId,
-        'APPROVED_DATE': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      await FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(currentDriverId)
-          .collection('STOCK_TRANSFER')
-          .doc(transfer.id)
-          .set({
-        'TRANSFER_STATUS': 'Approved',
-        'APPROVED_BY': currentDriverId,
-        'APPROVED_DATE': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      final stockBatch = FirebaseFirestore.instance.batch();
-
-      await updateCashierStockForDriver(
-        stockBatch,
-        cashierId,
-        transfer.regionId!,
-        currentDriverId,
-        transfer.coupons as List,
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/approve-driver-coupon-transfer'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'transferId': transfer.id,
+          'currentDriverId': currentDriverId,
+        }),
       );
 
-      await updateDriverStock(
-        stockBatch,
-        currentDriverId,
-        transfer.regionId!,
-        transfer.coupons as List,
-      );
+      print("[approveDriverCouponTransfer] STEP 4 - API response statusCode=${response.statusCode} body=${response.body}");
 
-      await stockBatch.commit();
+      final responseData = jsonDecode(response.body);
 
-      Navigator.of(context).pop();
+      if (response.statusCode == 200 && responseData['success'] == true) {
+        print("[approveDriverCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentDriverId=$currentDriverId");
 
-      // Update local lists
-      driverCouponPendingList.removeWhere((t) => t.id == transfer.id);
-      transfer.transferStatus = 'Approved';
-      transfer.approvedBy = currentDriverId;
-      driverCouponApprovedList.insert(0, transfer);
+        Navigator.of(context).pop();
 
-      notifyListeners();
+        // Update local lists
+        driverCouponPendingList.removeWhere((t) => t.id == transfer.id);
+        transfer.transferStatus = 'Approved';
+        transfer.approvedBy = currentDriverId;
+        driverCouponApprovedList.insert(0, transfer);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Coupon transfer approved successfully'),
-          backgroundColor: Colors.green,
-        ),
-      );
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Coupon transfer approved successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        print("[approveDriverCouponTransfer] STEP 5 - BACKEND RETURNED FAILURE transferId=${transfer.id} message=${responseData['message']} error=${responseData['error']}");
+
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${responseData['message'] ?? 'Approval failed'}')),
+        );
+      }
     } catch (e) {
+      print("[approveDriverCouponTransfer] STEP X - EXCEPTION transferId=${transfer.id} currentDriverId=$currentDriverId error=$e");
+
       Navigator.of(context).pop();
       print("Error approving transfer: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -11691,12 +11791,12 @@ class DriverProvider with ChangeNotifier {
       );
     }
   }
-
   Future<void> rejectDriverCouponTransfer(
     BuildContext context,
     TransferModel transfer,
     String currentDriverId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -11786,200 +11886,267 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
+  // ================= updateCashierStockForDriver =================
   Future<void> updateCashierStockForDriver(
-    WriteBatch batch,
-    String cashierId,
-    String regionId,
-    String driverId,
-    List coupons,
-  ) async {
-    final receivedSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
-        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
-        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-        .get();
+      String cashierId,
+      String regionId,
+      String driverId,
+      List coupons,
+      ) async {
+    print("[updateCashierStockForDriver] STEP 1 - calling backend cashierId=$cashierId regionId=$regionId driverId=$driverId couponsCount=${coupons.length}");
 
-    final loadingSentSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('ADDED_BY', isEqualTo: cashierId)
-        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
-        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-        .where('TYPE', isEqualTo: 'LOADING')
-        .get();
-
-    final unloadingBackSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('ADDED_BY', isEqualTo: cashierId)
-        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
-        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-        .where('TYPE', isEqualTo: 'UNLOADING')
-        .get();
-
-    Map<String, int> receivedTotals = {};
-    Map<String, int> loadingSentTotals = {};
-    Map<String, int> unloadingReceivedTotals = {};
-
-    for (var doc in receivedSnapshot.docs) {
-      List? docCoupons = doc.data()['COUPONS'] as List?;
-      if (docCoupons != null) {
-        for (var coupon in docCoupons) {
-          String couponId = coupon['couponId'] ?? '';
-          int quantity = coupon['quantity'] ?? 0;
-          receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
-        }
-      }
-    }
-
-    for (var doc in loadingSentSnapshot.docs) {
-      List? docCoupons = doc.data()['COUPONS'] as List?;
-      if (docCoupons != null) {
-        for (var coupon in docCoupons) {
-          String couponId = coupon['couponId'] ?? '';
-          int quantity = coupon['quantity'] ?? 0;
-          loadingSentTotals[couponId] =
-              (loadingSentTotals[couponId] ?? 0) + quantity;
-        }
-      }
-    }
-
-    for (var doc in unloadingBackSnapshot.docs) {
-      List? docCoupons = doc.data()['COUPONS'] as List?;
-      if (docCoupons != null) {
-        for (var coupon in docCoupons) {
-          String couponId = coupon['couponId'] ?? '';
-          int quantity = coupon['quantity'] ?? 0;
-          unloadingReceivedTotals[couponId] =
-              (unloadingReceivedTotals[couponId] ?? 0) + quantity;
-        }
-      }
-    }
-
-    for (var coupon in coupons) {
-      String couponId = coupon['couponId'] ?? '';
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalSent = loadingSentTotals[couponId] ?? 0;
-      int totalUnloadReceived = unloadingReceivedTotals[couponId] ?? 0;
-
-      int currentStock = totalReceived + totalUnloadReceived - totalSent;
-
-      final stockDoc = FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(cashierId)
-          .collection('PRODUCTS')
-          .doc(couponId);
-
-      batch.set(
-        stockDoc,
-        {
-          'STOCK': currentStock,
-          'LAST_UPDATE': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
+    try {
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/update-cashier-stock-driver'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'cashierId': cashierId,
+          'regionId': regionId,
+          'driverId': driverId,
+          'coupons': coupons,
+        }),
       );
+
+      print("[updateCashierStockForDriver] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
+
+      final responseData = jsonDecode(response.body);
+      if (response.statusCode == 200 && responseData['success'] == true) {
+        print("[updateCashierStockForDriver] STEP 3 - SUCCESS cashierId=$cashierId");
+      } else {
+        print("[updateCashierStockForDriver] STEP 3 - FAILED cashierId=$cashierId error=${responseData['error']}");
+      }
+    } catch (e) {
+      print("[updateCashierStockForDriver] STEP X - EXCEPTION cashierId=$cashierId error=$e");
     }
   }
 
+// ================= updateDriverStock =================
   Future<void> updateDriverStock(
-    WriteBatch batch,
-    String driverId,
-    String regionId,
-    List coupons,
-  ) async {
-    final loadingSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId)
-        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
-        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-        .where('TYPE', isEqualTo: 'LOADING')
-        .get();
+      String driverId,
+      String regionId,
+      List coupons,
+      ) async {
+    print("[updateDriverStock] STEP 1 - calling backend driverId=$driverId regionId=$regionId couponsCount=${coupons.length}");
 
-    final unloadingSnapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId)
-        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
-        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-        .where('TYPE', isEqualTo: 'UNLOADING')
-        .get();
-
-    Map<String, int> receivedTotals = {};
-    Map<String, int> unloadingTotals = {};
-
-    for (var doc in loadingSnapshot.docs) {
-      List? docCoupons = doc.data()['COUPONS'] as List?;
-      if (docCoupons != null) {
-        for (var coupon in docCoupons) {
-          String couponId = coupon['couponId'] ?? '';
-          int quantity = coupon['quantity'] ?? 0;
-          receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
-        }
-      }
-    }
-
-    for (var doc in unloadingSnapshot.docs) {
-      List? docCoupons = doc.data()['COUPONS'] as List?;
-      if (docCoupons != null) {
-        for (var coupon in docCoupons) {
-          String couponId = coupon['couponId'] ?? '';
-          int quantity = coupon['quantity'] ?? 0;
-          unloadingTotals[couponId] =
-              (unloadingTotals[couponId] ?? 0) + quantity;
-        }
-      }
-    }
-
-    final billsSnapshot = await FirebaseFirestore.instance
-        .collection('BILLS')
-        .where('ADDED_BY_ID', isEqualTo: driverId)
-        .where('COUPON_BOOK', isEqualTo: 'YES')
-        .where('BILL_TYPE', isEqualTo: 'SALE')
-        .get();
-
-    Map<String, int> soldTotals = {};
-    for (var billDoc in billsSnapshot.docs) {
-      Map<String, dynamic> billData = billDoc.data();
-      if (billData.containsKey('COUPON_DATA') &&
-          billData['COUPON_DATA'] != null) {
-        Map<String, dynamic> couponData =
-            billData['COUPON_DATA'] as Map<String, dynamic>;
-        couponData.forEach((couponName, couponDetails) {
-          if (couponDetails is Map) {
-            String couponId =
-                couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
-            int quantity = couponDetails['QUANTITY'] ?? 0;
-            if (couponId.isNotEmpty && quantity > 0) {
-              soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
-            }
-          }
-        });
-      }
-    }
-
-    for (var coupon in coupons) {
-      String couponId = coupon['couponId'] ?? '';
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalUnloaded = unloadingTotals[couponId] ?? 0;
-      int totalSold = soldTotals[couponId] ?? 0;
-
-      // LOADING received - UNLOADING returned - SOLD
-      int finalStock = totalReceived - totalUnloaded - totalSold;
-
-      final stockDoc = FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(driverId)
-          .collection('PRODUCTS')
-          .doc(couponId);
-
-      batch.set(
-        stockDoc,
-        {
-          'STOCK': finalStock,
-          'LAST_UPDATE': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
+    try {
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/update-driver-stock'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'driverId': driverId,
+          'regionId': regionId,
+          'coupons': coupons,
+        }),
       );
+
+      print("[updateDriverStock] STEP 2 - API response statusCode=${response.statusCode} body=${response.body}");
+
+      final responseData = jsonDecode(response.body);
+      if (response.statusCode == 200 && responseData['success'] == true) {
+        print("[updateDriverStock] STEP 3 - SUCCESS driverId=$driverId");
+      } else {
+        print("[updateDriverStock] STEP 3 - FAILED driverId=$driverId error=${responseData['error']}");
+      }
+    } catch (e) {
+      print("[updateDriverStock] STEP X - EXCEPTION driverId=$driverId error=$e");
     }
   }
+  // Future<void> updateCashierStockForDriver(
+  //   WriteBatch batch,
+  //   String cashierId,
+  //   String regionId,
+  //   String driverId,
+  //   List coupons,
+  // )
+  // async {
+  //   final receivedSnapshot = await FirebaseFirestore.instance
+  //       .collection('STOCK_TRANSFER')
+  //       .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
+  //       .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //       .get();
+  //
+  //   final loadingSentSnapshot = await FirebaseFirestore.instance
+  //       .collection('STOCK_TRANSFER')
+  //       .where('ADDED_BY', isEqualTo: cashierId)
+  //       .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //       .where('TYPE', isEqualTo: 'LOADING')
+  //       .get();
+  //
+  //   final unloadingBackSnapshot = await FirebaseFirestore.instance
+  //       .collection('STOCK_TRANSFER')
+  //       .where('ADDED_BY', isEqualTo: cashierId)
+  //       .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //       .where('TYPE', isEqualTo: 'UNLOADING')
+  //       .get();
+  //
+  //   Map<String, int> receivedTotals = {};
+  //   Map<String, int> loadingSentTotals = {};
+  //   Map<String, int> unloadingReceivedTotals = {};
+  //
+  //   for (var doc in receivedSnapshot.docs) {
+  //     List? docCoupons = doc.data()['COUPONS'] as List?;
+  //     if (docCoupons != null) {
+  //       for (var coupon in docCoupons) {
+  //         String couponId = coupon['couponId'] ?? '';
+  //         int quantity = coupon['quantity'] ?? 0;
+  //         receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
+  //       }
+  //     }
+  //   }
+  //
+  //   for (var doc in loadingSentSnapshot.docs) {
+  //     List? docCoupons = doc.data()['COUPONS'] as List?;
+  //     if (docCoupons != null) {
+  //       for (var coupon in docCoupons) {
+  //         String couponId = coupon['couponId'] ?? '';
+  //         int quantity = coupon['quantity'] ?? 0;
+  //         loadingSentTotals[couponId] =
+  //             (loadingSentTotals[couponId] ?? 0) + quantity;
+  //       }
+  //     }
+  //   }
+  //
+  //   for (var doc in unloadingBackSnapshot.docs) {
+  //     List? docCoupons = doc.data()['COUPONS'] as List?;
+  //     if (docCoupons != null) {
+  //       for (var coupon in docCoupons) {
+  //         String couponId = coupon['couponId'] ?? '';
+  //         int quantity = coupon['quantity'] ?? 0;
+  //         unloadingReceivedTotals[couponId] =
+  //             (unloadingReceivedTotals[couponId] ?? 0) + quantity;
+  //       }
+  //     }
+  //   }
+  //
+  //   for (var coupon in coupons) {
+  //     String couponId = coupon['couponId'] ?? '';
+  //     int totalReceived = receivedTotals[couponId] ?? 0;
+  //     int totalSent = loadingSentTotals[couponId] ?? 0;
+  //     int totalUnloadReceived = unloadingReceivedTotals[couponId] ?? 0;
+  //
+  //     int currentStock = totalReceived + totalUnloadReceived - totalSent;
+  //
+  //     final stockDoc = FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(cashierId)
+  //         .collection('PRODUCTS')
+  //         .doc(couponId);
+  //
+  //     batch.set(
+  //       stockDoc,
+  //       {
+  //         'STOCK': currentStock,
+  //         'LAST_UPDATE': FieldValue.serverTimestamp(),
+  //       },
+  //       SetOptions(merge: true),
+  //     );
+  //   }
+  // }
+  //
+  // Future<void> updateDriverStock(
+  //   WriteBatch batch,
+  //   String driverId,
+  //   String regionId,
+  //   List coupons,
+  // )
+  // async {
+  //   final loadingSnapshot = await FirebaseFirestore.instance
+  //       .collection('STOCK_TRANSFER')
+  //       .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId)
+  //       .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //       .where('TYPE', isEqualTo: 'LOADING')
+  //       .get();
+  //
+  //   final unloadingSnapshot = await FirebaseFirestore.instance
+  //       .collection('STOCK_TRANSFER')
+  //       .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId)
+  //       .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //       .where('TYPE', isEqualTo: 'UNLOADING')
+  //       .get();
+  //
+  //   Map<String, int> receivedTotals = {};
+  //   Map<String, int> unloadingTotals = {};
+  //
+  //   for (var doc in loadingSnapshot.docs) {
+  //     List? docCoupons = doc.data()['COUPONS'] as List?;
+  //     if (docCoupons != null) {
+  //       for (var coupon in docCoupons) {
+  //         String couponId = coupon['couponId'] ?? '';
+  //         int quantity = coupon['quantity'] ?? 0;
+  //         receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
+  //       }
+  //     }
+  //   }
+  //
+  //   for (var doc in unloadingSnapshot.docs) {
+  //     List? docCoupons = doc.data()['COUPONS'] as List?;
+  //     if (docCoupons != null) {
+  //       for (var coupon in docCoupons) {
+  //         String couponId = coupon['couponId'] ?? '';
+  //         int quantity = coupon['quantity'] ?? 0;
+  //         unloadingTotals[couponId] =
+  //             (unloadingTotals[couponId] ?? 0) + quantity;
+  //       }
+  //     }
+  //   }
+  //
+  //   final billsSnapshot = await FirebaseFirestore.instance
+  //       .collection('BILLS')
+  //       .where('ADDED_BY_ID', isEqualTo: driverId)
+  //       .where('COUPON_BOOK', isEqualTo: 'YES')
+  //       .where('BILL_TYPE', isEqualTo: 'SALE')
+  //       .get();
+  //
+  //   Map<String, int> soldTotals = {};
+  //   for (var billDoc in billsSnapshot.docs) {
+  //     Map<String, dynamic> billData = billDoc.data();
+  //     if (billData.containsKey('COUPON_DATA') &&
+  //         billData['COUPON_DATA'] != null) {
+  //       Map<String, dynamic> couponData =
+  //           billData['COUPON_DATA'] as Map<String, dynamic>;
+  //       couponData.forEach((couponName, couponDetails) {
+  //         if (couponDetails is Map) {
+  //           String couponId =
+  //               couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+  //           int quantity = couponDetails['QUANTITY'] ?? 0;
+  //           if (couponId.isNotEmpty && quantity > 0) {
+  //             soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
+  //           }
+  //         }
+  //       });
+  //     }
+  //   }
+  //
+  //   for (var coupon in coupons) {
+  //     String couponId = coupon['couponId'] ?? '';
+  //     int totalReceived = receivedTotals[couponId] ?? 0;
+  //     int totalUnloaded = unloadingTotals[couponId] ?? 0;
+  //     int totalSold = soldTotals[couponId] ?? 0;
+  //
+  //     // LOADING received - UNLOADING returned - SOLD
+  //     int finalStock = totalReceived - totalUnloaded - totalSold;
+  //
+  //     final stockDoc = FirebaseFirestore.instance
+  //         .collection('STOCKS')
+  //         .doc(driverId)
+  //         .collection('PRODUCTS')
+  //         .doc(couponId);
+  //
+  //     batch.set(
+  //       stockDoc,
+  //       {
+  //         'STOCK': finalStock,
+  //         'LAST_UPDATE': FieldValue.serverTimestamp(),
+  //       },
+  //       SetOptions(merge: true),
+  //     );
+  //   }
+  // }
 
   /// COUPON REPORT ..................
 

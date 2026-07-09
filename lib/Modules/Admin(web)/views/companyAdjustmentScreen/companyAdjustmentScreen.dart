@@ -78,7 +78,6 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
         break;
     }
     var width = MediaQuery.of(context).size.width;
-    AdminProvider mainPro = AdminProvider();
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(

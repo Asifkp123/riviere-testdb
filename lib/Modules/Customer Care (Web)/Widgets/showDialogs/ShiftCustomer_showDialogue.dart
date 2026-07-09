@@ -2730,6 +2730,17 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                 print(
                     "provider.fetchShiftLocationJobRolesList[index].jobRollName");
 
+                if (newValue == true &&
+                    provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Route' &&
+                    provider.routeController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Please select a route first."),
+                    ),
+                  );
+                  return;
+                }
+
                 if (newValue == true) {
                   provider.selectedAgents.clear();
                   provider.selectedAll = false;

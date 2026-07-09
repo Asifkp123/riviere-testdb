@@ -1125,9 +1125,12 @@ Future _handleLogout(BuildContext context, LoginProvider adminPro) async {
   final adminProvider = Provider.of<AdminProvider>(context, listen: false);
   final adminWebProvider =
       Provider.of<AdminWebProvider>(context, listen: false);
+  final adminProviderTwo =
+      Provider.of<AdminProviderTwo>(context, listen: false);
 
   adminProvider.markAsLoggedOut();
   adminWebProvider.markAsLoggedOut();
+  adminProviderTwo.markAsLoggedOut();
 
   adminPro.loginPhoneController.clear();
   adminPro.otpController.clear();
