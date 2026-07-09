@@ -279,8 +279,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         cashierProvider.filterEndDate = null;
 
         cashierProvider.setToRouteList();
-        cashierProvider.getCreditSettlementReport(widget.regionId);
+        cashierProvider.setDefaultTodayDateCredit();
         cashierProvider.clearFiltersForCredit();
+        cashierProvider.getCreditSettlementReport(widget.regionId,role: "BM");
+
         break;
       case 24:
         branchProvider.fetchCurrentStockStatus();

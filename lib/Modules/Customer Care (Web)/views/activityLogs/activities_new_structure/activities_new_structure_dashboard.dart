@@ -43,7 +43,14 @@ class ActivitiesNewStructure extends StatelessWidget {
 }
 
 class ActivitiesNewStructureDashboard extends StatefulWidget {
-  const ActivitiesNewStructureDashboard({super.key});
+  final bool isReadOnly;
+  final String? initialCategory;
+
+  const ActivitiesNewStructureDashboard({
+    super.key,
+    this.isReadOnly = false,
+    this.initialCategory,
+  });
 
   @override
   State<ActivitiesNewStructureDashboard> createState() =>
@@ -58,8 +65,45 @@ class _ActivitiesNewStructureDashboardState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final carePro =
       Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      carePro.setReadOnly(widget.isReadOnly);
       carePro.fetchActivityRegions();
-      carePro.fetchInitalActivities("ALL");
+      
+      String category = widget.initialCategory ?? 'All';
+      if (category == 'Phoneorder') category = 'Phone Orders';
+      if (category == 'Location shifted') category = 'Location Shifted';
+      if (category == 'New customers') category = 'New Customer';
+      if (category == 'Other call') category = 'Other';
+      if (category == 'Customer on vacation') category = 'On Vacation';
+      if (category == 'Existing customer') category = 'Existing Customer';
+      
+      carePro.selectCategory(category);
+      
+      // Translate to database callType
+      String dbType = 'ALL';
+      if (category == "Phone Orders") {
+        dbType = "PHONEORDER";
+      } else if (category == "Tickets Raised") {
+        dbType = "TICKET";
+      } else if (category == "Location Shifted") {
+        dbType = "SHIFT_LOCATION";
+      } else if (category == "Return Product") {
+        dbType = "PRODUCT RETURN";
+      } else if (category == "Service Request") {
+        dbType = "SERVICE_REQUEST";
+      } else if (category == "New Customer") {
+        dbType = "NEW CUSTOMER";
+      } else if (category == "New Connection") {
+        dbType = "NEW_CONNECTION";
+      } else if (category == "Other") {
+        dbType = "OTHERCALL";
+      } else if (category == "On Vacation") {
+        dbType = "MARK VACATION";
+      } else if (category == "Existing Customer") {
+        dbType = "EXISTING CUSTOMER";
+      }
+      
+      carePro.fetchInitalActivities(dbType);
+      carePro.fetchAllActivitiesCount();
     });
   }
 
@@ -77,7 +121,7 @@ class _ActivitiesNewStructureDashboardState
                 return Expanded(
                   child: Column(
                     children: [
-                      provider.thisPage.value == 'listing'
+                      provider.thisPage.value == 'listing' && !provider.isReadOnly
                           ? Column(
                         children: [
                           const SizedBox(
@@ -3068,28 +3112,30 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(
-                    height: 50,
-                    child: NavigationRowWidget(
-                      backgroundColor: Colors.white,
-                      selectedItemColor: Colors.white,
-                      unselectedItemColor: Colors.white70,
-                      textColor: Colors.white,
-                      brandName: "Rivière",
-                      selectedPage: "Activities",
-                      padding:
-                      EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-                      brandSpacing: 50,
-                      from: "Table",
-                    ),
-                  ),
-                  Container(
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: Colors.grey, width: 0.2),
+                  if (!Provider.of<CustomerCareWebMainProvider>(context, listen: false).isReadOnly) ...[
+                    const SizedBox(
+                      height: 50,
+                      child: NavigationRowWidget(
+                        backgroundColor: Colors.white,
+                        selectedItemColor: Colors.white,
+                        unselectedItemColor: Colors.white70,
+                        textColor: Colors.white,
+                        brandName: "Rivière",
+                        selectedPage: "Activities",
+                        padding:
+                        EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+                        brandSpacing: 50,
+                        from: "Table",
                       ),
                     ),
-                  ),
+                    Container(
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: Colors.grey, width: 0.2),
+                        ),
+                      ),
+                    ),
+                  ],
                   Consumer<CustomerCareWebMainProvider>(
                       builder: (context11, provider, child) {
                         if (provider.selectedActivityIndex < 0 ||
@@ -3145,6 +3191,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
   Widget _buildCustomerMessageCard(
       ActivityModel activity, BuildContext context) {
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     IconData icon;
     Color iconColor;
     String? assetIcon;
@@ -3246,7 +3293,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         fontSize: 14,
                       ),
                     ),
-                    if (activity.acknowledgmentStatus != 'ACCEPTED')
+                    if (activity.acknowledgmentStatus != 'ACCEPTED' && !provider.isReadOnly)
                       Tooltip(
                         message: "Edit Message",
                         child: InkWell(

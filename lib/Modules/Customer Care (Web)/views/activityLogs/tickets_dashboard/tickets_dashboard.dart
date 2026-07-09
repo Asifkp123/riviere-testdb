@@ -259,6 +259,19 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     _buildMenuItem(
+                      icon: "assets/icons/all.png",
+                      title: 'All',
+                      count: 0,
+                      isSelected: provider.selectedCategory == 'All',
+                      onTap: () {
+                        provider.selectedActivityIndex = -1; // Reset selected index
+                        provider.selectCategory('All');
+                        provider.resetActivityFilters();
+                        loadCategoryData(provider, 'All');
+                        provider.changeThisPageValue('listing');
+                      },
+                    ),
+                    _buildMenuItem(
                       icon: "assets/icons/ticketRaisedWhite.png",
                       title: 'Tickets',
                       count: provider.ticketRaised_PendingCount + provider.ticketRaised_ResolvedCount,
@@ -432,6 +445,8 @@ class _TicketsLeftSidebarState extends State<TicketsLeftSidebar> {
 // Top Header for Tickets
 String _getCallTypeCode(String category) {
   switch (category) {
+    case 'All':
+      return 'ALL';
     case 'Tickets Raised':
       return 'TICKET';
     case 'Phoneorder':
@@ -453,6 +468,9 @@ String _getCallTypeCode(String category) {
 
 void loadCategoryData(AllCallTypeProviderCustomerCareManager provider, String category) {
   switch (category) {
+    case 'All':
+      provider.fetchInitalActivitiesFromCustomerLogs('ALL');
+      break;
     case 'Tickets Raised':
       provider.fetchTicketsCountsFromTicketsCollection();
       provider.fetchInitalTickets();
@@ -1151,6 +1169,8 @@ class TicketsListPanel extends StatelessWidget {
 }
 String getCallTypeFromCategory(String category) {
   switch (category) {
+    case 'All':
+      return 'ALL';
     case 'Phoneorder':
       return 'PHONEORDER';
 

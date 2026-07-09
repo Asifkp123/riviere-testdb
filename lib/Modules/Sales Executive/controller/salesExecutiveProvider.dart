@@ -3835,16 +3835,15 @@ class SalesExecutiveProvider with ChangeNotifier {
           ),
         );
 
-        if (fromWhere == "EDIT") {
+        if (isFromTask == true) {
           navigatorKey.currentState?.pop();
-        }
-        if (isFromTask == true &&
-            (logId.isNotEmpty ||
-                logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
-          navigatorKey.currentState?.pop();
-        }
-        if (!isFromCustReq) {
-          navigatorKey.currentState?.pop();
+        } else {
+          if (fromWhere == "EDIT") {
+            navigatorKey.currentState?.pop();
+          }
+          if (!isFromCustReq) {
+            navigatorKey.currentState?.pop();
+          }
         }
       }
     } catch (e) {
@@ -4428,10 +4427,14 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
-      if (fromWhere == "EDIT") {
+      if (isFromTask == true) {
+        finish(context);
+      } else {
+        if (fromWhere == "EDIT") {
+          finish(context);
+        }
         finish(context);
       }
-      finish(context);
     }
 
     isEnquiryLoaderOff();

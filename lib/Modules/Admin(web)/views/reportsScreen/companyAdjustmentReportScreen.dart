@@ -127,24 +127,24 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                               GestureDetector(
                                 onTap: () async {
                                   await adminPro.selectDateFilter(context);
-                                  adminPro.fetchInitialMissingAdjustment(
-                                      routeQuery:
-                                          adminPro.selectedRouteNoForReport,
-                                      regionQuery: adminProvider
-                                          .selectedRegionForCustomerReport,
-                                      quantity:
-                                          adminPro.quantityController.text,
-                                      productCategory: adminPro.selectProduct,
-                                      status: adminPro
-                                          .selectedMissingAdjustFilter,
-                                      staff: adminProvider.selectedValueforreport,
-                                      staffType:
-                                      adminProvider.selectedStaffTypeReport,
-                                      toDate: adminPro.toDate,
-                                      fromDate: adminPro.fromDate,
-                                      queryText: adminPro
-                                          .missingAdjustSearchController
-                                          .text);
+                                  // adminPro.fetchInitialMissingAdjustment(
+                                  //     routeQuery:
+                                  //         adminPro.selectedRouteNoForReport,
+                                  //     regionQuery: adminProvider
+                                  //         .selectedRegionForCustomerReport,
+                                  //     quantity:
+                                  //         adminPro.quantityController.text,
+                                  //     productCategory: adminPro.selectProduct,
+                                  //     status: adminPro
+                                  //         .selectedMissingAdjustFilter,
+                                  //     staff: adminProvider.selectedValueforreport,
+                                  //     staffType:
+                                  //     adminProvider.selectedStaffTypeReport,
+                                  //     toDate: adminPro.toDate,
+                                  //     fromDate: adminPro.fromDate,
+                                  //     queryText: adminPro
+                                  //         .missingAdjustSearchController
+                                  //         .text);
                                 },
                                 child: Container(
                                   width: !sidebarProvider.isReportSidebarVisible
@@ -241,24 +241,24 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                   onTap: () {
                                     adminPro
                                         .setSelectedMissingAdjustFilter(filter);
-                                    adminPro.fetchInitialMissingAdjustment(
-                                        routeQuery:
-                                            adminPro.selectedRouteNoForReport,
-                                        regionQuery: adminProvider
-                                            .selectedRegionForCustomerReport,
-                                        quantity:
-                                            adminPro.quantityController.text,
-                                        productCategory: adminPro.selectProduct,
-                                        status: adminPro
-                                            .selectedMissingAdjustFilter,
-                                        staff: adminProvider.selectedValueforreport,
-                                        staffType:
-                                        adminProvider.selectedStaffTypeReport,
-                                        toDate: adminPro.toDate,
-                                        fromDate: adminPro.fromDate,
-                                        queryText: adminPro
-                                            .missingAdjustSearchController
-                                            .text);
+                                    // adminPro.fetchInitialMissingAdjustment(
+                                    //     routeQuery:
+                                    //         adminPro.selectedRouteNoForReport,
+                                    //     regionQuery: adminProvider
+                                    //         .selectedRegionForCustomerReport,
+                                    //     quantity:
+                                    //         adminPro.quantityController.text,
+                                    //     productCategory: adminPro.selectProduct,
+                                    //     status: adminPro
+                                    //         .selectedMissingAdjustFilter,
+                                    //     staff: adminProvider.selectedValueforreport,
+                                    //     staffType:
+                                    //     adminProvider.selectedStaffTypeReport,
+                                    //     toDate: adminPro.toDate,
+                                    //     fromDate: adminPro.fromDate,
+                                    //     queryText: adminPro
+                                    //         .missingAdjustSearchController
+                                    //         .text);
                                   },
                                   child: Container(
                                     height: 50,

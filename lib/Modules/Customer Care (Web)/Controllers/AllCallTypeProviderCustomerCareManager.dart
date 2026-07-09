@@ -545,7 +545,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       Query baseQuery = db.collection("CUSTOMER_LOGS");
 
       // Apply call type filter
-      if (callType.isNotEmpty && callType != "Pending") {
+      if (callType.isNotEmpty && callType != "Pending" && callType != "ALL") {
         if (callType == "MARK VACATION") {
           baseQuery = baseQuery
               .where("CALL_TYPE", isEqualTo: "MARK VACATION")
@@ -691,7 +691,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
   Query _buildBaseActivityQuery(String callType) {
     Query baseQuery = db.collection("CUSTOMER_LOGS");
 
-    if (callType.isNotEmpty && callType != "Pending") {
+    if (callType.isNotEmpty && callType != "Pending" && callType != "ALL") {
       if (callType == "MARK VACATION") {
         baseQuery = baseQuery
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
@@ -809,7 +809,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     try {
       Query baseQuery = db.collection("CUSTOMER_LOGS");
 
-      if (callType.isNotEmpty && callType != "Pending") {
+      if (callType.isNotEmpty && callType != "Pending" && callType != "ALL") {
         if (callType == "MARK VACATION") {
           baseQuery = baseQuery
               .where("CALL_TYPE", isEqualTo: "MARK VACATION")
