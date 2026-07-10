@@ -3811,6 +3811,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                     if (typed == null) return;
                                                                     if (typed == item.selectedQuantity) return;
 
+                                                                    final bool hasStock = await salesManPro.checkCouponStock(context, item, typed);
+                                                                    if (!hasStock) {
+                                                                      salesManPro.getCouponController(item.couponId).text = item.selectedQuantity.toString();
+                                                                      return;
+                                                                    }
+
                                                                     salesManPro.setCouponQtyDirectly(item.couponId, typed, widget.customerData, context);
                                                                     salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
                                                                     salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);

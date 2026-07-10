@@ -2536,30 +2536,36 @@ class _CustomerSalesDetailsScreenState
                                                                         ),
                                                                         style: TextStyle(fontSize: font12, fontWeight: wt600, color: blue3F9D),
                                                                         onChanged: (value) async {
-                                                                          if (!item.isSelected) return;
-                                                                          if (value.isEmpty) return;
+                                                                            if (!item.isSelected) return;
+                                                                            if (value.isEmpty) return;
 
-                                                                          final int? typed = int.tryParse(value);
-                                                                          if (typed == null) return;
-                                                                          if (typed == item.selectedQuantity) return;
+                                                                            final int? typed = int.tryParse(value);
+                                                                            if (typed == null) return;
+                                                                            if (typed == item.selectedQuantity) return;
 
-                                                                          salesManPro.setCouponQtyDirectly(item.couponId, typed, null, context);
+                                                                            final bool hasStock = await salesManPro.checkCouponStock(context, item, typed);
+                                                                            if (!hasStock) {
+                                                                              salesManPro.getCouponController(item.couponId).text = item.selectedQuantity.toString();
+                                                                              return;
+                                                                            }
+
+                                                                            salesManPro.setCouponQtyDirectly(item.couponId, typed, null, context);
 
 
-                                                                          salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);
-                                                                          print("🔍 isShowingQRDialog: ${salesExPro.isShowingQRDialog}");
+                                                                            salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);
+                                                                            print("🔍 isShowingQRDialog: ${salesExPro.isShowingQRDialog}");
 
-                                                                          if (salesExPro.isShowingQRDialog) {
-                                                                            await salesExPro.showQRScannerDialogForSingleProduct(
-                                                                              context,
-                                                                              salesManPro.couponsDataList,
-                                                                              null,
-                                                                            );
-                                                                          }
+                                                                            if (salesExPro.isShowingQRDialog) {
+                                                                              await salesExPro.showQRScannerDialogForSingleProduct(
+                                                                                context,
+                                                                                salesManPro.couponsDataList,
+                                                                                null,
+                                                                              );
+                                                                            }
 
-                                                                          salesExPro.calculateOrderTotal(context);
-                                                                          salesExPro.clearPaymentSelections();
-                                                                        },
+                                                                            salesExPro.calculateOrderTotal(context);
+                                                                            salesExPro.clearPaymentSelections();
+                                                                          },
                                                                       ),
                                                                     );
                                                                   }),
