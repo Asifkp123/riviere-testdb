@@ -450,22 +450,37 @@ class CustomerDetailsProvider with ChangeNotifier {
 
   fetchSalesForCustomer(String customerId, var startDate, var endDate) async {
     customerSalesList.clear();
+
+    dynamic startVal = startDate;
+    dynamic endVal = endDate;
+
+    if (startDate is DateTime) {
+      startVal = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    }
+    if (endDate is DateTime) {
+      endVal = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    }
+
     final billQuerySnapshot = await db.collection("BILLS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startVal)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endVal)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
+
     if (billQuerySnapshot.docs.isNotEmpty) {
       customerSalesList.clear();
       for (var element in billQuerySnapshot.docs) {
-        Map<String, dynamic>map = element.data();
+        Map<String, dynamic> map = element.data();
+        if (map["AGREEMENT_TYPE"]?.toString() == 'RETURN') continue;
         customerSalesList.add(ServiceAgreementModelForSalesman.fromMap(map));
         print(map);
       }
       notifyListeners();
     } else {
       customerSalesList.clear();
+      notifyListeners();
     }
   }
 
@@ -944,7 +959,7 @@ class CustomerDetailsProvider with ChangeNotifier {
   DateTime? salesFromDateTime = DateTime.now();
 
   defaultSalesDate(DateTime startDate,DateTime endDate) {
-    salesFromDateTime = endDate;
+    salesFromDateTime = startDate;
     salesFromDate = DateFormat('dd-MM-yyyy').format(startDate);
     salesToDate = DateFormat('dd-MM-yyyy').format(endDate);
     notifyListeners();
