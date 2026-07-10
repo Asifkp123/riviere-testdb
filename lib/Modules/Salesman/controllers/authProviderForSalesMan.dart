@@ -451,10 +451,12 @@ class AuthProviderForSalesMan with ChangeNotifier {
     staffEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
     final staffSection = map["SECTION"] ?? "";
 
+    List<String> staffRouteList = [];
     if (map.containsKey('STAFF_ROUTE')) {
-      final staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
-      if (staffRouteList.isNotEmpty) {
-        staffRoute = staffRouteList.first.toString();
+      final routeList = map['STAFF_ROUTE'] as List<dynamic>;
+      if (routeList.isNotEmpty) {
+        staffRoute = routeList.first.toString();
+        staffRouteList = routeList.map((e) => e.toString()).toList();
       }
     }
     print(staffRoute);
@@ -470,6 +472,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       prefs.setString('regionId', staffRegionId),
       prefs.setString('section', staffSection),
       prefs.setStringList('routeId', staffRouteId),
+      prefs.setStringList('routeString', staffRouteList),
       prefs.setString('job_role', map["STAFF_JOB_ROLE"] ?? ""),
       prefs.setString('route', staffRoute),
       prefs.setString('staffRouteNew', staffRoute),

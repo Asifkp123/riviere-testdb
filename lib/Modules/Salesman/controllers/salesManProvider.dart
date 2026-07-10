@@ -12569,15 +12569,26 @@ print("routeForStockCalculation");
   }
 
   Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber)
-  async {
+      String regionId, String routeNumber) async {
     try {
       routeBuildingList.clear();
+      routeBuildingNumberList.clear();
+
+      final prefs = await SharedPreferences.getInstance();
+      List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
+      if (routeNumbers.isEmpty && routeNumber.isNotEmpty) {
+        routeNumbers = [routeNumber];
+      }
+
+      if (routeNumbers.isEmpty) {
+        debugPrint("No routes found for fetchBuildingsRouteWise");
+        return;
+      }
 
       final querySnapshot = await db
           .collection("BUILDINGS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("ROUTE_NUMBER", whereIn: routeNumbers)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -12587,25 +12598,23 @@ print("routeForStockCalculation");
         for (var doc in querySnapshot.docs) {
           final map = doc.data();
           String buildingName = map["BUILDING_NAME"] ?? '';
-
-          // Create a unique key using just the building name since that's what you display
-          // If you need to differentiate buildings with same name but different numbers,
-          // keep the original uniqueKey with both name and number
           String uniqueKey = buildingName;
 
-          // Only add if this unique key hasn't been seen before
+          final model = AdvanceSearchModel(
+            map["REGION"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["ROUTE_NUMBER"] ?? '',
+            buildingName,
+            map["BUILDING_NUMBER"] ?? '',
+            map["BUILDING_ID"] ?? '',
+            map["FLOOR"] ?? '',
+            map["ROOM_NUMBER"] ?? '',
+          );
+
           if (!uniqueBuildingsMap.containsKey(uniqueKey)) {
-            uniqueBuildingsMap[uniqueKey] = AdvanceSearchModel(
-              map["REGION"] ?? '',
-              map["REGION_ID"] ?? '',
-              map["ROUTE_NUMBER"] ?? '',
-              buildingName,
-              map["BUILDING_NUMBER"] ?? '',
-              map["BUILDING_ID"] ?? '',
-              map["FLOOR"] ?? '',
-              map["ROOM_NUMBER"] ?? '',
-            );
+            uniqueBuildingsMap[uniqueKey] = model;
           }
+          routeBuildingNumberList.add(model);
         }
 
         // Convert the map values to a list
@@ -12626,25 +12635,34 @@ print("routeForStockCalculation");
   }
 
   Future<void> fetchLocationRouteWise(
-      String regionId, String routeNumber)
-  async {
+      String regionId, String routeNumber) async {
     try {
       routeLocationList.clear();
+
+      final prefs = await SharedPreferences.getInstance();
+      List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
+      if (routeNumbers.isEmpty && routeNumber.isNotEmpty) {
+        routeNumbers = [routeNumber];
+      }
+
+      if (routeNumbers.isEmpty) {
+        debugPrint("No routes found for fetchLocationRouteWise");
+        return;
+      }
 
       final querySnapshot = await db
           .collection("LOCATIONS")
           .where("LOCATION_REGION_ID", isEqualTo: regionId)
-          .where("LOCATION_ROUTE", isEqualTo: routeNumber)
+          .where("LOCATION_ROUTE", whereIn: routeNumbers)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        // Using a Map to track unique buildings by building name
+        // Using a Map to track unique locations by name
         Map<String, AdvanceLocationModel> uniqueBuildingsMap = {};
 
         for (var doc in querySnapshot.docs) {
           final map = doc.data();
           String locationName = map["LOCATION_NAME"] ?? '';
-
           String uniqueKey = locationName;
 
           // Only add if this unique key hasn't been seen before
@@ -12661,13 +12679,13 @@ print("routeForStockCalculation");
         // Convert the map values to a list
         routeLocationList = uniqueBuildingsMap.values.toList();
 
-        // Optional: Sort the list alphabetically by building name for better UI
+        // Optional: Sort the list alphabetically by location name for better UI
         routeLocationList.sort((a, b) => a.location.compareTo(b.location));
 
         notifyListeners();
       }
     } catch (e) {
-      debugPrint("Error fetching buildings: $e");
+      debugPrint("Error fetching locations: $e");
     }
   }
 
@@ -20406,10 +20424,13 @@ print("routeForStockCalculation");
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
       String? routeNumber = prefs.getString('route');
+      List<String> routes = prefs.getStringList('routeString') ?? [];
+      if (routes.isEmpty && routeNumber != null && routeNumber.isNotEmpty) {
+        routes = [routeNumber];
+      }
       print("Region ID for Algolia Search: $regionId");
       final filterableFields = {
         'REGION_ID': regionId,
-        'ROUTE_NUMBER': routeNumber,
         // Service Day
         'DELIVERY_DAY':
             (serviceDayQuery == null || serviceDayQuery == "Service Day")
@@ -20437,6 +20458,11 @@ print("routeForStockCalculation");
           print("filtersList");
         }
       });
+
+      if (routes.isNotEmpty) {
+        final routeFilters = routes.map((r) => 'ROUTE_NUMBER:"$r"').join(' OR ');
+        filtersList.add('($routeFilters)');
+      }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
