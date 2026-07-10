@@ -16,6 +16,7 @@ import '../../store manager (Web)/modal/modalClass.dart';
 import '../modals/class.dart';
 import '../modals/staffDetails.dart';
 import 'authProviderForStoreOperator.dart';
+import '../../Salesman/controllers/salesManProvider.dart';
 import 'package:flutter/material.dart';
 
 class DbProviderForStoreOperator with ChangeNotifier {
@@ -6349,8 +6350,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name.contains("J Coupon- 28+Cooler") ||
-                  name.contains("U Coupon Cooler - 11")) {
+              final String couponId = couponValue['COUPON_ID']?.toString() ?? '';
+              if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                  name.toLowerCase().contains('cooler')) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
                     (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) +
                         quantity;

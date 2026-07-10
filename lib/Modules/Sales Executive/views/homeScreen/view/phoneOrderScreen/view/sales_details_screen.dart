@@ -3576,8 +3576,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
-                                // print(item.couponName);
-                                // print("item.couponNameeeeeeeee");
+
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(
@@ -5881,7 +5880,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       e.isSelected && e.salesCount != 0 && e.productStatus != "COUPON_PRODUCT") ||
                           salesmanPro
                               .getSelectedCouponItems()
-                              .where((item) => !item.couponName.toLowerCase().contains('coupon') || item.couponName.toLowerCase().contains('cooler') || item.couponName.toLowerCase().contains('dispenser')).isNotEmpty
+                              .where((item) => !item.couponName.toLowerCase().contains('coupon') || salesmanPro.hasCoolerProductInCoupon(item.couponProducts)).isNotEmpty
                           ? Padding(
                         padding: const EdgeInsets.only(top: 5),
                         child: Row(

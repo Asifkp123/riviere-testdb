@@ -7533,8 +7533,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             final int quantity = (couponData['QUANTITY'] is int)
                 ? couponData['QUANTITY']
                 : (couponData['QUANTITY'] as num?)?.toInt() ?? 0;
-            if (name.contains('J Coupon- 28+Cooler') ||
-                name.contains('U Coupon Cooler - 11')) {
+            final String couponId = couponData['COUPON_ID'] ?? '';
+            if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                name.toLowerCase().contains('cooler')) {
               allBillProducts[freshCoolerProductId] = "NIL";
               couponPlusCoolerQuantity += quantity;
             }
@@ -17956,8 +17957,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('J Coupon- 28+Cooler') ||
-                couponName.contains('U Coupon Cooler - 11')) {
+            final String couponId = couponInfo['COUPON_ID'] ?? '';
+            if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                couponName.toLowerCase().contains('cooler')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] =
                   (salesProducts[targetProductId] ?? 0) - couponQuantity;
@@ -18413,8 +18415,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             final couponInfo = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
 
-            if (couponName.contains('J Coupon- 28+Cooler') ||
-                couponName.contains('U Coupon Cooler - 11')) {
+            final String couponId = couponInfo['COUPON_ID'] ?? '';
+            if (SalesManProvider.coolerCouponIds.contains(couponId) ||
+                couponName.toLowerCase().contains('cooler')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] =
                   (salesProducts[targetProductId] ?? 0) - couponQuantity;
