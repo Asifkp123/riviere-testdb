@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart' hide Query;
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
+import 'package:riviere/Modules/Salesman/models/ticketPendingModel.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 import 'package:universal_html/html.dart' as html;
@@ -17244,6 +17245,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       isLoadingJobRoles = false;
       notifyListeners();
     }
+  }
+
+  List<ComplaintProductModel> complaintReasonProducts = [];
+  bool isFetchingComplaintProducts = false;
+
+  Future<void> fetchComplaintReasonProducts() async {
+    isFetchingComplaintProducts = true;
+    notifyListeners();
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME',
+          isEqualTo: 'Five Gallon Filled Damage Bottle')
+          .get();
+      complaintReasonProducts = snapshot.docs
+          .map((doc) => ComplaintProductModel.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint('fetchComplaintReasonProducts error: $e');
+    }
+    isFetchingComplaintProducts = false;
+    notifyListeners();
   }
 
   // Add these properties for pagination

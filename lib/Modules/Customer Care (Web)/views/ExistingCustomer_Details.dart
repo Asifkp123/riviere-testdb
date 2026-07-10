@@ -687,8 +687,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 .clear();
                                                             value.selectedAll =
                                                                 false;
-                                                            value
-                                                                .fetchRaiseTicketJobRoles();
+                                                            value.fetchRaiseTicketJobRoles();
+                                                            value.fetchComplaintReasonProducts();
                                                             showDialog(
                                                               context: context,
                                                               builder:

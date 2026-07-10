@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
-
+import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
+import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/agent_overView_dashboard_section.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/agent_overview_static_section.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/countCategoryContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/statistics_container.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/tableSection.dart';
-
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AgentOverviewScreen extends StatefulWidget {
@@ -84,7 +82,7 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
                   labelColor: Colors.white,
                   labelPadding: const EdgeInsets.symmetric(vertical: 5),
                   labelStyle:
-                      const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                   indicator: BoxDecoration(
                     borderRadius: BorderRadius.circular(30),
                     color: blue8ED0,
