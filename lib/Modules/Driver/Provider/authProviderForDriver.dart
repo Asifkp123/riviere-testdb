@@ -569,14 +569,17 @@ class AuthProviderForDriver with ChangeNotifier {
       print("entered tooo droicwer $staffRouteId");
       print("entered tooo droicwer $userRoute");
       await prefs.setStringList('routeId', staffRouteId);
+      List<String> staffRouteList = [];
       if (map.containsKey('STAFF_ROUTE')) {
-        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+        List<dynamic> routeList = map['STAFF_ROUTE'] as List<dynamic>;
 
-        if (staffRouteList.isNotEmpty) {
-          driverRouteNumber = staffRouteList.first.toString();
+        if (routeList.isNotEmpty) {
+          driverRouteNumber = routeList.first.toString();
+          staffRouteList = routeList.map((e) => e.toString()).toList();
         }
       }
       prefs.setString('route', driverRouteNumber);
+      prefs.setStringList('routeString', staffRouteList);
       Position? position;
       try {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();

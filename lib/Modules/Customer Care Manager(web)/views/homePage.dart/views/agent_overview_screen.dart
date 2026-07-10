@@ -82,7 +82,7 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
                   labelColor: Colors.white,
                   labelPadding: const EdgeInsets.symmetric(vertical: 5),
                   labelStyle:
-                      const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                   indicator: BoxDecoration(
                     borderRadius: BorderRadius.circular(30),
                     color: blue8ED0,

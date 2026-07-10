@@ -96,17 +96,35 @@ class _ComplaintFormState extends State<ComplaintForm> {
                                 color: grey5454,
                               ),
                               sizedBoxHT10,
-                              Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: type.subOptionDetails[subOption]!.map((detail) {
-                                  return _buildSubOptionDetail(
+                              if (subOption == 'Water Quality' || subOption == 'Bottle Quality')
+                                provider.isFetchingComplaintProducts
+                                    ? const Center(child: CircularProgressIndicator())
+                                    : Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: provider.complaintReasonProducts
+                                      .where((p) => subOption == 'Water Quality'
+                                      ? ['Taste Difference', 'Expiry bottle'].contains(p.productName)
+                                      : ['Bottle Leak', 'Cap Leak', 'Others'].contains(p.productName))
+                                      .map((product) => _buildSubOptionDetail(
                                     context,
                                     provider.selectedSubOptionDetails[type.name] ?? [],
-                                    detail,
-                                  );
-                                }).toList(),
-                              ),
+                                    product.productName,
+                                  ))
+                                      .toList(),
+                                )
+                              else
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: type.subOptionDetails[subOption]!.map((detail) {
+                                    return _buildSubOptionDetail(
+                                      context,
+                                      provider.selectedSubOptionDetails[type.name] ?? [],
+                                      detail,
+                                    );
+                                  }).toList(),
+                                ),
                               SizedBox(height: 20),
                             ],
                           ],

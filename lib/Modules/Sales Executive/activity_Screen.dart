@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenControl
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -53,7 +54,7 @@ class ActivityScreen extends StatelessWidget {
                           children: [
                             // Activity Type Title
                             Text(
-                              getActivityType(item.activityType),
+                              getActivityType(item.callType),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: wt500,
@@ -63,7 +64,7 @@ class ActivityScreen extends StatelessWidget {
                             ),
 
                             // Phone Order Details
-                            item.activityType == "PHONEORDER"
+                            item.callType == "PHONEORDER"
                                 ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -82,7 +83,7 @@ class ActivityScreen extends StatelessWidget {
                                 : const SizedBox.shrink(),
 
                             // Ticket Details
-                            item.activityType == "TICKET"
+                            item.callType == "TICKET"
                                 ? Text(
                               item.mainIssue,
                               style: TextStyle(
@@ -95,9 +96,9 @@ class ActivityScreen extends StatelessWidget {
                                 : const SizedBox.shrink(),
 
                             // Shift Location Details
-                            item.activityType == "SHIFT_LOCATION"
+                            item.callType == "SHIFT_LOCATION"
                                 ? Text(
-                              "Shift location to: ${item.shiftLocation ?? 'Unknown location'}",
+                              "Shift location to: ${item.shiftedLocation.isNotEmpty ? item.shiftedLocation : 'Unknown location'}",
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: wt500,
@@ -107,9 +108,9 @@ class ActivityScreen extends StatelessWidget {
                                 : const SizedBox.shrink(),
 
                             // Vacation Details
-                            item.activityType == "MARK VACATION"
+                            item.callType == "MARK VACATION"
                                 ? Text(
-                              '${outputDateFormat.format(item.vacationFromDate)}-${outputDateFormat.format(item.vacationToDate)}',
+                              '${item.vacationFromDate}-${item.vacationToDate}',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: wt500,
@@ -125,7 +126,7 @@ class ActivityScreen extends StatelessWidget {
                             Align(
                               alignment: FractionalOffset.centerRight,
                               child: Text_Widget(
-                                text: outputDateTimeFormat.format(item.addedDate),
+                                text: outputDateTimeFormat.format(item.createdDateTime),
                                 fontSize: 11,
                                 fontweight: wt400,
                                 color: grey5454,
