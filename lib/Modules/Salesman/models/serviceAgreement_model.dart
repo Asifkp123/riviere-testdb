@@ -1,4 +1,5 @@
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Customer Care (Web)/modalClass/Ticket.dart';
 
 class ServiceAgreementModelForSalesman {
   String agreementId;
@@ -32,6 +33,8 @@ class ServiceAgreementModelForSalesman {
   Map<String, dynamic>? lostProductsNotGiven;
   Map<String, dynamic>? petBottleProducts;
   String? productStatus;
+  final List<CouponData> couponData;
+
   ServiceAgreementModelForSalesman({
     required this.agreementId,
     required this.billId,
@@ -64,6 +67,7 @@ class ServiceAgreementModelForSalesman {
     this.lostProductsNotGiven,
     this.petBottleProducts,
     this.productStatus,
+    this.couponData = const [],
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -120,6 +124,7 @@ class ServiceAgreementModelForSalesman {
       lostProductsNotGiven: null,
       petBottleProducts: order.petBottleProducts,
       productStatus: null,
+      couponData: const [],
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
@@ -141,6 +146,19 @@ class ServiceAgreementModelForSalesman {
           map['M_FOC_BOTTLES'] ??
           0,
     );
+
+    // Extract COUPON_DATA
+    List<CouponData> couponDataList = [];
+    if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+      Map<String, dynamic> couponMap =
+          Map<String, dynamic>.from(map["COUPON_DATA"]);
+      couponMap.forEach((couponId, couponDataMap) {
+        couponDataList.add(
+          CouponData.fromMap(
+              couponId, Map<String, dynamic>.from(couponDataMap)),
+        );
+      });
+    }
 
     return ServiceAgreementModelForSalesman(
       billId: map["BILL_ID"] ?? '',
@@ -191,6 +209,7 @@ class ServiceAgreementModelForSalesman {
       lostProductsNotGiven: map["LOST_PRODUCTS_NOT_GIVEN"] as Map<String, dynamic>?,
       petBottleProducts: map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?,
       productStatus: map['PRODUCT_STATUS']?.toString(),
+      couponData: couponDataList,
     );
   }
 
@@ -225,6 +244,20 @@ class ServiceAgreementModelForSalesman {
       if (lostProductsNotGiven != null) "LOST_PRODUCTS_NOT_GIVEN": lostProductsNotGiven,
       if (petBottleProducts != null) "PET_BOTTLE_PRODUCTS": petBottleProducts,
       if (productStatus != null) "PRODUCT_STATUS": productStatus,
+      "COUPON_DATA": {
+        for (var item in couponData) item.couponId: {
+          'NAME': item.name,
+          'IMAGE_URL': item.imageUrl,
+          'PRICE': item.price,
+          'OFFER_PRICE': item.offerPrice,
+          'NUMBER_OF_BOTTLES': item.numberOfBottles,
+          'OFFER': item.offer,
+          'QUANTITY': item.quantity,
+          'PRODUCT_ID': item.productId,
+          'REGION': item.region,
+          'SYMBOL': item.symbol,
+        },
+      },
     };
   }
 }

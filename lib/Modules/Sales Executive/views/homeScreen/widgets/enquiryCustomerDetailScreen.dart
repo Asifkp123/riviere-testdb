@@ -314,7 +314,7 @@ class _EnquiryCustomerDetailsScreenState
                                                                  jobRole,
                                                              taskId:
                                                                  widget.taskId,
-                                                             isFromTask: false,
+                                                             isFromTask: widget.fromTasks == "YES",
                                                              customerId: updatedCustomerData.customerId,
                                                              logId: '',
                                                              isFromCustReq:

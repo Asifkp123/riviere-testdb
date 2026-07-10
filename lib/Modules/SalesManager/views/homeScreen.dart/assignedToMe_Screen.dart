@@ -423,9 +423,6 @@ print("assssssssssssssssssssss");
                                                   : true,
                                               customerId: customerDetailsModel.customerId,
                                               logId: task.id,
-                                              route: (task.assignedRoute != '-' && task.assignedRoute.isNotEmpty)
-                                                  ? task.assignedRoute
-                                                  : customerDetailsModel.route,
                                             ),
                                             context,
                                           );

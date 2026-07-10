@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
+import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/serviceAgreement_model.dart';
 
@@ -450,22 +451,37 @@ class CustomerDetailsProvider with ChangeNotifier {
 
   fetchSalesForCustomer(String customerId, var startDate, var endDate) async {
     customerSalesList.clear();
+
+    dynamic startVal = startDate;
+    dynamic endVal = endDate;
+
+    if (startDate is DateTime) {
+      startVal = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    }
+    if (endDate is DateTime) {
+      endVal = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+    }
+
     final billQuerySnapshot = await db.collection("BILLS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startVal)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endVal)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
+
     if (billQuerySnapshot.docs.isNotEmpty) {
       customerSalesList.clear();
       for (var element in billQuerySnapshot.docs) {
-        Map<String, dynamic>map = element.data();
+        Map<String, dynamic> map = element.data();
+        if (map["AGREEMENT_TYPE"]?.toString() == 'RETURN') continue;
         customerSalesList.add(ServiceAgreementModelForSalesman.fromMap(map));
         print(map);
       }
       notifyListeners();
     } else {
       customerSalesList.clear();
+      notifyListeners();
     }
   }
 
@@ -944,7 +960,7 @@ class CustomerDetailsProvider with ChangeNotifier {
   DateTime? salesFromDateTime = DateTime.now();
 
   defaultSalesDate(DateTime startDate,DateTime endDate) {
-    salesFromDateTime = endDate;
+    salesFromDateTime = startDate;
     salesFromDate = DateFormat('dd-MM-yyyy').format(startDate);
     salesToDate = DateFormat('dd-MM-yyyy').format(endDate);
     notifyListeners();
@@ -964,7 +980,7 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  List<ActivityModelForCustomer>customerActivityList = [];
+  List<ActivityModel>customerActivityList = [];
 
   // fetchCustomerActivities(String customerId) async {
   //   customerActivityList.clear();
@@ -1006,53 +1022,31 @@ class CustomerDetailsProvider with ChangeNotifier {
   Future<void> fetchCustomerActivities(String customerId,
       {DateTime? startDate, DateTime? endDate}) async {
     customerActivityList.clear();
+    
+    DateTime start = startDate ?? DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    DateTime end = endDate ?? DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59, 999);
+
     final querySnapshot = await db.collection("CUSTOMER_LOGS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where('CREATED_AT', isGreaterThanOrEqualTo: startDate)
-        .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+        .where('CREATED_AT', isGreaterThanOrEqualTo: start)
+        .where('CREATED_AT', isLessThanOrEqualTo: end)
         .orderBy('CREATED_AT', descending: true)
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {
+      customerActivityList.clear();
       for (var element in querySnapshot.docs) {
-        print("doc id ............ ${element.id}");
-        Map<dynamic, dynamic> map = element.data();
-        DateTime addedDate = DateTime.now();
-        DateTime vacationToDate = DateTime.now();
-        DateTime vacationFromDate = DateTime.now();
-
-        if (map["CREATED_AT"] != null) {
-          addedDate = map["CREATED_AT"].toDate();
-        }
-        if (map["VACATION_TO"] != null) {
-          vacationToDate = map["VACATION_TO"].toDate();
-        }
-        if (map["VACATION_FROM"] != null) {
-          vacationFromDate = map["VACATION_FROM"].toDate();
-        }
-
-        customerActivityList.add(ActivityModelForCustomer(
-          docId: element.id,
-          customerId: map["CUSTOMER_ID"] ?? "",
-          customerName: map["CUSTOMER_NAME"] ?? "",
-          customerPhone: map["CUSTOMER_PHONE"] ?? "",
-          activityType: map["CALL_TYPE"] ?? "",
-          remark: map["REMARKS"] ?? "",
-          mainIssue: map["MAIN_ISSUE"] ?? "",
-          shiftLocation: map["SHIFTED_LOCATION"] ?? "",
-          addedDate: addedDate,
-          vacationToDate: vacationToDate,
-          vacationFromDate: vacationFromDate,
-          fiveGallonBottle:map["FIVE_GALLON_BOTTLE"] ?? 0,
-        ));
+        print("doc id ............${element.id}");
+        Map<String, dynamic> map = Map<String, dynamic>.from(element.data());
+        customerActivityList.add(ActivityModel.fromMap(map, docId: element.id));
       }
 
       print('Customer Activity List (Length: ${customerActivityList.length}):');
-
-
       notifyListeners();
     } else {
+      customerActivityList.clear();
       print('No customer activities found for customerId: $customerId');
+      notifyListeners();
     }
   }
 
