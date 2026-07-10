@@ -975,10 +975,15 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   }),
                                   Consumer<AdminProvider>(builder: (context, adminPro, _) {
                                     if(adminPro.isDownlodeCunsumptionExcel){
-                                      return const Center(child: Padding(
-                                        padding: EdgeInsets.all(8.0),
-                                        child: CircularProgressIndicator(),
-                                      ));
+                                      return  const SizedBox(
+                                        height: 50,
+                                        width:50,
+                                        child: Center(child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12, horizontal: 12),
+                                          child: CircularProgressIndicator(strokeWidth: 0.7,),
+                                        )),
+                                      );
                                     }
                                     return InkWell(
                                       onTap: () {
@@ -995,16 +1000,10 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                             color: whiteFFFF,
                                             borderRadius: BorderRadius.circular(30),
                                             border: Border.all(color: blue3F9D)),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Image.asset(
-                                              'assets/icons/excel.png',
-                                              scale: 4,
-                                              color: blue3F9D,
-                                            ),
-                                          ],
+                                        child:Image.asset(
+                                          'assets/icons/excel.png',
+                                          scale: 4,
+                                          color: blue3F9D,
                                         ),
                                       ),
                                     );
