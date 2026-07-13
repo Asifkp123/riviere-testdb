@@ -7964,6 +7964,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .where(idField, isEqualTo: cusID)
           .get();
 
+      if (querySnapshot.docs.isEmpty) {
+        final fallbackCollection =
+            collectionName == "CUSTOMERS" ? "ENQUIRIES" : "CUSTOMERS";
+        final fallbackIdField = (fallbackCollection == "ENQUIRIES" &&
+                cusID.toUpperCase().startsWith("EN"))
+            ? "ENQUIRY_ID"
+            : "CUSTOMER_ID";
+        print(
+            "⚠️ Not found in $collectionName. Trying fallback collection: $fallbackCollection");
+        var fallbackSnapshot = await db
+            .collection(fallbackCollection)
+            .where(fallbackIdField, isEqualTo: cusID)
+            .get();
+        if (fallbackSnapshot.docs.isNotEmpty) {
+          querySnapshot = fallbackSnapshot;
+          collectionName = fallbackCollection;
+        }
+      }
+
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
