@@ -53,6 +53,7 @@ import '../widgets/completedSalesDetails.dart';
 enum AgreementType { extra, returnAgreement, lost }
 
 class SalesManProvider extends ChangeNotifier {
+  static Set<String> coolerCouponIds = {};
   TextEditingController depositTextController = TextEditingController();
   TextEditingController facilityTextController = TextEditingController();
   TextEditingController lostTextController = TextEditingController();
@@ -3422,19 +3423,30 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<bool> checkCouponStock(
       BuildContext context, CouponDetailsModel item, int requiredQty) async {
+    print(item.couponProducts);
     // ✅ Step 1: Check if THIS specific coupon contains 'cooler'
-    bool isCoolerCoupon = item.couponName.toLowerCase().contains('cooler');
+    print(item.couponName.toLowerCase());
+    print("item.couponName.toLowerCase()");
 
-    if (isCoolerCoupon) {
-      // ✅ Step 2: Check cooler machine stock
-      final String coolerStockId = await PrefsHelper.getSelectedId();
-      final int coolerStockCount =
-          await getStockCount(coolerStockId, "1747819277742");
+    if (item.couponProducts.isNotEmpty) {
+      final String generalStockId = await PrefsHelper.getSelectedId();
+      for (var entry in item.couponProducts.entries) {
+        final productData = entry.value;
+        if (productData is Map) {
+          final String prodId = (productData['PRODUCT_ID'] ?? '').toString();
+          final String prodName = (productData['NAME'] ?? 'product').toString();
+          final int prodQtyInCoupon = (productData['QUANTITY'] as num?)?.toInt() ?? 1;
 
-      if (requiredQty > coolerStockCount) {
-        showWarningSnackBar(context,
-            '⚠️ Only $coolerStockCount cooler items available in stock');
-        return false;
+          if (prodId.isNotEmpty) {
+            final int stockCount = await getStockCount(generalStockId, prodId);
+            final int totalRequiredProdQty = requiredQty * prodQtyInCoupon;
+            if (totalRequiredProdQty > stockCount) {
+              showWarningSnackBar(context,
+                  '⚠️ Only $stockCount $prodName items available in stock');
+              return false;
+            }
+          }
+        }
       }
     }
 
@@ -3450,6 +3462,10 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     return true; // ✅ All checks passed
+  }
+
+  bool hasCoolerProductInCoupon(Map? couponProductsMap) {
+    return couponProductsMap != null && couponProductsMap.isNotEmpty;
   }
 
   final Map<String, int> resetTriggers = {};
@@ -8022,9 +8038,9 @@ class SalesManProvider extends ChangeNotifier {
               (total, product) =>
                   total + (product.couponPrice * product.selectedQuantity));
 
-      // Check if couponsDataList has any coupon with "cooler" in the name
+      // Check if couponsDataList has any selected coupon with a cooler product
       bool hasCoolerCoupon = couponsDataList.any(
-        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+        (coupon) => coupon.isSelected && hasCoolerProductInCoupon(coupon.couponProducts),
       );
 
       if (hasCoolerCoupon) {
@@ -15133,6 +15149,7 @@ print("routeForStockCalculation");
     print(regionId);
     print("regionId");
     couponsDataList.clear();
+    coolerCouponIds.clear();
     final query = await db
         .collection("COUPONS")
         .where("REGION_ID", isEqualTo: regionId)
@@ -15157,14 +15174,22 @@ print("routeForStockCalculation");
         print(
             "DEBUG: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $currentRegionName");
 
-        if (couponName.toLowerCase().contains("cooler") && couponPrice == 0) {
+        final Map<String, dynamic> couponProductsMap =
+            Map<String, dynamic>.from(map['COUPON_PRODUCTS'] ?? {});
+
+        if ((couponName.toLowerCase().contains("cooler") || hasCoolerProductInCoupon(couponProductsMap)) && couponPrice == 0) {
           print(
               "DEBUG: Cooler coupon detected with 0 price, fetching correct price for $currentRegionName...");
           couponPrice = await fetchCoolerPrice(currentRegionName);
         }
 
+        final String couponId = map["COUPON_ID"] ?? "";
+        if (hasCoolerProductInCoupon(couponProductsMap) && couponId.isNotEmpty) {
+          coolerCouponIds.add(couponId);
+        }
+
         couponsDataList.add(CouponDetailsModel(
-          map["COUPON_ID"] ?? "",
+          couponId,
           map["COUPON_IMAGE"] ?? "",
           couponName,
           map["SYMBOL"] ?? "",
@@ -15179,6 +15204,7 @@ print("routeForStockCalculation");
           map["STOCK"] ?? 0,
           map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
           map["SERIAL_NUMBER"] ?? '',
+          couponProducts: couponProductsMap,
         ));
       }
       print("couponsDataList.map((e) => e.couponName");
@@ -15237,6 +15263,7 @@ print("routeForStockCalculation");
   Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
+    coolerCouponIds.clear();
     notifyListeners();
 
     try {
@@ -15262,7 +15289,11 @@ print("routeForStockCalculation");
             print(
                 "DEBUG STAFF: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $regionName");
 
-            if (couponName.toLowerCase().contains("cooler") &&
+            final Map<String, dynamic> couponProductsMap =
+                Map<String, dynamic>.from(map['COUPON_PRODUCTS'] ?? {});
+
+            if ((couponName.toLowerCase().contains("cooler") ||
+                    hasCoolerProductInCoupon(couponProductsMap)) &&
                 couponPrice == 0) {
               if (regionName.isEmpty ||
                   RegExp(r'^[0-9]+$').hasMatch(regionName)) {
@@ -15282,8 +15313,13 @@ print("routeForStockCalculation");
             print(couponPrice);
             print("couponPrice");
 
+            final String couponId = map["COUPON_ID"] ?? "";
+            if (hasCoolerProductInCoupon(couponProductsMap) && couponId.isNotEmpty) {
+              coolerCouponIds.add(couponId);
+            }
+
             couponsDataList.add(CouponDetailsModel(
-              map["COUPON_ID"] ?? "",
+              couponId,
               map["COUPON_IMAGE"] ?? "",
               couponName,
               map["SYMBOL"] ?? "",
@@ -15298,8 +15334,7 @@ print("routeForStockCalculation");
               map["STOCK"] ?? 0,
               map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
               map["SERIAL_NUMBER"] ?? '',
-              couponProducts:
-                  Map<String, dynamic>.from(map['COUPON_PRODUCTS'] ?? {}),
+              couponProducts: couponProductsMap,
             ));
           }
         }
