@@ -783,7 +783,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       adminPro.setPetBottle();
                                       adminPro.fetchInitialCustomerConsumptionReport(
                                           productCategory: adminPro.selectedProductFilter,
-                                          fromPetBottle: "Yes",
+                                          fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
                                           fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                           foc: adminPro.selectedFocForReport,
                                           mFoc: adminPro.selectedMFocForReport,
@@ -843,7 +843,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           adminPro.fetchInitialCustomerConsumptionReport(
                                               productCategory: adminPro.selectedProductFilter,
                                               fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                              fromPetBottleFoc: 'All',
+                                              fromPetBottleFoc:  adminPro.isPetBottleFocFilterClicked?"All":null,
                                               foc: adminPro.selectedFocForReport,
                                               mFoc: adminPro.selectedMFocForReport,
                                               queryText: adminPro
@@ -1032,17 +1032,19 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                 Consumer<AdminProvider>(builder: (context, va, child) {
                   return Padding(
                       padding: const EdgeInsets.all(16),
-                      child: va.isLoadingCustomerConsumptionReport
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: blue0DED,
-                                ),
-                              ),
-                            )
-                          : va.filterCustomerConsumptionReportList.isNotEmpty
+                      child:
+                      // va.isLoadingCustomerConsumptionReport
+                      //     ? const SizedBox(
+                      //         width: 24,
+                      //         height: 24,
+                      //         child: Center(
+                      //           child: CircularProgressIndicator(
+                      //             color: blue0DED,
+                      //           ),
+                      //         ),
+                      //       )
+                      //     :
+                      va.filterCustomerConsumptionReportList.isNotEmpty
                               ? Align(child: Center(child: const PaginationConsumptionWidget()))
                               : const SizedBox());
                 }),
