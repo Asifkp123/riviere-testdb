@@ -77,6 +77,7 @@ import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.d
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
+import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
@@ -293,10 +294,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 27:
         branchProvider.fetchStoreOperators();
       case 26:
+        branchProvider.getAllProductsForCurrentReport();
+        branchProvider.fetchSalesExecutives();
         branchProvider.calculateTotalPages();
-        branchProvider.calculateTotalPagesInvetry('Inventory In');
-        branchProvider.fetchAllStoreTransferReport();
-        branchProvider.getInventoryInOutReports("Inventory In");
+        branchProvider.calculateTotalPagesInventory('Inventory In');
+        branchProvider.getInventoryInOutReports("Inventory In", page: 1, isInitial: true);
         break;
     }
   }

@@ -155,59 +155,71 @@ class RouteList extends StatelessWidget {
                             border: Border.all(color: whiteEBEB)),
                         child: Column(
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Total Routes',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: black0000,
-                                ),
-                                Text_Widget(
-                                  text: '${brancPro.totalRoutes}',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: black0000,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT11,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Closed',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: greenB315,
-                                ),
-                                Text_Widget(
-                                  text: '${brancPro.closedRoutesCount}',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: greenB315,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT11,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Pending',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: orange9500,
-                                ),
-                                Text_Widget(
-                                  text: '${brancPro.pendingRoutesCount}',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: orange9500,
-                                ),
-                              ],
-                            )
+                             GestureDetector(
+                               onTap: () => brancPro.setRouteFilter('ALL'),
+                               behavior: HitTestBehavior.opaque,
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   Text_Widget(
+                                     text: 'Total Routes',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedRouteFilter == 'ALL' ? FontWeight.bold : wt500,
+                                     color: black0000,
+                                   ),
+                                   Text_Widget(
+                                     text: '${brancPro.totalRoutes}',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedRouteFilter == 'ALL' ? FontWeight.bold : wt500,
+                                     color: black0000,
+                                   ),
+                                 ],
+                               ),
+                             ),
+                             sizedBoxHT11,
+                             GestureDetector(
+                               onTap: () => brancPro.setRouteFilter('CLOSED'),
+                               behavior: HitTestBehavior.opaque,
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   Text_Widget(
+                                     text: 'Closed',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedRouteFilter == 'CLOSED' ? FontWeight.bold : wt500,
+                                     color: greenB315,
+                                   ),
+                                   Text_Widget(
+                                     text: '${brancPro.closedRoutesCount}',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedRouteFilter == 'CLOSED' ? FontWeight.bold : wt500,
+                                     color: greenB315,
+                                   ),
+                                 ],
+                               ),
+                             ),
+                             sizedBoxHT11,
+                             GestureDetector(
+                               onTap: () => brancPro.setRouteFilter('PENDING'),
+                               behavior: HitTestBehavior.opaque,
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   Text_Widget(
+                                     text: 'Pending',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedRouteFilter == 'PENDING' ? FontWeight.bold : wt500,
+                                     color: orange9500,
+                                   ),
+                                   Text_Widget(
+                                     text: '${brancPro.pendingRoutesCount}',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedRouteFilter == 'PENDING' ? FontWeight.bold : wt500,
+                                     color: orange9500,
+                                   ),
+                                 ],
+                               ),
+                             )
                           ],
                         ),
                       )),
@@ -316,18 +328,28 @@ class RouteList extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(
-                                child: Text_Widget(
-                                  text: route.dailyClosing == "YES"
-                                      ? "Closed"
-                                      : "Pending",
-                                  fontSize: font14,
-                                  fontweight: wt600,
-                                  // Direct color condition
-                                  color: route.dailyClosing == "YES"
-                                      ? greenB315
-                                      : orange9500,
-                                ),
+                              Builder(
+                                builder: (context) {
+                                  int pendingCount = brancPro.routePendingCount[route.routeNo] ?? 0;
+                                  int closedCount = brancPro.routeClosedCount[route.routeNo] ?? 0;
+                                  String displayStatus = '';
+                                  Color statusColor = orange9500;
+                                  if (pendingCount > 0) {
+                                    displayStatus = "Pending";
+                                    statusColor = orange9500;
+                                  } else if (closedCount > 0) {
+                                    displayStatus = "Closed";
+                                    statusColor = greenB315;
+                                  }
+                                  return displayStatus.isEmpty
+                                      ? const SizedBox()
+                                      : Text_Widget(
+                                          text: displayStatus,
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                          color: statusColor,
+                                        );
+                                }
                               )
                             ],
                           ),
@@ -385,59 +407,71 @@ class ExecutiveList extends StatelessWidget {
                             border: Border.all(color: whiteEBEB)),
                         child: Column(
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Total Executive',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: black0000,
-                                ),
-                                Text_Widget(
-                                  text: '${brancPro.totalExecutives}',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: black0000,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT11,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Closed',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: greenB315,
-                                ),
-                                Text_Widget(
-                                  text: '${brancPro.closedExecutivesCount}',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: greenB315,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT11,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Pending',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: orange9500,
-                                ),
-                                Text_Widget(
-                                  text: '${brancPro.pendingExecutivesCount}',
-                                  fontSize: font15,
-                                  fontweight: wt500,
-                                  color: orange9500,
-                                ),
-                              ],
-                            )
+                             GestureDetector(
+                               onTap: () => brancPro.setExecutiveFilter('ALL'),
+                               behavior: HitTestBehavior.opaque,
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   Text_Widget(
+                                     text: 'Total Executive',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedExecutiveFilter == 'ALL' ? FontWeight.bold : wt500,
+                                     color: black0000,
+                                   ),
+                                   Text_Widget(
+                                     text: '${brancPro.totalExecutives}',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedExecutiveFilter == 'ALL' ? FontWeight.bold : wt500,
+                                     color: black0000,
+                                   ),
+                                 ],
+                               ),
+                             ),
+                             sizedBoxHT11,
+                             GestureDetector(
+                               onTap: () => brancPro.setExecutiveFilter('CLOSED'),
+                               behavior: HitTestBehavior.opaque,
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   Text_Widget(
+                                     text: 'Closed',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedExecutiveFilter == 'CLOSED' ? FontWeight.bold : wt500,
+                                     color: greenB315,
+                                   ),
+                                   Text_Widget(
+                                     text: '${brancPro.closedExecutivesCount}',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedExecutiveFilter == 'CLOSED' ? FontWeight.bold : wt500,
+                                     color: greenB315,
+                                   ),
+                                 ],
+                               ),
+                             ),
+                             sizedBoxHT11,
+                             GestureDetector(
+                               onTap: () => brancPro.setExecutiveFilter('PENDING'),
+                               behavior: HitTestBehavior.opaque,
+                               child: Row(
+                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                 children: [
+                                   Text_Widget(
+                                     text: 'Pending',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedExecutiveFilter == 'PENDING' ? FontWeight.bold : wt500,
+                                     color: orange9500,
+                                   ),
+                                   Text_Widget(
+                                     text: '${brancPro.pendingExecutivesCount}',
+                                     fontSize: font15,
+                                     fontweight: brancPro.selectedExecutiveFilter == 'PENDING' ? FontWeight.bold : wt500,
+                                     color: orange9500,
+                                   ),
+                                 ],
+                               ),
+                             )
                           ],
                         ),
                       )),
@@ -546,18 +580,28 @@ class ExecutiveList extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(
-                                child: Text_Widget(
-                                  text: exe.dailyClosing == "YES"
-                                      ? "Closed"
-                                      : "Pending",
-                                  fontSize: font14,
-                                  fontweight: wt600,
-                                  // Direct color condition
-                                  color: exe.dailyClosing == "YES"
-                                      ? greenB315
-                                      : orange9500,
-                                ),
+                              Builder(
+                                builder: (context) {
+                                  int pendingCount = brancPro.executivePendingCount[exe.staffId] ?? 0;
+                                  int closedCount = brancPro.executiveClosedCount[exe.staffId] ?? 0;
+                                  String displayStatus = '';
+                                  Color statusColor = orange9500;
+                                  if (pendingCount > 0) {
+                                    displayStatus = "Pending";
+                                    statusColor = orange9500;
+                                  } else if (closedCount > 0) {
+                                    displayStatus = "Closed";
+                                    statusColor = greenB315;
+                                  }
+                                  return displayStatus.isEmpty
+                                      ? const SizedBox()
+                                      : Text_Widget(
+                                          text: displayStatus,
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                          color: statusColor,
+                                        );
+                                }
                               )
                             ],
                           ),
