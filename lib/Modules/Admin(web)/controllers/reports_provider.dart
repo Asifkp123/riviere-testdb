@@ -26,7 +26,7 @@ class ReportsProvider with ChangeNotifier {
 
   ///missing adjustment report section
 
-  String _selectedRouteNoForReport = 'Route';
+  String _selectedRouteNoForReport = '';
 
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
 
@@ -529,13 +529,13 @@ class ReportsProvider with ChangeNotifier {
 
       Query<Map<String, dynamic>> ref = db.collection("SHORTAGE_OR_EXCESS");
 
-      if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
         ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
       }
-      if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+      if (routeQuery != null && routeQuery != "Route" && routeQuery.trim().isNotEmpty) {
         ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
       }
-      if (staff != null && staff != "Staff Name" && staff.isNotEmpty) {
+      if (staff != null && staff != "Staff Name" && staff.trim().isNotEmpty) {
         ref = ref.where('ADDED_BY_NAME', isEqualTo: staff);
       }
       if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
@@ -3060,7 +3060,11 @@ class ReportsProvider with ChangeNotifier {
           }
         }
 
-        _lostAdjustmentPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        if (lastRawDoc != null) {
+          _lostAdjustmentPageCursors[p] = lastRawDoc;
+        } else if (startAfterDoc != null) {
+          _lostAdjustmentPageCursors[p] = startAfterDoc;
+        }
         startAfterDoc = lastRawDoc;
 
         if (p == page) {
@@ -4017,9 +4021,30 @@ class ReportsProvider with ChangeNotifier {
     }
 
     if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(
+        fromDate.year,
+        fromDate.month,
+        fromDate.day,
+      );
+
+      final endOfDay = DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+      );
+
       ref = ref
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
-          .where('ADDED_DATE', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+          .where(
+        'ADDED_DATE',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+      )
+          .where(
+        'ADDED_DATE',
+        isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+      );
     }
 
     return ref.orderBy('ADDED_DATE', descending: true);

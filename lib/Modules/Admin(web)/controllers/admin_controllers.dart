@@ -24339,7 +24339,7 @@ List<String> locationNamesTo=[];
     };
   }
 
-  String selectedRegionForCustomerReport = 'Region';
+  String selectedRegionForCustomerReport = '';
   String selectedShiftedRegionForCustomerReport = '';
   List<String> availableRoutes = [];
   List<String> regionListForRepost = ['Region'];
@@ -34435,8 +34435,13 @@ List<String> locationNamesTo=[];
     if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
-    if (serviceDay != null && serviceDay != "Service Day" && serviceDay.isNotEmpty) {
-      ref = ref.where('DELIVERY_DAY', isEqualTo: serviceDay);
+    if (serviceDay != null &&
+        serviceDay != "Service Day" &&
+        serviceDay.isNotEmpty) {
+      ref = ref.where(
+        'DELIVERY_DAY',
+        arrayContains: serviceDay,
+      );
     }
     if (consumptionStatus == true) {
       ref = ref.where('CONSUMPTION_STATUS', isEqualTo: 'LOW');
@@ -34611,7 +34616,12 @@ List<String> locationNamesTo=[];
           }
         }
 
-        _consumptionPageCursors[p] = lastRawDoc ?? startAfterDoc!;
+        if (lastRawDoc != null) {
+          _consumptionPageCursors[p] = lastRawDoc;
+        } else if (startAfterDoc != null) {
+          _consumptionPageCursors[p] = startAfterDoc;
+        }
+
         startAfterDoc = lastRawDoc;
 
         if (p == page) {
